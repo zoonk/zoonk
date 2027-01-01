@@ -46,7 +46,7 @@ export async function findOwnedChallenge({
   const userId = session.user.id;
   const organizationId = session.site?.organizationId;
 
-  const item = isUuid(planItemId)
+  const found = isUuid(planItemId)
     ? await db.query.planItems.findFirst({
         where: {
           id: planItemId,
@@ -64,11 +64,11 @@ export async function findOwnedChallenge({
       })
     : null;
 
-  if (!item) {
+  if (!found) {
     return { status: "notFound" };
   }
 
-  const { plan, ...planItem } = item;
+  const { plan, ...item } = found;
   const { goal, items } = plan;
 
   const examBlueprint = goal.examBlueprint
@@ -76,7 +76,7 @@ export async function findOwnedChallenge({
     : null;
 
   return {
-    challenge: { goal: { ...goal, examBlueprint }, item: planItem, items, now: new Date(), userId },
+    challenge: { goal: { ...goal, examBlueprint }, item, items, now: new Date(), userId },
     status: "ready",
   };
 }

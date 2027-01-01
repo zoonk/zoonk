@@ -1,40 +1,17 @@
 import { eq, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { get } from "../_test-utils/ask-teams";
-import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
-import { listPeople } from "../people/list-people";
+import { type Persona, makeTeamsWorld } from "../_test-utils/teams-world";
 import { listRequired } from "../required/list-required";
 import { listProgress } from "./list-progress";
-import { seePerson } from "./see-person";
+import { seeMyTeam } from "./see-my-team";
 import { seeProgress } from "./see-progress";
 import { seeWritten } from "./see-written";
 import { writeToPeople } from "./write-to-people";
 
 const LONG_AGO = new Date("2026-03-02T12:00:00Z");
 
-async function countFor(world: TeamsWorld, as: Persona, who: Persona) {
-  const personId = world.people[who].id;
-
-  const [{ people }, { works }] = await Promise.all([
-    get(world, { as, capability: listPeople }),
-    get(world, { as, capability: seePerson, sent: { personId } }),
-  ]);
-
-  return {
-    listed: people.find(({ id }) => id === personId)?.toGo,
-    onTheirPage: works.filter(({ doneOn }) => !doneOn).length,
-  };
-}
-
 describe("whoever leads somebody", () => {
-  it("reads one number of what they have left, and a colleague's part of their month isn't in it", async () => {
-    const world = await makeTeamsWorld();
-    const { listed, onTheirPage } = await countFor(world, "leo", "noah");
-
-    expect(listed).toBeGreaterThan(0);
-    expect(listed).toBe(onTheirPage);
-  });
-
   it("sees that they wrote and when, until another message would leave", async () => {
     const world = await makeTeamsWorld();
     const { nina } = world.people;
@@ -90,7 +67,7 @@ describe("a course", () => {
         })),
       );
 
-    const [{ next, trainings }, course, everybody, done] = await Promise.all([
+    const [{ trainings }, course, everybody, done] = await Promise.all([
       get(world, { capability: listRequired }),
       get(world, { capability: seeProgress, sent: { trainingId } }),
       get(world, { capability: listProgress, sent: { trainingId } }),
@@ -108,6 +85,26 @@ describe("a course", () => {
     expect(course.done + course.started + course.notYet).toBe(course.people);
     expect(everybody.people).toHaveLength(course.people);
     expect(done.people.map(({ name }) => name)).toStrictEqual(["Nina Park", "Noah Fischer"]);
-    expect(next).toStrictEqual({ day: "2026-04-10", isLate: true, people: course.people - 2 });
+    expect(row?.nextOn).toBe("2026-04-10");
+  });
+
+  it("has the same people on a lead's Home as on its own page, the lead among them", async () => {
+    const world = await makeTeamsWorld();
+    const { trainingId } = world.refunds;
+
+    const [team, course] = await Promise.all([
+      get(world, { as: "leo", capability: seeMyTeam }),
+      get(world, { as: "leo", capability: seeProgress, sent: { trainingId } }),
+    ]);
+
+    const column = team.things.findIndex(({ id }) => id === trainingId);
+    const given = team.people.filter(({ states }) => states[column]);
+
+    expect(given.map(({ id }) => id).toSorted()).toStrictEqual(
+      course.who?.map(({ id }) => id).toSorted(),
+    );
+
+    expect(given).toHaveLength(course.people);
+    expect(team.people[0]?.id).toBe(world.people.leo.id);
   });
 });

@@ -76,9 +76,17 @@ export function EditTextDialog({
       onClose={onClose}
       onSubmit={() => {
         startTransition(async () => {
-          const { data: saved, error } = await safeAsync(() => untilNavigation(onSave(trimmed)));
+          const saving = onSave(trimmed);
+          const { data: saved, error } = await safeAsync(() => untilNavigation(saving));
 
           if (saved === LEFT) {
+            const { data: isSaved } = await safeAsync(() => saving);
+
+            // The page they left is kept as it was, and coming back shouldn't find this open.
+            if (isSaved) {
+              onClose();
+            }
+
             return;
           }
 

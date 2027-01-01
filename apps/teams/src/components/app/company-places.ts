@@ -4,50 +4,51 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { PLACE_PATHS, type PlaceId, getPlaces, runsCompany } from "@/lib/places";
 import { type FramePlace } from "@zoonk/learn/shell/places";
 import {
-  BookOpenIcon,
-  ChartColumnIcon,
+  HouseIcon,
+  LibraryBigIcon,
   type LucideIcon,
-  MessagesSquareIcon,
+  MicIcon,
   SettingsIcon,
   ShieldCheckIcon,
-  SunIcon,
-  UsersIcon,
+  UsersRoundIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCompany } from "./company-context";
 
 const ICONS: Record<PlaceId, LucideIcon> = {
-  courses: BookOpenIcon,
-  people: UsersIcon,
-  practice: MessagesSquareIcon,
+  courses: LibraryBigIcon,
+  home: HouseIcon,
+  people: UsersRoundIcon,
+  practice: MicIcon,
   required: ShieldCheckIcon,
-  results: ChartColumnIcon,
   settings: SettingsIcon,
-  team: UsersIcon,
-  today: SunIcon,
+  team: UsersRoundIcon,
 };
 
-/** Asked on Today, about a course. */
+/** Asked on Home, about a course. */
 const STILL_RIGHT = "/courses/*/still-right";
+
+/** Theirs, from the menu under their face. */
+const CERTIFICATES = "/courses/certificates";
 
 /** A page opened from a place and not under it goes here. */
 const COVERS: Partial<Record<PlaceId, readonly string[]>> = {
-  courses: ["/learn", "/approve"],
+  courses: ["/approve"],
+  home: ["/first-month", "/learn", "/what-they-see", "/questions", CERTIFICATES, STILL_RIGHT],
   settings: ["/history"],
   team: ["/people"],
-  today: ["/first-month", "/what-they-see", "/questions", STILL_RIGHT],
 };
 
-const LEAVES: Partial<Record<PlaceId, readonly string[]>> = { courses: [STILL_RIGHT] };
-
-/** A phone's tab bar has room for five; the others are behind More. */
-const PHONE_TABS = 4;
+const LEAVES: Partial<Record<PlaceId, readonly string[]>> = {
+  courses: [CERTIFICATES, STILL_RIGHT],
+};
 
 export function usePlaceNames(): Record<PlaceId, string> {
   const t = useExtracted();
 
   return {
     courses: t("Courses"),
+    home: t("Home"),
     people: t({
       description: "[coworkers] The page of everybody who works at a company.",
       id: "coworkers",
@@ -58,13 +59,12 @@ export function usePlaceNames(): Record<PlaceId, string> {
       message: "Practice",
     }),
     required: t({
-      description: "The page of trainings a law or the company asks everybody for.",
+      description:
+        "The page of trainings a law or the company asks everybody for. One short word, such as “Pflicht” in German: a phone's menu has room for ten letters.",
       message: "Required",
     }),
-    results: t("Results"),
     settings: t("Settings"),
-    team: t({ description: "The page of the team somebody leads.", message: "My team" }),
-    today: t("Today"),
+    team: t({ description: "The page of the team somebody leads.", message: "Team" }),
   };
 }
 
@@ -77,23 +77,22 @@ export function useCompanyPlaces(): { places: FramePlace[]; settings: FramePlace
   }
 
   const { current } = open;
-  const listed = getPlaces(current);
 
   const toPaths = (paths?: readonly string[]) =>
     paths?.map((path) => getCompanyPath(current.address, path));
 
-  const toPlace = (id: PlaceId, index: number): FramePlace => ({
+  const toPlace = (id: PlaceId): FramePlace => ({
     covers: toPaths(COVERS[id]),
-    exact: id === "today",
+    exact: id === "home",
     href: getCompanyPath(current.address, PLACE_PATHS[id]),
     icon: ICONS[id],
     label: names[id],
     leaves: toPaths(LEAVES[id]),
-    tab: listed.length <= PHONE_TABS + 1 ? index <= PHONE_TABS : index < PHONE_TABS,
+    tab: true,
   });
 
   return {
-    places: listed.map((id, index) => toPlace(id, index)),
-    settings: runsCompany(current) ? { ...toPlace("settings", 0), tab: false } : null,
+    places: getPlaces(current).map((id) => toPlace(id)),
+    settings: runsCompany(current) ? toPlace("settings") : null,
   };
 }

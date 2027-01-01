@@ -164,10 +164,10 @@ test.describe("Exam date", () => {
       await expect(date).toHaveValue(noticeDay);
       await expect(offer).toBeHidden();
 
-      await page.goto("/today");
+      await page.goto("/learn");
 
-      await expect(page.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
-      await expect(page.getByText(/^ENEM in /u)).toBeHidden();
+      await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
+      await expect(page.getByText(/^\d+ days$/u)).toBeHidden();
 
       await page.goto("/exam");
 
@@ -190,9 +190,9 @@ test.describe("Exam date", () => {
 
       await expect(sheet).toBeHidden();
 
-      await page.goto("/today");
+      await page.goto("/learn");
 
-      await expect(page.getByText("ENEM in 30 days", { exact: true })).toBeVisible();
+      await expect(page.getByText("30 days", { exact: true })).toBeVisible();
     } finally {
       await page.context().close();
     }

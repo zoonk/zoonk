@@ -53,16 +53,16 @@ class ShellNavigationTest {
 
     @Test
     fun backFollowsTheStackThenGoesHomeThenLeaves() {
-        tab(appString(R.string.navigation_plan)).performClick()
+        tab(appString(R.string.navigation_practice)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
 
         pressBack()
-        rule.onNodeWithTag("row:plan:0").assertIsDisplayed()
+        rule.onNodeWithTag("row:practice:0").assertIsDisplayed()
 
         pressBack()
-        rule.onNodeWithTag("row:today:0").assertIsDisplayed()
-        tab(appString(R.string.navigation_today)).assertIsSelected()
+        rule.onNodeWithTag("row:learn:0").assertIsDisplayed()
+        tab(appString(R.string.navigation_learn)).assertIsSelected()
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
 
         pressBack()
@@ -71,7 +71,7 @@ class ShellNavigationTest {
 
     @Test
     fun sectionsCloseToWhereTheyOpened() {
-        tab(appString(R.string.navigation_plan)).performClick()
+        tab(appString(R.string.navigation_practice)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         open(AppRoute.Settings)
         open(AppRoute.Profile)
@@ -82,9 +82,9 @@ class ShellNavigationTest {
 
     @Test
     fun recreationKeepsTabsStacksScrollAndViewModels() {
-        rule.onNodeWithTag("list:today").performScrollToIndex(40)
-        tab(appString(R.string.navigation_plan)).performClick()
-        rule.onNodeWithTag("list:plan").performScrollToIndex(30)
+        rule.onNodeWithTag("list:learn").performScrollToIndex(40)
+        tab(appString(R.string.navigation_practice)).performClick()
+        rule.onNodeWithTag("list:practice").performScrollToIndex(30)
         open(AppRoute.Chapter("chapter-1"))
         rule.waitForIdle()
 
@@ -92,37 +92,37 @@ class ShellNavigationTest {
 
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
         pressBack()
-        rule.onNodeWithTag("row:plan:30").assertIsDisplayed()
-        tab(appString(R.string.navigation_today)).performClick()
-        rule.onNodeWithTag("row:today:40").assertIsDisplayed()
+        rule.onNodeWithTag("row:practice:30").assertIsDisplayed()
+        tab(appString(R.string.navigation_learn)).performClick()
+        rule.onNodeWithTag("row:learn:40").assertIsDisplayed()
 
         // Recreation kept every ViewModel; only the page back left was cleared.
-        assertEquals(mapOf("today" to 1, "plan" to 1, "chapter:chapter-1" to 1), ShellTest.viewModelsCreated)
+        assertEquals(mapOf("learn" to 1, "practice" to 1, "chapter:chapter-1" to 1), ShellTest.viewModelsCreated)
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
     }
 
-    /** A learner who browses the courses from Plan and starts one finds its plan there afterwards. */
+    /** Starting a goal discards the previous goal’s open catalog. */
     @Test
-    fun planDropsTheCatalogOpenedBeforeAGoalStarted() {
-        tab(appString(R.string.navigation_plan)).performClick()
+    fun practiceDropsTheCatalogOpenedBeforeAGoalStarted() {
+        tab(appString(R.string.navigation_practice)).performClick()
         open(AppRoute.Catalog())
         rule.runOnIdle { ShellTest.summary = ShellTest.summary.copy(activeGoalId = UUID.randomUUID()) }
         rule.waitForIdle()
         scenario.recreate()
 
-        rule.runOnIdle { ShellTest.navigator.showRoot(AppTab.Today) }
-        tab(appString(R.string.navigation_plan)).performClick()
+        rule.runOnIdle { ShellTest.navigator.showRoot(AppTab.Learn) }
+        tab(appString(R.string.navigation_practice)).performClick()
 
-        rule.onNodeWithTag("row:plan:0").assertIsDisplayed()
+        rule.onNodeWithTag("row:practice:0").assertIsDisplayed()
     }
 
     @Test
     fun theSamePageOnTwoTabsKeepsTwoViewModels() {
         open(AppRoute.Chapter("chapter-1"))
-        tab(appString(R.string.navigation_plan)).performClick()
+        tab(appString(R.string.navigation_practice)).performClick()
         open(AppRoute.Chapter("chapter-1"))
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
-        tab(appString(R.string.navigation_today)).performClick()
+        tab(appString(R.string.navigation_learn)).performClick()
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
 
         assertEquals(2, ShellTest.viewModelsCreated["chapter:chapter-1"])
@@ -130,7 +130,7 @@ class ShellNavigationTest {
         pressBack()
         rule.waitForIdle()
         assertEquals(listOf("chapter:chapter-1"), ShellTest.viewModelsCleared)
-        tab(appString(R.string.navigation_plan)).performClick()
+        tab(appString(R.string.navigation_practice)).performClick()
         rule.onNodeWithText("Chapter(chapterId=chapter-1)").assertIsDisplayed()
         assertEquals(2, ShellTest.viewModelsCreated["chapter:chapter-1"])
     }

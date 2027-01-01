@@ -7,8 +7,8 @@ import { readSubjects } from "./subject-palette.mts";
 
 export function readPalette() {
   const repoRoot = new URL("../../", import.meta.url);
-  // The tokens (`globals.css`) and the theme that names them (`theme.css`).
-  const globalsCss = ["globals.css", "theme.css"]
+  // The tokens (`base.css`, `globals.css`) and the theme that names them (`theme.css`).
+  const globalsCss = ["base.css", "globals.css", "theme.css"]
     .map((name) => readFileSync(new URL(`packages/ui/src/styles/${name}`, repoRoot), "utf8"))
     .join("\n");
 

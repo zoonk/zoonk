@@ -1,14 +1,12 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { listTargets } from "@zoonk/core/teams/giving/preview-giving";
 import { seeGroup } from "@zoonk/core/teams/giving/see-group";
 import { seePlace } from "@zoonk/core/teams/leaving/change-last-day";
 import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours";
 import { seeWhoLeft } from "@zoonk/core/teams/people/see-who-left";
-import { type WorkState } from "@zoonk/core/teams/results/_utils/work-state";
-import { listProgress } from "@zoonk/core/teams/results/list-progress";
 import { seePerson } from "@zoonk/core/teams/results/see-person";
 import { seeProgress } from "@zoonk/core/teams/results/see-progress";
-import { seeResults } from "@zoonk/core/teams/results/see-results";
 
 export async function getPerson({ company, personId }: { company: string; personId: string }) {
   "use cache: private";
@@ -25,9 +23,23 @@ export async function getPlace({ company, personId }: { company: string; personI
   return askTeams(seePlace, { company, input: { personId } });
 }
 
-export async function getGroup({ company, groupId }: { company: string; groupId: string }) {
+export async function getGroup({
+  company,
+  ...input
+}: {
+  company: string;
+  groupId: string;
+  /** How many of its people. */
+  shown?: number;
+}) {
   "use cache: private";
-  return askTeams(seeGroup, { company, input: { groupId } });
+  return askTeams(seeGroup, { company, input });
+}
+
+/** The teams somebody may give to, with a few of the faces in each. */
+export async function getTargets(company: string) {
+  "use cache: private";
+  return askTeams(listTargets, { company, input: {} });
 }
 
 export async function getProgress({
@@ -39,25 +51,6 @@ export async function getProgress({
 }) {
   "use cache: private";
   return askTeams(seeProgress, { company, input: { trainingId } });
-}
-
-export async function getProgressNames({
-  company,
-  ...input
-}: {
-  about?: "news";
-  after?: string;
-  company: string;
-  state?: WorkState;
-  trainingId: string;
-}) {
-  "use cache: private";
-  return askTeams(listProgress, { company, input });
-}
-
-export async function getResults(company: string) {
-  "use cache: private";
-  return askTeams(seeResults, { company, input: {} });
 }
 
 export async function getWorkingHours(company: string) {

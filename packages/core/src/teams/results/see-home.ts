@@ -1,122 +1,143 @@
-import { type TeamsTraining, asc, desc, foundRow, tables } from "@zoonk/db";
-import "server-only";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { asc, db as database, foundRow } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import "server-only";
 import { z } from "zod";
-import { findLawCard } from "../../requirements/requirements";
 import { type PeopleDb } from "../access/company-db";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
+import { holdsNeed } from "../access/teams-actor";
+import { hasLivePlan } from "../has-live-plan";
+import { findWaitingPeople } from "../joining/_utils/waiting-people";
+import { findWordsGaps } from "../languages/words-gap";
+import { countWaitingForPlan } from "../money/_utils/teams-bill-settings";
 import { hereOn } from "../people/_utils/is-away";
 import { readToday } from "../people/_utils/read-today";
+import { readDrawnPerson } from "../pictures/drawn-person";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { readWaitingProposals } from "../proposals/see-proposals";
-import { listLate, listMissingNeeds } from "../required/company-part";
-import { listBlankCourses } from "../trainings/list-blank-courses";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
-import { countLearners } from "./_utils/count-learners";
+import { readCourseDecisions } from "./_utils/read-course-decisions";
 import { readSignatures } from "./_utils/read-signatures";
 import { findWhoseDay } from "./_utils/whose-day";
 import { countStates } from "./_utils/work-state";
+import { type DecisionOf, decisionSchema } from "./decision-contract";
 
-const WEEKS = 8;
-const STARTS_WITHIN_DAYS = 7;
-const DUE_WITHIN_DAYS = 21;
-const MOST_ROWS = 6;
+const CLASS_WITHIN_DAYS = 21;
 const MOST_PROPOSALS = 100;
+/** As many as a cover shows. */
+const FACES = 3;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
+async function readJoining(db: PeopleDb): Promise<DecisionOf<"join">[]> {
+  const waiting = await findWaitingPeople(db);
+  const people = waiting.map(({ email, group, id, name }) => ({ email, group, id, name }));
 
-const decisionSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("join"), names: z.array(z.string()) }),
-  z.object({
-    count: z.int(),
-    kind: z.literal("proposals"),
-    one: z
-      .object({
-        id: uuidSchema(),
-        kind: z.enum(["course", "give", "lessons", "path", "reminder", "situation"]),
-        title: z.string().nullable(),
-      })
-      .nullable(),
-    via: z.string().nullable(),
-  }),
-  z.object({ id: uuidSchema(), kind: z.literal("draft"), title: z.string() }),
-  z.object({ id: uuidSchema(), kind: z.literal("yourPart"), left: z.int(), title: z.string() }),
-  z.object({
-    id: uuidSchema(),
-    keeper: z.string().nullable(),
-    kind: z.literal("stillRight"),
-    title: z.string(),
-  }),
-  z.object({
-    dueOn: z.date(),
-    id: uuidSchema(),
-    /** Somebody has to teach it, so it opens the class to record. */
-    isInPerson: z.boolean(),
-    kind: z.literal("due"),
-    title: z.string(),
-    toGo: z.int(),
-  }),
-  /** Whoever took it and has only a name to sign, on a screen or on the sheet somebody prints. */
-  z.object({
-    count: z.int(),
-    kind: z.literal("signatures"),
-    trainings: z.array(z.object({ id: uuidSchema(), title: z.string() })),
-  }),
-  z.object({
-    id: uuidSchema(),
-    kind: z.literal("note"),
-    title: z.string().nullable(),
-    words: z.string(),
-  }),
-  /** Whoever takes a course and reads a language that what the company wrote about it isn't in. */
-  z.object({
-    gap: wordsGapSchema,
-    id: uuidSchema(),
-    kind: z.literal("otherLanguage"),
-    title: z.string(),
-  }),
-]);
+  return people.length > 0 ? [{ kind: "join", people }] : [];
+}
 
-export type Decision = z.output<typeof decisionSchema>;
+async function readWaitingForPlan(
+  organizationId: string,
+  now: Date,
+): Promise<DecisionOf<"plan">[]> {
+  const count = await countWaitingForPlan(database, organizationId);
+
+  return count > 0 && !(await hasLivePlan(organizationId, { now }))
+    ? [{ count, kind: "plan" }]
+    : [];
+}
+
+/** To this person alone, whoever else runs the company. */
+async function readShown(db: PeopleDb, now: Date): Promise<DecisionOf<"shown">[]> {
+  const shown = await db.query.teamsShownPractices.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { answeredAt: { isNull: true }, until: { gt: now } },
+    with: { person: { columns: { id: true, name: true } }, situation: true },
+  });
+
+  const lookOf = await db.findLooks(shown.map(({ personId }) => personId));
+
+  return shown.map(({ id, person, situation }) => ({
+    from: { id: person.id, look: lookOf(person.id), name: person.name },
+    id,
+    kind: "shown",
+    title: situation?.title ?? null,
+    who: readDrawnPerson(situation),
+  }));
+}
+
+/** What a colleague asked about a course, or said is wrong in it. A lesson that helped waits for nobody. */
+async function readNotes(db: PeopleDb, personId: string): Promise<DecisionOf<"note">[]> {
+  const notes = await db.query.teamsNotes.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { answeredAt: { isNull: true }, toId: personId },
+  });
+
+  const waiting = notes.filter(({ kind }) => kind !== "feedback");
+
+  const fromIds = waiting.flatMap(({ fromId }) => fromId ?? []);
+
+  const [titles, names, lookOf] = await Promise.all([
+    db.query.teamsTrainings.findMany({
+      columns: { id: true, title: true },
+      where: { id: { in: waiting.flatMap(({ trainingId }) => trainingId ?? []) } },
+    }),
+    db.names.findMany({ where: { id: { in: fromIds } } }),
+    db.findLooks(fromIds),
+  ]);
+
+  const findPerson = (id: string | null) => {
+    const person = names.find((one) => one.id === id);
+    return person ? { id: person.id, look: lookOf(person.id), name: person.name } : null;
+  };
+
+  return waiting.map(({ fromId, id, kind, trainingId, words }) => ({
+    from: findPerson(fromId),
+    id,
+    isWrong: kind === "wrong",
+    kind: "note",
+    title: titles.find((training) => training.id === trainingId)?.title ?? null,
+    words,
+  }));
+}
 
 /** One that only they still have waits for nobody else: it's with what was given to them. */
-async function readDue(
+async function readClasses(
   { db, personId: mine }: { db: PeopleDb; personId: string },
   today: Date,
-): Promise<Decision[]> {
+): Promise<DecisionOf<"class">[]> {
   const works = await db.query.teamsWorks.findMany({
     columns: { doneOn: true, dueOn: true, personId: true, startedOn: true },
     // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
     orderBy: { dueOn: "asc", training: { title: "asc" }, id: "asc" },
     where: {
       doneOn: { isNull: true },
-      dueOn: { lt: new Date(today.getTime() + DUE_WITHIN_DAYS * MS_PER_DAY) },
+      dueOn: { lt: new Date(today.getTime() + CLASS_WITHIN_DAYS * MS_PER_DAY) },
       person: { leftOn: { isNull: true }, ...hereOn(today) },
       training: { cardId: { isNotNull: true } },
       ...notExcusedOn(today),
     },
-    with: { training: { columns: { id: true, title: true } } },
+    with: { training: { columns: { ...PICTURED_TRAINING, id: true, title: true } } },
   });
 
-  const inPerson = await findTaughtInPerson(db, {
-    trainingIds: works.flatMap(({ training }) => training?.id ?? []),
-  });
+  const [pictureOf, inPerson] = await Promise.all([
+    readPictures(works.map(({ training }) => training)),
+    findTaughtInPerson(db, { trainingIds: works.flatMap(({ training }) => training?.id ?? []) }),
+  ]);
 
   return [...Map.groupBy(works, ({ training }) => training?.id ?? "").values()].flatMap((them) => {
     const [first] = them;
-    const hasOthers = them.some(({ personId }) => personId !== mine);
     const { dueOn, people } = findWhoseDay(them, today);
 
-    return hasOthers && first?.training && first.dueOn
+    return first?.training &&
+      first.dueOn &&
+      inPerson.has(first.training.id) &&
+      them.some(({ personId }) => personId !== mine)
       ? [
           {
             dueOn: dueOn ?? first.dueOn,
             id: first.training.id,
-            isInPerson: inPerson.has(first.training.id),
-            kind: "due" as const,
+            kind: "class" as const,
+            picture: pictureOf(first.training),
             title: first.training.title,
             toGo: countStates(people).people,
           },
@@ -125,201 +146,99 @@ async function readDue(
   });
 }
 
-function toProposalRow(waiting: Awaited<ReturnType<typeof readWaitingProposals>>): Decision[] {
-  const [first] = waiting;
-  const tools = new Set(waiting.map(({ via }) => via));
-
-  return first
-    ? [
-        {
-          count: waiting.length,
-          kind: "proposals",
-          one: waiting.length === 1 ? { id: first.id, kind: first.kind, title: first.title } : null,
-          via: tools.size === 1 ? first.via : null,
-        },
-      ]
-    : [];
-}
-
-type HomeTraining = Pick<TeamsTraining, "askKeeperOn" | "cardId" | "id" | "state" | "title"> &
-  Parameters<typeof listLate>[1] & {
-    editions: readonly { courseId: string }[];
-    keeper: { name: string } | null;
-  };
-
-function toCourseRow(
-  training: HomeTraining,
-  { blank, today }: { blank: ReadonlySet<string>; today: Date },
-): Decision[] {
-  const { askKeeperOn, cardId, editions, id, keeper, state, title } = training;
-  const card = cardId && editions.length === 0 ? findLawCard(cardId) : null;
-
-  if (state === "draft") {
-    const isBlank = editions.some(({ courseId }) => blank.has(courseId));
-
-    const left = card ? listMissingNeeds(card, training).length : 0;
-
-    const row = card
-      ? { id, kind: "yourPart" as const, left, title }
-      : { id, kind: "draft" as const, title };
-
-    return isBlank ? [] : [row];
-  }
-
-  const late = card ? listLate(card, training).length : 0;
-
-  if (late > 0) {
-    return [{ id, kind: "yourPart", left: late, title }];
-  }
-
-  return askKeeperOn && askKeeperOn <= today
-    ? [{ id, keeper: keeper?.name ?? null, kind: "stillRight", title }]
-    : [];
-}
-
-async function readOtherLanguages(db: PeopleDb, now: Date): Promise<Decision[]> {
+async function readOtherLanguages(db: PeopleDb, now: Date): Promise<DecisionOf<"otherLanguage">[]> {
   const { languages } = foundRow(await db.query.teamsCompanies.findFirst());
   const gaps = await findWordsGaps(db, { main: languages[0] ?? DEFAULT_LOCALE, now });
 
   const trainings = await db.query.teamsTrainings.findMany({
-    columns: { id: true, title: true },
+    columns: { ...PICTURED_TRAINING, id: true, title: true },
     orderBy: (row) => [asc(row.title), asc(row.id)],
     where: { id: { in: [...gaps.keys()] } },
   });
 
-  return trainings.flatMap(({ id, title }) => {
+  const missingOf = new Map(
+    [...gaps].map(([id, { readers }]) => [id, readers.filter(({ state }) => state === "missing")]),
+  );
+
+  const listShown = (id: string) =>
+    (missingOf.get(id) ?? [])
+      .flatMap(({ ids, names }) => names.map((name, index) => ({ id: ids[index] ?? "", name })))
+      .slice(0, FACES);
+
+  const [pictureOf, lookOf] = await Promise.all([
+    readPictures(trainings),
+    db.findLooks(trainings.flatMap(({ id }) => listShown(id).map((person) => person.id))),
+  ]);
+
+  return trainings.flatMap((training) => {
+    const { id, title } = training;
     const gap = gaps.get(id);
-    const readers = gap?.readers.filter(({ state }) => state === "missing") ?? [];
+    const readers = missingOf.get(id) ?? [];
 
     return gap && readers.length > 0
-      ? [{ gap: { ...gap, readers }, id, kind: "otherLanguage" as const, title }]
+      ? [
+          {
+            gap: { ...gap, readers },
+            id,
+            kind: "otherLanguage" as const,
+            people: listShown(id).map((person) => ({ ...person, look: lookOf(person.id) })),
+            picture: pictureOf(training),
+            title,
+          },
+        ]
       : [];
   });
 }
 
-async function readDecisions(
-  {
-    db,
-    now,
-    organizationId,
-    personId,
-  }: { db: PeopleDb; now: Date; organizationId: string; personId: string },
-  today: Date,
-): Promise<Decision[]> {
-  const [waiting, proposals, trainings, notes, due, signatures, otherLanguages] = await Promise.all(
-    [
-      db.query.teamsPeople.findMany({
-        columns: { name: true },
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-        where: { approvedAt: { isNull: true }, leftOn: { isNull: true } },
-      }),
-      readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS }),
-      db.query.teamsTrainings.findMany({
-        orderBy: (row) => [desc(row.updatedAt), asc(row.id)],
-        where: {
-          OR: [
-            { state: "draft" },
-            {
-              OR: [{ askKeeperOn: { lte: today } }, { cardId: { isNotNull: true } }],
-              state: "ready",
-            },
-          ],
-        },
-        with: {
-          editions: { columns: { courseId: true, id: true } },
-          keeper: { columns: { id: true, name: true } },
-        },
-      }),
-      db.query.teamsNotes.findMany({
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-        where: { answeredAt: { isNull: true }, toId: personId },
-      }),
-      readDue({ db, personId }, today),
-      readSignatures(db, { now, organizationId }),
-      readOtherLanguages(db, now),
-    ],
-  );
+async function readProposals(
+  db: PeopleDb,
+  organizationId: string,
+): Promise<DecisionOf<"proposal">[]> {
+  const waiting = await readWaitingProposals(db, { organizationId, take: MOST_PROPOSALS });
 
-  const titles = await db.query.teamsTrainings.findMany({
-    columns: { id: true, title: true },
-    where: { id: { in: notes.flatMap(({ trainingId }) => trainingId ?? []) } },
-  });
-
-  const blank = await listBlankCourses(
-    trainings.flatMap(({ editions }) => editions.map(({ courseId }) => courseId)),
-  );
-
-  return [
-    ...(waiting.length > 0
-      ? [{ kind: "join" as const, names: waiting.map(({ name }) => name) }]
-      : []),
-    // Somebody waits for an answer, so it never falls under courses.
-    ...notes
-      .filter(({ kind }) => kind !== "feedback")
-      .map(({ id, trainingId, words }) => ({
-        id,
-        kind: "note" as const,
-        title: titles.find((training) => training.id === trainingId)?.title ?? null,
-        words,
-      })),
-    ...toProposalRow(proposals),
-    ...due,
-    ...(signatures.count > 0 ? [{ ...signatures, kind: "signatures" as const }] : []),
-    ...otherLanguages,
-    ...trainings.flatMap((training) => toCourseRow(training, { blank, today })),
-  ];
+  return waiting.map(({ at: since, id, kind: what, title, via }) => ({
+    id,
+    kind: "proposal",
+    since,
+    title,
+    via,
+    what,
+  }));
 }
 
+async function readFor<Read>(isAsked: boolean, read: () => Promise<Read[]>): Promise<Read[]> {
+  return isAsked ? read() : [];
+}
+
+/** All that waits for whoever is asking, by what they are there. What was given to them is `seeToday`'s. */
 export const seeHome = defineTeamsRead({
   input: z.strictObject({}),
   name: "seeHome",
-  needs: "runs",
-  output: z.object({
-    decisions: z.array(decisionSchema),
-    more: z.int(),
-    newPeople: z.object({ day: z.date(), people: z.array(personSchema) }).nullable(),
-    people: z.int(),
-    today: z.date(),
-    trainings: z.int(),
-    weeks: z.array(z.int()),
-  }),
+  needs: "works",
+  output: z.object({ decisions: z.array(decisionSchema), today: z.date() }),
   reach: "people",
-  run: async ({ actor: { organizationId, personId }, db, now }) => {
+  run: async ({ actor, db, now }) => {
+    const { organizationId, personId } = actor;
     const { today } = await readToday(db, now);
-    const until = new Date(today.getTime() + STARTS_WITHIN_DAYS * MS_PER_DAY);
+    const leads = holdsNeed(actor, "leads");
+    const runs = holdsNeed(actor, "runs");
 
-    const [decisions, starting, weeks, people, trainings] = await Promise.all([
-      readDecisions({ db, now, organizationId, personId }, today),
-      db.query.teamsPeople.findMany({
-        columns: { firstDay: true, id: true, name: true },
-        orderBy: (row) => [asc(row.firstDay), asc(row.name)],
-        where: {
-          approvedAt: { isNotNull: true },
-          firstDay: { gt: today, lte: until },
-          leftOn: { isNull: true },
-        },
+    const found = await Promise.all([
+      readFor(leads, () => readJoining(db)),
+      readFor(runs, () => readWaitingForPlan(organizationId, now)),
+      readFor(runs, () => readOtherLanguages(db, now)),
+      readNotes(db, personId),
+      readShown(db, now),
+      readFor(runs, () => readClasses({ db, personId }, today)),
+      readFor(runs, async () => {
+        const signatures = await readSignatures(db, { now, organizationId });
+        return signatures.count > 0 ? [{ ...signatures, kind: "signatures" as const }] : [];
       }),
-      countLearners(db, { periodDays: DAYS_PER_WEEK, periods: WEEKS, today }),
-      db.countThere(),
-      db.$count(tables.teamsTrainings),
+      readCourseDecisions({ actor, db }, today),
+      readFor(holdsNeed(actor, "writes"), () => readProposals(db, organizationId)),
     ]);
 
-    const day = starting[0]?.firstDay ?? null;
-
-    return {
-      decisions: decisions.slice(0, MOST_ROWS),
-      more: Math.max(0, decisions.length - MOST_ROWS),
-      newPeople: day && {
-        day,
-        people: starting
-          .filter(({ firstDay }) => Number(firstDay) === Number(day))
-          .map(({ id, name }) => ({ id, name })),
-      },
-      people,
-      today,
-      trainings,
-      weeks,
-    };
+    return { decisions: found.flat(), today };
   },
   tool: false,
 });

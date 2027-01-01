@@ -28,7 +28,7 @@ export type Field = {
   words: string;
 };
 
-export function StillHave({ words }: { words: string }) {
+function StillHave({ words }: { words: string }) {
   const t = useExtracted();
 
   return (

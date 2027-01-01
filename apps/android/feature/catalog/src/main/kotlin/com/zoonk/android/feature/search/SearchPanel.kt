@@ -182,7 +182,7 @@ internal fun SearchPanel(
     ActOn(switching.failed) { app.snackbars.show(R.string.goal_switcher_failed) }
     ActOn(stops.continued) { continued ->
         when (continued) {
-            is Continued.Open -> if (continued.route == null) navigator.showRoot(AppTab.Today) else navigator.open(continued.route)
+            is Continued.Open -> if (continued.route == null) navigator.showRoot(AppTab.Learn) else navigator.open(continued.route)
             Continued.Failed -> app.snackbars.show(R.string.search_continue_failed)
         }
     }
@@ -289,7 +289,7 @@ internal class SearchGoalSwitch(
     }
 }
 
-/** Where Continue leads: [Open] today's next step, or Today itself with no route; or that it didn't open. */
+/** Where Continue leads: [Open] today's next step, or Learn itself with no route; or that it didn't open. */
 internal sealed interface Continued {
     data class Open(
         val route: AppRoute?,
@@ -308,7 +308,7 @@ class SearchViewModel(
 
     internal val continued = visit.outcome<Continued>()
 
-    /** Opens the goal's next stop as a tap on Today does; a stop that changed meanwhile leads to Today, which shows what's next. */
+    /** Opens the goal's next stop as a tap on Learn does; a stop that changed meanwhile leads to Learn, which shows what's next. */
     internal fun continueStop(stop: StopRef) {
         if (opening) return
         val started = visit.number
@@ -360,6 +360,15 @@ private fun rememberSearchGroups(
         } else {
             null
         }
+    val people =
+        if (reading) {
+            app.people.search[settled]
+                .collectShown()
+                .value.value
+                .orEmpty()
+        } else {
+            emptyList()
+        }
     val syllabus =
         if (reading && activeGoalId != null) {
             app.plans.syllabus[activeGoalId]
@@ -376,6 +385,7 @@ private fun rememberSearchGroups(
             summary = value,
             signedIn = session !is SessionState.SignedOut,
             catalog = catalog,
+            people = people,
             syllabus = syllabus,
             mocks = mocks,
         ),

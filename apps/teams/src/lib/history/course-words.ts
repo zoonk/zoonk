@@ -34,6 +34,7 @@ type Kind =
   | "takeBack"
   | "takeLibraryCourse"
   | "updateLanguage"
+  | "writeCourse"
   | "writeCourseTest"
   | "writeToPeople"
   | "writeWhatFailed";
@@ -208,6 +209,7 @@ export async function getCourseWords(locale: SupportedLocale): Promise<Said<Kind
         course: about ?? "",
         language: toLanguage(after.language),
       }),
+    writeCourse: ({ about }) => t("had the lessons of {course} written", { course: about ?? "" }),
     writeCourseTest: ({ about }) => t("had a test written for {course}", { course: about ?? "" }),
     writeToPeople: ({ after }) => {
       const count = Number(toText(after.people));

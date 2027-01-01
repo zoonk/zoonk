@@ -1,8 +1,13 @@
 "use client";
-import { type CallSource } from "@zoonk/core/language/conversations/call-page-contract";
+import {
+  type CallSource,
+  type UnitCalls,
+} from "@zoonk/core/language/conversations/call-page-contract";
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/call-preview";
+import { CallPreview } from "@zoonk/learn/language/conversation/call-preview";
+import { type CallTopicChoices } from "@zoonk/learn/language/conversation/call-situation";
+import { type CallPreviewPage } from "@zoonk/learn/language/conversation/use-call-preview";
 import { useCallLeave } from "@zoonk/learn/live-call/use-call-leave";
 import { type TappedCallAudio } from "@zoonk/learn/live-call/use-call-microphone";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -12,6 +17,7 @@ import { useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { renameShownTask } from "../lib/http/refresh-stale-pages";
 import { type CallOrigin, callHref } from "../lib/language/call-href";
+import { MENU_URLS } from "../lib/menu-urls";
 import { runWhenIdle } from "../lib/run-when-idle";
 import { answerHere, stayingHere } from "../lib/session/tap-answer";
 import { prepareCallAction, startCallAction } from "./call-actions";
@@ -73,16 +79,66 @@ function matchesIntro({
   );
 }
 
+function getChoices({
+  from = "speaking",
+  topics: { earlier, goalId, personal },
+}: {
+  from?: CallOrigin;
+  topics: UnitCalls;
+}): CallTopicChoices {
+  return {
+    lastWritten: personal && {
+      href: callHref({
+        from,
+        source: { goalId, kind: "personal", scenarioId: personal.scenarioId },
+      }),
+      title: personal.title,
+    },
+    lessons: earlier.map(({ chapterId, title }) => ({
+      href: callHref({ from, source: { chapterId, goalId, kind: "practice" } }),
+      title,
+    })),
+  };
+}
+
+const EXIT_HREFS = {
+  buddy: MENU_URLS.buddy,
+  calls: MENU_URLS.calls,
+  exam: MENU_URLS.exam,
+  plan: MENU_URLS.stages,
+  speaking: MENU_URLS.speaking,
+} as const satisfies Record<Exclude<CallOrigin, "unit">, string>;
+
+function getExitHref({
+  from,
+  source: { chapterId, kind },
+}: {
+  from?: CallOrigin;
+  source: CallSource;
+}) {
+  if (from === "unit") {
+    return `/content/units/${chapterId}`;
+  }
+
+  if (from === "speaking" && kind === "examSpeaking") {
+    return MENU_URLS.speakingExam;
+  }
+
+  return from ? EXIT_HREFS[from] : MENU_URLS.learn;
+}
+
 export function CallClient({
   from,
   page,
   source,
+  topics = null,
   tutor,
   userId,
 }: {
   from?: CallOrigin;
-  page: Preview;
+  page: CallPreviewPage;
   source: CallSource;
+  topics?: UnitCalls | null;
   tutor: Omit<TutorViewer, "goalId">;
   userId: string;
 }) {
@@ -117,14 +173,14 @@ export function CallClient({
     );
   }
 
-  const exitHref = from === "unit" ? `/content/units/${source.chapterId}` : `/${from ?? "today"}`;
-
   return (
     <CallPreview
+      choices={topics && getChoices({ from, topics })}
       page={page}
       source={source}
-      exitHref={exitHref}
+      exitHref={getExitHref({ from, source })}
       rereading={rereading}
+      resultHref={(id) => (from ? `/conversation/${id}?from=${from}` : `/conversation/${id}`)}
       prepare={(body) => noteAppWrite(prepareCallAction(body))}
       reread={(scenarioId) =>
         startRereading(() => {

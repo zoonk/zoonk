@@ -1,12 +1,16 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
-import { CourseChoice } from "@/components/library/course-choice";
+import { findPicture } from "@/components/library/find-picture";
+import { LibraryCourse, type PickedChapters } from "@/components/library/library-course";
+import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
+import { readDraft } from "@/lib/draft-param";
 import { LIBRARY_PATH, PART_PARAM } from "@/lib/library-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getLibraryCourse } from "@/lib/my-library";
 import { getWritingCost } from "@/lib/my-trainings";
 import { leadsPeople } from "@/lib/places";
 import { readyOrMissing } from "@/lib/ready-or-missing";
+import { getVisit } from "@/lib/visit";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -20,7 +24,7 @@ async function readCourse({ params }: Pick<Props, "params">) {
 
   const [seen, cost] = await Promise.all([
     getLibraryCourse({ chapterId, company }),
-    getWritingCost(company),
+    getWritingCost({ company }),
   ]);
 
   return { cost, seen };
@@ -54,6 +58,24 @@ async function getBack({ params }: Pick<Props, "params">) {
   };
 }
 
+async function findPicked({
+  chapter,
+  part,
+}: {
+  chapter: { id: string; title: string } | undefined;
+  part: string | string[] | undefined;
+}): Promise<PickedChapters | null> {
+  if (!chapter || (part !== "chapter" && part !== "tried")) {
+    return null;
+  }
+
+  const tried = part === "tried" ? (await getVisit())?.tried : null;
+
+  return tried?.kind === "library" && tried.chapterIds.includes(chapter.id)
+    ? { chapterIds: tried.chapterIds, title: tried.title }
+    : { chapterIds: [chapter.id], title: chapter.title };
+}
+
 async function Course({ params, searchParams }: Props) {
   const [{ chapter: chapterId }, back, { address, leads, role }, answers, asked] =
     await Promise.all([
@@ -67,15 +89,29 @@ async function Course({ params, searchParams }: Props) {
   const cost = readyOrMissing(answers.cost);
   const seen = readyOrMissing(answers.seen);
 
+  const picked = await findPicked({
+    chapter: seen.chapters.find(({ id }) => id === chapterId),
+    part: asked[PART_PARAM],
+  });
+
   return (
-    <PlaceChildPage back={back} title={seen.course.title}>
+    <PlaceChildPage
+      back={back}
+      header={
+        <ThingHead
+          ground="learn"
+          picture={seen.chapters.map((chapter) => findPicture(chapter)).find(Boolean) ?? null}
+          title={seen.course.title}
+        />
+      }
+    >
       <FreshVisit>
-        <CourseChoice
-          chapterId={chapterId}
+        <LibraryCourse
           company={address}
           cost={cost}
-          isChapter={asked[PART_PARAM] === "chapter"}
+          insteadOf={readDraft(asked)}
           mayGive={leadsPeople({ leads, role })}
+          opensOn={picked}
           seen={seen}
         />
       </FreshVisit>

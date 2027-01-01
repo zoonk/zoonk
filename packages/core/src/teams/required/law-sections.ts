@@ -1,11 +1,13 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { getClock } from "../../requirements/clocks";
 import { listLawsHere, readLawName, readWhoLine } from "../../requirements/laws-here";
 import { ACTIVITIES, type Activity, type LawCard } from "../../requirements/requirement-contract";
 import { wordsSchema } from "../../requirements/requirement-schema";
 import { hasLessons } from "../../requirements/requirements";
 import { type Place } from "../../requirements/where";
+import { type FindPicture } from "../pictures/read-pictures";
 import { getWayHere, wayHereSchema } from "./_utils/way-taught";
 import { roundSchema } from "./often";
 
@@ -16,6 +18,7 @@ const lawSchema = z.object({
   isRead: z.boolean().describe("False where we couldn't read or settle the place's own rule"),
   lessons: z.int().nullable().describe("In our course on it. Null with none ready to give"),
   name: wordsSchema,
+  picture: lessonIconSchema.nullable(),
   rounds: z.array(roundSchema).describe("How often again, one for each of the law's schedules"),
   startsOn: z.iso.date().nullable().describe("The day it starts, while that's ahead"),
   taught: wayHereSchema.describe("How somebody takes it with us: here, or by a person, or not yet"),
@@ -68,12 +71,14 @@ export function toLawSections(
   {
     idOf,
     ours,
+    pictureOf,
     today,
     work,
   }: {
     /** The training of each law that's on the company's list. */
     idOf: ReadonlyMap<string | null, string>;
     ours: Parameters<typeof getWayHere>[1]["ours"];
+    pictureOf: FindPicture;
     today: string;
     work: readonly Activity[];
   },
@@ -89,6 +94,7 @@ export function toLawSections(
         isRead: card.basis !== "maybe",
         lessons: hasLessons(card) && taught === "here" ? card.lessons.length : null,
         name: readLawName(card, place, about.kind === "city" ? about.place.city : undefined),
+        picture: pictureOf({ cardId: card.id, iconId: null }),
         // A city's part of a state's law has dates of its own, which its page says. What no law asks for has none.
         rounds: inCity || about.kind === "noLaw" ? [] : listRounds(card, place),
         startsOn: findStart(card, today),

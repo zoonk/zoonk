@@ -11,9 +11,10 @@ import {
   findPronunciationReviewWords,
   schedulePronunciationReviews,
 } from "../../language/pronunciation/schedule-pronunciation-reviews";
+import { lineRecallSchema } from "../../language/words/line-recall";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
-import { type MistakeLessonReplay } from "../mistake-replay";
+import { type LessonReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
 import { type finishPracticeAnswer } from "./practice-feedback";
@@ -36,8 +37,9 @@ export const spokenPracticeAnswerSchema = z.object({
   }),
   /** The verdict after the drill's rules, which is what counts. */
   isCorrect: z.boolean(),
-  lesson: z.custom<MistakeLessonReplay>((value) => isJsonObject(value)),
+  lesson: z.custom<LessonReplay>((value) => isJsonObject(value)),
   practiceBlockId: z.string().nullable(),
+  recall: lineRecallSchema.optional(),
   /**
    * The run the take was part of, so a take nobody moved past settles its run as the learner's next
    * answer would have.
@@ -130,6 +132,7 @@ export async function recordSpokenPracticeAnswer({
         },
       },
       practiceQuestion: { id: step.id, kind: "lesson" },
+      recall: answer.recall,
       skillId: mistake.skillId,
       stepId: mistake.stepId,
       targetLanguage: lesson.targetLanguage,

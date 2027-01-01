@@ -93,7 +93,7 @@ export function StepRow({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
       className={cn(
-        "border-border [&>svg]:text-muted-foreground flex min-h-11 items-center gap-3 border-b py-2.75 text-sm last:border-b-0 [&>svg]:size-4 [&>svg]:shrink-0",
+        "step-row border-border [&>svg]:text-muted-foreground flex min-h-11 items-center gap-3 border-b py-2.75 text-sm last:border-b-0 [&>svg]:size-4 [&>svg]:shrink-0",
         className,
       )}
       data-slot="step-row"

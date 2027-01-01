@@ -1,19 +1,20 @@
 "use client";
 
-import { Faces } from "@/components/app/faces";
+import { getCompanyPath } from "@/lib/company-paths";
 import { type recordTaught } from "@zoonk/core/teams/required/record-taught";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { FaceStack } from "@zoonk/learn/_components/person-face";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { CheckIcon } from "lucide-react";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { CheckIcon, PrinterIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { Reminder } from "./reminder";
-import { PrintSheets, type WhatsLeft } from "./whats-left";
+import { type WhatsLeft } from "./whats-left";
 import { type Person } from "./who-was-there";
-
-const FACES = 4;
 
 type Recorded = z.output<typeof recordTaught.output>;
 
@@ -123,24 +124,32 @@ export function AfterRoom({
           return (
             <PageSection key={what}>
               <PageSectionTitle className="text-lg">{stillHave(what, ids.size)}</PageSectionTitle>
-              {what === "sheet" ? (
-                <div className="flex items-center justify-between gap-4">
-                  <Faces more={still.length - FACES} people={still.slice(0, FACES)} />
-                  <PrintSheets company={company} trainingId={trainingId} />
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-4">
-                  <Faces more={still.length - FACES} people={still.slice(0, FACES)} />
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <FaceStack people={still} size={40} />
+                {what === "sheet" ? (
+                  <LearnLink
+                    className={buttonVariants({ variant: "outline" })}
+                    href={getCompanyPath(company, `/sheets/${trainingId}`)}
+                  >
+                    <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+                    {t({
+                      description: "A button. Opens certificates to print and sign by hand.",
+                      message: "Print them",
+                    })}
+                  </LearnLink>
+                ) : (
                   <Reminder
                     company={company}
+                    count={still.length}
                     dueOn={null}
                     id={trainingId}
+                    isMain={false}
                     people={still}
                     title={title}
                     today={today}
                   />
-                </div>
-              )}
+                )}
+              </div>
             </PageSection>
           );
         })}

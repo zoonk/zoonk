@@ -45,24 +45,10 @@ function check(about: string, covers: string, rightAt: number) {
   };
 }
 
-function lesson(place: string, covers: string) {
-  const explain = (part: string) => ({
-    content: { text: `At the ${place}, the ${part} comes first, since it holds you.`, title: part },
-    covers: [covers],
-    idea: 0,
-    kind: "explanation",
-  });
-
+function lesson(at: string, covers: string) {
   return {
-    ideas: [{ label: `At the ${place}`, text: `What moves at the ${place} gets fixed first.` }],
-    screens: [
-      { content: { text: `Ana climbs at the ${place}.`, variant: "text" }, kind: "hook" },
-      explain("ladder"),
-      check(`${place} door`, covers, 0),
-      explain("floor"),
-      check(`${place} wall`, covers, 1),
-      { kind: "summary" },
-    ],
+    covers: { [at]: [covers] },
+    drawn: { parts: null, program: "x", words: { text: "What moves gets fixed first." } },
   };
 }
 
@@ -71,8 +57,8 @@ function course() {
     card: "ladders",
     language: "en",
     lessons: [
-      { lesson: 1, ...lesson("shop", "feet") },
-      { lesson: 2, ...lesson("yard", "reach") },
+      { lesson: 1, ...lesson("cases.0", "feet") },
+      { lesson: 2, ...lesson("first.0", "reach") },
     ],
     questions: {
       screens: Array.from({ length: 10 }, (_, index) =>
@@ -91,11 +77,11 @@ function problemsOf(change: (file: Course) => unknown): string {
   return checkLessonFile(parsed, ladderCard()).join("\n");
 }
 
-function screenOf(file: Course, index: number, at = 0) {
-  const screen = file.lessons[at]?.screens[index];
+function question(file: Course, index: number) {
+  const screen = file.questions.screens[index];
 
   if (!screen) {
-    throw new Error("Expected a screen");
+    throw new Error("Expected a question");
   }
 
   return screen;
@@ -109,39 +95,35 @@ describe(checkLessonFile, () => {
   it.each<[string, (file: Course) => unknown, string]>([
     ["a lesson left out", (file) => file.lessons.pop(), "lesson 2 is missing"],
     [
-      "a line of the law that only a question names",
-      (file) => {
-        Object.assign(screenOf(file, 1), { covers: undefined });
-        Object.assign(screenOf(file, 3), { covers: undefined });
-      },
+      "a line of the law a lesson only has them try",
+      (file) => Object.assign(file.lessons[0] ?? {}, lesson("practice.0", "feet")),
       'lesson 1: no screen teaches "feet"',
     ],
-    ["too short a lesson", (file) => file.lessons[0]?.screens.splice(3, 1), "5 screens"],
     [
       "a right answer that's always first",
-      (file) => Object.assign(screenOf(file, 4), check("shop wall", "feet", 0)),
+      (file) =>
+        Object.assign(file.questions, {
+          screens: file.questions.screens.map((_, index) =>
+            check(`stop ${String(index)}`, index % 2 === 0 ? "feet" : "reach", 0),
+          ),
+        }),
       "always the first one",
     ],
     [
       "one question asked twice",
-      (file) => Object.assign(screenOf(file, 2), check("yard door", "feet", 0)),
+      (file) => Object.assign(question(file, 2), check("stop 4", "feet", 0)),
       "the same question twice",
-    ],
-    [
-      "the same words in two lessons",
-      (file) => Object.assign(screenOf(file, 1), { content: screenOf(file, 1, 1).content }),
-      "the same words in both",
     ],
     [
       "a promise about the law",
       (file) =>
-        Object.assign(screenOf(file, 1), { content: { text: "Now your shop meets the law." } }),
+        Object.assign(file.lessons[0]?.drawn.words ?? {}, { text: "Now your shop meets the law." }),
       '"meets the law" promises',
     ],
     [
-      "a screen our AI would check",
+      "a question our AI would check",
       (file) =>
-        Object.assign(screenOf(file, 4), {
+        Object.assign(question(file, 4), {
           content: { acceptedAnswers: ["feet"], explanation: "Feet.", question: "What's first?" },
           kind: "typedAnswer",
         }),
@@ -151,5 +133,12 @@ describe(checkLessonFile, () => {
     ["a language of another place", (file) => Object.assign(file, { language: "pt" }), "language:"],
   ])("refuses %s", (_, change, problem) => {
     expect(problemsOf(change)).toContain(problem);
+  });
+
+  it("takes no lesson in screens, as they were before drawings", () => {
+    const { questions, ...file } = course();
+    const old = { ...file, lessons: [{ lesson: 1, ...questions }], questions };
+
+    expect(lessonFileSchema.safeParse(old).success).toBe(false);
   });
 });

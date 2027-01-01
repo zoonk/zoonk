@@ -6,6 +6,7 @@ import { listDocuments } from "@zoonk/core/teams/documents/list-documents";
 import { seeDocumentPage } from "@zoonk/core/teams/documents/see-document-page";
 import { listNotes, seeNote } from "@zoonk/core/teams/notes/answer-notes";
 import { listProposals, seeProposal } from "@zoonk/core/teams/proposals/see-proposals";
+import { listGoing } from "@zoonk/core/teams/trainings/list-going";
 import { listPoints } from "@zoonk/core/teams/trainings/list-points";
 import { listTrainings } from "@zoonk/core/teams/trainings/list-trainings";
 import { seeCourseChanges } from "@zoonk/core/teams/trainings/see-course-changes";
@@ -19,6 +20,12 @@ type OfTraining = { company: string; trainingId: string };
 export async function getTrainings(company: string) {
   "use cache: private";
   return askTeams(listTrainings, { company, input: {} });
+}
+
+/** How each goes, for whoever leads people. */
+export async function getGoing(company: string) {
+  "use cache: private";
+  return askTeams(listGoing, { company, input: {} });
 }
 
 export async function getTraining({ company, trainingId }: OfTraining) {
@@ -47,9 +54,16 @@ export async function getCourseChanges({ company, trainingId }: OfTraining) {
   return askTeams(seeCourseChanges, { company, input: { trainingId } });
 }
 
-export async function getWritingCost(company: string) {
+/** With `trainingId`, what it costs to write in that one. */
+export async function getWritingCost({
+  company,
+  trainingId,
+}: {
+  company: string;
+  trainingId?: string;
+}) {
   "use cache: private";
-  return askTeams(seeWritingCost, { company, input: {} });
+  return askTeams(seeWritingCost, { company, input: { trainingId } });
 }
 
 export async function getDocuments(company: string) {

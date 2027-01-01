@@ -12,7 +12,9 @@ import { hearLine } from "../../practice/hear-line";
 import { listMyPractices } from "../../practice/list-practices";
 import { READY_SITUATIONS } from "../../practice/ready/ready-situations";
 import { writeOurTrainings } from "../_test-utils/our-trainings";
+import { startPaying } from "../_test-utils/paying-team";
 import { signedInAs } from "../_test-utils/sign-in";
+import { makeCourse, readHolds } from "../_test-utils/teams-courses";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
 import { findOurCompany } from "../our-company";
@@ -320,7 +322,7 @@ describe("trying it before an account", () => {
     expect(again).toStrictEqual(brought);
     expect(moved.map(({ id }) => id)).toStrictEqual([run]);
     expect(lines).toBe(1);
-    expect(JSON.stringify(mine)).toContain("Hard feedback to someone you like");
+    expect(JSON.stringify(mine)).toContain("Lina Costa");
 
     await expect(
       client.$count(tables.teamsSituations, matching.teamsSituations({ isOpen: true, readyId })),
@@ -329,5 +331,40 @@ describe("trying it before an account", () => {
     await expect(
       client.$count(tables.teamsAssignments, eq(tables.teamsAssignments.kind, "situation")),
     ).resolves.toBe(given);
+  });
+
+  it("takes one of our courses to a company only when none of it is left to write", async () => {
+    const [visitor, world] = await Promise.all([makeVisitor(), makeTeamsWorld({ isPaid: false })]);
+    await startPaying(world);
+
+    const [written, unwritten] = await Promise.all([
+      makeCourse({ organizationId: null }),
+      makeCourse({ contentStatus: "pending", organizationId: null }),
+    ]);
+
+    const bring = ({ chapterIds, courseId }: typeof written) =>
+      signedInAs(world.people.writer.userId, () =>
+        visitor.as(() =>
+          bringVisit({
+            company: world.address,
+            visit: {
+              need: "use Excel better",
+              tried: { chapterIds, courseId, kind: "library", title: "Excel" },
+            },
+          }),
+        ),
+      );
+
+    const before = await world.db.$count(tables.teamsTrainings);
+
+    await expect(bring(unwritten)).resolves.toStrictEqual({
+      chapterId: unwritten.chapterIds[0],
+      kind: "library",
+    });
+
+    await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
+    await expect(world.db.$count(tables.teamsTrainings)).resolves.toBe(before);
+    await expect(bring(written)).resolves.toMatchObject({ kind: "course" });
+    await expect(readHolds(world.organizationId)).resolves.toStrictEqual([]);
   });
 });

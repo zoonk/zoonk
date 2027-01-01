@@ -72,6 +72,6 @@ describe(screenMockSet, () => {
       }),
     );
 
-    expect(checked).toMatchObject({ items: items.slice(1), mockOnly: true });
+    expect(checked).toMatchObject({ heldFor: "mock", items: items.slice(1) });
   });
 });

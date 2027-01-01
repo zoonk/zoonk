@@ -1,4 +1,5 @@
 import "server-only";
+import { getBaseLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
@@ -189,7 +190,13 @@ function buildSystemPrompt({ language, practicedLanguage }: GradeTypedAnswerPara
     template: practicedLanguage
       ? selectPromptVariants({
           template: languagePracticeSystemPrompt,
-          variants: { twoScripts: getReadingScripts(practicedLanguage).length > 0 },
+          variants: {
+            kana: getBaseLanguage(practicedLanguage) === "ja",
+            romanized:
+              usesNonLatinScript(practicedLanguage) &&
+              getReadingScripts(practicedLanguage).length === 0,
+            twoScripts: getReadingScripts(practicedLanguage).length > 0,
+          },
         })
       : basePrompt,
   });

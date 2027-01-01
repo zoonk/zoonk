@@ -23,17 +23,23 @@ function toAllowance(item: AllowanceItem): Allowance | null {
   return binding ?? null;
 }
 
-/** A free learner's allowance of one kind, once few enough are left to plan around. */
+/** A free learner's allowance of one kind, once few enough are left to plan around, and a guest's with `guests`. */
 export function findShownAllowance({
   allowance,
+  guests = false,
   kind,
 }: {
   allowance: Pick<LearnerAllowance, "items" | "tier"> | null | undefined;
+  guests?: boolean;
   kind: AllowanceItem["kind"];
 }): { allowance: Allowance; limit: HelpLimit | null } | null {
   const item = allowance?.items.find((entry) => entry.kind === kind);
 
-  if (!allowance || allowance.tier !== "free" || !item || item.remaining === null) {
+  if (!allowance || !item || item.remaining === null) {
+    return null;
+  }
+
+  if (allowance.tier !== "free" && !(guests && allowance.tier === "guest")) {
     return null;
   }
 

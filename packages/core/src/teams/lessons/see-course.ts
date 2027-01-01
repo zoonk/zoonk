@@ -1,17 +1,22 @@
-import "server-only";
 import { db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { notThere } from "../access/teams-answer";
+import { shownPersonSchema } from "../people/person-look-contract";
+import { drawnPersonSchema, readDrawnPerson } from "../pictures/drawn-person";
+import { readPictures } from "../pictures/read-pictures";
 import { readCompanyWords } from "../required/company-part";
 import { excuseSchema, readExcuse } from "../required/read-excuse";
 import { WORK_NEEDS, type WorkNeed } from "../work/work-facts";
 import { readTimeZone } from "./_utils/read-returns";
 import { readDoneAlone } from "./count-alone";
-import { type Given, findGiven, getGivenId, openCourse } from "./given";
+import { type Given, type GivenLesson, findGiven, getGivenId, openCourse } from "./given";
 import { readNeeds } from "./read-needs";
 import { findGoing } from "./write-ahead";
 
@@ -25,7 +30,10 @@ const lessonSchema = z.object({
   isKnown: z.boolean(),
   isStarted: z.boolean(),
   isWritten: z.boolean(),
+  /** What it lets somebody do, under its name. */
+  line: z.string().nullable(),
   minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
 });
 
@@ -42,20 +50,62 @@ async function readPractice(
   }
 
   const { id, title } = situation;
+  const picture = (await readPictures([situation]))(situation);
+  const who = readDrawnPerson(situation);
 
   if (work) {
     const isDone = work.practicedOn !== null;
 
     return isDone || needs.includes("practice")
-      ? { isDone, situationId: id, title, workId: work.id }
+      ? { isDone, picture, situationId: id, title, who, workId: work.id }
       : null;
   }
 
   const company = await database.query.teamsCompanies.findFirst();
 
   return company?.chatsOn || company?.callsOn
-    ? { isDone: false, situationId: id, title, workId: null }
+    ? { isDone: false, picture, situationId: id, title, who, workId: null }
     : null;
+}
+
+async function showGiver(
+  database: OwnDb,
+  giver: { id: string; name: string } | undefined,
+): Promise<z.output<typeof shownPersonSchema> | null> {
+  if (!giver) {
+    return null;
+  }
+
+  const lookOf = await database.findLooks([giver.id]);
+  return { ...giver, look: lookOf(giver.id) };
+}
+
+function toShownLesson(
+  { chapterId, id, isCheck, isKnown, minutes, part, title, version }: GivenLesson,
+  {
+    covers,
+    going,
+  }: {
+    covers: Awaited<ReturnType<typeof loadLessonCovers>>;
+    going: Awaited<ReturnType<typeof findGoing>>;
+  },
+) {
+  const cover = covers.get(id);
+
+  return {
+    chapterId,
+    id,
+    isCheck,
+    isDone: Boolean(part?.doneAt),
+    isGoing: going.has(id),
+    isKnown: isKnown && !part?.doneAt,
+    isStarted: Boolean(part?.lastSeenAt ?? part?.place),
+    isWritten: version !== null,
+    line: cover?.line || null,
+    minutes,
+    picture: cover?.picture ?? null,
+    title,
+  };
 }
 
 export const seeCourse = defineOwnRead({
@@ -70,17 +120,20 @@ export const seeCourse = defineOwnRead({
     doneOn: z.date().nullable(),
     dueOn: z.date().nullable(),
     excuse: excuseSchema.nullable(),
-    givenBy: z.string().nullable(),
+    givenBy: shownPersonSchema.nullable(),
     givenId: uuidSchema(),
     isRequired: z.boolean(),
     keptBy: z.string().nullable(),
     language: z.string(),
     lessons: z.array(lessonSchema),
+    picture: lessonIconSchema.nullable(),
     practice: z
       .object({
         isDone: z.boolean(),
+        picture: lessonIconSchema.nullable(),
         situationId: uuidSchema(),
         title: z.string(),
+        who: drawnPersonSchema.nullable(),
         workId: uuidSchema().nullable(),
       })
       .nullable(),
@@ -116,6 +169,16 @@ export const seeCourse = defineOwnRead({
     ]);
 
     const today = getDateInTimeZone({ date: now, timeZone });
+
+    const [pictureOf, covers, givenBy] = await Promise.all([
+      readPictures([training]),
+      loadLessonCovers({ lessonIds: lessons.map(({ id }) => id) }),
+      showGiver(
+        database,
+        names.find(({ id }) => id === assignment?.givenById),
+      ),
+    ]);
+
     const nameOf = (id?: string | null) => names.find((person) => person.id === id)?.name ?? null;
 
     return {
@@ -131,25 +194,13 @@ export const seeCourse = defineOwnRead({
         work && !work.doneOn
           ? await readExcuse({ organizationId, personId: actor.personId, today, work })
           : null,
-      givenBy: nameOf(assignment?.givenById),
+      givenBy,
       givenId: getGivenId(opened),
       isRequired: training.cardId !== null,
       keptBy: nameOf(training.keeperId),
       language,
-      lessons: lessons.map(
-        ({ chapterId, id, isCheck, isKnown, minutes, part, title, version }) => ({
-          chapterId,
-          id,
-          isCheck,
-          isDone: Boolean(part?.doneAt),
-          isGoing: going.has(id),
-          isKnown: isKnown && !part?.doneAt,
-          isStarted: Boolean(part?.lastSeenAt ?? part?.place),
-          isWritten: version !== null,
-          minutes,
-          title,
-        }),
-      ),
+      lessons: lessons.map((lesson) => toShownLesson(lesson, { covers, going })),
+      picture: pictureOf(training),
       practice: await readPractice(database, {
         needs: (work && needs.get(work.id)) ?? [],
         training,

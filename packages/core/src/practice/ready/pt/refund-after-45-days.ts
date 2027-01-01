@@ -9,6 +9,7 @@ export const refundAfter45DaysPt: PracticePage = {
   person: {
     about: "educado e teimoso",
     age: 34,
+    face: "refund-after-45-days",
     gender: "man",
     name: "Tomás Ribeiro",
     relation: "um cliente",

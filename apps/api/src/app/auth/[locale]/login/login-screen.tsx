@@ -1,6 +1,6 @@
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
-import { Login, LoginDivider, LoginFooter } from "@/components/login";
+import { Login, LoginDivider, LoginFooter, LoginSocial } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { getMainPageUrl } from "@zoonk/utils/url";
@@ -9,6 +9,7 @@ import { type ReactNode } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
 import { getReturnAppUrl } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
+import { PasskeyLogin } from "./passkey-login";
 import { SocialLogin } from "./social-login";
 import { USAGE_DATA_SCRIPT } from "./usage-data-script";
 
@@ -25,7 +26,6 @@ function linkTo(href: string) {
 export async function LoginScreen({
   company,
   expired,
-  isJoining = false,
   searchParams,
 }: {
   /** The company whose site sent the person, with how its own screen starts. */
@@ -38,8 +38,6 @@ export async function LoginScreen({
     title: string;
   };
   expired: boolean;
-  /** They came by the link their company sent. */
-  isJoining?: boolean;
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
@@ -60,16 +58,6 @@ export async function LoginScreen({
           <AuthTitle>{company?.title ?? t("Log in or create an account")}</AuthTitle>
           {company?.notice}
 
-          {isJoining && (
-            <AuthDescription>
-              {t({
-                description:
-                  "On the login of somebody who opened the link their company sent, and may have no email from work.",
-                message: "Your own email is fine, or your phone’s Google or Apple account.",
-              })}
-            </AuthDescription>
-          )}
-
           {expired && (
             <AuthDescription className="text-destructive-text" role="status">
               {t("Logging in took too long. Try again.")}
@@ -77,7 +65,10 @@ export async function LoginScreen({
           )}
         </AuthHeader>
 
-        <SocialLogin />
+        <LoginSocial>
+          <SocialLogin />
+          <PasskeyLogin />
+        </LoginSocial>
 
         <LoginDivider>{t("Or")}</LoginDivider>
 

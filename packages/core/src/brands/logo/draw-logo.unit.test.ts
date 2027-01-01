@@ -56,6 +56,22 @@ async function colorAt(image: Buffer, { x, y }: { x: number; y: number }) {
   return { blue, green, red };
 }
 
+/** A red square in the middle of a wide picture. */
+async function drawWide(background: string) {
+  const picture = await sharp({ create: { background, channels: 3, height: 100, width: 300 } })
+    .composite([
+      {
+        input: { create: { background: "#c80000", channels: 3, height: 60, width: 60 } },
+        left: 120,
+        top: 20,
+      },
+    ])
+    .png()
+    .toBuffer();
+
+  return drawLogo(picture, { crops: true });
+}
+
 const CORNER = { x: 0, y: 0 };
 const MIDDLE = { x: 0.5, y: 0.5 };
 
@@ -119,5 +135,22 @@ describe(drawLogo, () => {
     ],
   ])("refuses an SVG with %s, which could hold the server for minutes", async (_, file) => {
     await expect(drawLogo(file)).rejects.toThrow("plain shapes");
+  });
+
+  it("cuts a product's photo to the square, and still leaves room around its icon", async () => {
+    const [photo, icon] = await Promise.all([drawWide("#0000c8"), drawWide("#ffffff")]);
+
+    const [side, middle] = await Promise.all([
+      colorAt(photo.image, CORNER),
+      colorAt(photo.image, MIDDLE),
+    ]);
+
+    expect(side.blue).toBeGreaterThan(150);
+    expect(middle.red).toBeGreaterThan(150);
+    expect(photo.edge).toBe(100);
+
+    const corner = await colorAt(icon.image, CORNER);
+
+    expect(Math.min(corner.red, corner.green, corner.blue)).toBeGreaterThan(250);
   });
 });

@@ -39,7 +39,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
     var lesson = try markedLesson()
     lesson.scripts = ReadingScripts(
-      language: "sr", current: nil,
+      language: "sr", current: ReadingScript(rawValue: "Cyrl"),
       choices: [
         Components.Schemas.ScriptChoice(
           code: try XCTUnwrap(ReadingScript(rawValue: "Cyrl")), name: "Cyrillic", sample: "Здраво"),
@@ -963,19 +963,20 @@ final class LessonPlayerLoadingTests: XCTestCase {
     }
     await transport.release()
     await loading.value
-    XCTAssertEqual(store.state?.run, .refused(.failed))
+    XCTAssertTrue(store.hasUnsavedAnswers)
+    XCTAssertEqual(store.state?.currentStep?.id, "three")
 
-    let retrying = Task { await store.load() }
-    await waitUntil { store.state?.currentStep?.id == "three" }
+    let retrying = Task { await store.ensureRun() }
     await startRequested(transport, count: 2)
     XCTAssertEqual(store.state?.currentStep?.id, "three")
     XCTAssertEqual(store.state?.results["one"]?.isCorrect, true)
     XCTAssertEqual(store.state?.results["two"]?.isCorrect, true)
     await transport.release()
-    await retrying.value
+    _ = await retrying.value
     await waitUntil { store.held.isEmpty }
     let checks = await transport.checks
     XCTAssertEqual(checks.sorted(), ["one in run", "two in run"])
+    XCTAssertFalse(store.hasUnsavedAnswers)
     XCTAssertEqual(store.state?.runId, "run")
     XCTAssertEqual(store.state?.currentStep?.id, "three")
   }
@@ -995,9 +996,9 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.completion?.status, .saving)
     await transport.release()
     await loading.value
-    XCTAssertEqual(store.state?.run, .refused(.failed))
+    await waitUntil { store.state?.completion?.status == .failed }
 
-    let retrying = Task { await store.load() }
+    let retrying = Task { await store.finish() }
     await startRequested(transport, count: 2)
     await transport.release()
     await retrying.value
@@ -1006,26 +1007,6 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.screen, .playing)
     XCTAssertEqual(store.state?.phase, .completed)
     await waitUntil { store.state?.completion?.status != .saving }
-  }
-
-  func testRetryingStartShowsProgressAndHidesRetry() async throws {
-    let transport = OpeningStartTransport(holds: true, failingStarts: [1])
-    let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)
-    let loading = Task { await store.load() }
-    await startRequested(transport)
-    await transport.release()
-    await loading.value
-    XCTAssertEqual(store.state?.run, .refused(.failed))
-
-    let retrying = Task { await store.load() }
-    await startRequested(transport, count: 2)
-    let retried = await transport.count
-    XCTAssertEqual(retried, 2)
-    XCTAssertEqual(store.screen, .playing)
-    XCTAssertNotEqual(
-      store.state?.run, .refused(.failed), "the retried start still shows the failed screen")
-    await transport.release()
-    await retrying.value
   }
 
   func testAServerCheckShowsItIsCheckingWhileTheRunStarts() async throws {
@@ -1168,7 +1149,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(store.state?.phase, .feedback)
   }
 
-  func testAnAnswerGivenBeforeAFailedStartKeepsItsScreenAfterTryAgain() async throws {
+  func testAnAnswerGivenBeforeAFailedStartKeepsItsScreenOnceItStarts() async throws {
     let transport = OpeningStartTransport(
       holds: true, failingStarts: [1], runAnswers: runAnswers(["one", "two"]))
     let store = try openingPlayer(checkLesson(["one", "two", "three"]), transport: transport)
@@ -1178,12 +1159,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
     store.select(.check(optionId: "right"))
     await transport.release()
     await loading.value
-    XCTAssertEqual(store.state?.run, .refused(.failed))
+    XCTAssertEqual(store.state?.currentStep?.id, "one")
 
-    let retrying = Task { await store.load() }
+    let retrying = Task { await store.ensureRun() }
     await startRequested(transport, count: 2)
     await transport.release()
-    await retrying.value
+    _ = await retrying.value
 
     XCTAssertEqual(store.state?.runId, "run")
     XCTAssertEqual(store.state?.currentStep?.id, "one")
@@ -1363,6 +1344,59 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reads, 1)
   }
 
+  /// A language lesson opens with the words due today, so an older copy never plays first.
+  func testALanguageLessonReadBeforeItsWordsMovedIsReadAgain() async throws {
+    let cache = AppCache(session: SessionStore.preview(account: .planTestAccount))
+    var reads = 0
+    var day = "today"
+    let steps = try dictationLesson().steps
+    let content: Resource<LessonLoad> = cache.resource(audience: .viewer, domains: [.learnerModel])
+    { _ in
+      reads += 1
+      return .ready(
+        PlayableLesson(
+          id: "lesson", title: "A lesson", language: "en", targetLanguage: "es", chapterTitle: nil,
+          steps: Array(steps.dropFirst()), openers: reads == 1 ? Array(steps.prefix(1)) : [],
+          readOn: day, summary: nil, tutorSuggestions: []))
+    }
+    await content.load()
+
+    func open() async -> [String] {
+      let store = player(
+        cache: cache, content: content,
+        transport: OpeningStartTransport(holds: false, clockIds: [nil]))
+      await store.load()
+      return store.state?.openerIds ?? []
+    }
+
+    let first = await open()
+    XCTAssertEqual(first, ["dictation"])
+    XCTAssertEqual(reads, 1)
+
+    cache.invalidate([.learnerModel])
+    let afterALesson = await open()
+    XCTAssertEqual(afterALesson, [])
+    XCTAssertEqual(reads, 2)
+
+    day = "yesterday"
+    await content.refresh()
+    day = "today"
+    _ = await open()
+    XCTAssertEqual(reads, 4)
+  }
+
+  func testOnlyAnOpenersRecordingNamesTheRunItOpens() async throws {
+    var lesson = try dictationLesson()
+    lesson.openers = [try XCTUnwrap(checkLesson(["opener"]).steps.first)]
+    let store = openingPlayer(
+      lesson, transport: OpeningStartTransport(holds: false, clockIds: [nil]))
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "opener")
+    XCTAssertEqual(store.openedRun(on: "opener"), "run")
+    XCTAssertNil(store.openedRun(on: "dictation"))
+  }
+
   func testGenerationCompletionRefreshesTheCachedOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
@@ -1512,6 +1546,23 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertNil(store.startingOffer(about: "first"))
   }
 
+  /// A long pause offers the buddy's help on that visit to the screen, until the learner opens it.
+  func testAPauseOffersHelpUntilTheLearnerOpensTheBuddyOrLeavesTheScreen() async throws {
+    let store = try openingPlayer(
+      markedLesson(), transport: HeldAnswersTransport(runAnswers: "[]"))
+    await store.load()
+    store.isPaused = true
+    XCTAssertTrue(store.offersHelp)
+
+    store.continueLesson()
+    store.goBack()
+    XCTAssertFalse(store.offersHelp, "coming back starts a new pause")
+
+    store.isPaused = true
+    store.ask()
+    XCTAssertFalse(store.offersHelp)
+  }
+
   /// Loading the lesson again (a session renewed for the same learner) starts every answer over,
   /// so what was done on a canvas starts over with it.
   func testALessonLoadedAgainStartsItsCanvasWorkOver() async throws {
@@ -1574,7 +1625,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(refusal.limit, .usedUp(tier: .free, availableAt: availableAt))
     XCTAssertEqual(
       refusal.limit?.words(.explanations, now: availableAt.addingTimeInterval(-30 * 86_400)).said,
-      "You’ve used your explanations. More on December 20, or subscribe to keep going.")
+      "You’ve used your explanations. More on December 20.")
   }
 
   /// A lesson to try might be under the learner's finger as lesson 1 gets written.
@@ -1713,7 +1764,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     left.continueLesson()
     left.select(.typedAnswer(text: "It grew there"))
     await left.check()
-    await waitUntil { left.state?.run == .refused(.failed) }
+    await waitUntil { left.hasUnsavedAnswers }
     left.leave()
 
     let opened = try checksPlayer(

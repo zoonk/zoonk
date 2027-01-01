@@ -16,26 +16,31 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { finishLibraryGeneration } from "../claims/generation-claim";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { cleanLanguageLesson } from "./_utils/clean-language-lesson";
-import {
-  buildLanguageActivities,
-  listDroppedLanguageActivities,
-} from "./_utils/language-lesson-activities";
+import { listDroppedChats } from "./_utils/language-lesson-activities";
 import {
   type LanguageLessonInputs,
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
+import { withOneSpelling } from "./_utils/one-spelling";
+import { withOneWording } from "./_utils/one-wording";
+import { withWrongOptions } from "./_utils/pick-wrong-options";
+import { readPhrase } from "./_utils/read-phrase";
 import { saveLanguageLesson } from "./_utils/save-language-lesson";
 import {
   type SharedVocabulary,
   saveBankWords,
   saveSharedVocabulary,
 } from "./_utils/shared-vocabulary";
+import { readTileRomanizations, readWordSounds } from "./_utils/tile-romanizations";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
 
-const MIN_SENTENCES = 2;
+/**
+ * On its own or in a chat: a first lesson's one line can be enough beside what its chat asks for.
+ */
+const MIN_LINES = 2;
 
 export type LanguageLessonDraft = {
   inputs: LanguageLessonInputs;
@@ -82,33 +87,89 @@ function withSharedIds({
   };
 }
 
+/** What the lesson's code checks and the options code picks read of its inputs. */
+export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings" | "knownSpellings"> & {
+  learnerLanguage: string;
+  targetLanguage: string;
+  writerInput: Pick<
+    LanguageLessonInputs["writerInput"],
+    | "chapterLines"
+    | "chapterWording"
+    | "chapterWords"
+    | "chaptersBefore"
+    | "firstLesson"
+    | "knownWords"
+    | "lastWords"
+    | "level"
+    | "scene"
+    | "theirLines"
+  >;
+};
+
+/** Where the lesson sits, for the rules of its stage. */
+export function readLessonPlace({
+  learnerLanguage,
+  targetLanguage,
+  writerInput,
+}: Pick<WrittenLessonInputs, "learnerLanguage" | "targetLanguage" | "writerInput">) {
+  return { ...writerInput, learnerLanguage, targetLanguage };
+}
+
+function cleanAndPick({
+  content,
+  inputs,
+}: {
+  content: LanguageLessonContent;
+  inputs: WrittenLessonInputs;
+}): LanguageLessonContent {
+  const place = readLessonPlace(inputs);
+
+  const cleaned = cleanLanguageLesson({
+    content,
+    knownReadings: inputs.knownReadings,
+    knownWords: place.chapterWords ?? [],
+    sameLanguage: isSameLanguage(inputs),
+    targetLanguage: inputs.targetLanguage,
+  });
+
+  const worded = withOneWording({ content: cleaned, place });
+  const spelled = withOneSpelling({ content: worded, known: inputs.knownSpellings, place });
+  const picked = withWrongOptions({ content: spelled, place });
+  return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
+}
+
 function checkWrittenLanguageLesson({
   content,
   inputs,
 }: {
   content: LanguageLessonContent;
-  inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage" | "knownReadings"> & {
-    writerInput: Pick<LanguageLessonInputs["writerInput"], "knownWords">;
-  };
+  inputs: WrittenLessonInputs;
 }) {
-  const cleaned = cleanLanguageLesson({
-    content,
-    knownReadings: inputs.knownReadings,
-    knownWords: inputs.writerInput.knownWords ?? [],
-    sameLanguage: isSameLanguage(inputs),
-    targetLanguage: inputs.targetLanguage,
-  });
+  const cleaned = cleanAndPick({ content, inputs });
+
+  // A scene teaches no word and no pattern.
+  const teaches =
+    inputs.writerInput.scene === true || (cleaned.words.length > 0 && Boolean(cleaned.tip?.title));
+
+  const lines = listLessonSentences({ content: cleaned, targetLanguage: inputs.targetLanguage });
 
   const usable =
-    cleaned.words.length > 0 &&
-    cleaned.sentences.length >= MIN_SENTENCES &&
-    Boolean(cleaned.tip.title) &&
-    cleaned.tip.steps.length > 0;
+    teaches &&
+    cleaned.sentences.length > 0 &&
+    lines.length >= MIN_LINES &&
+    cleaned.tip?.steps.length !== 0;
 
   // Optional screens have their own checks and can be left out without losing the lesson.
-  const problems = findLessonTextProblems({ ...cleaned, conversation: null, patternTable: null });
+  const problems = findLessonTextProblems({
+    ...cleaned,
+    answer: null,
+    conversation: null,
+    patternTable: null,
+    secondConversation: null,
+  });
 
-  const blocking = problems.map((problem) => ({
+  // A word is also a wrong choice beside the others, so one tag would be reported for each.
+  const blocking = [...new Set(problems)].map((problem) => ({
     code: "unrenderedText",
     problem,
     screen: null,
@@ -167,7 +228,7 @@ export async function writeLanguageLessonDraft({
   const { blocking, lesson } = checkWrittenLanguageLesson({ content: written.data, inputs });
 
   const dropped = lesson
-    ? listDroppedLanguageActivities({ content: lesson, targetLanguage: inputs.targetLanguage })
+    ? listDroppedChats({ content: lesson, targetLanguage: inputs.targetLanguage })
     : [];
 
   await recordLessonQualityDecision({
@@ -212,12 +273,18 @@ export async function storeLanguageLessonDraft({
   const { inputs, lesson: content, provenance } = draft;
   const organization = await getSharedOrganization();
 
-  const { conversation } = buildLanguageActivities({
-    content,
-    targetLanguage: inputs.targetLanguage,
-  });
+  const sentences = listLessonSentences({ content, targetLanguage: inputs.targetLanguage });
 
-  const sentences = listLessonSentences(content, conversation);
+  // A wrong tile can come from a line of an earlier lesson, which its own lines don't sound out.
+  const earlier = (inputs.writerInput.chapterWording ?? []).map(({ romanization, text }) => ({
+    line: text,
+    romanization: romanization ?? null,
+  }));
+
+  const romanizations = new Map([
+    ...readWordSounds(earlier),
+    ...readTileRomanizations({ ...content, sentences }),
+  ]);
 
   const shared = await saveSharedVocabulary({
     content: { ...content, sentences },
@@ -237,8 +304,9 @@ export async function storeLanguageLessonDraft({
         content.sentences.includes(sentence),
       ),
     },
-    learnerLanguage: inputs.learnerLanguage,
-    targetLanguage: inputs.targetLanguage,
+    place: readLessonPlace(inputs),
+    romanizationOf: (text) =>
+      readPhrase({ knownReadings: inputs.knownReadings, romanizations, text }),
   });
 
   const toKey = (word: string) => normalizeWordKey({ language: inputs.targetLanguage, word });
@@ -247,6 +315,7 @@ export async function storeLanguageLessonDraft({
   const bankWordIds = await saveBankWords({
     organizationId: organization.id,
     provenance,
+    romanizations,
     targetLanguage: inputs.targetLanguage,
     texts: listVoicedBankWords({ sentences: stored.sentencesById, steps }).filter(
       (word) => !lessonWordKeys.has(toKey(word)),
@@ -267,6 +336,7 @@ export async function storeLanguageLessonDraft({
       sentenceIds: stored.sentenceIds,
       skillId: inputs.skillId,
       steps,
+      targetLanguage: inputs.targetLanguage,
       wordIds: stored.wordIds,
     },
     silent,

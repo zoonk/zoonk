@@ -2,8 +2,6 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.GoalBlock
@@ -31,6 +29,10 @@ data class PathStop(
     /** Null when its kind names it. */
     val title: String? = null,
     val summary: String? = null,
+    val picture: com.zoonk.api.models.LessonIcon? = null,
+    val line: String? = null,
+    /** The review they asked for when lessons felt too hard. */
+    val easier: Boolean = false,
     val minutes: Int? = null,
     val questions: Int? = null,
     val number: Int? = null,
@@ -39,6 +41,7 @@ data class PathStop(
     val fullPaper: Boolean = false,
     val paper: GoalStopPaper? = null,
     val canSkip: Boolean = false,
+    val canSkipTopic: Boolean = false,
     /** The lesson cap that holds it: a lesson the learner hasn't started, once their lesson starts are used up. */
     val hold: Limit.Reached? = null,
     val writing: Boolean = false,
@@ -55,6 +58,9 @@ data class PathStop(
 
     val isOver: Boolean
         get() = status == StopStatus.Done || status == StopStatus.Skipped || status == StopStatus.Known
+
+    /** What a lesson shows in color with a check: one that was skipped is over and wasn't learned. */
+    val isLearned: Boolean get() = status == StopStatus.Done || status == StopStatus.Known
 
     val isOpen: Boolean get() = status == StopStatus.Todo || status == StopStatus.Active
 
@@ -112,7 +118,7 @@ sealed interface NextLevel {
     ) : NextLevel
 }
 
-/** What comes next in a goal, as Today, Up next and onboarding's last screen draw it. */
+/** What comes next in a goal, as Learn, Up next and onboarding's last screen draw it. */
 @Immutable
 sealed interface GoalNextView {
     /** The goal's exam in its last 30 days, in every state; null outside them. */
@@ -128,10 +134,7 @@ sealed interface GoalNextView {
     val rows: List<PathStop> get() = listOfNotNull(datedMock, mistakes)
 
     /** The stop that comes next: without a block to study, a dated mock, then the day's mistakes. */
-    val next: PathStop? get() = datedMock ?: mistakes
-
-    /** The stage the next stop is in; null for a goal with no stages. */
-    val stage: PathStageView? get() = null
+    val next: PathStop? get() = datedMock
 
     data class Study(
         val block: StudyBlock,
@@ -143,7 +146,6 @@ sealed interface GoalNextView {
         val reviewAfterKey: String?,
         val following: FollowingBlock?,
         override val exam: ExamSoon?,
-        override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
         override val mistakes: PathStop? = null,
     ) : GoalNextView {
@@ -173,7 +175,6 @@ sealed interface GoalNextView {
     data class Preparing(
         val writing: Boolean,
         override val exam: ExamSoon? = null,
-        override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
         override val mistakes: PathStop? = null,
     ) : GoalNextView
@@ -200,7 +201,6 @@ fun GoalNext.toView(): GoalNextView? =
             GoalNextView.Preparing(
                 value.writing,
                 value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
-                value.stage?.toView(),
                 value.datedMock?.toPathStop(),
                 value.mistakes?.toPathStop(),
             )
@@ -235,7 +235,6 @@ private fun GoalNextStudy.toView(): GoalNextView.Study =
         reviewAfterKey = review?.afterKey,
         following = following?.let { FollowingBlock(it.title, it.lessons.toInt()) },
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
-        stage = stage?.toView(),
         datedMock = datedMock?.toPathStop(),
         mistakes = mistakes?.toPathStop(),
     )
@@ -263,6 +262,9 @@ fun GoalStop.toPathStop(): PathStop? {
         status = stopStatus(status.value) ?: return null,
         title = title,
         summary = summary,
+        picture = picture,
+        line = line,
+        easier = easier == true,
         minutes = minutes?.toInt(),
         questions = questions?.toInt(),
         number = number?.toInt(),
@@ -270,7 +272,8 @@ fun GoalStop.toPathStop(): PathStop? {
         fullPaper = fullPaper,
         paper = paper,
         canSkip = canSkip,
-        hold = hold?.reached(),
+        canSkipTopic = canSkipTopic == true,
+        hold = hold?.limit?.reached(),
         writing = wait == GoalStop.Wait.WRITING,
         blockId = blockId,
         sessionId = sessionId,
@@ -288,6 +291,7 @@ private fun GoalReviewStop.toPathStop(): PathStop? {
         status = stopStatus(status.value) ?: return null,
         title = title,
         summary = summary,
+        easier = easier == true,
         minutes = minutes?.toInt(),
         questions = questions?.toInt(),
         answeredShare = answeredShare.toFloat(),

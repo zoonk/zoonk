@@ -190,7 +190,8 @@ export async function expectCount(locator: Locator, count: number) {
 
 // Vitest's visibility matcher excludes MathML elements, so math needs a rendered-box check.
 export async function expectMathVisible(math: Locator) {
-  await expect.poll(() => hasVisibleBox(math.query())).toBe(true);
+  // The first math on a page loads its renderer, which takes a busy machine longer than a second.
+  await expect.poll(() => hasVisibleBox(math.query()), { timeout: 5000 }).toBe(true);
 }
 
 function hasVisibleBox(element: Element | null) {

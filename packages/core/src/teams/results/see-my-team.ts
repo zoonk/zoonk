@@ -1,162 +1,180 @@
+import { type TeamsWork, asc } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import "server-only";
-import { type TeamsWork, asc, tables } from "@zoonk/db";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { searchByWords } from "@zoonk/utils/word-search";
 import { z } from "zod";
 import { defineTeamsRead } from "../access/define-teams-capability";
-import { matching } from "../access/matching";
-import { type TeamsActor } from "../access/teams-actor";
-import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
-import { getEdition } from "../trainings/get-edition";
-import { findTaughtInPerson } from "../work/find-taught-in-person";
-import { readTopics } from "./_utils/read-topics";
+import { shownPersonSchema } from "../people/person-look-contract";
+import { readDrawnPerson } from "../pictures/drawn-person";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
+import { thingSchema } from "../pictures/thing-contract";
 import { toState, workStateSchema } from "./_utils/work-state";
 
-const MOST_THINGS = 3;
+/** What was finished longer ago isn't news to whoever leads them. */
 const RECENT_DAYS = 45;
+const MOST_THINGS = 12;
+const MOST_PEOPLE = 1000;
+const MAX_SEARCH = 80;
 
-const MOST_PEOPLE = 60;
+/** With more people than this, only what has a day soon is worth a column. */
+const LARGE_TEAM = 30;
+const SOON_DAYS = 14;
 
-const personSchema = z.object({ id: uuidSchema(), name: z.string() });
-
-const waitingSchema = personSchema.extend({ dueOn: z.date().nullable() });
-
-const rowSchema = personSchema.extend({ states: z.array(workStateSchema.nullable()) });
-
-const thingSchema = z.object({
-  id: uuidSchema(),
-  isRequired: z.boolean(),
-  kind: z.enum(["situation", "training"]),
-  title: z.string(),
+const personSchema = shownPersonSchema.extend({
+  /** One for each thing. Null for what they weren't given. */
+  states: z.array(workStateSchema.nullable()),
 });
 
-const shownSchema = z.object({ from: z.string(), id: uuidSchema(), title: z.string().nullable() });
+type Given = Pick<TeamsWork, "doneOn" | "dueOn">;
 
-async function readMinutes(
-  { id, open }: { id: string; open: readonly Pick<TeamsWork, "kind" | "plannedMinutes">[] },
-  { organizationId }: Pick<TeamsActor, "organizationId">,
-): Promise<number | null> {
-  const planned = open.find(({ plannedMinutes }) => plannedMinutes)?.plannedMinutes;
+const getNearest = (given: readonly Given[]) =>
+  Math.min(...given.map(({ doneOn, dueOn }) => (doneOn || !dueOn ? Infinity : dueOn.getTime())));
 
-  if (planned || open[0]?.kind !== "training") {
-    return planned ?? null;
-  }
+const isOpen = (given: readonly Given[]) => given.some(({ doneOn }) => !doneOn);
 
-  const edition = await getEdition({ language: null, organizationId, trainingId: id });
-  const minutes = edition?.lessons.reduce((sum, lesson) => sum + lesson.minutes, 0);
-  return minutes || null;
+/** What somebody still has comes first, by its nearest day. */
+function byNearest(a: readonly Given[], b: readonly Given[]): number {
+  const [first, second] = [getNearest(a), getNearest(b)];
+
+  return Number(isOpen(b)) - Number(isOpen(a)) || (first === second ? 0 : first - second);
 }
 
+/**
+ * Everybody in the teams somebody leads, themselves first: a team's page, whoever a course is given to and a course's
+ * own count have them in it too, so all of them say one number.
+ */
 export const seeMyTeam = defineTeamsRead({
-  input: z.strictObject({}),
+  input: z.strictObject({ search: z.string().trim().max(MAX_SEARCH).optional() }),
   name: "seeMyTeam",
   needs: "leads",
   output: z.object({
-    hard: z.string().nullable(),
-    more: z.int(),
-    now: thingSchema
-      .extend({
-        isInPerson: z.boolean(),
-        minutes: z.int().nullable(),
-        people: z.array(waitingSchema),
-      })
-      .nullable(),
-    people: z.array(rowSchema),
-    shown: z.array(shownSchema),
+    groups: z.array(z.object({ id: uuidSchema(), name: z.string() })),
+    people: z.array(personSchema),
     things: z.array(thingSchema),
-    today: z.date(),
+    /** Of everybody found, whom `people` may not hold all of. */
+    total: z.int().nonnegative(),
   }),
   reach: "people",
-  run: async ({ actor, db, now }) => {
-    const since = new Date(now.getTime() - RECENT_DAYS * MS_PER_DAY);
+  run: async ({ actor: { leads, personId }, db, now }, { search }) => {
+    const { today } = await readToday(db, now);
+    const here = { leftOn: { isNull: true } } as const;
 
-    const [people, total, works, topics, shown, { today }] = await Promise.all([
+    const [groups, team] = await Promise.all([
+      db.query.teamsGroups.findMany({
+        columns: { id: true, name: true },
+        orderBy: (row) => [asc(row.name), asc(row.id)],
+        where: { id: { in: [...leads] } },
+      }),
       db.query.teamsPeople.findMany({
         columns: { id: true, name: true },
-        limit: MOST_PEOPLE,
         orderBy: (row) => [asc(row.name), asc(row.id)],
-        where: { id: { ne: actor.personId }, leftOn: { isNull: true } },
+        where: here,
       }),
-      db.$count(
-        tables.teamsPeople,
-        matching.teamsPeople({ id: { ne: actor.personId }, leftOn: { isNull: true } }),
-      ),
-      db.query.teamsWorks.findMany({
-        orderBy: (row) => [asc(row.dueOn), asc(row.createdAt), asc(row.id)],
-        where: {
-          OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: since } }],
-          kind: { in: ["situation", "training"] },
-          person: { leftOn: { isNull: true } },
-          personId: { ne: actor.personId },
-        },
-        with: {
-          person: { columns: { id: true, name: true } },
-          situation: { columns: { id: true, title: true } },
-          training: { columns: { cardId: true, id: true, title: true } },
-        },
-      }),
-      readTopics(db, { actor, trainingId: null }),
-      db.query.teamsShownPractices.findMany({
-        orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-        where: { answeredAt: { isNull: true }, until: { gt: now } },
-        with: { person: { columns: { id: true, name: true } }, situation: true },
-      }),
-      readToday(db, now),
     ]);
 
-    const byThing = Map.groupBy(
-      works,
-      ({ situationId, trainingId }) => trainingId ?? situationId ?? "",
+    const isLead = (id: string) => id === personId;
+    // Leading nobody yet, their own work is what Home shows them already.
+    const everybody = team.some(({ id }) => !isLead(id)) ? team : [];
+
+    const works = await db.query.teamsWorks.findMany({
+      columns: {
+        doneOn: true,
+        dueOn: true,
+        personId: true,
+        situationId: true,
+        startedOn: true,
+        trainingId: true,
+      },
+      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+      where: {
+        OR: [{ doneOn: { isNull: true } }, { doneOn: { gte: addDays(today, -RECENT_DAYS) } }],
+        kind: { in: ["situation", "training"] },
+        person: here,
+      },
+    });
+
+    const until = addDays(today, SOON_DAYS).getTime();
+    const isLarge = everybody.length > LARGE_TEAM;
+
+    const given = [
+      ...Map.groupBy(works, (work) => work.trainingId ?? work.situationId ?? "").entries(),
+    ]
+      // What only they have is theirs to do, and no column for a team.
+      .filter(([, them]) => them.some((work) => !isLead(work.personId)))
+      .filter(([, them]) => !isLarge || getNearest(them) <= until)
+      .toSorted(([, a], [, b]) => byNearest(a, b))
+      .slice(0, MOST_THINGS);
+
+    const ids = given.map(([id]) => id);
+
+    const named = search
+      ? searchByWords(everybody, { search, toText: ({ name }) => name })
+      : everybody;
+
+    const shownOf = Map.groupBy(
+      given.flatMap(([, them]) => them),
+      (work) => work.personId,
     );
 
-    const ordered = [...byThing]
-      .map(([id, given]) => ({ given, id, open: given.filter(({ doneOn }) => !doneOn) }))
-      .toSorted((a, b) => Number(b.open.length > 0) - Number(a.open.length > 0));
+    // Whoever has something to do comes first where only some fit, so they're never the ones left out.
+    const people = named
+      .toSorted(
+        (a, b) =>
+          Number(isLead(b.id)) - Number(isLead(a.id)) ||
+          (isLarge ? byNearest(shownOf.get(a.id) ?? [], shownOf.get(b.id) ?? []) : 0),
+      )
+      .slice(0, MOST_PEOPLE);
 
-    const toThing = ({ given, id }: { given: typeof works; id: string }) => {
-      const [first] = given;
+    const [trainings, situations, lookOf] = await Promise.all([
+      db.query.teamsTrainings.findMany({
+        columns: { ...PICTURED_TRAINING, id: true, title: true },
+        where: { id: { in: ids } },
+      }),
+      db.query.teamsSituations.findMany({
+        columns: { id: true, page: true, readyId: true, title: true },
+        where: { id: { in: ids } },
+      }),
+      db.findLooks(people.map(({ id }) => id)),
+    ]);
 
-      return {
-        id,
-        isRequired: Boolean(first?.training?.cardId),
-        kind: first?.trainingId ? ("training" as const) : ("situation" as const),
-        title: first?.training?.title ?? first?.situation?.title ?? "",
-      };
-    };
+    const pictureOf = await readPictures([...trainings, ...situations]);
 
-    const things = ordered.slice(0, MOST_THINGS);
-    const nearest = ordered.find(({ open }) => open.length > 0);
-    const inPerson = await findTaughtInPerson(db, { trainingIds: nearest ? [nearest.id] : [] });
+    const things = given.flatMap(([id, them]) => {
+      const training = trainings.find((one) => one.id === id);
+      const situation = situations.find((one) => one.id === id);
+      const about = training ?? situation;
+
+      return about
+        ? [
+            {
+              byPerson: Map.groupBy(them, (work) => work.personId),
+              thing: {
+                id,
+                kind: training ? ("training" as const) : ("situation" as const),
+                picture: pictureOf(training, situation),
+                title: about.title,
+                who: readDrawnPerson(situation),
+              },
+            },
+          ]
+        : [];
+    });
 
     return {
-      hard: topics.hard[0] ?? null,
-      more: Math.max(0, total - people.length),
-      now: nearest
-        ? {
-            ...toThing(nearest),
-            isInPerson: inPerson.has(nearest.id),
-            minutes: await readMinutes(nearest, actor),
-            people: nearest.open
-              .map(({ dueOn, person }) => ({ ...person, dueOn }))
-              .toSorted(byName),
-          }
-        : null,
+      groups,
       people: people.map(({ id, name }) => ({
         id,
+        look: lookOf(id),
         name,
-        states: things.map(({ given }) => {
-          const theirs = given.filter(({ personId }) => personId === id);
-          return theirs.length > 0 ? toState(theirs) : null;
+        states: things.map(({ byPerson }) => {
+          const theirs = byPerson.get(id);
+          return theirs ? toState(theirs) : null;
         }),
       })),
-      shown: shown.map(({ id, person, situation }) => ({
-        from: person.name,
-        id,
-        title: situation?.title ?? null,
-      })),
-      things: things.map((thing) => toThing(thing)),
-      today,
+      things: things.map(({ thing }) => thing),
+      total: named.length,
     };
   },
   tool: false,

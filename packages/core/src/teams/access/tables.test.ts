@@ -14,6 +14,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
+import { anEmail } from "../_test-utils/an-email";
 import { makeCompany, makeTeamsWorld } from "../_test-utils/teams-world";
 import { readCompany } from "../_test-utils/two-ninas";
 
@@ -134,7 +135,7 @@ describe("a company's tables", () => {
     ).rejects.toSatisfy((error) => isForeignKeyError(error));
   });
 
-  it("keep one open stay, one open work for each course and one person for each account", async () => {
+  it("keep one open stay, one open work for each course and one person for each account and email", async () => {
     const { db: client, people, refunds } = await makeTeamsWorld();
 
     const person = foundRow(
@@ -156,7 +157,12 @@ describe("a company's tables", () => {
         .then(foundRow),
       client
         .insert(tables.teamsPeople)
-        .values({ name: "Nina again", userId: person.userId })
+        .values({ email: anEmail(), name: "Nina again", userId: person.userId })
+        .returning()
+        .then(foundRow),
+      client
+        .insert(tables.teamsPeople)
+        .values({ email: person.email, name: "Nina again" })
         .returning()
         .then(foundRow),
       client
@@ -173,7 +179,7 @@ describe("a company's tables", () => {
 
     expect(
       twice.map((result) => result.status === "rejected" && isUniqueConstraintError(result.reason)),
-    ).toStrictEqual([true, true, true]);
+    ).toStrictEqual([true, true, true, true]);
   });
 });
 

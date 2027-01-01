@@ -1,22 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { globSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import {
-  siteSheetList as mainList,
-  writeSiteSheetSources as writeMainSheet,
-} from "../../apps/main/site-sheet.ts";
-import {
-  siteSheetList as sitesList,
-  writeSiteSheetSources as writeSitesSheet,
-} from "../../apps/sites/site-sheet.ts";
-import {
-  siteSheetList as teamsList,
-  writeSiteSheetSources as writeTeamsSheet,
-} from "../../apps/teams/site-sheet.ts";
+import { writeSiteSheetSources as writeMainSheet } from "../../apps/main/site-sheet.ts";
+import { writeSiteSheetSources as writeSitesSheet } from "../../apps/sites/site-sheet.ts";
+import { writeSiteSheetSources as writeTeamsSheet } from "../../apps/teams/site-sheet.ts";
 import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
+import { restyleProblems } from "./restyle.mts";
 import { builtDocumentProblems } from "./styles-built.mts";
 import { budgetProblems, scopedSheetProblems, sourceProblems } from "./styles.mts";
 
@@ -29,8 +21,6 @@ const cli = join(
   "dist/index.mjs",
 );
 
-const KIT_LIST = "kit.sources.css";
-
 /** Room for the app's whole utilities unminified, which pass the default megabyte. */
 const COMPILED_BYTES = 64_000_000;
 
@@ -42,15 +32,20 @@ function compile({ minify, sheet }: { minify: boolean; sheet: string }) {
 }
 
 function importsTheme(text: string) {
-  return text.includes("@zoonk/ui/styles/globals.css");
+  return /@zoonk\/ui\/styles\/(?:base|globals)\.css/u.test(text);
 }
 
 function scans(text: string) {
   return /@source\s/u.test(text);
 }
 
-function gzippedBytes(where: string) {
-  return gzipSync(compile({ minify: true, sheet: join(root, where) })).length;
+function minified(where: string) {
+  return { css: compile({ minify: true, sheet: join(root, where) }).toString(), where };
+}
+
+/** A sheet a component imports by itself. Only one that names the theme can use our variants, which have to be compiled. */
+function readComponentSheet({ text, where }: { text: string; where: string }) {
+  return text.includes("@reference") ? minified(where) : { css: text, where };
 }
 
 /** A sheet's text with the sheets beside it that it imports, where a generated `@source` list lives. */
@@ -65,8 +60,10 @@ function readSheet(sheet: string) {
 }
 
 /** A running `next dev` scans everything through these lists, so they get their text back after the check. */
-function restoreAtExit(lists: string[]) {
-  const texts = lists.filter((to) => existsSync(to)).map((to) => ({ text: readFileSync(to), to }));
+function restoreListsAtExit() {
+  const texts = globSync("apps/*/src/**/*.sources.css", { cwd: root })
+    .map((where) => join(root, where))
+    .map((to) => ({ text: readFileSync(to), to }));
 
   process.once("exit", () => {
     for (const { text, to } of texts) {
@@ -76,13 +73,9 @@ function restoreAtExit(lists: string[]) {
 }
 
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
-const SCOPED_SHEETS = [
-  { list: mainList, write: writeMainSheet },
-  { list: sitesList, write: writeSitesSheet },
-  { list: teamsList, write: writeTeamsSheet },
-];
+const SCOPED_SHEETS = [writeMainSheet, writeSitesSheet, writeTeamsSheet];
 
-function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
+function checkScopedSheet(write: (typeof SCOPED_SHEETS)[number]) {
   const { full, sheet, unscanned, unstyled } = write();
   const [fullName, scopedName] = [relative(root, full), relative(root, sheet)];
 
@@ -104,9 +97,32 @@ function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
   ];
 }
 
+/** The names of the sheets another sheet brings in, which are read there. */
+function importedNames(sheets: string[]) {
+  return new Set(
+    sheets.flatMap((where) =>
+      [...readSheet(join(root, where)).matchAll(/@import\s+"(?<path>[^"]+)"/gu)].map((match) =>
+        basename(match.groups?.path ?? ""),
+      ),
+    ),
+  );
+}
+
+function unstyledAppProblems(styled: Set<string>) {
+  return globSync("apps/*/next.config.*", { cwd: root })
+    .map((config) => config.split(sep)[1] ?? "")
+    .filter((app) => !styled.has(app))
+    .map(
+      (app) => `${app} needs an app stylesheet importing @zoonk/ui/styles/globals.css or base.css.`,
+    );
+}
+
 function checkSources() {
   const problems = [];
-  const theme = readFileSync(join(root, "packages/ui/src/styles/globals.css"), "utf8");
+
+  const theme = ["base", "globals"]
+    .map((name) => readFileSync(join(root, `packages/ui/src/styles/${name}.css`), "utf8"))
+    .join("\n");
 
   if (theme.includes("@source") || !theme.includes("source(none)")) {
     problems.push(
@@ -115,18 +131,15 @@ function checkSources() {
   }
 
   const kitApps = globSync("apps/*/src/app/globals.css", { cwd: root })
-    .filter((where) => readFileSync(join(root, where), "utf8").includes(`./${KIT_LIST}`))
+    .filter((where) => readFileSync(join(root, where), "utf8").includes("./kit.sources.css"))
     .map((where) => join(root, dirname(where), "../.."));
 
-  restoreAtExit([
-    ...SCOPED_SHEETS.map(({ list }) => list),
-    ...kitApps.map((app) => join(app, "src/app", KIT_LIST)),
-  ]);
-
+  restoreListsAtExit();
   kitApps.forEach((app) => writeKitSources({ app }));
   problems.push(...SCOPED_SHEETS.flatMap((sheet) => checkScopedSheet(sheet)));
 
   const apps = new Set<string>();
+  const drawn: { css: string; where: string }[] = [];
   const sheets = globSync(["apps/*/src/**/*.css", "packages/*/src/**/*.css"], { cwd: root });
 
   // The theme with nothing to scan generates no classes: the sheet every page of an app blocks on, beside the one that holds its classes.
@@ -134,6 +147,8 @@ function checkSources() {
     const text = readSheet(join(root, where));
     return importsTheme(text) && !scans(text);
   });
+
+  const imported = importedNames(sheets);
 
   for (const where of sheets) {
     const text = readSheet(join(root, where));
@@ -147,20 +162,18 @@ function checkSources() {
       apps.add(app);
 
       const beside = bases.filter((base) => base.startsWith(join(folder, app) + sep));
-      const bytes = [where, ...beside].reduce((sum, sheet) => sum + gzippedBytes(sheet), 0);
+      const compiled = [where, ...beside].map((sheet) => minified(sheet));
+      const bytes = compiled.reduce((sum, { css }) => sum + gzipSync(css).length, 0);
       const withBase = beside.length > 0 ? ` with ${beside.join(", ")}` : "";
       process.stdout.write(`${where} — ${bytes} bytes gzipped${withBase}\n`);
       problems.push(...budgetProblems({ app, css: bytes, fonts: [], where }));
+      drawn.push(...compiled);
+    } else if (!bases.includes(where) && !imported.has(basename(where))) {
+      drawn.push(readComponentSheet({ text, where }));
     }
   }
 
-  for (const config of globSync("apps/*/next.config.*", { cwd: root })) {
-    const app = config.split(sep)[1];
-
-    if (app && !apps.has(app)) {
-      problems.push(`${app} needs an app stylesheet importing @zoonk/ui/styles/globals.css.`);
-    }
-  }
+  problems.push(...restyleProblems(drawn), ...unstyledAppProblems(apps));
 
   return problems;
 }

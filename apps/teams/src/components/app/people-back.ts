@@ -13,6 +13,6 @@ export async function getPeopleBack({
     ? { href: getCompanyPath(address, "/people"), label: t({ id: "coworkers", message: "People" }) }
     : {
         href: getCompanyPath(address, "/team"),
-        label: t({ description: "The page of the team somebody leads.", message: "My team" }),
+        label: t({ description: "The page of the team somebody leads.", message: "Team" }),
       };
 }

@@ -71,24 +71,16 @@ export function useWeekDayText() {
 export function WeekDayRing({
   className,
   isToday,
-  size = "day",
   studied,
 }: {
   /** A size, where the week is a screen's object rather than a row. */
   className?: string;
   isToday: boolean;
-  /** `key` is the ring as a mark in a row: a heavier line and a smaller check. */
-  size?: "day" | "key";
   studied: boolean;
 }) {
   return (
-    <GoalRing
-      className={className}
-      share={studied ? 1 : 0}
-      size={size}
-      track={isToday ? "today" : "week"}
-    >
-      {studied && <DoneMark className={size === "key" ? "stroke-3" : undefined} />}
+    <GoalRing className={className} share={studied ? 1 : 0} track={isToday ? "today" : "week"}>
+      {studied && <DoneMark />}
     </GoalRing>
   );
 }

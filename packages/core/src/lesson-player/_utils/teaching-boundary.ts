@@ -23,7 +23,7 @@ function getTaughtSkillIds({
   return payload?.returning === "anotherWay" ? payload.skillIds : teachingSkillIds;
 }
 
-/** Replays, second takes and lessons Today brings back move the evidence cutoff; another first finish sets only a missing one. */
+/** Replays, second takes and lessons Learn brings back move the evidence cutoff; another first finish sets only a missing one. */
 export async function markTeachingBoundary({
   block,
   completedAt,

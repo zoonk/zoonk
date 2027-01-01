@@ -33,7 +33,7 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
-const AUTH_PAGE = "/auth/:page(connect|login|otp|setup|untrusted-origin)";
+const AUTH_PAGE = "/auth/:page(connect|login|otp|passkey|setup|untrusted-origin)";
 const LOCALE = `(?<locale>${SUPPORTED_LOCALES.join("|")})`;
 const LOCALIZED_AUTH_PAGE = "/auth/:locale/:page";
 const LOCALE_QUERY = { key: "locale", type: "query", value: LOCALE } as const;
@@ -88,29 +88,16 @@ const COMPANY_QUERY = {
   value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
 };
 
-const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|setup)";
+const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|passkey|setup)";
 
 const companyAuthRewrites = [
   { has: [LOCALE_QUERY, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
   { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
   {
     has: [COMPANY_QUERY],
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|passkey|setup)`,
   },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
-
-/** What sign-in goes back to is the page a company's own link opens (`/j/<token>` in Teams). */
-const JOINING_QUERY = {
-  key: "redirectTo",
-  type: "query" as const,
-  value: String.raw`https?://(?:[a-z0-9-]+\.)*teams\.[^/]+/.*[?&]next=(?:%2F|/)(?:[a-z]{2}(?:%2F|/))?j(?:%2F|/).*`,
-};
-
-const joiningRewrites = [
-  { has: [LOCALE_QUERY, JOINING_QUERY], source: "/auth/login" },
-  { has: [LOCALE_COOKIE_MATCH, JOINING_QUERY], source: "/auth/login" },
-  { has: [JOINING_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
-].map((rule) => ({ ...rule, destination: "/auth/:locale/login/joining" }));
 
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
@@ -124,7 +111,7 @@ const authLocaleCookies = [
   { has: [LOCALE_QUERY], headers: REMEMBER_LOCALE, source: AUTH_PAGE },
   {
     headers: REMEMBER_LOCALE,
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|setup|untrusted-origin)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(claim|connect|login|otp|passkey|setup|untrusted-origin)`,
   },
 ];
 
@@ -182,9 +169,13 @@ const nextConfig: NextConfig = {
   // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
+    // A company's words on a lesson's drawing are laid out again as they're published, or suggested by its AI.
+    "/internal/drawn-lessons": DRAWING_RUNTIME,
+    "/mcp": DRAWING_RUNTIME,
     // A staff person's edited drawing runs and is laid out as they check and propose it.
     "/staff/content-fixes/**": DRAWING_RUNTIME,
     "/staff/drawn-lessons/**": DRAWING_RUNTIME,
+    "/v1/companies/**": DRAWING_RUNTIME,
   },
   partialPrefetching: true,
   reactCompiler: true,
@@ -195,7 +186,6 @@ const nextConfig: NextConfig = {
       ...toLoginErrorRewrites("failed"),
       ...companyAuthRewrites,
       ...toLoginErrorRewrites("expired"),
-      ...joiningRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },
     ],

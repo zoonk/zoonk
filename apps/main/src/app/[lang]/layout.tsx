@@ -49,6 +49,7 @@ export const instant = {
       ],
       headers: [
         ["accept-language", null],
+        ["authorization", null],
         ["host", "www.zoonk.com"],
         ["next-action", null],
         ["rsc", null],
@@ -76,11 +77,15 @@ export const instant = {
         lessonSlug: "sample",
         planId: "sample",
         planItemId: "sample",
+        projectId: "sample",
         question: "sample",
         requestId: "sample",
+        skillId: "sample",
+        skillTestId: "sample",
         slug: "sample",
         subject: "sample",
         testOutId: "sample",
+        username: "sample",
       },
       searchParams: {
         access: null,
@@ -90,6 +95,7 @@ export const instant = {
         block: null,
         blockId: null,
         chapterId: null,
+        course: null,
         day: null,
         draft: null,
         error: null,
@@ -98,7 +104,9 @@ export const instant = {
         goal: null,
         goalId: null,
         kind: null,
+        language: null,
         lesson: null,
+        level: null,
         mock: null,
         mockId: null,
         mockPage: null,
@@ -109,9 +117,11 @@ export const instant = {
         plan: null,
         ref: null,
         review: null,
+        run: null,
         scenarioId: null,
         session: null,
         skill: null,
+        stage: null,
         status: null,
         stop: null,
         stripe_checkout: null,
@@ -167,7 +177,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
-        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
+        <InlineScript script={timeZoneCookieScript(["/learn", "/session"])} />
         <UsageNoticeScript />
         <AppBannerScript />
         <SidebarStateScript />

@@ -122,21 +122,26 @@ test("the example month follows the team's size and the calls it turns off", asy
   await page.goto("/pricing");
 
   await expect(page.getByText("A month, about")).toBeVisible();
-  await expect(page.getByText("$58", { exact: true })).toBeVisible();
+  await expect(page.getByText("$60", { exact: true })).toBeVisible();
 
   await page.getByRole("switch", { name: "Practice calls" }).click();
 
-  await expect(page.getByText("$56", { exact: true })).toBeVisible();
+  await expect(page.getByText("$58", { exact: true })).toBeVisible();
 
   const people = page.getByRole("slider", { name: "People in your team" });
+  await people.press("ArrowRight");
+  await people.press("ArrowRight");
+
+  await expect(page.getByRole("heading", { name: "12 people" })).toBeVisible();
+
   await people.press("End");
 
-  await expect(page.getByText("$1,112", { exact: true })).toBeVisible();
+  await expect(page.getByText("$1,164", { exact: true })).toBeVisible();
 
   await people.press("Home");
 
   await expect(page.getByRole("heading", { name: "Just you" })).toBeVisible();
-  await expect(page.getByText("$1,112", { exact: true })).toBeHidden();
+  await expect(page.getByText("$1,164", { exact: true })).toBeHidden();
 });
 
 test("a visitor in Brazil reads prices in reais at the same address, also after moving to another page", async ({
@@ -207,16 +212,54 @@ test("a law's page says what it asks, promises no course before ours is written,
   await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(3);
 });
 
-test("whoever reads the list of laws in Portuguese finds Brazil's first", async ({ page }) => {
-  await page.goto("/pt/required");
+test("before any script loads, somebody in Texas who handles food finds their laws, and nobody else's", async ({
+  baseURL,
+  browser,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto("/required");
 
   const laws = page.getByRole("main").getByRole("listitem").getByRole("link");
+  const food = laws.filter({ hasText: "Food safety" });
+  const newYork = laws.filter({ hasText: "Sexual harassment at work, New York" });
 
-  await expect(laws.first()).toHaveAttribute("href", "/pt/required/br-harassment");
+  await expect(page.getByRole("radio", { name: "United States" })).toBeChecked();
+  await expect(newYork).toBeVisible();
+  await expect(food.filter({ visible: true })).toHaveCount(0);
 
-  await laws.first().click();
+  await page.getByRole("combobox", { name: "Which state?" }).selectOption("Texas");
+  await page.getByText("Food", { exact: true }).click();
+
+  await expect(food.filter({ visible: true })).toHaveAttribute(
+    "href",
+    "/required/us-food-handlers",
+  );
+
+  await expect(newYork).toBeHidden();
+
+  await page.getByText("Brazil", { exact: true }).click();
+
+  await expect(laws.filter({ hasText: "Handling food" })).toBeVisible();
+  await expect(food.filter({ visible: true })).toHaveCount(0);
+
+  await page.close();
+});
+
+test("whoever reads about the laws in Portuguese finds Brazil's", async ({ page }) => {
+  await page.goto("/pt/required");
+
+  await expect(page.getByRole("radio", { name: "Brasil" })).toBeChecked();
+
+  await page.getByRole("link", { name: "Assédio" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Lei 14.457");
+});
+
+test("pressing one of the people to practice with opens that one", async ({ page }) => {
+  await page.goto("/practice");
+  await page.getByRole("link", { name: "Tom, a customer" }).click();
+
+  await expect(page.getByRole("button", { name: "Answer Tom" })).toBeVisible();
 });
 
 // copied-on-purpose: Playwright runs only the tests written in a file of the app.

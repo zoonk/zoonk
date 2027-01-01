@@ -3,6 +3,7 @@ import { toCompany } from "@/lib/site";
 import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
@@ -10,21 +11,25 @@ import {
 } from "@zoonk/learner-web/lib/open-graph/word-break";
 import { toInitials } from "@zoonk/ui/components/company-mark";
 import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
+import {
+  SHARE_CARD_INK,
+  SHARE_CARD_PADDING,
+  SHARE_CARD_SIZE,
+  ShareCard,
+} from "@zoonk/ui/patterns/share-card/share-card";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
 
-const INK = "#111113";
-const MUTED = "#6b6b70";
+/** Vercel bundles routes by their limits, so one of its own keeps sharp and fonts out of every other route's function. */
+export const maxDuration = 10;
 
-const PADDING = 80;
 /** What the mark above and the address below leave, with room around it. */
 const TITLE = {
   height: 312,
   largest: 84,
   lineHeight: 1.1,
-  width: SHARE_CARD_SIZE.width - PADDING * 2,
+  width: SHARE_CARD_SIZE.width - SHARE_CARD_PADDING * 2,
 };
 
 const EDGE = "1px solid rgba(0, 0, 0, 0.1)";
@@ -45,7 +50,7 @@ function Mark({ color, logo, name }: { color: string | null; logo: string | null
       style={{
         ...MARK,
         alignItems: "center",
-        background: color ?? INK,
+        background: color ?? SHARE_CARD_INK,
         color: color ? getCompanyInk(color) : "#ffffff",
         display: "flex",
         fontSize: 30,
@@ -83,36 +88,18 @@ export async function GET(
   const title = course?.title ?? academy;
 
   return new ImageResponse(
-    <div
-      style={{
-        background: "#ffffff",
-        color: INK,
-        display: "flex",
-        flexDirection: "column",
-        height: "100%",
-        justifyContent: "space-between",
-        padding: PADDING,
-        width: "100%",
+    <ShareCard
+      address={site.canonicalHost}
+      mark={<Mark color={color} logo={picture} name={name} />}
+      name={course ? academy : name}
+      titleStyle={{
+        fontSize: getOpenGraphTextSize({ ...TITLE, language, texts: [title] }),
+        lineHeight: TITLE.lineHeight,
+        wordBreak: getOpenGraphWordBreak(language),
       }}
     >
-      <div style={{ alignItems: "center", display: "flex", gap: 24 }}>
-        <Mark color={color} logo={picture} name={name} />
-        <div style={{ fontSize: 40 }}>{course ? academy : name}</div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          fontSize: getOpenGraphTextSize({ ...TITLE, language, texts: [title] }),
-          letterSpacing: "-0.036em",
-          lineHeight: TITLE.lineHeight,
-          wordBreak: getOpenGraphWordBreak(language),
-        }}
-      >
-        {getOpenGraphText({ language, text: title })}
-      </div>
-      <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
-    </div>,
-    SHARE_CARD_SIZE,
+      {getOpenGraphText({ language, text: title })}
+    </ShareCard>,
+    { ...SHARE_CARD_SIZE, fonts: satoriFonts },
   );
 }

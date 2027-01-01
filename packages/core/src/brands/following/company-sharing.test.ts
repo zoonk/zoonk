@@ -11,7 +11,7 @@ import { listSharedCompanies, stopSharingWithCompany } from "./company-sharing";
 
 const agreedAt = new Date("2026-12-01");
 
-type Tie = { consentedAt?: Date; followAgreedAt?: Date; followedAt?: Date };
+type Tie = { consentedAt?: Date; followAgreedAt?: Date };
 
 async function companyFor(userId: string, tie: Tie) {
   const { organization } = await brandSiteFixture({ name: `Harbor Kayaks ${randomUUID()}` });
@@ -34,7 +34,7 @@ async function siteLoginFixture({
 
   await Promise.all([
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt: new Date() }),
     db.insert(tables.oauthClients).values({ clientId, name: hostname, scopes: [SITE_SCOPE] }),
   ]);
@@ -58,8 +58,8 @@ describe("sharing with companies", () => {
 
     const [learned, followed] = await Promise.all([
       companyFor(user.id, { consentedAt: agreedAt }),
-      companyFor(user.id, { followAgreedAt: agreedAt, followedAt: agreedAt }),
-      companyFor(user.id, { followedAt: agreedAt }),
+      companyFor(user.id, { followAgreedAt: agreedAt }),
+      companyFor(user.id, {}),
       companyFor(other.id, { consentedAt: agreedAt }),
     ]);
 
@@ -73,7 +73,7 @@ describe("sharing with companies", () => {
 
   it("takes back everything agreed with one company, logs them out of its address and keeps their plan", async () => {
     const [user, other] = await Promise.all([userFixture(), userFixture()]);
-    const tie = { consentedAt: agreedAt, followAgreedAt: agreedAt, followedAt: agreedAt };
+    const tie = { consentedAt: agreedAt, followAgreedAt: agreedAt };
 
     const [stopped, kept] = await Promise.all([companyFor(user.id, tie), companyFor(user.id, tie)]);
 
@@ -101,7 +101,7 @@ describe("sharing with companies", () => {
       db.query.goals.findFirst({ where: { id: goal.id } }),
     ]);
 
-    expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null, followedAt: null });
+    expect(person).toMatchObject({ consentedAt: null, followAgreedAt: null });
     expect(untouched).toMatchObject(tie);
     expect(logins.map(({ id }) => id)).toStrictEqual([keptLogin.id]);
     expect(plan).toMatchObject({ organizationId: stopped.id, status: goal.status });

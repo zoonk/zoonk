@@ -118,7 +118,8 @@ struct LessonStepView: View {
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
         waitForRun: { await store.ensureRunForAnswer() },
-        studySessionId: { store.studySessionId })
+        studySessionId: { store.studySessionId },
+        openedRunId: { store.openedRun(on: step.id) })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)
       }
@@ -153,7 +154,10 @@ struct LessonStepView: View {
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
+      isHelped: state.helped.contains(step.id),
+      comesBack: step.id == state.currentStep?.id && state.isSecondTry,
       select: { store.select($0) },
+      showLine: { store.usedHint(on: step.id) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },
       check: state.phase == .playing
         && step.canCheck(state.answers[step.id], openedAt: store.openedAt) ? check : nil,
@@ -177,13 +181,14 @@ struct LessonQuestionStepView: View {
   @Binding var cantListen: Bool
   var waitForRun: @MainActor () async -> Bool = { true }
   var studySessionId: @MainActor () -> String? = { nil }
+  var openedRunId: @MainActor () -> String? = { nil }
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   var body: some View {
     content.transformPreference(LessonAnswerOptionKey.self) { value in
-      if context.isLocked { value = nil }
+      if context.isLocked { value = [] }
     }
   }
 
@@ -198,7 +203,8 @@ struct LessonQuestionStepView: View {
       SpokenAnswerStepView(
         step: step, content: content, listening: listening, context: context,
         cantTalk: $cantTalk, cantListen: $cantListen,
-        waitForRun: waitForRun, studySessionId: studySessionId, part: part, mistake: mistake,
+        waitForRun: waitForRun, studySessionId: studySessionId, openedRunId: openedRunId,
+        part: part, mistake: mistake,
         onPracticeGraded: onPracticeGraded, onCheckingChanged: onCheckingChanged)
     case .activity(let content):
       ActivityStepView(step: step, content: content, context: context, part: part)
@@ -226,7 +232,12 @@ struct LessonStepContext {
   var opensKeyboard = true
   /// Picks wait while the numbered picture the question is about is still being drawn, as on main.
   let waitsForPicture: Bool
+  /// The learner asked to see the line they were to say from memory.
+  var isHelped = false
+  /// The learner missed this screen earlier in the lesson, and it's asked again.
+  var comesBack = false
   let select: @MainActor (LessonAnswer?) -> Void
+  var showLine: @MainActor () -> Void = {}
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
   /// The main button's check, or nil while that button is disabled.
   let check: (@MainActor () -> Void)?
@@ -562,9 +573,19 @@ struct LessonAnswerField: View {
   private var textStyle: TypeStyle { sizeClass == .regular ? .wideAnswer : .reading }
 
   private var prompt: Text {
-    isNumber
-      ? Text("Your answer", tableName: "Player")
-      : Text("Write your answer", tableName: "Player")
+    if isNumber {
+      return Text("Your answer", tableName: "Player")
+    }
+
+    guard let lessonLanguage else {
+      return Text("Write your answer", tableName: "Player")
+    }
+
+    return Text(
+      "Write in \(Locale.appLanguage.languageName(lessonLanguage))", tableName: "Player",
+      comment:
+        "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
+    )
   }
 
   var body: some View {
@@ -621,6 +642,7 @@ private struct SpokenAnswerStepView: View {
   @Binding var cantListen: Bool
   let waitForRun: @MainActor () async -> Bool
   let studySessionId: @MainActor () -> String?
+  let openedRunId: @MainActor () -> String?
   let part: LessonStepPart
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
@@ -629,13 +651,22 @@ private struct SpokenAnswerStepView: View {
   private var mode: SpokenAnswerMode {
     step.spokenAnswerMode(
       canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
-      answer: context.answer, heard: context.result?.heard) ?? .cantAnswer
+      comesBack: context.comesBack, answer: context.answer, heard: context.result?.heard)
+      ?? .cantAnswer
   }
 
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: $cantListen)
+        exercise: listening, context: context, part: part, cantListen: $cantListen
+      )
+      .lessonAnswerOption(part == .screen ? answerOption : nil, choose: switchTalking)
+    } else if mode == .build, let listening, let memory = content.fromMemory {
+      ArrangeWordsView(
+        exercise: listening.building(memory), context: context, part: part,
+        cantListen: $cantListen
+      )
+      .lessonAnswerOption(part == .screen ? answerOption : nil, choose: switchTalking)
     } else {
       switch part {
       case .screen: screen
@@ -647,25 +678,51 @@ private struct SpokenAnswerStepView: View {
   @ViewBuilder
   private var screen: some View {
     ClosingColumn(spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(content.targetText)
-          .typeStyle(.spokenSentence)
-          .accessibilityAddTraits(.isHeader)
-        if let romanization = content.romanization {
-          Text(romanization).foregroundStyle(.mutedForeground)
-        }
-        if let translation = content.translation {
-          Text(translation).foregroundStyle(.mutedForeground)
-        }
+      if content.fromMemory != nil {
+        LineFromMemory(
+          content: content, words: listening?.sentenceWordOptions.map(\.word) ?? [],
+          isCovered: context.result == nil && !context.isHelped, sound: sound,
+          canShow: !isRecording && !context.isLocked && recordInBar?.isChecking != true,
+          isRecording: isRecording, result: context.result, show: context.showLine)
+      } else {
+        targetText
       }
       if mode == .speak, !context.isLocked {
-        RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
+        RecordCue(
+          recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true,
+          prompt: recordInBar?.line == .noSpeech ? nil : RecordCue.sayIt)
       }
     }
-    .lessonAnswerOption(answerOption) {
-      context.select(nil)
-      cantTalk = mode == .speak
+    .lessonAnswerOption(answerOption, choose: switchTalking)
+  }
+
+  private var isRecording: Bool { recordInBar?.isRecording == true }
+
+  private var sound: URL? {
+    step.lineAudio(spokenMode: mode, isShown: context.result != nil || context.isHelped)
+  }
+
+  private var targetText: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      AccessibilityStack(spacing: 8) {
+        MarkedLine(text: content.targetText, result: context.result)
+          .typeStyle(.spokenSentence)
+          .accessibilityAddTraits(.isHeader)
+        LessonInlineAudio(url: sound)
+          .disabled(isRecording)
+      }
+      if let romanization = content.romanization {
+        Text(romanization).foregroundStyle(.mutedForeground)
+      }
+      if let translation = content.translation {
+        Text(translation).foregroundStyle(.mutedForeground)
+      }
     }
+  }
+
+  private func switchTalking() {
+    context.select(nil)
+    cantTalk = mode == .speak
   }
 
   @ViewBuilder
@@ -679,6 +736,8 @@ private struct SpokenAnswerStepView: View {
             isLocked: context.isLocked,
             waitForRun: waitForRun,
             studySessionId: studySessionId,
+            openedRunId: openedRunId,
+            usedHelp: content.fromMemory.map { _ in context.isHelped },
             onGraded: context.resolveSpoken, mistake: mistake,
             onPracticeGraded: onPracticeGraded,
             onCheckingChanged: onCheckingChanged))
@@ -694,17 +753,129 @@ private struct SpokenAnswerStepView: View {
         Text("This device can’t record your voice.", tableName: "Player")
           .foregroundStyle(.mutedForeground)
       }
-    case .listen:
+    case .listen, .build:
       EmptyView()
     }
   }
 
   private var answerOption: LessonAnswerOption.Kind? {
-    guard recording.input != nil, mode != .typed, recordInBar?.isChecking != true else {
+    guard recording.input != nil, mode != .typed, recordInBar?.isChecking != true,
+      !context.comesBack
+    else {
       return nil
     }
     return mode == .speak
-      ? .stopTalking(listenInstead: listening?.promptAudio != nil && !cantListen) : .talk
+      ? .stopTalking(
+        listenInstead: content.fromMemory == nil && listening?.promptAudio != nil && !cantListen)
+      : .talk
+  }
+}
+
+/// The line, with the words that came out as others marked on a miss.
+private struct MarkedLine: View {
+  let text: String
+  let result: LessonStepResult?
+
+  var body: some View {
+    let line = text.keepingWordsWhole
+
+    if let result, result.checked, !result.isCorrect, !result.isDisputed,
+      let parts = result.heard?.markedLine(text)
+    {
+      AnswerDiffText(
+        text: VerdictDiff.text(
+          zip(parts, line.split(whereSeparator: \.isWhitespace).flatMap { [$0, " "] }).map {
+            VerdictDiff.Part(kind: $0.kind, text: String($1))
+          })
+      )
+      .accessibilityLabel(Text(verbatim: text))
+    } else {
+      Text(line)
+        .accessibilityLabel(Text(verbatim: text))
+    }
+  }
+}
+
+/// A line the learner already met, asked for by its meaning, with a bar over each of its words.
+/// Shown, it takes the bars' place, under what they said when that was another right way to say it.
+private struct LineFromMemory: View {
+  @ScaledMetric private var barHeight: CGFloat = 24
+  @ScaledMetric private var barStep: CGFloat = 16
+
+  let content: SpokenAnswerContent
+  let words: [String]
+  let isCovered: Bool
+  let sound: URL?
+  let canShow: Bool
+  let isRecording: Bool
+  let result: LessonStepResult?
+  let show: @MainActor () -> Void
+
+  /// What they said, right in words of their own.
+  private var saidInstead: SpokenHeard? {
+    guard let result, result.isCorrect, let heard = result.heard, !heard.saysTheLine else {
+      return nil
+    }
+    return heard
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      LessonQuestionText(text: content.translation ?? content.prompt)
+
+      if let saidInstead {
+        HeardTranscript(
+          heard: saidInstead, needsSound: content.romanization != nil,
+          transcript: result?.answerText)
+      }
+
+      if isCovered {
+        FlowLayout(spacing: 6) {
+          ForEach(Array(words.enumerated()), id: \.offset) { _, word in
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+              .fill(.muted)
+              .frame(width: width(of: word), height: barHeight)
+              .frame(minHeight: 44)
+              .accessibilityHidden(true)
+          }
+          Button(action: show) {
+            Image(systemName: ActionIcon.reveal.rawValue)
+              .frame(width: 44, height: 44)
+              .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          // Shown, the line plays, so it can't be while the microphone is on.
+          .disabled(!canShow)
+          .accessibilityLabel(
+            Text(
+              "Show the sentence", tableName: "Player",
+              comment:
+                "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+            ))
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 4) {
+          AccessibilityStack(spacing: 8) {
+            if saidInstead == nil {
+              MarkedLine(text: content.targetText, result: result).typeStyle(.lessonText)
+            } else {
+              FeedbackLine.alsoCorrect(content.targetText.keepingWordsWhole).typeStyle(.lessonText)
+            }
+            LessonInlineAudio(url: sound)
+              .disabled(isRecording)
+          }
+          if let romanization = content.romanization {
+            Text(romanization).typeStyle(.body).foregroundStyle(.mutedForeground)
+          }
+        }
+        .frame(minHeight: 44)
+      }
+    }
+  }
+
+  /// Wide enough to tell a short word from a long one, never which word it is.
+  private func width(of word: String) -> CGFloat {
+    barStep * CGFloat(min(max((word.count + 2) / 3, 1), 4) + 1)
   }
 }
 

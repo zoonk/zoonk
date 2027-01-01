@@ -10,7 +10,7 @@ export type ExistingPlanItem = {
   lessons?: number | null;
   position: number;
   skillId: string | null;
-  stage: number | null;
+  stageId: number | null;
   status: PlanItemStatus;
   titleSnapshot: string;
 };

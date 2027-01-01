@@ -14,6 +14,7 @@ export const toldAboutHarassment: ReadySituation = {
     person: {
       about: "nervous, choosing her words",
       age: 27,
+      face: "told-about-harassment",
       gender: "woman",
       name: "Nora Blake",
       relation: "a year on your team",
@@ -82,6 +83,7 @@ export const toldAboutHarassment: ReadySituation = {
       "“Why didn’t you say so before?”",
     ],
   },
+  picture: "thought bubble",
   sources: [
     {
       readOn: "2026-12-23",

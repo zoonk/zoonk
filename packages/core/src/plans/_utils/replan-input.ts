@@ -1,10 +1,12 @@
 import "server-only";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
-import { sizeLanguageGraph } from "../path/language-size";
+import { keepWithinAim, sizeLanguageGraph } from "../path/language-size";
+import { listCoursePlaces, splitAtStart } from "../path/passed-lessons";
 import { type PlanGraph, type PlanState } from "../path/plan-state";
 import { type PlannerLesson } from "../path/plan-units";
-import { getSettledSkillIds, getStartedSkillIds } from "../path/settled-skills";
+import { getSettledSkillIds } from "../path/settled-skills";
 import { getSpareLessons, keepTopicLessons } from "../path/topic-lessons";
+import { withoutWrittenPractice } from "../path/written-practice";
 import { keepPastBasicsBands } from "./level-bands";
 import { type PathContext } from "./plan-context";
 import { type loadPlannerInputs } from "./planner-inputs";
@@ -37,24 +39,33 @@ function keepFinishedTopics({
 
 /**
  * A lesson the learner finished stays on their path after its chapter or level drops it, so it fills
- * one of its topic's lessons and the chapters' lessons and stand-ins fill only the rest.
+ * one of its topic's lessons and the chapters' lessons and stand-ins fill only the rest. So does one
+ * from a chapter they passed over, or the plan would wait for lessons its course already has.
  */
 function makeRoomForDroppedLessons({
   graph,
   items,
   lessons,
-}: Pick<PathContext, "items"> & { graph: PlanGraph; lessons: readonly PlannerLesson[] }) {
-  const loaded = new Set(lessons.map((lesson) => lesson.lessonId));
+  passed,
+}: Pick<PathContext, "items"> & {
+  graph: PlanGraph;
+  lessons: readonly PlannerLesson[];
+  passed: readonly PlannerLesson[];
+}) {
+  const loaded = new Set([...lessons, ...passed].map((lesson) => lesson.lessonId));
+
+  const finished = items.flatMap((item) =>
+    item.kind === "lesson" &&
+    item.lessonId &&
+    !loaded.has(item.lessonId) &&
+    isWorkFinished(item.status)
+      ? [item.skillId]
+      : [],
+  );
 
   const dropped = Map.groupBy(
-    items.filter(
-      (item) =>
-        item.kind === "lesson" &&
-        item.lessonId &&
-        !loaded.has(item.lessonId) &&
-        isWorkFinished(item.status),
-    ),
-    (item) => item.skillId,
+    [...finished, ...passed.flatMap((lesson) => (lesson.reading ? [] : lesson.skillIds))],
+    (skillId) => skillId,
   );
 
   if (dropped.size === 0) {
@@ -74,7 +85,9 @@ export function shapePlannerInputs<
   Loaded extends Pick<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
     | "bands"
-    | "currentLanguageLevel"
+    | "cefrLevels"
+    | "courseStart"
+    | "languageStart"
     | "lessonOrders"
     | "lessons"
     | "missedSkillIds"
@@ -111,30 +124,71 @@ export function shapePlannerInputs<
     written: new Set(writtenSkillIds),
   });
 
-  const { graph: fullGraph, planned } = sizeLanguageGraph({
+  const { courseStart } = loaded;
+  const moves = state.settings.chapterMoves ?? [];
+
+  const wantedSkillIds = new Set([
+    ...loaded.missedSkillIds,
+    ...resolved.skills.flatMap((skill) => (skill.asked ? [skill.skillId] : [])),
+  ]);
+
+  const sides =
+    courseStart &&
+    splitAtStart({
+      ...courseStart,
+      lessons: keepWithinAim({ lessons: credited, state }),
+      moves,
+      wantedSkillIds,
+    });
+
+  const {
+    graph: fullGraph,
+    hasLater,
+    planned: sizedPlan,
+  } = sizeLanguageGraph({
     bands: loaded.bands,
-    currentLevel: loaded.currentLanguageLevel,
+    cefrLevels: loaded.cefrLevels,
     goal: context.goal,
     graph: sized,
-    keepSkillIds: new Set([...loaded.missedSkillIds, ...getStartedSkillIds(context.items)]),
+    keepSkillIds: new Set([
+      ...wantedSkillIds,
+      // An easier topic the learner asked for that no chapter teaches yet.
+      ...moves.flatMap((move) => (move.chapterId || move.to === "out" ? [] : move.skillIds)),
+    ]),
     settledSkillIds,
+    sides,
+    start: loaded.languageStart,
     state,
   });
+
+  const planned = withoutWrittenPractice({
+    goal: context.goal,
+    graph: sizedPlan,
+    settings: state.settings,
+  });
+
+  const { ahead, passed } = (hasLater && sides) || { ahead: credited, passed: [] };
 
   const lessons = keepPastBasicsBands({
     graph: planned,
     keepSkillIds: loaded.missedSkillIds,
-    lessons: credited,
+    lessons: ahead,
     pastBasicsAreas: state.settings.pastBasicsAreas,
   });
 
-  const graph = makeRoomForDroppedLessons({ graph: planned, items: context.items, lessons });
+  const graph = makeRoomForDroppedLessons({
+    graph: planned,
+    items: context.items,
+    lessons,
+    passed,
+  });
 
   return {
     fullGraph,
     graph,
     inputs: {
       ...loaded,
+      ...(courseStart && { coursePlaces: listCoursePlaces({ ...courseStart, lessons }) }),
       lessons: keepTopicLessons({
         graph,
         items: context.items,
@@ -143,6 +197,7 @@ export function shapePlannerInputs<
         settings: state.settings,
         spare: getSpareLessons(context.goal),
         startLessonId: loaded.startLessonId,
+        whole: courseStart !== null,
       }),
     },
   };

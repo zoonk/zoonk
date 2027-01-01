@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026/zoonk-2-18",
+    "date": "2026-12-31",
+    "title": "Zoonk 2.18: study what's worth the most points",
+    "authorId": "will",
+    "tone": "violet",
+    "poster": ["Study what's worth", "the most points"],
+    "buddy": "proud",
+    "screens": [
+      { "name": "plan", "from": 235, "to": 640 },
+      { "name": "learn", "from": 210, "to": 560 }
+    ]
+  },
+  {
+    "id": "2026/zoonk-2-17",
+    "date": "2026-12-30",
+    "title": "Zoonk 2.17: see how far you've come",
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["See how far", "you've come"],
+    "buddy": "wow",
+    "screens": [
+      { "name": "stage-complete", "from": 270, "to": 570 },
+      { "name": "learn", "from": 80, "to": 540 }
+    ]
+  },
+  {
     "id": "2026/iphone-and-android",
     "date": "2026-12-28",
     "title": "Zoonk is now on iPhone and Android",

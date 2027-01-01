@@ -16,18 +16,19 @@ struct LimitRow<Action: View>: View {
   @ViewBuilder var action: Action
 
   @ScaledMetric(relativeTo: .body) private var markWidth = MarkColumnMetrics.width
+  /// The words wrap beside the way on down to this width before it goes under them, as main's do.
+  @ScaledMetric(relativeTo: .body) private var leastWords = 96.0
 
   var body: some View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: 12) {
-        lead
-        Spacer(minLength: 0)
+        lead(idealWords: leastWords)
         trailing(stacked: false).fixedSize()
       }
       .layoutRow(.listGroup)
 
       VStack(alignment: .leading, spacing: 8) {
-        lead
+        lead()
         trailing(stacked: true).padding(.leading, markWidth + MarkColumnMetrics.gap)
       }
       .layoutStacks(true)
@@ -37,7 +38,7 @@ struct LimitRow<Action: View>: View {
     .accessibilityElement(children: .contain)
   }
 
-  private var lead: some View {
+  private func lead(idealWords: CGFloat? = nil) -> some View {
     HStack(spacing: MarkColumnMetrics.gap) {
       RowSymbol(mark)
         .foregroundStyle(.mutedForeground)
@@ -49,7 +50,7 @@ struct LimitRow<Action: View>: View {
         .typeStyle(.rowTitle)
         .foregroundStyle(Color(.foreground))
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(idealWidth: idealWords, maxWidth: .infinity, alignment: .leading)
     }
   }
 

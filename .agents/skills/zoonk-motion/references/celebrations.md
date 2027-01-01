@@ -8,7 +8,7 @@ A celebration is louder as it's rarer (the ladder on `/design/motion`): Done cou
 
 ## Once, right after the action
 
-A celebration is what the learner's action earned, so it plays once, right after that action. A reload, a revisit or the way back shows its end state, still. `useCelebration` (`@zoonk/ui/hooks/use-celebration`) says when: false on a page the server drew and on a page the router kept and shows again on Back once it was seen (hiding it restarts its CSS animations); `CountUp` and `Burst` follow it on their own, and moving parts take their `animate-*` classes only while it's true. Where only the screen knows a celebration was already seen (a story's screen the learner goes back to, a result reopened from a link, the day's end opened again from Today), wrap it in `CelebrationScope play={…}`; a story's screen gets that as `arrives`.
+A celebration is what the learner's action earned, so it plays once, right after that action. A reload, a revisit or the way back shows its end state, still. `useCelebration` (`@zoonk/ui/hooks/use-celebration`) says when: false on a page the server drew and on a page the router kept and shows again on Back once it was seen (hiding it restarts its CSS animations); `CountUp` and `Burst` follow it on their own, and moving parts take their `animate-*` classes only while it's true. Where only the screen knows a celebration was already seen (a story's screen the learner goes back to, a result reopened from a link, the day's end opened again from Learn), wrap it in `CelebrationScope play={…}`; a story's screen gets that as `arrives`.
 
 ## Beats
 

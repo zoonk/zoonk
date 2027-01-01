@@ -26,7 +26,7 @@
     <string name="limit_more_on_or_subscribe">More on %1$s, or subscribe to keep going.</string>
     <!-- The line under the title of a notice that something the learner uses ran out, such as their messages to the study buddy or their free lessons: when more comes back. -->
     <string name="limit_try_again_now">You can try again now.</string>
-    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22, or subscribe to keep going." -->
+    <!-- [text-pair] A notice that something the learner uses ran out, as one line: {title} says what ran out, such as "You've used your uploads", and {line} when more comes back, such as "More on November 22." -->
     <string name="limit_sentence">%1$s. %2$s</string>
     <string name="limit_still_review">You can still review and practice your mistakes.</string>
     <string name="limit_help_guest">That’s all you can try without an account</string>
@@ -58,11 +58,11 @@
     <string name="limit_lesson_ready">Your next free lesson is ready</string>
     <string name="limit_map_not_enough">Not enough free lessons for this map yet</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. -->
-    <string name="limit_map_enough_today">You’ll have enough later today, or subscribe to create it now.</string>
+    <string name="limit_map_enough_today">You’ll have enough later today.</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. -->
-    <string name="limit_map_enough_tomorrow">You’ll have enough tomorrow, or subscribe to create it now.</string>
+    <string name="limit_map_enough_tomorrow">You’ll have enough tomorrow.</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet. {date} is a day and its month, such as "November 22" in English. -->
-    <string name="limit_map_enough_on">You’ll have enough on %1$s, or subscribe to create it now.</string>
+    <string name="limit_map_enough_on">You’ll have enough on %1$s.</string>
     <string name="limit_map_ready">You can create this map now</string>
     <string name="limit_map_needs_subscription">This map needs a subscription</string>
     <!-- Under the title of a notice on a chapter's mind map: making the map needs every lesson of its chapter, and this chapter has more lessons than a free learner can start. -->
@@ -112,9 +112,9 @@
     <string name="limit_label_call_time">Call time</string>
     <!-- On a row that shows the learner used up something for now, where the row can't name what: beside the day more comes back. -->
     <string name="limit_label_limit">Limit reached</string>
-    <!-- On Today's row of free lessons, beside their cells: how many are left, as in "2 left". -->
+    <!-- On a row of lessons, beside their cells: how many the learner has left, as in “2 left”. -->
     <plurals name="limit_left">
-        <item quantity="one">%1$s left</item>
-        <item quantity="other">%1$s left</item>
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
     </plurals>
 </resources>

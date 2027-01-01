@@ -64,7 +64,7 @@ class LiveMockApi(
     ) = LiveGenerationSource(api, session, namespace)
 }
 
-/** The mocks an exam goal offers any time; Today's practice, the exam page and the chooser share it. */
+/** The mocks an exam goal offers any time; Practice, the exam page and the chooser share it. */
 class MockStore(
     private val api: MockApi,
     private val cache: AppCache,

@@ -1,7 +1,10 @@
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { PracticeSkeleton } from "@/components/practice/practice-skeleton";
-import { SituationScreen } from "@/components/practice/situation-screen";
-import { getSituationToPractice } from "@/lib/my-practice";
+import { StartScreen } from "@/components/practice/start-screen";
+import { getMyCompany } from "@/lib/my-company";
+import { getSituationPage, getSituationToPractice } from "@/lib/my-practice";
+import { leadsPeople, runsCompany } from "@/lib/places";
+import { getSituationPagePath } from "@/lib/practice-paths";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -20,12 +23,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Situation(props: Props) {
-  const { company, situation, situationId, workId } = await getSituationToPractice(props);
+  const [{ company, situation, situationId, workId }, mine] = await Promise.all([
+    getSituationToPractice(props),
+    getMyCompany(props.params),
+  ]);
+
+  const page = mine && runsCompany(mine) ? await getSituationPage({ company, situationId }) : null;
+  const hasPage = mine !== null && (leadsPeople(mine) || mine.role !== "learns");
 
   return (
     <FreshVisit>
-      <SituationScreen
+      <StartScreen
         company={company}
+        currency={page?.status === "ready" ? page.data.costs.currency : null}
+        pageHref={hasPage ? getSituationPagePath({ company, situationId }) : null}
         situation={situation}
         situationId={situationId}
         workId={workId}

@@ -1,5 +1,5 @@
 import { getProofPath } from "@/lib/shown-proof";
-import { type listRequired } from "@zoonk/core/teams/required/list-required";
+import { type listPastLists } from "@zoonk/core/teams/proof/list-past-lists";
 import {
   ListGroup,
   ListRowContent,
@@ -20,8 +20,7 @@ import { type z } from "zod";
 export function LooseTrainings({
   company,
   loose,
-  today,
-}: { company: string } & Pick<z.output<typeof listRequired.output>, "loose" | "today">) {
+}: { company: string } & Pick<z.output<typeof listPastLists.output>, "loose">) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -49,7 +48,13 @@ export function LooseTrainings({
                       "Under the name of a training people took before the company used Zoonk. {day} is the day of the latest one.",
                     message: "Last on {day}",
                     values: {
-                      day: formatIsoDate({ isoDate: lastDoneOn, locale, role: "sentence", today }),
+                      day: formatIsoDate({
+                        isoDate: lastDoneOn,
+                        locale,
+                        role: "sentence",
+                        today: lastDoneOn,
+                        year: "always",
+                      }),
                     },
                   })}
                 </ListRowDescription>

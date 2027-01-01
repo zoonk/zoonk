@@ -131,6 +131,11 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
           .set({ companyFacts: { words: { risks: "The back stairs, when it rains" } } })
           .where(eq(tables.teamsTrainings.id, world.refunds.trainingId));
 
+        await world.db
+          .update(tables.teamsAssignments)
+          .set({ givenById: world.people.leo.id })
+          .where(eq(tables.teamsAssignments.id, world.refunds.assignmentId));
+
         return excuseNina(world);
       },
       { as: "nina" },
@@ -138,6 +143,19 @@ export const OWN_READS: Partial<Record<string, readonly FullRead[]>> = {
   ],
   seeMyCourses: [asNina],
   seeNote: [inOwnWorld(tellMistake, { as: "nina" })],
+  seeQuestionsToMe: [
+    inOwnWorld(
+      async ({ db: client, people }) => {
+        await client
+          .update(tables.teamsNotes)
+          .set({ fromId: people.leo.id, showsName: true })
+          .where(matching.teamsNotes({ kind: "question", toId: people.nina.id }));
+
+        return {};
+      },
+      { as: "nina" },
+    ),
+  ],
   seeReturns: [asNina],
   seeToKeepRight: [
     inOwnWorld(

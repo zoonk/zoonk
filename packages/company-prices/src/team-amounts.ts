@@ -2,17 +2,17 @@ import { type BillCurrency } from "./bill-currencies";
 
 /**
  * In cents: `person` for each one a company adds, each month, and about what each use of AI adds. A
- * bill holds the real amount of the AI.
+ * bill holds the real amount of the AI. `translation` is a lesson said again in another language.
  */
 export const TEAM_PRICES = {
-  brl: { call: 170, chat: 18, lesson: 370, person: 1900 },
-  eur: { call: 30, chat: 3, lesson: 60, person: 450 },
-  gbp: { call: 25, chat: 2, lesson: 50, person: 400 },
-  mxn: { call: 600, chat: 60, lesson: 1300, person: 7900 },
-  usd: { call: 30, chat: 3, lesson: 60, person: 500 },
+  brl: { call: 170, chat: 18, lesson: 550, person: 1900, translation: 60 },
+  eur: { call: 30, chat: 3, lesson: 90, person: 450, translation: 10 },
+  gbp: { call: 25, chat: 2, lesson: 75, person: 400, translation: 8 },
+  mxn: { call: 600, chat: 60, lesson: 1950, person: 7900, translation: 220 },
+  usd: { call: 30, chat: 3, lesson: 90, person: 500, translation: 10 },
 } as const satisfies Record<
   BillCurrency,
-  { call: number; chat: number; lesson: number; person: number }
+  { call: number; chat: number; lesson: number; person: number; translation: number }
 >;
 
 const PER_DOLLAR: Record<BillCurrency, number> = {

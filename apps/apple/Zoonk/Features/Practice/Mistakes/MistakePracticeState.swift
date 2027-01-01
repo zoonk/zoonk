@@ -39,7 +39,7 @@ enum MistakePracticeScope: Hashable, Sendable {
   }
 
   /// A day's practice whose mistakes were all fixed elsewhere: its run's title and its row's on
-  /// Today.
+  /// Learn.
   static let alreadyFixed = LocalizedStringResource(
     "Already fixed", table: "Practice",
     comment:

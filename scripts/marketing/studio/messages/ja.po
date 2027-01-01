@@ -83,6 +83,12 @@ msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "目標に合わせた<em>学習プラン</em>"
 
+#. [headline] Store picture of a finished part of a study plan and the lesson that comes next. Two short lines: a few plain words first, then the ones in em, which always come last.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.er2KHt"
+msgid "See how far <em>you’ve come</em>"
+msgstr "ここまでの歩みを<em>見てみよう</em>"
+
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.YZFk7D"
@@ -180,6 +186,7 @@ msgstr "レッスンあり"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.Tpy00S"
 msgid "People"
 msgstr "利用者"
@@ -279,6 +286,7 @@ msgid "Your bike shop"
 msgstr "自転車店"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.XTQiEh"
 msgid "Your booking app"
 msgstr "予約アプリ"
@@ -300,11 +308,17 @@ msgid "Your robots"
 msgstr "ロボットメーカー"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr "ログイン"
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "ホーム"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.R85gsW"
 msgid "Courses"
 msgstr "コース"
@@ -315,36 +329,19 @@ msgid "More"
 msgstr "その他"
 
 #: src/demo/brand-frame.tsx
-msgctxt "brandDemo.zWgbGg"
-msgid "Today"
-msgstr "今日"
-
-#: src/demo/brand-frame.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.fz0z4c"
-msgid "Plan"
-msgstr "学習計画"
-
-#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "検索"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr "何をしたいですか？"
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
 msgid "Build my plan"
 msgstr "学習計画を作る"
-
-#. The title of an example page: the visitor's own academy.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.8Q42cN"
-msgid "Your Academy"
-msgstr "アカデミー"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1GvxNf"
-msgid "Brew it stronger. The ice is part of your water."
-msgstr "濃いめに淹れよう。氷も水のうちです。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
@@ -352,19 +349,9 @@ msgid "Iced coffee that isn’t watery"
 msgstr "薄まらないアイスコーヒー"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.JIrnwP"
-msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr "酸っぱいのは抽出不足。まず細かく挽いてみよう。"
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
 msgstr "今日のコーヒーが酸っぱい理由"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.BG2-cG"
-msgid "Keep the bag shut and out of the fridge."
-msgstr "袋は閉じて、冷蔵庫には入れないで。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
@@ -377,29 +364,14 @@ msgid "Fresh coffee, and how to brew it at home."
 msgstr "焼きたてのコーヒーと、家でのおいしい淹れ方。"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ettKmz"
-msgid "One tray lasts minutes. Count how many a night needs."
-msgstr "トレー1枚は数分でなくなる。一晩に何枚いるか数えよう。"
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
 msgstr "機械を一晩中動かし続ける"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1lFnf7"
-msgid "Move the base before you buy a longer arm."
-msgstr "長いアームを買う前に、台座を動かそう。"
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
 msgstr "アームが2つ目の箱に届かない"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.6kPtKa"
-msgid "Rubber fingers hold with less force than steel ones."
-msgstr "ゴムの指なら、鋼より弱い力でつかめる。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -412,19 +384,9 @@ msgid "Robot arms for small factories, and how to put them to work."
 msgstr "小さな工場のためのロボットアームと、その使い方。"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HlgEAK"
-msgid "Remind them the day before, while they can still move it."
-msgstr "まだ変更できる前日に知らせよう。"
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
 msgstr "予約しても来ないお客さん"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.XyrHly"
-msgid "Show your hours in their time, not yours."
-msgstr "自分ではなく、相手の時間で予定を見せよう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
@@ -432,24 +394,15 @@ msgid "Get booked by clients in other cities"
 msgstr "ほかの街のお客さんから予約をもらう"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.36rbMU"
-msgid "Block the break first, then open the rest of the day."
-msgstr "先に休憩を押さえてから、残りの時間を開けよう。"
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
 msgstr "昼休みに働くのをやめる"
 
 #: src/demo/brand-pages.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
 msgstr "時間単位で働く人のための予約ページ。"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cqG62o"
-msgid "Ease off the pedals for one turn as you shift."
-msgstr "変速するときは、1回転だけペダルの力を抜こう。"
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
@@ -457,34 +410,9 @@ msgid "Shift before the hill, not on it"
 msgstr "変速は坂の途中ではなく、坂の前で"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.VEQN10"
-msgid "Find what’s in the tire first, or it goes flat again."
-msgstr "まずタイヤに何が刺さっているか探そう。でないと、またパンクします。"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "お店に行かずにパンクを直す"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.hYmq2D"
-msgid "Clean the rim or the disc before you buy new pads."
-msgstr "新しいパッドを買う前に、リムかディスクを拭こう。"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "雨の日に鳴くブレーキ"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "ほかにしたいことはありますか？"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "やりたいこと"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr "街を移動するための自転車と、長く乗り続けるためのお手入れ方法。"
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -558,57 +486,6 @@ msgctxt "brandDemo.ew4ad3"
 msgid "Swap it at home"
 msgstr "自宅で交換する"
 
-#: src/demo/brand-pages.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.TY987a"
-msgid "Developer Support Engineer"
-msgstr "開発者サポートエンジニア"
-
-#. Where a job is done.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ujaB7H"
-msgid "Where"
-msgstr "勤務形態"
-
-#. A job done from home.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.JJBzhX"
-msgid "Remote"
-msgstr "リモート勤務"
-
-#. The team a job is in.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.wsUmh9"
-msgid "Team"
-msgstr "チーム"
-
-#. A company's customer support team.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HqRNN8"
-msgid "Support"
-msgstr "カスタマーサポート"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.x6gKF7"
-msgid "What you’d do"
-msgstr "仕事内容"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ft0TQM"
-msgid "Answer app developers"
-msgstr "アプリ開発者からの問い合わせに答える"
-
-#: src/demo/brand-pages.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.HhGO2o"
-msgid "Find out why a purchase failed"
-msgstr "購入が失敗した原因を調べる"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.jhePPC"
-msgid "Turn answers into docs"
-msgstr "回答をドキュメントにまとめる"
-
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
 msgid "How app subscriptions work"
@@ -620,6 +497,12 @@ msgid "What your product does"
 msgstr "製品でできること"
 
 #: src/demo/brand-plan.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.HhGO2o"
+msgid "Find out why a purchase failed"
+msgstr "購入が失敗した原因を調べる"
+
+#: src/demo/brand-plan.tsx
 msgctxt "brandDemo.AVa5HE"
 msgid "Answer an upset developer"
 msgstr "怒っている開発者に対応する"
@@ -628,6 +511,116 @@ msgstr "怒っている開発者に対応する"
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
 msgstr "模擬面接"
+
+#: src/demo/brand-plan.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.TY987a"
+msgid "Developer Support Engineer"
+msgstr "開発者サポートエンジニア"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.QJ1QWJ"
+msgid "Read a failed purchase’s log"
+msgstr "購入失敗時のログを読む"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.3LRV9L"
+msgid "Explain refunds in plain words"
+msgstr "返金についてわかりやすく説明する"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.b5I3ST"
+msgid "Two years of helping customers"
+msgstr "カスタマーサポートの経験2年以上"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.ft0TQM"
+msgid "Answer app developers"
+msgstr "アプリ開発者からの問い合わせに答える"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.jhePPC"
+msgid "Turn answers into docs"
+msgstr "回答をドキュメントにまとめる"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.7NFfmz"
+msgid "Products"
+msgstr "製品"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.9AcATF"
+msgid "Jobs"
+msgstr "求人"
+
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.4CBhGW"
+msgid "yourbookingapp.com"
+msgstr "yourbookingapp.com"
+
+#. What a booking app's booking page is for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.RlVfnn"
+msgid "Clients pick a free hour without calling"
+msgstr "電話せずに空いている時間を選べる"
+
+#. A booking app's product.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.216jvz"
+msgid "Booking page"
+msgstr "予約ページ"
+
+#. What a booking app's reminders are for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.bvhqf1"
+msgid "Fewer people forget they booked"
+msgstr "予約を忘れる人が減る"
+
+#. A booking app's product.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.-vBFap"
+msgid "Reminders"
+msgstr "リマインダー"
+
+#. What a booking app's deposits are for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.G4-5td"
+msgid "Get paid something before the day"
+msgstr "予約日より前に一部を受け取れる"
+
+#. A booking app's product: part of the price paid in advance.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.5M13hW"
+msgid "Deposits"
+msgstr "前払い金"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.OlNhFg"
+msgid "Product designer"
+msgstr "プロダクトデザイナー"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.Jahf7l"
+msgid "Customer support"
+msgstr "カスタマーサポート"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.UsBJP-"
+msgid "Software developer"
+msgstr "ソフトウェア開発者"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.c8nvms"
+msgid "Sales"
+msgstr "営業"
 
 #. The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
@@ -1730,6 +1723,54 @@ msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
 msgstr "模試2"
 
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UBYf2B"
+msgid "Where most people lose points, and how to keep yours."
+msgstr "多くの人が失点するポイントと、点を守る方法。"
+
+#. The one line under a practice call in an example study plan on a public page: who the learner talks to and what they have to get done.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bebi3p"
+msgid "A taxi driver asks where you’re going. Tell them, and agree on a price."
+msgstr "タクシー運転手に行き先を聞かれます。行き先を伝えて、料金を決めます。"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.ssdCCz"
+msgid "The rent is due even when nobody comes in to eat."
+msgstr "お客さまが来なくても、家賃はかかります。"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bU8fmA"
+msgid "How cells divide"
+msgstr "細胞分裂のしくみ"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UPxUtg"
+msgid "What a cell is made of"
+msgstr "細胞をつくるもの"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.J4xVh3"
+msgid "The cell membrane"
+msgstr "細胞膜"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.FgDa4v"
+msgid "How cells get energy"
+msgstr "細胞がエネルギーを得るしくみ"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.LFEDcD"
+msgid "It keeps the cell together, and still lets the right things in."
+msgstr "細胞の形を保ちながら、必要なものを通します。"
+
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/demo/demo-percent-story.ts
 msgctxt "marketing.UdeahS"
@@ -1827,6 +1868,36 @@ msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "復習"
 
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.zbAPGr"
+msgid "A customer never ordered. Should they still be on your list?"
+msgstr "注文したことのないお客さまも、リストに載せておきますか？"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.amV_fv"
+msgid "They’re already asking someone. Find out where."
+msgstr "すでに誰かに相談しています。どこで相談しているのか確かめましょう。"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.tpFy68"
+msgid "The machine only takes coins. Ask at the counter."
+msgstr "この機械は硬貨しか使えません。窓口で聞いてみましょう。"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.887yDg"
+msgid "Why does a dim blue light do what a bright red one can’t?"
+msgstr "弱い青色の光ではできて、強い赤色の光ではできないのはなぜでしょう？"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.oBlhoV"
+msgid "Three equations look like a mess. Clear them one row at a time."
+msgstr "3つの方程式がごちゃごちゃに見えます。1行ずつ整理しましょう。"
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1917,30 +1988,6 @@ msgstr "行列の行基本変形"
 msgctxt "marketing.9jhpp5"
 msgid "When there’s no solution"
 msgstr "解がない場合"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.bU8fmA"
-msgid "How cells divide"
-msgstr "細胞分裂のしくみ"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.UPxUtg"
-msgid "What a cell is made of"
-msgstr "細胞をつくるもの"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.J4xVh3"
-msgid "The cell membrane"
-msgstr "細胞膜"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.FgDa4v"
-msgid "How cells get energy"
-msgstr "細胞がエネルギーを得るしくみ"
 
 #. Why an answer is right, in an example practice exam's review on a public page.
 #: src/demo/demo-practice-story.ts
@@ -2305,509 +2352,180 @@ msgctxt "marketing.vZa8Q4"
 msgid "Soften the request"
 msgstr "依頼をやわらかくする"
 
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.D3idYv"
-msgid "Settings"
-msgstr "設定"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.bNyQ8N"
-msgid "Plan and bills"
-msgstr "プランと請求"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.xokkbK"
-msgid "Bills"
-msgstr "請求書"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.jW2zfy"
-msgid "Card and billing details"
-msgstr "カードと請求先情報"
-
-#: src/demo/team-billing.tsx
-msgctxt "teamDemo.xcdnrF"
-msgid "Cancel the plan"
-msgstr "プランを解約する"
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.LtN5cR"
-msgid "Say no and still help"
-msgstr "断りながらも力になる"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.MrQK5s"
-msgid "She was telling you there’s a date. Nobody asked which one."
-msgstr "お客さまは、間に合わせたい日があると伝えていました。でも、それがいつなのかは誰も聞きませんでした。"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.sSXcAR"
-msgid "When someone says no, ask what would work."
-msgstr "「だめ」と言われたら、どうすればよいかを聞いてみましょう。"
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.Uy_wCa"
-msgid "Ten days. No. No, that doesn’t work."
-msgstr "10日ですか。いえ、だめです。それでは困ります。"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.KdP6nK"
-msgid "It’s the earliest we have."
-msgstr "それが最短なんです。"
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-#: src/demo/team-person.tsx
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.B0HfGM"
-msgid "The sofa arrived torn"
-msgstr "届いたソファが破れていた"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.rVCyp0"
-msgid "Say your price and wait"
-msgstr "価格を伝えて待つ"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.wK3dx_"
-msgid "She didn’t say no. Your price fell {amount} anyway."
-msgstr "相手は断っていません。それでも、こちらの価格は{amount}下がりました。"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.xSbaPO"
-msgid "{name} signed, with {amount} off"
-msgstr "{name}さんが{amount}引きで契約"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.i7rwz6"
-msgid "After you say a number, wait."
-msgstr "金額を伝えたら、待ちましょう。"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.L-TG7H"
-msgid "I could do forty-four."
-msgstr "4万4,000ドルならできます。"
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.QpvHst"
-msgid "Hmm."
-msgstr "うーん。"
-
-#: src/demo/team-call-ends.tsx
-msgctxt "teamDemo.nWG8Lo"
-msgid "Okay. Forty-one, and we close today."
-msgstr "わかりました。4万1,000ドルで、今日決めましょう。"
-
-#: src/demo/team-call-ends.tsx
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.D1a1lO"
-msgid "A hotel wants {share} off"
-msgstr "ホテルが{share}の値引きを希望"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.eWFRsF"
-msgid "When do you need it by?"
-msgstr "いつまでに必要ですか？"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.wuQR5n"
-msgid "Saturday. My mother turns eighty and eleven people are coming to my house."
-msgstr "土曜日です。母が80歳になるので、うちに11人集まるんです。"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.sexWcy"
-msgid "Then ten days is no use to you. The same sofa is on display in our shop. It could be with you on Friday."
-msgstr "それでは10日後だと間に合いませんね。同じソファが店頭に展示してあります。そちらなら金曜日にお届けできそうです。"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.KcNDMV"
-msgid "On display? So people have been sitting on it?"
-msgstr "展示品ですか？じゃあ、いろいろな人が座ったものなんですね？"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.rlSW07"
-msgid "A customer"
-msgstr "お客さま"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.YrLIOb"
-msgid "It’s simple. Twenty percent, or I go with the other shop."
-msgstr "話は簡単です。20%引いてもらえなければ、別のお店にします。"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.azOYEw"
-msgid "What would going with them look like?"
-msgstr "そちらのお店にした場合、どのような流れになりそうですか？"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.bJKgVd"
-msgid "Well. They can’t deliver before April, and we open on March 1."
-msgstr "それが、納品は4月以降になるそうです。うちは3月1日に開業なんですが。"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.F-XO_O"
-msgid "We can have all forty in the rooms by February 20. I could do forty-four."
-msgstr "当店なら、2月20日までに40点すべてを客室に納品できます。4万4,000ドルならできます。"
-
-#: src/demo/team-calls.tsx
-msgctxt "teamDemo.qDhta5"
-msgid "Buys for the Alder Hotel"
-msgstr "アルダーホテルの仕入れ担当"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-courses.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.R85gsW"
-msgid "Courses"
-msgstr "コース"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.m826WB"
-msgid "New course"
-msgstr "新しいコース"
-
-#. A file's name.
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.43Ed0o"
-msgid "Refund policy 2027.pdf"
-msgstr "返金ポリシー2027.pdf"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.acrOoz"
-msgid "Continue"
-msgstr "続ける"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.Ee2twu"
-msgid "Or start from"
-msgstr "ほかの作り方"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.rKmDgR"
-msgid "Your documents"
-msgstr "手持ちの文書"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.ioXsUm"
-msgid "Your own AI"
-msgstr "自社のAI"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.OW9Dpx"
-msgid "A blank one"
-msgstr "空のコース"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.PesqFL"
-msgid "The day decides"
-msgstr "日数で決まる"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.ZN-HIR"
-msgid "Damaged, changed their mind, or never came"
-msgstr "破損、気が変わった、届かない"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.7aZkyM"
-msgid "Write it on the order"
-msgstr "注文に記録を残す"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.teHvS5"
-msgid "We do"
-msgstr "自社"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.DL6k_b"
-msgid "The customer"
-msgstr "お客さま"
-
-#: src/demo/team-course-making.tsx
-msgctxt "teamDemo.tMLAEp"
-msgid "Who pays to send it back?"
-msgstr "返送料は誰が負担しますか？"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.5Qin66"
-msgid "{name} wants her money back"
-msgstr "{name}さんが返金を希望"
-
-#: src/demo/team-course-making.tsx
-#: src/demo/team-courses.tsx
-#: src/demo/team-first-month.tsx
-#: src/demo/team-own-ai.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.6Q6C-Z"
-msgid "Refunds after 30 days"
-msgstr "30日を過ぎた返金対応"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.QBN-L5"
-msgid "Zoonk’s courses"
-msgstr "Zoonkのコース"
-
-#: src/demo/team-courses.tsx
-#: src/demo/team-first-month.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.JHSjdn"
-msgid "How we answer customers"
-msgstr "お客さまへの応対のしかた"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.cJ8BqD"
-msgid "Our woods and fabrics"
-msgstr "自社で使う木材と生地"
-
-#: src/demo/team-courses.tsx
-msgctxt "teamDemo.XqHZUX"
-msgid "Load a van so nothing moves"
-msgstr "荷崩れしないバンの積み方"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.Xb3laa"
-msgid "Get your headset from {name}"
-msgstr "{name}さんからヘッドセットを受け取る"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.TgjeBr"
-msgid "Coffee together"
-msgstr "一緒にコーヒーを飲む"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.JElel4"
-msgid "Listen to three calls"
-msgstr "通話を3件聞く"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.msSyC_"
-msgid "Welcome, {name}"
-msgstr "ようこそ、{name}さん"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.hTgijj"
-msgid "Talk about the week"
-msgstr "1週間を振り返って話す"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.KQAbrQ"
-msgid "Ready for calls?"
-msgstr "電話対応を始められそうですか？"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.I5NMJ8"
-msgid "More"
-msgstr "その他"
-
-#: src/demo/team-first-month.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.wEL7-k"
-msgid "My team"
-msgstr "マイチーム"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.Hk84y4"
-msgid "{name}’s first month"
-msgstr "{name}さんの最初の1か月"
-
-#: src/demo/team-first-month.tsx
-msgctxt "teamDemo.cFldAQ"
-msgid "“Where is my order?”"
-msgstr "「注文した商品はどこですか？」"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.5QHliC"
-msgid "Find out what she needs"
-msgstr "相手が必要としていることを聞き出す"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.R2i9og"
-msgid "Say only what’s true"
-msgstr "本当のことだけを伝える"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.nywjJ9"
-msgid "Agree on a day"
-msgstr "日にちを決めて合意する"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.p9KbKU"
-msgid "Ask why {share}"
-msgstr "なぜ{share}なのかを尋ねる"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.ts1lir"
-msgid "Get something for every step down"
-msgstr "譲歩するたびに見返りを得る"
-
-#: src/demo/team-goals.ts
-msgctxt "teamDemo.O5dQS6"
-msgid "Agree on a next step"
-msgstr "次のステップについて合意する"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.16LB-r"
-msgid "Excel for everyday work"
-msgstr "普段の仕事で使うExcel"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.3XObsT"
-msgid "The customer pays the price minus the discount: {formula}."
-msgstr "お客さまが支払うのは、価格から割引額を引いた金額です：{formula}。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.1lQOqD"
-msgid "That’s only the discount. Take it from the price."
-msgstr "それは割引額だけです。価格から引きましょう。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.tC7sDx"
-msgid "{price} is the price and {discount} the discount. What does the customer pay?"
-msgstr "{price}は価格、{discount}は割引率です。お客さまが支払う金額はいくらですか？"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.W8rfYJ"
-msgid "You sent a quote for 40 beds. Now each one gets a discount."
-msgstr "ベッド40台の見積もりを送りました。今度は1台ごとに割引が付きます。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.dRaL5X"
-msgid "Start with the price."
-msgstr "まず価格から始めましょう。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.vMsh1n"
-msgid "Write the formula for {cell}."
-msgstr "{cell}に入る数式を書いてください。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.1LenOo"
-msgid "The percentage is a part of the price, so the price has to be in both halves: the whole price, minus that part of it."
-msgstr "割引率は価格に対する割合なので、価格は式の前半と後半の両方に必要です。価格全体から、その割合の分を引きます。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.k5iwHG"
-msgid "A {price} chair with {share} off: {price} minus {part} is {paid}. The same as {price} times {rest}."
-msgstr "{price}の椅子が{share}引きの場合、{price}引く{part}で{paid}です。{price}かける{rest}と同じです。"
-
-#: src/demo/team-lesson.tsx
-msgctxt "teamDemo.5bBTZO"
-msgid "First find the discount in money. Then take it from the price."
-msgstr "まず割引額を求めます。次に、それを価格から引きます。"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.l7QcPv"
-msgid "{count} screens"
-msgstr "{count}画面"
-
-#. Beside a course's part: it's a conversation to practice.
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.kZjpNW"
-msgid "a conversation"
-msgstr "会話"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.MhJLi0"
-msgid "Your AI made this"
-msgstr "お使いのAIが作成しました"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.ktkff8"
-msgid "You read it all"
-msgstr "すべて確認済み"
-
-#. Over who gets a course.
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.olByc0"
-msgid "For"
-msgstr "対象"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.jQX32w"
-msgid "by {day}"
-msgstr "{day}まで"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.hFYE2M"
-msgid "Fri"
-msgstr "金曜"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.mqVbYR"
-msgid "{count} people"
-msgstr "{count}人"
-
-#. A team that answers customers.
-#: src/demo/team-own-ai.tsx
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.HqRNN8"
-msgid "Support"
-msgstr "サポート"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.nqfEb9"
-msgid "Our return policy changed (it’s in Drive). Make a short course for Support with a practice call at the end, and give it to them by Friday."
-msgstr "返品ポリシーが変わりました（Driveにあります）。最後に会話練習が付いた短いコースをサポートチーム向けに作って、金曜日までの期限で割り当ててください。"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.sIgDlR"
-msgid "I read the new policy and your notes from Monday’s meeting. The course has four short lessons and one call with a customer who wants her money back on day 41."
-msgstr "新しいポリシーと、月曜日の会議のメモを読みました。コースは短いレッスン4つと、41日目に返金を求めるお客さまとの会話1回です。"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.iqLF8D"
-msgid "Lessons"
-msgstr "レッスン"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.waQKY7"
-msgid "Practice call"
-msgstr "会話練習"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.2k3zvD"
-msgid "{count} people, by Fri"
-msgstr "{count}人、金曜日まで"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.5RhgQL"
-msgid "Read and approve in {name}"
-msgstr "{name}で読んで承認する"
-
-#: src/demo/team-own-ai.tsx
-msgctxt "teamDemo.pT2FEt"
-msgid "Nobody gets it until you approve it."
-msgstr "承認するまで、誰にも配信されません。"
-
-#: src/demo/team-person.tsx
-msgctxt "teamDemo.qnK5Bx"
-msgid "First aid"
-msgstr "応急手当"
-
-#: src/demo/team-required-places.tsx
-msgctxt "teamDemo.2_2yg-"
-msgid "Add"
-msgstr "追加"
-
-#. The page of training a law or the company makes everybody do.
-#: src/demo/team-required-places.tsx
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.Seanpx"
-msgid "Required"
-msgstr "必須研修"
-
-#: src/demo/team-required.tsx
-msgctxt "teamDemo.-K_-HP"
-msgid "Proof"
-msgstr "受講証明"
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.LNgvhK"
+msgid "Get answers from a database"
+msgstr "データベースから答えを見つける"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.aYaKE7"
+msgid "Draw a chart anyone can read"
+msgstr "誰にでもわかるグラフを作る"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.Wdh3lh"
+msgid "Compare stores fairly"
+msgstr "店舗を公平に比較する"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.E4uk1Z"
+msgid "Predict next week’s sales"
+msgstr "来週の売上を予測する"
+
+#. What somebody would do in a data analyst's job at a grocery company.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.rrTRAK"
+msgid "Find out why a product stops selling"
+msgstr "商品の売れ行きが止まった理由を調べる"
+
+#. A job somebody has.
+#: src/demo/person-demo.tsx
+#: src/demo/person-story.ts
+msgctxt "personDemo.EV-GCl"
+msgid "Data analyst"
+msgstr "データアナリスト"
+
+#. Under “Which shelves go empty first”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.Naf3SM"
+msgid "One shop, drawn from what it sold"
+msgstr "1店舗の売上データから描いた分析"
+
+#. Something an invented data analyst at a grocery store made, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo._VgKbZ"
+msgid "Which shelves go empty first"
+msgstr "どの棚が先に空になるか"
+
+#. Under “Ice cream and warm weeks”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.r1UxdJ"
+msgid "A year of sales beside the weather"
+msgstr "天気と売上の1年分"
+
+#. Something an invented data analyst at a grocery store made, on their page: a chart of how the weather changes ice cream sales.
+#: src/demo/person-story.ts
+msgctxt "personDemo.d0I1mO"
+msgid "Ice cream and warm weeks"
+msgstr "アイスクリームの売上と暖かい日"
+
+#. Under “A faster stock count”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.iqrmw6"
+msgid "A sheet that took the clipboard’s place"
+msgstr "クリップボードに代わるシート"
+
+#. Something an invented data analyst at a grocery store made, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.7_wHZV"
+msgid "A faster stock count"
+msgstr "在庫数をもっと速く数える"
+
+#. Something somebody can do, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.H3eDAS"
+msgid "Statistics"
+msgstr "統計"
+
+#. Something somebody can do, on their page: drawing charts from numbers.
+#: src/demo/person-story.ts
+msgctxt "personDemo.yoPqZM"
+msgid "Charts people can read"
+msgstr "誰にでも伝わるグラフ"
+
+#. Something somebody can do, on their page: counting what a store has.
+#: src/demo/person-story.ts
+msgctxt "personDemo.Jgn6rg"
+msgid "Stock counts"
+msgstr "在庫数の把握"
+
+#. What somebody likes to read.
+#: src/demo/person-story.ts
+msgctxt "personDemo.kN3vYe"
+msgid "Detective novels"
+msgstr "推理小説"
+
+#. What somebody likes to listen to.
+#: src/demo/person-story.ts
+msgctxt "personDemo.bTTRfm"
+msgid "Old jazz records"
+msgstr "昔のジャズのレコード"
+
+#. What somebody likes to play.
+#: src/demo/person-story.ts
+msgctxt "personDemo.FdF0hA"
+msgid "Chess in the park"
+msgstr "公園でチェス"
+
+#. What somebody likes to do.
+#: src/demo/person-story.ts
+msgctxt "personDemo.c0Ix2q"
+msgid "Baking bread on Sundays"
+msgstr "日曜日のパン作り"
+
+#. The example person's username in the address of their page, made from the name you gave “Sam Rivera”: lowercase letters without accents, no spaces.
+#: src/demo/person-story.ts
+msgctxt "personDemo.U7xOHh"
+msgid "samrivera"
+msgstr "misakisato"
+
+#. What an invented data analyst at a grocery store says of their job.
+#: src/demo/person-story.ts
+msgctxt "personDemo.1H7p3m"
+msgid "Finds out what sells where, and why."
+msgstr "どこで何が売れているか、なぜ売れるのかを分析します。"
+
+#. What somebody who ran a grocery store's evening shift says of that job.
+#: src/demo/person-story.ts
+msgctxt "personDemo.lRO6Q6"
+msgid "Ran the evening team and the stock count."
+msgstr "夕方のチームをまとめ、在庫数を管理しました。"
+
+#. A job somebody had in a store.
+#: src/demo/person-story.ts
+msgctxt "personDemo.7L2Yqg"
+msgid "Shift manager"
+msgstr "シフトマネージャー"
+
+#. What somebody studied: running a store.
+#: src/demo/person-story.ts
+msgctxt "personDemo.VR80zy"
+msgid "Retail management"
+msgstr "小売店の運営"
+
+#. What an invented data analyst at a grocery store says about themselves.
+#: src/demo/person-story.ts
+msgctxt "personDemo.V677D3"
+msgid "I work out why shelves go empty."
+msgstr "棚が空になる理由を分析しています。"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.y33eHl"
+msgid "Joining tables"
+msgstr "テーブルの結合"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.U4C774"
+msgid "Grouping and totals"
+msgstr "グループ化と集計"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.zkKLfp"
+msgid "Queries inside queries"
+msgstr "クエリの中のクエリ"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.b8TEqr"
+msgid "Dates and gaps"
+msgstr "日付とデータの欠損"
 
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/demo/team-share-card.tsx
@@ -2820,93 +2538,3 @@ msgstr "<em>どんなテーマも</em>チームの研修に。"
 msgctxt "teamDemo.Z2k88g"
 msgid "for teams"
 msgstr "チーム向け"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.z6NGtI"
-msgid "She needs it by Saturday: her mother turns eighty and eleven people are coming."
-msgstr "土曜日までに必要です。母親の80歳の誕生日で、11人が集まります。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.bOOtZM"
-msgid "A sofa in her house by Friday night. After that she wants her money back."
-msgstr "金曜日の夜までに自宅にソファが届くこと。それを過ぎたら返金を希望。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.sV9COT"
-msgid "A sofa with nothing wrong with it, soon."
-msgstr "傷や不具合のないソファを、早く。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.KV-O0y"
-msgid "Practice"
-msgstr "練習"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.jrowZd"
-msgid "A new one in ten days, or the one on display by Friday. She pays nothing."
-msgstr "新品なら10日後、展示品なら金曜日までにお届け。お客さまの負担はなし。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.pYd9eS"
-msgid "in a hurry, not rude"
-msgstr "急いでいるが、失礼ではない"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.-q5IAw"
-msgid "Her sofa came this morning with a ripped corner."
-msgstr "今朝届いたソファの角が破れていました。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.w4zuLD"
-msgid "“Unfortunately”"
-msgstr "「あいにくですが」"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.cC9Hfw"
-msgid "A second sorry with nothing after it"
-msgstr "2度目のおわびだけで、その先の話がないこと"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.zGhNv3"
-msgid "Being asked for the order number again"
-msgstr "注文番号をもう一度聞かれること"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.mOFG3K"
-msgid "Start"
-msgstr "始める"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.2aXlPg"
-msgid "What do you have coming up?"
-msgstr "近いうちに、どんな話をする予定ですか？"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.dXiMYx"
-msgid "Tomorrow I have to tell Rafa he didn’t get the job. He can lead the Albany project instead."
-msgstr "明日、佐藤さんに、希望していたポストに選ばれなかったことを伝えなければなりません。代わりに、仙台のプロジェクトのリーダーを任せることはできます。"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.cz4Vhv"
-msgid "Only you see it"
-msgstr "自分だけに表示されます"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.AJUIVj"
-msgid "We’re done"
-msgstr "練習を終える"
-
-#: src/demo/team-situations.tsx
-msgctxt "teamDemo.CH4F54"
-msgid "A new one takes ten days. The shop has the same one on display, and a driver free on Friday."
-msgstr "新品は10日かかります。店には同じ商品の展示品があり、金曜日なら配送ドライバーも空いています。"
-
-#: src/demo/team-who-sees-what.tsx
-msgctxt "teamDemo.zWgbGg"
-msgid "Today"
-msgstr "今日"
-
-#: src/demo/team-who-sees-what.tsx
-msgctxt "teamDemo.J8y4uJ"
-msgid "Who sees what"
-msgstr "誰に何が見えるか"

@@ -51,7 +51,7 @@ async function keepForMembers(membership: { organizationId: string; userId: stri
   });
 }
 
-/** Their Today at the company turns to it. */
+/** Their Learn at the company turns to it. */
 async function openPlan(place: { goalId: string; organizationId: string; userId: string }) {
   const { goalId, organizationId, userId } = place;
 

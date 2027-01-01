@@ -7,18 +7,17 @@ extension EnvironmentValues {
 
 struct PlanStep: View {
   let view: GoalOnboarding
-  /// The goal's run, which setup follows; nil where the plan is only revealed, as on Today.
+  /// The goal's run, which setup follows; nil where the plan is only revealed, as on Learn.
   var run: FollowedRun?
   var firstLesson: GenerationWait.FirstLesson?
   /// Main's "Tailor my plan": the questions and tests this goal still has, before its first lesson.
   var offersTailor = false
-  /// The title of the page the reveal is part of, over it, as on Plan.
-  var pageTitle: LocalizedStringResource?
+  var showsStagesLink = false
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.revealsPlan) private var revealsPlan
   @State private var shows: Shown?
   /// "See plan": "See your plan" is done on the press, so a first mission it finished plays its
@@ -37,14 +36,15 @@ struct PlanStep: View {
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(view: view, plan: read, offersTailor: offersTailor, pageTitle: pageTitle)
+        PlanReveal(
+          view: view, plan: read, offersTailor: offersTailor, showsStagesLink: showsStagesLink)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
         StepLoading()
       } else if let read, let setup {
         PlanWaitView(
-          view: view, run: shownRun, wait: setup, notice: read,
+          view: view, run: shownRun, wait: setup, notice: read, showsStagesLink: showsStagesLink,
           onSeePlan: seePlan, startLesson: startLesson)
       }
     }
@@ -88,7 +88,8 @@ struct PlanStep: View {
       firstLesson: firstLesson,
       plan: SetupWait.PlanReadiness(readingNotice: read.notice == .reading, ready: read.ready),
       stop: shownRun.failure,
-      planRevealed: view.planRevealed)
+      planRevealed: view.planRevealed,
+      limit: run == nil ? nil : view.lessonLimit())
   }
 
   private func startLesson(_ lesson: GenerationWait.FirstLesson) {
@@ -100,7 +101,7 @@ struct PlanStep: View {
 
     seeing.run {
       let missions = try? await onboarding.markPlanRevealed(goalID: view.goal.id)
-      today.show(missions)
+      home.show(missions)
       router.celebrate(missions)
       return true
     } then: { _ in
@@ -112,16 +113,18 @@ struct PlanStep: View {
 /// Main's `PlanWait`: the goal's name, the buddy's line and the way to the plan, the step being
 /// written filling its ring. While lesson 1 is written, "Play a lesson now" opens the lessons ready
 /// to play; once it's ready, "Start lesson 1"; once the plan is, "See plan". Nothing moves on by
-/// itself.
+/// itself. No wait ends in a lesson 1 that a limit holds, so the bar has the way on.
 private struct PlanWaitView: View {
   let view: GoalOnboarding
   let run: FollowedRun
   let wait: SetupWait
   let notice: GoalPlan
+  let showsStagesLink: Bool
   let onSeePlan: () -> Void
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
   @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
+  @Environment(SettingsStore.self) private var settings
   @State private var opened: SetupWait?
   @State private var arrivedAt: ContinuousClock.Instant?
   @State private var since = Date.now
@@ -130,6 +133,7 @@ private struct PlanWaitView: View {
     TimelineView(.periodic(from: .now, by: 1)) { context in
       ZoonkList {
         StepHeader(title: Text(verbatim: view.goal.displayName), says: says)
+        if showsStagesLink { AllStagesLink() }
 
         Section {
           GuideSteps(steps: steps(at: context.date))
@@ -166,6 +170,16 @@ private struct PlanWaitView: View {
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
+      case .held(let limit, _):
+        if view.playsReady(settings.allowance.value) {
+          PlayLessonNowButton(goalID: view.goal.id, isQuiet: true)
+        } else {
+          LimitLogIn(limit: limit)
+        }
+
+        LimitWayOn(limit: limit)
+          .buttonStyle(.mainAction)
+          .keyboardShortcut(.defaultAction)
       case .lesson, .plan, .stopped:
         PlayLessonNowButton(goalID: view.goal.id)
       }
@@ -180,20 +194,20 @@ private struct PlanWaitView: View {
     }
     .measuresWait(
       surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
-      isActive: !Self.isReady(wait), goalID: view.goal.id, onboardingID: view.onboardingID)
+      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID
+    )
+    .loads(settings.allowance, refreshable: false)
   }
 
   private var says: Text? {
     switch wait {
     case .stopped: nil
+    case .held(let limit, _):
+      Text(verbatim: limit.heldLessonLine)
     case .lesson:
-      Text(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-        tableName: "Onboarding", comment: "The buddy while the learner's first lesson is written")
+      Text(OnboardingCopy.lessonOneTakesAWhile)
     case .lessonReady:
-      Text(
-        "Try your first lesson to see how it works.", tableName: "Onboarding",
-        comment: "The buddy once the learner's first lesson is ready")
+      Text(OnboardingCopy.tryLessonOne)
     case .plan:
       Text(
         "I’m choosing what comes after your first lesson.", tableName: "Onboarding",
@@ -207,9 +221,12 @@ private struct PlanWaitView: View {
 
   private func steps(at date: Date) -> [GuideStep] {
     let guide = view.guide
-    let personalize: GuideStep =
-      guide.state(.personalize) == .later
-      ? .questionsLater : .personalize(guide, state: .done)
+    let personalize: GuideStep? =
+      switch guide.steps.first(where: { $0.key == .personalize })?.state {
+      case nil: nil
+      case .later: .questionsLater
+      case .some: .personalize(guide, state: .done)
+      }
     let writtenTitle = view.firstLesson?.value1.title
 
     let lesson: GuideStep
@@ -217,18 +234,22 @@ private struct PlanWaitView: View {
 
     switch wait {
     case .lesson(let phase):
-      let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
+      let seconds = SetupWait.lessonOneSeconds(
+        view.goal.kind, preparationMinutes: guide.lesson.preparationMinutes)
       let started = run.wait.runStartedAt ?? since
       let share = WaitEstimate.share(since: started, seconds: seconds, at: date)
       lesson = GuideStep(
         id: "lesson", state: .working, symbol: "book", title: lessonTitle(phase),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
       plan = .plan()
     case .lessonReady(let ready):
       lesson = GuideStep(
         id: "lesson", state: .current, symbol: "play", title: Text(verbatim: ready.title),
         detail: Text(OnboardingCopy.lessonOne))
+      plan = .plan()
+    case .held(_, let next):
+      lesson = lessonRow(next?.title)
       plan = .plan()
     case .plan(let phase):
       let seconds = GenerationWait.usualSeconds(.curriculum)
@@ -239,7 +260,7 @@ private struct PlanWaitView: View {
         id: "plan", state: .working, symbol: "map",
         title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
     case .planReady:
       lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
@@ -248,7 +269,7 @@ private struct PlanWaitView: View {
       plan = .plan()
     }
 
-    return [.goal(guide), personalize, lesson, plan]
+    return [.goal(guide), personalize, lesson, plan].compactMap(\.self)
   }
 
   private func lessonRow(_ title: String?) -> GuideStep {
@@ -258,25 +279,33 @@ private struct PlanWaitView: View {
   }
 
   private func lessonTitle(_ phase: SetupWait.LessonPhase) -> Text {
-    switch phase {
-    case .notice: noticeTitle
-    case .preparing: Text(LocalizedStringResource.preparingLessonOne)
-    case .writing: Text(LocalizedStringResource.writingLessonOne)
-    }
+    phase == .notice ? noticeTitle : Text(LocalizedStringResource.writingLessonOne)
   }
 
-  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text? {
-    WaitEstimate.minutesLeft(seconds: seconds, share: share, since: since, at: date).map {
-      Text(
-        "About \(studyDuration(minutes: $0)) left", tableName: "Onboarding",
-        comment: "How long the step being written has left, such as About 1 min left")
+  private func isLate(seconds: Double, since: Date, at date: Date) -> Bool {
+    date >= since.addingTimeInterval(seconds)
+  }
+
+  /// Past the usual time no number would be true, so the wait says that instead of nothing.
+  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text {
+    guard
+      let minutes = WaitEstimate.minutesLeft(
+        seconds: seconds, share: share, since: since, at: date)
+    else {
+      return Text("This is taking longer than usual.", tableName: "Mock")
     }
+
+    return Text(
+      "About \(studyDuration(minutes: minutes)) left", tableName: "Onboarding",
+      comment: "How long the step being written has left, such as About 1 min left")
   }
 
   /// A press made before what came up could be seen was for what was there.
   private func press<Value>(_ action: @escaping (Value) -> Void) -> (Value) -> Void {
     { value in
-      if let arrivedAt, flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? false {
+      if let arrivedAt,
+        flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? SecondTap.cameUnseen(at: arrivedAt)
+      {
         return
       }
       action(value)
@@ -291,10 +320,10 @@ private struct PlanWaitView: View {
       : Text(SetupStrip<EmptyView>.notice)
   }
 
-  private static func isReady(_ wait: SetupWait) -> Bool {
+  private static func isWaiting(_ wait: SetupWait) -> Bool {
     switch wait {
-    case .lessonReady, .planReady: true
-    default: false
+    case .held, .lessonReady, .planReady: false
+    case .lesson, .plan, .stopped: true
     }
   }
 
@@ -310,17 +339,17 @@ extension LocalizedStringResource {
 
 /// Main's `RevealBody`: the plan's first set as a line of stops, "Your plan is ready", the set's
 /// lessons with the one Start opens highlighted, and what the rest of the plan holds behind one row
-/// (beside the column on a wide screen). Start reads what's next for the goal, the way Today's does.
+/// (beside the column on a wide screen). Start reads what's next for the goal, the way Learn's does.
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
   let offersTailor: Bool
-  let pageTitle: LocalizedStringResource?
+  let showsStagesLink: Bool
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.revealStart) private var hostedStart
   @State private var starting = VisitRequest<RevealStartFailure>()
   @State private var showsPath = false
@@ -342,13 +371,6 @@ private struct PlanReveal: View {
       }
     } content: { isBeside in
       ZoonkList {
-        if let pageTitle {
-          Section {
-            PageHeader(pageTitle)
-          }
-          .sectionSpacing(0)
-        }
-
         Section {
           VStack(alignment: .leading, spacing: 24) {
             // The plan is ready, so its next stop shows its own mark; a lesson still being written
@@ -363,8 +385,8 @@ private struct PlanReveal: View {
               .accessibilityHidden(true)
             }
 
-            RevealHeading(
-              goalName: goal.displayName, preparing: preparing, isTitled: pageTitle != nil)
+            RevealHeading(goalName: goal.displayName, preparing: preparing)
+            if showsStagesLink { AllStagesLink() }
           }
         }
         .listRowSeparator(.hidden)
@@ -382,7 +404,7 @@ private struct PlanReveal: View {
           } footer: {
             SectionFooter {
               Text(
-                "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today.",
+                "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn.",
                 tableName: "Onboarding",
                 comment: "Under a plan revealed before its exam's official documents were read")
             }
@@ -412,13 +434,13 @@ private struct PlanReveal: View {
     }
   }
 
-  /// Today and Plan keep the start when the reveal is shown there; setup's reveal keeps its own.
+  /// Learn and Plan keep the start when the reveal is shown there; setup's reveal keeps its own.
   private var start: VisitRequest<RevealStartFailure> {
     hostedStart ?? starting
   }
 
   /// Main's `RevealActions`: one way in, pinned under the plan. It waits for what's next, so it
-  /// never offers Today before it knows the first lesson.
+  /// never offers Learn before it knows the first lesson.
   @ViewBuilder
   private func action(isReading: Bool, first: RevealFirstSet?) -> some View {
     if offersTailor {
@@ -456,7 +478,7 @@ private struct PlanReveal: View {
     case .open:
       return BarNote(
         LocalizedStringResource(
-          "We couldn’t open this step. Try again.", table: "Today",
+          "We couldn’t open this step. Try again.", table: "Home",
           comment: "Under a step of the day, or a mission, that didn't open"))
     case nil:
       return nil
@@ -474,10 +496,10 @@ private struct PlanReveal: View {
       markRevealed: { [onboarding, goalID = view.goal.id] in
         try await onboarding.markPlanRevealed(goalID: goalID)
       },
-      readToday: { [today] in await today.today.refresh() },
-      open: { [today] in
-        guard let request else { return .done(.today) }
-        return await today.start(request)
+      readLearn: { [home] in await home.learn.refresh() },
+      open: { [home] in
+        guard let request else { return .done(.learn) }
+        return await home.start(request)
       })
 
     start.run { await starter.start(opens: request != nil) }

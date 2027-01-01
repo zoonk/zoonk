@@ -1,26 +1,21 @@
+import { LESSONS_ACROSS } from "@/components/courses/draft/lesson-cards";
 import { useTakenOffWords } from "@/components/courses/taken-off-words";
-import { useDayWords } from "@/components/given/day";
+import { PracticeFace } from "@/components/look/practice-face";
 import { ProposedPath } from "@/components/path/proposed-path";
-import { useEvery } from "@/components/required/use-rule-words";
 import { type getProposal } from "@/lib/my-trainings";
 import { type BrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
+import { readDrawnPerson } from "@zoonk/core/teams/pictures/drawn-person";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getReviewWords } from "@zoonk/learner-web/brands/review-words";
 import { ChangeItem, NewLesson } from "@zoonk/review/change-item";
+import { ChangedText } from "@zoonk/review/changed-text";
 import { type ReviewWords } from "@zoonk/review/review-words";
-import { MailIcon, UsersIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-import { PartRow } from "./part-row";
+import { type Faces, ForWhom } from "./for-whom";
+import { PartCard } from "./part-card";
 
 export type SeenProposal = Extract<
   Awaited<ReturnType<typeof getProposal>>,
@@ -45,9 +40,30 @@ function TakenOff() {
   return <p>{useTakenOffWords()}</p>;
 }
 
+function OnPicture({ words }: { words: Part["onPicture"] }) {
+  const t = useExtracted();
+
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="text-section">
+        {t({
+          description:
+            "Title over the words written on a lesson's picture, where some of them change.",
+          message: "On the picture",
+        })}
+      </h3>
+      {words.map(({ after, before }) => (
+        <p className="leading-7" key={before}>
+          <ChangedText after={after} before={before} isWhole />
+        </p>
+      ))}
+    </section>
+  );
+}
+
 function PartContent({
   change,
-  part: { place },
+  part: { onPicture, place },
   words,
 }: {
   change: Change | undefined;
@@ -67,6 +83,7 @@ function PartContent({
 
   return (
     <div className="flex flex-col gap-6">
+      {onPicture.length > 0 && <OnPicture words={onPicture} />}
       {change?.items.map((item, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- a change's parts never reorder
         <ChangeItem item={item} key={index} words={words} />
@@ -110,128 +127,23 @@ async function SituationWords({ page }: { page: NonNullable<SeenProposal["situat
   );
 }
 
-type Given = NonNullable<SeenProposal["give"]>;
-type By = NonNullable<Given["by"]>;
-
-function WhoGets({ everyMonths, people, whoeverJoins }: Given) {
-  const t = useExtracted();
-  const every = useEvery();
-
-  const who = whoeverJoins
-    ? t({
-        description: "Under a team: how many people get a course, now and later.",
-        message:
-          "{count, plural, one {# person, and whoever joins later} other {# people, and whoever joins later}}",
-        values: { count: people },
-      })
-    : t("{count, plural, one {# person} other {# people}}", { count: people });
-
-  return [who, everyMonths && every(everyMonths)].filter(Boolean).join(" · ");
-}
-
-function ByWhen({ by, today }: { by: By; today: Date }) {
-  const t = useExtracted();
-  const words = useDayWords(today);
-
-  if (by.kind === "monthsIn") {
-    return t({
-      description: "By when a new person has to do something: so many months after they start.",
-      message: "{count, plural, one {# month after they start} other {# months after they start}}",
-      values: { count: by.months },
-    });
-  }
-
-  return by.kind === "day"
-    ? t({
-        description: "When a course is for. {day} is a date, such as Jan 8, or a weekday.",
-        message: "by {day}",
-        values: { day: words(new Date(by.day)) },
-      })
-    : t({
-        description: "When a course is for, counted from each person's first day at work.",
-        message: "{count, plural, one {# day after they start} other {# days after they start}}",
-        values: { count: by.days },
-      });
-}
-
-async function ForWhom({ give, message, today }: Pick<SeenProposal, "give" | "message" | "today">) {
-  if (!give && !message) {
-    return null;
-  }
-
-  const t = await getExtracted();
-
-  const toNames = (groups: { name: string }[] | null) =>
-    groups === null ? t("Everybody") : groups.map(({ name }) => name).join(", ");
-
-  const toCount = (count: number) =>
-    t("{count, plural, one {# person} other {# people}}", { count });
-
-  return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "[audience] Title over who gets what an AI made.",
-          id: "documentAudience",
-          message: "For",
-        })}
-      </PageSectionTitle>
-      <ListGroup>
-        {give && (
-          <ListRow>
-            <ListRowIcon>
-              <UsersIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{toNames(give.groups)}</ListRowTitle>
-              {give.thing && <ListRowDescription>{give.thing}</ListRowDescription>}
-              <ListRowDescription>
-                <WhoGets {...give} />
-              </ListRowDescription>
-            </ListRowContent>
-            {give.by && (
-              <ListRowTrailing>
-                <ByWhen by={give.by} today={today} />
-              </ListRowTrailing>
-            )}
-          </ListRow>
-        )}
-        {message && (
-          <ListRow>
-            <ListRowIcon>
-              <MailIcon />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle className="font-normal">{message.words}</ListRowTitle>
-              <ListRowDescription>
-                {[toNames(message.groups), toCount(message.people), message.thing]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </ListRowDescription>
-            </ListRowContent>
-          </ListRow>
-        )}
-      </ListGroup>
-    </PageSection>
-  );
-}
-
 export async function Proposal({
   company,
+  faces,
   proposal,
   review,
 }: {
   company: string;
+  faces: Faces;
   proposal: SeenProposal;
   review: BrandChangeReview | null;
 }) {
   const [t, words] = await Promise.all([getExtracted(), getReviewWords()]);
   const changes = new Map((review?.changes ?? []).map((change) => [change.id, change]));
-  const { give, message, parts, path, reason, situation, today, why } = proposal;
+  const { give, message, parts, path, situation, today, why } = proposal;
 
   return (
     <>
-      {reason && <p className="wrap-anywhere">{reason}</p>}
       {why && (
         <p className="border-s-2 ps-3 wrap-anywhere">
           {t({
@@ -255,13 +167,16 @@ export async function Proposal({
                   message: "To read",
                 })}
           </PageSectionTitle>
-          <ListGroup>
+          <PictureCards most={LESSONS_ACROSS}>
             {parts.map((part) => {
               const change = part.fixId ? changes.get(part.fixId) : undefined;
               const lesson = part.place === null ? null : findLesson(change, part.place);
 
+              const person = part.fixId === null ? readDrawnPerson(situation) : null;
+
               return (
-                <PartRow
+                <PartCard
+                  art={person && <PracticeFace person={person} size="88cqw" />}
                   company={company}
                   detail={
                     (part.isUnwritten && t("Not written")) ||
@@ -269,9 +184,11 @@ export async function Proposal({
                     (part.fixId === null && t("a conversation")) ||
                     undefined
                   }
+                  ground={person ? "conversation" : "neutral"}
                   isOpened={part.isOpened}
                   key={part.id}
                   partId={part.id}
+                  picture={getSticker(lesson ? "open book" : "sticky note")}
                   proposalId={proposal.id}
                   title={part.title ?? change?.title ?? t("A change")}
                 >
@@ -280,14 +197,14 @@ export async function Proposal({
                   ) : (
                     <PartContent change={change} part={part} words={words} />
                   )}
-                </PartRow>
+                </PartCard>
               );
             })}
-          </ListGroup>
+          </PictureCards>
         </PageSection>
       )}
       {path && <ProposedPath path={path} />}
-      <ForWhom give={give} message={message} today={today} />
+      <ForWhom faces={faces} give={give} message={message} today={today} />
     </>
   );
 }

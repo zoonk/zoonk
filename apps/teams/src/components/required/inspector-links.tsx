@@ -35,9 +35,38 @@ type Link = z.output<typeof listInspectorLinks.output>[number];
 
 const DAYS = 7;
 
-/** The link is shown once: only whoever has it can open it, and nobody can look it up later. */
-export function ShareProof({ company, shown }: { company: string; shown: ShownProof }) {
+/** What a link shows, so nobody stops the wrong one: the training, the team and the year somebody picked. */
+function useShownWords(): (shows: Link["shows"]) => string {
   const t = useExtracted();
+
+  return ({ from, team, training }) =>
+    [
+      training ??
+        t({
+          description:
+            "Shows the records of every training people have to take, by law or by the company's own rule.",
+          message: "Everything required",
+        }),
+      team,
+      from?.slice(0, "2027".length),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+}
+
+/** The link is shown once: only whoever has it can open it, and nobody can look it up later. */
+export function ShareProof({
+  company,
+  shown,
+  shows,
+}: {
+  company: string;
+  shown: ShownProof;
+  /** The same, by name. */
+  shows: Link["shows"];
+}) {
+  const t = useExtracted();
+  const toWords = useShownWords();
   const formatDate = useFormatMomentDate();
   const { change, pending } = useChange();
   const [made, setMade] = useState<{ endsAt: Date; url: string } | null>(null);
@@ -84,6 +113,7 @@ export function ShareProof({ company, shown }: { company: string; shown: ShownPr
             </DrawerTitle>
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-4 pt-2 text-sm">
+            <p className="font-medium wrap-anywhere">{toWords(shows)}</p>
             <p className="bg-muted rounded-lg px-3 py-2.5 font-mono text-xs break-all select-all">
               {made?.url}
             </p>
@@ -113,9 +143,31 @@ function LinkRow({ company, link }: { company: string; link: Link }) {
   const t = useExtracted();
   const formatDate = useFormatMomentDate();
   const { change, pending } = useChange();
-  const { endsAt, id, isOpen, openedBy } = link;
+  const toWords = useShownWords();
+  const { endsAt, id, isOpen, openedBy, shows } = link;
+  const what = toWords(shows);
+
+  const until = isOpen
+    ? t({
+        description: "A link that works until a day.",
+        message: "Until {day}",
+        values: { day: formatDate(endsAt) },
+      })
+    : t({ description: "A link that doesn't work anymore.", message: "Ended" });
 
   const opened = openedBy.map(({ at, name }) => `${name}, ${formatDate(at)}`).join(" · ");
+
+  const openedWords = opened
+    ? t({
+        description:
+          "Under a link to records of training: who opened it and when, by the names they gave.",
+        message: "Opened by {people}",
+        values: { people: opened },
+      })
+    : t({
+        description: "Under a link to records of training that nobody opened.",
+        message: "Nobody opened it yet",
+      });
 
   return (
     <ListRow>
@@ -123,31 +175,17 @@ function LinkRow({ company, link }: { company: string; link: Link }) {
         <LinkIcon aria-hidden="true" />
       </ListRowIcon>
       <ListRowContent>
-        <ListRowTitle>
-          {isOpen
-            ? t({
-                description: "A link that works until a day.",
-                message: "Until {day}",
-                values: { day: formatDate(endsAt) },
-              })
-            : t({ description: "A link that doesn't work anymore.", message: "Ended" })}
-        </ListRowTitle>
-        <ListRowDescription>
-          {opened
-            ? t({
-                description:
-                  "Under a link to records of training: who opened it and when, by the names they gave.",
-                message: "Opened by {people}",
-                values: { people: opened },
-              })
-            : t({
-                description: "Under a link to records of training that nobody opened.",
-                message: "Nobody opened it yet",
-              })}
-        </ListRowDescription>
+        <ListRowTitle className="wrap-anywhere">{what}</ListRowTitle>
+        <ListRowDescription>{`${until} · ${openedWords}`}</ListRowDescription>
       </ListRowContent>
       {isOpen && (
         <Button
+          aria-label={t({
+            description:
+              "Names the button “Stop it”, which ends a link to records of training. {what} is what the link shows, such as “Forklifts”.",
+            message: "Stop it: {what}",
+            values: { what },
+          })}
           busy={pending}
           className="self-center"
           onClick={() => change(() => stopInspectorLinkAction({ company, input: { linkId: id } }))}

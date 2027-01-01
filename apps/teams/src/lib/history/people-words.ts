@@ -10,6 +10,7 @@ type Kind =
   | "approvePeople"
   | "bringBackPerson"
   | "changeBuddy"
+  | "changeEmail"
   | "changeGroupPeople"
   | "changeLastDay"
   | "changePath"
@@ -19,7 +20,6 @@ type Kind =
   | "dropPath"
   | "givePath"
   | "inviteAgain"
-  | "joinPeople"
   | "makeGroup"
   | "makeJoinLink"
   | "makePath"
@@ -31,7 +31,6 @@ type Kind =
   | "stopJoinLink"
   | "stopPath"
   | "takeOutPerson"
-  | "tellPeopleApart"
   | "undoPeopleList";
 
 type Names = Readonly<Record<string, string>>;
@@ -152,6 +151,13 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
       after.buddy
         ? t("made {buddy} the buddy of {name}", { buddy: toText(after.buddy), name: about ?? "" })
         : t("said {name} has no buddy", { name: about ?? "" }),
+    changeEmail: ({ about, after }) =>
+      t({
+        description:
+          "A line of a company's history, in the past: somebody put right the email of a person who hadn't logged in yet.",
+        message: "changed {name}’s email to {email}",
+        values: { email: toText(after.email), name: about ?? "" },
+      }),
     changeGroupPeople: ({ about, after, before }) => {
       const into = format.list(toNames(after.into));
       const outOf = format.list(toNames(before.outOf));
@@ -218,13 +224,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
         : t("gave {title} to whoever joins", { title });
     },
     inviteAgain: ({ about }) => t("invited {name} again", { name: about ?? "" }),
-    joinPeople: ({ before }) =>
-      t({
-        description:
-          "A line of a company's history, in the past: {names} were two entries of one person, and somebody made them one.",
-        message: "said {names} are one person",
-        values: { names: format.list(toNames(before.names)) },
-      }),
     makeGroup: ({ about, after }) =>
       t("made a team: {team}", { team: about ?? toText(after.name) }),
     makeJoinLink: ({ after }) =>
@@ -266,13 +265,6 @@ export async function getPeopleWords(locale: SupportedLocale): Promise<Said<Kind
             values: { day: toDay(after.day), name: about ?? "" },
           })
         : t("took {name} out", { name: about ?? "" }),
-    tellPeopleApart: ({ after }) =>
-      t({
-        description:
-          "A line of a company's history, in the past: {names} have names alike, and somebody said they aren't the same person.",
-        message: "said {names} are two people",
-        values: { names: format.list(toNames(after.names)) },
-      }),
     undoPeopleList: () => t("undid a list"),
   };
 }

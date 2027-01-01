@@ -1,6 +1,8 @@
 import "../testing/src/refuse-live-zoonk.mjs";
+import { randomUUID } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
 /** The apps import Markdown as its text too, so a test reads the prompt production sends. */
@@ -17,6 +19,9 @@ const OWN_MOCKS = globSync("src/**/*.test.ts", { cwd: import.meta.dirname }).fil
   /\bvi\.(?:mock|doMock|unmock)\(/u.test(readFileSync(resolve(import.meta.dirname, file), "utf8")),
 );
 
+/** The local AI spend ledger lives in the home folder, and no test reads or adds to the machine's. */
+const TEST_HOME = join(tmpdir(), `zoonk-ai-tests-${randomUUID()}`);
+
 export default defineConfig({
   plugins: [markdownAsText],
   resolve: {
@@ -24,6 +29,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    env: { HOME: TEST_HOME },
     environment: "node",
     projects: [
       {

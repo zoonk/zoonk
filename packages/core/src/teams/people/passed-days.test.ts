@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { anEmail } from "../_test-utils/an-email";
 import { makeFullWorld } from "../_test-utils/full/full-world";
 import { READS } from "../_test-utils/operations";
 import { signedInAs } from "../_test-utils/sign-in";
@@ -35,7 +36,7 @@ const NEW_EVERY_TIME = new Set(["openDocumentUpload", "openNotePhoto"]);
 
 /** What somebody was asked, kept or checked is handed on once, by whatever settles the company first. */
 const HANDED_ON: Partial<Record<Persona, readonly string[]>> = {
-  noah: ["listNotes", "seeFirstMonth", "seeMyMonth"],
+  noah: ["listNotes", "seeFirstMonth", "seeHome", "seeToday"],
 };
 
 /** It shows which laws Zoonk teaches, and other files write those courses meanwhile. */
@@ -90,7 +91,7 @@ describe("a first day ahead", () => {
 
     await client
       .insert(tables.teamsPeople)
-      .values({ approvedAt: new Date(), firstDay, name: "Kim", userId });
+      .values({ approvedAt: new Date(), email: anEmail(), firstDay, name: "Kim", userId });
 
     await expect(signedInAs(userId, () => getMyCompanies())).resolves.toMatchObject({
       waiting: [{ waitsFor: { day: firstDay, for: "day" } }],

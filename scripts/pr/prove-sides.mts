@@ -7,7 +7,9 @@ import { join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
+import { waitForTurn } from "../dev/queue.mts";
 import { isAppAnswer } from "../dev/ready.mts";
+import { waitForServerPlace } from "../dev/server-line.mts";
 import { analyzeDevelopmentDatabase } from "../worktree/databases.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
 import { compareSides } from "./compare.mts";
@@ -72,12 +74,10 @@ async function stop(child: ChildProcess | undefined): Promise<void> {
 async function serve({
   app,
   checkout,
-  environment,
   log,
 }: {
   app: string;
   checkout: string;
-  environment: NodeJS.ProcessEnv;
   log: string;
 }): Promise<ChildProcess> {
   const services = [...new Set([app, "api"])].map((name) => ({
@@ -102,17 +102,20 @@ async function serve({
 
   const stream = createWriteStream(log, { flags: "a" });
   await once(stream, "open");
+  const place = await waitForServerPlace({ production: true });
+  const turn = await waitForTurn();
 
   const child = spawn(
     process.execPath,
     ["scripts/dev/start.mts", "--production", ...services.map((service) => service.app)],
     {
       cwd: checkout,
-      env: { ...environment, ZOONK_NO_AI_SPEND: "1" },
+      env: { ...process.env, ...place?.environment, ...turn?.environment, ZOONK_NO_AI_SPEND: "1" },
       stdio: ["ignore", stream, stream],
     },
   );
 
+  child.once("exit", () => place?.leave());
   const deadline = Date.now() + BUILD_WAIT_MS;
   const output = `Its output: ${relative(REPOSITORY, log)}`;
 
@@ -137,6 +140,8 @@ async function serve({
   } catch (error) {
     await stop(child);
     throw error;
+  } finally {
+    turn?.release();
   }
 }
 
@@ -147,7 +152,6 @@ async function personaEmail({ args, checkout }: { args: string; checkout: string
   const code = await runLogged({
     args: ["dev:persona", ...args.split(/\s+/u).filter(Boolean)],
     checkout,
-    environment: process.env,
     log,
   });
 
@@ -177,12 +181,10 @@ const COMPARED = "## Compared with the baseline";
 
 async function measureSide({
   checkout,
-  environment,
   measure,
   name,
 }: {
   checkout: string;
-  environment: NodeJS.ProcessEnv;
   measure: Measure;
   name: "base" | "head";
 }): Promise<void> {
@@ -203,7 +205,6 @@ async function measureSide({
       ...measure.paths,
     ],
     checkout: REPOSITORY,
-    environment,
     log,
   });
 
@@ -221,7 +222,7 @@ async function measureSide({
 }
 
 /** The head report's comparison with the base's run, for the Proof section. */
-async function saveComparison({ baseLabel, head }: { baseLabel: string; head: string }) {
+export async function saveComparison({ baseLabel, head }: { baseLabel: string; head: string }) {
   const report = await readFile(join(OUT, "pages", "head", "report.md"), "utf8");
   const start = report.indexOf(COMPARED);
   const next = report.indexOf("\n## ", start + COMPARED.length);
@@ -249,17 +250,11 @@ async function noSetUp(): Promise<void> {
 export async function captureEachSide({
   base,
   baseCommit,
-  baseLabel,
-  environment,
-  headCommit,
   measure,
   pictures,
 }: {
   base: BaseCheckout;
   baseCommit: string;
-  baseLabel: string;
-  environment: NodeJS.ProcessEnv;
-  headCommit: string;
   measure?: Measure;
   pictures?: Pictures;
 }): Promise<void> {
@@ -281,7 +276,7 @@ export async function captureEachSide({
 
       console.log(`Serving ${app} from ${label}…`);
       // oxlint-disable-next-line no-await-in-loop -- one side's servers at a time
-      child = await serve({ app, checkout, environment, log: join(PROOF, `${name}-server.log`) });
+      child = await serve({ app, checkout, log: join(PROOF, `${name}-server.log`) });
 
       if (pictures) {
         const email = pictures.persona
@@ -304,7 +299,7 @@ export async function captureEachSide({
 
       if (measure) {
         // oxlint-disable-next-line no-await-in-loop -- one side at a time
-        await measureSide({ checkout, environment, measure, name });
+        await measureSide({ checkout, measure, name });
       }
     } finally {
       // oxlint-disable-next-line no-await-in-loop -- one side's servers at a time
@@ -315,10 +310,6 @@ export async function captureEachSide({
       // oxlint-disable-next-line no-await-in-loop -- puts the base back before this branch's side
       await prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp: noSetUp });
     }
-  }
-
-  if (measure) {
-    await saveComparison({ baseLabel, head: headCommit });
   }
 }
 

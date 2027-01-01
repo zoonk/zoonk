@@ -1,6 +1,6 @@
 import { useExtracted, useFormatter } from "next-intl";
 
-export const NAMED = 5;
+const NAMED = 5;
 
 export function useNames() {
   const t = useExtracted();

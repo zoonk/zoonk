@@ -1,10 +1,10 @@
 import "server-only";
-import { type Filter, db, desc, foundRow, tables } from "@zoonk/db";
+import { type Filter, type TeamsLink, db, desc, foundRow, tables } from "@zoonk/db";
 import { dropNullCharacters } from "@zoonk/utils/string";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { io } from "next/cache";
 import { z } from "zod";
-import { companyDb } from "../access/company-db";
+import { type PeopleDb, companyDb } from "../access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
@@ -85,7 +85,44 @@ const linkSchema = z.object({
   id: uuidSchema(),
   isOpen: z.boolean(),
   openedBy: z.array(visitSchema),
+  /** What its file holds, by name. Null: every training, every team, every year. */
+  shows: z.object({
+    from: inspectorFileSchema.shape.from,
+    team: z.string().nullable(),
+    training: z.string().nullable(),
+  }),
 });
+
+/** The names of what each link shows, as they are now. */
+async function readShows(client: PeopleDb, links: readonly Pick<TeamsLink, "id" | "shows">[]) {
+  const shown = links.map(({ id, shows }) => [id, shownSchema.parse(shows ?? {})] as const);
+
+  const [trainings, groups] = await Promise.all([
+    client.query.teamsTrainings.findMany({
+      columns: { id: true, title: true },
+      where: { id: { in: shown.flatMap(([, { trainingIds }]) => trainingIds) } },
+    }),
+    client.query.teamsGroups.findMany({
+      columns: { id: true, name: true },
+      where: { id: { in: shown.flatMap(([, { groupId }]) => groupId ?? []) } },
+    }),
+  ]);
+
+  const titleOf = new Map(trainings.map(({ id, title }) => [id, title]));
+  const nameOf = new Map(groups.map(({ id, name }) => [id, name]));
+
+  return new Map(
+    shown.map(([id, { from, groupId, looseTitle, trainingIds }]) => [
+      id,
+      {
+        from,
+        team: nameOf.get(groupId ?? "") ?? null,
+        training:
+          looseTitle ?? (trainingIds.flatMap((one) => titleOf.get(one) ?? []).join(", ") || null),
+      },
+    ]),
+  );
+}
 
 export const listInspectorLinks = defineTeamsRead({
   input: z.strictObject({}),
@@ -104,10 +141,13 @@ export const listInspectorLinks = defineTeamsRead({
 
     const isOpen = new Set(open.map(({ id }) => id));
 
-    const opened = await client.query.teamsHistories.findMany({
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: { aboutId: { in: links.map(({ id }) => id) }, what: OPENED },
-    });
+    const [opened, showsOf] = await Promise.all([
+      client.query.teamsHistories.findMany({
+        orderBy: (row) => [desc(row.createdAt), desc(row.id)],
+        where: { aboutId: { in: links.map(({ id }) => id) }, what: OPENED },
+      }),
+      readShows(client, links),
+    ]);
 
     return links.map(({ endsAt, id }) => ({
       endsAt,
@@ -116,6 +156,7 @@ export const listInspectorLinks = defineTeamsRead({
       openedBy: opened
         .filter(({ aboutId }) => aboutId === id)
         .map(({ createdAt, personName }) => ({ at: createdAt, name: personName ?? "" })),
+      shows: showsOf.get(id) ?? { from: null, team: null, training: null },
     }));
   },
   tool: false,

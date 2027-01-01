@@ -3,6 +3,7 @@ import { WAITING_STAFF_FIXES } from "@/data/content-fixes/_utils/staff-fixes";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { OPEN_REVIEW_FLAG } from "@zoonk/core/library/review-flags/open-review-flag";
+import { countOpenReports } from "@zoonk/core/people/safety/staff-reports";
 import { countLawChanges } from "@zoonk/core/requirements/pages/law-pages";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
 import { countTeamsToDo } from "@zoonk/core/teams/staff/list-teams-customers";
@@ -25,6 +26,7 @@ export async function getInbox() {
     sourceChanges,
     accountDeletions,
     pageDisputes,
+    reports,
     lawChanges,
     teams,
   ] = await Promise.all([
@@ -50,6 +52,7 @@ export async function getInbox() {
       .where(isNull(tables.accountDeletions.analyticsRemovedAt))
       .then(foundRow),
     countClaimDisputes(),
+    countOpenReports(),
     countLawChanges(new Date()),
     countTeamsToDo(),
   ]);
@@ -68,6 +71,7 @@ export async function getInbox() {
     feedback,
     lawChanges,
     pageDisputes,
+    reports,
     sourceChanges,
     teams,
   } satisfies Record<string, InboxQueue>;

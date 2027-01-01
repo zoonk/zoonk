@@ -40,14 +40,6 @@ const SECONDS_PER_MINUTE = 60;
 /** Something still being written never draws a full ring, which means done. */
 const MOST_SHARE = 0.9;
 
-/** Past this the estimate is nearly spent, and a minute more would be a promise. */
-const LAST_SECONDS = 15;
-
-function getMinutesLeft({ seconds, value }: { seconds: number; value: number }) {
-  const left = seconds * (1 - value / 100);
-  return left < LAST_SECONDS ? null : Math.ceil(left / SECONDS_PER_MINUTE);
-}
-
 /**
  * True once `endsAt` has passed, timed from now whenever it moves: a reconnect that reads the
  * server's clock again moves it a little, and the time shown still ends on that deadline.
@@ -68,8 +60,9 @@ function useRanOut(endsAt: number): boolean {
 }
 
 /**
- * What's left of a wait that usually takes `seconds`, read from its ring's `value`. The ring only
- * eases toward its end, so once the estimate has run out by the clock (`endsAt`) no time is shown.
+ * What's left of a wait that usually takes `seconds`, read from its ring's `value` and never under a
+ * minute. The ring only eases toward its end, so it's the clock that says the usual time has passed
+ * (`endsAt`): null from then on.
  */
 export function useMinutesLeft({
   endsAt,
@@ -80,7 +73,8 @@ export function useMinutesLeft({
   seconds: number;
   value: number;
 }): number | null {
-  return useRanOut(endsAt) ? null : getMinutesLeft({ seconds, value });
+  const left = Math.ceil((seconds * (1 - value / 100)) / SECONDS_PER_MINUTE);
+  return useRanOut(endsAt) ? null : Math.max(1, left);
 }
 
 /** A run's ring and minutes left, timed from its first step or, before one, this screen's opening. */
@@ -226,6 +220,23 @@ export function ReadyStrip({
       ) : (
         <div className={className}>{face}</div>
       )}
+    </WaitPanel>
+  );
+}
+
+/** The learner's own lesson while a limit holds it, `children` saying so: the way on is in the bar. */
+export function HeldStrip({ children, title }: { children: ReactNode; title: string }) {
+  return (
+    <WaitPanel>
+      <div className={LINE_CLASS}>
+        <span aria-hidden="true" className={cn(MARK_CLASS, "bg-muted text-muted-foreground")}>
+          <BookOpenIcon />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-sm font-medium wrap-break-word">{title}</span>
+          <span className="text-muted-foreground text-sm">{children}</span>
+        </span>
+      </div>
     </WaitPanel>
   );
 }

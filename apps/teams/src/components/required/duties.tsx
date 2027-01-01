@@ -1,24 +1,14 @@
 "use client";
 
 import { useConditionWords } from "@/components/laws/law-words";
-import { TickCircle } from "@/components/tick-circle";
 import { useChange } from "@/components/use-change";
 import { tickDutyAction } from "@/lib/actions/required-actions";
 import { readWords } from "@/lib/read-words";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type Place } from "@zoonk/core/requirements/where";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRowButton,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -31,10 +21,9 @@ import {
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type Requirement } from "./part-words";
+import { type Ask, type Done, type Duty } from "./list-own";
+import { TaskRow, TickRow } from "./task-row";
 
-type Ask = Extract<LawCard["asks"][number], { by: "company" }>;
-type Done = Requirement["duties"][number]["done"];
 type InCompany = { company: string; trainingId: string };
 
 function useTick({ ask, company, done, trainingId }: InCompany & { ask: Ask; done: Done }) {
@@ -57,46 +46,6 @@ function useTick({ ask, company, done, trainingId }: InCompany & { ask: Ask; don
     );
 
   return { pending, press };
-}
-
-/** What's kept here already is a check that nobody can take off. */
-function TickButton({ ask, done, ...where }: InCompany & { ask: Ask; done: Done }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const { pending, press } = useTick({ ask, done, ...where });
-
-  if (done && done.how !== "ticked") {
-    return (
-      <span className="flex w-8 shrink-0 justify-end">
-        <DoneMark />
-        <span className="sr-only">
-          {t({
-            description: "[completion-status] Somebody did this.",
-            id: "studyItemDone",
-            message: "Done",
-          })}
-        </span>
-      </span>
-    );
-  }
-
-  return (
-    <Button
-      aria-label={t({
-        description: "A button. Says something on a list is done. {title} is that thing.",
-        message: "Mark “{title}” as done",
-        values: { title: readWords(ask.todo, locale) },
-      })}
-      aria-pressed={done !== null}
-      busy={pending}
-      edge="end"
-      onClick={() => press()}
-      size="icon-sm"
-      variant="ghost"
-    >
-      {done ? <DoneMark /> : <TickCircle />}
-    </Button>
-  );
 }
 
 function useDoneWords(): (done: NonNullable<Done>) => string {
@@ -166,6 +115,7 @@ function DutySheet({
   card,
   done,
   onClose,
+  place,
   textIds,
   ...where
 }: {
@@ -174,10 +124,13 @@ function DutySheet({
   company: string;
   done: Done;
   onClose: () => void;
+  place?: Place;
   textIds: readonly string[];
-  trainingId?: string;
+  trainingId: string;
 }) {
   const locale = useAppLocale();
+  const conditionOf = useConditionWords(place);
+  const condition = conditionOf(ask, card);
   const doneWords = useDoneWords();
   const { company, trainingId } = where;
   const cited = new Set(ask.from.map(({ text: id }) => id));
@@ -191,6 +144,7 @@ function DutySheet({
           <DrawerTitle>{readWords(ask.todo, locale)}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-3 pt-2 text-sm">
+          {condition && <p className="text-muted-foreground">{condition}</p>}
           <p>{readWords(ask.words, locale)}</p>
           {done && <p className="text-muted-foreground">{doneWords(done)}</p>}
           {text && (
@@ -204,107 +158,90 @@ function DutySheet({
             </a>
           )}
         </DrawerContent>
-        {trainingId && (
-          <SheetTick
-            ask={ask}
-            company={company}
-            done={done}
-            onClose={onClose}
-            trainingId={trainingId}
-          />
-        )}
+        <SheetTick
+          ask={ask}
+          company={company}
+          done={done}
+          onClose={onClose}
+          trainingId={trainingId}
+        />
       </DrawerPopup>
     </Drawer>
   );
 }
 
-/** Before the training is on the company's list there's nothing to tick yet. */
-export function Duties({
-  askIds,
-  card,
-  company,
+function useChip(ask: Ask): string | undefined {
+  const t = useExtracted();
+  const today = useIsoToday();
+  const locale = useAppLocale();
+
+  return ask.since && ask.since > today
+    ? t({
+        description:
+          "[starts-on] A label on something a company has to do by law, when the law asks it from a day still ahead. {day} is a date, such as Feb 18.",
+        message: "From {day}",
+        values: { day: formatIsoDate({ isoDate: ask.since, locale, role: "row", today }) },
+      })
+    : undefined;
+}
+
+/** One thing a law asks that the company itself has to do, and no course can. */
+function DutyRow({
+  changeHref,
+  ...duty
+}: Omit<React.ComponentProps<typeof DutySheet>, "onClose"> & {
+  /** What's new in its law, while that's about this one. */
+  changeHref?: string;
+}) {
+  const locale = useAppLocale();
+  const [isOpen, setIsOpen] = useState(false);
+  const { ask, company, done, trainingId } = duty;
+  const { pending, press } = useTick({ ask, company, done, trainingId });
+
+  const task = { chip: useChip(ask), isDone: done !== null, title: readWords(ask.todo, locale) };
+
+  const open = () => setIsOpen(true);
+
+  if (changeHref) {
+    return <TaskRow {...task} open={{ href: changeHref }} />;
+  }
+
+  return (
+    <>
+      {/* What our own records say is done isn't anybody's to tick. */}
+      {done?.how === "record" ? (
+        <TaskRow {...task} open={{ onClick: open }} />
+      ) : (
+        <TickRow {...task} busy={pending} onOpen={open} onTick={() => press()} />
+      )}
+      {isOpen && <DutySheet {...duty} onClose={() => setIsOpen(false)} />}
+    </>
+  );
+}
+
+export function DutyRows({
+  change,
   duties,
-  place,
-  textIds,
-  today,
-  trainingId,
+  ...where
 }: {
-  /** The lines asked of this company. Left out, `duties` says which. */
-  askIds?: readonly string[];
   card: LawCard;
+  /** What changes in its law, and the page about it. */
+  change?: { href: string; since: string };
   company: string;
-  duties?: Requirement["duties"];
+  duties: readonly Duty[];
   /** Where it's read for, whose own name no line says again. */
   place?: Place;
   /** Of the card's texts, those of the law's own place. */
   textIds: readonly string[];
-  today?: string;
-  trainingId?: string;
+  trainingId: string;
 }) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const conditionOf = useConditionWords(place);
-  const [openId, setOpenId] = useState<string | null>(null);
-
-  const rows = card.asks.flatMap((ask) => {
-    if (askIds && !askIds.includes(ask.id)) {
-      return [];
-    }
-
-    const duty = duties ? duties.find(({ id }) => id === ask.id) : { done: null };
-    return duty && ask.by === "company" ? [{ ask, done: duty.done }] : [];
-  });
-
-  const opened = rows.find(({ ask }) => ask.id === openId);
-
-  return (
-    rows.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description:
-              "Beside something a law asks that the company itself has to do, and no course can.",
-            message: "Yours to do",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {rows.map(({ ask, done }) => (
-            <div className="flex items-center gap-1" key={ask.id}>
-              <ListRowButton
-                chevron={!trainingId}
-                className="flex-1"
-                onClick={() => setOpenId(ask.id)}
-              >
-                <ListRowContent>
-                  <ListRowTitle>{readWords(ask.todo, locale)}</ListRowTitle>
-                  {(ask.for ?? ask.when) && (
-                    <ListRowDescription>{conditionOf(ask, card)}</ListRowDescription>
-                  )}
-                </ListRowContent>
-                {today && ask.since && ask.since > today && (
-                  <ListRowTrailing>
-                    {formatIsoDate({ isoDate: ask.since, locale, role: "row", today })}
-                  </ListRowTrailing>
-                )}
-              </ListRowButton>
-              {trainingId && (
-                <TickButton ask={ask} company={company} done={done} trainingId={trainingId} />
-              )}
-            </div>
-          ))}
-        </ListGroup>
-        {opened && (
-          <DutySheet
-            ask={opened.ask}
-            card={card}
-            company={company}
-            done={opened.done}
-            onClose={() => setOpenId(null)}
-            textIds={textIds}
-            trainingId={trainingId}
-          />
-        )}
-      </PageSection>
-    )
-  );
+  return duties.map(({ ask, done }) => (
+    <DutyRow
+      ask={ask}
+      changeHref={change && ask.since === change.since ? change.href : undefined}
+      done={done}
+      key={ask.id}
+      {...where}
+    />
+  ));
 }

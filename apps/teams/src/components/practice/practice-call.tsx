@@ -1,14 +1,14 @@
 "use client";
 
+import { PracticeFace } from "@/components/look/practice-face";
 import { getLineAddress } from "@/lib/practice-call-contract";
 import { CALL_MINUTES } from "@zoonk/core/practice/call/call-minutes";
+import { type PracticeMood } from "@zoonk/core/practice/practice-person";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import { CallIntroFooter } from "@zoonk/learn/live-call/call-intro-footer";
 import { CallProblem } from "@zoonk/learn/live-call/call-problem";
 import { DroppedCallScreen } from "@zoonk/learn/live-call/dropped-call-screen";
 import { type LiveCallError } from "@zoonk/learn/live-call/live-call-lifecycle";
-import { LiveCallScreen } from "@zoonk/learn/live-call/live-call-screen";
 import { type CallSummary } from "@zoonk/learn/live-call/live-call-so-far";
 import { type HearLine } from "@zoonk/learn/live-call/use-line-answers";
 import { useCallRuns, useLiveCallRun } from "@zoonk/learn/live-call/use-live-call-run";
@@ -16,18 +16,19 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
-import { CallGoals, CallGoalsCount, CallGoalsRow } from "./call-goals";
 import { connectCall, leaveCall, sendCallLine } from "./call-requests";
-import { useChatHint } from "./chat-hint";
+import { CallScreen } from "./call-screen";
 import { takeMicrophone } from "./held-call";
+import { useHint } from "./hint";
 import { startChatAction } from "./practice-actions";
-import { OtherPerson, QuietLine } from "./practice-parts";
+import { ON_STAGE, PracticeStage, StageMiddle } from "./practice-stage";
 import { trySituationAction } from "./try-actions";
 import { type PracticeAnswer, usePracticeAction } from "./use-practice-action";
 import { useWokenLines } from "./use-woken-lines";
+
+const FACE = 168;
 
 type Problem = Exclude<LiveCallError, "dropped" | "limit" | "plusRequired">;
 
@@ -38,11 +39,6 @@ type Props = {
   practice: SeenPractice;
   runId: string;
 };
-
-function toSentenceStart(text: string, language: string): string {
-  const [first = "", ...rest] = text;
-  return `${first.toLocaleUpperCase(language)}${rest.join("")}`;
-}
 
 /** Nobody's plan has a say in a practice, so its call never stops for one. */
 function toProblem(error: LiveCallError | null): Problem | null {
@@ -74,9 +70,10 @@ function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
     (situationId || tryOf) && (
       <Button
         busy={chat.isBusy}
-        className="shrink-0"
+        className="bg-background shrink-0"
         onClick={() => chat.run(open)}
         size="lg"
+        style={ON_STAGE}
         variant="outline"
       >
         {t("By chat")}
@@ -87,16 +84,16 @@ function ByChat({ company, practice }: Pick<Props, "company" | "practice">) {
 
 function usePracticeTask({
   company,
-  onGoals,
+  onMood,
   runId,
 }: {
   company: string;
-  onGoals: (goalsDone: boolean[]) => void;
+  onMood: (mood: PracticeMood) => void;
   runId: string;
 }) {
   const hearLine: HearLine = useCallback(
-    (line) => sendCallLine({ ...line, company, onGoals, runId }),
-    [company, onGoals, runId],
+    (line) => sendCallLine({ ...line, company, onMood, runId }),
+    [company, onMood, runId],
   );
 
   const [linesAt, setLinesAt] = useState<string | null>(null);
@@ -121,11 +118,22 @@ function usePracticeTask({
   return { actions, linesAt, task: { hearLine, hiding: "drops", minutes: CALL_MINUTES } as const };
 }
 
+/** Their face turns as they speak, never while they only listen: what our rules made of a line comes sooner. */
+function useSpokenMood(mood: PracticeMood, isSpeaking: boolean): PracticeMood {
+  const [shown, setShown] = useState(mood);
+
+  if (isSpeaking && shown !== mood) {
+    setShown(mood);
+  }
+
+  return shown;
+}
+
 function CallRun({
   company,
   exitHref,
-  goalsDone,
-  onGoals,
+  mood: moodBefore,
+  onMood,
   onRestart,
   onSave,
   practice,
@@ -133,32 +141,36 @@ function CallRun({
   runId,
   tappedAudio,
 }: Props & {
-  goalsDone: boolean[];
-  onGoals: (goalsDone: boolean[]) => void;
+  /** As the call before this one left them. */
+  mood: PracticeMood;
+  onMood: (mood: PracticeMood) => void;
   onRestart: ReturnType<typeof useCallRuns>["restart"];
   run: ReturnType<typeof useCallRuns>["run"];
   tappedAudio?: NonNullable<ReturnType<typeof takeMicrophone>>;
 }) {
   const t = useExtracted();
-  const isAsideShown = useTaskAsideShown();
-  const { goals, isHard, language, offer, person, story, title } = practice;
+  const { isHard, offer, person, title } = practice;
   const name = getFirstName(person.name);
-  const { ask, forget, hint } = useChatHint({ company, name, runId });
+  const { ask, forget, hint } = useHint({ company, name, runId });
 
   // A hint is for the line they were stuck on.
   const onHeard = useCallback(
-    (done: boolean[]) => {
+    (mood: PracticeMood) => {
       forget();
-      onGoals(done);
+      onMood(mood);
     },
-    [forget, onGoals],
+    [forget, onMood],
   );
 
-  const { actions, linesAt, task } = usePracticeTask({ company, onGoals: onHeard, runId });
+  const { actions, linesAt, task } = usePracticeTask({ company, onMood: onHeard, runId });
 
   const save = useCallback(
-    ({ turns }: CallSummary) => {
-      const last = turns.at(-1);
+    async (summary: CallSummary | null) => {
+      if (!summary) {
+        return "failed";
+      }
+
+      const last = summary.turns.at(-1);
       return onSave(last?.speaker === "character" ? last.text : "");
     },
     [onSave],
@@ -175,6 +187,8 @@ function CallRun({
   });
 
   useWokenLines({ address: linesAt, phase: call.phase });
+
+  const mood = useSpokenMood(moodBefore, Boolean(call.turn?.characterSpeaking) || ending !== null);
 
   const secondary = <ByChat company={company} practice={practice} />;
 
@@ -195,29 +209,27 @@ function CallRun({
 
   if (onIntro) {
     return (
-      <TaskFrame
-        exitHref={exitHref}
-        footer={
-          <CallIntroFooter
-            callsCharacter={false}
-            microphoneProblem={call.microphoneProblem}
-            name={name}
-            onStart={start}
-            secondary={secondary}
-            start="idle"
-          />
-        }
-        headerTitle={title}
-      >
-        <h1 className="text-title text-balance">{title}</h1>
-        <OtherPerson name={person.name} relation={person.relation} />
-        <p className="text-reading leading-relaxed">
-          {story} {offer}
-        </p>
-        <QuietLine icon={<EyeOffIcon aria-hidden="true" />}>
-          {t("Only you hear this. {name} is an AI.", { name })}
-        </QuietLine>
-      </TaskFrame>
+      <PracticeStage>
+        <TaskFrame
+          exitHref={exitHref}
+          footer={
+            <CallIntroFooter
+              callsCharacter
+              microphoneProblem={call.microphoneProblem}
+              name={name}
+              onStart={start}
+              secondary={secondary}
+              start="idle"
+            />
+          }
+        >
+          <StageMiddle className="gap-6">
+            <PracticeFace mood={mood} person={person} size={FACE} />
+            <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
+            <p className="text-muted-foreground max-w-md text-pretty">{offer}</p>
+          </StageMiddle>
+        </TaskFrame>
+      </PracticeStage>
     );
   }
 
@@ -235,31 +247,16 @@ function CallRun({
     );
   }
 
-  const shown = isHard ? null : { done: goalsDone, goals };
-
   return (
-    <LiveCallScreen
-      above={shown && !isAsideShown && <CallGoalsRow {...shown} />}
-      aside={
-        shown
-          ? {
-              children: <CallGoals {...shown} />,
-              label: t("Call goals"),
-              meta: <CallGoalsCount {...shown} />,
-              title: t("Call goals"),
-            }
-          : undefined
-      }
+    <CallScreen
       call={call}
-      character={{ detail: toSentenceStart(person.relation, language), name }}
       ending={ending}
-      language={language}
+      hint={hint}
+      mood={mood}
       onEnd={end}
-      onHelp={isHard ? undefined : ask}
+      onHint={isHard ? undefined : ask}
+      person={person}
       saving={t("One moment…")}
-      timedMinutes={CALL_MINUTES}
-      tip={hint}
-      title={title}
     />
   );
 }
@@ -267,14 +264,14 @@ function CallRun({
 export function PracticeCall(props: Props) {
   const tappedAudio = useFirstValue(takeMicrophone);
   const { restart, run } = useCallRuns(tappedAudio ? "call" : "intro");
-  const [goalsDone, setGoalsDone] = useState<boolean[]>([]);
+  const [mood, setMood] = useState(props.practice.mood);
 
   return (
     <CallRun
       {...props}
-      goalsDone={goalsDone}
       key={run.attempt}
-      onGoals={setGoalsDone}
+      mood={mood}
+      onMood={setMood}
       onRestart={restart}
       run={run}
       tappedAudio={tappedAudio ?? undefined}

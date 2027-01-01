@@ -17,6 +17,7 @@ import { readRows } from "../path/_utils/month-rows";
 import { giveRows, saveRows } from "../path/_utils/path-givings";
 import { savePath } from "../path/make-path";
 import { type PathThing } from "../path/path-contract";
+import { type DrawnFace } from "../people/person-look-contract";
 import { openStay } from "../people/stays";
 import { toPlainWords } from "../trainings/points/plain-words";
 import { findReachedPeople } from "../work/find-reached-people";
@@ -24,11 +25,14 @@ import { finishWork, startWork } from "../work/finish-work";
 import { giveMissing } from "../work/give-missing";
 import { keepText } from "../work/texts";
 import { type WorkFacts } from "../work/work-facts";
+import { writeDrawnLesson } from "./write-drawn-lesson";
 import { AI_PRICE_MICROS, writeContract, writePlan } from "./write-plan";
 
 type DaysAgo = number;
 
 export type SeededPerson = Partial<Pick<TeamsPerson, "language" | "number" | "place" | "role">> & {
+  /** About half have one, so a page shows faces and initials side by side, as at a real company. */
+  drawnFace?: DrawnFace;
   email: string;
   firstDay: DaysAgo;
   group?: string;
@@ -157,6 +161,11 @@ export class CompanyWriter {
   ): Promise<SeededTeamsCourse & { mark?: number; trainingId: string }> {
     const written = await writeSeedTeamsCourse(db, { course, organizationId: this.organizationId });
 
+    for (const { id: lessonId, key } of written.lessons.filter(({ isDrawn }) => isDrawn)) {
+      // oxlint-disable-next-line no-await-in-loop -- Two of them can bring the same picture.
+      await writeDrawnLesson({ key, lessonId });
+    }
+
     const { keeper, ...attrs } = training;
     const test = training.mark === undefined ? undefined : written.lessons.at(-1);
 
@@ -183,6 +192,7 @@ export class CompanyWriter {
         .values({
           ...attrs,
           askKeeperOn: isDraft ? null : this.day(-120),
+          iconId: written.iconId,
           keeperId: this.person(keeper).id,
           state: isDraft ? "draft" : "ready",
           title: written.title,
@@ -495,7 +505,7 @@ export async function writeCompany(
   const startsOn = writer.day(Math.max(...people.map(({ firstDay }) => firstDay)));
 
   await (pays === "contract"
-    ? writeContract({ now, organizationId, startsOn })
+    ? writeContract({ now, organizationId, startsOn, timeZone: company.timeZone })
     : db
         .insert(tables.subscriptions)
         .values({

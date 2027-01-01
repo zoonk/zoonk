@@ -6,7 +6,6 @@ import { cutPeopleHeader, matchColumns } from "./match-columns";
 import { normalizeName } from "./person-name";
 import { type ListedPerson, readPeople } from "./read-people";
 import { type ReadSheets, type Sheet } from "./read-rows";
-import { agree } from "./same-person";
 import { isTime, isUnnamedSheet } from "./sheet-name";
 
 type Asked = { country: string; teams?: readonly string[]; today: Date };
@@ -55,6 +54,13 @@ function pickSheets(sheets: readonly Sheet[], { country, teams = [], today }: As
 }
 
 type Tab = ReturnType<typeof pickSheets>["kept"][number];
+
+/** Two different emails, or two different numbers, are two people whatever their names. */
+function agree(a: ListedPerson, b: ListedPerson): boolean {
+  return (["email", "firstDay", "number"] as const).every(
+    (key) => a[key] === null || b[key] === null || a[key] === b[key],
+  );
+}
 
 /** One list, copied for something else than who works where: whoever is on one is on each, and is the same person. */
 function haveTheSamePeople(tabs: readonly Tab[]): boolean {

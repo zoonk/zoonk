@@ -7,6 +7,7 @@ import {
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalOpeningSkill } from "@zoonk/core/library/curriculum/opening-graph";
 import { deliverCourseContent } from "../_shared/course-content-notification";
+import { claimCourseWhenFree } from "../courses/claim-course-when-free";
 import {
   claimCourseOutlineStep,
   finishCourseOutlineStep,
@@ -23,6 +24,33 @@ import {
 } from "./steps/goal-opening-steps";
 
 const LEARNER_TIER = chooseServiceTier({ wait: "learner" });
+
+const BUSY_POLL = "2s";
+const BUSY_TRIES = 30;
+
+/**
+ * Another learner's opening holds a course for seconds, so a language's waits its turn: its graph is
+ * written meanwhile, and giving up would leave lesson 1 to the whole plan, minutes later. Any other
+ * goal's graph waits for its opening, so that one leaves a busy course to the plan at once.
+ */
+async function claimForOpening({
+  courseId,
+  isLanguage,
+  workflowRunId,
+}: {
+  courseId: string;
+  isLanguage: boolean;
+  workflowRunId: string;
+}): Promise<boolean> {
+  if (isLanguage) {
+    const input = { courseId, tries: BUSY_TRIES, wait: BUSY_POLL, workflowRunId } as const;
+    const { claimed } = await claimCourseWhenFree(input);
+    return claimed;
+  }
+
+  const claim = await deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
+  return claim === "claimed";
+}
 
 export type Written = { opening: GoalOpeningSkill; written: WrittenOpening };
 
@@ -111,9 +139,10 @@ async function writeOpeningChapter({
   const courseId = opening.opening.course.id;
   const { workflowRunId } = context;
 
-  const claim = await deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
+  const isLanguage = scope.targetLanguage !== null;
+  const claimed = await claimForOpening({ courseId, isLanguage, workflowRunId });
 
-  if (claim !== "claimed") {
+  if (!claimed) {
     return null;
   }
 

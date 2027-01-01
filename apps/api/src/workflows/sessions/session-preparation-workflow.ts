@@ -5,10 +5,11 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { settleHoldStep } from "../brands/steps/hold-steps";
+import { writeClaimedQuestions } from "../goals/claimed-question-writing";
 import { startAll, whileLessonsAsked } from "../goals/goal-outlines";
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { prepareFocusTestItems, preparePlacementItems } from "../goals/placement-items";
+import { startTestBank } from "../goals/start-test-bank";
 import {
   listLessonFieldItemTargetsStep,
   prepareSkillFieldItems,
@@ -16,6 +17,7 @@ import {
 } from "../goals/steps/field-items-steps";
 import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
 import {
@@ -101,10 +103,6 @@ async function personalizeLessons({
   });
 }
 
-/**
- * Asked for only by the run about to write them, so a run that writes none sets no company's money
- * aside, and the run that ends the hold is the only one using it.
- */
 async function writeClaimQuestions({
   analytics,
   input: { goalId, userId },
@@ -118,23 +116,28 @@ async function writeClaimQuestions({
     return;
   }
 
-  const { holdId, skillIds } = request;
+  const { questions, skillIds } = request;
+  const { workflowRunId } = getWorkflowMetadata();
 
-  try {
-    await preparePlacementItems({
-      analytics: { ...analytics, holdId },
-      exceptAnswered: true,
-      formats: ["tap"],
-      goalId,
-      later: true,
-      skillIds,
-      workflowRunId: getWorkflowMetadata().workflowRunId,
-    });
-  } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
-  }
+  await writeClaimedQuestions({
+    analytics,
+    goalId,
+    questions,
+    runId: workflowRunId,
+    write: async (paid) => {
+      const { written } = await preparePlacementItems({
+        analytics: paid,
+        exceptAnswered: true,
+        formats: ["tap"],
+        goalId,
+        later: true,
+        skillIds,
+        workflowRunId,
+      });
+
+      return written > 0;
+    },
+  });
 }
 
 /**
@@ -174,7 +177,13 @@ async function prepareLessons({
     lessonsAskedAt: input.lessonsAskedAt,
     run: async (started) => {
       const preparation = await selected;
-      return preparation ? outlineAndReselect({ analytics, input, preparation, started }) : null;
+
+      if (!preparation) {
+        return null;
+      }
+
+      await startGoalCovers({ goalId: input.goalId, platform: analytics.platform });
+      return outlineAndReselect({ analytics, input, preparation, started });
     },
   });
 
@@ -201,6 +210,10 @@ async function prepareLessons({
 
   if (!preparation) {
     return { status: "alreadyRunning" };
+  }
+
+  if (preparation.testBank) {
+    await startTestBank(preparation.testBank, input.userId);
   }
 
   if (preparation.mockAhead) {

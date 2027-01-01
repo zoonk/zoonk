@@ -5,10 +5,11 @@ import { useChange } from "@/components/use-change";
 import { changeNoticeLineAction, sendNoticeAction } from "@/lib/actions/company-actions";
 import { EditTextDialog } from "@zoonk/learn/_components/edit-text-dialog";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useState } from "react";
 
 const MAX_LINE = 280;
@@ -29,6 +30,7 @@ export function NoticeSettings({
   unread: number;
 }) {
   const t = useExtracted();
+  const format = useFormatter();
   const { change, pending, save } = useChange();
   const tellSent = useTellSent(company);
   const [writing, setWriting] = useState(false);
@@ -36,13 +38,18 @@ export function NoticeSettings({
   return (
     <>
       {people > 1 && (
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">
-            {t(
-              "{read, plural, one {# of {people, number} has read it} other {# of {people, number} have read it}}",
-              { people, read },
-            )}
-          </span>
+        <div className="flex flex-col gap-3">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            <BigQuantity>{format.number(read)}</BigQuantity>
+            <span className="text-muted-foreground">
+              {t({
+                description:
+                  "Right after a large number: how many people at a company read the page that says who sees what. With 3 before it, it reads “3 of 12 have read it”.",
+                message: "of {people, number} have read it",
+                values: { people },
+              })}
+            </span>
+          </p>
           <Meter className="max-w-sm">
             <MeterFill className="bg-success" share={read / people} />
           </Meter>
@@ -66,7 +73,13 @@ export function NoticeSettings({
         <BottomBarActions
           secondary={
             <Button onClick={() => setWriting(true)} variant="outline">
-              {line ? t("Change your line") : t("Add a line")}
+              {line
+                ? t("Change your line")
+                : t({
+                    description: "[notice-line] Adds a company's own words to a notice.",
+                    id: "addNoticeLine",
+                    message: "Add a line",
+                  })}
             </Button>
           }
         >

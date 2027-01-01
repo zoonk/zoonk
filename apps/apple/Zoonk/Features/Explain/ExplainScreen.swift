@@ -104,7 +104,7 @@ private struct ExplanationView: View {
 
   private func goHome() {
     if explanation.hasStudyGoal {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } else {
       router.dismissTask()
       router.open(.startGoal())

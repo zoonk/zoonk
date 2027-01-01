@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="visual_source">Source: %1$s</string>
-    <!-- Under a chart of the person's own numbers. The value is the name of the file they sent, such as sales.csv. -->
+    <!-- [from-file] Under a chart of the person's own numbers. The value is the name of the file they sent, such as sales.csv. -->
     <string name="visual_own_file">From %1$s</string>
     <string name="visual_own_file_unnamed">From your file</string>
     <string name="visual_example_data">Example numbers, not real data</string>

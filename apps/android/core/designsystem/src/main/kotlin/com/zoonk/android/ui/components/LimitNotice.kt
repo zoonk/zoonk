@@ -123,7 +123,7 @@ private fun LimitRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val said = sentence(words)
+    val said = gateSentence(words)
 
     FlowRow(
         modifier
@@ -193,7 +193,7 @@ private fun LimitRow(
 
 /** The whole fact as TalkBack hears it, the words a row draws in part. */
 @Composable
-private fun sentence(words: LimitWords): String {
+fun gateSentence(words: LimitWords): String {
     val line = words.said ?: words.line
     val title = words.title ?: return line.orEmpty()
     return gateSentence(title, line)
@@ -245,14 +245,14 @@ private val Limit.Reached.freeLessons: Boolean
 
 /**
  * When more comes back: the day of [Limit.Reached.availableAt] in the learner's calendar, "later today" or
- * "tomorrow" when it's that close, following the clock while it shows; a day's cap comes back tomorrow. Only a
- * free learner whose cap Plus raises is offered to subscribe. None for a guest, whose way on is an account, for a cap used up for good,
+ * "tomorrow" when it's that close, following the clock while it shows; a day's cap comes back tomorrow. Subscribing
+ * is the button beside it, so only a line with no button says it ([mentionSubscription]). None for a guest, whose way on is an account, for a cap used up for good,
  * or when the API gave no day (never a guessed one).
  */
 @Composable
 fun comesBackLine(
     limit: Limit.Reached,
-    mentionSubscription: Boolean = true,
+    mentionSubscription: Boolean = false,
 ): String? {
     val daily = limit.period == null || limit.period == LimitPeriod.Day
     val day = if (daily) OpeningDay.Tomorrow else rememberOpeningDay(limit.availableAt.takeIf { limit.rolling })
@@ -402,7 +402,7 @@ fun limitWords(
                 }
 
                 else -> {
-                    val line = comesBackLine(limit, mentionSubscription = subject != LimitSubject.Outlines)
+                    val line = comesBackLine(limit)
                     if (limitLifted(limit)) {
                         LimitWords(title = null, line = line, opened = true)
                     } else {

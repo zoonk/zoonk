@@ -3,7 +3,7 @@
 import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
 import { useHasPlacedMainAction } from "@zoonk/learn/_components/main-action-slot";
 import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
-import { useTutorBuddy } from "../questions/tutor-buddy";
+import { useTutorBuddy } from "../questions/tutor-buddy-context";
 import { useLessonPrimary, useRunPrimary } from "./lesson-action-bar";
 import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";

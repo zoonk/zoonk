@@ -19,7 +19,8 @@ An app that already shows `@zoonk/learn`'s screens (`LearnProvider`, the toaster
 - **The way to try it:** `<TryLesson canEdit href lesson />` (`preview/try-lesson`) opens the lesson as learners play it, at a page of the app's own that draws `<LessonPreview check exitHref preview />` (`preview/lesson-preview`) with nothing around it.
   - `preview`: what core's `getLessonPreview` answers, only to someone on the team.
   - `check`: a Server Action over core's `checkPreviewAnswer`, which grades by code and saves nothing.
-  - `exitHref`: the lesson's editor, which it goes back to.
+  - `exitHref`: where its ✕ and its end go back to, such as the lesson's editor.
+  - `editHref`: the lesson's editor, when a person gets here without it. A pencil opens the screen in sight there.
 
 `changes` holds what the editor publishes with, which an app's own forms can use too: `usePublish(actions)` puts an edit live and offers the way back, and `TheirChange` and `TextField` show what a colleague wrote meanwhile.
 

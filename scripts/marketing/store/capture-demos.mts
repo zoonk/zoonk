@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { openScreen } from "../still-capture.mts";
-import { SCALE, captureLayouts } from "./capture-layouts.mts";
+import { SCALE, captureLayouts, findMoment } from "./capture-layouts.mts";
 
 const examples = {
   duel: "duel",
@@ -33,6 +33,25 @@ async function answers(page: Page, last: string) {
 
   const y = Math.floor(list.y) - 16;
   return { height: Math.ceil(end.y + end.height) + 12 - y, width: 360, x: 0, y };
+}
+
+/** The part of a phone's screen its picture shows, for the ones that don't show it whole. */
+async function phoneClip(page: Page, name: string) {
+  if (name === "review") {
+    return answers(page, "[data-slot=mock-review-entry]:visible");
+  }
+
+  if (name !== "win") {
+    return null;
+  }
+
+  const moment = await findMoment(page);
+
+  if (!moment) {
+    throw new Error("Missing the won fight");
+  }
+
+  return { ...moment, width: 360, x: 0 };
 }
 
 export async function captureDemos({
@@ -79,12 +98,12 @@ export async function captureDemos({
       await page.mouse.move(0, 0);
       await page.evaluate(() => document.fonts.ready);
 
-      if (name === "review") {
-        const clip = await answers(page, "[data-slot=mock-review-entry]:visible");
-        await screenshot({ clip, path: join(out, "phone.review.png") });
-      } else {
-        await screenshot({ path: join(out, `${name}.png`) });
-      }
+      const clip = await phoneClip(page, name);
+
+      await screenshot({
+        clip: clip ?? undefined,
+        path: join(out, `${clip ? "phone." : ""}${name}.png`),
+      });
 
       if (layouts) {
         await captureLayouts(page, out, name);
@@ -101,12 +120,12 @@ export async function captureDemos({
         await page.mouse.move(0, 0);
         await page.waitForTimeout(250);
 
-        const clip = await answers(
+        const solution = await answers(
           page,
           "[data-slot=mock-review-entry]:visible:has([aria-expanded=true])",
         );
 
-        await screenshot({ clip, path: join(out, "phone.solution.png") });
+        await screenshot({ clip: solution, path: join(out, "phone.solution.png") });
 
         if (layouts) {
           await captureLayouts(page, out, "solution");

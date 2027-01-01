@@ -10,7 +10,6 @@ import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type LiveCallBrief } from "../../../live-calls/live-call-owner";
 import { type LiveCallScript } from "../../../live-calls/live-call-script-contract";
 import { type CheckpointKind } from "../../../sessions/brain-power";
 import { type ExamTaskSnapshot, type ExamTaskView } from "../../exam-speaking/speaking-contract";
@@ -18,8 +17,8 @@ import { getSpeakingFormat, getSpeakingTask } from "../../exam-speaking/speaking
 import { getLevelStanding, getSpeakingEstimate } from "../../exam-speaking/speaking-standing";
 import { toExamTaskView } from "../../exam-speaking/speaking-views";
 import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
+import { type CallScenario } from "../call-scenario-contract";
 import {
-  type CallScenario,
   type ConversationFeedback,
   type ConversationFeedbackView,
   type LanguageConversationView,
@@ -190,7 +189,7 @@ function toResult({
 
 type LiveCall = {
   instructions: string;
-  pace: LiveCallBrief["pace"];
+  pace: "conversation" | "longTurns";
   script: LiveCallScript;
   /** Whose accent the character has: an exam\'s own, whatever the learner\'s country. */
   targetRegion: string | null;
@@ -207,11 +206,13 @@ function getExam(role: NonNullable<ReturnType<typeof toLiveRole>>) {
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
   delegates = false,
+  isSkillTest = false,
   learnerNote,
   readingScript = null,
   row,
 }: {
   delegates?: boolean;
+  isSkillTest?: boolean;
   learnerNote?: string;
   readingScript?: ReadingScript | null;
   row: Pick<
@@ -240,6 +241,7 @@ export function getLiveCallBuilder({
   const params = {
     ...role,
     delegates,
+    isSkillTest,
     learnerLanguage: row.language,
     learnerNote,
     level: row.level,

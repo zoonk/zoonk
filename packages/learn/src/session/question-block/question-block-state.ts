@@ -20,14 +20,20 @@ export type QuestionBlockPhase =
   | { kind: "finished"; moment: StudyMomentView };
 
 export type QuestionBlockState = {
-  answers: Record<string, { answer: StudyQuestionAnswer; blank: boolean; isCorrect: boolean }>;
+  /**
+   * `answer` is null for a question answered on its lesson screen, and `blank` one that counts
+   * neither way: left blank, or one nobody could check.
+   */
+  answers: Record<
+    string,
+    { answer: StudyQuestionAnswer | null; blank: boolean; isCorrect: boolean }
+  >;
   failures: number;
   index: number;
   phase: QuestionBlockPhase;
-  saidIt: { isCorrect: boolean } | null;
+  /** The question asked as it is, since the learner can't answer its lesson screen today. */
+  plainItemId?: string;
 };
-
-export type SayItSlot = { answered: boolean; index: number };
 
 type QuestionBlockAction =
   | ({ type: "check" } & SentAnswer)
@@ -38,51 +44,46 @@ type QuestionBlockAction =
   | { type: "finish" }
   | { type: "finishFailed" }
   | { moment: StudyMomentView; type: "finished" }
-  | { isCorrect: boolean; type: "saidIt" };
+  | { blank: boolean; isCorrect: boolean; itemId: string; type: "screenAnswered" }
+  | { itemId: string; type: "screenUnplayable" };
 
-export function countSlots(detail: StudyBlockDetail, sayIt: SayItSlot | null): number {
-  return detail.questions.length + (sayIt ? 1 : 0);
-}
-
-function firstUnanswered(detail: StudyBlockDetail, sayIt: SayItSlot | null): number {
-  const total = countSlots(detail, sayIt);
-
-  const index = Array.from({ length: total }, (_, slot) => slot).find((slot) =>
-    sayIt?.index === slot ? !sayIt.answered : detail.questions[slot]?.answered === null,
-  );
-
-  return index ?? total;
+function firstUnanswered({ questions }: StudyBlockDetail): number {
+  const index = questions.findIndex((question) => question.answered === null);
+  return index === -1 ? questions.length : index;
 }
 
 /** A fully answered block still needs a click before completion can start any AI work. */
-export function createQuestionBlockState(
-  detail: StudyBlockDetail,
-  sayIt: SayItSlot | null = null,
-): QuestionBlockState {
-  const index = firstUnanswered(detail, sayIt);
+export function createQuestionBlockState(detail: StudyBlockDetail): QuestionBlockState {
+  const index = firstUnanswered(detail);
 
   return {
     answers: {},
     failures: 0,
     index,
-    phase: index >= countSlots(detail, sayIt) ? { kind: "finishReady" } : { kind: "answering" },
-    saidIt: null,
+    phase: index >= detail.questions.length ? { kind: "finishReady" } : { kind: "answering" },
   };
 }
 
-function advance({ state, total }: { state: QuestionBlockState; total: number }) {
-  const index = state.index + 1;
+/** A block opened again can hold answers past the first question without one. */
+function advance({
+  questions,
+  state,
+}: Pick<StudyBlockDetail, "questions"> & { state: QuestionBlockState }) {
+  const next = questions.findIndex(
+    (question, index) => index > state.index && question.answered === null,
+  );
 
-  return {
-    ...state,
-    index,
-    phase: index >= total ? ({ kind: "finishing" } as const) : ({ kind: "answering" } as const),
-  };
+  return next === -1
+    ? { ...state, index: questions.length, phase: { kind: "finishing" } as const }
+    : { ...state, index: next, phase: { kind: "answering" } as const };
 }
 
-export function questionBlockReducer(
-  total: number,
-): (state: QuestionBlockState, action: QuestionBlockAction) => QuestionBlockState {
+export function questionBlockReducer({
+  questions,
+}: Pick<StudyBlockDetail, "questions">): (
+  state: QuestionBlockState,
+  action: QuestionBlockAction,
+) => QuestionBlockState {
   return (state, action) => {
     switch (action.type) {
       case "check":
@@ -110,7 +111,7 @@ export function questionBlockReducer(
           phase: { answer: action.answer, feedback: action.feedback, kind: "feedback" },
         };
       case "next":
-        return advance({ state, total });
+        return advance({ questions, state });
       case "alreadyAnswered":
         return { ...state, failures: 0, phase: { kind: "alreadyAnswered" } };
       case "answerFailed":
@@ -127,8 +128,12 @@ export function questionBlockReducer(
         return { ...state, failures: state.failures + 1, phase: { kind: "finishFailed" } };
       case "finished":
         return { ...state, failures: 0, phase: { kind: "finished", moment: action.moment } };
-      case "saidIt":
-        return advance({ state: { ...state, saidIt: { isCorrect: action.isCorrect } }, total });
+      case "screenAnswered": {
+        const answer = { answer: null, blank: action.blank, isCorrect: action.isCorrect };
+        return { ...state, answers: { ...state.answers, [action.itemId]: answer } };
+      }
+      case "screenUnplayable":
+        return { ...state, plainItemId: action.itemId };
       default:
         return state;
     }

@@ -1,8 +1,10 @@
 import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
+import { loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
-import { type PathBlock, type PathStageRows, getCloserKind } from "../../plans/path/path-stages";
+import { getCloserKind } from "../../plans/path/path-stages";
+import { type Stage, findClosedStage } from "../../plans/path/stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 import { type CurrentLongTask } from "./current-block";
@@ -12,49 +14,14 @@ import { type NextContext } from "./goal-agenda";
 import { lessonStopProgress } from "./lesson-stop-progress";
 import { canDeferMock, loadMockPaper } from "./long-task-size";
 import { loadLessonHolds } from "./next-hold";
-import { type ActiveBlock, type StopClient } from "./path-facts";
+import { type ActiveBlock } from "./path-facts";
 import { type ReturningStop } from "./returning-lesson";
 import { canSkipLesson, getShownBlock } from "./shown-block";
 import { findActiveBlock } from "./stop-target";
-import {
-  type StopLesson,
-  type StopProgress,
-  toCloserStop,
-  toLessonStop,
-  toLongTaskStop,
-} from "./stop-view";
+import { type StopProgress, toCloserStop, toLessonStop, toLongTaskStop } from "./stop-view";
 import { buildTopicTest } from "./topic-test";
 
 const NO_PROGRESS: StopProgress = { answered: 0, screens: null };
-
-async function loadLessons({
-  client,
-  lessonIds,
-}: {
-  client: StopClient;
-  lessonIds: readonly string[];
-}): Promise<Map<string, StopLesson>> {
-  const rows =
-    lessonIds.length > 0
-      ? await client.query.lessons.findMany({
-          columns: {
-            contentRunId: true,
-            contentStatus: true,
-            description: true,
-            id: true,
-            title: true,
-          },
-          where: { id: { in: [...lessonIds] } },
-        })
-      : [];
-
-  return new Map(
-    rows.map(({ contentRunId, contentStatus, id, ...lesson }) => [
-      id,
-      { ...lesson, writing: contentStatus === "running" && contentRunId !== null },
-    ]),
-  );
-}
 
 type Progress = Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now">;
 
@@ -101,14 +68,13 @@ function findLessonBlock(active: readonly ActiveBlock[], item: PathItem): Active
 
 export async function toCloserStopView({
   item,
-  stage,
   ...context
-}: Progress & { item: PathItem; stage: PathStageRows<PathItem> }): Promise<GoalStop | null> {
+}: Progress & { item: PathItem }): Promise<GoalStop | null> {
   if (!isCloser(item)) {
     return null;
   }
 
-  const { active, calls } = context.facts;
+  const { active, calls, items } = context.facts;
   const kind = getCloserKind(item.kind);
   const block = findActiveBlock({ active, item });
 
@@ -117,14 +83,17 @@ export async function toCloserStopView({
     kind === "call" ? readPlanUnitCalls({ calls, goal: context.goal, items: [item] }) : null,
   ]);
 
+  const call = unitCalls?.get(item.key);
+
   return toCloserStop({
     block,
     callMinutes: item.facts?.unitCall?.minutes ?? null,
-    characterName: unitCalls?.get(item.key)?.characterName ?? null,
-    closes: stage.end === item ? "stage" : "block",
+    characterName: call?.characterName ?? null,
     item,
     kind,
+    line: call?.situation ?? null,
     progress,
+    stageNumber: findClosedStage({ items, key: item.key })?.number ?? null,
   });
 }
 
@@ -135,7 +104,7 @@ async function toLessonStops({
   const { client, facts } = context;
 
   const [details, holds] = await Promise.all([
-    loadLessons({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
+    loadLessonCovers({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
     loadLessonHolds({
       ...context,
       lessonIds: lessons.flatMap((item) =>
@@ -144,15 +113,20 @@ async function toLessonStops({
     }),
   ]);
 
+  const known = new Set(facts.settings.knownTopics);
+
   return Promise.all(
     lessons.map(async (item) => {
-      const { key, lessonId, status, title } = item;
+      const { key, lessonId, skillId, status, title } = item;
       const open = status === "todo" || status === "skipped";
       const block = lessonId && open ? findLessonBlock(facts.active, item) : null;
+      const canSkip = canSkipLesson({ item, items: facts.items });
 
       return toLessonStop({
         block,
-        canSkip: canSkipLesson({ item, items: facts.items }),
+        canSkip,
+        canSkipTopic:
+          canSkip && !block && status === "todo" && skillId !== null && known.has(skillId),
         hold: (lessonId && holds.get(lessonId)) || null,
         item,
         key,
@@ -166,27 +140,27 @@ async function toLessonStops({
 }
 
 export async function toPathStops({
-  block,
   stage,
   ...context
-}: Progress & { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> }): Promise<GoalStop[]> {
-  const { closer, lessons } = getShownBlock(block);
+}: Progress & { stage: Pick<Stage<PathItem>, "closer" | "lessons" | "practice"> }): Promise<
+  GoalStop[]
+> {
+  const { closers, lessons } = getShownBlock(stage);
 
   const [stops, closing] = await Promise.all([
     toLessonStops({ ...context, lessons }),
-    closer && toCloserStopView({ ...context, item: closer, stage }),
+    Promise.all(closers.map((item) => toCloserStopView({ ...context, item }))),
   ]);
 
-  return closing ? [...stops, closing] : stops;
+  return [...stops, ...closing.filter((stop) => stop !== null)];
 }
 
 export async function toPathStopView({
   item,
-  stage,
   ...context
-}: Progress & { item: PathItem; stage: PathStageRows<PathItem> }): Promise<GoalStop | null> {
+}: Progress & { item: PathItem }): Promise<GoalStop | null> {
   if (isCloser(item)) {
-    return toCloserStopView({ ...context, item, stage });
+    return toCloserStopView({ ...context, item });
   }
 
   const [stop] = await toLessonStops({ ...context, lessons: [item] });
@@ -198,7 +172,7 @@ export async function toReturningStop({
   ...context
 }: Progress & { stop: ReturningStop }): Promise<GoalStop> {
   const [lessons, holds] = await Promise.all([
-    loadLessons({ client: context.client, lessonIds: [lessonId] }),
+    loadLessonCovers({ client: context.client, lessonIds: [lessonId] }),
     loadLessonHolds({ ...context, lessonIds: [lessonId] }),
   ]);
 
@@ -215,6 +189,22 @@ export async function toReturningStop({
   });
 }
 
+type LongTaskSize = Parameters<typeof toLongTaskStop>[0]["size"];
+
+async function loadEssaySize({
+  active,
+  ...context
+}: Parameters<typeof loadEssayTask>[0] & Pick<CurrentLongTask, "active">): Promise<LongTaskSize> {
+  const essay = await loadEssayTask({ ...context, taskKey: active?.payload.writing?.taskKey });
+
+  return {
+    minutes: essay?.minutes ?? null,
+    number: null,
+    questions: null,
+    title: essay?.test ?? null,
+  };
+}
+
 async function loadSize({
   facts,
   goal,
@@ -223,7 +213,7 @@ async function loadSize({
   readBlueprint,
 }: Pick<NextContext, "facts" | "goal" | "now" | "readBlueprint"> & {
   longTask: CurrentLongTask;
-}): Promise<Parameters<typeof toLongTaskStop>[0]["size"]> {
+}): Promise<LongTaskSize> {
   if (task.kind === "mock") {
     const { identity, minutes, number, questions, requested, summary, title } = await loadMockPaper(
       {
@@ -247,23 +237,22 @@ async function loadSize({
     };
   }
 
-  if (task.kind === "test") {
-    const before =
-      facts.longTask?.records.filter(
-        (record) => record.kind === "test" && record.lessons < task.lessons,
-      ).length ?? 0;
-
-    const test = await buildTopicTest({ facts, goal, now, readBlueprint });
-
-    return {
-      minutes: test?.estimatedMinutes ?? null,
-      number: before + 1,
-      questions: test ? getBlockItemIds(test.payload).length : null,
-    };
+  if (task.kind === "essay") {
+    return loadEssaySize({ active, facts, goal, readBlueprint });
   }
 
-  const essay = await loadEssayTask({ facts, goal, readBlueprint });
-  return { minutes: essay?.minutes ?? null, number: null, questions: null };
+  const before =
+    facts.longTask?.records.filter(
+      (record) => record.kind === "test" && record.lessons < task.lessons,
+    ).length ?? 0;
+
+  const test = await buildTopicTest({ facts, goal, now, readBlueprint });
+
+  return {
+    minutes: test?.estimatedMinutes ?? null,
+    number: before + 1,
+    questions: test ? getBlockItemIds(test.payload).length : null,
+  };
 }
 
 export async function toLongTaskStopView({

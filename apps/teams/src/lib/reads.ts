@@ -9,12 +9,11 @@ import { listGroups } from "@zoonk/core/teams/people/groups";
 import { listOwners } from "@zoonk/core/teams/people/list-owners";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
 import { listWhoLeft } from "@zoonk/core/teams/people/list-who-left";
-import { countWhoNeedsLink, listSamePeople } from "@zoonk/core/teams/people/same-people";
 import { seeHeldInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { readHistory } from "@zoonk/core/teams/settings/history";
 import { readNotice } from "@zoonk/core/teams/settings/notice";
 import { seeNotice } from "@zoonk/core/teams/settings/own-notice";
-import { type RoleRow, listRolePeople, listRoles } from "@zoonk/core/teams/settings/roles";
+import { type GivenRole, listRolePeople, listRoles } from "@zoonk/core/teams/settings/roles";
 import { readyOrMissing } from "./ready-or-missing";
 
 /** What each page shows is one capability's answer, read for one person and ready before their tap. */
@@ -35,20 +34,9 @@ export async function getWaitingPeople(company: string) {
   return readyOrMissing(await askTeams(listWaitingPeople, { company, input: {} }));
 }
 
-export async function getWhoNeedsLink(company: string) {
-  "use cache: private";
-  return readyOrMissing(await askTeams(countWhoNeedsLink, { company, input: {} })).people;
-}
-
 export async function getOwners(company: string) {
   "use cache: private";
   return readyOrMissing(await askTeams(listOwners, { company, input: {} }));
-}
-
-export async function getSamePeople(input: { company: string; personId?: string }) {
-  "use cache: private";
-  const { company, personId } = input;
-  return readyOrMissing(await askTeams(listSamePeople, { company, input: { personId } }));
 }
 
 export async function getWhoLeft(input: { after?: string; company: string; search?: string }) {
@@ -77,7 +65,7 @@ export async function getRoles(company: string) {
   return readyOrMissing(await askTeams(listRoles, { company, input: {} }));
 }
 
-export async function getRolePeople(company: string, role: Exclude<RoleRow, "learns">) {
+export async function getRolePeople(company: string, role: GivenRole) {
   "use cache: private";
   return readyOrMissing(await askTeams(listRolePeople, { company, input: { role } }));
 }

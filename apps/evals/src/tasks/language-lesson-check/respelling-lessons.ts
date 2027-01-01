@@ -4,10 +4,7 @@ import { type LanguageLessonCheckInput } from "./test-cases";
 type Word = LanguageLessonContent["words"][number];
 type Sentence = LanguageLessonContent["sentences"][number];
 
-type SmallLesson = Pick<
-  LanguageLessonContent,
-  "description" | "practice" | "summary" | "tip" | "writing"
-> & {
+type SmallLesson = Pick<LanguageLessonContent, "description" | "practice" | "tip" | "writing"> & {
   sentence: Omit<Sentence, "romanization"> & { romanization?: string };
   words: (Omit<Word, "note" | "romanization"> & { romanization?: string })[];
 };
@@ -42,7 +39,6 @@ const portugueseToEnglish: LanguageLessonCheckInput = {
       translation: "Meu irmão e eu trabalhamos juntos",
       translationDistractors: ["trabalha", "minha"],
     },
-    summary: ["“My brother and I work together” conta que você trabalha com seu irmão."],
     tip: {
       steps: [
         {
@@ -126,7 +122,6 @@ const spanishToEnglish: LanguageLessonCheckInput = {
       translation: "Esta es mi madre",
       translationDistractors: ["padre", "son"],
     },
-    summary: ["«This is my mother» presenta a tu madre."],
     tip: {
       steps: [
         {
@@ -202,7 +197,6 @@ const frenchToEnglish: LanguageLessonCheckInput = {
       translation: "Ces chaussures sont bon marché",
       translationDistractors: ["cette", "est"],
     },
-    summary: ["« These shoes are cheap » dit que des chaussures ne coûtent pas cher."],
     tip: {
       steps: [
         {
@@ -292,7 +286,6 @@ const germanToEnglish: LanguageLessonCheckInput = {
       translation: "Ich mag meine Arbeit",
       translationDistractors: ["magst", "dein"],
     },
-    summary: ["„I like my job“ sagt, dass du deine Arbeit magst."],
     tip: {
       steps: [
         {
@@ -368,7 +361,6 @@ const turkishToEnglish: LanguageLessonCheckInput = {
       translation: "Peynir istiyorum",
       translationDistractors: ["istiyor", "reçel"],
     },
-    summary: ["“I want cheese” ile peynir istediğini söylersin."],
     tip: {
       steps: [
         {
@@ -445,7 +437,6 @@ const portugueseToJapanese: LanguageLessonCheckInput = {
       translation: "Isto é um livro",
       translationDistractors: ["flor", "são"],
     },
-    summary: ["「これは本です」 diz que isto é um livro."],
     tip: {
       steps: [
         {
@@ -524,7 +515,6 @@ const polishToJapanese: LanguageLessonCheckInput = {
       translation: "Poproszę wodę",
       translationDistractors: ["herbatę", "dziękuję"],
     },
-    summary: ["「水をください」 to prośba o wodę."],
     tip: {
       steps: [
         {
@@ -602,7 +592,6 @@ const englishToGerman: LanguageLessonCheckInput = {
       translation: "I don't understand",
       translationDistractors: ["you", "not"],
     },
-    summary: ["“Ich verstehe nicht” says you don't understand."],
     tip: {
       steps: [
         {
@@ -679,7 +668,6 @@ const englishToRussian: LanguageLessonCheckInput = {
       translation: "Everything is good, thank you",
       translationDistractors: ["nothing", "bad"],
     },
-    summary: ["“Всё хорошо, спасибо” says that everything is good, with thanks."],
     tip: {
       steps: [
         {
@@ -762,7 +750,6 @@ const japaneseToEnglish: LanguageLessonCheckInput = {
       translation: "この席は空いています",
       translationDistractors: ["あの", "いません"],
     },
-    summary: ["“This seat is free” で、この席が空いていると言えます。"],
     tip: {
       steps: [
         {

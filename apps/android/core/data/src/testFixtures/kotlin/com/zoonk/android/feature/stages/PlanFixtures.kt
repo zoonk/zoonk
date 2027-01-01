@@ -1,0 +1,137 @@
+package com.zoonk.android.feature.stages
+
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.GoalProgress
+import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.Plan
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
+
+const val GOAL = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a01"
+
+internal const val PLAN_ID = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1a02"
+
+/** The fewest fields a plan reads with; [extra]'s top-level fields replace or add to them. */
+fun plan(extra: String = ""): Plan {
+    val base =
+        ApiJson
+            .parseToJsonElement(
+                """
+                {"access":{"mocksRequirePlus":false},"areas":[],"changes":[],
+                 "examChoices":[],"examDocument":"guide",
+                 "goalId":"$GOAL","planId":"$PLAN_ID","ready":true,"skipped":{"lessons":0,"rows":[]},"stages":[],
+                 "steering":{"difficultyBias":"standard","lessonsStudied":0,
+                 "review":{"off":false,"until":null},"mocks":null,"skippedActivities":[]},
+                 "languageAim":null,
+                 "examDate":null,"keepsStudying":false,"next":null,"state":null,
+                 "numbers":{"known":0,"studied":0,"total":0},
+                 "pendingRedos":[]}
+                """.trimIndent(),
+            ).jsonObject
+    val fields = if (extra.isEmpty()) emptyMap() else ApiJson.parseToJsonElement("{$extra}").jsonObject
+    return ApiJson.decodeFromJsonElement<Plan>(JsonObject(base + fields))
+}
+
+fun progress(): GoalProgress =
+    ApiJson.decodeFromString(
+        """
+        {"goal":{"id":"$GOAL","kind":"learn","targetDate":null,"title":"Learn Python","displayName":"Learn Python"},"mistakes":{"open":0},
+         "stillNeeded":{"areas":[],"left":12,"minutes":240,"rule":"solid"},
+         "preparation":{"areas":[],"goalId":"$GOAL","sections":[],"stage":"building","value":0.42,"weekGain":0.03,
+          "skills":{"fading":2,"learning":3,"mastered":1,"new":10,"solid":2,"total":18},
+          "components":{"coverage":{"heaviest":{"studiedSkills":2,"totalSkills":5,"value":0.4},"studiedSkills":6,"totalSkills":18,"value":0.33},
+           "mastery":{"answered":20,"correct":15,"evidence":0.5,"supported":0.7,"value":0.75},
+           "mocks":{"kind":"weeklyChallenges","taken":1,"value":0.6},
+           "retention":{"studiedSkills":6,"value":0.8}}}}
+        """.trimIndent(),
+    )
+
+fun syllabus(): PathSyllabus =
+    ApiJson.decodeFromString(
+        """
+        {"examDocument":"guide","fromMaterial":false,"goal":{"id":"$GOAL","kind":"learn","title":"Learn Python","displayName":"Learn Python"},
+         "kind":"modules","knownTopicsReturn":"practice","lessons":{"done":0,"known":0,"total":0},"sharedExams":[],"subjects":[],
+         "topicCount":0,"topicsMapped":true}
+        """.trimIndent(),
+    )
+
+const val CHECKPOINT_NEXT_ITEM = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1c02"
+
+fun chapter(
+    id: String?,
+    title: String,
+    state: String,
+    done: Int,
+    total: Int,
+    writing: Boolean = false,
+    far: Boolean = false,
+    skillId: String? = null,
+    cells: List<String>? = null,
+) = """{"cells":${cells?.joinToString(
+    ",",
+    "[",
+    "]",
+) { "\"$it\"" }},"chapterId":${id?.let { "\"$it\"" }},"closers":[],"far":$far,"key":"$title","lessonsDone":$done,"lessonsTotal":$total,
+    "skillId":${skillId?.let {
+    "\"$it\""
+}},"skills":[],"state":"$state","subject":null,"lessonsKnown":${cells.orEmpty().count { it == "known" }},
+    "title":"$title","writing":$writing,"unitCall":null}"""
+
+fun stage(
+    number: Int,
+    state: String,
+    done: Int,
+    total: Int,
+    chapters: List<String> = emptyList(),
+    end: String? = null,
+) = """{"chapters":[${chapters.joinToString(
+    ",",
+)}],"end":$end,"lessonsDone":$done,"lessonsTotal":$total,"number":$number,"state":"$state"}"""
+
+fun learnerSummary(
+    kind: String = "learn",
+    title: String = "Learn Python",
+): LearnerSummary =
+    ApiJson.decodeFromString(
+        """
+        {"account":{"email":"ana@zoonk.test","image":null,"name":"Ana"},"activeGoalId":"$GOAL",
+         "analytics":{"disabled":false,"goal":null,"plan":"free","usageDataSharing":null,"shareUsageData":null,"username":null},
+         "buddy":{"beltColor":"white","energy":null,"glasses":"round","kind":"zu","name":null,"studiedToday":false},
+         "homeCountry":null,"goals":[{"courseChapterId":null,"courseId":null,"courseLevel":null,"id":"$GOAL","isActive":true,"isSettingUp":false,"kind":"$kind","language":"en","status":"active",
+          "examDate":null,"targetLanguage":null,"targetRegion":null,"regionChoices":[],"readingScript":null,"scriptChoices":[],"rebuild":"none","contentCountry":null,"countryDependent":false,"examCountry":null,"examplesCountry":null,"languageCountry":{"code":"US","name":"United States"},"suggested":[],"title":"$title","displayName":"$title"}],
+         "identity":{"expiresAt":1793186000000,"isAnonymous":false,"signedInAt":1761650000000,"userId":"0b6f8f62-58a5-4e0e-8f0e-2f7d0ad0c0a1"},
+         "level":null,"missions":null,"nextChangeAt":1793186000000,
+         "places":{"certificates":false,"exam":false,"lessons":true,"mindMaps":true,"mistakes":false,"speaking":false},
+         "readAt":1761650000000,"tier":"free","timeZone":null,"today":null,"waitingGoals":[]}
+        """.trimIndent(),
+    )
+
+const val CHANGE_ID = "6f1c2c1e-1b8a-4d8e-9a77-2d8f4b0f1d01"
+
+fun planChange(
+    status: String = "applied",
+    id: String = CHANGE_ID,
+): com.zoonk.api.models.PlanChange =
+    ApiJson.decodeFromString(
+        """
+        {"canApply":true,"canUndo":true,"createdAt":"2026-10-28T12:00:00Z","examDocument":"notice","id":"$id",
+         "kind":"edited","lessonsKnown":0,"operations":[],"quote":"quote-shown","source":"learner","status":"$status"}
+        """.trimIndent(),
+    )
+
+fun area(
+    name: String,
+    focused: Boolean = false,
+) = """{"colorKey":"general","focusPart":null,"focused":$focused,"name":"$name","partOf":null,"pastBasics":false,
+    "reduced":false,"skillCount":4,"skipped":false}"""
+
+fun pathPlanChange(
+    createdAt: String = "2026-10-28T12:00:00Z",
+    id: String = CHANGE_ID,
+): com.zoonk.api.models.PathPlanChange =
+    ApiJson.decodeFromString(
+        """{"canApply":false,"canUndo":true,"createdAt":"$createdAt","id":"$id","kind":"edited","lessonsKnown":0,
+           "operations":[],"quote":null,"reason":null,"source":"learner","status":"applied"}""",
+    )

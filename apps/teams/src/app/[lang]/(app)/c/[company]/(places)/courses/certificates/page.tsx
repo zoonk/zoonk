@@ -1,11 +1,12 @@
 import { CompanyChildPage } from "@/components/app/company-child-page";
-import { MyCertificates } from "@/components/required/my-certificates";
+import { EmptyPlace } from "@/components/app/empty-place";
+import { CertificateShelf } from "@/components/certificates/certificate-shelf";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyPlace } from "@/lib/my-company";
 import { getMyCertificates } from "@/lib/required-reads";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PlusIcon } from "lucide-react";
+import { AwardIcon, PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 
@@ -25,9 +26,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Certificates({ params }: Pick<Props, "params">) {
-  const { address } = await getMyPlace({ params, place: "courses" });
-  const { certificates } = await getMyCertificates(address);
-  return <MyCertificates certificates={certificates} />;
+  const [t, company] = await Promise.all([getExtracted(), getMyPlace({ params, place: "home" })]);
+
+  const { certificates } = await getMyCertificates(company.address);
+
+  return certificates.length === 0 ? (
+    <EmptyPlace
+      description={t({
+        description: "Where somebody's certificates will be, before there's any.",
+        message:
+          "Each course you finish leaves one here. Add the ones you have from other schools.",
+      })}
+      icon={AwardIcon}
+      title={t({ description: "Somebody has no certificates.", message: "None yet" })}
+    />
+  ) : (
+    <CertificateShelf certificates={certificates} company={company} name={company.personName} />
+  );
 }
 
 async function AddOne({ params }: Pick<Props, "params">) {
@@ -53,7 +68,7 @@ export default async function MyCertificatesPage({ params }: Props) {
   return (
     <CompanyChildPage
       actions={<AddOne params={params} />}
-      back={{ label: t("Courses"), path: "/courses" }}
+      back={{ label: t("Home"), path: "" }}
       params={params}
       title={await getTitle()}
     >

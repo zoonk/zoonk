@@ -101,12 +101,7 @@ async function askBrand() {
 
   await db
     .insert(tables.brandPeople)
-    .values({
-      consentedAt: new Date(),
-      followedAt: new Date(),
-      organizationId,
-      userId: follower.id,
-    });
+    .values({ consentedAt: new Date(), organizationId, userId: follower.id });
 
   return {
     asked: {
@@ -157,7 +152,9 @@ async function askTeam() {
       get_training: { trainingId },
       list_lesson_questions: lesson,
       list_points: { trainingId },
+      name_course: { requestId: randomUUID(), title: "Big refunds", words: "Ask a lead first." },
       propose_changes: rename(courseId),
+      suggest_lesson_words: { ...lesson, requestKey: randomUUID(), said: {}, version: 1 },
     } satisfies Asked,
     options: await connectAs({ organizationId, user: { ...owner, password: "Testuser123!" } }),
   };
@@ -215,10 +212,10 @@ describe("the MCP server", () => {
 
       expect(answers.map(({ name }) => name).toSorted()).toStrictEqual(names.toSorted());
 
-      // Nothing was published, so nothing is there to undo.
-      expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual([
-        "undo_changes",
-      ]);
+      // Nothing was published, so nothing is there to undo, and none of these lessons is on a drawing.
+      expect(answers.filter(({ isRefused }) => isRefused).map(({ name }) => name)).toStrictEqual(
+        ["suggest_lesson_words", "undo_changes"].filter((name) => names.includes(name)),
+      );
     },
   );
 
@@ -295,6 +292,15 @@ describe("the MCP server", () => {
     expect(proposed).toMatchObject({
       structuredContent: { batchId: batches[0]?.batchId, published: false },
     });
+  });
+
+  it("ends a listen for changes to the tools at once, instead of holding it open until it times out", async () => {
+    const { options } = await connected();
+    const client = await currentClient(options, false);
+    const { closed, honoredFilter } = await client.listen({ toolsListChanged: true });
+
+    expect(honoredFilter).toStrictEqual({});
+    await expect(closed).resolves.toBe("graceful");
   });
 
   it("sends a tool with no token to our sign-in, which offers only what tools may ask for", async () => {

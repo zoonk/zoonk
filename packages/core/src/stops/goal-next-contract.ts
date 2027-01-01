@@ -1,16 +1,11 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { pathStageSchema } from "../plans/path-stage-contract";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
-
-export const stopKindSchema = z
-  .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review", "mistakes"])
-  .meta({
-    description:
-      "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again",
-    id: "GoalStopKind",
-  });
+import { examLineSchema } from "./exam-line-contract";
+import { stopKindSchema } from "./stop-kind-contract";
 
 export const stopSchema = z
   .object({
@@ -31,6 +26,13 @@ export const stopSchema = z
         description:
           "Whether `POST /goals/{goalId}/stop-skips` accepts it. False once it's over, for lessons not outlined yet, and for the plan's only lesson, which it keeps",
       }),
+    canSkipTopic: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          'True on a lesson not started yet whose topic the learner has already shown they know, by answers too often right to be luck: `POST /goals/{goalId}/stop-skips` with `scope: "topic"` takes the topic\'s lessons off the plan. Absent on every other stop',
+      }),
     characterName: z
       .string()
       .nullable()
@@ -41,7 +43,17 @@ export const stopSchema = z
     closes: z
       .enum(["block", "stage"])
       .nullable()
-      .meta({ description: "What ends with it; null for a stop that closes nothing" }),
+      .meta({
+        description:
+          "`stage` for a fight, a call or a set to play. Null for every other stop. `block` is never sent",
+      }),
+    easier: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "On the review the learner asked for when lessons felt too hard, which only goes back over their current chapter. Absent on every other stop",
+      }),
     fullPaper: z
       .boolean()
       .meta({ description: "A mock with the exam's real paper and clock; false for other stops" }),
@@ -55,6 +67,13 @@ export const stopSchema = z
       }),
     kind: stopKindSchema,
     lessonId: uuidSchema().nullable(),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What a lesson is about or a call's situation, in a sentence that makes someone want to open it. Null for every other stop, and until its lesson or its situation is written",
+      }),
     minutes: z
       .int()
       .positive()
@@ -83,6 +102,7 @@ export const stopSchema = z
       })
       .meta({ id: "GoalStopPaper" })
       .optional(),
+    picture: lessonIconSchema,
     planItemId: uuidSchema()
       .nullable()
       .meta({
@@ -108,7 +128,8 @@ export const stopSchema = z
       .positive()
       .nullable()
       .meta({
-        description: "The Trickster's fight's: the stage it ends. Null for every other stop",
+        description:
+          "The Trickster's fight's: the number of the stage it follows. Null for every other stop",
       }),
     status: z
       .enum(["later", "todo", "active", "done", "skipped", "known"])
@@ -125,7 +146,7 @@ export const stopSchema = z
       .nullable()
       .meta({
         description:
-          "A lesson's own title, or a mock's when it has one. Null when its kind names it",
+          "A lesson's own title, a mock's when it has one, or the written test an essay practices. Null when its kind names it",
       }),
     wait: z
       .enum(["writing"])
@@ -140,7 +161,7 @@ const studyBlockViewSchema = z
       .enum(["lessons", "longTask"])
       .meta({
         description:
-          "`lessons`: up to four lessons of one chapter and the stop that closes them. `longTask`: one mock, test or essay",
+          "`lessons`: a stage's lessons and what follows them, if anything does. `longTask`: one mock, test or essay",
       }),
     stops: z
       .array(stopSchema)
@@ -156,23 +177,9 @@ const studyBlockViewSchema = z
     title: z
       .string()
       .nullable()
-      .meta({ description: "The chapter or topic it teaches. Null for a long task" }),
+      .meta({ description: "Its stage's name, as `GET /learn` gives it. Null for a long task" }),
   })
   .meta({ id: "GoalBlock" });
-
-const examLineSchema = z
-  .object({
-    daysLeft: z
-      .int()
-      .nonnegative()
-      .meta({ description: "Whole days until it, in the learner's zone; 0 on the day" }),
-    estimated: z
-      .boolean()
-      .meta({ description: "The date is the exam's likely day, not a confirmed one" }),
-    name: z.string(),
-  })
-  .nullable()
-  .meta({ description: "The goal's exam in its last 30 days; null outside them" });
 
 const currentStageSchema = pathStageSchema
   .nullable()
@@ -212,7 +219,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's review once it's due, then the first one to do. The day's mistakes are never it. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()

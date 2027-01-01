@@ -11,6 +11,7 @@ import { LESSON_CONTENT_ID } from "../../lesson/_utils/lesson-focus";
 const VERDICT_ROWS_REM = 9;
 const REASON_LINE_REM = 1.625;
 const ANSWER_LINE_REM = 1.75;
+const ROMANIZATION_REM = 1;
 const CHAR_REM = 0.55;
 const STRUCK_SHARE = 1.4;
 
@@ -26,12 +27,25 @@ function lineCount({ chars, width }: { chars: number; width: number }) {
   return Math.max(1, Math.ceil(remToPx(chars * CHAR_REM) / width));
 }
 
-function verdictRoom({ answer, reason, width }: { answer: string; reason: string; width: number }) {
+function verdictRoom({
+  answer,
+  reason,
+  romanized,
+  width,
+}: {
+  answer: string;
+  reason: string;
+  romanized: boolean;
+  width: number;
+}) {
   const answerLines = lineCount({ chars: answer.length * STRUCK_SHARE, width });
   const reasonLines = reason ? lineCount({ chars: reason.length, width }) : 0;
 
   return remToPx(
-    VERDICT_ROWS_REM + reasonLines * REASON_LINE_REM + (answerLines - 1) * ANSWER_LINE_REM,
+    VERDICT_ROWS_REM +
+      (romanized ? ROMANIZATION_REM : 0) +
+      reasonLines * REASON_LINE_REM +
+      (answerLines - 1) * ANSWER_LINE_REM,
   );
 }
 
@@ -48,10 +62,12 @@ export function useLinesThatFit({
   answer,
   atRest,
   reason,
+  romanized,
 }: {
   answer: string;
   atRest: boolean;
   reason: string;
+  romanized: boolean;
 }) {
   const stripRef = useRef<HTMLOListElement>(null);
   const measuredAtRest = useRef(false);
@@ -95,7 +111,10 @@ export function useLinesThatFit({
         shownBottom - bottomOf(bank) - padding + Math.max(0, bankTop - bottomOf(answerRow) - gap);
 
       measuredAtRest.current = atRest;
-      const needed = atRest ? verdictRoom({ answer, reason, width: layout.clientWidth }) : 0;
+
+      const needed = atRest
+        ? verdictRoom({ answer, reason, romanized, width: layout.clientWidth })
+        : 0;
 
       for (const line of lines) {
         if (room >= needed) {
@@ -108,7 +127,7 @@ export function useLinesThatFit({
     };
 
     return watchLayout(fit, [scroller]);
-  }, [answer, atRest, reason]);
+  }, [answer, atRest, reason, romanized]);
 
   return stripRef;
 }

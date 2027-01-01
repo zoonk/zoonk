@@ -1,5 +1,5 @@
-import { Piece } from "@/components/pieces";
 import { Questions } from "@/components/questions";
+import { SeenScene } from "@/components/scene/home-scenes";
 import { SitePage } from "@/components/site-page";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
@@ -9,7 +9,6 @@ import {
   ONLY_PERSON_SEES,
   type OnlyPersonSees,
 } from "@zoonk/core/teams/what-company-sees";
-import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { EyeIcon, EyeOffIcon, type LucideIcon } from "lucide-react";
@@ -68,10 +67,19 @@ function WhoSeesWhat() {
         "In the list of what a company sees about each person. Some laws ask for a training more often from whoever is under 18, so the company says who is.",
       message: "Whether somebody is under 18, where a law asks",
     }),
+    email: t({
+      description: "In the list of what a company sees about each person.",
+      message: "The email each person logs in with",
+    }),
     excused: t({
       description:
         "In the list of what a company sees about each person: why they don't need to take a course for now.",
       message: "Why somebody was excused from a course, which an inspector can read too",
+    }),
+    face: t({
+      description:
+        "In the list of what a company sees about each person: the picture beside their name.",
+      message: "The photo of the account they log in with, or the face they pick instead",
     }),
     given: t({
       description: "In the list of what a company sees about each person: the courses it gave.",
@@ -157,7 +165,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “Could someone in our IT open a person’s practice?”",
         message:
-          "No page of ours shows it. Whoever runs your work email could sign in as somebody, as with any tool at work, so each person can join with an email of their own instead.",
+          "No page of ours shows it. But people log in with their work email, so whoever runs that email could log in as somebody, as with any tool at work.",
       }),
       question: t({
         description:
@@ -202,7 +210,7 @@ function PrivacyQuestions() {
       answer: t({
         description: "Answers “What happens when someone leaves?”",
         message:
-          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save and anything they learned for themselves.",
+          "Your courses close for them the day you take them out. What they finished and the proof of it stay with you until you delete them, and we tell you which ones a law still asks for. What they answered and practiced goes 30 days later. They can open their certificates for as long as you keep the proof, and keep the ones they save. What they learned for themselves stays in their account, which opens with their work email, so they may lose it when you close that mailbox, unless they add a passkey first.",
       }),
       question: t({
         description: "A company asking about a person who stops working there.",
@@ -226,20 +234,7 @@ export function PrivacyPage({ currency }: { currency: BillCurrency }) {
           message:
             "Zoonk shows this same page to every person before their first course, in their language.",
         })}
-        scene={
-          <Scene height={760} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "What only the person sees, then what the company sees.",
-              })}
-              at={[150, 50, 380, 4]}
-              eager
-              name="whatTheySee"
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
-        }
+        scene={<SeenScene />}
         title={t.rich({
           description:
             "On the teams' site: a company sees who finished a course, and never a person's wrong answers. <em> marks the part on its own line.",

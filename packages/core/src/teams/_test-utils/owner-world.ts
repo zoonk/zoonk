@@ -51,7 +51,7 @@ export async function makeOwnerWorld({
   for (const name of [...listTeam(team), "Mo" as const]) {
     const { came, role, roleSince } = PEOPLE[name];
     // oxlint-disable-next-line no-await-in-loop -- One after the other, as they came.
-    const { id: userId } = await userFixture({ name });
+    const { email, id: userId } = await userFixture({ name });
 
     const { id: personId } = foundRow(
       // oxlint-disable-next-line no-await-in-loop -- The same.
@@ -59,6 +59,7 @@ export async function makeOwnerWorld({
         .insert(tables.teamsPeople)
         .values({
           approvedAt: new Date(came ?? "2026-01-03"),
+          email,
           leavesOn: name === passed ? addDays(today, -1) : null,
           name,
           role,
@@ -77,12 +78,17 @@ export async function makeOwnerWorld({
   }
 
   const token = randomUUID();
-  const { id: niaId } = await userFixture({ name: "Nia" });
+
+  const { email: niaEmail, id: niaId } = await provenUser({
+    email: `nia@${emailDomain}`,
+    name: "Nia",
+  });
 
   await client
     .insert(tables.teamsPeople)
     .values({
       approvedAt: new Date(),
+      email: niaEmail,
       inviteDigest: digestToken(token),
       inviteEndsAt: addDays(new Date(), 1),
       name: "Nia",

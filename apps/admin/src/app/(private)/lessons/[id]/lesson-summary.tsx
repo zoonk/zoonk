@@ -7,6 +7,7 @@ import { type LibraryLessonDetail } from "@/data/lessons/get-library-lesson";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDateTime } from "@/lib/format";
 import { LINK_CLASS } from "@/lib/link-class";
+import Image from "next/image";
 import { LessonHeldBack } from "./lesson-held-back";
 
 type Lesson = LibraryLessonDetail["lesson"];
@@ -92,6 +93,23 @@ export async function LessonDetails({ lesson }: { lesson: Lesson }) {
       <DetailFields>
         <DetailField label="Description">{lesson.description}</DetailField>
         <DetailField label="Learners can then">{lesson.canDo}</DetailField>
+        <DetailField label="Cover line">{lesson.coverLine}</DetailField>
+        <DetailField label="Cover picture">
+          {lesson.cover?.picture && (
+            <span className="flex items-baseline gap-2">
+              <Image
+                alt=""
+                className="self-center"
+                height={20}
+                src={lesson.cover.picture.smallUrl}
+                unoptimized
+                width={20}
+              />
+              {lesson.cover.name}
+            </span>
+          )}
+        </DetailField>
+        <DetailField label="Stage name">{lesson.setTitle}</DetailField>
         <DetailField label="Held back">
           <LessonHeldBack lesson={lesson} />
         </DetailField>

@@ -1,6 +1,8 @@
+import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
 import { asc, db, eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { WITH_SIZE, countPages } from "../documents/_utils/document-size";
@@ -8,13 +10,24 @@ import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
 import { findFeedback } from "../notes/find-notes";
 import { readAsked } from "../notes/send-question";
 import { readToday } from "../people/_utils/read-today";
+import { readPictures } from "../pictures/read-pictures";
 import { lawSchema, readLaw } from "../required/_utils/read-law";
 import { findLaw } from "../required/law-reader";
 import { findOurTrainings } from "../required/our-trainings";
 import { readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 import { editionSchema, readEdition } from "./read-edition";
-import { policySchema, readPolicy, readTest, situationSchema, testSchema } from "./training-parts";
+import { readAbout } from "./see-writing-cost";
+import {
+  policySchema,
+  readPolicy,
+  readTest,
+  situationSchema,
+  stageSchema,
+  testSchema,
+  toSituation,
+  toStage,
+} from "./training-parts";
 import { findNotYet, findWhatsLeft } from "./whats-left";
 
 const stateSchema = z.enum(["draft", "ready", "retired"]);
@@ -42,6 +55,10 @@ export const seeTraining = defineTeamsRead({
   name: "seeTraining",
   needs: "writes",
   output: z.object({
+    /** While its lessons are only named: about what writing all of them costs. `cents` is `lessonCents` for each. */
+    about: z
+      .object({ cents: z.int(), currency: z.enum(BILL_CURRENCIES), lessonCents: z.int() })
+      .nullable(),
     documents: z.array(
       z.object({
         id: uuidSchema(),
@@ -70,11 +87,13 @@ export const seeTraining = defineTeamsRead({
     }),
     notYet: reasonSchema.nullable(),
     official: z.array(z.object({ title: z.string(), url: z.string().nullable() })).nullable(),
+    picture: lessonIconSchema.nullable(),
     points: z.object({ all: z.int(), leftOut: z.int() }),
     policy: policySchema,
     questions: z.array(questionSchema),
     said: z.array(z.string()),
     situation: situationSchema,
+    stage: stageSchema,
     state: stateSchema,
     test: testSchema,
     title: z.string(),
@@ -93,7 +112,7 @@ export const seeTraining = defineTeamsRead({
           editions: EDITIONS_IN_ORDER,
           keeper: { columns: { id: true, name: true } },
           policy: true,
-          situation: { columns: { id: true, state: true, title: true } },
+          situation: { columns: { id: true, page: true, readyId: true, state: true, title: true } },
         },
       }),
       findWhatsLeft(db, { organizationId, trainingId }),
@@ -163,8 +182,11 @@ export const seeTraining = defineTeamsRead({
     const counts = new Map(points.map(({ count, state }) => [state, count]));
     const { id, isOpen, keeper, situation, state, title, version } = training;
     const law = findLaw(company, training);
+    const stage = first ? toStage(brief, first) : "written";
+    const pictureOf = await readPictures([training, situation]);
 
     return {
+      about: stage === "named" && first ? await readAbout(client, first.lessons) : null,
       documents: documents.map((document) => ({
         id: document.id,
         isFile: document.origin === "upload",
@@ -206,6 +228,7 @@ export const seeTraining = defineTeamsRead({
       },
       notYet: findNotYet(left),
       official: words !== "" && documents.length === 0 ? official : null,
+      picture: pictureOf(training),
       points: {
         all: points.reduce((sum, { count }) => sum + count, 0),
         leftOut: counts.get("leftOut") ?? 0,
@@ -219,12 +242,13 @@ export const seeTraining = defineTeamsRead({
         question,
       })),
       said,
-      situation: situation && {
-        id: situation.id,
-        isRead: training.editions[0]?.readLessonIds.includes(situation.id) ?? false,
-        isTested: situation.state === "ready",
-        title: situation.title,
-      },
+      situation:
+        situation &&
+        toSituation(situation, {
+          picture: pictureOf(situation),
+          readIds: training.editions[0]?.readLessonIds ?? [],
+        }),
+      stage,
       state,
       test,
       title,

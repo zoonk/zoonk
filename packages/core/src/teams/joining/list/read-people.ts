@@ -1,12 +1,14 @@
 import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
 import { type Column, normalizeHeader } from "./column-words";
 import { readFirstDay } from "./first-day";
-import { type MatchedColumns, isEmail, readPhone, splitAddress } from "./match-columns";
+import { type MatchedColumns, isEmail, splitAddress } from "./match-columns";
 import { findDateOrder } from "./read-date";
 
 export type ListedPerson = {
   email: string | null;
   firstDay: string | null;
+  /** Whether the list says their name. One made from their address isn't what they're called. */
+  isNamed: boolean;
   language: SupportedLocale | null;
   lead: string | null;
   /** Each beside the team it was written with: whoever leads one of somebody's teams doesn't lead the other. */
@@ -17,8 +19,6 @@ export type ListedPerson = {
   /** What stood for their first day and isn't one, such as February 31. */
   notDay: string | null;
   number: string | null;
-  /** Its digits, which only tell two people of one name apart. It goes once the list is added. */
-  phone: string | null;
   place: string | null;
   row: number;
   /** Of a workbook with people on more than one. */
@@ -38,9 +38,17 @@ const TOTALS =
 
 const TYPED_LINES = 2;
 
-function clean(text: string | undefined): string | null {
-  const value = (text ?? "").normalize("NFC").replaceAll(/\s+/gu, " ").trim().slice(0, MAX_FIELD);
+function cut(text: string): string {
+  return text.slice(0, MAX_FIELD).trim();
+}
+
+function tidy(text: string | undefined): string | null {
+  const value = (text ?? "").normalize("NFC").replaceAll(/\s+/gu, " ").trim();
   return value === "" || /^[-–—.]+$/u.test(value) ? null : value;
+}
+
+function clean(text: string | undefined): string | null {
+  return cut(tidy(text) ?? "") || null;
 }
 
 const LANGUAGES: ReadonlyMap<string, SupportedLocale> = new Map(
@@ -119,7 +127,7 @@ function joinNames({
   return given ? `${given} ${whole}` : `${whole} ${family}`;
 }
 
-function nameFromEmail(email: string): string {
+export function nameFromEmail(email: string): string {
   return toNameCase(
     (email.split("@")[0] ?? "")
       .replace(/\+.*$/u, "")
@@ -132,15 +140,17 @@ export function readPeople(
   {
     columns,
     people,
-    phoneAt,
     unread = [],
-  }: Pick<MatchedColumns, "columns" | "people" | "phoneAt"> & { unread?: readonly number[] },
+  }: Pick<MatchedColumns, "columns" | "people"> & { unread?: readonly number[] },
   { country, today }: { country: string; today: Date },
 ): ListedPerson[] {
-  const cell = (row: readonly string[], column: Column) => {
+  const readWhole = (row: readonly string[], column: Column) => {
     const index = columns[column];
-    return index === undefined ? null : clean(row[index]);
+    return index === undefined ? null : tidy(row[index]);
   };
+
+  const cell = (row: readonly string[], column: Column) =>
+    cut(readWhole(row, column) ?? "") || null;
 
   const order = findDateOrder(
     people.map((row) => cell(row, "firstDay")),
@@ -162,17 +172,21 @@ export function readPeople(
   const familyFirst = isFamilyFirst(people.map((row) => cell(row, "name")));
 
   return people.flatMap((row, index): ListedPerson[] => {
-    const written = splitAddress(cell(row, "name") ?? "");
-    const address = (cell(row, "email") ?? written.email ?? "").toLowerCase();
+    // An address is never cut: a part of one can be somebody else's.
+    const written = splitAddress(readWhole(row, "name") ?? "");
+    const inColumn = readWhole(row, "email");
+    const address = (inColumn ?? written.email ?? "").toLowerCase();
     const email = isEmail(address) ? address : null;
 
     const whole = joinNames({
       family: cell(row, "familyName"),
       given: cell(row, "givenName"),
-      whole: turnName(written.name, familyFirst) || null,
+      whole: turnName(cut(written.name), familyFirst) || null,
     });
 
-    const [lead, team] = [cell(row, "lead"), cell(row, "team")];
+    const ledBy = readWhole(row, "lead");
+    const lead = ledBy && (isEmail(ledBy) ? ledBy : cut(ledBy));
+    const team = cell(row, "team");
     const day = cell(row, "firstDay");
     const firstDay = readFirstDay(day, { order, today });
 
@@ -186,14 +200,14 @@ export function readPeople(
       {
         email,
         firstDay,
+        isNamed: whole !== null,
         language: readLanguage(cell(row, "language")),
         lead,
         leads: lead && team ? [{ lead, team }] : [],
-        mistyped: email ? null : (readMistyped(cell(row, "email")) ?? written.mistyped),
+        mistyped: email ? null : (readMistyped(inColumn) ?? written.mistyped),
         name: toNameCase(name),
         notDay: firstDay ? null : day,
         number: cell(row, "number"),
-        phone: readPhone((phoneAt === undefined ? null : row[phoneAt]) ?? cell(row, "name") ?? ""),
         place: cell(row, "place"),
         row: index,
         sheet: null,

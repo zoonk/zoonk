@@ -1,31 +1,14 @@
 import { applyPeopleList } from "../../joining/apply-people-list";
-import { readPeopleList, startPeopleList } from "../../joining/people-list";
+import { startPeopleList } from "../../joining/people-list";
 import { undoPeopleList } from "../../joining/undo-people-list";
 import { after } from "../model-calendar";
 import { keyOf } from "../model-plans";
 import { type Life } from "./life";
-import { type LifeModel } from "./life-model";
 import { type Listed, type Place, holds, newPlace } from "./life-people";
 import { type PeopleStep } from "./people-steps";
 import { nameIds, press, toDay } from "./press";
 
-const FACTS = ["email", "first", "number"] as const;
-
-/**
- * Who a line is, of whoever is there already: the very same name, with one email or with nothing that tells them apart.
- * Its page shows them as one, and whoever brings it leaves that so. One email under two names is a question it asks,
- * which starts as two people.
- */
-const findSame = (model: LifeModel, line: Place): Place | undefined => {
-  const named = model.places.filter(
-    (place) => model.isHere(place) && place.isYes && place.name === line.name,
-  );
-
-  return (
-    named.find(({ email }) => email !== null && email === line.email) ??
-    named.find(({ email, number }) => number === null && (email === null || line.email === null))
-  );
-};
+const FACTS = ["first", "number"] as const;
 
 /** What a line says that wasn't so. An owner's facts change by an owner's hand alone. */
 function listNews(actor: Place, { line, place }: { line: Place; place: Place }) {
@@ -59,17 +42,27 @@ export async function moveList(life: Life, name: string): Promise<void> {
 }
 
 function addListed({ model }: Life, listed: Listed): void {
-  const { known, left, people } = listed;
-  const here = model.places.filter((place) => model.isHere(place));
+  const { known, left } = listed;
 
-  // Somebody may have come with it since, and it's theirs now.
-  for (const place of people) {
-    place.email = here.some(({ email }) => email === place.email) ? null : place.email;
-  }
+  listed.people = listed.people.flatMap((line) => {
+    const place = model.places.find((one) => model.isHere(one) && one.email === line.email);
 
-  model.places.push(...people);
+    // Somebody else may have named them since.
+    if (place?.isYes) {
+      return [];
+    }
 
-  for (const place of people) {
+    // Being on the list is the yes of whoever only asked to join.
+    if (place) {
+      const { first, list, name, number } = line;
+      return [Object.assign(place, { first, isYes: true, list, name, number })];
+    }
+
+    model.places.push(line);
+    return [line];
+  });
+
+  for (const place of listed.people) {
     model.enter(place);
   }
 
@@ -77,8 +70,8 @@ function addListed({ model }: Life, listed: Listed): void {
     const place = model.byId(who);
 
     if (place && model.isHere(place)) {
-      const { email, first, number } = place;
-      listed.changed.push({ after: says, before: { email, first, number }, who });
+      const { first, number } = place;
+      listed.changed.push({ after: says, before: { first, number }, who });
       Object.assign(place, says);
     }
   }
@@ -93,22 +86,8 @@ function addListed({ model }: Life, listed: Listed): void {
   }
 }
 
-/** What's there to undo. */
-function withoutWhoStays(model: LifeModel, listed: Listed): Listed {
-  const isThere = (who: string) => (model.byId(who)?.oneAt ?? 0) <= listed.agreedAt;
-
-  return {
-    ...listed,
-    added: listed.added.filter((who) => isThere(who)),
-    changed: listed.changed.filter(({ who }) => isThere(who)),
-    ended: listed.ended.filter(({ who }) => isThere(who)),
-  };
-}
-
 /** It carries back what the list did, and nothing somebody decided since. */
-function undoListed({ model }: Life, all: Listed): void {
-  const listed = withoutWhoStays(model, all);
-
+function undoListed({ model }: Life, listed: Listed): void {
   for (const { last, role, who } of listed.ended) {
     const place = model.byId(who);
     const isDecided = !place?.isOut || place.touchedAt > listed.agreedAt;
@@ -235,13 +214,6 @@ export async function bringList(
     people: [],
   };
 
-  const page = await world.press(by, readPeopleList, { listId });
-  const { doubts } = readPeopleList.output.parse(page.status === "ready" ? page.data : null);
-
-  const answers = Object.fromEntries(
-    doubts.filter(({ isLikely }) => isLikely).map(({ id }) => [id, true]),
-  );
-
   const agreed = await press(life, {
     by,
     capability: applyPeopleList,
@@ -249,14 +221,20 @@ export async function bringList(
       record.agreedAt = model.count;
       model.count += 1;
 
-      const lines = people.map((line) => ({ line, place: findSame(model, line) }));
+      const findByEmail = ({ email }: Place) =>
+        email === null
+          ? undefined
+          : model.places.find(
+              (place) => model.isHere(place) && place.isYes && place.email === email,
+            );
 
+      const lines = people.map((line) => ({ line, place: findByEmail(line) }));
+
+      // Each address here spells its line's name, so whoever has it is them, whatever name they typed.
       const same = lines.flatMap(({ line, place }) => (place ? [{ line, place }] : []));
-      const isSame = new Set(same.map(({ place }) => place.id));
 
-      // Whoever's email is on it isn't missing, also under another name.
-      const isWritten = ({ email }: Place) =>
-        email !== null && people.some((line) => line.email === email);
+      const isWritten = (place: Place) =>
+        people.some((line) => line.name === place.name || line.email === place.email);
 
       Object.assign(record, {
         known: [
@@ -272,16 +250,15 @@ export async function bringList(
               model.isHere(place) &&
               place.isYes &&
               !holds(place.role, "runs") &&
-              !isSame.has(place.id) &&
               !isWritten(place),
           )
           .map((place) => place.id),
-        people: lines.flatMap(({ line, place }) => (place ? [] : [line])),
+        people: lines.flatMap(({ line, place }) => (place || line.email === null ? [] : [line])),
       });
 
       return "ready";
     },
-    sent: { answers, left: left.map(({ id }) => id), listId },
+    sent: { left: left.map(({ id }) => id), listId },
   });
 
   if (agreed) {
@@ -309,7 +286,7 @@ export async function undoList(
     return;
   }
 
-  const { added, changed } = withoutWhoStays(model, listed);
+  const { added, changed } = listed;
   const touched = new Set([...added, ...changed.map(({ who }) => who)]);
 
   const undone = await press(life, {

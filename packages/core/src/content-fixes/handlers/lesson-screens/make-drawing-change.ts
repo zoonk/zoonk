@@ -1,6 +1,4 @@
 import "server-only";
-import { isDeepStrictEqual } from "node:util";
-import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { endingOfLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { drawnLessonSchema } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { db } from "@zoonk/db";
@@ -13,7 +11,7 @@ import { type ChangeResolver } from "../../_utils/prepare-content-fix";
 import { refuse } from "../../_utils/resolved-change";
 import { describeIssues } from "../fix-handler";
 import { resolveVersion } from "./handler";
-import { toRedrawn } from "./redrawn";
+import { isLessonAsItIs, toRedrawn } from "./redrawn";
 import { drawingProposalSchema } from "./schema";
 import { readLessonScreens } from "./snapshot";
 
@@ -23,10 +21,6 @@ export function isDrawingChange(change: unknown): boolean {
 
 function refused(problem: string): ChangeResolver {
   return () => Promise.resolve(refuse(problem));
-}
-
-function isSameParts(one: unknown, other: DrawingParts | null): boolean {
-  return isDeepStrictEqual(one ?? null, other);
 }
 
 /**
@@ -48,13 +42,14 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
 
   const previous = drawingId
     ? await db.query.lessonDrawings.findFirst({
-        columns: { book: true, parts: true, program: true, words: true },
+        columns: { book: true, words: true },
         where: { id: drawingId },
       })
     : null;
 
-  if (!lesson || !previous) {
-    return refused("setDrawing: this lesson isn't written on a drawing.");
+  // One of our own Teams company's can be put on its first drawing: `lessonProblem` refuses any other nobody wrote.
+  if (!lesson || (drawingId && !previous)) {
+    return refused("setDrawing: this lesson or its drawing isn't there any more.");
   }
 
   if (lesson.before.version !== version) {
@@ -63,18 +58,8 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
     );
   }
 
-  const stored = drawnLessonSchema.parse(previous.words);
-
-  if (
-    previous.program === program &&
-    isSameParts(previous.parts, parts) &&
-    isDeepStrictEqual(drawnLessonSchema.safeParse(words).data, stored)
-  ) {
-    return refused("setDrawing: this is the lesson as it is.");
-  }
-
   const { made, problems } = await remakeDrawnLesson({
-    ending: endingOfLesson(stored),
+    ending: previous ? endingOfLesson(drawnLessonSchema.parse(previous.words)) : "endings",
     language: lesson.language,
     parts,
     program,
@@ -85,11 +70,18 @@ export async function makeDrawingChange(change: unknown): Promise<ChangeResolver
     return refused(problems.broken.map((problem) => `setDrawing: ${problem}`).join("\n"));
   }
 
-  const redrawn = toRedrawn({
+  const remade = {
     ...made,
     before: lesson.before,
-    previousBook: drawingBookSchema.parse(previous.book),
-  });
+    previousBook: previous ? drawingBookSchema.parse(previous.book) : made.drawing.book,
+    skillIds: lesson.skillIds,
+  };
+
+  if (previous && isLessonAsItIs(remade)) {
+    return refused("setDrawing: this is the lesson as it is.");
+  }
+
+  const redrawn = toRedrawn(remade);
 
   return (tx) => resolveVersion(tx, { proposed: { id, redrawn }, scope: STAFF_SCOPE });
 }

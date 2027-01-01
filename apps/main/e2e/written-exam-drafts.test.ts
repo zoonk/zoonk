@@ -47,7 +47,7 @@ function isDraftSave(page: Page, status: (code: number) => boolean) {
   );
 }
 
-/** Today's tap admits the question; the editor opens on it. */
+/** Learn's tap admits the question; the editor opens on it. */
 async function openEditor(page: Page) {
   const started = await startWrittenQuestion(page);
   await page.getByRole("button", { exact: true, name: "Write" }).click();
@@ -221,7 +221,7 @@ test.describe("Written answer drafts", () => {
       release(null);
       await first.getByRole("link", { exact: true, name: "Leave" }).click();
 
-      await expect(first).toHaveURL(/\/today/u);
+      await expect(first).toHaveURL(/\/learn/u);
       expect(await savedDraftText(blockId)).toBe("First tab");
 
       const kept = await second.evaluate((id) => localStorage.getItem(`writing:${id}`), blockId);
@@ -242,7 +242,7 @@ test.describe("Written answer drafts", () => {
       await field.fill("Final paragraph");
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
 
-      await expect(page).toHaveURL(/\/today/u);
+      await expect(page).toHaveURL(/\/learn/u);
       expect(await savedDraftText(blockId)).toBe("Final paragraph");
 
       const other = await openAs(browser, learner.user);
@@ -405,7 +405,7 @@ test.describe("Written answer drafts", () => {
       const savesBeforeLeaving = lateSaves;
       await page.getByRole("link", { exact: true, name: "Leave" }).click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goto(`/essay/${blockId}`);
       await page.reload();
@@ -638,9 +638,11 @@ test.describe("Written answer drafts", () => {
       ).resolves.toBe(admissions);
 
       // Leaving and coming back, the newer answer's rewrite asks which version to rewrite.
-      await page.goto("/today");
+      await page.goto("/learn");
       await page.goto(`/essay/${blockId}`);
 
+      // Presses made before the page is ready count as one.
+      await expectHydrated(walkOn);
       await walkOn.click();
       await walkOn.click();
       await walkOn.click();
@@ -663,6 +665,7 @@ test.describe("Written answer drafts", () => {
       // Reloaded before answering, the rewrite asks again, and nothing was saved meanwhile.
       await page.reload();
 
+      await expectHydrated(walkOn);
       await walkOn.click();
       await walkOn.click();
       await walkOn.click();

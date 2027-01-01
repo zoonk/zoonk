@@ -22,7 +22,7 @@ const snapshotItemSchema = z.object({
   lessonId: z.string().nullable(),
   lessons: z.int().nullable(),
   skillId: z.string().nullable(),
-  stage: z.int().nullable().default(null),
+  stageId: z.int().nullable().default(null),
   status: z.enum(PlanItemStatus),
   titleSnapshot: z.string(),
 });
@@ -55,7 +55,7 @@ function toPlanSnapshot(context: PlanContext) {
       lessonId: item.lessonId,
       lessons: item.lessons ?? null,
       skillId: item.skillId,
-      stage: item.stage,
+      stageId: item.stageId,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),

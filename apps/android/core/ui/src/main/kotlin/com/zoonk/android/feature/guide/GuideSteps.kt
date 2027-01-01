@@ -104,7 +104,7 @@ private fun GuideRow(
 ) {
     val state =
         when (step.mark) {
-            GuideMark.Done -> stringResource(R.string.today_step_done)
+            GuideMark.Done -> stringResource(R.string.learn_step_done)
             GuideMark.Current -> stringResource(R.string.onboarding_guide_now)
             GuideMark.Later, GuideMark.Todo -> null
         }
@@ -129,7 +129,7 @@ private fun GuideRow(
                 style =
                     when (step.mark) {
                         GuideMark.Current -> MaterialTheme.typography.titleLarge
-                        GuideMark.Todo -> MaterialTheme.typography.titleSmall
+                        GuideMark.Todo -> MaterialTheme.typography.titleMedium
                         GuideMark.Done, GuideMark.Later -> MaterialTheme.typography.bodyLarge
                     },
                 color =
@@ -187,6 +187,7 @@ private fun GuideStepMark(step: GuideStep) {
                             .size(BUDDY_FACE * scale)
                             .clip(CircleShape)
                             .background(surface)
+                            .background(lit.copy(alpha = LIT_ALPHA))
                             .border(2.dp, lit, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) { CurrentIcon(step.icon, scale) }
@@ -200,7 +201,7 @@ private fun GuideStepMark(step: GuideStep) {
                     .size(
                         PASSED * scale,
                     ).background(surface, CircleShape)
-                    .dashedBorder(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                    .dashedBorder(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = LATER_ALPHA), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -238,7 +239,12 @@ private fun CurrentIcon(
     @DrawableRes icon: Int,
     scale: Float,
 ) {
-    Icon(painterResource(icon), contentDescription = null, Modifier.size(CURRENT_ICON * scale), tint = MaterialTheme.colorScheme.tertiary)
+    Icon(
+        painterResource(icon),
+        contentDescription = null,
+        Modifier.size(CURRENT_ICON * scale),
+        tint = MaterialTheme.colorScheme.onTertiaryContainer,
+    )
 }
 
 /** The current step's glow around its mark, past the column. */
@@ -248,3 +254,5 @@ private val UPCOMING: Dp = 32.dp
 private val ICON: Dp = 16.dp
 private val CURRENT_ICON: Dp = 22.dp
 private const val HALO_ALPHA = 0.14f
+private const val LIT_ALPHA = 0.1f
+private const val LATER_ALPHA = 0.6f

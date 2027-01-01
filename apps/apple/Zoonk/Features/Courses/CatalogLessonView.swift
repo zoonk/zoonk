@@ -104,6 +104,7 @@ private struct CatalogLessonList: View {
             }
             .frame(maxWidth: .infinity)
           }
+          // main-action-in-page -- A public lesson's page, whose bar shows once this scrolled away.
           .buttonStyle(.mainAction)
           .controlSize(.large)
           .pageStart()

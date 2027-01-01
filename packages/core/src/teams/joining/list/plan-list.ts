@@ -7,34 +7,30 @@ import {
   withChange,
 } from "./find-change";
 import { type NewLead, findLeads } from "./find-leads";
-import {
-  type Answers,
-  type Doubt,
-  type Line,
-  firstRowOf,
-  joinLines,
-  merge,
-  withoutIdsOf,
-} from "./join-lines";
-import { matchKnown } from "./match-known";
+import { type Namesake, findNamesakes } from "./find-namesakes";
+import { type NeedsEmail, findWho, firstRowOf } from "./find-who";
 import { type TeamDoubt, findTeamDoubts, joinTeams } from "./near-teams";
+import { normalizeName } from "./person-name";
 import { type ListedPerson } from "./read-people";
 
 export type ListPlan = {
   added: PlannedPerson[];
   changed: PersonChange[];
-  doubts: Doubt[];
   isFirst: boolean;
   /** Whoever leads one of these teams from now on, and is somebody there or on the list. */
   leads: NewLead[];
-  /** Whoever has no email but this one, which can't be right. */
-  mistyped: { email: string; name: string }[];
   /** On an earlier list and not on this one, when this one is of everybody. They stay unless somebody says otherwise. */
   missing: { id: string; name: string }[];
+  /** Whoever somebody typed by the name of a person who's there, with another email. */
+  namesakes: Namesake[];
+  /** Whoever it leaves out until somebody types an email of their own. */
+  needEmail: NeedsEmail[];
   /** `lines` are whoever is in it, by `keyOfLine`. Taken out by its id, nobody goes in it. */
   newTeams: { id: string; lines: string[]; name: string }[];
   same: number;
   teamDoubts: TeamDoubt[];
+  /** Whoever on it is at the company already, changed or not. */
+  there: { id: string; name: string }[];
   /** What stood beside people and says nothing we know: the words of a line or two, or only that there was something. */
   unread: {
     columns: string[];
@@ -77,7 +73,8 @@ export function planList({
   teams: hadTeams = [],
   unused = [],
 }: {
-  answers?: Answers;
+  /** Whether two teams are one, or two people, by the question's id. One left out is two. */
+  answers?: Readonly<Record<string, boolean>>;
   /** The names of the ones we didn't use. */
   columns?: readonly string[];
   isFile?: boolean;
@@ -101,39 +98,26 @@ export function planList({
     teams: line.teams.filter((team) => !isOut.has(toNewTeamId(team))),
   }));
 
-  const { doubts, people } = joinLines(lines, answers);
-  const { doubts: knownDoubts, knownOf } = matchKnown(people, { answers, known });
-  const matched = people.map((person) => ({ known: knownOf.get(person) ?? null, person }));
+  // A file goes by its emails. What somebody types line by line can be asked about.
+  const namesakes = isFile || isWhole ? [] : findNamesakes(findWho(lines, known).people, known);
 
-  const found = new Set(matched.flatMap((match) => (match.known ? [match.known.id] : [])));
+  const said = new Map(
+    namesakes.flatMap(({ id, person, row }) => (answers[id] ? [[row, person.id] as const] : [])),
+  );
 
-  const linesOf = new Map<KnownPerson, Line>();
+  const { needEmail, people } = findWho(lines, known, said);
 
-  // Two lines somebody said are the same person: whatever the later one says is so.
-  for (const { known: person, person: line } of matched) {
-    if (person) {
-      const earlier = linesOf.get(person) ?? line;
-      const teams = line.teams.length > 0 ? line.teams : earlier.teams;
-      linesOf.set(person, { ...merge(line, earlier), name: line.name, teams });
-    }
-  }
-
-  const changes = [...linesOf].map(([person, line]) => {
-    const others = known.filter((other) => other !== person);
-    // Of two addresses that are theirs, the one we have stays.
-    const email = line.emails.find((one) => one === person.email) ?? line.email;
-    return findChange(withoutIdsOf({ ...line, email }, others), person);
-  });
+  const changes = people.flatMap(({ known: person, line }) =>
+    person ? [findChange(line, person)] : [],
+  );
 
   const changed = changes.filter(
     ({ after, id, teams }) => !isOut.has(id) && (Object.keys(after).length > 0 || teams.length > 0),
   );
 
-  const added = matched
-    .filter((match) => !match.known && !isOut.has(keyOfLine(match.person)))
-    .map(({ person: { emails: _emails, leads: _leads, phone: _phone, ...person } }) =>
-      withoutIdsOf(person, known),
-    );
+  const added = people
+    .filter((one) => !one.known && !isOut.has(keyOfLine(one.line)))
+    .map(({ line: { leads: _leads, ...person } }) => person);
 
   const changeOf = new Map(changed.map((change) => [change.id, change]));
 
@@ -141,24 +125,28 @@ export function planList({
   const knownAfter = known.map((person) => withChange(person, changeOf.get(person.id)));
 
   const leads = findLeads(
-    matched
-      .filter(({ known: match }) => !match?.isFixed)
-      .map(({ known: match, person }) => ({ ...person, line: keyOfLine(match ?? person) }))
+    people
+      .filter(({ known: person }) => !person?.isFixed)
+      .map(({ known: person, line }) => ({ ...line, line: keyOfLine(person ?? line) }))
       .filter(({ line }) => !isOut.has(line)),
     [...knownAfter, ...added.map((person) => ({ ...person, leads: [] }))],
   );
 
   const before = known.filter(({ fromList }) => fromList);
-  const seen = new Set(seenIds);
-  const missing = before.filter(({ id }) => !found.has(id) && !seen.has(id));
+
+  const seen = new Set([
+    ...seenIds,
+    ...people.flatMap(({ known: person }) => (person ? [person.id] : [])),
+  ]);
+
+  // Somebody written on it with no email may be anybody of that name, and nobody of it is missing.
+  const written = new Set(needEmail.map(({ name }) => normalizeName(name)));
+
+  const missing = before.filter(
+    ({ id, name }) => !seen.has(id) && !written.has(normalizeName(name)),
+  );
+
   const isOfEverybody = isWhole && (isFile || missing.length * 2 < before.length);
-
-  const slips = new Map(listed.flatMap(({ mistyped, row }) => (mistyped ? [[row, mistyped]] : [])));
-
-  const mistyped = matched.flatMap(({ known: match, person }) => {
-    const email = person.rows.flatMap((row) => slips.get(row) ?? [])[0];
-    return email && !person.email && !match?.email ? [{ email, name: person.name }] : [];
-  });
 
   const had = new Set(hadTeams.map((team) => toNewTeamId(team)));
 
@@ -172,11 +160,11 @@ export function planList({
   return {
     added,
     changed,
-    doubts: [...doubts, ...knownDoubts],
     isFirst: known.length <= 1,
     leads,
     missing: isOfEverybody ? missing.map(({ id, name }) => ({ id, name })) : [],
-    mistyped,
+    namesakes,
+    needEmail,
     newTeams: [...inTeams].flatMap(([id, inIt]) =>
       had.has(id)
         ? []
@@ -187,6 +175,9 @@ export function planList({
         Object.keys(after).length + teams.length === 0 && !leads.some((lead) => lead.name === name),
     ).length,
     teamDoubts,
+    there: people.flatMap(({ known: person }) =>
+      person && !isOut.has(person.id) ? [{ id: person.id, name: person.name }] : [],
+    ),
     unread: {
       columns: [...columns],
       days: findNotDays(listed),

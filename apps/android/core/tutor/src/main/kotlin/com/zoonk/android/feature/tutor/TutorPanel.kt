@@ -58,7 +58,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.sendAttempt
-import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
@@ -339,21 +339,12 @@ fun TutorConversation(
     navigator: AppNavigator,
     identity: TutorIdentity,
     lessonSuggestions: List<TutorSuggestion> = emptyList(),
-    offer: TutorSuggestion? = null,
-    onOfferTaken: () -> Unit = {},
     quote: TutorQuote? = null,
     asksWhy: Boolean = false,
     onDismiss: (() -> Unit)? = null,
 ) {
     val vm = rememberTutor(scope, app)
     val access = rememberTutorAccess(app)
-    // Taken once, so a sheet made again by a fold keeps what the learner made of it.
-    LaunchedEffect(vm, offer) {
-        if (offer != null && access == TutorAccess.Ask) {
-            vm.offer(offer)
-            onOfferTaken()
-        }
-    }
     val open: (AppRoute) -> Unit = { route ->
         onDismiss?.invoke()
         navigator.open(route)

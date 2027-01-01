@@ -1,10 +1,10 @@
 import Foundation
 import Observation
+import UIKit
 
-/// What asking for push led to.
+/// Why push didn't change.
 enum PushSetup: Equatable, Sendable {
-  case on
-  /// The learner said no, now or before.
+  /// The learner said no to notifications, now or before.
   case denied
   case failed
 }
@@ -19,12 +19,10 @@ final class StudyRemindersStore {
   @ObservationIgnored private let api: any StudyRemindersAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let push: any PushAccess
-  @ObservationIgnored private let defaults: UserDefaults
+  @ObservationIgnored private let requests: PushRequests
   @ObservationIgnored private let saves: QueuedSaves<StudyReminder>
   @ObservationIgnored private let newsletterSaves: QueuedSaves<Bool>
-  /// Push turned on or off again while a setup waits wins, as on Android.
-  @ObservationIgnored private var pushChoices = 0
-  private static let tokenKey = "studyReminderPushToken"
+  @ObservationIgnored private(set) var finishing: Task<Void, Never>?
 
   init(
     api: any StudyRemindersAPIClient, cache: AppCache, push: any PushAccess,
@@ -33,7 +31,9 @@ final class StudyRemindersStore {
     self.api = api
     self.cache = cache
     self.push = push
-    self.defaults = defaults
+    let requests = PushRequests(session: cache.session, defaults: defaults)
+    self.requests = requests
+    cache.session.guestSignedIn = { requests.move(from: $0, to: $1) }
 
     // The zone and default time follow the active goal, and studying ends the quiet state.
     let reminder: Resource<StudyReminder> = cache.resource(
@@ -43,7 +43,8 @@ final class StudyRemindersStore {
         return nil
       }
 
-      return try await api.getReminder(token: session.bearerToken)
+      return requests.shown(
+        try await api.getReminder(token: session.bearerToken), on: UIDevice.current.name)
     }
     self.reminder = reminder
     saves = QueuedSaves(reminder, cache: cache)
@@ -60,18 +61,12 @@ final class StudyRemindersStore {
     newsletterSaves = QueuedSaves(newsletter, cache: cache)
   }
 
-  /// The token this installation last gave Zoonk, kept across launches and learners.
-  private var savedToken: String? {
-    get { defaults.string(forKey: Self.tokenKey) }
-    set { defaults.set(newValue, forKey: Self.tokenKey) }
-  }
-
   func notificationsDenied() async -> Bool {
     await push.isDenied()
   }
 
   func isThisPhone(_ reminder: StudyReminder) -> Bool {
-    reminder.phone != nil && reminder.phone?.token == savedToken
+    reminder.phone.map { $0.token.isEmpty || $0.token == requests.savedToken } ?? false
   }
 
   func claimOffer() async {
@@ -80,37 +75,82 @@ final class StudyRemindersStore {
     }
   }
 
-  /// Permission, then this phone, then push on (at `time` when given). Done only once both saved.
-  /// Like every change here, it goes on when the screen that asked goes away first.
-  func turnOnPush(at time: String? = nil) async -> PushSetup {
-    pushChoices += 1
-    let enable = StudyReminderChange(time: time, pushOn: true)
-    return await Task { await self.selectThisPhone(then: enable) }.value
+  /// Asks for permission, then keeps what was asked and answers at once: `finishPush` gives it to the
+  /// server. False when notifications are off. Like every change here, it goes on when the screen
+  /// that asked goes away first.
+  func turnOnPush(at time: String? = nil) async -> Bool {
+    await Task { await self.ask(PushRequest(time: time)) }.value
   }
 
-  /// Push goes to this phone from now on, on or off as it was.
-  func useThisPhone() async -> PushSetup {
-    await Task { await self.selectThisPhone(then: nil) }.value
+  /// Push goes to this phone from now on, on or off as it was. False when notifications are off.
+  func useThisPhone() async -> Bool {
+    await Task { await self.ask(PushRequest(turnsOn: false)) }.value
+  }
+
+  /// The permission prompt can stay up for long: another learner signed in meanwhile gets nothing.
+  private func ask(_ request: PushRequest) async -> Bool {
+    let learner = cache.session.account?.user.id
+
+    guard await push.requestAuthorization() else {
+      return false
+    }
+
+    if cache.session.account?.user.id == learner {
+      requests.current = request
+      finishPush()
+    }
+
+    return true
+  }
+
+  /// Gives the server what was asked for on this phone, once the system has its token. What doesn't
+  /// get there stays for the next time the app opens or comes back.
+  func finishPush() {
+    guard requests.current != nil else {
+      return
+    }
+
+    reminder.update(shown)
+
+    guard finishing == nil else {
+      return
+    }
+
+    // Many learners leave the app right after the lesson that asks.
+    let time = BackgroundTime("Turn on reminder")
+    finishing = Task {
+      await sendRequests()
+      finishing = nil
+      time.end()
+    }
+  }
+
+  private func shown(_ reminder: StudyReminder) -> StudyReminder {
+    requests.shown(reminder, on: UIDevice.current.name)
   }
 
   /// Settings' changes, saved in the order made. False when it didn't save.
   @discardableResult
   func change(_ change: StudyReminderChange) async -> Bool {
-    if change.pushOn != nil {
-      pushChoices += 1
+    if change.pushOn == false {
+      requests.current = nil
+    } else if let time = change.time {
+      requests.current?.time = time
     }
 
-    let result = await saves.save(change.applied, invalidating: [.studyReminder]) { [api] in
-      try await api.updateReminder(token: $0.bearerToken, change)
-    } confirm: { _, saved in
-      saved
-    }
-
-    if case .failed = result {
+    if case .failed = await save(change) {
       return false
     }
 
     return true
+  }
+
+  private func save(_ change: StudyReminderChange) async -> MutationResult<StudyReminder>? {
+    await saves.save(change.applied, invalidating: [.studyReminder]) { [api] in
+      try await api.updateReminder(token: $0.bearerToken, change)
+    } confirm: { [shown] _, saved in
+      shown(saved)
+    }
   }
 
   /// Shows the switch at once and takes it back when it didn't save. False when it didn't save.
@@ -136,7 +176,8 @@ final class StudyRemindersStore {
   func refreshPhoneToken() async {
     let owner = cache.session.authenticatedSession
 
-    guard let saved = savedToken, await push.isAuthorized(), let current = await push.deviceToken(),
+    guard let saved = requests.savedToken, await push.isAuthorized(),
+      let current = await push.deviceToken(),
       current != saved, cache.session.authenticatedSession == owner
     else {
       return
@@ -152,68 +193,66 @@ final class StudyRemindersStore {
     }
 
     if case .done(true) = result {
-      savedToken = current
+      requests.savedToken = current
     }
   }
 
   /// Turning push on for no phone yet, or for this one, asks for permission first; for another
-  /// device it's that device's consent alone. Nil when no setup ran and the plain change saved.
+  /// device it's that device's consent alone. Nil when nothing went wrong.
   func setPush(_ on: Bool, in reminder: StudyReminder) async -> PushSetup? {
     guard on, reminder.phone == nil || isThisPhone(reminder) else {
       return await change(StudyReminderChange(pushOn: on)) ? nil : .failed
     }
 
-    return await turnOnPush()
+    return await turnOnPush() ? nil : .denied
   }
 
-  /// The permission prompt, the system's registration and the phone's selection take a while: a
-  /// learner who signs out meanwhile never gets push turned on, for them or whoever signs in next.
-  /// Each write runs only while its learner is still signed in, and the token is kept once the
-  /// phone is theirs.
-  private func selectThisPhone(then enable: StudyReminderChange?) async -> PushSetup {
+  /// The token can take minutes, so what to send is read after it, and again after each write: by
+  /// then the learner may have signed up, signed out, or turned push off.
+  private func sendRequests() async {
+    // A phone that can't show reminders never takes them from one that can.
+    guard let token = await push.deviceToken(), await push.isAuthorized() else {
+      return
+    }
+
+    while let request = requests.current {
+      guard await send(request, token: token) else {
+        return
+      }
+    }
+  }
+
+  /// False when it has to wait for another try.
+  private func send(_ request: PushRequest, token: String) async -> Bool {
     let owner = cache.session.authenticatedSession
-    let choice = pushChoices
-
-    guard await push.requestAuthorization() else {
-      return .denied
-    }
-
-    guard let token = await push.deviceToken(), cache.session.authenticatedSession == owner else {
-      return .failed
-    }
-
     let selected = await cache.mutate(invalidating: [.studyReminder]) { [api] identity in
       try await api.selectPhone(token: identity.bearerToken, pushToken: token)
     }
 
-    guard case .done = selected else {
-      return show(selected) ? .on : .failed
+    guard case .done(let moved) = selected else {
+      return cache.session.authenticatedSession != owner
     }
 
-    savedToken = token
+    requests.savedToken = token
 
-    guard let enable, choice == pushChoices else {
-      return show(selected) ? .on : .failed
-    }
-
-    let enabled = await cache.mutate(invalidating: [.studyReminder]) { [api] identity in
-      try await api.updateReminder(token: identity.bearerToken, enable)
-    }
-
-    return show(enabled) ? .on : .failed
-  }
-
-  /// A failure may come after the phone saved, so what's shown is read again.
-  private func show(_ result: MutationResult<StudyReminder>) -> Bool {
-    switch result {
-    case .done(let saved):
-      reminder.update { _ in saved }
+    guard requests.current == request else {
       return true
-    case .failed:
-      reminder.invalidate()
-      return false
-    case .obsolete:
-      return false
     }
+
+    guard request.turnsOn else {
+      requests.current = nil
+      reminder.update { _ in moved }
+      return true
+    }
+
+    guard case .done = await save(StudyReminderChange(time: request.time, pushOn: true)) else {
+      return cache.session.authenticatedSession != owner
+    }
+
+    if requests.current == request {
+      requests.current = nil
+    }
+
+    return true
   }
 }

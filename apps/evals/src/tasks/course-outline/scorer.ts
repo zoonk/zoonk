@@ -1,12 +1,20 @@
+import { type SituationCheck, checkSituations } from "@/lib/language-course-checks";
 import { type TaskCodeChecks } from "@/lib/types";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
+import { countReadingChapters } from "@zoonk/ai/tasks/curriculum/language-course-rules";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
 
 export type CourseOutlineExpected = { existingBand?: true; tool?: string };
 
 type OutlineTool = { essential: boolean; name: string };
-type OutlineChapter = { skillKeys?: string[]; title: string; tools: OutlineTool[] };
+
+type OutlineChapter = {
+  lessons?: { reading?: true; scene?: true; title: string }[];
+  skillKeys?: string[];
+  title: string;
+  tools: OutlineTool[];
+};
 
 const MAX_TOOL_NAME_WORDS = 8;
 const MAX_CHAPTER_TOOLS = 4;
@@ -145,6 +153,83 @@ export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeCh
   }).missing.length;
 }
 
+const SITUATION_CRITERIA = {
+  order: "order",
+  shape: "levelFit",
+  size: "granularity",
+} as const satisfies Record<SituationCheck["criterion"], string>;
+
+/** Only a whole band is a course's shape; one chapter for a skill keeps to what it was asked. */
+function checkLanguageBand({
+  chapters,
+  expected,
+  params,
+}: {
+  chapters: OutlineChapter[];
+  expected: CourseOutlineExpected | undefined;
+  params: CourseOutlineParams;
+}): SituationCheck[] {
+  if (!params.targetLanguage || params.exams?.length || expected?.existingBand) {
+    return [];
+  }
+
+  return [
+    ...checkSituations({
+      opens: params.level === "beginner" && !params.taughtElsewhere?.length,
+      situations: chapters.map(({ lessons = [], title }) => {
+        const parts = lessons.filter((lesson) => !lesson.reading);
+
+        return {
+          lessonTexts: parts.map((lesson) => lesson.title),
+          lessons: parts.length,
+          level: params.level,
+          name: title,
+          text: title,
+        };
+      }),
+    }),
+    checkReading({ chapters, params }),
+    checkScenes(chapters),
+  ];
+}
+
+function checkReading({
+  chapters,
+  params,
+}: {
+  chapters: OutlineChapter[];
+  params: CourseOutlineParams;
+}): SituationCheck {
+  const expected = Math.min(
+    chapters.length,
+    countReadingChapters({ ...params, before: params.chaptersBefore }),
+  );
+
+  const last = chapters.map(({ lessons = [] }) => lessons.at(-2)?.reading === true);
+  const written = last.filter(Boolean).length;
+  const first = last.slice(0, expected).every(Boolean);
+
+  return {
+    criterion: "order",
+    problem:
+      written === expected && first
+        ? null
+        : `${written} chapters teach reading before their scene; expected the first ${expected}.`,
+  };
+}
+
+function checkScenes(chapters: OutlineChapter[]): SituationCheck {
+  const open = chapters.filter(({ lessons = [] }) => !lessons.at(-1)?.scene);
+
+  return {
+    criterion: "shape",
+    problem:
+      open.length > 0
+        ? `Chapters that don't end with their whole scene: ${open.map(({ title }) => title).join(", ")}.`
+        : null,
+  };
+}
+
 export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = ({
   output,
   testCase,
@@ -182,8 +267,12 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
   const dropped = chapters.length - kept.length;
   const leavesSkillsOut = missing.length > 0;
 
+  const situations = checkLanguageBand({ chapters: kept, expected, params });
+  const misshapen = situations.filter(({ problem }) => problem !== null);
+
   const problems = [
     ...checked.problems,
+    ...misshapen.map(({ problem }) => problem),
     dropped > 0 && `Production would discard ${dropped} of ${chapters.length} chapters.`,
     !found && `No chapter names the tool the course practices with (${toolName}).`,
     leavesSkillsOut &&
@@ -194,10 +283,15 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
     criteria: [
       ...(checked.hasToolProblems || !found ? ["levelFit"] : []),
       ...(checked.hasAreaProblems || leavesSkillsOut || dropped > 0 ? ["coverage"] : []),
+      ...new Set(misshapen.map(({ criterion }) => SITUATION_CRITERIA[criterion])),
     ],
     passed:
-      checked.passed + Number(Boolean(pattern) && found) + Number(coversSkills && !leavesSkillsOut),
+      checked.passed +
+      Number(Boolean(pattern) && found) +
+      Number(coversSkills && !leavesSkillsOut) +
+      situations.length -
+      misshapen.length,
     problems,
-    total,
+    total: total + situations.length,
   };
 };

@@ -1,11 +1,11 @@
 import { AddLawBar } from "@/components/required/add-law";
-import { Duties } from "@/components/required/duties";
-import { LawColumns, LawFacts } from "@/components/required/law-facts";
+import { CompanyLines } from "@/components/required/law-asks";
 import { LawLines } from "@/components/required/law-lines";
 import { AskState } from "@/components/required/law-picks";
-import { LawWhom } from "@/components/required/law-whom";
+import { LawFactList, LawHead, LawMore, LawTexts } from "@/components/required/law-reading";
 import { NoCourseNote } from "@/components/required/no-course";
-import { NotForHere } from "@/components/required/not-for-here";
+import { OtherPlace } from "@/components/required/other-place";
+import { readDraft } from "@/lib/draft-param";
 import { getMyPlace } from "@/lib/my-company";
 import { readWords } from "@/lib/read-words";
 import { missing } from "@/lib/ready-or-missing";
@@ -14,6 +14,7 @@ import {
   getReadyLawPath,
   getRequirementPath,
   isPickedLaw,
+  readFrom,
   readPlaceParam,
 } from "@/lib/required-paths";
 import { getLaw } from "@/lib/required-reads";
@@ -61,28 +62,20 @@ async function readLaw({ params, searchParams }: Props) {
 }
 
 /** Named for the company's place alone, whichever others the law is for. */
-async function readTitle(props: Props): Promise<string> {
-  const { law, locale } = await readLaw(props);
-  return readWords(law.name, locale);
-}
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  return { title: await readTitle(props) };
-}
-
-async function Title(props: Props) {
-  return readTitle(props);
+  const { law, locale } = await readLaw(props);
+  return { title: readWords(law.name, locale) };
 }
 
 async function ReadyLaw(props: Props) {
   const { address, card, law, lessons, locale, place, query } = await readLaw(props);
   const { askIds, asksRegionOf, notForHere, rules, taught, trainingId, whom } = law;
 
-  if (notForHere?.right && isPickedLaw(query)) {
+  if (isPickedLaw(query) && notForHere?.right) {
     redirect({ href: getReadyLawPath(address, notForHere.right.cardId), locale });
   }
 
-  if (trainingId) {
+  if (isPickedLaw(query) && trainingId) {
     redirect({ href: getRequirementPath(address, trainingId), locale });
   }
 
@@ -93,9 +86,11 @@ async function ReadyLaw(props: Props) {
 
   return (
     <>
-      <LawColumns aside={<LawFacts card={card} rules={rules} />}>
-        {notForHere && <NotForHere company={address} notForHere={notForHere} />}
-        <LawWhom card={card} place={rules.place} whom={whom} />
+      <div className="max-w-column flex flex-col gap-7">
+        {notForHere && <OtherPlace company={address} notForHere={notForHere} />}
+        <NoCourseNote taught={taught} />
+        <LawFactList card={card} rules={rules} whom={whom} />
+        <LawTexts card={card} rules={rules} />
         <LawLines
           askIds={askIds}
           card={card}
@@ -104,38 +99,40 @@ async function ReadyLaw(props: Props) {
           lessons={lessons}
           place={rules.place}
         />
-        <Duties
-          askIds={askIds}
-          card={card}
+        <CompanyLines askIds={askIds} card={card} place={rules.place} />
+        <LawMore card={card} rules={rules} />
+      </div>
+      {!trainingId && (
+        <AddLawBar
+          cardId={card.id}
           company={address}
-          place={rules.place}
-          textIds={rules.texts}
+          hasCourse={taught === "here"}
+          insteadOf={readDraft(query)}
+          place={place}
+          schedules={card.schedules?.map(({ id, words }) => ({
+            id,
+            words: readWords(words, locale),
+          }))}
         />
-        <NoCourseNote taught={taught} />
-      </LawColumns>
-      <AddLawBar
-        cardId={card.id}
-        company={address}
-        hasCourse={taught === "here"}
-        place={place}
-        schedules={card.schedules?.map(({ id, words }) => ({
-          id,
-          words: readWords(words, locale),
-        }))}
-      />
+      )}
     </>
   );
 }
 
-async function ReadyLawFrame({ params, searchParams }: Props) {
-  const [{ company }, query] = await Promise.all([params, searchParams]);
+async function ReadyLawFrame(props: Props) {
+  const { address, card, law, locale, query } = await readLaw(props);
+  const { name, trainingId } = law;
 
   return (
     <PlaceChildPage
-      back={await getRequiredBack({ company, query, usual: "laws" })}
-      title={<Title params={params} searchParams={searchParams} />}
+      back={
+        trainingId && readFrom(query) === undefined
+          ? { href: getRequirementPath(address, trainingId), label: readWords(name, locale) }
+          : await getRequiredBack({ company: address, query, usual: "laws" })
+      }
+      header={<LawHead card={card} {...law} />}
     >
-      <ReadyLaw params={params} searchParams={searchParams} />
+      <ReadyLaw {...props} />
     </PlaceChildPage>
   );
 }

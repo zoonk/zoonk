@@ -26,10 +26,10 @@ async function Sees({ params }: Pick<Props, "params">) {
 
   return (
     <PlaceChildPage
-      back={{ href: getCompanyPath(company.address), label: t("Today") }}
+      back={{ href: getCompanyPath(company.address), label: t("Home") }}
       title={t("Who sees what")}
     >
-      <WhatTheySee askedByLaw={askedByLaw} companyName={company.name} line={line} />
+      <WhatTheySee askedByLaw={askedByLaw} company={company} line={line} />
     </PlaceChildPage>
   );
 }
@@ -38,7 +38,7 @@ export default async function WhatTheySeePage({ params }: Props) {
   const t = await getExtracted();
 
   return (
-    <Suspense fallback={<PlaceChildPageSkeleton back={t("Today")} title={t("Who sees what")} />}>
+    <Suspense fallback={<PlaceChildPageSkeleton back={t("Home")} title={t("Who sees what")} />}>
       <Sees params={params} />
     </Suspense>
   );

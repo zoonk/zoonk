@@ -33,13 +33,14 @@ export const UNIT_PLAN_SELECT = {
       columns: {
         chapterId: true,
         completedAt: true,
+        facts: true,
         id: true,
         kind: true,
         lessonId: true,
         lessons: true,
         minutes: true,
         skillId: true,
-        stage: true,
+        stageId: true,
         status: true,
       },
       orderBy: { position: "asc" },
@@ -168,6 +169,7 @@ export function loadHeldCertificates(client: TransactionClient, goal: UnitGoal) 
         { key: goal.id },
         ...(goal.primaryCourseId ? [{ key: { like: `${goal.primaryCourseId}:%` } }] : []),
       ],
+      completedOn: { isNotNull: true },
       kind: "course",
       userId: goal.userId,
     },
@@ -235,7 +237,7 @@ export async function loadCertificateUnits(
     loadHomeChapters(client, plan),
     loadHeldCertificates(client, goal),
     loadPlanScope(client, { goal, plan }),
-    goal.kind === "learn" && plan.items.some((item) => item.status === "testedOut")
+    plan.items.some((item) => item.status === "testedOut")
       ? loadCourseStartFacts(goal.id, client)
       : null,
   ]);

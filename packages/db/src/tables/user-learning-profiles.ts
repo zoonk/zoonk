@@ -75,8 +75,8 @@ export type UserLearningProfile = typeof userLearningProfiles.$inferSelect;
 
 /**
  * How the learner reads one language they study. Only languages shared content can convert have a
- * row (Serbian: stored in Cyrillic, read in either script), and a missing row means the stored
- * script. Only the learner's choice writes one, never a read.
+ * row (Serbian: stored in Cyrillic, read in either script), and a missing row means they haven't
+ * chosen. Only the learner's choice writes one, never a read.
  */
 export const learnerLanguages = pgTable(
   "learner_languages",

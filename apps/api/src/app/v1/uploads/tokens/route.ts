@@ -19,6 +19,7 @@ async function createUploadToken(request: NextRequest) {
   const parsed = await readBody(request, uploadTokenRequestSchema);
 
   const result = await createSourceUploadToken({
+    forPage: parsed.payload.purpose === "page",
     pathname: parsed.payload.pathname,
     sketch: parsed.payload.sketch,
   });

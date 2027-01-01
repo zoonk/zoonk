@@ -61,6 +61,26 @@ function moveLearnerSources(context: GuestLinkContext) {
   });
 }
 
+/**
+ * A word both learned keeps the schedule of whoever met it last, and the day it was first learned.
+ */
+function moveLearnerWords(context: GuestLinkContext) {
+  const isFresher = sql`
+    COALESCE(EXCLUDED.recalled_on, EXCLUDED.learned_at::date)
+      > COALESCE(learner_words.recalled_on, learner_words.learned_at::date)
+  `;
+
+  return moveRows(context, {
+    key: [tables.learnerWords.wordId],
+    table: tables.learnerWords,
+    update: sql`
+      learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at),
+      stage = CASE WHEN ${isFresher} THEN EXCLUDED.stage ELSE learner_words.stage END,
+      due_on = CASE WHEN ${isFresher} THEN EXCLUDED.due_on ELSE learner_words.due_on END,
+      recalled_on = CASE WHEN ${isFresher} THEN EXCLUDED.recalled_on ELSE learner_words.recalled_on END`,
+  });
+}
+
 function moveWordMeaningReviews(context: GuestLinkContext) {
   const { wordMeaningReviews } = tables;
 
@@ -107,10 +127,18 @@ function moveBrandPeople(context: GuestLinkContext) {
     update: sql`
       consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
       follow_agreed_at = COALESCE(brand_people.follow_agreed_at, EXCLUDED.follow_agreed_at),
-      followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
-      news_seen_at = GREATEST(brand_people.news_seen_at, EXCLUDED.news_seen_at),
       current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
       updated_at = now()`,
+  });
+}
+
+function moveFollows(context: GuestLinkContext) {
+  const { follows } = tables;
+
+  return moveRows(context, {
+    key: [follows.organizationId, follows.productId, follows.personId, follows.handoverId],
+    table: follows,
+    update: sql`seen_at = GREATEST(follows.seen_at, EXCLUDED.seen_at)`,
   });
 }
 
@@ -121,7 +149,6 @@ function moveBrandPeople(context: GuestLinkContext) {
 const ACCOUNT_ROW_STAYS = [
   { key: [tables.milestones.kind, tables.milestones.key], table: tables.milestones },
   { key: [tables.certificates.kind, tables.certificates.key], table: tables.certificates },
-  { key: [tables.learnerWords.wordId], table: tables.learnerWords },
   {
     key: [tables.goalUnderstandings.language, tables.goalUnderstandings.normalizedPrompt],
     table: tables.goalUnderstandings,
@@ -132,6 +159,7 @@ const ACCOUNT_ROW_STAYS = [
   { key: [tables.savedLessons.lessonId], table: tables.savedLessons },
   { key: [tables.learnerLanguages.language], table: tables.learnerLanguages },
   { key: [tables.mockItemUses.itemId], table: tables.mockItemUses },
+  { key: [tables.blocks.blockedId], table: tables.blocks },
 ];
 
 export async function moveKeyedRows(context: GuestLinkContext) {
@@ -145,7 +173,9 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveCodeRuns(context);
   await moveUsageRecords(context);
   await moveLearnerSources(context);
+  await moveLearnerWords(context);
   await moveWordMeaningReviews(context);
   await movePronunciationReviews(context);
   await moveBrandPeople(context);
+  await moveFollows(context);
 }

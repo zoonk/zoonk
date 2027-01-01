@@ -6,9 +6,9 @@ Check all device tabs and assets in both consoles. Record sizes and counts. Fill
 
 Neither listing has a video: leave App Store previews and Google Play’s Video field empty.
 
-Tell one story across subjects. Start with an algebra goal becoming a plan, a chord to play and the tutor helping with chemistry. In 4–6 show a local exam, another local need (concursos in Brazil, SQL for work in the US) and a speaking task. Never promise a pass. Custom pages lead with the matching task.
+Tell one story across subjects. Start with an algebra goal becoming a plan, a chord to play and a finished stage with how much of the goal it makes. Then show the tutor helping with chemistry, a local exam, another local need (concursos in Brazil, SQL for work in the US) and a speaking task. Never promise a pass. Custom pages lead with the matching task.
 
-Fill the frame with an action and response, such as a pressed key and the changed chord. Use bold brand backgrounds and Zu reacting. Write two short sentence-case lines. Put the second line and its punctuation in `<em>…</em>` for the accent color. Shorten translations before shrinking type.
+Fill the frame with an action and response, such as a pressed key and the changed chord. Use bold brand backgrounds and Zu reacting. Write two short sentence-case lines. Put the second line and its punctuation in `<em>…</em>` for the accent color. It comes last in every language, or the picture shows it twice. Shorten translations before shrinking type.
 
 - Use sample data and the shipping controls without OS chrome. Check each pictured interaction in both release builds. A Plus feature carries the localized “Requires Zoonk Plus” even where other captions are omitted.
 - Inspect each device first. Capture its own layout. Keep the full iPad working width and the 7-inch tablet’s wider column. Show Duo’s stacked cover and open task split across the hinge in one set. Show the 10-inch tablet and Chromebook in landscape and all three foldable shapes. Never enlarge a phone capture.

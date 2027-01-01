@@ -91,7 +91,7 @@ function FirstSetRows({
   const isUntouched = next.block.stops[0]?.key === startStop.key;
 
   return (
-    <PageSection aria-labelledby={titleId} className="gap-2" data-slot="first-set">
+    <PageSection aria-labelledby={titleId} data-slot="first-set">
       <PageSectionHeader>
         <PageSectionTitle id={titleId}>
           {isUntouched
@@ -149,13 +149,13 @@ function useStart({
   goalId,
   markRevealed,
   openStop,
-  toToday,
+  toLearn,
 }: {
   first: FirstSet | null;
   goalId: string;
   markRevealed: () => Promise<boolean>;
   openStop: OpenStop;
-  toToday: () => void;
+  toLearn: () => void;
 }) {
   const starting = useRef(false);
   const [pending, startTransition] = useTransition();
@@ -173,7 +173,7 @@ function useStart({
     }
 
     if (!first) {
-      toToday();
+      toLearn();
       return "opened";
     }
 
@@ -218,7 +218,7 @@ export function RevealBody({
   onTailor,
   openStop,
   revealed,
-  toToday,
+  toLearn,
 }: {
   goalId: string;
   goalName: string;
@@ -226,7 +226,7 @@ export function RevealBody({
   onTailor?: () => void;
   openStop: OpenStop;
   revealed: RevealedPlan;
-  toToday: () => void;
+  toLearn: () => void;
 }) {
   const t = useExtracted();
   const pathTitleId = useId();
@@ -242,7 +242,7 @@ export function RevealBody({
     goalId,
     markRevealed,
     openStop,
-    toToday,
+    toLearn,
   });
 
   return (
@@ -287,7 +287,7 @@ export function RevealBody({
           <OnboardingTitle className="text-balance">
             {preparing ? t("Choosing your first lessons") : t("Your plan is ready")}
           </OnboardingTitle>
-          {/* On Today and Plan the goal's name is already in the page's switcher. */}
+          {/* On Learn and Full plan the goal's name is already in the page's switcher. */}
           {!embedded && <OnboardingDescription>{goalName}</OnboardingDescription>}
         </OnboardingHeading>
       </div>

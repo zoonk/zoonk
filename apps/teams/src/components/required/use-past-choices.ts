@@ -11,13 +11,15 @@ export const ITS_OWN_NAME = "own";
 export const LEFT_OUT = "out";
 
 /** What somebody said of a list before adding it. */
-export function usePastChoices({ asked, doubts, id, kinds }: List) {
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
+export function usePastChoices({ asked, id, kinds }: List) {
   const [days, setDays] = useState<Record<string, string>>({});
   const [out, setOut] = useState<ReadonlySet<number>>(new Set());
 
-  const [places, setPlaces] = useState<Record<string, string>>(() =>
-    Object.fromEntries(kinds.map(({ key, suggestedId }) => [key, suggestedId ?? ITS_OWN_NAME])),
+  const [picked, setPicked] = useState<Record<string, string>>({});
+
+  // Saying who somebody is can bring a kind the list didn't have before.
+  const places = Object.fromEntries(
+    kinds.map(({ key, suggestedId }) => [key, picked[key] ?? suggestedId ?? ITS_OWN_NAME]),
   );
 
   const [ticked, setTicked] = useState<Ticked>({});
@@ -26,7 +28,7 @@ export function usePastChoices({ asked, doubts, id, kinds }: List) {
     const place = places[kind.key] ?? LEFT_OUT;
     const day = days[kind.key] ?? "";
 
-    const takers = kind.takers.filter(({ doubt }) => doubt === null || answers[doubt] !== false);
+    const { takers } = kind;
     const kept = takers.filter(({ line }) => !out.has(line));
     const withoutDay = kept.filter(({ doneOn }) => doneOn === null).length;
     const records = kept.length - (day === "" ? withoutDay : 0);
@@ -54,13 +56,9 @@ export function usePastChoices({ asked, doubts, id, kinds }: List) {
   ];
 
   return {
-    answer: (doubt: string, isSame: boolean) => setAnswers({ ...answers, [doubt]: isSame }),
-    answers,
     /** Whoever is on it for a law with a question about them, each once. */
     askedOf,
-    canAdd: records > 0 && doubts.every(({ id: doubt }) => answers[doubt] !== undefined),
     input: {
-      answers,
       days: Object.fromEntries(Object.entries(days).filter(([, day]) => day !== "")),
       listId: id,
       out: [...out],
@@ -73,9 +71,11 @@ export function usePastChoices({ asked, doubts, id, kinds }: List) {
     },
     out,
     pickDay: (key: string, day: string) => setDays({ ...days, [key]: day }),
-    pickPlace: (key: string, place: string) => setPlaces({ ...places, [key]: place }),
+    pickPlace: (key: string, place: string) => setPicked({ ...picked, [key]: place }),
     questions,
     readKind,
+    /** How many of them it adds. */
+    records,
     setTicked,
     takeOut: (line: number, isOut: boolean) =>
       setOut(new Set(isOut ? [...out, line] : [...out].filter((other) => other !== line))),

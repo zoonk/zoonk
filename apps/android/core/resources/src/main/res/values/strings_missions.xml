@@ -9,7 +9,7 @@
     <string name="missions_something_new">Do a new lesson</string>
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">Finish “%1$s”</string>
-    <string name="missions_finish_chapter">Finish the chapter</string>
+    <string name="missions_finish_chapter">Finish the stage</string>
     <string name="missions_rematch">Rematch the Trickster</string>
     <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Beat the Trickster</string>
@@ -27,7 +27,7 @@
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Go to today’s review</string>
     <string name="missions_open_new_lesson">Go to today’s new lesson</string>
-    <string name="missions_open_chapter">Go to the chapter’s next lesson</string>
+    <string name="missions_open_chapter">Go to the stage’s next lesson</string>
     <string name="missions_open_challenge">Go to the Trickster</string>
     <string name="missions_open_mock_chooser">Choose a mock exam</string>
     <string name="missions_open_mock">Go to today’s mock</string>
@@ -75,7 +75,6 @@
     <string name="missions_step_exam_goal">Prepare for an exam</string>
     <string name="missions_step_focus">Choose a focus</string>
     <string name="missions_step_mock">Take a mock exam</string>
-    <string name="missions_step_essay">Write an essay</string>
     <!-- Why a step can't be done yet, beside it: it needs an account, a goal of its kind, or more lessons first. -->
     <string name="missions_blocked_account">With an account</string>
     <string name="missions_blocked_goal">Set a goal first</string>
@@ -83,9 +82,9 @@
     <string name="missions_blocked_language">Start a language first</string>
     <string name="missions_blocked_exam">Start an exam first</string>
     <string name="missions_blocked_not_yet">After a few lessons</string>
-    <!-- Today's Missions row: the next step to do, as in "Next: Personalize". -->
+    <!-- After completing a mission, the next one to do, as in "Next: Personalize". -->
     <string name="missions_next">Next: %1$s</string>
-    <!-- Replaces Today's Missions row once every onboarding mission is done or skipped. -->
+    <!-- Replaces Learn's Missions row once every onboarding mission is done or skipped. -->
     <string name="missions_daily_tomorrow">Daily missions start tomorrow.</string>
     <string name="missions_skip_mission">Skip this mission</string>
     <string name="missions_skip_step">Skip a step</string>

@@ -71,7 +71,7 @@ struct RecordCue: View {
         .opacity(phase == .before ? 1 : 0)
 
       track(
-        label: Text(LocalizedStringResource("Getting ready…", table: "Today"))
+        label: Text(LocalizedStringResource("Getting ready…", table: "Home"))
           .foregroundStyle(.mutedForeground),
         levels: [], color: .border
       )

@@ -1,21 +1,17 @@
 import SwiftUI
 
-/// A page's state with nothing to list (empty, failed, signed out, nothing to start with): the
+/// What stands in a page's middle when it can't show what it's for (it failed, or isn't there): the
 /// system's `ContentUnavailableView` with its words in main's `Empty` roles, the title one step
 /// above its line, each line no longer than a readable measure. The page keeps its own title over
-/// it (`barTitleAfterHero(_:)`); a task's gate, which is the whole screen, is a `GateScreen`.
-struct StateMessage<Label: View, Line: View, Actions: View>: View {
+/// it (`barTitleAfterHero(_:)`); a page that only has nothing yet is an `EmptyPage`, and a task's gate,
+/// which is the whole screen, a `GateScreen`. Its way on is the page's main action, in the page's `bottomBar`, so it takes none of its own.
+struct StateMessage<Label: View, Line: View>: View {
   @ViewBuilder let label: Label
   @ViewBuilder let line: Line
-  @ViewBuilder let actions: Actions
 
-  init(
-    @ViewBuilder label: () -> Label, @ViewBuilder description: () -> Line,
-    @ViewBuilder actions: () -> Actions
-  ) {
+  init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Line) {
     self.label = label()
     self.line = description()
-    self.actions = actions()
   }
 
   var body: some View {
@@ -28,36 +24,15 @@ struct StateMessage<Label: View, Line: View, Actions: View>: View {
           .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
           .multilineTextAlignment(.leading)
-
-        Group(subviews: actions) { buttons in
-          if !buttons.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-              buttons
-            }
-            .controlSize(.large)
-          }
-        }
       }
       .frame(maxWidth: 384, alignment: .leading)
     }
   }
 }
 
-extension StateMessage where Actions == EmptyView {
-  init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Line) {
-    self.init(label: label, description: description, actions: { EmptyView() })
-  }
-}
-
-extension StateMessage where Line == EmptyView, Actions == EmptyView {
-  init(@ViewBuilder label: () -> Label) {
-    self.init(label: label, description: { EmptyView() }, actions: { EmptyView() })
-  }
-}
-
 extension StateMessage where Line == EmptyView {
-  init(@ViewBuilder label: () -> Label, @ViewBuilder actions: () -> Actions) {
-    self.init(label: label, description: { EmptyView() }, actions: actions)
+  init(@ViewBuilder label: () -> Label) {
+    self.init(label: label, description: { EmptyView() })
   }
 }
 

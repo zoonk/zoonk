@@ -61,14 +61,25 @@ export function ProvideLearnerSeed({ seed }: { seed: Seed | null }) {
   return seed && <SeedMerge seed={seed} />;
 }
 
-/** Only server rendering and hydration need the seed. A client mount follows the store from its first render. */
+/**
+ * Only server rendering and hydration need the seed. A client mount follows the store from its first
+ * render. The page under the frame, which also gives the store its seed, can hydrate much later, so
+ * the frame gives it as it mounts: otherwise it would forget the learner it has just drawn.
+ */
 export function useFrameLearner(): LearnerSummaryState {
   const state = useLearnerSummary();
   const frame = use(LearnerSeedContext);
   const mounted = useIsMounted();
+  const seed = !mounted && frame ? use(frame.channel.promise) : null;
 
-  if (!mounted && frame) {
-    return use(frame.channel.promise) ?? state;
+  useLayoutEffect(() => {
+    if (seed && getLearnerSummaryState().status === "not-loaded") {
+      mergeLearnerSummarySeed(seed);
+    }
+  }, [seed]);
+
+  if (!mounted) {
+    return seed ?? state;
   }
 
   if (frame?.startingAsVisitor && state.status === "ready" && state.summary.identity.isAnonymous) {

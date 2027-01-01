@@ -9,6 +9,7 @@ export const hardFeedbackPt: PracticePage = {
   person: {
     about: "cuidadosa, tem orgulho do que faz",
     age: 29,
+    face: "hard-feedback",
     gender: "woman",
     name: "Lina Costa",
     relation: "há dois anos na sua equipe",

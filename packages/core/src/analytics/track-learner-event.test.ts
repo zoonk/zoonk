@@ -21,8 +21,8 @@ async function setup() {
   const plan = await planFixture({ goalId: active.id });
 
   await Promise.all([
-    planItemFixture({ planId: plan.id, position: 0, stage: 1, status: "done" }),
-    planItemFixture({ planId: plan.id, position: 1, stage: 2 }),
+    planItemFixture({ planId: plan.id, position: 0, stageId: 1, status: "done" }),
+    planItemFixture({ planId: plan.id, position: 1, stageId: 2 }),
     learningProfileFixture({ activeGoalId: active.id, userId: user.id }),
   ]);
 

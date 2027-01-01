@@ -8,7 +8,7 @@ struct QuestionStep: View {
   let step: Components.Schemas.PathOnboardingStep
   let view: GoalOnboarding
   let subject: String
-  /// The goal can't be planned without it: no Skip, and the buddy says why.
+  /// The plan waits for it: no Skip, unless it's the exam's job, which a learner may not know yet.
   var isRequired = false
   let onAnswer: ([String: Any]) -> Void
 
@@ -16,7 +16,7 @@ struct QuestionStep: View {
 
   var body: some View {
     question
-      .environment(\.isRequiredStep, isRequired)
+      .environment(\.isRequiredStep, isRequired && step != .target)
   }
 
   @ViewBuilder
@@ -57,7 +57,8 @@ struct QuestionStep: View {
       } else {
         LevelQuestion(
           subject: subject, testMinutes: view.quickTestMinutes,
-          played: PlayedLevel(view.instrument?.value1), onAnswer: onAnswer,
+          played: PlayedLevel(view.instrument?.value1),
+          isLanguage: view.goal.kind == .language, onAnswer: onAnswer,
           picked: givenLevel.map(LevelChoices.choice) ?? saved.levelChoice)
       }
     case .buddy:
@@ -771,16 +772,12 @@ private struct TextQuestion: View {
 
   var body: some View {
     QuestionForm {
-      StepHeader(
-        subject: subject, title: title,
-        says: Text(
-          "This tells me what your plan should aim for.", tableName: "Onboarding",
-          comment: "The buddy, under the question of the learner's target, such as a score"))
+      StepHeader(subject: subject, title: title, says: reason)
 
       Section {
         LabeledField(
-          label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
-          focusesOnAppear: true
+          label: title, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
+          hideLabel: true, focusesOnAppear: true
         ) {
           if !trimmed(text).isEmpty {
             onAnswer(answer(trimmed(text)))
@@ -790,11 +787,34 @@ private struct TextQuestion: View {
       .locksWhileSaving()
 
     } buttons: {
-      StepButtons(canContinue: !trimmed(text).isEmpty) {
+      StepButtons(
+        canContinue: !trimmed(text).isEmpty,
+        skipLabel: kind == .position
+          ? Text(
+            "I don’t know yet", tableName: "Onboarding",
+            comment:
+              "Answers a setup question, such as the exam's date: the learner doesn't know yet")
+          : nil,
+        skipIcon: kind == .position ? .skip : nil
+      ) {
         onAnswer(answer(trimmed(text)))
       } onSkip: {
         onAnswer(answer(nil))
       }
+    }
+  }
+
+  private var reason: Text {
+    switch kind {
+    case .admission, .score:
+      Text(
+        "This tells me what your plan should aim for.", tableName: "Onboarding",
+        comment: "The buddy, under the question of the learner's target, such as a score")
+    case .position:
+      Text(
+        "Each position has its own exam, so I need yours to build your plan.",
+        tableName: "Onboarding",
+        comment: "The buddy, under the question of which position a civil service exam is for")
     }
   }
 
@@ -816,17 +836,6 @@ private struct TextQuestion: View {
       Text(
         "What score do you need?", tableName: "Onboarding",
         comment: "Onboarding question for an exam goal")
-    }
-  }
-
-  private var label: Text {
-    switch kind {
-    case .admission, .score:
-      Text(
-        "Your target", tableName: "Onboarding",
-        comment: "Box for the course and score the learner aims for on the exam")
-    case .position:
-      Text("Position", tableName: "Onboarding", comment: "Box for the position an exam is for")
     }
   }
 
@@ -952,7 +961,8 @@ private struct DateQuestion: View {
             ? Text("Not booked yet", tableName: "Onboarding")
             : Text(
               "I don’t know yet", tableName: "Onboarding",
-              comment: "Answers the exam date question: the learner doesn't know the date yet"),
+              comment:
+                "Answers a setup question, such as the exam's date: the learner doesn't know yet"),
           skipIcon: .skip
         ) {
           let targetDate: Any = if let date { isoDay(date) } else { NSNull() }
@@ -1259,6 +1269,7 @@ private struct LevelQuestion: View {
   let subject: String
   let testMinutes: Int
   let played: PlayedLevel
+  let isLanguage: Bool
   let onAnswer: ([String: Any]) -> Void
 
   @State var picked: String?
@@ -1273,7 +1284,8 @@ private struct LevelQuestion: View {
           comment: "The buddy, under the question of how much the learner already knows"))
 
       ChoiceRows(
-        choices: LevelChoices.all(testMinutes: testMinutes, locale: locale, played: played),
+        choices: LevelChoices.all(
+          testMinutes: testMinutes, locale: locale, played: played, isLanguage: isLanguage),
         picked: picked
       ) { level in
         picked = level
@@ -1300,21 +1312,51 @@ private struct LevelQuestion: View {
   }
 }
 
-/// Main's `OnboardingOwnLevel`: the level a learner says they have.
+/// Main's `StatedLevel`: the level a learner says they have. `conversational` is a language's only.
 enum OwnLevel: String {
-  case none, basic, intermediate, advanced
+  case none, basic, conversational, intermediate, advanced
 
   var label: LocalizedStringResource {
     switch self {
     case .none:
       LocalizedStringResource(
         "Nothing, I’m just starting", table: "Onboarding", comment: "Level choice")
-    case .basic:
+    case .basic, .conversational:
       LocalizedStringResource("The basics", table: "Onboarding", comment: "Level choice")
     case .intermediate:
       LocalizedStringResource("I studied it before", table: "Onboarding", comment: "Level choice")
     case .advanced:
       LocalizedStringResource("I know it well", table: "Onboarding", comment: "Level choice")
+    }
+  }
+
+  /// What a language asks in its place: what the learner can do with it.
+  var spokenLabel: LocalizedStringResource {
+    switch self {
+    case .none:
+      label
+    case .basic:
+      LocalizedStringResource(
+        "A few words", table: "Onboarding",
+        comment:
+          "[spoken-level] An answer to how much of a language the learner already knows: a few of its words, no conversation yet."
+      )
+    case .conversational:
+      LocalizedStringResource(
+        "I can have a simple conversation", table: "Onboarding",
+        comment:
+          "[spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things."
+      )
+    case .intermediate:
+      LocalizedStringResource(
+        "I can talk about most things", table: "Onboarding",
+        comment: "[spoken-level] An answer to how much of a language the learner already knows.")
+    case .advanced:
+      LocalizedStringResource(
+        "I speak it well", table: "Onboarding",
+        comment:
+          "[spoken-level] An answer to how much of a language the learner already knows: the highest one."
+      )
     }
   }
 }
@@ -1325,9 +1367,9 @@ enum LevelChoices {
 
   /// The short test gives its length once it's known: a course start reads it with its course.
   /// `played`: a goal to play an instrument takes three answers and no test.
-  static func all(testMinutes: Int?, locale: Locale, played: PlayedLevel = .notPlayed)
-    -> [ChoiceRows<String>.Choice]
-  {
+  static func all(
+    testMinutes: Int?, locale: Locale, played: PlayedLevel = .notPlayed, isLanguage: Bool
+  ) -> [ChoiceRows<String>.Choice] {
     func title(_ resource: LocalizedStringResource) -> String {
       var label = resource
       label.locale = locale
@@ -1340,7 +1382,11 @@ enum LevelChoices {
       }
     }
 
-    return [
+    let spoken = [OwnLevel.none, .basic, .conversational, .intermediate, .advanced].map {
+      ChoiceRows<String>.Choice(value: $0.rawValue, label: title($0.spokenLabel))
+    }
+
+    let known: [ChoiceRows<String>.Choice] = [
       .init(
         value: OwnLevel.none.rawValue,
         label: title(OwnLevel.none.label),
@@ -1360,6 +1406,9 @@ enum LevelChoices {
         label: title(OwnLevel.advanced.label),
         detail: Text(
           "Only what’s new or hard", tableName: "Onboarding", comment: "Level choice detail")),
+    ]
+
+    return (isLanguage ? spoken : known) + [
       .init(
         value: quickTest,
         label: title(
@@ -1369,7 +1418,7 @@ enum LevelChoices {
           Text(
             "About \(studyDuration(minutes: minutes))", tableName: "Onboarding",
             comment: "[duration] How long the onboarding test is expected to take.")
-        }),
+        })
     ]
   }
 

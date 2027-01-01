@@ -34,7 +34,7 @@ for (const custom of [false, true]) {
       visitSite,
     }) => {
       const origin = await visitSite({ cookie, host });
-      await page.goto(`${origin}/today`);
+      await page.goto(`${origin}/learn`);
 
       const { body, headers, status } = await page.evaluate(async () => {
         const response = await fetch("/v1/me/summary");
@@ -116,7 +116,7 @@ test("keeps dotted and encoded paths on the requesting host", async ({ request, 
       `/${otherHost}/en`,
       `/${otherHost}%2Fen`,
       `/${otherHost.replaceAll(".", "%2E")}/en`,
-      `/${otherHost}/en/today`,
+      `/${otherHost}/en/learn`,
     ].map((path) => request.get(baseURL + path, { headers: { host: subdomain }, maxRedirects: 0 })),
   );
 
@@ -137,7 +137,7 @@ test("refuses an expired domain's cookie and an unknown host", async ({ request,
 
   expect(await active.text()).toContain(account.userId);
 
-  await db.delete(tables.brandDomains).where(eq(tables.brandDomains.id, account.site.domainId));
+  await db.delete(tables.siteDomains).where(eq(tables.siteDomains.id, account.site.domainId));
   const removed = await read(host);
   const unknown = await read("unknown.example");
 
@@ -196,7 +196,7 @@ test("binds a custom sign-in to the browser that started it, which can have othe
     .headersArray()
     .find((entry) => entry.value.startsWith(`${SITE_COOKIE}=`))?.value;
 
-  expect(response.headers().location).toBe(`https://${host}/today`);
+  expect(response.headers().location).toBe(`https://${host}/learn`);
   expect(session).toContain("HttpOnly");
   expect(session).toContain("Secure");
   expect(session).not.toContain("Domain=");

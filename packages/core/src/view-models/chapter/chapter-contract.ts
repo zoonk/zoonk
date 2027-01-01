@@ -21,7 +21,7 @@ const chapterLessonSchema = z
       .enum(["planned", "notPlanned"])
       .meta({
         description:
-          "Whether the lesson counts in the Plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter.",
+          "Whether the lesson counts in the plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter.",
       }),
     skillIds: z
       .array(uuidSchema())

@@ -85,7 +85,7 @@ private struct EssayLoader: View {
 /// the set no longer holds, which a re-read of the exam's notice removed. Nothing starts until the
 /// learner taps.
 private struct UnstartedWriting: View {
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(AppRouter.self) private var router
 
   let blockId: String
@@ -93,12 +93,12 @@ private struct UnstartedWriting: View {
 
   var body: some View {
     Group {
-      switch today.today.state {
+      switch home.learn.state {
       case .idle, .loading:
         PageLoading()
           .toolbar { close }
       case .loaded(.goal):
-        if let stop = today.stop(blockID: blockId)?.stop {
+        if let stop = home.stop(blockID: blockId)?.stop {
           WritingStartView(
             blockId: blockId, start: nil,
             task: .init(title: stop.title ?? WritingLabels.header, minutes: stop.minutes),
@@ -111,7 +111,7 @@ private struct UnstartedWriting: View {
           .toolbar { close }
       }
     }
-    .loads(today.today)
+    .loads(home.learn)
   }
 
   private var close: some ToolbarContent {
@@ -229,7 +229,7 @@ private struct EssayContent: View {
         beforeSkip: { await writer.flush() }
       )
       .taskTitle(
-        writer.mode == .refused ? nil : Text(WritingLabels.header),
+        writer.mode == .refused || showsResult ? nil : Text(WritingLabels.header),
         name: Text(WritingLabels.header)
       )
       .toolbar(removing: writer.mode == .refused ? .title : nil)
@@ -315,6 +315,9 @@ private struct EssayContent: View {
         closing.leave()
       }
   }
+
+  /// The result's steps draw the title themselves, over their dots.
+  private var showsResult: Bool { writer.mode == .result && writer.latest != nil }
 
   private var reported: FeedbackContext.WrittenScreen? {
     switch writer.mode {
@@ -404,7 +407,7 @@ private struct EssayContent: View {
 
     return ResultSteps(
       page: ResultPage(after: 0, into: nil, returned: essay.isClosed && !gradedHere),
-      steps: walk.steps(),
+      steps: walk.steps(), title: WritingLabels.header,
       note: resultNote
     ) {
       resultActions(answer)
@@ -474,9 +477,9 @@ private struct EssayContent: View {
 
   private var todayButton: some View {
     Button {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } label: {
-      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
+      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Learn")
     }
   }
 
@@ -540,6 +543,7 @@ struct WritingEditorPage: View {
   let essay: EssayView
   let onSend: () -> Void
   @State private var isFocused = false
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
   @Environment(\.scenePhase) private var scenePhase
 
   private var label: Text {
@@ -549,7 +553,7 @@ struct WritingEditorPage: View {
   }
 
   var body: some View {
-    let count = WritingLabels.lineCount(writer.text, writing: essay.writing)
+    let count = WritingLabels.lengthCount(writer.text, writing: essay.writing)
 
     VStack(alignment: .leading, spacing: 8) {
       FittedTextInput(
@@ -565,12 +569,12 @@ struct WritingEditorPage: View {
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
     }
-    .listMarginsPadding()
-    .padding(.top, 8)
-    .padding(.bottom, 4)
-    .readableColumn(640)
+    // Over a keyboard that fills the window, this room is one more line to write on.
+    .padding(.top, keyboardFillsWindow ? 0 : 8)
+    .padding(.bottom, keyboardFillsWindow ? 0 : 4)
+    .taskWidth()
     .taskProgressBar(WritingLineCount(count: count).accessibilityHidden(true))
-    .bottomBar(note: note) {
+    .bottomBar(note: note, inTaskColumn: true) {
       BusyButton(isBusy: writer.status == .grading) {
         onSend()
       } label: {
@@ -635,8 +639,8 @@ struct WritingEditorPage: View {
   }
 }
 
-/// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, warning once
-/// it's past the limit; the words alone without a limit. `meter: false` leaves the meter to a
+/// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, with a tick at
+/// the exam's minimum, warning once it's past the most the exam takes; the words alone without a maximum. `meter: false` leaves the meter to a
 /// header that already draws the task's own.
 struct WritingLineCount: View {
   let count: WritingCount
@@ -646,6 +650,9 @@ struct WritingLineCount: View {
     VStack(alignment: .leading, spacing: 6) {
       if meter, let share = count.share {
         Meter(value: share, fill: count.isOver ? .warning : .success, height: 4)
+          .overlay {
+            if let minimum = count.minimumShare { MeterTick(share: minimum) }
+          }
           .accessibilityHidden(true)
       }
 

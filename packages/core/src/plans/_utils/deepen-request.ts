@@ -135,8 +135,9 @@ export async function matchPlannedTopic({
   context: PlanContext;
   objective: string;
 }): Promise<PlanEditLesson | { plannedTopic: PlannedTopic } | undefined> {
-  const skills = context.state.graph.skills.filter((skill) =>
-    matchesObjective({ objective, text: skill.name }),
+  // A topic passed over before the learner's start isn't in their plan: asking for it adds it.
+  const skills = context.state.graph.skills.filter(
+    (skill) => !skill.pastLevel && matchesObjective({ objective, text: skill.name }),
   );
 
   const direct = new Set(skills.map((skill) => skill.skillId));

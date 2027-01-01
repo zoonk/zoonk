@@ -1,6 +1,8 @@
+import { ONE_VISIT_LESSONS } from "./exam-visits";
 import { type ExistingPlanItem } from "./plan-items";
 import { type PlanGraph, type PlanSettings } from "./plan-state";
 import { type PlannerLesson, assignLessonSkills } from "./plan-units";
+import { listSituations } from "./situations";
 
 /** Each skill's lessons, the ones it needs most first (`Skill.lessonOrder`). */
 export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
@@ -11,7 +13,10 @@ export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
  */
 const SPARE_LESSONS = 2;
 
-/** A language situation keeps to its size, since a level's lessons are counted by it. */
+/**
+ * A language situation is always counted, so each lesson stays with the one it was settled under;
+ * its chapter still keeps a lesson or two over its size (`countKept`).
+ */
 export function getSpareLessons(goal: { kind: string }): number {
   return goal.kind === "language" ? 0 : SPARE_LESSONS;
 }
@@ -26,6 +31,11 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
     (a.courseOrder?.round ?? 0) - (b.courseOrder?.round ?? 0) ||
     (a.courseOrder?.position ?? 0) - (b.courseOrder?.position ?? 0)
   );
+}
+
+/** A lesson or two over a topic's size would only leave a hole in its chapter. */
+function countKept({ lessons, written }: { lessons: number; written: number }): number {
+  return written <= lessons + SPARE_LESSONS ? Math.max(lessons, written) : lessons;
 }
 
 function listCountedSkills({
@@ -46,20 +56,28 @@ function listCountedSkills({
   );
 }
 
-/** The topics a plan cuts, each with all the lessons the path gives it before the cut. */
-export function listOverfullTopics<Lesson extends PlannerLesson>({
+/**
+ * The topics whose lessons need an order, each with all the ones the path could give it: the topics
+ * a plan cuts, and the ones an exam opens next with only a few of theirs (`opening`).
+ */
+export function listTopicsToOrder<Lesson extends PlannerLesson>({
   graph,
   lessons,
+  opening,
 }: {
   graph: PlanGraph;
   lessons: readonly Lesson[];
+  opening: ReadonlySet<string>;
 }) {
   const assigned = assignLessonSkills({ lessons, skills: graph.skills });
+  const written = Map.groupBy(lessons, (lesson) => assigned.get(lesson.lessonId));
+  const cut = new Set(listCountedSkills({ assigned, graph, spare: SPARE_LESSONS }));
 
-  return listCountedSkills({ assigned, graph, spare: SPARE_LESSONS }).map((skill) => ({
-    lessons: lessons.filter((lesson) => assigned.get(lesson.lessonId) === skill.skillId),
-    skill,
-  }));
+  return graph.skills.flatMap((skill) => {
+    const own = written.get(skill.skillId) ?? [];
+    const isSplit = opening.has(skill.skillId) && own.length > ONE_VISIT_LESSONS;
+    return cut.has(skill) || isSplit ? [{ lessons: own, skill }] : [];
+  });
 }
 
 /**
@@ -70,8 +88,9 @@ export function listOverfullTopics<Lesson extends PlannerLesson>({
  * its size, plus every lesson they asked to go deeper with. A lesson two topics share counts for
  * the one the path assigns it to and is narrowed to it, so the path's own assignment of what's left
  * can't move it; a settled one counts for the topic the learner settled it under, even once it's
- * linked elsewhere, or another topic's credit would leave its own a lesson short. A topic a course
- * outlines is its chapter, so it stays whole.
+ * linked elsewhere, or another topic's credit would leave its own a lesson short. A situation with
+ * any lesson left stays whole. A topic a course outlines is its chapter, so it stays whole too, and
+ * so does every chapter from a language learner's start on (`whole`).
  */
 export function keepTopicLessons<Lesson extends PlannerLesson>({
   graph,
@@ -81,6 +100,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   settings,
   spare = 0,
   startLessonId,
+  whole = false,
 }: {
   graph: PlanGraph;
   items: readonly Pick<ExistingPlanItem, "lessonId" | "skillId" | "status">[];
@@ -90,6 +110,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   /** How far over its size a topic may run before the plan cuts it to its size. */
   spare?: number;
   startLessonId?: string | null;
+  whole?: boolean;
 }): Lesson[] {
   const settledUnder = new Map(
     items.flatMap((item) =>
@@ -112,7 +133,17 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
     return [...lessons];
   }
 
-  const room = new Map(counted.map((skill) => [skill.skillId, skill.lessons]));
+  const written = Map.groupBy(
+    pinned.filter((lesson) => !lesson.reading && !deeper.has(lesson.lessonId)),
+    (lesson) => assigned.get(lesson.lessonId),
+  );
+
+  const room = new Map(
+    counted.map(({ lessons: size, skillId }) => [
+      skillId,
+      whole ? Infinity : countKept({ lessons: size, written: written.get(skillId)?.length ?? 0 }),
+    ]),
+  );
 
   const places = new Map(
     counted.map(({ skillId }) => [
@@ -127,7 +158,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   const placeOf = ({ lessonId }: PlannerLesson) =>
     places.get(assigned.get(lessonId) ?? "")?.get(lessonId) ?? Number.MAX_SAFE_INTEGER;
 
-  const dropped = new Set(
+  const over = new Set(
     pinned
       .toSorted(
         (a, b) =>
@@ -139,7 +170,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
         const skillId = assigned.get(lesson.lessonId) ?? "";
         const left = room.get(skillId);
 
-        if (left === undefined || deeper.has(lesson.lessonId)) {
+        if (left === undefined || lesson.reading || deeper.has(lesson.lessonId)) {
           return [];
         }
 
@@ -148,10 +179,18 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
       }),
   );
 
+  const keptChapters = new Set(
+    pinned.flatMap(({ chapterId, lessonId, reading }) =>
+      reading || over.has(lessonId) ? [] : [chapterId ?? ""],
+    ),
+  );
+
+  const keptSituations = listSituations(pinned).intersection(keptChapters);
+
   return pinned.flatMap((lesson) => {
     const skillId = assigned.get(lesson.lessonId);
 
-    if (dropped.has(lesson.lessonId)) {
+    if (over.has(lesson.lessonId) && !keptSituations.has(lesson.chapterId ?? "")) {
       return [];
     }
 

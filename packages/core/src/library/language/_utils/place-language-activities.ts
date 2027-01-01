@@ -5,19 +5,29 @@ import { type buildLanguageActivities } from "./language-lesson-activities";
 
 export type Template = "conversation" | "patternTable";
 
-const AFTER_CONVERSATION = new Set<StepKind>(["spokenAnswer", "typedAnswer", "summary"]);
+/** A lesson ends on these; one that comes earlier is a line asked for again. */
+const CLOSING = new Set<StepKind>(["spokenAnswer", "typedAnswer", "summary"]);
 
-type Step = { kind: StepKind };
+type PublishedStep = { content: unknown; id: string; kind: StepKind };
 
-/** Where new lessons put each screen: the table right after the tip, the conversation before speaking. */
-function findSlots(steps: readonly Step[]): Record<Template, number> {
-  const tip = steps.findIndex((step) => step.kind === "explanation");
-  const firstSpoken = steps.findIndex((step) => AFTER_CONVERSATION.has(step.kind));
+/**
+ * The table goes right after the tip, the conversation where the old one was or before the lesson's
+ * end.
+ */
+function findSlots({
+  kept,
+  steps,
+}: {
+  kept: readonly PublishedStep[];
+  steps: readonly PublishedStep[];
+}): Record<Template, number> {
+  const tip = kept.findIndex((step) => step.kind === "explanation");
+  const old = steps.findLastIndex((step) => readActivityTemplate(step) === "conversation");
+  const before = steps.slice(0, Math.max(old, 0)).filter((step) => kept.includes(step)).length;
+  const closes = kept.findLastIndex((step) => !CLOSING.has(step.kind)) + 1;
 
-  return { conversation: firstSpoken === -1 ? steps.length : firstSpoken, patternTable: tip + 1 };
+  return { conversation: old === -1 ? closes : before, patternTable: tip + 1 };
 }
-
-type PublishedStep = Step & { id: string; content: unknown };
 
 /** Which language activity a screen is, or null for any other screen. */
 export function readActivityTemplate(step: { kind: StepKind; content: unknown }): Template | null {
@@ -54,7 +64,7 @@ export function placeLanguageDraft<T extends PublishedStep>({
       : readActivityTemplate(step) !== "conversation",
   );
 
-  const slots = findSlots(kept);
+  const slots = findSlots({ kept, steps });
   const hasTable = kept.some((step) => readActivityTemplate(step) === "patternTable");
 
   const additions: Addition[] = [

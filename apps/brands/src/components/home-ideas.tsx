@@ -21,17 +21,17 @@ export function CoursesIdea() {
           "Courses on the problems your customers have, with your product doing its part. And how to use it, step by step.",
       })}
       scene={
-        <Scene height={880} phone={640}>
+        <Scene height={760} phone={640}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message:
                 "A booking app’s academy, opening on a course about clients who don’t show up.",
             })}
-            at={[-20, 90, 320, -5]}
-            cut={688}
+            at={[0, 90, 310, -5]}
+            cut={520}
             name="booking"
-            phone={[14, 20, 215, -5]}
+            phone={[14, 20, 205, -5]}
           />
           <Piece
             alt={t({
@@ -39,11 +39,11 @@ export function CoursesIdea() {
               message:
                 "A robot maker’s academy, opening on a course about running a machine all night.",
             })}
-            at={[270, 190, 320, 4]}
-            cut={684}
+            at={[320, 190, 310, 4]}
+            cut={540}
             layer={3}
             name="robots"
-            phone={[160, 170, 215, 4]}
+            phone={[160, 310, 205, 4]}
           />
         </Scene>
       }
@@ -70,27 +70,28 @@ export function ProblemIdea() {
           "They type a problem or drop a photo. Your academy answers with lessons that use your products.",
       })}
       scene={
-        <Scene height={860} phone={640}>
+        <Scene height={860} phone={710}>
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The box at the end of a bike shop’s academy, with a photo attached.",
+              message:
+                "A bike shop’s academy, where someone typed their problem and added a photo.",
             })}
-            at={[10, 60, 330, -4]}
+            at={[10, 60, 300, -4]}
             cut={440}
             name="bikes"
-            phone={[16, 20, 230, -4]}
+            phone={[16, 20, 220, -4]}
           />
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
               message: "What the page understood, and three of the shop’s products that help.",
             })}
-            at={[270, 210, 340, 3]}
-            cut={622}
+            at={[314, 210, 300, 3]}
+            cut={650}
             layer={3}
             name="understood"
-            phone={[140, 190, 235, 3]}
+            phone={[140, 278, 220, 3]}
           />
         </Scene>
       }
@@ -211,52 +212,6 @@ export function PeopleIdea() {
         </Scene>
       }
       tone="paper"
-    />
-  );
-}
-
-export function HiringIdea() {
-  const t = useExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.",
-        message: "Hire people who <em>already know it.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Hire people who already know it.”",
-        message:
-          "Each opening comes with a plan to get ready for it, so people arrive knowing your product.",
-      })}
-      scene={
-        <Scene height={860} phone={600}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A job opening on a company’s page.",
-            })}
-            at={[20, 80, 330, -4]}
-            cut={590}
-            name="job"
-            phone={[16, 20, 215, -4]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "The plan to get ready for it, ending in a practice interview.",
-            })}
-            at={[270, 220, 330, 4]}
-            cut={515}
-            layer={3}
-            name="jobPlan"
-            phone={[158, 150, 215, 4]}
-          />
-        </Scene>
-      }
-      tone="mint"
     />
   );
 }

@@ -1,7 +1,9 @@
 import "server-only";
-import { type CourseLevel, db, matching, sql, tables } from "@zoonk/db";
+import { type CourseLevel, type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
+import { countCourseStart, loadBeginnerChapters } from "../../language/aims/course-start";
+import { AIM_BANDS } from "../../language/aims/language-bands";
 
 const POSITION_OFFSET = 1_000_000;
 
@@ -29,6 +31,47 @@ function orderWithMoves({
   ];
 }
 
+/**
+ * A learner past A1 starts inside the beginner chapters, so a new chapter keeps to its own side of
+ * that place, or they'd pass over what a goal just asked for, or start on what they can already do.
+ * It never takes the place itself, which would move everyone's start.
+ */
+async function keepSides({
+  client,
+  courseId,
+  moves,
+}: {
+  client: TransactionClient;
+  courseId: string;
+  moves: readonly ChapterMove[];
+}): Promise<ChapterMove[]> {
+  const chapters = await loadBeginnerChapters({ client, courseId });
+  const levels = new Map(chapters.map((chapter) => [chapter.chapterId, chapter.levels]));
+  const moved = new Set(moves.map((move) => move.chapterId));
+  const rest = chapters.filter(({ chapterId }) => !moved.has(chapterId));
+  const start = countCourseStart(rest);
+
+  if (start === null) {
+    return [...moves];
+  }
+
+  return moves.map((move) => {
+    const own = new Set(levels.get(move.chapterId));
+    const after = rest.findIndex(({ chapterId }) => chapterId === move.afterChapterId);
+
+    if (own.size !== 1 || after === -1) {
+      return move;
+    }
+
+    const kept = own.has("A1") ? Math.min(after, start - 1) : Math.max(after, start);
+
+    return {
+      ...move,
+      afterChapterId: (rest[kept] ?? rest.at(-1))?.chapterId ?? move.afterChapterId,
+    };
+  });
+}
+
 /** Internal: the calling workflow must hold the course's outline claim. */
 export async function placeChaptersAfter({
   courseId,
@@ -53,7 +96,13 @@ export async function placeChaptersAfter({
     });
 
     const current = placements.map((placement) => placement.chapterId);
-    const order = orderWithMoves({ current, moves: valid });
+
+    const order = orderWithMoves({
+      current,
+      moves:
+        level === AIM_BANDS.A2 ? await keepSides({ client: tx, courseId, moves: valid }) : valid,
+    });
+
     const moved = order.filter((chapterId, index) => current[index] !== chapterId);
 
     if (moved.length === 0) {

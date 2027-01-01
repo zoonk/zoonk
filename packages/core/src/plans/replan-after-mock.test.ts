@@ -7,6 +7,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { findOwnedMock } from "../exams/mocks/_utils/owned-mock";
+import { buildMockView } from "../exams/mocks/get-mock";
 import { mockConditionsSchema, mockResultSchema } from "../exams/mocks/mock-contract";
 import { PLAN_SHOWN } from "../learner/_test-utils/exam-test-goal";
 import { blueprintStructure } from "../library/exams/_test-utils/exam-structure";
@@ -170,6 +172,7 @@ async function finishedMock({
           .then(foundRow),
         attemptFixture({
           answer: outcome === "blank" ? { dontKnow: true } : { selectedIndex: 0 },
+          evidence: outcome === "blank" ? null : "independent",
           isCorrect: outcome === "right",
           itemId: item.id,
           mockExamId: mock.id,
@@ -219,7 +222,7 @@ function lastTopic(fixture: Setup, area: (typeof AREAS)[number]): Skill {
 }
 
 /** A topic tested out by the plan and missed in a finished mock, and another missed one not taught yet. */
-async function relearnSetup() {
+async function relearnSetup({ known: outcome = "wrong" }: { known?: Outcome } = {}) {
   const fixture = await setup();
   const known = fixture.library.skills[0]!;
   const missed = lastTopic(fixture, "Português");
@@ -237,7 +240,7 @@ async function relearnSetup() {
 
   const mock = await finishedMock({
     answers: [
-      { outcome: "wrong", skill: known },
+      { outcome, skill: known },
       { outcome: "wrong", skill: missed },
     ],
     fixture,
@@ -284,6 +287,51 @@ describe("path mock recovery", () => {
     await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
 
     await expect(readPlan(fixture.plan.id)).resolves.toMatchObject({ version: opened.version });
+  });
+
+  it("says in the result which missed topics now come sooner", async () => {
+    const { fixture, known, missed, mock } = await relearnSetup();
+
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
+
+    const { result } = foundRow(await db.query.mockExams.findFirst({ where: { id: mock.id } }));
+    const { items } = await readPlan(fixture.plan.id);
+
+    const next = items.flatMap(({ kind, skillId, status }) =>
+      kind === "lesson" && status === "todo" ? (skillId ?? []) : [],
+    );
+
+    expect(new Set(next.slice(0, 4))).toStrictEqual(new Set([known.id, missed.id]));
+
+    expect(new Set(mockResultSchema.parse(result).movedTopics)).toStrictEqual(
+      new Set([known.name, missed.name]),
+    );
+  });
+
+  it("names what moved whenever a view says the plan has followed, even one begun before it did", async () => {
+    const { fixture, known, missed, mock } = await relearnSetup();
+    const found = await findOwnedMock(mock.id);
+
+    if (found.status !== "ready" || !found.owned.mock) {
+      throw new Error("Expected the learner's mock");
+    }
+
+    const { owned } = found;
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
+    const view = await buildMockView({ blockId: mock.id, mock: found.owned.mock, owned });
+
+    expect(view.settling).toBe(false);
+    expect(new Set(view.result?.movedTopics)).toStrictEqual(new Set([known.name, missed.name]));
+  });
+
+  it("leaves a topic known when the mock's question on it was left blank", async () => {
+    const { fixture, taught } = await relearnSetup({ known: "blank" });
+
+    await catchUpMockReplan({ goalId: fixture.goal.id, userId: fixture.goal.userId });
+
+    const after = await readPlan(fixture.plan.id);
+
+    expect(relearnedStatuses({ after, taught })).toStrictEqual(["testedOut", "testedOut"]);
   });
 
   it("restores what every mock since the plan last followed one missed, not only the latest", async () => {

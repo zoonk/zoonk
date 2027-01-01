@@ -65,7 +65,7 @@ function PageTopRow({
   return (
     <div
       className={cn(
-        "@container/page-bar flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2",
+        "page-top-row @container/page-bar flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2",
         className,
       )}
     >
@@ -115,6 +115,7 @@ function PageTopBar({
   className,
   middle,
   ref,
+  under,
 }: {
   /** The page's own actions, at the bar's end, 8px apart: `Button size="bar"`, or `"icon-bar"` for a glyph alone. */
   actions?: React.ReactNode;
@@ -123,6 +124,8 @@ function PageTopBar({
   className?: string;
   middle?: React.ReactNode;
   ref?: React.Ref<HTMLDivElement>;
+  /** A row that stays with the bar while the page scrolls, such as filters over a long list. */
+  under?: React.ReactNode;
 }) {
   const scrolled = useScrolled();
 
@@ -138,6 +141,7 @@ function PageTopBar({
       {...PINNED_TOP_PROPS}
     >
       <PageTopRow actions={actions} back={back} middle={middle} />
+      {under && <div className="pt-2">{under}</div>}
     </div>
   );
 }
@@ -179,7 +183,7 @@ function PageTitle({
   return (
     <h1
       className={cn(
-        "min-w-0 text-balance wrap-anywhere hyphens-auto",
+        "long-words min-w-0 text-balance wrap-anywhere",
         TITLE_CLASS[variant],
         className,
       )}

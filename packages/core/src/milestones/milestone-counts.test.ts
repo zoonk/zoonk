@@ -49,12 +49,18 @@ async function unfinishedEvent(attrs: Parameters<typeof learningEventFixture>[0]
     .then(foundRow);
 }
 
-function stageItems(stage: number, statuses: readonly PlanItemStatus[]) {
-  return statuses.map((status, index) => ({
-    kind: index === statuses.length - 1 ? ("practice" as const) : ("lesson" as const),
-    stage,
-    status,
-  }));
+/** A language's lessons, one a stage, up to the call that follows them. */
+function calledStages(first: number, statuses: readonly PlanItemStatus[]) {
+  return statuses.map((status, index) =>
+    index === statuses.length - 1
+      ? {
+          facts: { firstLessonKey: "lesson:first" },
+          kind: "checkpoint" as const,
+          stageId: first + index - 1,
+          status,
+        }
+      : { kind: "lesson" as const, stageId: first + index, status },
+  );
 }
 
 describe("saturated milestone counts preserve all consumer outputs", () => {
@@ -130,16 +136,16 @@ describe("saturated milestone counts preserve all consumer outputs", () => {
     await expectCounts(user.id, { ...EMPTY_COUNTS, finalStages, stages: count });
   });
 
-  it("counts a language's completed stages, whose path has no fights, only once studied", async () => {
+  it("counts the stages up to each of a language's calls once, the last ones too, when studied", async () => {
     expect.hasAssertions();
 
     const user = await userFixture();
 
     const items = [
-      ...stageItems(1, ["done", "testedOut", "skipped"]),
-      ...stageItems(2, ["testedOut", "testedOut", "testedOut"]),
-      ...stageItems(3, ["done", "todo"]),
-      ...stageItems(4, ["done", "done"]),
+      ...calledStages(1, ["done", "testedOut", "done", "skipped"]),
+      ...calledStages(4, ["testedOut", "testedOut", "testedOut"]),
+      ...calledStages(6, ["done", "done", "todo"]),
+      ...calledStages(8, ["done", "done"]),
     ];
 
     const [language, course] = await Promise.all([

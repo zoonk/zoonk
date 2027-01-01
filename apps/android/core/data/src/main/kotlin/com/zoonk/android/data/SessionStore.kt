@@ -52,7 +52,15 @@ interface SessionCredentials {
     suspend fun restoreChecked(): Boolean
 
     suspend fun markRestoreChecked()
+
+    /** How this device last logged in, kept past logging out. */
+    suspend fun lastLogin(): LoginMethod?
+
+    suspend fun writeLastLogin(method: LoginMethod?)
 }
+
+@kotlinx.serialization.Serializable
+enum class LoginMethod { Apple, Email, Google, Passkey }
 
 @kotlinx.serialization.Serializable
 data class StoredSession(
@@ -126,6 +134,9 @@ class SessionStore(
     private var didRestore = false
     private var restoring: StoredSession? = null
     private val signInMutex = Mutex()
+
+    /** The session a sign-in started from: the server ends a guest's before the app has the account's. */
+    private var signingInFrom: AuthenticatedSession? = null
     private val restoreMutex = Mutex()
 
     override val current: AuthenticatedSession?
@@ -150,10 +161,18 @@ class SessionStore(
 
     /**
      * [obtain] gets the current session so the sign-in call can send its bearer: the server then
-     * moves a guest's progress to the account, and the guest's drafts move too.
+     * moves a guest's progress to the account, and the guest's drafts move too. [method] is what the
+     * login screen marks as last used.
      */
     suspend fun signIn(
         asGuest: Boolean = false,
+        method: LoginMethod? = null,
+        obtain: suspend (current: AuthenticatedSession?) -> String,
+    ): SignInResult = signingIn(from = current) { exchange(asGuest, method, obtain) }
+
+    private suspend fun exchange(
+        asGuest: Boolean,
+        method: LoginMethod?,
         obtain: suspend (current: AuthenticatedSession?) -> String,
     ): SignInResult {
         if (asGuest && state.value !is SessionState.SignedOut) return SignInResult.Obsolete
@@ -169,7 +188,19 @@ class SessionStore(
         } catch (e: Exception) {
             return SignInResult.Failed(e.toApiError(), (e as? ApiException)?.code)
         }
-        return signInMutex.withLock { install(token, account, started, wasGuest, asGuest) }
+        return signInMutex.withLock { install(token, account, started, wasGuest, asGuest, method) }
+    }
+
+    private suspend fun <T> signingIn(
+        from: AuthenticatedSession?,
+        block: suspend () -> T,
+    ): T {
+        signingInFrom = from
+        return try {
+            block()
+        } finally {
+            signingInFrom = null
+        }
     }
 
     suspend fun startAppleSignIn(
@@ -192,7 +223,9 @@ class SessionStore(
         }
 
     /** A device that can't read or clear the sign-in it saved fails it, like a refusal, so every way back from Apple can say so. */
-    suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult =
+    suspend fun completeAppleSignIn(callback: AppleCallback): SignInResult = signingIn(from = current) { exchangeApple(callback) }
+
+    private suspend fun exchangeApple(callback: AppleCallback): SignInResult =
         signInMutex.withLock {
             val pending =
                 try {
@@ -225,7 +258,7 @@ class SessionStore(
                     revokeQuietly(token)
                     return@withLock SignInResult.Failed(e.toApiError(), (e as? ApiException)?.code)
                 }
-            install(token, account, pending.startedFrom, pending.isGuest, false)
+            install(token, account, pending.startedFrom, pending.isGuest, false, LoginMethod.Apple)
         }
 
     private suspend fun install(
@@ -234,6 +267,7 @@ class SessionStore(
         started: AuthenticatedSession?,
         wasGuest: Boolean,
         asGuest: Boolean,
+        method: LoginMethod? = null,
         isStillWanted: () -> Boolean = { current == started },
     ): SignInResult {
         var installed = false
@@ -244,6 +278,7 @@ class SessionStore(
                 credentials.writePendingApple(null)
                 credentials.write(StoredSession(session, asGuest))
                 credentials.markRestoreChecked()
+                method?.let { credentials.writeLastLogin(it) }
             } catch (_: IOException) {
                 // A failed credential write keeps this session in memory until process death.
             }
@@ -257,6 +292,24 @@ class SessionStore(
         return SignInResult.Obsolete
     }
 
+    /** Null on a device that never logged in, or can't say. */
+    suspend fun lastLogin(): LoginMethod? =
+        try {
+            credentials.lastLogin()
+        } catch (_: IOException) {
+            null
+        }
+
+    /** Once that passkey was deleted: the mark would point back at the way in that just failed. */
+    suspend fun forgetPasskeyLogin() {
+        if (lastLogin() != LoginMethod.Passkey) return
+        try {
+            credentials.writeLastLogin(null)
+        } catch (_: IOException) {
+            // The mark stays until the next login.
+        }
+    }
+
     /** A profile write's answer, shown only while [session] is still the one signed in. */
     fun showAccount(
         session: AuthenticatedSession,
@@ -266,7 +319,11 @@ class SessionStore(
         if (signedIn.session == session) mutableState.value = signedIn.copy(account = account)
     }
 
-    override suspend fun expire(session: AuthenticatedSession) = leave(session, sessionEnded = true)
+    /** A guest's refused token says nothing while they sign in, since that ends it; if the sign-in fails, the next refusal does. */
+    override suspend fun expire(session: AuthenticatedSession) {
+        if (isGuest && session == signingInFrom) return
+        leave(session, sessionEnded = true)
+    }
 
     /** A request the deletion refused may have signed [session] out already; its drafts go either way. */
     suspend fun forgetDeletedAccount(session: AuthenticatedSession) =

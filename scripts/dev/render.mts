@@ -4,10 +4,10 @@ import { resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../packages/utils/src/json.ts";
+import { isHeldByRelease, queueDirectory } from "./lines.mts";
 import { readProcesses } from "./load-machine.mts";
 import { applyCommandExit, getTypedLaunch, runForegroundCommand } from "./process.mts";
-import { queueDirectory } from "./queue.mts";
-import { joinLine } from "./ticket-line.mts";
+import { type Ticket, joinLine } from "./ticket-line.mts";
 
 // Three of a task's renders side by side finish sooner than one after another. Renders of two tasks
 // at once hang the GPU, which freezes a render or leaves a wrong picture that looks complete.
@@ -22,8 +22,8 @@ function getTask(): string {
   return createHash("sha256").update(name).digest("hex").slice(0, 12);
 }
 
-function canRender({ ahead, task }: { ahead: string[]; task: string }): boolean {
-  return ahead.length < RENDERS_AT_ONCE && ahead.every((ticket) => ticket.endsWith(`-${task}`));
+function canRender({ ahead, task }: { ahead: Ticket[]; task: string }): boolean {
+  return ahead.length < RENDERS_AT_ONCE && ahead.every(({ name }) => name.endsWith(`-${task}`));
 }
 
 /** The process macOS says lost its GPU work, from a line of `log stream --style ndjson`. */
@@ -129,11 +129,13 @@ async function runRender(): Promise<void> {
   const line = joinLine({ directory: `${queueDirectory}-renders`, label: task });
   process.once("exit", () => line.leave());
 
-  if (!canRender({ ahead: line.getAhead() ?? [], task })) {
+  if (isHeldByRelease()) {
+    process.stderr.write("Waiting: a release goes first on this machine.\n");
+  } else if (!canRender({ ahead: line.getAhead() ?? [], task })) {
     process.stderr.write("Waiting for a turn: other renders are on the GPU.\n");
   }
 
-  await line.waitSeconds((ahead) => canRender({ ahead, task }));
+  await line.waitSeconds(({ ahead }) => !isHeldByRelease() && canRender({ ahead, task }));
   const watch = process.platform === "darwin" ? stopOnGpuError() : undefined;
 
   try {

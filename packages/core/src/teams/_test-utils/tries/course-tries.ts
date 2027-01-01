@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { changeBrief } from "../../trainings/brief";
 import { markLessonRead } from "../../trainings/change-training";
 import { findTeachableCourse } from "../../trainings/find-teachable-course";
 import { addPoints } from "../../trainings/write-points";
@@ -192,10 +193,44 @@ export const COURSE_TRIES: Partial<Record<string, Try>> = {
       return { editionId: world.draft.spanishId, trainingId: world.draft.trainingId };
     },
   },
+  writeCourse: {
+    input: async (world) => {
+      await startPaying(world);
+      const { lessonId, trainingId } = world.draft;
+
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(eq(tables.lessons.id, lessonId));
+
+      await db.transaction((tx) =>
+        changeBrief(tx, {
+          change: () => ({ askedToWrite: null, namings: [new Date().toISOString()] }),
+          organizationId: world.organizationId,
+          trainingId,
+        }),
+      );
+
+      return { lessonIds: [lessonId], trainingId };
+    },
+  },
   writeCourseTest: {
     input: async (world) => {
       await startPaying(world);
       return { trainingId: world.draft.trainingId };
+    },
+  },
+  writeWhatFailed: {
+    input: async (world) => {
+      await startPaying(world);
+      const { lessonId, trainingId } = world.draft;
+
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "failed" })
+        .where(eq(tables.lessons.id, lessonId));
+
+      return { trainingId };
     },
   },
 };

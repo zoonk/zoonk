@@ -3,21 +3,25 @@ import { seeWhatToShow } from "@zoonk/core/practice/asked-to-show";
 import { listMyPractices, seeSituation } from "@zoonk/core/practice/list-practices";
 import { seeColleaguePart } from "@zoonk/core/practice/play-colleague";
 import { seePractice } from "@zoonk/core/practice/see-practice";
-import { seeTeamPractice } from "@zoonk/core/practice/see-team";
+import { seeTeamPractice, seeWhoPracticed } from "@zoonk/core/practice/see-team";
 import { listMyShown, seeWhoToShow } from "@zoonk/core/practice/show-practice";
 import { listShownToMe, seeShownPractice } from "@zoonk/core/practice/shown-to-me";
 import { listSituations, seeSituationPage } from "@zoonk/core/practice/situations";
 import { askOwn } from "@zoonk/core/teams/access/run-own-capability";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type z } from "zod";
 import { missing } from "./ready-or-missing";
+
+/** Everything written about somebody to practice with, what they hide included: for whoever writes it. */
+export type PracticeWritten = z.output<typeof seeSituationPage.output>["page"];
 
 export async function getMyPractices(company: string) {
   "use cache: private";
   return askOwn(listMyPractices, { company, input: {} });
 }
 
-export async function getSituation({
+async function getSituation({
   company,
   situationId,
   workId,
@@ -96,6 +100,17 @@ export async function getSituationPage({
 }) {
   "use cache: private";
   return askTeams(seeSituationPage, { company, input: { situationId } });
+}
+
+export async function getWhoPracticed({
+  company,
+  situationId,
+}: {
+  company: string;
+  situationId: string;
+}) {
+  "use cache: private";
+  return askTeams(seeWhoPracticed, { company, input: { situationId } });
 }
 
 export async function getTeamPractice(company: string) {

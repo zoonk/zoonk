@@ -2,11 +2,14 @@ import { type Filter, type TransactionClient, asc, db } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { findLawCourse } from "../../requirements/course-hours";
 import { findLawCard } from "../../requirements/requirements";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readPictures } from "../pictures/read-pictures";
 import { listMissingNeeds } from "../required/company-part";
-import { isGoing, isUnchecked, readBrief } from "./brief";
+import { findTaughtInPerson } from "../work/find-taught-in-person";
+import { isGoing, isNamedOnly, isUnchecked, readBrief } from "./brief";
 import { EDITIONS_IN_ORDER } from "./in-order";
 
 const MAX_TRAININGS = 500;
@@ -14,6 +17,12 @@ const MAX_TRAININGS = 500;
 const trainingSchema = z.object({
   documents: z.int(),
   id: uuidSchema(),
+  /** Only a person can teach it. */
+  isInPerson: z.boolean(),
+  /** Its lessons have names, or are getting them, and nobody said to write them yet. */
+  isNamedOnly: z.boolean(),
+  /** Anybody at the company may take it. */
+  isOpen: z.boolean(),
   isOurs: z.boolean(),
   isRequired: z.boolean(),
   /** Nobody knows yet what it leaves out. */
@@ -22,6 +31,7 @@ const trainingSchema = z.object({
   languages: z.array(z.string()),
   lessons: z.int(),
   open: z.int(),
+  picture: lessonIconSchema.nullable(),
   state: z.enum(["draft", "ready"]),
   title: z.string(),
   writing: z.boolean(),
@@ -90,6 +100,11 @@ export const listTrainings = defineTeamsRead({
       trainings.flatMap(({ editions }) => editions.slice(0, 1)),
     );
 
+    const [pictureOf, inPerson] = await Promise.all([
+      readPictures(trainings),
+      findTaughtInPerson(client, { trainingIds: trainings.map(({ id }) => id) }),
+    ]);
+
     return trainings.map((training) => {
       const { cardId, editions, id, keeper, points, state, title } = training;
       const brief = readBrief(training.brief);
@@ -101,6 +116,9 @@ export const listTrainings = defineTeamsRead({
       return {
         documents: documentIds.length,
         id,
+        isInPerson: inPerson.has(id),
+        isNamedOnly: isNamedOnly(brief),
+        isOpen: training.isOpen,
         isOurs: cardId !== null && editions.length === 0,
         isRequired: cardId !== null,
         isUnchecked: isUnchecked(brief, courseId),
@@ -111,6 +129,7 @@ export const listTrainings = defineTeamsRead({
           points.length +
           questions.filter(({ answer }) => answer === null).length +
           (card && state === "draft" ? listMissingNeeds(card, training).length : 0),
+        picture: pictureOf(training),
         state: state === "ready" ? ("ready" as const) : ("draft" as const),
         title,
         writing: isGoing(brief, courseId),

@@ -68,29 +68,32 @@ export function selectCheckpointItems({
 
 type FightLesson = Pick<
   PathItem,
-  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "stage"
+  "chapterId" | "id" | "kind" | "lessonId" | "lessons" | "skillId" | "stageId"
 >;
 
 /**
- * Leaves out a skill whose first lessons come after the fight's stage, so it never asks what nobody
- * taught yet, unless that's every skill it could ask about.
+ * Leaves out a skill whose first lessons come after the stage the fight follows, so it never asks what nobody
+ * taught yet, unless that's every skill it could ask about. `visited` skills always stay.
  */
 export function listTaughtSkills({
   graphSkills,
   items,
   skillIds,
-  stage,
+  stageId,
+  visited = new Set(),
 }: {
   graphSkills: readonly { lessons: number; skillId: string }[];
   items: readonly FightLesson[];
   skillIds: readonly string[];
-  stage: number | null;
+  stageId: number | null;
+  /** An exam's topics the fight's stages were on: a first visit teaches what a topic needs most. */
+  visited?: ReadonlySet<string>;
 }): string[] {
-  const after = new Set(items.slice(items.findLastIndex((item) => item.stage === stage) + 1));
+  const after = new Set(items.slice(items.findLastIndex((item) => item.stageId === stageId) + 1));
   const core = listCoreLessonItems({ graphSkills, items });
 
   const taught = skillIds.filter(
-    (skillId) => !(core.get(skillId) ?? []).some((item) => after.has(item)),
+    (skillId) => visited.has(skillId) || !(core.get(skillId) ?? []).some((item) => after.has(item)),
   );
 
   return taught.length > 0 ? taught : [...skillIds];
@@ -128,6 +131,10 @@ export type ChallengeQuestionWrite = {
   skillIds: string[];
   target: number;
 };
+
+export function countWrittenQuestions(writes: readonly ChallengeQuestionWrite[]): number {
+  return writes.reduce((sum, write) => sum + write.questionsPerSkill * write.skillIds.length, 0);
+}
 
 /** Input order breaks ties between equally short skills. */
 export function planChallengeWrites(

@@ -58,10 +58,19 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   /** Its rules at a company that trains its people. */
   teams?: { example?: Json; rules: string };
   toFields: (row: Row) => Fields;
-  undo: (db: TransactionClient, id: string, scope: FixScope) => Promise<Resolution<unknown>>;
+  undo: (
+    db: TransactionClient,
+    id: string,
+    scope: FixScope,
+    row: Row,
+  ) => Promise<Resolution<unknown>>;
   /** What people read of it that others can change, so undoing it never takes their words along. */
   writes?: readonly string[];
-  unit: (id: string, row: Row) => FixUnit;
+  unit: (
+    id: string,
+    row: Row,
+    company: { db: TransactionClient; organizationId: string },
+  ) => FixUnit | Promise<FixUnit>;
   write: (
     tx: TransactionClient,
     created: { id: string; organizationId: string; row: Row },
@@ -122,7 +131,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       media: prepared.media,
       ok: true,
       stored: { id, model: spec.model, op: "create", organizationId, row: prepared.row },
-      unit: spec.unit(id, prepared.row),
+      unit: await spec.unit(id, prepared.row, { db, organizationId }),
     };
   }
 
@@ -152,7 +161,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
       teams: spec.teams,
     },
     resolve,
-    revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope),
+    revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope, stored.row),
     stored: z.object({
       id: idSchema,
       model: z.literal(spec.model),

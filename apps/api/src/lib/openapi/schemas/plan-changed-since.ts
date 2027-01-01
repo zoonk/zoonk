@@ -7,7 +7,7 @@ export const planChangedSinceQuerySchema = z
       .datetime({ offset: true })
       .meta({
         description:
-          "When the client read the plan or Today, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed",
+          "When the client read the plan or Learn, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed",
       }),
     watch: planWatchSchema.default("plan"),
   })

@@ -7,9 +7,9 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, loadSavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { buildPath, readPathItem } from "./build-path";
-import { hasSavedPath } from "./compute-path";
 import { loadPathInputs } from "./load-path-inputs";
 import { type PathItem } from "./path-item";
+import { hasCurrentPath, hasSavedPath } from "./path-key";
 
 function toPathItems(items: SavedPlan["items"]): PathItem[] {
   return items.flatMap((item) => readPathItem(item) ?? []);
@@ -56,7 +56,7 @@ async function readPathProjection(userId: string, goalId: string) {
 }
 
 export async function loadPlanPathData({ context, now }: { context: PlanContext; now: Date }) {
-  if (!hasSavedPath(context.plan.inputsKey)) {
+  if (!hasCurrentPath(context.plan.inputsKey)) {
     const projected = await readPathProjection(context.goal.userId, context.goal.id);
     return projected ?? projectPath({ context, now });
   }
@@ -84,7 +84,10 @@ export async function loadPathItems({
     return null;
   }
 
-  if (hasSavedPath(plan.inputsKey)) {
+  // A transaction reads the path as it stands, since a rebuilt one is worked out on connections of its own.
+  const isSaved = client === db ? hasCurrentPath : hasSavedPath;
+
+  if (isSaved(plan.inputsKey)) {
     return toPathItems(plan.items);
   }
 
@@ -113,7 +116,7 @@ export async function readPathItems(userId: string, goalId: string): Promise<Pat
     return null;
   }
 
-  if (hasSavedPath(plan.inputsKey)) {
+  if (hasCurrentPath(plan.inputsKey)) {
     return toPathItems(plan.items);
   }
 

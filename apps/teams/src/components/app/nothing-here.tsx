@@ -17,12 +17,16 @@ export function NothingHere({ inFrame = false, title }: { inFrame?: boolean; tit
         </EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The way out of an empty page, under its title. */}
         <LearnLink
           className={buttonVariants({ size: "lg" })}
           href={MY_COMPANY_PATH}
           prefetch={false}
         >
-          {t({ description: "Leads to somebody's own company.", message: "Go to Today" })}
+          {t({
+            description: "Leads to the first page of somebody's own company, Home.",
+            message: "Back to Home",
+          })}
         </LearnLink>
       </EmptyContent>
     </Empty>

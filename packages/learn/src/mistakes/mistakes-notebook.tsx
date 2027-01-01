@@ -232,9 +232,9 @@ function EmptyNotebook({ status }: { status: NotebookStatus }) {
 
 export function MistakesNotebookBar() {
   const t = useExtracted();
-  const { today } = useLearnRoutes();
+  const { practice } = useLearnRoutes();
 
-  return <LearnPageBar back={{ href: today }} root title={t("Mistakes notebook")} />;
+  return <LearnPageBar back={{ href: practice }} root title={t("Mistakes notebook")} />;
 }
 
 export function MistakesNotebook({

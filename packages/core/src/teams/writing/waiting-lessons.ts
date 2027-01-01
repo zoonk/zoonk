@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { moveDrawings } from "../../library/drawings/save-drawing";
 import { CURRENT_STEPS, startLessonVersion } from "../../library/lessons/lesson-versions";
 
 /**
@@ -71,9 +72,11 @@ export async function openWaitingLessons(
     .values(
       lessons.map((lesson) => ({
         canDo: lesson.canDo,
+        coverLine: lesson.coverLine,
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
         homeChapterId: lesson.homeChapterId,
+        iconId: lesson.iconId,
         identityKey: toWaitingKey({ lessonId: lesson.id, organizationId }),
         language: lesson.language,
         level: lesson.level,
@@ -82,6 +85,7 @@ export async function openWaitingLessons(
         organizationId,
         promptVersion: lesson.promptVersion,
         runId: lesson.runId,
+        setTitle: lesson.setTitle,
         slug: `${lesson.slug}-${lesson.id}`,
         title: lesson.title,
         visibility: lesson.visibility,
@@ -131,6 +135,8 @@ export async function publishWaitingLesson(
     .update(tables.steps)
     .set({ lessonId, version })
     .where(matching.steps({ lessonId: id, ...CURRENT_STEPS }));
+
+  await moveDrawings(tx, { from: id, to: lessonId });
 
   await tx.delete(tables.lessonSources).where(eq(tables.lessonSources.lessonId, lessonId));
 

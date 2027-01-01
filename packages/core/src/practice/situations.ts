@@ -1,14 +1,20 @@
-import { type PracticePage, practicePageSchema } from "@zoonk/ai/tasks/practice/practice-page";
+import {
+  type PracticePage,
+  practicePageSchema,
+  practicePersonSchema,
+} from "@zoonk/ai/tasks/practice/practice-page";
 import { getBillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { type TeamsSituation, desc, eq, foundRow, tables } from "@zoonk/db";
 import { sha256 } from "@zoonk/utils/sha256";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { type CompanyDb } from "../teams/access/company-db";
 import { defineTeamsChange, defineTeamsRead } from "../teams/access/define-teams-capability";
 import { type Changes, type Reads } from "../teams/access/open-door";
 import { notThere, refuse } from "../teams/access/teams-answer";
+import { readPictures } from "../teams/pictures/read-pictures";
 import { READY_SITUATIONS, getReadyPage } from "./ready/ready-situations";
 import { practiceTestSchema } from "./self-test";
 
@@ -66,6 +72,14 @@ async function readCosts(db: CompanyDb): Promise<z.output<typeof costsSchema>> {
   return { callsOn, chatsOn, currency: currency ?? getBillCurrency(country) };
 }
 
+const listedSchema = z.object({
+  person: practicePersonSchema,
+  picture: lessonIconSchema.nullable(),
+  says: z.string(),
+  starts: practicePageSchema.shape.starts,
+  title: z.string(),
+});
+
 /** How many practiced each is `seeTeamPractice`'s to say: whoever only writes sees nobody's record. */
 export const listSituations = defineTeamsRead({
   input: z.strictObject({}),
@@ -73,8 +87,8 @@ export const listSituations = defineTeamsRead({
   needs: "writes",
   output: z.object({
     costs: costsSchema,
-    ready: z.array(z.object({ id: z.string(), title: z.string() })),
-    yours: z.array(z.object({ id: uuidSchema(), isDraft: z.boolean(), title: z.string() })),
+    ready: z.array(listedSchema.extend({ id: z.string() })),
+    yours: z.array(listedSchema.extend({ id: uuidSchema(), isDraft: z.boolean() })),
   }),
   reach: "company",
   run: async ({ db }) => {
@@ -84,15 +98,33 @@ export const listSituations = defineTeamsRead({
       db.query.teamsCompanies.findFirst({ columns: { languages: true } }).then(foundRow),
     ]);
 
+    const pictureOf = await readPictures([
+      ...READY_SITUATIONS.map(({ id }) => ({ readyId: id })),
+      ...situations,
+    ]);
+
     const used = new Set(situations.map(({ readyId }) => readyId));
 
     return {
       costs,
-      ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map((ready) => ({
-        id: ready.id,
-        title: getReadyPage(ready, languages[0]).page.title,
-      })),
-      yours: situations.map(({ id, state, title }) => ({ id, isDraft: state !== "ready", title })),
+      ready: READY_SITUATIONS.filter(({ id }) => !used.has(id)).map((ready) => {
+        const { opening, person, starts, title } = getReadyPage(ready, languages[0]).page;
+        const picture = pictureOf({ readyId: ready.id });
+        return { id: ready.id, person, picture, says: opening, starts, title };
+      }),
+      yours: situations.map((situation) => {
+        const { opening, person, starts } = practicePageSchema.parse(situation.page);
+
+        return {
+          id: situation.id,
+          isDraft: situation.state !== "ready",
+          person,
+          picture: pictureOf(situation),
+          says: opening,
+          starts,
+          title: situation.title,
+        };
+      }),
     };
   },
   tool: true,

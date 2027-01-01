@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { fillPhotos, pickFaces } from "../_test-utils/full/fill-looks";
+import { fillPictures } from "../_test-utils/full/fill-pictures";
 import { type FullRead } from "../_test-utils/full/full-read";
 import { FULL_READS } from "../_test-utils/full/full-reads";
 import { makeFullWorld } from "../_test-utils/full/full-world";
@@ -53,7 +55,15 @@ describe("what a read says", () => {
 
       const readMore = async ({ as = by, input: send, isOwnWorld, isPaid = true }: Asked) => {
         const world = isOwnWorld ? await makeTeamsWorld({ hasOwnThings: true, isPaid }) : full;
-        const answer = await readAs(world, as, await send(world, as));
+        const asked = await send(world, as);
+
+        if (isOwnWorld) {
+          await fillPictures(world);
+          await fillPhotos(world);
+          await pickFaces(world, ["leo", "nina"]);
+        }
+
+        const answer = await readAs(world, as, asked);
 
         expect(answer).toMatchObject({ status: "ready" });
       };

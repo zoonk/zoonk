@@ -2,8 +2,8 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type TeamsOwnAnswer } from "@zoonk/db";
 import { isFixedSince } from "../../../content-fixes/fixed-since";
+import { findSettlingAnswer } from "../../../lesson-player/_utils/answer-recording";
 import { checkSaved, toCheckResult } from "../../../lesson-player/_utils/check-results";
-import { pickClosingAnswer } from "../../../lesson-player/_utils/closing-answer";
 import { toExcused } from "../../../lesson-player/_utils/fixed-screens";
 import {
   type LessonAnswerVerdict,
@@ -107,15 +107,15 @@ function isClosed({ asked: { receivedAt, sent }, earlier, verdict }: Graded): bo
     return earlier.length === 0 || isOvertaken;
   }
 
-  const kept = earlier.map((row) => ({ id: row.id, ...readSavedAnswer(row) })).toReversed();
+  const kept = earlier.map((row) => ({ id: row.id, ...readSavedAnswer(row) }));
 
   return (
     isOvertaken ||
     kept.some((answer) => !isMarked(answer)) ||
-    pickClosingAnswer({
-      answers: kept.map(({ id, verdict: said }) => ({ id, isCorrect: said === "right" })),
-      isCorrect: verdict.checked ? verdict.isCorrect : undefined,
-    }) !== null
+    findSettlingAnswer(
+      kept.map(({ answer, id, verdict: said }) => ({ answer, id, isCorrect: said === "right" })),
+      verdict.checked ? verdict.isCorrect : undefined,
+    ) !== null
   );
 }
 

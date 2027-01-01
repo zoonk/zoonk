@@ -5,7 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getActiveSubscriptionQuery } from "../active-subscription";
 import { signUp } from "../guests/_test-utils/guest-auth";
 import { postStripeWebhook, stripeSubscription } from "./_test-utils/stripe-webhook";
-import { type SubscriptionChange, registerSubscriptionChangeSink } from "./subscription-events";
+import {
+  type SubscriptionChange,
+  registerPlusEndSink,
+  registerSubscriptionChangeSink,
+} from "./subscription-events";
 import type Stripe from "stripe";
 
 vi.hoisted(() => {
@@ -103,6 +107,23 @@ describe("a Stripe subscription update delivered after a newer one", () => {
     expect(response.status).toBe(200);
     await expect(savedRow(id)).resolves.toMatchObject({ cancelAtPeriodEnd: false });
     expect(reported).not.toHaveBeenCalled();
+  });
+
+  it("says whose Plus ended, so their page's address can follow", async () => {
+    const { id, userId } = await subscriber({ status: "canceled" });
+    const ended = vi.fn(async () => {});
+    registerPlusEndSink(ended);
+
+    stripe.constructEvent.mockResolvedValue({
+      created: now,
+      data: { object: stripeSubscription({ id, status: "canceled" }) },
+      type: "customer.subscription.deleted",
+    });
+
+    const response = await postStripeWebhook();
+
+    expect(response.status).toBe(200);
+    expect(ended).toHaveBeenCalledExactlyOnceWith(expect.anything(), userId);
   });
 
   it("counts a cancel made in Stripe once its update arrives", async () => {

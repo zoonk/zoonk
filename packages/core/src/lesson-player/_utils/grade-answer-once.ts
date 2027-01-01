@@ -53,13 +53,13 @@ export async function gradeAnswerOnce({
   userId: string;
 }): Promise<{ grade: OnceGrade; status: "ready" } | { status: "invalid" | "retryable" }> {
   const graded = await runAnswerGrade<{ status: "invalid" }>({
-    // A reply or writing assist can spend a call without a scored verdict.
+    // A built line or writing assist can spend a call without a scored verdict.
     acceptsSaved: (result) => {
       const saved = onceGradeSchema.safeParse(result).data;
 
       return (
         saved !== undefined &&
-        (admission === "assist" || saved.verdict.checked || saved.answer.kind === "reply")
+        (admission === "assist" || saved.verdict.checked || saved.answer.kind !== "typedAnswer")
       );
     },
     attemptId,

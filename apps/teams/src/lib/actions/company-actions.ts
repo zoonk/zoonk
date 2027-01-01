@@ -7,29 +7,30 @@ import { sendLogo } from "@zoonk/core/teams/company/change-logo";
 import { approvePeople, declinePeople } from "@zoonk/core/teams/joining/answer-people";
 import {
   addPeopleFromList,
+  bringPeople,
   readPeopleFrom,
   undoPeopleFromList,
 } from "@zoonk/core/teams/joining/import-people";
 import { makeJoinLink, stopJoinLink } from "@zoonk/core/teams/joining/join-links";
+import { writeListEmails } from "@zoonk/core/teams/joining/people-list";
 import { changeLastDay } from "@zoonk/core/teams/leaving/change-last-day";
+import { changeEmail } from "@zoonk/core/teams/people/change-email";
 import { changeGroupPeople } from "@zoonk/core/teams/people/change-group-people";
 import { changeRole } from "@zoonk/core/teams/people/change-role";
 import { makeGroup, renameGroup } from "@zoonk/core/teams/people/groups";
 import { inviteAgain } from "@zoonk/core/teams/people/invite-again";
 import { listPeople } from "@zoonk/core/teams/people/list-people";
+import { pickFace } from "@zoonk/core/teams/people/pick-face";
 import { pickLanguage } from "@zoonk/core/teams/people/pick-language";
 import { renamePerson } from "@zoonk/core/teams/people/rename-person";
-import {
-  findOtherEntries,
-  joinPeople,
-  tellPeopleApart,
-} from "@zoonk/core/teams/people/same-people";
 import { sendInvitations } from "@zoonk/core/teams/people/send-invitations";
 import { bringBackPerson, takeOutPerson } from "@zoonk/core/teams/people/take-out";
+import { seeMyTeam } from "@zoonk/core/teams/results/see-my-team";
 import { changeNoticeLine, sendNotice } from "@zoonk/core/teams/settings/notice";
 import { markNoticeRead } from "@zoonk/core/teams/settings/own-notice";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
+import { z } from "zod";
 import { findPeople } from "../find-people";
 import { getMyCompany } from "../my-company";
 import { writeNotice } from "../notice-words";
@@ -61,23 +62,8 @@ export async function sendLogoAction(company: Unchecked<string>, file: Unchecked
 export async function approvePeopleAction(
   company: Unchecked<string>,
   personIds: Unchecked<string[]>,
-  same: Unchecked<Record<string, string | null>>,
 ) {
-  return changeFor(approvePeople, company, { personIds, same });
-}
-
-export async function joinPeopleAction(
-  company: Unchecked<string>,
-  pair: Unchecked<Input<typeof joinPeople>>,
-) {
-  return changeFor(joinPeople, company, pair);
-}
-
-export async function tellPeopleApartAction(
-  company: Unchecked<string>,
-  pair: Unchecked<Input<typeof tellPeopleApart>>,
-) {
-  return changeFor(tellPeopleApart, company, pair);
+  return changeFor(approvePeople, company, { personIds });
 }
 
 export async function declinePeopleAction(
@@ -121,6 +107,13 @@ export async function renamePersonAction(
   input: Unchecked<Input<typeof renamePerson>>,
 ) {
   return changeFor(renamePerson, company, input);
+}
+
+export async function changeEmailAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof changeEmail>>,
+) {
+  return changeFor(changeEmail, company, input);
 }
 
 export async function renameGroupAction(
@@ -224,6 +217,16 @@ export async function readListAction(company: Unchecked<string>, form: Unchecked
   return readPeopleFrom({ company, list: await readSentList(form) });
 }
 
+const broughtSchema = z.object({
+  company: z.string(),
+  people: z.array(z.object({ email: z.string(), name: z.string() })),
+});
+
+export async function bringPeopleAction(sent: Unchecked<z.input<typeof broughtSchema>>) {
+  const { data } = broughtSchema.safeParse(sent);
+  return data ? bringPeople(data) : NOT_FOUND;
+}
+
 export async function addListAction(
   company: Unchecked<string>,
   input: Unchecked<{
@@ -236,6 +239,13 @@ export async function addListAction(
   return typeof company === "string" ? addPeopleFromList({ company, ...trust(input) }) : NOT_FOUND;
 }
 
+export async function writeListEmailsAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof writeListEmails>>,
+) {
+  return changeFor(writeListEmails, company, input);
+}
+
 export async function undoListAction(company: Unchecked<string>, listId: Unchecked<string>) {
   return typeof company === "string"
     ? undoPeopleFromList({ company, listId: trust(listId) })
@@ -246,16 +256,35 @@ export async function findPeopleAction(company: Unchecked<string>, search: Unche
   return findPeople({ company, search });
 }
 
-export async function findOtherEntriesAction(
-  company: Unchecked<string>,
-  input: Unchecked<Input<typeof findOtherEntries>>,
-) {
-  const found =
-    typeof company === "string"
-      ? await readTeams(findOtherEntries, { company, input: trust(input) })
-      : NOT_FOUND;
+/** Of the team somebody leads, with what each of them has, where the page couldn't hold them all. */
+export async function findInMyTeamAction(company: Unchecked<string>, search: Unchecked<string>) {
+  if (typeof company !== "string") {
+    return null;
+  }
 
-  return found.status === "ready" ? found.data : null;
+  const seen = await readTeams(seeMyTeam, { company, input: { search: trust(search) } });
+  return seen.status === "ready" ? seen.data : null;
+}
+
+const moreSchema = z.object({
+  after: z.string(),
+  company: z.string(),
+  search: z.string().optional(),
+});
+
+/** The next ones of a long list, after the last one on the screen. */
+export async function findMorePeopleAction(
+  sent: Unchecked<z.input<typeof moreSchema>>,
+): Promise<Pick<z.output<typeof listPeople.output>, "next" | "people"> | null> {
+  const { data } = moreSchema.safeParse(sent);
+
+  if (!data) {
+    return null;
+  }
+
+  const { company, ...input } = data;
+  const found = await readTeams(listPeople, { company, input });
+  return found.status === "ready" ? { next: found.data.next, people: found.data.people } : null;
 }
 
 export async function pickLanguageAction(
@@ -263,4 +292,11 @@ export async function pickLanguageAction(
   input: Unchecked<Input<typeof pickLanguage>>,
 ) {
   return changeOwnFor(pickLanguage, company, input);
+}
+
+export async function pickFaceAction(
+  company: Unchecked<string>,
+  input: Unchecked<Input<typeof pickFace>>,
+) {
+  return changeOwnFor(pickFace, company, input);
 }

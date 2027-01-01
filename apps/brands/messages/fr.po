@@ -59,35 +59,23 @@ msgctxt "7k9Z3B"
 msgid "Terms for companies"
 msgstr "Conditions pour les entreprises"
 
-#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
+#. On an example bill, over a number people can change: lessons people completed this month.
 #: src/components/bill-card.tsx
-msgctxt "bill.XgyReP"
-msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-msgstr "{count, plural, one {{amount} leçon terminée} other {{amount} leçons terminées}}"
+msgctxt "bill.odE1Ih"
+msgid "Completed lessons"
+msgstr "Leçons terminées"
 
-#. Names the slider that changes an example month's bill, for screen readers.
+#. On an example bill, over a number people can change: the lessons AI wrote this month. “We” is Zoonk: a lesson the company's own AI writes has no such cost.
 #: src/components/bill-card.tsx
-msgctxt "bill.lYRR9O"
-msgid "Lessons finished in a month"
-msgstr "Leçons terminées en un mois"
+msgctxt "bill.3mEakt"
+msgid "Lessons we write"
+msgstr "Leçons que nous préparons"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx
 msgctxt "bill.Tgo-3c"
 msgid "Your page"
 msgstr "Ta page"
-
-#. On an example bill: lessons people finished this month.
-#: src/components/bill-card.tsx
-msgctxt "bill.KaZ7SU"
-msgid "Finished lessons"
-msgstr "Leçons terminées"
-
-#. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
-#: src/components/bill-card.tsx
-msgctxt "bill.7_BAea"
-msgid "AI, for {count, plural, one {# lesson} other {# lessons}} we write"
-msgstr "IA, pour {count, plural, one {# leçon} other {# leçons}} que nous préparons"
 
 #. On an example bill, beside the month's total.
 #: src/components/bill-card.tsx
@@ -179,6 +167,60 @@ msgctxt "2wgLYl"
 msgid "How to connect your AI"
 msgstr "Comment connecter ton IA"
 
+#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "LseDF-"
+msgid "Hire people who <em>already know it.</em>"
+msgstr "Recrute des personnes <em>déjà formées.</em>"
+
+#. Under “Hire people who already know it.”
+#: src/components/home-company-ideas.tsx
+msgctxt "YG5RuA"
+msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
+msgstr "Chaque offre d’emploi a sa propre page : le travail, le salaire et les critères, avec les leçons qui y préparent."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "suuSFv"
+msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
+msgstr "Une offre d’emploi sur la page d’une entreprise : le salaire, le travail et les critères, avec les leçons qui y préparent."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "AaZazU"
+msgid "The plan to get ready for it, ending in a practice interview."
+msgstr "Le plan de préparation, qui se termine par un entretien d’entraînement."
+
+#. Under what a company's job page has. A “check” is the mark beside a skill on somebody's own page.
+#: src/components/home-company-ideas.tsx
+msgctxt "Mvsh0P"
+msgid "A check on someone’s skill means they passed a test on it, on their own."
+msgstr "Une coche à côté d’une compétence sur la page de quelqu’un signifie que cette personne a réussi un test sur cette compétence, de son côté."
+
+#. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "h32LwN"
+msgid "Your products <em>and your people.</em>"
+msgstr "Tes produits <em>et tes équipes.</em>"
+
+#. Under “Your products and your people.”
+#: src/components/home-company-ideas.tsx
+msgctxt "tSF80v"
+msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
+msgstr "Ta page sur Zoonk explique à quoi sert chaque produit, qui travaille avec toi et où te trouver ailleurs."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "uVxzY9"
+msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
+msgstr "La page sur Zoonk d’une appli de réservation : son site web et ses liens, ainsi que l’utilité de chacun de ses produits."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "tx0jN7"
+msgid "The people who work at the booking app, with their jobs."
+msgstr "Les personnes qui travaillent pour l’appli de réservation et leurs postes."
+
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
 msgctxt "F1lAnQ"
@@ -253,9 +295,9 @@ msgstr "Ils décrivent un problème ou ajoutent une photo. Ton académie leur pr
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "PqEqaF"
-msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "La zone de saisie à la fin de l’académie d’un magasin de vélos, avec une photo jointe."
+msgctxt "AYBytf"
+msgid "A bike shop’s academy, where someone typed their problem and added a photo."
+msgstr "L’académie d’un magasin de vélos, où quelqu’un a saisi son problème et ajouté une photo."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -323,30 +365,6 @@ msgctxt "4IedOr"
 msgid "The people learning, with their emails and the lessons they finished."
 msgstr "Les personnes qui apprennent, avec leurs adresses e-mail et les leçons qu’elles ont terminées."
 
-#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "LseDF-"
-msgid "Hire people who <em>already know it.</em>"
-msgstr "Recrute des personnes <em>déjà formées.</em>"
-
-#. Under “Hire people who already know it.”
-#: src/components/home-ideas.tsx
-msgctxt "s3T80E"
-msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
-msgstr "Chaque offre d’emploi est accompagnée d’un plan de préparation, pour que les candidats arrivent en connaissant ton produit."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "i-9K7-"
-msgid "A job opening on a company’s page."
-msgstr "Une offre d’emploi sur la page d’une entreprise."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "AaZazU"
-msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "Le plan de préparation, qui se termine par un entretien d’entraînement."
-
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx
 msgctxt "ejEGdx"
@@ -355,8 +373,8 @@ msgstr "Accueil"
 
 #. Answers “Can I use my own AI?” on the companies' prices page. {lesson} is a price, such as $0.10.
 #: src/components/price-questions.tsx
-msgctxt "pcXdZT"
-msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and a finished one costs {lesson}, like any other. No AI tool? We write the lessons for you."
+msgctxt "wsXjH6"
+msgid "Yes. Connect Claude, ChatGPT, Grok or Muse. It can write and change your lessons, update your page and tell you what people struggle with, and you approve every change. Lessons it writes cost nothing to write, and each completed one costs {lesson}, like any other. No AI tool? We write the lessons for you."
 msgstr "Oui. Connecte Claude, ChatGPT, Grok ou Muse. L’IA peut préparer et modifier tes leçons, mettre à jour ta page et t’indiquer ce qui pose problème aux gens, et tu approuves chaque changement. La préparation des leçons par l’IA ne coûte rien, et une leçon terminée coûte {lesson}, comme les autres. Tu n’as pas d’outil d’IA ? On prépare les leçons pour toi."
 
 #. A company asking whether the AI it already uses, such as Claude, can write its lessons and run its page.

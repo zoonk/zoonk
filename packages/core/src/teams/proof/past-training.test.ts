@@ -3,6 +3,7 @@ import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { anEmail } from "../_test-utils/an-email";
 import { ask, get } from "../_test-utils/ask-teams";
 import { innerTeams } from "../_test-utils/capabilities";
 import { makeGermanWorld } from "../_test-utils/german-world";
@@ -15,7 +16,7 @@ import { giveMissing } from "../work/give-missing";
 import { correctProof } from "./correct-proof";
 import { keepPastList, startStrangers } from "./keep-past-list";
 import { listPastLists } from "./list-past-lists";
-import { addPastTraining, readPastTraining } from "./past-training";
+import { addPastTraining, readPastTraining, sayWhoIsOnList } from "./past-training";
 import { undoPastTraining } from "./undo-past-training";
 
 const START = innerTeams("startPastTraining");
@@ -85,9 +86,11 @@ describe("records of people the company doesn't have", () => {
 
     const people = await get(world, { capability: readPeopleList, sent: { listId: peopleId } });
 
-    expect(people.added.map(({ name }) => name)).toStrictEqual(["Paula Nobody"]);
+    expect(people.needEmail.map(({ name }) => name)).toStrictEqual(["Paula Nobody"]);
 
-    await world.db.insert(tables.teamsPeople).values({ approvedAt: NOW, name: "Paula Nobody" });
+    await world.db
+      .insert(tables.teamsPeople)
+      .values({ approvedAt: NOW, email: anEmail(), name: "Paula Nobody" });
 
     const later = await get(world, { capability: readPastTraining, sent: { listId: waiting?.id } });
 
@@ -104,6 +107,33 @@ describe("records of people the company doesn't have", () => {
     ).resolves.toStrictEqual({ added: 1 });
 
     await expect(readWaiting(world)).resolves.toStrictEqual([]);
+  });
+
+  it("count for whoever somebody says they are, and never for somebody who left", async () => {
+    const world = await makeTeamsWorld();
+    const { former, noah } = world.people;
+    const listId = await start(world);
+    const strangerId = "paula nobody";
+
+    const say = (personId: string) =>
+      ask(world, { capability: sayWhoIsOnList, sent: { listId, personId, strangerId } });
+
+    await expect(say(former.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(say(noah.id)).resolves.toMatchObject({ status: "ready" });
+
+    const plan = await get(world, { capability: readPastTraining, sent: { listId } });
+    const places = Object.fromEntries(plan.kinds.map(({ key }) => [key, null]));
+
+    expect(plan.strangers).toStrictEqual([]);
+
+    await expect(
+      get(world, { capability: addPastTraining, sent: { listId, places } }),
+    ).resolves.toStrictEqual({ added: 4 });
+
+    await expect(say(noah.id)).resolves.toStrictEqual({
+      reason: "alreadyAdded",
+      status: "refused",
+    });
   });
 
   it("are kept only when somebody says so, until they say no", async () => {
@@ -130,7 +160,10 @@ describe("last year's training", () => {
     const listId = await start(world);
     const plan = await get(world, { capability: readPastTraining, sent: { listId } });
 
-    expect(plan).toMatchObject({ doubts: [], isAdded: false, strangers: ["Paula Nobody"] });
+    expect(plan).toMatchObject({
+      isAdded: false,
+      strangers: [{ id: "paula nobody", name: "Paula Nobody" }],
+    });
 
     const keyOf = (title: string) => plan.kinds.find((kind) => kind.title === title)?.key ?? "";
 

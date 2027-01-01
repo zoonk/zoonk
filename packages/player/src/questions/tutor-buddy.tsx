@@ -1,40 +1,13 @@
 "use client";
 
-import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
 import { useTaskAsideShown } from "@zoonk/learn/_components/task-header";
-import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
-import { createContext, use, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { getLessonFocusTarget } from "../lesson/_utils/lesson-focus";
 import { type LessonQuestionContext } from "./lesson-question-context";
-import { type LessonQuestionNavigation } from "./lesson-question-navigation";
 import { LessonQuestionDrawer } from "./lesson-question-panel";
 import { useLessonQuestionController } from "./lesson-question-provider";
-import { type OfferedSuggestion } from "./lesson-question-state";
 import { isSameDraftContext } from "./lesson-question-state-helpers";
-
-export type TutorBuddy = {
-  ask: (question: OfferedSuggestion) => void;
-  close: () => void;
-  consulted: boolean;
-  context: LessonQuestionContext;
-  docked: boolean;
-  drawerOpen: boolean;
-  identity: TutorIdentity;
-  navigation: LessonQuestionNavigation;
-  /** Fills the composer with the suggestion, for the learner to send. */
-  open: (suggestion?: LessonScreenSuggestion) => void;
-  /** Opened on this screen, by any of its entries. */
-  opened: boolean;
-  /** For a button that opens it: a sheet is a dialog; docked beside the lesson, it is none. */
-  popup: "dialog" | undefined;
-  suggests: boolean;
-};
-
-const TutorBuddyContext = createContext<TutorBuddy | null>(null);
-
-export function useTutorBuddy(): TutorBuddy | null {
-  return use(TutorBuddyContext);
-}
+import { type TutorBuddy, TutorBuddyContext } from "./tutor-buddy-context";
 
 export function TutorBuddyProvider({
   children,
@@ -59,7 +32,7 @@ export function TutorBuddyProvider({
     setShown({ opened: false, visit });
   }
 
-  const { chooseSuggestion, close, open, state, suggestions } = controller;
+  const { close, open, state } = controller;
 
   const askAbout = controller.ask;
   const hasConversation = state.questions.length > 0 || state.creating !== null || state.hasMore;
@@ -89,23 +62,15 @@ export function TutorBuddyProvider({
       drawerOpen,
       identity,
       navigation,
-      open: (suggestion) => {
+      open: () => {
         setShown({ opened: true, visit });
         open(context, { keepDraft: asideShown });
-        const offered = suggestions.find(({ id }) => id === suggestion);
-
-        if (offered) {
-          chooseSuggestion({ question: offered.label, suggestion: offered.id });
-        }
       },
-      opened: shown.opened,
-      popup: asideShown ? undefined : "dialog",
       suggests: suggests && state.questions.length === 0,
     };
   }, [
     askAbout,
     asideShown,
-    chooseSuggestion,
     close,
     consulted,
     context,
@@ -114,10 +79,8 @@ export function TutorBuddyProvider({
     identity,
     navigation,
     open,
-    shown.opened,
     state.context,
     state.questions,
-    suggestions,
     suggests,
     visit,
   ]);

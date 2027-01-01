@@ -149,12 +149,16 @@ struct UpNextWords: View {
   var body: some View {
     let shown = title ?? stop.displayTitle
 
-    StopStageWords(
-      kind: stop.learnKind, title: held?.title ?? shown,
-      line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
-      facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
-      leadsToRow: held == nil && stop.explainsReviews,
-      namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
+    if isReady, !failed, held == nil, writing == nil {
+      UpNextCover(cover: stop.cover(title: title, line: line))
+    } else {
+      StopStageWords(
+        kind: stop.learnKind, title: held?.title ?? shown,
+        line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
+        facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
+        leadsToRow: held == nil && stop.explainsReviews,
+        namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
+    }
   }
 
   /// A lesson says what it teaches on the row that led here and on its first screen.
@@ -165,8 +169,11 @@ struct UpNextWords: View {
 
   /// How long it takes and how many questions it asks, once they're known.
   private var facts: String? {
-    let parts = [stop.minutes.map { studyDuration(minutes: $0) }, stop.questionCount]
-      .compactMap(\.self)
+    let parts = [
+      stop.kind == .lesson ? nil : stop.minutes.map { studyDuration(minutes: $0) },
+      stop.questionCount,
+    ]
+    .compactMap(\.self)
     return parts.isEmpty ? nil : parts.joinedFacts()
   }
 }
@@ -240,6 +247,8 @@ struct UpNextActions: View {
   var failed = false
   /// The stop is being written: Start keeps its place, disabled, so nothing moves when it's ready.
   var isWaiting = false
+  /// When these took the place of another button, whose late press must not land on them.
+  var arrivedAt: ContinuousClock.Instant?
   let start: () -> Void
 
   var body: some View {
@@ -252,20 +261,22 @@ struct UpNextActions: View {
     }
 
     if failed, let skip {
-      BusyButton(isBusy: skip.isRunning, action: skip.run) {
+      BusyButton(isBusy: skip.isRunning, action: { press(skip.run) }) {
         Text(
-          "Skip", tableName: "Today",
+          "Skip", tableName: "Home",
           comment: "Leaves out a long task, such as a mock exam, and goes on to the next lessons.")
       }
       .buttonStyle(.outline)
       .disabled(isBusy)
     }
 
-    BusyButton(isBusy: isBusy, action: start) {
+    BusyButton(isBusy: isBusy, action: { press(start) }) {
       if failed {
         Text(
           "Try again", tableName: "Session",
           comment: "Starts writing a lesson that didn't finish")
+      } else if stop.kind == .trickster {
+        Text("Fight", tableName: "Session", comment: "Starts a fight with the Trickster")
       } else if stop.status == .active {
         Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       } else {
@@ -275,13 +286,19 @@ struct UpNextActions: View {
       }
     }
     .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
     .disabled(isWaiting || skip?.isRunning == true)
+  }
+
+  private func press(_ action: () -> Void) {
+    if !SecondTap.cameUnseen(at: arrivedAt) { action() }
   }
 }
 
 extension GoalStop {
-  /// An instrument's Review is a set to play, which has no questions to explain.
-  var explainsReviews: Bool { kind == .review && questions != nil }
+  /// An instrument's Review is a set to play, which has no questions to explain, and an easier round
+  /// isn't timed by what fades.
+  var explainsReviews: Bool { kind == .review && questions != nil && easier != true }
 
   var lineStop: StopsLine.Stop {
     switch status {
@@ -289,6 +306,24 @@ extension GoalStop {
     case .known: StopsLine.Stop(.known, kind: learnKind)
     case .skipped: StopsLine.Stop(.skipped, kind: learnKind)
     case .active, .later, .todo: StopsLine.Stop(.later, kind: learnKind)
+    }
+  }
+}
+
+struct UpNextCover: View {
+  let cover: StudyCover
+  @ScaledMetric(relativeTo: .body) private var lineWidth = 320.0
+
+  var body: some View {
+    Stage(title: cover.title) {
+      cover.art.tile(height: 176)
+        .frame(maxWidth: 256)
+    } readouts: {
+      Text(verbatim: cover.line)
+        .stageLabel()
+        .foregroundStyle(.mutedForeground)
+        .balancedLines()
+        .frame(maxWidth: lineWidth)
     }
   }
 }

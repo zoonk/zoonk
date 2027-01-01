@@ -1,7 +1,8 @@
+import { DoorSkeleton } from "@/components/join/door-page";
 import { InvitationScreen } from "@/components/join/invitation-screen";
 import { AlreadyIn, LinkEnded } from "@/components/join/link-ended";
 import { OldInvitation } from "@/components/join/old-invitation";
-import { StepPage } from "@/components/steps/step-page";
+import { OtherAccount } from "@/components/join/other-account";
 import {
   MY_COMPANY_PATH,
   NEXT_PARAM,
@@ -58,14 +59,32 @@ async function Invitation({ params, searchParams }: Props) {
     return <LinkEnded loginHref={getLoginPath({ locale, next: MY_COMPANY_PATH })} />;
   }
 
+  const { company, otherAccount } = invitation;
+
+  if (otherAccount) {
+    const t = await getExtracted();
+
+    return (
+      <OtherAccount
+        company={company}
+        nextHref={getPathname({ href: here, locale })}
+        signedInAs={otherAccount.signedInAs}
+        title={t({
+          description:
+            "Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.",
+          message: "This invitation is for {email}",
+          values: { email: otherAccount.isFor },
+        })}
+      />
+    );
+  }
+
   return (
     <InvitationScreen
-      company={invitation.company}
+      company={company}
       loginHref={getLoginPath({ locale, next: here })}
       name={invitation.name}
       next={next}
-      pageHref={getPathname({ href: here, locale })}
-      signedInAs={invitation.signedInAs}
       startsOn={invitation.startsOn}
       token={token}
       waits={invitation.waits}
@@ -76,7 +95,7 @@ async function Invitation({ params, searchParams }: Props) {
 
 export default function InvitationPage(props: Props) {
   return (
-    <Suspense fallback={<StepPage title="" />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Invitation {...props} />
     </Suspense>
   );

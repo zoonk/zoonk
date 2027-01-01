@@ -13,6 +13,7 @@ export const noToARaise: ReadySituation = {
     person: {
       about: "calm, and he means it",
       age: 36,
+      face: "no-to-a-raise",
       gender: "man",
       name: "Omar Haddad",
       relation: "three years on your team",
@@ -85,5 +86,6 @@ export const noToARaise: ReadySituation = {
       "“You should be glad to have a job”",
     ],
   },
+  picture: "piggy bank",
   team: "leads",
 };

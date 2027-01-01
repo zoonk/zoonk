@@ -49,6 +49,7 @@ import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { lessonMarksWorkflow } from "../marks/lesson-marks-workflow";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
+import { goalCoversWorkflow } from "./lesson-covers-workflow";
 import * as pictures from "./mark-and-draw";
 import * as progress from "./steps/lesson-progress-step";
 import * as finishing from "./steps/lesson-ready-steps";
@@ -328,7 +329,10 @@ describe(lessonContentWorkflow, () => {
     ).resolves.toMatchObject({ contentStatus: "completed" });
 
     // It's open, and its review isn't in yet.
-    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 800_000 });
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [],
+      reserved: 1_200_000,
+    });
 
     // What the first run planned is kept, so only what the good one wrote and had reviewed is paid, once.
     await settleStarted((holdId) => spendOn(holdId, 30_000));
@@ -460,6 +464,33 @@ describe(lessonContentWorkflow, () => {
     expect(generateLessonSpec).toHaveBeenCalledOnce();
     expect(writeLessonDraft).toHaveBeenCalledOnce();
   });
+
+  it.each(["written", "failed"] as const)(
+    "asks for the covers its plan's lessons owe once its writing ends %s, since planning it can split it",
+    async (end) => {
+      const { goal, lesson } = await plannedLesson();
+
+      if (end === "failed") {
+        vi.mocked(writeLessonDraft).mockRejectedValue(new Error("No draft"));
+      }
+
+      await lessonContentWorkflow({
+        analytics: { goalId: goal.id },
+        lessonId: lesson.id,
+        planGoalId: goal.id,
+        planManifest: await createPlanGenerationManifest({
+          goalId: goal.id,
+          lessonIds: [lesson.id],
+        }),
+      }).catch(() => null);
+
+      expect(generateLessonSpec).toHaveBeenCalledOnce();
+
+      expect(start).toHaveBeenCalledWith(goalCoversWorkflow, [
+        expect.objectContaining({ goalId: goal.id }),
+      ]);
+    },
+  );
 
   it.each(["plan", "draft"] as const)(
     "writes a guest's own lesson when they make an account during its %s",

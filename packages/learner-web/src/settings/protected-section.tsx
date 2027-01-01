@@ -13,7 +13,7 @@ export async function ProtectedSection({
   const session = await getLearnerSession();
 
   if (!session || (session.user.isAnonymous && !allowGuests)) {
-    return <AuthGate bar next={next} />;
+    return <AuthGate next={next} />;
   }
 
   return children;

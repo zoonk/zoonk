@@ -1,38 +1,31 @@
-import { StepPage } from "@/components/steps/step-page";
+import { DoorPage } from "@/components/join/door-page";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { CurrentPageLoginAnchor } from "@zoonk/learner-web/components/current-page-login-link";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 
 export async function SignInGate({
+  company,
   how,
-  mark,
   title,
 }: {
-  /** In place of the ways to log in, for whoever may think they need something else. */
+  company?: React.ComponentProps<typeof DoorPage>["company"];
+  /** In place of the ways to log in, where only one email will do. */
   how?: string;
-  mark?: React.ReactNode;
   title?: string;
 }) {
   const t = await getExtracted();
 
   return (
-    <StepPage
-      bar={
-        <BottomBar>
-          <BottomBarActions>
-            <EnterLink href="/login" link={CurrentPageLoginAnchor}>
-              {t("Continue")}
-            </EnterLink>
-          </BottomBarActions>
-        </BottomBar>
-      }
-      mark={mark}
+    <DoorPage
+      company={company}
+      line={how ?? t("With Google, Apple or a code we send to your email.")}
+      picture={company ? null : getSticker("key")}
       title={title ?? t("Log in to continue")}
     >
-      <p className="text-muted-foreground">
-        {how ?? t("With Google, Apple or a code we send to your email.")}
-      </p>
-    </StepPage>
+      <EnterLink href="/login" link={CurrentPageLoginAnchor} size="lg">
+        {t("Continue")}
+      </EnterLink>
+    </DoorPage>
   );
 }

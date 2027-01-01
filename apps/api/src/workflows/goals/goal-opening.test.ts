@@ -1335,7 +1335,13 @@ describe("a learn goal's opening", () => {
     });
   });
 
-  it("writes a language's opening while its graph is written when the Library has no band to start in", async () => {
+  it("writes a language's opening while its graph is written when the Library has no band to start in, after a run that holds its course", async () => {
+    const claim = outlineSteps.claimCourseOutlineStep;
+
+    vi.spyOn(outlineSteps, "claimCourseOutlineStep")
+      .mockResolvedValueOnce({ tags: [], value: "running" })
+      .mockImplementation(claim);
+
     const { goal } = await newGoal({
       details: { answered: ["reason", "level"], level: "basic" },
       kind: "language",
@@ -1493,7 +1499,7 @@ describe("a learn goal's opening", () => {
           planId: plan.id,
           position: 0,
           skillId: skill.id,
-          stage: 1,
+          stageId: 1,
           status: "todo",
           titleSnapshot: skill.name,
         });

@@ -53,12 +53,6 @@ msgid "Your public page"
 msgstr "公開ページ"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-#: src/app/auth/[locale]/connect/page.tsx
-msgctxt "uk2aYJ"
-msgid "Which company?"
-msgstr "どの企業ですか？"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "wdrFbL"
 msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr "{tool}はページやコース、お客さまからの質問と、お客さまが共有した名前やメールアドレスを確認できます。編集案を提案できますが、チームが承認するまで変更は反映されません。"
@@ -70,14 +64,20 @@ msgid "For your team, {tool} can read your courses, your documents and how each 
 msgstr "チーム向けには、{tool}がコース、文書、各コースの進み具合を読み取れます。オーナーが許可しない限り、名前は表示されません。コースの提案もできますが、人が承認するまで誰にも届きません。"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "接続する"
+#: src/app/auth/[locale]/connect/page.tsx
+msgctxt "uk2aYJ"
+msgid "Which company?"
+msgstr "どの企業ですか？"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "接続する"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"
@@ -151,10 +151,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "使い捨てのメールアドレスは使えません。別のメールアドレスを使ってください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "ログインできませんでした。もう一度お試しください。"
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -202,11 +201,11 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
 
-#. On the login of somebody who opened the link their company sent, and may have no email from work.
-#: src/app/auth/[locale]/login/login-screen.tsx
-msgctxt "hjrjuh"
-msgid "Your own email is fine, or your phone’s Google or Apple account."
-msgstr "個人のメールアドレスでも、スマホで使っているGoogleやAppleのアカウントでも大丈夫です。"
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "前回使用"
 
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
@@ -223,6 +222,27 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "続けると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したことになります。"
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "そのパスキーは削除されています。別の方法でログインしてください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "ログインできませんでした。もう一度お試しください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "JnEsjV"
+msgid "This device can’t use passkeys right now. Log in another way."
+msgstr "このデバイスでは現在パスキーを使用できません。別の方法でログインしてください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "パスキーでログイン"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -237,6 +257,33 @@ msgstr "Appleで続ける"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>に送信したコードを入力してください。"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "スキップ"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "パスキーを作成"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "次回からすばやくログイン"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "顔認証、指紋認証、または画面ロックを使います。"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -263,6 +310,36 @@ msgstr "何とお呼びすればいいですか？"
 msgctxt "CjpGzJ"
 msgid "Create your profile"
 msgstr "プロフィールを作成する"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username}はすでに使われています"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "3〜30文字。使えるのは英字a〜z、数字、アンダースコアのみです。"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username}は使用できます"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "ユーザー名"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "このユーザー名はウェブアドレスにはできません"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "サブスクリプションに登録すると"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

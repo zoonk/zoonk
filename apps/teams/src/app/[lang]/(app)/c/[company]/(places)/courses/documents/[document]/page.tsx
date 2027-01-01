@@ -1,6 +1,10 @@
+import { DocumentMenu } from "@/components/courses/document-menu";
 import { DocumentPage, OpenFile } from "@/components/courses/document-page";
+import { DocumentUses } from "@/components/courses/document-uses";
+import { DocumentPage as DrawnPage } from "@/components/look/document-page";
+import { ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
-import { getDocumentPage } from "@/lib/my-trainings";
+import { getDocumentPage, getDocuments, getTrainings } from "@/lib/my-trainings";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { DOCUMENTS_PATH } from "@/lib/training-paths";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
@@ -33,15 +37,37 @@ async function readPage({ params, searchParams }: Props) {
 async function Document(props: Props) {
   const [t, { company, documentId, seen }] = await Promise.all([getExtracted(), readPage(props)]);
 
+  const [documents, trainings] = await Promise.all([
+    getDocuments(company).then(readyOrMissing),
+    getTrainings(company).then(readyOrMissing),
+  ]);
+
+  const document = documents.find(({ id }) => id === documentId);
+
+  const courses = trainings.filter(({ id }) =>
+    document?.courses.some((course) => course.id === id),
+  );
+
   return (
     <PlaceChildPage
       actions={
-        seen.isFile && (
-          <OpenFile company={company} documentId={documentId} page={seen.page?.number ?? 1} />
-        )
+        <>
+          {seen.isFile && (
+            <OpenFile company={company} documentId={documentId} page={seen.page?.number ?? 1} />
+          )}
+          {document && <DocumentMenu company={company} document={document} />}
+        </>
       }
       back={{ href: getCompanyPath(company, DOCUMENTS_PATH), label: t("Documents") }}
-      title={seen.title}
+      header={
+        <ThingHead
+          art={<DrawnPage className="aspect-3/4 h-[72%] w-auto" />}
+          picture={null}
+          title={seen.title}
+        >
+          {document && <DocumentUses company={company} courses={courses} document={document} />}
+        </ThingHead>
+      }
     >
       <DocumentPage company={company} documentId={documentId} seen={seen} />
     </PlaceChildPage>

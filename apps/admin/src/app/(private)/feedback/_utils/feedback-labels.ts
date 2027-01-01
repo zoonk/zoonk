@@ -24,6 +24,7 @@ export const feedbackStatusLabels: Record<FeedbackStatus, string> = {
 };
 
 const feedbackReportTypeLabels: Record<FeedbackReportType, string> = {
+  birthYear: "Wrong birth year",
   saveFailure: "Save problem",
 };
 

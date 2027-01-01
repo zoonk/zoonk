@@ -1,16 +1,15 @@
 import { CompanyRootPage } from "@/components/app/company-page";
-import { LooseTrainings } from "@/components/required/loose-trainings";
-import { ReadyToGive, RecordRows, RequiredList } from "@/components/required/required-list";
+import { RequiredBar } from "@/components/required/required-bar";
+import {
+  RequiredCovers,
+  RequiredSkeleton,
+  RequiredStart,
+} from "@/components/required/required-covers";
 import { getMyPlace } from "@/lib/my-company";
-import { getLawsPath } from "@/lib/required-paths";
-import { getLawList, getRequired, getSentCertificates } from "@/lib/required-reads";
+import { getSettings } from "@/lib/reads";
+import { getRequired, getSentCertificates } from "@/lib/required-reads";
 import { getRequiredTitle } from "@/lib/required-words";
-import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { PlusIcon } from "lucide-react";
 import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/c/[company]/required">;
@@ -19,60 +18,38 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: await getRequiredTitle() };
 }
 
-async function Required({ params }: Pick<Props, "params">) {
-  const [t, { address }] = await Promise.all([
-    getExtracted(),
-    getMyPlace({ params, place: "required" }),
-  ]);
+async function readRequired({ params }: Pick<Props, "params">) {
+  const { address, color } = await getMyPlace({ params, place: "required" });
 
-  const [{ given: _given, ...required }, { sections }, sent] = await Promise.all([
+  const [required, sent, { country, region }] = await Promise.all([
     getRequired(address),
-    getLawList(address),
     getSentCertificates(address),
+    getSettings(address),
   ]);
 
-  if (required.trainings.length > 0) {
-    return <RequiredList company={address} sections={sections} sent={sent.length} {...required} />;
-  }
+  return { address, color, place: { country, region }, required, sent };
+}
 
-  return (
-    <>
-      <LearnLink
-        className={buttonVariants({ className: "self-start", size: "lg" })}
-        href={getLawsPath(address)}
-      >
-        {t({
-          description: "A button. Opens the list of the laws on training where a company is.",
-          message: "See the training laws",
-        })}
-      </LearnLink>
-      <LooseTrainings company={address} loose={required.loose} today={required.today} />
-      <ReadyToGive company={address} sections={sections} />
-      <RecordRows company={address} sent={sent.length} />
-    </>
+async function Required({ params }: Pick<Props, "params">) {
+  const { address, color, place, required } = await readRequired({ params });
+
+  return required.trainings.length > 0 ? (
+    <RequiredCovers color={color} company={address} {...required} />
+  ) : (
+    <RequiredStart company={address} place={place} />
   );
 }
 
-/** With the list and never before it: whichever came first would hold back the other. */
-async function Add({ params }: Pick<Props, "params">) {
-  const [t, { address }] = await Promise.all([
-    getExtracted(),
-    getMyPlace({ params, place: "required" }),
-  ]);
-
-  await Promise.all([getRequired(address), getLawList(address), getSentCertificates(address)]);
+/** With the covers and never before them: whichever came first would hold back the other. */
+async function Bar({ params }: Pick<Props, "params">) {
+  const { address, required, sent } = await readRequired({ params });
 
   return (
-    <LearnLink
-      className={buttonVariants({ size: "sm", variant: "outline" })}
-      href={getLawsPath(address)}
-    >
-      <PlusIcon aria-hidden="true" data-icon="inline-start" />
-      {t({
-        description: "A button. Opens the laws on training a company can add to its list.",
-        message: "Add",
-      })}
-    </LearnLink>
+    <RequiredBar
+      company={address}
+      hasTrainings={required.trainings.length > 0}
+      sent={sent.length}
+    />
   );
 }
 
@@ -83,11 +60,11 @@ export default async function RequiredPage({ params }: Props) {
     <Suspense
       fallback={
         <CompanyRootPage title={title}>
-          <RowsSkeleton />
+          <RequiredSkeleton />
         </CompanyRootPage>
       }
     >
-      <CompanyRootPage action={<Add params={params} />} title={title}>
+      <CompanyRootPage action={<Bar params={params} />} title={title}>
         <Required params={params} />
       </CompanyRootPage>
     </Suspense>

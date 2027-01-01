@@ -8,10 +8,10 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.home.FakeLearnApi
+import com.zoonk.android.feature.home.LearnRead
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.feature.player.LessonWriting
-import com.zoonk.android.feature.today.FakeTodayApi
-import com.zoonk.android.feature.today.TodayRead
-import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.ApiJson
 import com.zoonk.api.StopWritingAnswer
@@ -33,26 +33,26 @@ class GoalStopStoreTest {
     private val ana = AuthenticatedSession("ana", "token-a", "local-a")
     private val signedIn = FakeSession(ana)
     private val api = FakeGoalStopApi()
-    private lateinit var today: TodayStore
+    private lateinit var home: LearnStore
     private val shown = studyNext("mid-block-review-later")
-    private val lesson = shown.next!!.let { it.ref(TODAY_GOAL) }
+    private val lesson = shown.next!!.let { it.ref(LEARN_GOAL) }
 
     private fun test(body: suspend TestScope.(GoalStopStore) -> Unit) =
         runTest(UnconfinedTestDispatcher()) {
             val cache = AppCache(signedIn, backgroundScope)
-            today = TodayStore(FakeTodayApi(listOf(todayResponse("mid-block"))), cache, backgroundScope, { "UTC" })
-            today.today.refresh()
-            body(GoalStopStore(api, cache, today) { "UTC" })
+            home = LearnStore(FakeLearnApi(listOf(learnResponse("mid-stage"))), cache, backgroundScope, { "UTC" })
+            home.learn.refresh()
+            body(GoalStopStore(api, cache, home) { "UTC" })
         }
 
-    private fun shownNext() = (today.today.state.value.value as TodayRead.Day).next
+    private fun shownNext() = (home.learn.state.value.value as LearnRead.Day).next
 
     @Test
     fun aStartNamesItsStopAndOpensItsScreen() =
         test { stops ->
             val result = stops.start(lesson)
 
-            assertEquals(TODAY_GOAL to GoalStopStartInput(lesson.key, "UTC"), api.starts.single())
+            assertEquals(LEARN_GOAL to GoalStopStartInput(stopKey = lesson.key, timeZone = "UTC"), api.starts.single())
             val route = AppRoute.QuestionBlock(SESSION.toString(), FakeGoalStopApi.BLOCK.toString())
             assertEquals(MutationResult.Done(StopStart.Open(route)), result)
         }
@@ -72,7 +72,7 @@ class GoalStopStoreTest {
             api.start = {
                 throw StopWritingAnswer(GoalStopWriting("run-1", GoalStopWriting.Kind.QUESTIONS, GoalStopWriting.Status.PREPARING))
             }
-            val waiting = AppRoute.Session(TODAY_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-1")
+            val waiting = AppRoute.Session(LEARN_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-1")
             assertEquals(MutationResult.Done(StopStart.Open(waiting)), stops.start(lesson))
 
             stops.start(lesson, afterWriting = true)
@@ -96,7 +96,7 @@ class GoalStopStoreTest {
             val shown = mutableListOf<Any>()
             ShownFailures.reporter = { shown += it }
             try {
-                val waiting = AppRoute.Session(TODAY_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-2")
+                val waiting = AppRoute.Session(LEARN_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-2")
                 assertEquals(MutationResult.Done(StopStart.Open(waiting)), stops.start(lesson, afterWriting = true))
                 assertEquals(listOf(true, null), api.starts.map { it.second.afterWriting })
                 assertEquals(emptyList<Any>(), shown)
@@ -110,13 +110,13 @@ class GoalStopStoreTest {
         test { stops ->
             val start = api.start
             api.start = { throw ApiException(ApiError.Unavailable, "LESSON_SET_ASIDE", 409) }
-            val held = AppRoute.Session(TODAY_GOAL.toString(), lesson.key)
+            val held = AppRoute.Session(LEARN_GOAL.toString(), lesson.key)
             assertEquals(MutationResult.Done(StopStart.Open(held)), stops.start(lesson))
-            assertEquals(LessonWriting.SetAside, stops.refusal(TODAY_GOAL, lesson.key))
+            assertEquals(LessonWriting.SetAside, stops.refusal(LEARN_GOAL, lesson.key))
 
             api.start = start
             stops.start(lesson)
-            assertNull(stops.refusal(TODAY_GOAL, lesson.key))
+            assertNull(stops.refusal(LEARN_GOAL, lesson.key))
         }
 
     @Test
@@ -135,7 +135,7 @@ class GoalStopStoreTest {
     @Test
     fun aSkipShowsWhatComesNextAndHandsOverTheStoryOfTheBlockItEnded() =
         test { stops ->
-            val story = """{"beats":[],"completionId":"$TODAY_GOAL","version":1}"""
+            val story = """{"beats":[],"completionId":"$LEARN_GOAL","version":1}"""
             api.skip =
                 {
                     FakeGoalStopApi.skipped(
@@ -145,11 +145,11 @@ class GoalStopStoreTest {
                 }
 
             val skipped = (stops.skip(lesson) as MutationResult.Done).value
-            assertEquals(TODAY_GOAL to GoalStopSkipInput(lesson.key, "UTC"), api.skips.single())
+            assertEquals(LEARN_GOAL to GoalStopSkipInput(stopKey = lesson.key, timeZone = "UTC"), api.skips.single())
             assertEquals(studyNext("mock-next"), shownNext())
 
             val told: StudyCompletionStory = skipped.story!!
-            val route = stops.tell(TODAY_GOAL, told) as AppRoute.Session
+            val route = stops.tell(LEARN_GOAL, told) as AppRoute.Session
             assertEquals(told, stops.story(route.storyId!!))
 
             signedIn.session = AuthenticatedSession("bia", "token-b", "local-b")
@@ -159,8 +159,8 @@ class GoalStopStoreTest {
     @Test
     fun askingForWhatsNextShowsItBeingWritten() =
         test { stops ->
-            stops.prepare(TODAY_GOAL)
-            assertEquals(listOf(TODAY_GOAL), api.prepared)
+            stops.prepare(LEARN_GOAL)
+            assertEquals(listOf(LEARN_GOAL), api.prepared)
             assertEquals(true, (shownNext() as? GoalNextView.Preparing)?.writing)
         }
 

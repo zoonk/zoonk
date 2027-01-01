@@ -2,8 +2,8 @@ name: Build Apps
 
 # Puts a release's iPhone and Android apps in TestFlight and Play's internal testing: `gh workflow
 # run apps-build.yml --ref v2.14.0`. It runs only for a release about to go to the stores, since
-# most never do and the iPhone app is slow to build. apps-submit.yml sends a tested build to
-# everyone.
+# most never do. The iPhone app comes compiled from apple.yml. apps-submit.yml sends a tested build
+# to everyone.
 on:
   workflow_dispatch:
     inputs:
@@ -41,14 +41,57 @@ jobs:
             scripts/deploy/app-release.mts
             scripts/deploy/config.mts
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-      - id: release
+      - &release
+        id: release
         run: node scripts/deploy/app-release.mts
 
+  # Works out the version itself instead of waiting for it, since the Mac waits for this.
+  ios-needed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: app-testing
+    outputs:
+      needed: ${{ steps.store.outputs.needed }}
+    steps:
+      - name: Check out the store scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/setup-fastlane
+            scripts/deploy
+      - *node
+      - *release
+      - name: Set up fastlane
+        uses: ./.github/actions/setup-fastlane
+      - name: Look for this build in App Store Connect
+        id: store
+        env:
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          BUILD: ${{ steps.release.outputs.build }}
+          VERSION: ${{ steps.release.outputs.version }}
+        working-directory: scripts/deploy
+        run: bundle exec fastlane ios needed
+
+  # Beside the upload, so testers get the build at once. apps-submit.yml refuses one whose tests didn't pass.
+  ios-tests:
+    needs: ios-needed
+    if: needs.ios-needed.outputs.needed == 'true'
+    permissions:
+      # Restoring main's Swift packages reads its artifacts.
+      actions: read
+      contents: read
+    uses: ./.github/workflows/apple-tests.yml
+
   ios:
-    needs: version
+    needs: [version, ios-needed]
+    if: needs.ios-needed.outputs.needed == 'true'
     runs-on: xcode-27
     timeout-minutes: 90
     environment: app-testing
@@ -61,37 +104,62 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
       VERSION: ${{ needs.version.outputs.version }}
     steps:
+      # Almost half the files are results the evals saved, and a Mac is slow to write them.
       - name: Check out the release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          filter: blob:limit=100m
           persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/apps/evals/eval-results/
+          sparse-checkout-cone-mode: false
 
+      # Installing it takes longer than packaging the app, and only the upload needs it.
       - name: Set up fastlane
+        id: fastlane
+        background: true
         uses: ./.github/actions/setup-fastlane
 
-      - name: Look for this build in App Store Connect
-        id: store
-        env:
-          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-        working-directory: scripts/deploy
-        run: bundle exec fastlane ios needed
+      - parallel:
+          - name: Set up sentry-cli
+            uses: ./.github/actions/setup-sentry-cli
+          - name: Restore the app main compiled
+            id: app
+            uses: ./.github/actions/apple-store-app
 
-      # The build adds the app's translations with this package.
+      # Main has no app for a release published before its build ended, or one cut from another branch.
+      # So this compiles what changed since the last build main saved.
       - name: Set up the translation generator
-        if: steps.store.outputs.needed == 'true'
+        if: &compile steps.app.outputs.restored != 'true'
         uses: ./.github/actions/setup-workspace
         with:
           package: "@zoonk/i18n"
 
       - name: Restore the Swift packages and the API client
-        if: steps.store.outputs.needed == 'true'
+        if: *compile
         uses: ./.github/actions/apple-packages
+
+      - name: Restore the last build
+        if: *compile
+        uses: ./.github/actions/apple-last-build
+        with:
+          build: store
+
+      - name: Compile the app
+        if: *compile
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+        run: |
+          node apps/apple/scripts/reuse-build.mts
+          make -C apps/apple store-app store-sources
 
       - name: Install the store certificate and profile
         id: signing
-        if: steps.store.outputs.needed == 'true'
         env:
           APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -100,32 +168,22 @@ jobs:
           profile=$(sh apps/apple/scripts/store-signing.sh install)
           echo "profile=$profile" >> "$GITHUB_OUTPUT"
 
-      - name: Archive and export the app
-        if: steps.store.outputs.needed == 'true'
+      - name: Sign and export the app
         env:
           PROFILE: ${{ steps.signing.outputs.profile }}
-          XCODEBUILD_ARGUMENTS: >-
-            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
-            -onlyUsePackageVersionsFromResolvedFile
-            -skipPackageUpdates
-            COMPILER_INDEX_STORE_ENABLE=NO
         run: make -C apps/apple archive ipa
 
       - name: Upload debug symbols to Sentry
-        if: steps.store.outputs.needed == 'true'
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_CLI: https://github.com/getsentry/sentry-cli/releases/download/3.8.4/sentry-cli-Darwin-universal
-          SENTRY_CLI_SHA256: b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b
-        run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/sentry-cli" "$SENTRY_CLI"
-          echo "$SENTRY_CLI_SHA256  $RUNNER_TEMP/sentry-cli" | shasum -a 256 --check
-          chmod +x "$RUNNER_TEMP/sentry-cli"
-          "$RUNNER_TEMP/sentry-cli" debug-files upload --org zoonk --project zoonk-ios --include-sources \
-            apps/apple/DerivedData/Zoonk.xcarchive/dSYMs
+        run: >-
+          sentry-cli debug-files upload --org zoonk --project zoonk-ios
+          apps/apple/DerivedData/Zoonk.xcarchive/dSYMs apps/apple/DerivedData/StoreApp
+
+      - name: Wait for fastlane
+        wait: fastlane
 
       - name: Upload the app to TestFlight
-        if: steps.store.outputs.needed == 'true'
         env:
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
@@ -142,7 +200,9 @@ jobs:
   # Mac that built it costs far more than this runner, so the wait happens here. The run passes once
   # the build can be submitted.
   ios-processed:
-    needs: [version, ios]
+    needs: [version, ios-needed, ios]
+    # A build Apple already has skips the job above, and may still be processing.
+    if: ${{ !cancelled() && needs.ios-needed.result == 'success' && needs.version.result == 'success' && needs.ios.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: app-testing

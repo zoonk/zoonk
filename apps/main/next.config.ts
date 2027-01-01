@@ -28,7 +28,8 @@ const oldStartRedirects = localePrefixes.flatMap((prefix) => [
 /** `/help` is the address people guess for `/support`; the others are pages another one took over. */
 const movedPageRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/settings/appearance`, permanent: true, source: `${prefix}/language` },
-  { destination: `${prefix}/today`, permanent: true, source: `${prefix}/my` },
+  { destination: `${prefix}/learn`, permanent: true, source: `${prefix}/today` },
+  { destination: `${prefix}/learn`, permanent: true, source: `${prefix}/my` },
   { destination: `${prefix}/support`, permanent: true, source: `${prefix}/help` },
   ...["how-you-learn", "memory"].map((page) => ({
     destination: `${prefix}/settings/about-you`,
@@ -36,8 +37,9 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
     source: `${prefix}/settings/${page}`,
   })),
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
+  { destination: `${prefix}/brands`, permanent: true, source: `${prefix}/following` },
   { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
-  { destination: `${prefix}/today`, permanent: true, source: `${prefix}/logbook` },
+  { destination: `${prefix}/learn`, permanent: true, source: `${prefix}/logbook` },
   { destination: `${prefix}/mistakes`, permanent: true, source: `${prefix}/pattern/:pattern` },
   {
     destination: `${prefix}/features/trickster`,
@@ -57,6 +59,15 @@ const copyRouteRedirects = localePrefixes.map((prefix) => ({
   permanent: true,
   source: `${prefix}/copy/b/:page*`,
 }));
+
+/** `/@name` is rewritten to one of these, which have no address of their own. */
+const personRouteRedirects = localePrefixes.flatMap((prefix) =>
+  ["people", "readers"].map((route) => ({
+    destination: `${prefix}/@:username/:page*`,
+    permanent: true,
+    source: `${prefix}/${route}/:username/:page*`,
+  })),
+);
 
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
@@ -78,11 +89,15 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
 }));
 
 /**
- * Local pictures are optimized without a query string, except the example mind maps, which are
- * asked for by their content's hash so a redrawn file at the same path isn't served from the cache.
+ * Only the files in `public`: a copy of a person's share card would outlive their page. They're
+ * optimized without a query string, except the example mind maps, which are asked for by their
+ * content's hash so a redrawn file at the same path isn't served from the cache.
  */
 const localImagePatterns = [
-  { pathname: "/**", search: "" },
+  ...["catalog", "instruments", "marketing"].map((folder) => ({
+    pathname: `/${folder}/**`,
+    search: "",
+  })),
   ...Object.values(exampleMapPictures)
     .flatMap((maps): ({ url: string; version: string } | null)[] => Object.values(maps))
     .filter((picture) => picture !== null)
@@ -118,10 +133,7 @@ const nextConfig: NextConfig = {
   images: { ...learner.nextConfig.images, localPatterns: localImagePatterns },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
   outputFileTracingIncludes: {
-    "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": [
-      "./src/lib/certificates/fonts/**/*",
-      "../../packages/core/src/images/fonts/**/*",
-    ],
+    "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": ["../../packages/core/src/images/fonts/**/*"],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   redirects: async () => [
@@ -129,6 +141,7 @@ const nextConfig: NextConfig = {
     ...movedPageRedirects,
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
+    ...personRouteRedirects,
   ],
   rewrites: async () => {
     const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();

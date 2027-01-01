@@ -1,74 +1,89 @@
+import { CertificateShelf } from "@/components/certificates/certificate-shelf";
+import { DoorPage } from "@/components/join/door-page";
 import { CertificateView } from "@/components/required/certificate-view";
-import { PrintBar } from "@/components/required/print-bar";
-import { CompanyName } from "@/components/steps/company-name";
-import { StepPage } from "@/components/steps/step-page";
 import { type Certificate } from "@zoonk/core/teams/proof/read-certificate";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-  ListRowTrailing,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { AwardIcon, BookOpenIcon, UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { AddPasskey } from "./add-passkey";
+import { SaveCertificates } from "./save-certificates";
 
-function CertificateRow({ certificate: { code, doneOn, title } }: { certificate: Certificate }) {
-  const locale = useAppLocale();
-
-  return (
-    <ListRowLink href={`/certificate/${code}`}>
-      <ListRowIcon>
-        <AwardIcon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-      </ListRowContent>
-      <ListRowTrailing>
-        {formatIsoDate({ isoDate: doneOn, locale, today: doneOn, year: "always" })}
-      </ListRowTrailing>
-    </ListRowLink>
-  );
-}
-
-function LeavingPage({
-  certificates,
-  company,
-  day,
-}: {
+type Props = {
   certificates: readonly Certificate[];
   company: { color: string | null; logo: string | null; name: string };
   /** Their last day, or null once it passed. */
   day: string | null;
-}) {
+  /** The one they log in with. */
+  email: string;
+  hasPasskey: boolean;
+};
+
+function LeavingPage({ certificates, company, day, email, hasPasskey }: Props) {
   const t = useExtracted();
   const locale = useAppLocale();
+  const [first] = certificates;
 
   return (
-    <StepPage
-      bar={
-        certificates.length > 0 && (
-          <PrintBar
-            label={t({
-              description:
-                "A button. Saves the certificates of somebody who leaves a company as one file. The company can delete its copies once they left.",
-              message:
-                "{count, plural, one {Save your certificate} other {Save your certificates}}",
-              values: { count: certificates.length },
-            })}
-          />
+    <DoorPage
+      below={
+        first && (
+          <PageSection className="gap-4">
+            <PageSectionHeader>
+              <PageSectionTitle>
+                {t({
+                  description: "Title of what somebody keeps when they leave a company.",
+                  message: "Yours to keep",
+                })}
+              </PageSectionTitle>
+              {!hasPasskey && <SaveCertificates count={certificates.length} />}
+            </PageSectionHeader>
+            <CertificateShelf
+              certificates={certificates.map((certificate) => ({
+                ...certificate,
+                id: certificate.code,
+                isWaiting: false,
+              }))}
+              company={company}
+              name={first.name}
+            />
+          </PageSection>
         )
       }
-      mark={<CompanyName {...company} />}
+      company={company}
+      line={
+        hasPasskey
+          ? t({
+              description:
+                "As somebody leaves a company. They already have a passkey, so they still log in without their email there.",
+              message: "What you learn for yourself stays yours. Your passkey opens it.",
+            })
+          : t({
+              description:
+                "As somebody leaves a company. {email} is their email there, which may close, and it's how they log in. A passkey opens what they learn for themselves without it.",
+              message:
+                "You log in with {email}. Add a passkey, and what you learn for yourself stays open without it.",
+              values: { email },
+            })
+      }
+      picture={hasPasskey ? null : getSticker("key")}
       title={
         day
-          ? t("Your last day at {company}", { company: company.name })
+          ? t({
+              description:
+                "Title for somebody who's leaving a company. {day} is their last day there, such as Friday, January 2.",
+              message: "Your last day is {day}",
+              values: {
+                day: formatIsoDate({
+                  isoDate: day,
+                  locale,
+                  role: "sentence",
+                  today: day,
+                  weekday: true,
+                }),
+              },
+            })
           : t({
               description:
                 "Title for somebody who left a company, over the certificates of the courses they finished there.",
@@ -77,72 +92,19 @@ function LeavingPage({
             })
       }
     >
-      <PageSection>
-        <PageSectionTitle>
-          {t({
-            description: "Title of what somebody keeps when they leave a company.",
-            message: "Yours to keep",
-          })}
-        </PageSectionTitle>
-        <ListGroup>
-          {certificates.map((certificate) => (
-            <CertificateRow certificate={certificate} key={certificate.code} />
-          ))}
-          <ListRow>
-            <ListRowIcon>
-              <UserRoundIcon aria-hidden="true" />
-            </ListRowIcon>
-            <ListRowContent>
-              <ListRowTitle>{t("What you learn for yourself")}</ListRowTitle>
-              <ListRowDescription>
-                {t({
-                  description:
-                    "Under what somebody learns for themselves, on their last day at a company: they keep it.",
-                  message: "It stays yours",
-                })}
-              </ListRowDescription>
-            </ListRowContent>
-          </ListRow>
-        </ListGroup>
-      </PageSection>
-      {day && (
-        <PageSection>
-          <PageSectionTitle>
-            {t({
-              description: "Title of what a company keeps when somebody leaves it.",
-              message: "Theirs",
-            })}
-          </PageSectionTitle>
-          <ListGroup>
-            <ListRow>
-              <ListRowIcon>
-                <BookOpenIcon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{t("Their courses")}</ListRowTitle>
-                <ListRowDescription>
-                  {t({
-                    description:
-                      "Under what closes when somebody leaves a company. {day} is their last day.",
-                    message: "Open until {day}",
-                    values: {
-                      day: formatIsoDate({ isoDate: day, locale, today: day, weekday: true }),
-                    },
-                  })}
-                </ListRowDescription>
-              </ListRowContent>
-            </ListRow>
-          </ListGroup>
-        </PageSection>
+      {hasPasskey ? (
+        first && <SaveCertificates count={certificates.length} isMain />
+      ) : (
+        <AddPasskey />
       )}
-    </StepPage>
+    </DoorPage>
   );
 }
 
 /**
  * Printed, it's their certificates alone, one to a sheet, so one press makes one file of them all.
  */
-export function Leaving(props: React.ComponentProps<typeof LeavingPage>) {
+export function Leaving(props: Props) {
   return (
     <>
       <div className="print:hidden">

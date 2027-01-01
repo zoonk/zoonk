@@ -79,10 +79,16 @@ struct ColumnMarginsKey: PreferenceKey {
 }
 
 extension View {
-  /// A list's row margin, for what lines up with a page's rows from outside a list, such as a
-  /// thread's header or a page drawn in a scroll view.
+  /// A list's row margin, for what lines up with a page's rows from outside a list, such as the
+  /// bar under them, a thread's header or a page drawn in a scroll view.
   func listRowEdges() -> some View {
     modifier(ListRowEdges())
+  }
+
+  /// A `Form`'s groups on the margin a `ZoonkList`'s rows keep. The system's own is wider on a wide
+  /// phone, past the ends of the bar under them.
+  func formRowEdges() -> some View {
+    modifier(FormRowEdges())
   }
 }
 
@@ -91,5 +97,13 @@ private struct ListRowEdges: ViewModifier {
 
   func body(content: Content) -> some View {
     content.padding(.horizontal, margin)
+  }
+}
+
+private struct FormRowEdges: ViewModifier {
+  @Environment(\.listRowGutter) private var margin
+
+  func body(content: Content) -> some View {
+    content.contentMargins(.horizontal, margin, for: .scrollContent)
   }
 }

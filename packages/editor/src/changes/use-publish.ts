@@ -5,7 +5,7 @@ import { useChangeSaveErrorMessage } from "@zoonk/learn/_components/save-error";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { type ChangeActions, type UndoTarget } from "./change-actions";
 
 const ASK_AGAIN_MS = 4000;
@@ -48,17 +48,45 @@ function useProblemWords() {
   return (status?: PublishAnswer["status"]) => (status && words[status]) ?? failed;
 }
 
+/**
+ * One key for what a press sends until its answer comes, so a press nobody heard back from, sent
+ * again, is the same one and adds nothing twice.
+ */
+function useRequestKey() {
+  const request = useRef<{ key: string; sent: string } | null>(null);
+
+  return {
+    forget: () => {
+      request.current = null;
+    },
+    keyOf: (sends: object): string => {
+      const sent = JSON.stringify(sends);
+      const key = request.current?.sent === sent ? request.current.key : crypto.randomUUID();
+      request.current = { key, sent };
+      return key;
+    },
+  };
+}
+
 /** Puts a person's own edit live at once, and offers the way back. */
 export function usePublish(actions: ChangeActions) {
   const t = useExtracted();
   const toWords = useProblemWords();
   const [publishing, startTransition] = useTransition();
   const [preparing, setPreparing] = useState(false);
+  const { forget, keyOf } = useRequestKey();
 
-  function undo(target: UndoTarget) {
+  function undo(target: UndoTarget, onUndone?: () => void) {
     startTransition(async () => {
-      const { data } = await safeAsync(() => actions.undo(target));
+      const { data } = await safeAsync(() =>
+        actions.undo({ ...target, requestKey: keyOf(target) }),
+      );
+
       const answer = data && (await finish(actions, data));
+
+      if (answer) {
+        forget();
+      }
 
       if (answer?.status !== "published") {
         showErrorToast(
@@ -70,6 +98,7 @@ export function usePublish(actions: ChangeActions) {
         return;
       }
 
+      startTransition(() => onUndone?.());
       showSuccessToast(t({ description: "A change someone took back later.", message: "Undone" }));
     });
   }
@@ -80,6 +109,7 @@ export function usePublish(actions: ChangeActions) {
     onStart,
     onPublished,
     onRefused,
+    onUndone,
     save,
   }: {
     /** Nothing brings it back, so no Undo is offered. */
@@ -90,16 +120,29 @@ export function usePublish(actions: ChangeActions) {
     onPublished?: (kept: readonly string[]) => void;
     /** None of it is live, nor will be. Not called while that's unknown, such as with no answer. */
     onRefused?: () => void;
+    /** Its Undo went through, such as to leave the page of what it added. */
+    onUndone?: () => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
-    save: () => Promise<PublishAnswer>;
+    /** `told`: what stopped it is said where it is, so nothing else is. `keyOf` names what it adds, for the server to add it once however often it's sent. */
+    save: (keyOf: (sends: object) => string) => Promise<PublishAnswer | { status: "told" }>;
   }) {
     startTransition(async () => {
       onStart?.();
-      const { data } = await safeAsync(save);
+      const { data } = await safeAsync(() => save(keyOf));
+
+      if (data?.status === "told") {
+        forget();
+        return;
+      }
+
       setPreparing(data?.status === "preparing");
       const answer = data && (await finish(actions, data));
       setPreparing(false);
+
+      if (answer?.status === "published" || (answer && !("batchId" in answer))) {
+        forget();
+      }
 
       if (answer?.status !== "published") {
         if (answer && !("batchId" in answer)) {
@@ -116,7 +159,7 @@ export function usePublish(actions: ChangeActions) {
         message,
         isForGood
           ? undefined
-          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }) },
+          : { label: t("Undo"), onClick: () => undo({ batchId: answer.batchId }, onUndone) },
       );
     });
   }

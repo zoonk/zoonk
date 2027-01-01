@@ -28,7 +28,7 @@ const STARTED: LessonPlayerAction = {
 function play(actions: LessonPlayerAction[], steps = STEPS, hasMap = false) {
   return actions.reduce(
     (state, action) => lessonPlayerReducer(state, action),
-    createInitialState({ hasMap, id: "lesson", steps }),
+    createInitialState({ hasMap, id: "lesson", steps, targetLanguage: null }),
   );
 }
 

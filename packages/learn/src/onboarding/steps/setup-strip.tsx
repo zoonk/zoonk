@@ -5,10 +5,12 @@ import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
 import { useMountTime } from "@zoonk/ui/hooks/use-mount-time";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useExtracted } from "next-intl";
+import { HeldLessonLine } from "../../_components/held-lesson-line";
 import { usePressGuard } from "../../_utils/use-press-guard";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import {
+  HeldStrip,
   LessonOneFacts,
   ReadyStrip,
   StoppedStrip,
@@ -24,13 +26,16 @@ type StripProps = { run: GenerationRun | null };
 /** Lesson 1's ring and minutes left, timed from the run's first step or this screen's opening. */
 export function useLessonOneWait({
   goalKind,
+  preparationMinutes = null,
   run,
 }: {
   goalKind: GoalView["kind"];
+  /** The guide's own estimate, which wins when lesson 1 takes longer than its kind's usually does. */
+  preparationMinutes?: number | null;
   run: GenerationRun | null;
 }) {
   const opened = useMountTime().getTime();
-  const seconds = getLessonOneSeconds(goalKind);
+  const seconds = getLessonOneSeconds(goalKind, preparationMinutes);
   const since = getRunStartedAt(run) ?? opened;
 
   const value = useAnimatedProgress({
@@ -93,9 +98,16 @@ export function SetupStrip({
   lessonHref: (lessonId: string) => string;
   wait: SetupWait;
 }) {
+  const t = useExtracted();
   const pressGuard = usePressGuard(wait.kind, { arrives: true });
 
   switch (wait.kind) {
+    case "held":
+      return (
+        <HeldStrip title={wait.lesson?.title ?? t("Lesson 1")}>
+          <HeldLessonLine limit={wait.limit} />
+        </HeldStrip>
+      );
     case "lesson":
       return <LessonStrip goalKind={goalKind} phase={wait.phase} run={run} />;
     case "lessonReady":

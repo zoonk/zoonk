@@ -10,6 +10,7 @@ import { ListGroup } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { PageTab, PageTabs, PageTabsGroup } from "../_components/page-tabs";
 import { BookmarkHint } from "../saves/bookmark-hint";
+import { showView } from "../shell/app-history";
 import { LearnPageBar } from "../shell/learn-bar";
 import {
   MIND_MAP_TABS,
@@ -198,7 +199,7 @@ function useTabLabels(): Record<MindMapsPageTab, string> {
     }),
     yours: t({
       description:
-        "A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.",
+        "[your-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.",
       message: "Yours",
     }),
   };
@@ -209,7 +210,7 @@ function useTabLabels(): Record<MindMapsPageTab, string> {
  * predate the learner's taps and undo them.
  */
 function showTab(tab: MindMapsPageTab) {
-  globalThis.history.pushState(null, "", buildMindMapsHref({ page: "", tab }));
+  showView(buildMindMapsHref({ page: "", tab }));
 }
 
 export function MindMapsScreen({

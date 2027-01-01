@@ -6,10 +6,13 @@ import { advanceLessonPlace } from "../../lesson-player/_utils/advance-lesson-pl
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { type LessonPlace, lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineOwnChange } from "../access/define-teams-capability";
+import { matching } from "../access/matching";
 import { systemDb } from "../access/system-db";
 import { notThere } from "../access/teams-answer";
 import { findKeepGoing } from "../library/find-keep-going";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { finishWork, holdWork } from "../work/finish-work";
 import { keepText } from "../work/texts";
 import { WORK_NEEDS } from "../work/work-facts";
@@ -26,7 +29,17 @@ import { askAhead } from "./write-ahead";
 
 const PASS_EVERYTHING = 100;
 
+/** The course they're in, each by its picture. */
+const stopSchema = z.object({
+  id: uuidSchema(),
+  isDone: z.boolean(),
+  picture: lessonIconSchema.nullable(),
+  title: z.string(),
+});
+
 const finishedSchema = z.object({
+  /** They never finished a lesson at this company before. */
+  isFirst: z.boolean(),
   keepGoing: z.object({ chapterId: uuidSchema().nullable(), courseId: uuidSchema() }).nullable(),
   /** With the lesson's own answer. Theirs alone. */
   missed: z.array(z.object({ answer: z.string().nullable(), question: z.string() })),
@@ -34,6 +47,7 @@ const finishedSchema = z.object({
   passed: z.boolean().nullable(),
   proofId: uuidSchema().nullable(),
   right: z.int(),
+  stops: z.array(stopSchema),
   waitsFor: z.array(z.enum(WORK_NEEDS)),
   wrong: z.int(),
 });
@@ -46,7 +60,12 @@ function withPlace(held: HeldPart, place: LessonPlace | undefined, loaded: Loade
 
   const next =
     place &&
-    advanceLessonPlace({ place, places: earlier ? [earlier] : [], steps: loaded.screens.rows });
+    advanceLessonPlace({
+      place,
+      places: earlier ? [earlier] : [],
+      steps: loaded.screens.rows,
+      targetLanguage: loaded.lesson.targetLanguage,
+    });
 
   return next ? { ...held, part: { ...held.part, place: toJson(next) } } : held;
 }
@@ -184,16 +203,34 @@ export const finishLesson = defineOwnChange({
     });
 
     const next = findNext(lessons, lesson);
-    const keepGoing = await whereNext(asking, { answer, next, now, opened, passed });
+
+    const [keepGoing, pictureOf, others] = await Promise.all([
+      whereNext(asking, { answer, next, now, opened, passed }),
+      readLessonPictures(
+        lessons.map(({ id }) => id),
+        tx,
+      ),
+      db.$count(
+        tables.teamsOwnParts,
+        matching.teamsOwnParts({ doneAt: { isNotNull: true }, id: { ne: held.part.id } }),
+      ),
+    ]);
 
     return {
       finished: {
+        isFirst: others === 0 && passed !== false,
         keepGoing,
         missed: listMissed(held, loaded),
         next: endsCourse(answer, work) ? null : next,
         passed,
         proofId: answer?.status === "done" ? answer.proofId : null,
         right: tally.right,
+        stops: lessons.map(({ id, isKnown, part, title }) => ({
+          id,
+          isDone: id === lesson.id ? passed !== false : isKnown || Boolean(part?.doneAt),
+          picture: pictureOf(id),
+          title,
+        })),
         waitsFor: answer?.status === "open" ? answer.waitsFor : [],
         wrong: tally.wrong,
       },

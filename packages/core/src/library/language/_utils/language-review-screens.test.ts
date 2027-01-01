@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./language-review-screens";
 
+const PLACE = { learnerLanguage: "pt", level: "B1", targetLanguage: "en" };
+
 describe(listDigitTileScreens, () => {
   it("points at every tile screen of a sentence that writes a number in digits", () => {
     const base = languageLessonDraft();
@@ -18,7 +20,7 @@ describe(listDigitTileScreens, () => {
       ),
     });
 
-    const params = { content, learnerLanguage: "pt", targetLanguage: "en" };
+    const params = { content, place: PLACE };
     const screens = listLanguageReviewScreens(params);
     const flagged = listDigitTileScreens(params);
 
@@ -31,12 +33,8 @@ describe(listDigitTileScreens, () => {
   });
 
   it("flags nothing when numbers are written in words", () => {
-    expect(
-      listDigitTileScreens({
-        content: languageLessonDraft(),
-        learnerLanguage: "pt",
-        targetLanguage: "en",
-      }),
-    ).toStrictEqual([]);
+    expect(listDigitTileScreens({ content: languageLessonDraft(), place: PLACE })).toStrictEqual(
+      [],
+    );
   });
 });

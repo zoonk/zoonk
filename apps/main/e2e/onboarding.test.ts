@@ -1,3 +1,4 @@
+import { GUEST_START_OVERS } from "@zoonk/core/entitlements/limits";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
@@ -91,9 +92,19 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(GOAL_URL);
 
-    await expect(
-      db.query.goals.findFirst({ where: { prompt: goal } }).then(foundRow),
-    ).resolves.toMatchObject({ targetLanguage: "es", targetRegion: "ES" });
+    const { userId, ...stored } = await db.query.goals
+      .findFirst({ where: { prompt: goal } })
+      .then(foundRow);
+
+    expect(stored).toMatchObject({ targetLanguage: "es", targetRegion: "ES" });
+
+    // Out of start-overs, so what this guest corrects next would need an account.
+    await usageRecordsFixture({
+      count: GUEST_START_OVERS,
+      kind: "goal",
+      releasedAt: new Date(),
+      userId,
+    });
 
     const first = page.url();
     await page.goBack();
@@ -194,9 +205,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await reachGoalOverview(page);
 
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+    await page.getByRole("link", { exact: true, name: "Mistakes notebook" }).click();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.getByRole("link", { exact: true, name: "Level" }).click();
 
@@ -213,7 +224,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goBack();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.goBack();
 
@@ -522,15 +533,15 @@ test.describe("Onboarding from a typed goal", () => {
       memoryEnabled: true,
     });
 
-    // Its plan was seen, so Today opens on the plan's day, not on its reveal again.
-    await page.goto("/today");
+    // Its plan was seen, so Learn opens on the plan's day, not on its reveal again.
+    await page.goto("/learn");
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
     await expect(planReveal(page)).toBeHidden();
   });
 });
 
-test("a learner who starts another goal from Today lands on it, never on the goal before it, and the next new goal starts empty", async ({
+test("a learner who starts another goal from Learn lands on it, never on the goal before it, and the next new goal starts empty", async ({
   browser,
 }) => {
   const user = await createE2EUser(getBaseURL());
@@ -551,7 +562,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   ]);
 
   const page = await openAs(browser, user);
-  await page.goto("/today");
+  await page.goto("/learn");
 
   await expect(page.getByRole("main").getByText(previousLesson).first()).toBeVisible();
 
@@ -610,7 +621,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await page.getByRole("button", { exact: true, name: "Continue" }).press("Enter");
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   const newSwitcher = page.getByRole("button", { name: /^Quantum physics.*Switch goal$/u });
 

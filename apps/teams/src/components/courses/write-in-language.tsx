@@ -53,7 +53,7 @@ export function WriteInLanguage({
           values: { language: nameOf(language) },
         })}
       </Button>
-      {cost.kind === "company" && toPrice(lessons)}
+      {cost.kind === "company" && toPrice(lessons, { isTranslation: true })}
     </span>
   );
 }

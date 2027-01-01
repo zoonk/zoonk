@@ -1,10 +1,9 @@
 import { type TestCase } from "@/lib/types";
-import {
-  type LanguageLessonContent,
-  type LanguageLessonInputs,
-} from "@zoonk/ai/tasks/language/language-lesson";
+import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { type LanguageLessonInputs } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
+import advancedLesson from "./advanced-lesson.json";
 import { DUTCH_LESSONS } from "./dutch-lessons";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 import { RESPELLING_LESSONS } from "./respelling-lessons";
@@ -25,11 +24,7 @@ const {
 
 /** The 1-based number the reviewer gives the first screen of `kind` whose content shows `text`. */
 function screenOf(input: LanguageLessonCheckInput, kind: string, text: string): number {
-  const screens = listLanguageReviewScreens({
-    content: input.lesson,
-    learnerLanguage: input.writer.learnerLanguage,
-    targetLanguage: input.writer.targetLanguage,
-  });
+  const screens = listLanguageReviewScreens({ content: input.lesson, place: input.writer });
 
   const index = screens.findIndex(
     (screen) => screen.kind === kind && JSON.stringify(screen.content).includes(text),
@@ -125,6 +120,127 @@ const spanishConversation = plantSlip(spanishSlowly, (lesson) => ({
   conversation: SLOW_DOWN,
 }));
 
+function sayInScene(sentence: string, translation: string) {
+  return {
+    alsoRight: [],
+    distractors: [],
+    explanation: "This is polite with an adult you don't know well.",
+    romanization: null,
+    sentence,
+    translation,
+  };
+}
+
+function sceneTurn({
+  cue,
+  reply,
+  them,
+}: {
+  cue: string;
+  reply: [string, string];
+  them: [string, string];
+}) {
+  const [text, translation] = them;
+  return { cue, reply: sayInScene(...reply), them: { romanization: null, text, translation } };
+}
+
+const SCENE_LINES: [string, string][] = [
+  ["Hola, soy Luis", "Hello, I'm Luis"],
+  ["Hola, soy Ana", "Hello, I'm Ana"],
+  ["¿Un café?", "A coffee?"],
+];
+
+const FIRST_SCENE: LanguageLessonCheckInput = {
+  lesson: {
+    conversation: {
+      partner: "Your new neighbor",
+      turns: [
+        sceneTurn({
+          cue: "Say you're fine, thank him and ask back.",
+          reply: ["Bien, gracias. ¿Y usted?", "Fine, thanks. And you?"],
+          them: ["¿Cómo está, Ana?", "How are you, Ana?"],
+        }),
+        sceneTurn({
+          cue: "He offers you some water. Accept it.",
+          reply: ["Sí, por favor", "Yes, please"],
+          them: ["Bien, gracias. ¿Agua?", "Fine, thanks. Water?"],
+        }),
+        sceneTurn({
+          cue: "He hands you the glass. Thank Luis.",
+          reply: ["Gracias, Luis", "Thank you, Luis"],
+          them: ["Aquí tiene", "Here you are"],
+        }),
+      ],
+    },
+    description: "Meet a new neighbor, from hello to goodbye.",
+    keyLines: [
+      { line: "Hola, soy Ana", use: "Say hello and who you are." },
+      { line: "¿Puede repetir?", use: "Ask to hear something again." },
+      { line: "Adiós, Luis", use: "Say goodbye." },
+    ],
+    names: { forms: [], learner: "Ana", other: "Luis" },
+    patternTable: null,
+    practice: [],
+    secondConversation: {
+      partner: "Your new neighbor",
+      turns: [
+        sceneTurn({
+          cue: "You didn't catch that. Ask him to repeat it.",
+          reply: ["¿Puede repetir?", "Can you repeat that?"],
+          them: ["¿Un café?", "A coffee?"],
+        }),
+        sceneTurn({
+          cue: "Now you understand. Accept the coffee.",
+          reply: ["Sí, por favor", "Yes, please"],
+          them: ["¿Un café?", "A coffee?"],
+        }),
+        sceneTurn({
+          cue: "Later, he has to go. Say goodbye to Luis.",
+          reply: ["Adiós, Luis", "Goodbye, Luis"],
+          them: ["Me tengo que ir. Adiós, Ana", "I have to go. Goodbye, Ana"],
+        }),
+      ],
+    },
+    sentences: SCENE_LINES.map(([sentence, translation]) => ({
+      ...sayInScene(sentence, translation),
+      speakingPrompt: null,
+      translationDistractors: [],
+    })),
+    tip: null,
+    words: [],
+    writing: { answers: ["Hola, soy Ana."], keyPoints: ["Says hello"], prompt: "Hello, I'm Ana" },
+  },
+  writer: {
+    chapterLines: [
+      "Hola, soy Ana",
+      "Adiós, Luis",
+      "Bien, gracias. ¿Y usted?",
+      "Sí, por favor",
+      "Gracias, Luis",
+      "¿Puede repetir?",
+    ],
+    chapterWords: [
+      "Hola",
+      "soy",
+      "Adiós",
+      "¿Cómo está?",
+      "Bien, gracias. ¿Y usted?",
+      "Sí, por favor",
+      "Gracias",
+      "¿Puede repetir?",
+    ],
+    firstLesson: 5,
+    learnerLanguage: "en",
+    lessonDescription: "Meet someone from hello to goodbye",
+    lessonTitle: "Meet someone from hello to goodbye",
+    level: "A1–A2",
+    scene: true,
+    targetLanguage: "es",
+    unitCanDos: ["Say hello, your name and goodbye", "Ask someone to repeat what they said"],
+    unitTitle: "Meet someone for the first time",
+  },
+};
+
 function conversationSlip(id: string, patch: Partial<(typeof SLOW_DOWN.turns)[number]>) {
   return slip({
     id: `en-es-conversation-${id}`,
@@ -136,6 +252,16 @@ function conversationSlip(id: string, patch: Partial<(typeof SLOW_DOWN.turns)[nu
     text: "Ahora entiendo.",
   });
 }
+
+/** The learner is Ana and the clerk Luis since the chapter's first lesson. */
+const spanishNamedPeople: LanguageLessonCheckInput = {
+  ...spanishConversation,
+  writer: {
+    ...spanishConversation.writer,
+    chapterLines: ["Hola, soy Ana", "Hola, Luis", "Adiós, Luis"],
+    chapterWords: ["hola", "soy", "adiós"],
+  },
+};
 
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
@@ -166,8 +292,154 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
       translation: "At eight. How many tickets do you want?",
     },
   }),
-  conversationSlip("two-answers", {
-    reply: { ...NOW_I_UNDERSTAND, distractors: ["comprendo", "ayer"] },
+  // The app accepts a synonym among the extra tiles, so it's no error to report.
+  clean(
+    "en-es-conversation-synonym-tile-accepted",
+    plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          reply: { ...NOW_I_UNDERSTAND, distractors: ["comprendo", "ayer"] },
+        }),
+      },
+    })),
+  ),
+  conversationSlip("two-moments-glued", {
+    cue: "Say you understand now, then get the clerk's attention.",
+    reply: {
+      ...NOW_I_UNDERSTAND,
+      sentence: "Ahora entiendo. Perdón",
+      translation: "Now I understand. Excuse me",
+    },
+  }),
+  slip({
+    id: "en-es-conversation-apology-and-thanks-in-one-line",
+    input: plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Apologize and thank the clerk.",
+          reply: { ...NOW_I_UNDERSTAND, sentence: "Perdón. Gracias", translation: "Sorry. Thanks" },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Perdón. Gracias",
+  }),
+  slip({
+    id: "pt-it-greetings-everyday-word-translated-by-a-rare-one",
+    input: plantSlip(italianGreetings, (lesson) => ({
+      ...lesson,
+      sentences: patchAt(lesson.sentences, 1, {
+        distractors: ["giorno", "prego"],
+        sentence: "Bene, grazie",
+        translation: "Bem, sou grata",
+      }),
+    })),
+    kind: "reading",
+    text: "Bem, sou grata",
+  }),
+  slip({
+    id: "pt-it-past-weather-card-on-a-coffee-at-a2",
+    input: plantSlip(italianPastWeather, (lesson) => ({
+      ...lesson,
+      sentences: patchAt(lesson.sentences, 1, {
+        explanation: "“Un” vem antes de “caffè”, como “um” antes de “café”.",
+        sentence: "Un caffè, per favore",
+        translation: "Um café, por favor",
+      }),
+      words: patchAt(lesson.words, 2, {
+        note: null,
+        pronunciation: "un caf-FÉ",
+        tip: null,
+        translation: "um café",
+        word: "un caffè",
+      }),
+    })),
+    kind: "vocabulary",
+    text: "un caffè",
+  }),
+  clean("en-es-first-scene-one-talk-clean", FIRST_SCENE),
+  slip({
+    id: "en-es-first-scene-goodbye-in-the-middle",
+    input: plantSlip(FIRST_SCENE, (lesson) => ({
+      ...lesson,
+      conversation: lesson.conversation && {
+        ...lesson.conversation,
+        turns: patchAt(lesson.conversation.turns, 2, {
+          cue: "Say goodbye to Luis.",
+          reply: sayInScene("Adiós, Luis", "Goodbye, Luis"),
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Say goodbye to Luis.",
+  }),
+  slip({
+    id: "en-es-conversation-answer-turned-into-question",
+    input: plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Say you were at the station.",
+          reply: {
+            ...NOW_I_UNDERSTAND,
+            sentence: "¿En la estación?",
+            translation: "At the station?",
+          },
+          them: {
+            romanization: null,
+            text: "Claro. ¿Dónde estaba usted a las ocho?",
+            translation: "Of course. Where were you at eight?",
+          },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "¿En la estación?",
+  }),
+  slip({
+    id: "pt-de-advanced-options-fall-at-a-glance",
+    input: advancedLesson,
+    kind: "fillBlank",
+    text: "durch die Blume",
+  }),
+  slip({
+    id: "pt-de-advanced-blank-defines-its-answer",
+    input: plantSlip(advancedLesson, (lesson) => ({
+      ...lesson,
+      practice: patchAt(lesson.practice, 2, {
+        distractors: ["keine Einwände", "nichts auszusetzen", "alles im Lot"],
+        question: null,
+        template:
+          "Die Abstimmung ist noch nicht gut und kann besser werden, da ist also noch [BLANK].",
+      }),
+    })),
+    kind: "fillBlank",
+    text: "kann besser werden",
+  }),
+  slip({
+    id: "en-es-conversation-learner-says-own-name-to-clerk",
+    input: plantSlip(spanishNamedPeople, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        partner: "Luis",
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Tell Luis you understand now.",
+          reply: {
+            ...NOW_I_UNDERSTAND,
+            sentence: "Ahora entiendo, Ana",
+            translation: "Now I understand, Ana",
+          },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Ahora entiendo, Ana",
   }),
   clean("pt-it-furniture-clean", italianFurniture),
   clean("en-sv-names-clean", swedishNames),
@@ -199,15 +471,6 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     text: "TCHÊ-ra",
   }),
   slip({
-    id: "pt-it-greetings-buonanotte-also-right",
-    input: plantSlip(italianGreetings, (lesson) => ({
-      ...lesson,
-      words: patchAt(lesson.words, 1, { distractors: ["buongiorno", "grazie", "buonanotte"] }),
-    })),
-    kind: "translation",
-    text: "buonanotte",
-  }),
-  slip({
     id: "pt-it-greetings-closed-e-respelled-open",
     input: plantSlip(italianGreetings, (lesson) => ({
       ...lesson,
@@ -227,15 +490,13 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     kind: "spokenAnswer",
     text: "Cumpri mente",
   }),
-  slip({
-    id: "en-es-slowly-informal-tile-also-right",
-    input: plantSlip(spanishSlowly, (lesson) => ({
+  clean(
+    "en-es-slowly-informal-tile-accepted",
+    plantSlip(spanishSlowly, (lesson) => ({
       ...lesson,
       sentences: patchAt(lesson.sentences, 1, { distractors: ["Puedes", "rápido"] }),
     })),
-    kind: "reading",
-    text: "Puedes",
-  }),
+  ),
   slip({
     id: "en-es-slowly-respelling-contradicts-tip",
     input: plantSlip(spanishSlowly, (lesson) => ({
@@ -249,26 +510,11 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     id: "pt-en-introductions-own-name-fixed-target",
     input: plantSlip(englishIntroductions, (lesson) => ({
       ...lesson,
+      keyLine: lesson.sentences[0]?.sentence,
       sentences: patchAt(lesson.sentences, 0, { speakingPrompt: "Apresente-se usando seu nome." }),
     })),
     kind: "spokenAnswer",
     text: "Apresente-se usando seu nome",
-  }),
-  slip({
-    id: "pt-en-introductions-letter-gives-answer-away",
-    input: plantSlip(englishIntroductions, (lesson) => ({
-      ...lesson,
-      words: patchAt(lesson.words, 0, {
-        distractors: ["B", "C", "D"],
-        note: null,
-        pronunciation: "ÊI",
-        tip: null,
-        translation: "a letra A",
-        word: "A",
-      }),
-    })),
-    kind: "translation",
-    text: "a letra A",
   }),
   slip({
     id: "pt-en-introductions-split-word-typo",

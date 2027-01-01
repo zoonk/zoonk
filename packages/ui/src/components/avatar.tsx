@@ -3,6 +3,8 @@
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import { cn } from "@zoonk/ui/lib/utils";
 
+const SIZE_CLASSES = { default: "size-8", lg: "size-10", sm: "size-6" } as const;
+
 function Avatar({
   className,
   size = "default",
@@ -11,7 +13,8 @@ function Avatar({
   return (
     <AvatarPrimitive.Root
       className={cn(
-        "group/avatar after:border-border relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
+        "group/avatar after:border-border relative flex shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:mix-blend-darken dark:after:mix-blend-lighten",
+        SIZE_CLASSES[size],
         className,
       )}
       data-size={size}

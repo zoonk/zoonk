@@ -127,20 +127,22 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the School and college page, over today's lessons in a plan. <em> marks the part on its own line.",
+            "On the School and college page, over a few lessons of a plan. <em> marks the part on its own line.",
           message: "A few lessons <em>at a time.</em>",
           values: { em },
         }),
         lead: t("Each one takes a few minutes, so studying fits between classes."),
         scene: (
-          <Scene height={820} phone={560}>
+          <Scene height={820} phone={614}>
             <Piece
-              alt={t("Today’s lessons in a plan for a linear algebra exam.")}
+              alt={t(
+                "A few lessons of a plan for a linear algebra exam, the next one ready to start.",
+              )}
               at={[0, 110, 440, -3]}
-              name="planSchool"
+              name="stageSchool"
               phone={[30, 30, 320, -2]}
             />
-            <Cast at={[385, 440, 250, 6]} layer={4} name="zu-happy" phone={[248, 392, 138, 6]} />
+            <Cast at={[415, 450, 235, 6]} layer={4} name="zu-happy" phone={[248, 446, 138, 6]} />
           </Scene>
         ),
         tone: "blue",

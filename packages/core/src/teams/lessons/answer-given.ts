@@ -7,7 +7,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
-import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
+import { gradeLessonAnswer, isBuiltAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { defineOwnChange } from "../access/define-teams-capability";
@@ -237,7 +237,7 @@ export async function answerGiven({
   const { answer, retryRound: _, ...marking } = answerLesson.input.parse(sent);
 
   const isUnmarked =
-    answer.kind === "typedAnswer" &&
+    (answer.kind === "typedAnswer" || isBuiltAnswer(answer)) &&
     data.outcome.status === "checked" &&
     !data.outcome.result.checked;
 

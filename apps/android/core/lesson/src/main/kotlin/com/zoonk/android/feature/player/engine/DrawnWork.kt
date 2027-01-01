@@ -80,4 +80,29 @@ fun LessonPlayerState.waitsForDrawing(step: LessonStep): Boolean {
 fun LessonPlayerState.keepDrawnWork(
     stepId: String,
     work: DrawnWork,
-): LessonPlayerState = if (drawnWork[stepId] == work) this else copy(drawnWork = drawnWork + (stepId to work))
+): LessonPlayerState {
+    val before = drawnWork[stepId]
+    val step = steps[stepId]
+    if (before == work || step == null) return this
+    val kept = copy(drawnWork = drawnWork + (stepId to work))
+
+    return when {
+        waitsForDrawing(step) && !kept.waitsForDrawing(step) -> kept.copy(misses = emptyList())
+        work.isTried && before?.isTried != true && step.isMissedAt(work.place) -> kept.copy(misses = misses + Miss(stepId, step.skillId))
+        else -> kept
+    }
+}
+
+/** It counts against nobody's score: it only says when the learner could use help. What comes out of a surprise is nobody's miss. */
+private fun LessonStep.isMissedAt(place: Int): Boolean {
+    val screen = drawnPlay as? DrawnScreen.Try ?: return false
+    return screen.content.surprise != true && !screen.isDoneAt(place)
+}
+
+/** How many of a drawn board's situations were tapped wrong first; null on any other step. */
+internal fun LessonPlayerState.missedSituations(stepId: String): Int? =
+    if (steps[stepId]?.isDrawnBoard == true && stepId in answers) {
+        boardSegments(stepId, TaskSegment.Done)?.count { it == TaskSegment.Wrong }
+    } else {
+        null
+    }

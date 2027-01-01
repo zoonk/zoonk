@@ -22,55 +22,32 @@ struct TextItemRow: View {
         .foregroundStyle(isMuted ? Color(.mutedForeground) : Color(.foreground))
         .layoutPart(.label, text: Text(text))
     } value: {
-      Menu {
+      RowOptionsMenu(title: Text("Options for “\(text)”", tableName: "Settings")) {
         if let menuNote {
           Section {
             menuNote
           }
         }
 
-        Button(action: edit) {
-          Label {
-            Text(
-              "Edit", tableName: "Settings",
-              comment: "Corrects one of the learner's own sentences, such as a remembered fact")
-          } icon: {
-            Image(systemName: "pencil")
-          }
-        }
+        RowEditButton(
+          title: Text(
+            "Edit", tableName: "Settings",
+            comment: "Corrects one of the learner's own sentences, such as a remembered fact"),
+          action: edit)
 
-        Button(role: .destructive, action: delete) {
-          deleteLabel
-        }
-      } label: {
-        Label {
-          Text("Options for “\(text)”", tableName: "Settings")
-        } icon: {
-          Image(systemName: "ellipsis")
-            .foregroundStyle(.mutedForeground)
-        }
-        .labelStyle(.iconOnly)
+        deleteButton
       }
-      .buttonStyle(.ghost.icon.endsRow)
-      .controlSize(.small)
-      // The button sits in the row's own room, so the row is as tall as the ones without one.
-      .padding(.vertical, -8)
-      .layoutPart(.end, words: false)
     }
     .swipeActions {
-      Button(role: .destructive, action: delete) {
-        deleteLabel
-      }
+      deleteButton
     }
   }
 
-  private var deleteLabel: some View {
-    Label {
-      Text(
+  private var deleteButton: some View {
+    RowDeleteButton(
+      title: Text(
         "Delete", tableName: "Settings",
-        comment: "Deletes one of the learner's own sentences, such as a remembered fact")
-    } icon: {
-      Image(systemName: "trash")
-    }
+        comment: "Deletes one of the learner's own sentences, such as a remembered fact"),
+      action: delete)
   }
 }

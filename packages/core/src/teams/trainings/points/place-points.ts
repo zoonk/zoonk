@@ -15,8 +15,7 @@ import { findTeachableCourse } from "../find-teachable-course";
 import { type LessonText, readNewestLessonTexts } from "./lesson-text";
 import { toPlainWords } from "./plain-words";
 import { type PointCourse } from "./read-points";
-
-const RULES_IN_A_CALL = 25;
+import { RULES_IN_A_CALL } from "./rules-in-a-call";
 
 type Point = Pick<TeamsPoint, "id" | "words">;
 

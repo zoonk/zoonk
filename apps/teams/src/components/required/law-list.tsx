@@ -1,4 +1,3 @@
-import { useWorkWords } from "@/components/company/work-words";
 import { LawCoverage } from "@/components/laws/law-coverage";
 import { useLawTitle } from "@/components/laws/law-titles";
 import { useLawPlaceName } from "@/components/laws/law-words";
@@ -7,24 +6,16 @@ import { getReadyLawPath, getRequirementPath, withFrom } from "@/lib/required-pa
 import { findLawCard } from "@zoonk/core/requirements/requirements";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type readLawList } from "@zoonk/core/teams/required/list-laws";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLinkWithAction,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
-import { formatIsoDate } from "@zoonk/utils/date-format";
+import { PresentationIcon, RepeatIcon } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { AddLawButton } from "./add-law";
-import { LawIcon } from "./law-icon";
-import { AskState, LawPicks } from "./law-picks";
+import { AskState, LawsPlace, WorkKinds } from "./law-picks";
 import { useNoCourseLabel } from "./no-course";
 import { useLawOften } from "./use-rule-words";
 
@@ -35,86 +26,57 @@ type Law = Section["laws"][number];
 /** Null for a company's own place, so its addresses stay plain. */
 type Where = { company: string; place: string | null };
 
-export function LawListTitle({ asksRegion, place }: Pick<List, "asksRegion" | "place">) {
+const PICTURE_SIZE = 56;
+
+/** One thing about it: how often, or that nobody takes it here. Whom it's for is on its own page. */
+function LawLine({ law: { isRead, rounds, taught } }: { law: Law }) {
   const t = useExtracted();
-  const nameOf = useLawPlaceName();
-  const { country, region } = place;
-
-  if (asksRegion) {
-    return t({
-      description:
-        "The page that lists the laws on training at work, of the place a company is in.",
-      message: "Training laws",
-    });
-  }
-
-  return t({
-    description:
-      "Title over a list of the laws on training at work in one place. {place} is a country or a state, such as Brazil or New York.",
-    message: "Training laws in {place}",
-    values: { place: nameOf({ country, ...(region && { region }) }) },
-  });
-}
-
-/** Whom it's for, how often, and whether we have no course on it. Whether that's this company is the company's to say. */
-function useLawLine(): (law: Law) => string {
-  const t = useExtracted();
-  const locale = useAppLocale();
   const format = useFormatter();
   const lawOften = useLawOften();
   const noCourse = useNoCourseLabel();
 
-  return ({ isRead, rounds, startsOn, taught, who }) => {
-    if (!isRead) {
-      return t({
-        description:
-          "Under a training some states order by law, on the list of a state whose own rule we haven't read.",
-        message: "We haven’t read this state’s rule",
-      });
-    }
+  const often = format.list(
+    rounds.flatMap((round) => lawOften(round) ?? []),
+    { type: "disjunction" },
+  );
 
-    const often = format.list(
-      rounds.flatMap((round) => lawOften(round) ?? []),
-      { type: "disjunction" },
+  if (!isRead) {
+    return t({
+      description:
+        "Under a training some states order by law, on the list of a state whose own rule we haven't read.",
+      message: "We haven’t read this state’s rule",
+    });
+  }
+
+  if (taught === "inPerson") {
+    return (
+      <>
+        <PresentationIcon aria-hidden="true" />
+        {[noCourse(taught), often].filter(Boolean).join(", ")}
+      </>
     );
+  }
 
-    const starts =
-      startsOn &&
-      t({
-        description: "At the end of a line about a law that starts on a day still ahead.",
-        message: "from {day}",
-        values: {
-          day: formatIsoDate({ isoDate: startsOn, locale, today: startsOn, year: "always" }),
-        },
-      });
-
-    return [readWords(who, locale), often, starts, taught !== "here" && noCourse(taught)]
-      .filter(Boolean)
-      .join(" · ");
-  };
-}
-
-function OnYourList() {
-  const t = useExtracted();
+  if (taught !== "here") {
+    return noCourse(taught);
+  }
 
   return (
-    <span className="flex shrink-0">
-      <DoneMark />
-      <span className="sr-only">
-        {t({
-          description: "Read aloud beside a course that's on the company's list already.",
-          message: "On your list",
-        })}
-      </span>
-    </span>
+    often && (
+      <>
+        <RepeatIcon aria-hidden="true" />
+        <span className="first-letter:uppercase">{often}</span>
+      </>
+    )
   );
 }
 
-function LawRow({ company, law, place }: Where & { law: Law }) {
+/** One training a law asks for. The card opens it, and its button puts it on the company's list. */
+function LawCard({ company, law, place }: Where & { law: Law }) {
+  const t = useExtracted();
   const locale = useAppLocale();
-  const lineOf = useLawLine();
   const titleOf = useLawTitle();
-  const { cardId, name, trainingId } = law;
+  const { cardId, name, picture, trainingId } = law;
   const title = titleOf(cardId, name);
 
   const schedules = findLawCard(cardId)?.schedules?.map(({ id, words }) => ({
@@ -123,11 +85,37 @@ function LawRow({ company, law, place }: Where & { law: Law }) {
   }));
 
   return (
-    <ListRowLinkWithAction
-      action={
-        trainingId ? (
-          <OnYourList />
-        ) : (
+    <li className="bg-muted/70 hover:bg-muted relative flex min-w-0 items-center gap-4 rounded-xl p-4 transition-colors">
+      <LessonPicture
+        className="text-muted-foreground size-14"
+        picture={picture}
+        size={PICTURE_SIZE}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <LearnLink
+          className="long-words focus-visible:after:ring-ring/50 font-medium text-balance wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px]"
+          href={withFrom(
+            trainingId
+              ? getRequirementPath(company, trainingId)
+              : getReadyLawPath(company, cardId, place),
+            "laws",
+          )}
+        >
+          {title}
+        </LearnLink>
+        <span className="text-muted-foreground flex items-center gap-1.5 text-xs [&_svg]:size-3.5 [&_svg]:shrink-0">
+          <LawLine law={law} />
+        </span>
+      </div>
+      {trainingId ? (
+        <span aria-hidden="true" className="shrink-0 px-3 text-sm font-medium">
+          {t({
+            description: "[open-action] On a training that's on the company's list already.",
+            message: "Open",
+          })}
+        </span>
+      ) : (
+        <span className="relative shrink-0">
           <AddLawButton
             cardId={cardId}
             company={company}
@@ -135,101 +123,31 @@ function LawRow({ company, law, place }: Where & { law: Law }) {
             schedules={schedules}
             title={title}
           />
-        )
-      }
-      className="pe-2"
-      href={withFrom(
-        trainingId
-          ? getRequirementPath(company, trainingId)
-          : getReadyLawPath(company, cardId, place),
-        "laws",
+        </span>
       )}
-    >
-      <ListRowIcon>
-        <LawIcon cardId={cardId} />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{title}</ListRowTitle>
-        <ListRowDescription>{lineOf(law)}</ListRowDescription>
-      </ListRowContent>
-    </ListRowLinkWithAction>
+    </li>
   );
 }
 
-function useSectionName(): (about: Section["about"]) => string {
-  const t = useExtracted();
-  const work = useWorkWords();
-  const nameOf = useLawPlaceName();
-
-  return (about) => {
-    if (about.kind === "work") {
-      return work[about.activity];
-    }
-
-    if (about.kind === "city") {
-      return nameOf(about.place);
-    }
-
-    return about.kind === "everybody"
-      ? t({
-          description:
-            "Over the laws on training that aren't about one kind of work, above others under names such as “Food” and “Shops”.",
-          message: "Any kind of work",
-        })
-      : t({
-          description:
-            "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
-          message: "No law asks every company for these",
-        });
-  };
-}
-
-function LawSection({ company, place, section: { about, laws } }: Where & { section: Section }) {
-  const nameOf = useSectionName();
-
+function LawCards({ laws, ...where }: Where & { laws: readonly Law[] }) {
   return (
-    <PageSection>
-      <PageSectionTitle>{nameOf(about)}</PageSectionTitle>
-      <ListGroup>
-        {laws.map((law) => (
-          <LawRow company={company} key={law.cardId} law={law} place={place} />
-        ))}
-      </ListGroup>
-    </PageSection>
+    <ul className="grid gap-4 lg:grid-cols-2">
+      {laws.map((law) => (
+        <LawCard key={law.cardId} law={law} {...where} />
+      ))}
+    </ul>
   );
 }
 
-/** Closed under its count, so nothing here disappears by what somebody ticked. */
-function OtherLaws({ laws, name, ...where }: Where & { laws: Law[]; name: string }) {
-  const t = useExtracted();
-  const count = laws.length;
-
-  return (
-    count > 0 && (
-      <Disclosure
-        summary={t({
-          description:
-            "Opens the rest of a list of a place's laws on training, under those for the work a company ticked. {place} is a country or a state, such as New York.",
-          message: "{count, number} more in {place}",
-          values: { count, place: name },
-        })}
-      >
-        <ListGroup>
-          {laws.map((law) => (
-            <LawRow key={law.cardId} law={law} {...where} />
-          ))}
-        </ListGroup>
-      </Disclosure>
-    )
-  );
+/** A city's part of a state's law is on the same card, so each is here once. */
+function listLaws(sections: readonly Section[]): Law[] {
+  const laws = sections.flatMap((section) => section.laws);
+  return laws.filter((law, at) => laws.findIndex(({ cardId }) => cardId === law.cardId) === at);
 }
 
+/** For work the company didn't tick. */
 function isRest({ about }: Section): boolean {
   return about.kind === "work" && !about.isPicked;
-}
-
-function isLaw({ about }: Section): boolean {
-  return about.kind !== "noLaw";
 }
 
 export function LawList({
@@ -241,6 +159,7 @@ export function LawList({
   facts: CompanyFacts;
   list: List;
 }) {
+  const t = useExtracted();
   const nameOf = useLawPlaceName();
   const here = { country: place.country, ...(place.region && { region: place.region }) };
   const name = nameOf(here);
@@ -254,24 +173,49 @@ export function LawList({
     place: isElsewhere ? [place.country, place.region].filter(Boolean).join("-") : null,
   };
 
+  const asked = listLaws(
+    sections.filter((section) => section.about.kind !== "noLaw" && !isRest(section)),
+  );
+
+  const askedIds = new Set(asked.map(({ cardId }) => cardId));
+
+  const rest = listLaws(sections.filter((section) => isRest(section))).filter(
+    ({ cardId }) => !askedIds.has(cardId),
+  );
+
+  const chosen = listLaws(sections.filter(({ about }) => about.kind === "noLaw"));
+
   return (
     <>
-      <LawPicks company={company} facts={facts} place={place} placeName={name} shown={workHere} />
-      {sections
-        .filter((section) => isLaw(section) && !isRest(section))
-        .map((section) => (
-          <LawSection key={JSON.stringify(section.about)} section={section} {...where} />
-        ))}
-      <OtherLaws
-        laws={sections.filter((section) => isRest(section)).flatMap(({ laws }) => laws)}
-        name={name}
-        {...where}
-      />
-      {sections
-        .filter((section) => !isLaw(section))
-        .map((section) => (
-          <LawSection key={section.about.kind} section={section} {...where} />
-        ))}
+      {workHere.length > 0 && <WorkKinds company={company} kinds={workHere} work={facts.work} />}
+      <PageSection className="gap-4">
+        <LawsPlace company={company} facts={facts} place={place} placeName={name} />
+        {asked.length > 0 && <LawCards laws={asked} {...where} />}
+      </PageSection>
+      {rest.length > 0 && (
+        <Disclosure
+          summary={t({
+            description:
+              "Opens the rest of a list of a place's laws on training, under those for the work a company ticked. {place} is a country or a state, such as New York.",
+            message: "{count, number} more in {place}",
+            values: { count: rest.length, place: name },
+          })}
+        >
+          <LawCards laws={rest} {...where} />
+        </Disclosure>
+      )}
+      {chosen.length > 0 && (
+        <PageSection className="gap-4">
+          <PageSectionTitle className="text-base">
+            {t({
+              description:
+                "Over trainings that help a company and that no law orders for everybody, such as one on AI.",
+              message: "No law asks every company for these",
+            })}
+          </PageSectionTitle>
+          <LawCards laws={chosen} {...where} />
+        </PageSection>
+      )}
       <LawCoverage
         cards={sections.flatMap(({ laws }) =>
           laws.flatMap(({ cardId }) => findLawCard(cardId) ?? []),

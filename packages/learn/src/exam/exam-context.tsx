@@ -14,16 +14,12 @@ export type ExamHrefs = {
   back: string;
   callTask: (task: string) => string;
   speakingMock: string;
-  examTask: (conversationId: string) => string;
   mock: (blockId: string) => string;
+  newMock: string;
+  subject: (key: string) => string;
 };
 
-type ExamScreenValue = {
-  actions: ExamActions;
-  exam: ExamView;
-  hrefs: ExamHrefs;
-  openSpeakingTask: string | null;
-};
+type ExamScreenValue = { actions: ExamActions; exam: ExamView; hrefs: ExamHrefs };
 
 export const ExamScreenContext = createContext<ExamScreenValue | null>(null);
 

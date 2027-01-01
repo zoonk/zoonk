@@ -2,6 +2,7 @@ import { getNumberFormatter } from "@zoonk/utils/localized-number";
 import { moneySignGap } from "@zoonk/utils/math-answer";
 
 const NBSP = " ";
+const WORD_JOINER = "\u2060";
 
 /**
  * Five digits or more without grouping ("350000"), not part of a decimal, code, date or word, and
@@ -21,9 +22,30 @@ function isPostalCode(before: string): boolean {
 
 const DIGIT_GROUPS = /\b[1-9]\d{0,2}(?: \d{3})+\b/gu;
 const NUMBER_THEN_WORD = /(?<=\d)[ \t]+(?=[\p{L}\p{Sc}%°])/gu;
-/** "log₂ 8" and "= 3" read as one thing each, so neither breaks in the middle. */
+/** "log₂ 8" and "= −50" read as one thing each. A line may break before the "=", never after it. */
 const SHORT_MATH_GAP =
-  /(?<=[₀-₉])[ \t]+(?=[\d(−-])|(?<=\d)[ \t]+(?=[=≈])|(?<=[=≈])[ \t]+(?=[−-]?\d)/gu;
+  /(?<=[₀-₉])[ \t]+(?=[\d(−-])|(?<=[=≈])[ \t]+(?=[−-]?(?:\p{Lu}{0,2}\p{Sc}[ \u00A0]?)?\d)/gu;
+
+/** "200", "25 %", "20 €", "50円" or "5x". */
+const NUMBER = String.raw`\d[\d\p{No}⁻.,/%]*(?:\p{L}(?!\p{L})\p{No}*)?(?:\u00A0[%\p{Sc}])?\)*`;
+
+/** Numbers and the operations between them: "150 − 200", "80 × R$ 20", "20 € − 5 €", "(3 + 4) ÷ 2". */
+const CALCULATION = new RegExp(
+  String.raw`${NUMBER}(?:[ \u00A0][−–+×÷·:/-] [(−%-]*(?:\p{Lu}{0,2}\p{Sc}[ \u00A0]?)?${NUMBER})*`,
+  "gu",
+);
+
+/** A line can break after a hyphen or an en dash even before a no-break space. */
+const DASH_BEFORE_GAP = /[–-](?=\u00A0)/gu;
+
+/** A longer calculation breaks at its operations: whole, large text could make it wider than a phone. */
+const LONGEST_WHOLE_CALCULATION = 20;
+
+function keepCalculationWhole(calculation: string): string {
+  return calculation.length > LONGEST_WHOLE_CALCULATION
+    ? calculation
+    : calculation.replaceAll(" ", NBSP).replaceAll(DASH_BEFORE_GAP, `$&${WORD_JOINER}`);
+}
 
 const NUMBER_AT_END = /(?<=\d)[ \t]+$/u;
 const LEADING_SPACE = /^[ \t]+/u;
@@ -51,6 +73,8 @@ const KEPT_AS_WRITTEN = new Set(["code", "displayMath", "math"]);
 const SIGN_AT_END = /(?<sign>\p{Lu}{0,2}\p{Sc})[  ]$/u;
 
 const STARTS_WITH_DIGIT = /^\d/u;
+const EQUALS_AT_END = /(?<=[=≈])[ \t]+$/u;
+const STARTS_WITH_AMOUNT = /^[−-]?(?:\p{Lu}{0,2}\p{Sc}[ \u00A0]?)?\d/u;
 
 /**
  * Prose segments set by `typeset`, math and code as written, and a money sign kept with the amount
@@ -88,9 +112,13 @@ export function typesetProse<T extends Segment>({
       return { ...segment, text: joined };
     }
 
-    const withNumber = STARTS_WITH_WORD.test(next.text)
+    const withWord = STARTS_WITH_WORD.test(next.text)
       ? joined.replace(NUMBER_AT_END, NBSP)
       : joined;
+
+    const withNumber = STARTS_WITH_AMOUNT.test(next.text)
+      ? withWord.replace(EQUALS_AT_END, NBSP)
+      : withWord;
 
     return {
       ...segment,
@@ -114,7 +142,11 @@ export function typesetNumbers({
   text: string;
 }): string {
   const grouped = text.replaceAll(DIGIT_GROUPS, (value) => value.replaceAll(" ", NBSP));
-  const together = grouped.replaceAll(NUMBER_THEN_WORD, NBSP).replaceAll(SHORT_MATH_GAP, NBSP);
+
+  const together = grouped
+    .replaceAll(NUMBER_THEN_WORD, NBSP)
+    .replaceAll(SHORT_MATH_GAP, NBSP)
+    .replaceAll(CALCULATION, keepCalculationWhole);
 
   if (!group) {
     return typesetMoney({ locale, text: together });

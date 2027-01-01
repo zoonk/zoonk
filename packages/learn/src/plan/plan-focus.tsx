@@ -10,6 +10,7 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CrosshairIcon } from "lucide-react";
@@ -26,7 +27,6 @@ import {
   ListRowTrailing,
 } from "../_components/list-group";
 import { SheetHeader } from "../_components/sheet-header";
-import { FactSegments } from "../_components/task-meta";
 import { useFocusTestRowFacts } from "../focus-test/use-focus-test-texts";
 import { LearnLink } from "../learn-link";
 import { CHOICE_CARD_PICKED_CLASS } from "../onboarding/choice-styles";

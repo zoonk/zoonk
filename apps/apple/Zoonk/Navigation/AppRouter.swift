@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// The lessons to play now, over the page or the wait that offered them.
+  case readyLessons(TriedLesson)
   /// Main's ⌘K palette over a task, which closing leaves where it was.
   case search
   case signIn
@@ -38,7 +40,8 @@ enum BuddyRequest: Equatable {
 @MainActor
 @Observable
 final class AppRouter {
-  var selectedTab = AppTab.today {
+  private(set) var pickedStageID: Int?
+  var selectedTab = AppTab.learn {
     didSet {
       if selectedTab != oldValue, stacks[oldValue]?.isFromEarlierGoal == true {
         stacks[oldValue] = nil
@@ -52,6 +55,10 @@ final class AppRouter {
   var sidebarTabs: Set<AppTab> = [] {
     didSet {
       moveListedPlaceToItsRow()
+      if selectedTab == .practice, sidebarTabs.contains(.mistakes) {
+        stacks[.mistakes] = stacks.removeValue(forKey: .practice)
+        selectedTab = .mistakes
+      }
     }
   }
   var sheet: AppSheet?
@@ -59,12 +66,10 @@ final class AppRouter {
   private var openSheets: Set<UUID> = []
   /// What the learner wrote on this window's pages and hasn't sent.
   @ObservationIgnored private let unsentWork = NSHashTable<UnsentWork>.weakObjects()
-  /// A test-out the window had open as the app closed, which opens again once sign-in is checked.
-  var isRestoringTestOut = false
+  /// A timed test the window had open as the app closed, which opens again once sign-in is checked.
+  var isRestoringTest = false
   /// The update screen covers this window.
   var showsUpdate = false
-  /// The speaking paper's open task in this window, as main's `/speaking?task=`.
-  var speakingTask: String?
   /// The Buddy conversation open in this window, as main's `/buddy/{id}`.
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
@@ -79,9 +84,9 @@ final class AppRouter {
   /// Depths kept out of sight until uncovered, or as they close with the task over them.
   private var hiddenTasks: Set<Int> = []
   private var stacks: [AppTab: TabStack] = [:]
-  /// A sidebar place's pages that a resize couldn't carry to Today because the router doesn't know
-  /// them, kept to put back over the place while Today shows it as the resize left it.
-  private var parked: (place: AppTab, today: NavigationPath, stack: TabStack)?
+  /// A sidebar place's pages that a resize couldn't carry to Learn because the router doesn't know
+  /// them, kept to put back over the place while Learn shows it as the resize left it.
+  private var parked: (place: AppTab, home: NavigationPath, stack: TabStack)?
   let playback = SessionPlayback()
   let ratings = RatingRequests()
   @ObservationIgnored private let openBlock: BlockOpener
@@ -126,7 +131,12 @@ final class AppRouter {
       })
   }
 
+  func leaveLearn() {
+    pickedStageID = nil
+  }
+
   func select(_ tab: AppTab) {
+    if tab == .learn { leaveLearn() }
     selectedTab = tab
   }
 
@@ -293,6 +303,8 @@ final class AppRouter {
     switch link {
     case .tab(let tab):
       showRoot(of: tab)
+    case .route(.stages(let chapters)): showStages(chapters: chapters)
+    case .stage(let id): showStage(id)
     case .route(let route):
       open(route)
     case .block(let blockID):
@@ -304,13 +316,13 @@ final class AppRouter {
     }
   }
 
-  /// A block no longer free to start shows Today as it stands.
+  /// A block no longer free to start shows Learn as it stands.
   @discardableResult
   func open(blockID: String) async -> MutationResult<StudyDestination> {
     let result = await openBlock(blockID, self)
 
     if case .done(.changed) = result {
-      showRoot(of: .today)
+      showRoot(of: .learn)
     }
 
     return result
@@ -333,7 +345,20 @@ final class AppRouter {
     selectedTab = .buddy
   }
 
-  func showRoot(of tab: AppTab) {
+  func showStages(chapters: Bool = false) {
+    showRoot(of: .learn)
+    open(.stages(chapters: chapters))
+  }
+
+  func showStage(_ id: Int?) {
+    showRoot(of: .learn)
+    pickedStageID = id
+  }
+
+  func showRoot(of requested: AppTab) {
+    let tab: AppTab =
+      requested == .practice && sidebarTabs.contains(.mistakes) ? .mistakes : requested
+    if tab == .learn { pickedStageID = nil }
     tasks = []
     stacks[tab] = TabStack()
     selectedTab = tab
@@ -347,7 +372,7 @@ final class AppRouter {
   /// Something closing the app would take away: a task (a lesson, a practice, a mock, a call), a
   /// sheet, or words not sent yet.
   var hasOpenWork: Bool {
-    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTestOut
+    !tasks.isEmpty || hasOpenSheet || isRestoringTest
       || unsentWork.allObjects.contains(where: \.isHeld)
   }
 
@@ -375,13 +400,13 @@ final class AppRouter {
 
   func present(_ sheet: AppSheet) {
     if case .chooseFocus = sheet {
-      showRoot(of: .plan)
+      showStages()
     }
     self.sheet = sheet
   }
 
-  /// Today on the goal that still has work, made the active goal as the goal switcher does; when
-  /// that fails, Today on the active goal. A learner who went somewhere meanwhile stays there.
+  /// Learn on the goal that still has work, made the active goal as the goal switcher does; when
+  /// that fails, Learn on the active goal. A learner who went somewhere meanwhile stays there.
   func openStudyReminder(
     goalID: String, switchGoal: (String) async -> MutationResult<Void>
   ) async {
@@ -394,7 +419,7 @@ final class AppRouter {
 
     sheet = nil
     popToRoots()
-    select(.today)
+    select(.learn)
   }
 
   func dismissTask() {
@@ -420,7 +445,14 @@ final class AppRouter {
     tasks = kept
   }
 
+  /// The lessons to play belong to the goal, or the learner, whose page offered them.
+  private func closeReadyLessons() {
+    if case .readyLessons = sheet { sheet = nil }
+  }
+
   func popToRoots() {
+    closeReadyLessons()
+    pickedStageID = nil
     tasks = []
     stacks = [:]
     parked = nil
@@ -430,6 +462,8 @@ final class AppRouter {
   /// the catalog it was found in, doesn't come back in place of its plan. The page the learner is
   /// on stays until they leave its tab.
   func activeGoalChanged() {
+    closeReadyLessons()
+    pickedStageID = nil
     stacks = stacks.filter { $0.key == selectedTab }
     stacks[selectedTab]?.isFromEarlierGoal = true
   }
@@ -447,9 +481,9 @@ final class AppRouter {
     if !keepsPlace {
       popToRoots()
 
-      // Logged out, the frame has no tabs: Today is a visitor's home.
+      // Logged out, the frame has no tabs: Learn is a visitor's home.
       if current == nil {
-        selectedTab = .today
+        selectedTab = .learn
       }
     }
   }
@@ -471,7 +505,7 @@ final class AppRouter {
   }
 
   private func parkedPages(on stack: TabStack) -> (place: AppTab, stack: TabStack)? {
-    guard let parked, selectedTab == .today, parked.today == stack.path else {
+    guard let parked, selectedTab == .learn, parked.home == stack.path else {
       return nil
     }
 
@@ -487,30 +521,30 @@ final class AppRouter {
 
     let place = selectedTab
     let left = stacks.removeValue(forKey: place) ?? TabStack()
-    selectedTab = .today
+    selectedTab = .learn
     parked = nil
 
     guard keepingPlace else {
       return
     }
 
-    var today = stacks[.today] ?? TabStack()
-    today.append(route)
+    var home = stacks[.learn] ?? TabStack()
+    home.append(route)
 
     if let above = left.routes {
       for page in above {
-        today.append(page)
+        home.append(page)
       }
     } else {
-      parked = (place, today.path, left)
+      parked = (place, home.path, left)
     }
 
-    stacks[.today] = today
+    stacks[.learn] = home
   }
 }
 
 /// A tab's pushed pages. `NavigationPath` doesn't show its elements, so the routes the router pushed
-/// on top are kept beside it, for a resize to carry a sidebar place's pages to Today and back.
+/// on top are kept beside it, for a resize to carry a sidebar place's pages to Learn and back.
 struct TabStack: Equatable {
   private(set) var path = NavigationPath()
   /// The routes at the top of `path`, as far down as they're known.

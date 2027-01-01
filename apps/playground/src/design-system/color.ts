@@ -138,7 +138,7 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         meaning: "A pick's fill, as light as `muted`, in its line's place: never with a ring.",
         name: "selected-tint",
         tint: true,
-        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`).",
+        use: "Under a picked answer, choice, card or toggle (`ANSWER_TONE.picked`, `ChoiceList`, `Toggle`), and the ask button while it offers help.",
       },
       {
         meaning: "A check on a filled pick.",
@@ -228,6 +228,12 @@ export const COLOR_GROUPS: readonly ColorGroup[] = [
         use: "`KindMark` conversation and essay.",
       },
       { meaning: "A mind map.", name: "kind-mind-map", use: "`KindMark` mind map." },
+      {
+        avoid: "A number, a word or a button: violet there is Brain Power's.",
+        meaning: "The Trickster himself, where he's the one thing a part of the screen is about.",
+        name: "trickster",
+        use: "The ground behind him on a cover and on Up next, and his halo on the road on his turn.",
+      },
     ],
   },
   {
@@ -268,5 +274,7 @@ export const COLOR_RULES: readonly string[] = [
   "Soft in the regular theme; the more-contrast modes make every color strict. Every text color is AA on what it sits on, and AAA with more contrast.",
   "A tint belongs on something whose color is its meaning (a checked answer, a plan diff's line, a subject's label), never on a button, a section or a heading.",
   "Mix in sRGB (`color-mix(in srgb, …)` or `/15` opacity): mixing in oklch against a see-through black pulls hues toward red.",
+  "A company's own color is only the ground behind its pictures and people (`getGround`): a wash, neutral when it would read as our amber or red, never on a button, a meter or a word.",
+  "A person without a photo has one of eight soft grounds, theirs by their id (`getFaceGround`). It says who, never how they're doing: that's the check and the blue ring.",
   "Navigation stays neutral, and so do the sidebar's icons; kinds' hues live in content.",
 ];

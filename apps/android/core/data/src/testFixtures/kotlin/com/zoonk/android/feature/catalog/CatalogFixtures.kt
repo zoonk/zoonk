@@ -165,7 +165,7 @@ class FakeCatalogApi : CatalogApi {
         query: String,
     ): CatalogSearchResponse {
         reads += "search:$language:$query"
-        return CatalogSearchResponse(chapters = emptyList(), courses = emptyList())
+        return CatalogSearchResponse(brands = emptyList(), chapters = emptyList(), courses = emptyList(), products = emptyList())
     }
 
     override suspend fun lesson(

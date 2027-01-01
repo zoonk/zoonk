@@ -16,7 +16,6 @@ import {
   getBlockItemIds,
   getSavedQuestionIds,
   readBlockPayload,
-  readSayItLesson,
 } from "../block-payload";
 
 type SessionAttemptResult =
@@ -45,42 +44,26 @@ export async function lockSessionAnswerBlock({
 `);
 }
 
-function isBlockQuestion(payload: BlockPayload, input: SessionAttemptInput): boolean {
-  if (payload.checkpoint?.mock) {
-    return false;
-  }
+type SessionAttemptInput = LearnerAnswer & { itemId: string; studySessionId: string };
 
-  if (input.itemId) {
-    return getBlockItemIds(payload).includes(input.itemId);
-  }
-
-  return Boolean(payload.sayIt && readSayItLesson(payload.sayIt).step.id === input.stepId);
+function isBlockQuestion(payload: BlockPayload, itemId: string): boolean {
+  return !payload.checkpoint?.mock && getBlockItemIds(payload).includes(itemId);
 }
 
-async function findSessionAttempt(
+function findSessionAttempt(
   tx: TransactionClient,
   { input, payload }: { input: SessionAttemptInput; payload: BlockPayload },
 ) {
-  if (input.itemId) {
-    return tx.query.attempts.findFirst({
-      orderBy: (row) => [desc(row.answeredAt), desc(row.id)],
-      where: {
-        fromLesson: false,
-        ...getSessionAttemptTarget(payload, input.itemId),
-        studySessionId: input.studySessionId,
-        userId: input.userId,
-      },
-    });
-  }
-
-  const attemptId = payload.sayIt?.attemptId;
-
-  return attemptId
-    ? tx.query.attempts.findFirst({ where: { id: attemptId, userId: input.userId } })
-    : undefined;
+  return tx.query.attempts.findFirst({
+    orderBy: (row) => [desc(row.answeredAt), desc(row.id)],
+    where: {
+      fromLesson: false,
+      ...getSessionAttemptTarget(payload, input.itemId),
+      studySessionId: input.studySessionId,
+      userId: input.userId,
+    },
+  });
 }
-
-type SessionAttemptInput = LearnerAnswer & { studySessionId: string };
 
 /** Atomically accepts one verdict per session question, serializing duplicate tabs; run models and effects outside its locks. */
 export async function recordSessionAttempt({
@@ -113,24 +96,8 @@ export async function recordSessionAttempt({
 
       const payload = readBlockPayload(block);
 
-      if (!isBlockQuestion(payload, input)) {
+      if (!isBlockQuestion(payload, input.itemId)) {
         return unchanged<SessionAttemptResult>({ status: "invalidItem" });
-      }
-
-      if (
-        payload.sayIt &&
-        (input.itemId
-          ? payload.sayIt.attemptId && payload.sayIt.replacesItemIds.includes(input.itemId)
-          : await tx.query.attempts.findFirst({
-              where: {
-                fromLesson: false,
-                itemId: { in: [...payload.sayIt.replacesItemIds] },
-                studySessionId: input.studySessionId,
-                userId: input.userId,
-              },
-            }))
-      ) {
-        return unchanged<SessionAttemptResult>({ status: "alreadyAnswered" });
       }
 
       const existing = await findSessionAttempt(tx, { input, payload });
@@ -158,15 +125,14 @@ export async function recordSessionAttempt({
         return unchanged<SessionAttemptResult>({ status: "blockNotActive" });
       }
 
-      const answer =
-        input.itemId && getSavedQuestionIds(payload).includes(input.itemId)
-          ? { ...input, attemptId: input.itemId, itemId: null }
-          : input;
+      const answer = getSavedQuestionIds(payload).includes(input.itemId)
+        ? { ...input, attemptId: input.itemId, itemId: null }
+        : input;
 
       const { events, recorded } = await persistLearnerAnswer({ input: answer, transaction: tx });
       await withAnswer?.(tx, recorded.attempt);
 
-      if ((block.kind === "checkpoint" || countsOwnAnswersOnly(payload)) && input.itemId) {
+      if (block.kind === "checkpoint" || countsOwnAnswersOnly(payload)) {
         foundRow(
           await tx
             .update(tables.studySessionBlocks)
@@ -178,18 +144,6 @@ export async function recordSessionAttempt({
                   { attemptId: recorded.attempt.id, itemId: input.itemId },
                 ],
               },
-            })
-            .where(eq(tables.studySessionBlocks.id, blockId))
-            .returning({ id: tables.studySessionBlocks.id }),
-        );
-      }
-
-      if (!input.itemId && payload.sayIt) {
-        foundRow(
-          await tx
-            .update(tables.studySessionBlocks)
-            .set({
-              payload: { ...payload, sayIt: { ...payload.sayIt, attemptId: recorded.attempt.id } },
             })
             .where(eq(tables.studySessionBlocks.id, blockId))
             .returning({ id: tables.studySessionBlocks.id }),

@@ -1,4 +1,4 @@
-import { type SeenTraining } from "@/components/courses/course-draft";
+import { type SeenTraining } from "@/components/courses/seen-training";
 import { LawLeavesOut } from "@/components/laws/law-leaves-out";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
 import { findLawCard } from "@zoonk/core/requirements/requirements";

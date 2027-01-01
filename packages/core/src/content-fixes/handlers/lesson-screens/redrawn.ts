@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { type JsonObject, getString, isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { type AssembledLesson } from "../../../library/drawings/assemble-drawn-lesson";
 import { type DrawingBook } from "../../../library/drawings/drawing-contract";
 import { isSameScreen } from "../../../library/drawings/same-screen";
@@ -46,16 +46,43 @@ function toContent(made: object): Screen["content"] {
   return content;
 }
 
-/** An exam's answers are shuffled each time a lesson is made, so their order says nothing. */
-function answersOf(content: JsonObject): JsonObject {
-  return Array.isArray(content.options)
-    ? {
-        ...content,
-        options: content.options
-          .map((option) => (isJsonObject(option) ? { ...option, id: "" } : option))
-          .toSorted((one, other) => JSON.stringify(one).localeCompare(JSON.stringify(other))),
-      }
-    : content;
+type Remade = AssembledLesson & {
+  before: ScreenSnapshot;
+  previousBook: DrawingBook;
+  /** What the lesson teaches, for one with no screen yet to say it. */
+  skillIds?: readonly string[];
+};
+
+/**
+ * Whether a learner would get the lesson they get now. What was sent can't say: the same program and
+ * words come out different once the code that packs them has changed.
+ */
+export function isLessonAsItIs({
+  before,
+  drawing: { book },
+  previousBook,
+  screens,
+  summary,
+}: Remade): boolean {
+  return (
+    isJsonObject(before.summary) &&
+    isSameScreen(
+      { book, content: toContent(summary) },
+      { book: previousBook, content: before.summary },
+    ) &&
+    screens.length === before.screens.length &&
+    before.screens.every((old, position) => {
+      const made = screens[position];
+
+      return (
+        made?.kind === old.kind &&
+        isSameScreen(
+          { book, content: toContent(made.content) },
+          { book: previousBook, content: old.content },
+        )
+      );
+    })
+  );
 }
 
 /**
@@ -67,8 +94,9 @@ export function toRedrawn({
   drawing,
   previousBook,
   screens,
+  skillIds = [],
   summary,
-}: AssembledLesson & { before: ScreenSnapshot; previousBook: DrawingBook }): Redrawn {
+}: Remade): Redrawn {
   const was = pairWith(before.screens, screens);
   const [first] = before.screens;
 
@@ -78,13 +106,10 @@ export function toRedrawn({
 
     const isSame =
       old !== null &&
-      isSameScreen(
-        { book: drawing.book, content: answersOf(content) },
-        { book: previousBook, content: answersOf(old.content) },
-      );
+      isSameScreen({ book: drawing.book, content }, { book: previousBook, content: old.content });
 
     return {
-      content: isSame && kind === "check" ? old.content : content,
+      content,
       contractVersion: STEP_CONTRACT_VERSION,
       id: randomUUID(),
       itemId: null,
@@ -102,7 +127,7 @@ export function toRedrawn({
       position,
       provenance: isSame ? old.provenance : null,
       sentenceId: null,
-      skillId: (old ?? first)?.skillId ?? null,
+      skillId: (old ?? first)?.skillId ?? skillIds[0] ?? null,
       sourceId: old?.sourceId ?? null,
       sourcePage: old?.sourcePage ?? null,
       sources: (old ?? first)?.sources ?? [],

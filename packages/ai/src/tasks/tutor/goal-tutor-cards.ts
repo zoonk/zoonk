@@ -30,6 +30,10 @@ const MAX_TOPIC_LENGTH = 80;
 export type GoalTutorPlanChangeEffect = {
   /** How many more or fewer lessons the plan has with the change; absent when it stays the same. */
   lessonCount?: { count: number; kind: "fewer" | "more" };
+  /**
+   * For chapters the change moves: what comes next, what comes later than it did and what leaves.
+   */
+  chapters?: { next: string[]; out: string[]; waiting: string[] };
   /** The topics the change brings in or takes out. */
   topics: string[];
 } | null;
@@ -61,14 +65,13 @@ export type ProposeGoalPlanChange = (
 export type GoalTutorAppToolResult =
   | {
       offered: {
-        cadence?: "biweekly" | "finalWeeks" | "weekly";
         callAvailableAt?: string | null;
         callTimeUsed?: "day" | "rolling30Days" | "total";
         chapter?: string;
         /** For a variety, a content country or a home country: the country, a two-letter code. */
         country?: string;
         course?: string;
-        /** For an essay: about how many lessons apart the plan practices it; null for `finalWeeks`. */
+        /** For an essay: about how many lessons apart the plan practices it; null when only close to the exam. */
         lessonsBetween?: number | null;
         lessonsLeft?: number;
         minutes?: number[];

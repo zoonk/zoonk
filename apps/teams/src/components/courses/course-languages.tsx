@@ -5,13 +5,13 @@ import { useChange } from "@/components/use-change";
 import { addLanguageAction } from "@/lib/actions/training-actions";
 import {
   ListGroup,
+  ListRow,
   ListRowButton,
   ListRowContent,
   ListRowDescription,
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
@@ -20,8 +20,8 @@ import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { type SeenTraining } from "./course-draft";
 import { LanguageRow, isBeingWritten } from "./language-row";
+import { type SeenTraining } from "./seen-training";
 import { useCourseRefusals } from "./use-refusals";
 import { type WritingCost, useWritingPrice } from "./writing-price";
 
@@ -63,6 +63,7 @@ export function CourseLanguages({
 }) {
   const t = useExtracted();
   const refusals = useCourseRefusals();
+  const nameOf = useLanguageName();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
   const [isAdding, setIsAdding] = useState(false);
@@ -75,15 +76,16 @@ export function CourseLanguages({
   const has = new Set(editions.map(({ language }) => language));
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "[language-list] Title over the languages a course is in.",
-          id: "languageList",
-          message: "Languages",
-        })}
-      </PageSectionTitle>
+    <>
       <ListGroup>
+        <ListRow>
+          <ListRowLeading>
+            <LanguageFlag className="w-4" language={first.language} />
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle>{nameOf(first.language)}</ListRowTitle>
+          </ListRowContent>
+        </ListRow>
         {others.map((edition) => (
           <LanguageRow
             company={company}
@@ -128,13 +130,13 @@ export function CourseLanguages({
                       { onReady: () => setIsAdding(false), refusals },
                     )
                   }
-                  price={toPrice(first.lessons.length)}
+                  price={toPrice(first.lessons.length, { isTranslation: true })}
                 />
               ))}
             </ListGroup>
           </DrawerContent>
         </DrawerPopup>
       </Drawer>
-    </PageSection>
+    </>
   );
 }

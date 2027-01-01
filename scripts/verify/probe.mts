@@ -7,6 +7,8 @@ import { type MainFrame } from "./content-frames.mts";
  * them.
  */
 export type ProbeState = {
+  /** What's drawn around the main region: the app's bars, tabs and sidebar. */
+  aroundFrames: MainFrame[];
   blankFrames: number[];
   clicks: number[];
   fcp: number | null;
@@ -27,10 +29,11 @@ declare global {
 export function installProbe() {
   const MAX_FRAMES = 2000;
   const TEXT_LENGTH = 30;
-  /** Counting the main region's words lays it out, so it's read at most this often. */
+  /** Counting a region's words lays it out, so they're read at most this often. */
   const WORDS_EVERY_MS = 100;
 
   const state: ProbeState = {
+    aroundFrames: [],
     blankFrames: [],
     clicks: [],
     fcp: null,
@@ -118,12 +121,11 @@ export function installProbe() {
   }
 
   function readFrame(now: number) {
-    const skeletons = [...document.querySelectorAll('[data-slot="skeleton"]')];
+    const skeletons = [...document.querySelectorAll('[data-slot="skeleton"]')].filter(
+      (element) => element.checkVisibility() && element.getClientRects().length > 0,
+    );
 
-    if (
-      state.skeletonFrames.length < MAX_FRAMES &&
-      skeletons.some((element) => element.checkVisibility() && element.getClientRects().length > 0)
-    ) {
+    if (state.skeletonFrames.length < MAX_FRAMES && skeletons.length > 0) {
       state.skeletonFrames.push(now);
     }
 
@@ -156,7 +158,7 @@ export function installProbe() {
       state.urls.push({ at: now, href: location.href });
     }
 
-    readMain(now);
+    readRegions(now, skeletons);
 
     if (
       state.pendingFrames.length < MAX_FRAMES &&
@@ -167,29 +169,37 @@ export function installProbe() {
   }
 
   let wordsReadAt = -Infinity;
-  let words = 0;
+  let words = { around: 0, main: 0 };
 
-  function readMain(now: number) {
+  function readRegions(now: number, skeletons: Element[]) {
     const main = document.querySelector("main") ?? document.body;
 
-    if (!main || state.mainFrames.length >= MAX_FRAMES) {
+    if (!main) {
       return;
     }
 
-    const skeleton = [...main.querySelectorAll('[data-slot="skeleton"]')].some(
-      (element) => element.checkVisibility() && element.getClientRects().length > 0,
-    );
-
     if (now - wordsReadAt >= WORDS_EVERY_MS) {
-      // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- Only `innerText` skips the router's hidden pages (`display: none`), which `textContent` would count.
-      words = main.innerText.split(/\s+/u).filter(Boolean).length;
+      const [all = 0, inMain = 0] = [document.body, main].map(
+        // oxlint-disable-next-line unicorn/prefer-dom-node-text-content -- Only `innerText` skips the router's hidden pages (`display: none`), which `textContent` would count.
+        (element) => element.innerText.split(/\s+/u).filter(Boolean).length,
+      );
+
+      words = { around: all - inMain, main: inMain };
       wordsReadAt = now;
     }
 
-    const last = state.mainFrames.at(-1);
+    for (const region of ["around", "main"] as const) {
+      const isMain = region === "main";
+      const frames = isMain ? state.mainFrames : state.aroundFrames;
+      const last = frames.at(-1);
+      const skeleton = skeletons.some((element) => main.contains(element) === isMain);
 
-    if (!last || last.skeleton !== skeleton || last.words !== words) {
-      state.mainFrames.push({ at: now, skeleton, words });
+      if (
+        frames.length < MAX_FRAMES &&
+        (!last || last.skeleton !== skeleton || last.words !== words[region])
+      ) {
+        frames.push({ at: now, skeleton, words: words[region] });
+      }
     }
   }
 

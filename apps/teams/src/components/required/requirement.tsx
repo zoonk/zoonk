@@ -1,53 +1,37 @@
 import { type WritingCost } from "@/components/courses/writing-price";
 import { Give } from "@/components/give/give";
 import { type GiveFrom, type NamedThing } from "@/components/give/giving";
-import { LawLeavesOut } from "@/components/laws/law-leaves-out";
-import { readWords } from "@/lib/read-words";
+import { useDayWords } from "@/components/given/day";
+import { HeadCount, HeadLine, ThingHead } from "@/components/look/thing-head";
+import { SIDE_COLUMN_CLASS } from "@/components/side-column";
 import { getRequirementPath } from "@/lib/required-paths";
 import { readCardIn } from "@zoonk/core/requirements/card-in";
-import { asksStateFor } from "@zoonk/core/requirements/law-views";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { findLawCard } from "@zoonk/core/requirements/requirements";
-import { findWhoseDay } from "@zoonk/core/teams/results/_utils/whose-day";
-import { type OurLesson } from "@zoonk/core/teams/try/our-lessons";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Coming } from "./coming";
-import { CompanyPart } from "./company-part";
-import { PeopleCovered } from "./covered";
-import { Duties } from "./duties";
-import { FillNext } from "./fill-next";
+import { findObstacle } from "./find-obstacle";
 import { GiveLaw } from "./give-law";
-import { LawChangeRow } from "./law-change-row";
-import { LawColumns, LawFacts } from "./law-facts";
-import { AskState } from "./law-picks";
-import { LawSchedule } from "./law-schedule";
-import { Learned, isTaughtHere } from "./learned";
-import { LooseRecords } from "./loose-records";
-import { MissingPeople } from "./missing-people";
-import { NotForHere } from "./not-for-here";
-import { OtherLanguages } from "./other-languages";
-import { type PartRow, type Requirement, usePartRows } from "./part-words";
-import { RecordRow } from "./record-row";
-import { RecordsRow } from "./records-row";
+import { hasPart, listWaiting } from "./has-part";
+import { LawFour } from "./law-four";
+import { NoCourseNote, useNoCourseLabel } from "./no-course";
+import { ObstacleCard } from "./obstacle";
+import { type PartRow, type Requirement, toFacts, usePartRows } from "./part-words";
 import { Reminder } from "./reminder";
-import { WaitingSheets } from "./waiting-sheets";
+import { MOST_FACES, type ShownPeople, TrainingPeople, getEverybodyPath } from "./training-people";
+import { YourPart } from "./your-part";
 
-type Shown = {
-  company: string;
-  /** What writing costs, only while something isn't in a language some of them read. */
-  cost?: WritingCost | null;
-  required: Requirement;
-};
+type Shown = { company: string; required: Requirement; runs: boolean };
 
-function listOpen({ missing }: Requirement) {
-  return missing.filter(({ excused, left }) => !excused && left !== "sheet");
+/** A company's own copy is as long as the company makes it. */
+export function isTaughtHere({ isOwnCourse, taught }: Requirement): boolean {
+  return taught === "here" || isOwnCourse;
 }
-
-const NOTHING_MISSING: readonly PartRow[] = [];
 
 function toNamedThing({ id, lawGiving: law, title }: Requirement): NamedThing {
   return { law, thing: { kind: "training", trainingId: id }, title };
@@ -57,59 +41,145 @@ export function getGiveFrom(required: Requirement): GiveFrom {
   return { what: toNamedThing(required) };
 }
 
+/** Somebody else teaches it, so what's done here is to keep who took it. */
+function isRecorded(required: Requirement): boolean {
+  return !isTaughtHere(required) || required.isInPerson;
+}
+
 export function canGive(required: Requirement): boolean {
   return required.isReady && isTaughtHere(required);
 }
 
-function RecordAction({ company, required }: Shown) {
+function HeadState({ required }: { required: Requirement }) {
   const t = useExtracted();
+  const noCourse = useNoCourseLabel();
+  const { isInPerson, isOwnCourse, taught } = required;
 
-  return (
-    <EnterLink href={getRequirementPath(company, required.id, "/taught")}>
-      {required.taught === "inPerson" || required.isInPerson
-        ? t({
-            description:
-              "[navigation-action] Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
-            message: "Record a class",
-          })
-        : t({
-            description:
-              "Row that opens the page where somebody records who took a training outside Zoonk.",
-            message: "Record who took it",
-          })}
-    </EnterLink>
+  if (isInPerson || (taught === "inPerson" && !isOwnCourse)) {
+    return (
+      <HeadLine>
+        <PresentationIcon aria-hidden="true" />
+        {noCourse("inPerson")}
+      </HeadLine>
+    );
+  }
+
+  return isTaughtHere(required) ? (
+    <HeadLine>
+      {t({
+        description: "Under a course the company set up and gave to nobody.",
+        message: "Not given yet",
+      })}
+    </HeadLine>
+  ) : (
+    <NoCourseNote taught={taught} />
   );
 }
 
-function NextStep({ company, required }: Shown) {
-  const { id, isGiven, isReady, title, today } = required;
-  const open = listOpen(required);
+/** Its picture, its name, and how many have it by which day. */
+function RequirementHead({
+  color,
+  company,
+  required,
+}: Omit<Shown, "runs"> & { color: string | null }) {
+  const words = useDayWords(required.today);
+  const { all, cardId, covered, done, id, missing, picture, remind, title } = required;
+  const people = covered.length + missing.length;
 
-  if (!isReady) {
-    return null;
-  }
+  return (
+    <ThingHead ground={cardId ? "neutral" : { company: color }} picture={picture} title={title}>
+      {all > 0 ? (
+        <HeadCount
+          by={remind.dueOn ? words(new Date(remind.dueOn), "sentence") : undefined}
+          done={done}
+          open={
+            people > MOST_FACES
+              ? { href: getEverybodyPath({ company, trainingId: id }) }
+              : undefined
+          }
+          total={all}
+        />
+      ) : (
+        <HeadState required={required} />
+      )}
+    </ThingHead>
+  );
+}
 
-  if (!isTaughtHere(required) || required.isInPerson) {
-    return <RecordAction company={company} required={required} />;
+function RecordLink({ company, isMain, required }: Shown & { isMain: boolean }) {
+  const t = useExtracted();
+  const href = getRequirementPath(company, required.id, "/taught");
+
+  const words =
+    required.taught === "inPerson" || required.isInPerson
+      ? t({
+          description:
+            "Opens the page where somebody records a training a person taught in a room: the day, the place and who was there.",
+          message: "Record a class",
+        })
+      : t({
+          description:
+            "Row that opens the page where somebody records who took a training outside Zoonk.",
+          message: "Record who took it",
+        });
+
+  return isMain ? (
+    <EnterLink href={href}>{words}</EnterLink>
+  ) : (
+    <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
+      {words}
+    </LearnLink>
+  );
+}
+
+/** One press for where it stands. It's filled only once nothing above it waits for somebody. */
+function MainAction({
+  card,
+  isMain,
+  rows,
+  ...shown
+}: Shown & { card: LawCard | null; isMain: boolean; rows: readonly PartRow[] }) {
+  const { company, required, runs } = shown;
+  const { id, isGiven, isReady, part, remind, title, today } = required;
+
+  if (isRecorded(required)) {
+    return isReady && <RecordLink isMain={isMain} {...shown} />;
   }
 
   if (!isGiven) {
-    return <Give company={company} from={getGiveFrom(required)} isMain today={today} />;
+    if (card && (runs || isReady)) {
+      return (
+        <GiveLaw
+          company={company}
+          isMain={isMain}
+          part={part}
+          rows={isReady ? [] : rows}
+          today={today}
+          trainingId={id}
+          what={toNamedThing(required)}
+        />
+      );
+    }
+
+    return (
+      isReady && (
+        <Give company={company} from={getGiveFrom(required)} isMain opensByAddress today={today} />
+      )
+    );
   }
 
-  const { dueOn, people } = findWhoseDay(
-    open.map((person) => ({ ...person, dueOn: person.dueOn ? new Date(person.dueOn) : null })),
-    today,
-  );
+  const { length: count } = remind.people;
 
   return (
-    people.length > 0 && (
+    isReady &&
+    count > 0 && (
       <Reminder
         company={company}
-        dueOn={dueOn}
+        count={count}
+        dueOn={remind.dueOn ? new Date(remind.dueOn) : null}
         id={id}
-        isMain
-        people={people.map((person) => ({ id: person.id, name: person.name }))}
+        isMain={isMain}
+        people={count <= MOST_FACES ? remind.people : null}
         title={title}
         today={today}
       />
@@ -117,199 +187,69 @@ function NextStep({ company, required }: Shown) {
   );
 }
 
-function hasNextStep(required: Requirement): boolean {
-  return (
-    required.isReady &&
-    (!isTaughtHere(required) ||
-      required.isInPerson ||
-      !required.isGiven ||
-      listOpen(required).length > 0)
-  );
-}
+export function RequirementView({
+  color,
+  cost,
+  shown,
+  ...given
+}: Shown & {
+  color: string | null;
+  /** What writing costs, only while something isn't in a language some of them read. */
+  cost: WritingCost | null;
+  /** Which of its people, where they're too many for one page. */
+  shown: ShownPeople;
+}) {
+  const { company, required, runs } = given;
+  const { rules } = required;
+  const locale = useAppLocale();
+  const found = required.cardId ? findLawCard(required.cardId) : null;
+  const card = found && rules ? readCardIn(found, rules.place) : found;
+  const rows = usePartRows(card, required);
+  const obstacle = runs ? findObstacle({ card, locale, required, rows }) : null;
+  const recordsHere = !isRecorded(required);
+  const isWaiting = obstacle?.kind === "language" && obstacle.reader.state === "onItsWay";
 
-function OpenPeople({ company, required: { id: trainingId, missing, today } }: Shown) {
-  const others = missing.filter(({ left }) => left !== "sheet");
-
-  const waiting = missing.flatMap(({ id, left, name, workId }) =>
-    left === "sheet" && workId ? [{ id, name, workId }] : [],
-  );
-
-  return (
-    <>
-      {waiting.length > 0 && (
-        <WaitingSheets company={company} people={waiting} trainingId={trainingId} />
-      )}
-      {others.length > 0 && <MissingPeople company={company} people={others} today={today} />}
-    </>
-  );
-}
-
-function OwnTraining({ company, cost = null, required }: Shown) {
-  return (
-    <>
-      {required.isGiven && <PeopleCovered all={required.all} done={required.done} />}
-      {required.words && (
-        <OtherLanguages
+  const main = (
+    <div className="flex min-w-0 flex-col gap-7">
+      <RequirementHead color={color} company={company} required={required} />
+      {obstacle && (
+        <ObstacleCard
           company={company}
           cost={cost}
-          gap={required.words}
-          trainingId={required.id}
+          obstacle={obstacle}
+          required={{ id: required.id, part: required.part }}
         />
       )}
-      {required.takesClass && (
-        <RecordRow href={getRequirementPath(company, required.id, "/taught")} />
+      <TrainingPeople shown={shown} {...given} />
+      {hasPart(required, { recordsHere, rows, runs }) && (
+        <YourPart
+          card={card}
+          company={company}
+          recordsHere={recordsHere}
+          required={toFacts(required)}
+          rows={rows}
+          runs={runs}
+          waiting={listWaiting(required)}
+        />
       )}
-      <OpenPeople company={company} required={required} />
-      {hasNextStep(required) && (
-        <BottomBar>
-          <BottomBarActions>
-            <NextStep company={company} required={required} />
-          </BottomBarActions>
-        </BottomBar>
-      )}
-    </>
+    </div>
   );
-}
-
-type OfLaw = Shown & { card: LawCard; runs: boolean };
-
-function MainAction({ card, company, required, runs }: OfLaw) {
-  const { id, isGiven, isReady, part, today } = required;
-  const rows = usePartRows(card, required);
-  const fills = runs && !isReady;
-
-  if (isTaughtHere(required) && !isGiven && (runs || isReady)) {
-    return (
-      <BottomBar>
-        <BottomBarActions>
-          <GiveLaw
-            company={company}
-            part={part}
-            rows={isReady ? NOTHING_MISSING : rows}
-            today={today}
-            trainingId={id}
-            what={toNamedThing(required)}
-          />
-        </BottomBarActions>
-      </BottomBar>
-    );
-  }
-
-  return (
-    (fills || hasNextStep(required)) && (
-      <BottomBar>
-        <BottomBarActions>
-          {fills ? (
-            <FillNext company={company} part={part} rows={rows} trainingId={id} />
-          ) : (
-            <NextStep company={company} required={required} />
-          )}
-        </BottomBarActions>
-      </BottomBar>
-    )
-  );
-}
-
-function Schedule({ card: { schedules }, company, required, runs }: OfLaw) {
-  const locale = useAppLocale();
-
-  return (
-    runs &&
-    schedules && (
-      <LawSchedule
-        company={company}
-        picked={required.lawSchedule}
-        schedules={schedules.map(({ id, words }) => ({ id, words: readWords(words, locale) }))}
-        trainingId={required.id}
-      />
-    )
-  );
-}
-
-function LawTraining({ lessons, ...ofLaw }: OfLaw & { lessons: readonly OurLesson[] | null }) {
-  const { company, required, runs } = ofLaw;
-  // Once they said which one is theirs, its lines are the only ones here, and its name on each would say nothing.
-  const card = {
-    ...(required.rules ? readCardIn(ofLaw.card, required.rules.place) : ofLaw.card),
-    ...(required.lawSchedule && { schedules: undefined }),
-  };
-
-  const given = { ...ofLaw, card };
-  const { duties, id, isGiven, notForHere, part, rules, today } = required;
 
   return (
     <>
-      <LawColumns
-        aside={
-          <LawFacts
-            answerers={[part.answerer, part.otherAnswerer].flatMap((person) => person?.name ?? [])}
-            card={card}
-            rules={rules}
-          >
-            <LawLeavesOut card={card} place={rules?.place} />
-          </LawFacts>
-        }
-      >
-        {/* One it added for people of its own in another state is right beside the one for here. */}
-        {notForHere && !notForHere.right?.trainingId && (
-          <NotForHere company={company} notForHere={notForHere} />
-        )}
-        {runs && rules && asksStateFor(card, rules.place) && (
-          <AskState company={company} country={rules.place.country} isElsewhere={false} />
-        )}
-        <Schedule {...ofLaw} />
-        <CompanyPart {...given} isOpen />
-        <LooseRecords company={company} required={required} />
-        {runs && <LawChangeRow card={card} company={company} required={required} />}
-        {runs && <Coming card={card} />}
-        {(isGiven || (required.recorded === 0 && required.all > 0)) && (
-          <PeopleCovered all={required.all} done={required.done} />
-        )}
-        {runs && <RecordsRow company={company} required={required} />}
-        {/* What the company itself does isn't for whoever leads a team. */}
-        {runs && (
-          <Duties
-            card={card}
-            company={company}
-            duties={duties}
-            place={rules?.place}
-            textIds={rules?.texts ?? []}
-            today={toIsoDay(today)}
-            trainingId={id}
-          />
-        )}
-        <OpenPeople company={company} required={required} />
-        <Learned lessons={lessons} {...given} />
-        <CompanyPart {...given} isOpen={false} />
-      </LawColumns>
-      <MainAction {...given} />
+      {card && rules ? (
+        <div className={SIDE_COLUMN_CLASS}>
+          {main}
+          <LawFour card={card} company={company} rules={rules} runs={runs} />
+        </div>
+      ) : (
+        main
+      )}
+      <BottomBar>
+        <BottomBarActions>
+          <MainAction card={card} isMain={!obstacle || isWaiting} rows={rows} {...given} />
+        </BottomBarActions>
+      </BottomBar>
     </>
-  );
-}
-
-export function RequirementView({
-  company,
-  cost,
-  lessons,
-  required,
-  runs,
-}: Shown & {
-  /** Ours, for a law's course they take as we wrote it. */
-  lessons: readonly OurLesson[] | null;
-  runs: boolean;
-}) {
-  const card = required.cardId ? findLawCard(required.cardId) : null;
-
-  return card ? (
-    <LawTraining
-      card={card}
-      company={company}
-      cost={cost}
-      lessons={lessons}
-      required={required}
-      runs={runs}
-    />
-  ) : (
-    <OwnTraining company={company} cost={cost} required={required} />
   );
 }

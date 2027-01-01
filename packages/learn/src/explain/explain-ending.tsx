@@ -15,7 +15,7 @@ import {
   ListRowTitle,
 } from "../_components/list-group";
 import { MomentReadouts } from "../_components/moment-readouts";
-import { PAGE_SECTION_TITLE_CLASS, PageSectionTitle } from "../_components/page";
+import { PAGE_SECTION_TITLE_CLASS, PageSection, PageSectionTitle } from "../_components/page";
 import { TaskActionBar, TaskActions, TaskAsideContent, TaskBody } from "../_components/task-layout";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { MomentHeader, MomentSaving, PendingMainAction } from "../session/moment-header";
@@ -92,7 +92,7 @@ function ExplainRecap({
     <TaskAsideContent
       className={cn("with-aside:top-0 with-aside:group-data-aside/task:pt-0", className)}
     >
-      <section aria-labelledby="explain-recap" className="with-aside:gap-0 flex flex-col gap-1">
+      <PageSection aria-labelledby="explain-recap" className="with-aside:gap-0">
         <h2
           className={cn(
             PAGE_SECTION_TITLE_CLASS,
@@ -115,7 +115,7 @@ function ExplainRecap({
             </li>
           ))}
         </ol>
-      </section>
+      </PageSection>
     </TaskAsideContent>
   );
 }
@@ -197,7 +197,7 @@ function ExplainPage({
         <ExplainRecap className={cn(saving && "without-aside:hidden")} recap={explanation.recap} />
 
         {!saving && (
-          <section aria-labelledby="explain-go-further" className="flex flex-col gap-1">
+          <PageSection aria-labelledby="explain-go-further">
             <PageSectionTitle id="explain-go-further">{t("Want to go further?")}</PageSectionTitle>
 
             {deeper}
@@ -209,7 +209,7 @@ function ExplainPage({
                 ))}
               </ListGroup>
             )}
-          </section>
+          </PageSection>
         )}
       </TaskBody>
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Filter, db } from "@zoonk/db";
 import { type AcademyCourse, getAcademy } from "./get-academy";
+import { type TeamTopic, listTeamTopics } from "./team-topics";
 
 export type TeamCourse = Pick<
   AcademyCourse,
@@ -10,27 +11,21 @@ export type TeamCourse = Pick<
   placeId: string;
 };
 
-/** Courses that trade places with each other: one group's, or one product's how-to list in it. */
-export type CourseList = {
-  courses: TeamCourse[];
-  product: AcademyCourse["product"];
-  shelfId: string;
-};
-
 export type TeamAcademy = {
-  firstCourses: CourseList[];
   hidden: TeamCourse[];
-  shelves: {
-    courses: CourseList[];
-    guides: { lists: CourseList[]; product: AcademyCourse["product"] }[];
-    id: string;
-    title: string | null;
-  }[];
+  /** The `placeId` of every course on the page that isn't how to use a product, in the page's one order. */
+  ideas: string[];
+  /** How to use each product, in the page's order. Each list trades places on its own. */
+  howTo: { courses: TeamCourse[]; product: AcademyCourse["product"] }[];
+  /** On no topic. They trade places with every topic's courses, as the page's one list of ideas. */
+  loose: TeamCourse[];
+  /** Every topic, one nobody sees yet included. */
+  topics: ({ courses: TeamCourse[] } & TeamTopic)[];
 };
 
 const PLACE = {
   columns: { hiddenAt: true, kind: true, position: true },
-  with: { course: { columns: { imageUrl: true } }, shelf: { columns: { position: true } } },
+  with: { course: { columns: { imageUrl: true } } },
 } as const;
 
 /** What the company took off its page, in the order it was there. */
@@ -62,7 +57,7 @@ async function readHidden({
 
   return rows
     .flatMap(({ course: { id, imageUrl, slug, title }, line, original, originalId, ...own }) => {
-      const { course, kind, position, shelf } = original ?? { ...own, course: { imageUrl } };
+      const { course, kind, position } = original ?? { ...own, course: { imageUrl } };
 
       return kind
         ? [
@@ -76,15 +71,12 @@ async function readHidden({
                 slug,
                 title,
               },
-              order: [shelf?.position ?? 0, position ?? 0] as const,
+              position: position ?? 0,
             },
           ]
         : [];
     })
-    .toSorted(
-      ({ order: [shelf, place] }, { order: [otherShelf, otherPlace] }) =>
-        shelf - otherShelf || place - otherPlace,
-    )
+    .toSorted((one, other) => one.position - other.position)
     .map(({ course }) => course);
 }
 
@@ -102,45 +94,38 @@ export async function readTeamAcademy(place: {
   language: string;
   organizationId: string;
 }): Promise<TeamAcademy> {
-  const [academy, hidden] = await Promise.all([getAcademy(place), readHidden(place)]);
+  const [academy, hidden, topics] = await Promise.all([
+    getAcademy(place),
+    readHidden(place),
+    listTeamTopics(place),
+  ]);
+
   const placeIds = await readPlaceIds(academy.courses);
 
-  const toLists = (courses: readonly AcademyCourse[]): CourseList[] =>
-    Map.groupBy(courses, ({ kind, product, shelfId }) =>
-      kind === "idea" ? shelfId : `${shelfId}:${product.id}`,
-    )
-      .values()
-      .toArray()
-      .flatMap((group) => {
-        const [first] = group;
+  const toTeam = (courses: readonly AcademyCourse[]): TeamCourse[] =>
+    courses.map(({ id, imageUrl, kind, line, slug, title }) => ({
+      id,
+      imageUrl,
+      kind,
+      line,
+      placeId: placeIds.get(id) ?? id,
+      slug,
+      title,
+    }));
 
-        return first
-          ? [
-              {
-                courses: group.map(({ id, imageUrl, kind, line, slug, title }) => ({
-                  id,
-                  imageUrl,
-                  kind,
-                  line,
-                  placeId: placeIds.get(id) ?? id,
-                  slug,
-                  title,
-                })),
-                product: first.product,
-                shelfId: first.shelfId,
-              },
-            ]
-          : [];
-      });
+  const ideas = academy.courses.filter(({ kind }) => kind === "idea");
+  const howTo = academy.courses.filter(({ kind }) => kind === "howTo");
 
   return {
-    firstCourses: toLists(academy.firstCourses),
     hidden,
-    shelves: academy.shelves.map(({ courses, guides, id, title }) => ({
-      courses: toLists(courses),
-      guides: guides.map((guide) => ({ lists: toLists(guide.courses), product: guide.product })),
-      id,
-      title,
+    howTo: [...Map.groupBy(howTo, ({ product }) => product.id).values()].flatMap((courses) =>
+      courses[0] ? [{ courses: toTeam(courses), product: courses[0].product }] : [],
+    ),
+    ideas: toTeam(ideas).map(({ placeId }) => placeId),
+    loose: toTeam(ideas.filter(({ topicId }) => topicId === null)),
+    topics: topics.map((topic) => ({
+      ...topic,
+      courses: toTeam(ideas.filter(({ topicId }) => topicId === topic.id)),
     })),
   };
 }

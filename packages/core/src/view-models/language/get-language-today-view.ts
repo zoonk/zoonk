@@ -12,7 +12,7 @@ export type LanguageTodayViewResult =
   | { status: "noGoal" | "notFound" | "notLanguage" | "unauthorized" }
   | { status: "ready"; today: LanguageTodayView };
 
-/** Requires an owned language goal; Today composes pattern cards separately against its own missions. */
+/** Requires an owned language goal; Learn composes pattern cards separately against its own missions. */
 export async function getLanguageTodayView(
   input: { goalId?: string } = {},
 ): Promise<LanguageTodayViewResult> {

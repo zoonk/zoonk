@@ -5,6 +5,7 @@ import { getExtracted } from "next-intl/server";
 import { BRAND_SCREENS } from "../../../../demo/brand-demo";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoCertificatePage } from "../../../../demo/demo-certificate";
+import { getExampleLearnerName } from "../../../../demo/demo-certificate-story";
 import { DemoDrawing } from "../../../../demo/demo-drawings";
 import { DemoDuel } from "../../../../demo/demo-duel";
 import { DemoHost, OnDevice } from "../../../../demo/demo-host";
@@ -23,6 +24,7 @@ import {
   DemoWritingCriterion,
   DemoWritingResult,
 } from "../../../../demo/demo-writing";
+import { PERSON_SCREENS } from "../../../../demo/person-screens";
 import { isDemoScreen } from "../../../../demo/screens";
 import { TEAM_SCREENS } from "../../../../demo/team-demo";
 
@@ -65,9 +67,9 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
         </LearnerClockProvider>
       );
     case "plan":
-      return <DemoPlan today={story.today} />;
+      return <DemoPlan learn={story.learn} />;
     case "planPath":
-      return <DemoPlanPath goal={story.path.goal} plan={story.path.plan} />;
+      return <DemoPlanPath stages={story.stages} />;
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
@@ -109,6 +111,12 @@ export default async function Demo({ params }: Props) {
 
   if (DrawnScreen) {
     return <DrawnScreen />;
+  }
+
+  const PersonScreen = PERSON_SCREENS[screen];
+
+  if (PersonScreen) {
+    return <PersonScreen name={await getExampleLearnerName()} />;
   }
 
   const drawing = findDemoDrawing(screen);

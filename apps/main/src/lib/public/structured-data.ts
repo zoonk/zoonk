@@ -1,3 +1,4 @@
+import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { type JsonLdObject } from "@zoonk/ui/components/json-ld";
 import { SITE_URL } from "@zoonk/utils/url";
 
@@ -17,6 +18,58 @@ export function breadcrumbJsonLd(items: Named[]): JsonLdObject {
       name: item.name,
       position: index + 1,
     })),
+  };
+}
+
+/** Who the company is, and its own pages elsewhere. */
+export function brandJsonLd({
+  brand: { domain, line, links, logo, name },
+  url,
+}: {
+  brand: {
+    domain: string | null;
+    line: string | null;
+    links: readonly string[];
+    logo: string | null;
+    name: string;
+  };
+  url: string;
+}): JsonLdObject {
+  const pages = [...(domain ? [`https://${domain}`] : []), ...links];
+
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "Organization",
+    description: line ?? undefined,
+    logo: logo ?? undefined,
+    name,
+    sameAs: pages.length > 0 ? pages : undefined,
+    url,
+  };
+}
+
+/** Whose page it is, as they chose to show themselves. */
+export function personJsonLd({
+  person: { line, links, name, now, photoUrl },
+  url,
+}: {
+  person: Pick<PublicPerson, "line" | "links" | "name" | "now" | "photoUrl">;
+  url: string;
+}): JsonLdObject {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "ProfilePage",
+    mainEntity: {
+      "@type": "Person",
+      description: line ?? undefined,
+      image: photoUrl ?? undefined,
+      jobTitle: now?.title,
+      name,
+      sameAs: links.length > 0 ? links.map((link) => link.url) : undefined,
+      url,
+      worksFor: now ? { "@type": "Organization", name: now.placeName } : undefined,
+    },
+    url,
   };
 }
 

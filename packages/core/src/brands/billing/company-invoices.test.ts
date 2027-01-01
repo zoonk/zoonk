@@ -150,7 +150,7 @@ function linesOf(invoiceId: string) {
 
 const BOTH_LINES = [
   ["AI usage", 38],
-  ["Finished lessons (1)", 10],
+  ["Completed lessons (1)", 10],
 ];
 
 function findPlan(stripeSubscriptionId: string) {
@@ -804,8 +804,8 @@ describe("a company's invoices", () => {
     });
 
     await expect(db.query.brandHolds.findFirst({ where: { id: holdId } })).resolves.toMatchObject({
-      heldMicros: 100_000,
-      settledMicros: 100_000,
+      heldMicros: 250_000,
+      settledMicros: 250_000,
     });
   });
 

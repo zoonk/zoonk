@@ -114,31 +114,35 @@ struct ButtonRow<Content: View>: View {
   }
 }
 
-/// Buttons that split a row in equal parts, one height, as main's two-column actions. When a label
-/// wouldn't fit its part on one line, or text is at an accessibility size, each takes a line of its
-/// own at full width, as the bottom bar's do: no label wraps to stay beside another.
-struct EqualButtonRow<Content: View>: View {
+/// Buttons that share a line at one height, as main's cover actions: evenly, unless a label needs
+/// more. When they don't all fit on it, or text is at an accessibility size, each takes a line of
+/// its own at full width, as the bottom bar's do: no label wraps to stay beside another.
+struct SharedButtonRow<Content: View>: View {
   @Environment(\.stacksContent) private var isStacked
 
   var spacing: CGFloat = 8
+  /// Where the row doesn't fill its width: the least it takes, and past it only what its labels need.
+  var leastWidth: CGFloat?
   @ViewBuilder let content: Content
 
   var body: some View {
-    EqualRowLayout(spacing: spacing, isStacked: isStacked) { content }
+    SharedRowLayout(spacing: spacing, leastWidth: leastWidth, isStacked: isStacked) { content }
       .buttonSizing(.flexible)
       .controlsShareHeight()
   }
 }
 
-private struct EqualRowLayout: Layout {
+private struct SharedRowLayout: Layout {
   let spacing: CGFloat
+  let leastWidth: CGFloat?
   let isStacked: Bool
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    let room = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    let width = width(in: room, subviews)
 
-    if let part = part(of: width, subviews) {
-      return CGSize(width: width, height: rowHeight(part, subviews))
+    if let parts = parts(of: width, subviews) {
+      return CGSize(width: width, height: rowHeight(parts, subviews))
     }
 
     let heights = subviews.map {
@@ -151,13 +155,15 @@ private struct EqualRowLayout: Layout {
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    if let part = part(of: bounds.width, subviews) {
-      let height = rowHeight(part, subviews)
+    if let parts = parts(of: bounds.width, subviews) {
+      let height = rowHeight(parts, subviews)
+      var x = bounds.minX
 
-      for (index, subview) in subviews.enumerated() {
+      for (subview, part) in zip(subviews, parts) {
         subview.place(
-          at: CGPoint(x: bounds.minX + CGFloat(index) * (part + spacing), y: bounds.minY),
-          proposal: ProposedViewSize(width: part, height: height))
+          at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: part, height: height)
+        )
+        x += part + spacing
       }
     } else {
       var y = bounds.minY
@@ -172,25 +178,47 @@ private struct EqualRowLayout: Layout {
     }
   }
 
-  /// Each button's part of the row, or nil when a label takes more lines in its part than on a
-  /// line of its own. A button's ideal width can't say: its label reports the stacked size.
-  private func part(of width: CGFloat, _ subviews: Subviews) -> CGFloat? {
+  private func width(in room: CGFloat, _ subviews: Subviews) -> CGFloat {
+    guard let leastWidth, leastWidth < room else { return room }
+    return stride(from: leastWidth, to: room, by: 24).first {
+      parts(of: $0, in: room, subviews) != nil
+    } ?? room
+  }
+
+  /// Each button's part of the row: the same for all, or more for a label that needs it. Nil when
+  /// a label takes more lines in the row than on a line of its own. A button's ideal width can't
+  /// say: its label reports the stacked size.
+  private func parts(
+    of width: CGFloat, in room: CGFloat? = nil, _ subviews: Subviews
+  ) -> [CGFloat]? {
     guard !isStacked, !subviews.isEmpty else {
       return nil
     }
 
-    let count = CGFloat(subviews.count)
-    let part = (width - spacing * (count - 1)) / count
-    let wraps = subviews.contains {
-      $0.sizeThatFits(ProposedViewSize(width: part, height: nil)).height
-        > $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+    func wraps(_ subview: LayoutSubview, in part: CGFloat) -> Bool {
+      subview.sizeThatFits(ProposedViewSize(width: part, height: nil)).height
+        > subview.sizeThatFits(ProposedViewSize(width: room ?? width, height: nil)).height
     }
 
-    return wraps ? nil : part
+    let shared = width - spacing * CGFloat(subviews.count - 1)
+    let even = shared / CGFloat(subviews.count)
+    let needed = subviews.map { subview in
+      wraps(subview, in: even)
+        ? stride(from: even, through: shared, by: 8).first { !wraps(subview, in: $0) } ?? shared
+        : nil
+    }
+    let left = shared - needed.compactMap(\.self).reduce(0, +)
+    let rest = left / CGFloat(max(1, needed.count { $0 == nil }))
+    let parts = needed.map { $0 ?? rest }
+    let fits = zip(subviews, parts).allSatisfy { $1 > 0 && !wraps($0, in: $1) }
+
+    return fits && left >= 0 ? parts : nil
   }
 
-  private func rowHeight(_ part: CGFloat, _ subviews: Subviews) -> CGFloat {
-    subviews.map { $0.sizeThatFits(ProposedViewSize(width: part, height: nil)).height }.max() ?? 0
+  private func rowHeight(_ parts: [CGFloat], _ subviews: Subviews) -> CGFloat {
+    zip(subviews, parts).map {
+      $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height
+    }.max() ?? 0
   }
 }
 

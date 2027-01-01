@@ -8,7 +8,7 @@
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
-  "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
+  "ignoreBinaries": ["make", "oxfmt!", "psql", "top", "turbo!", "vm_stat"],
   "ignoreDependencies": ["next"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],
@@ -75,6 +75,10 @@
       ],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts", "!**/_test-utils/**!"]
     },
+    "apps/people": {
+      "entry": [".eloqnt/config.ts", "src/lib/host-routes.ts!"],
+      "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
+    },
     "apps/teams": {
       "entry": [".eloqnt/config.ts", "src/lib/markdown-site.ts!"],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.ts"]
@@ -84,7 +88,7 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts"]
     },
-    "packages/e2e": { "entry": ["src/pronunciation-grader.ts"] },
+    "packages/e2e": { "entry": ["src/page-words-checker.ts", "src/pronunciation-grader.ts"] },
     "packages/i18n": {
       "entry": [
         ".eloqnt/config.ts",

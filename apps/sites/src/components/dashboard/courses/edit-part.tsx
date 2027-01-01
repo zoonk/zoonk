@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
+import { type SheetState } from "./use-sheets";
 
 /** A course, or one of its chapters or lessons, with what people read about it before they start. */
 export type CoursePart = {
@@ -22,7 +23,7 @@ function clean({ description, title }: Words): Words {
   return { description: description.trim(), title: title.trim() };
 }
 
-export function EditPart({ onClose, part }: { onClose: () => void; part: CoursePart }) {
+export function EditPart({ part, sheet }: { part: CoursePart; sheet: SheetState }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
   const saved: Words = { description: part.description, title: part.title };
@@ -36,12 +37,11 @@ export function EditPart({ onClose, part }: { onClose: () => void; part: CourseP
   return (
     <PartDrawer
       busy={publishing}
-      actions={
+      footer={
         <EnterButton busy={publishing} disabled={!isChanged || !isComplete} size="lg" type="submit">
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
         </EnterButton>
       }
-      onClose={onClose}
       onSubmit={() => {
         if (isChanged && isComplete) {
           publish({
@@ -50,13 +50,14 @@ export function EditPart({ onClose, part }: { onClose: () => void; part: CourseP
               if (kept.length > 0) {
                 keep(kept);
               } else {
-                onClose();
+                sheet.onDone();
               }
             },
             save: () => publishEditAction({ id: part.id, model: part.model, set, was }),
           });
         }
       }}
+      sheet={sheet}
       title={t("Name and description")}
     >
       <TextField

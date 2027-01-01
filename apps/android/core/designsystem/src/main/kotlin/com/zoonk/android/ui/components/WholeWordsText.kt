@@ -1,5 +1,6 @@
 package com.zoonk.android.ui.components
 
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.Text
@@ -34,6 +35,18 @@ fun WholeWordsText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
+) = WholeWordsText(AnnotatedString(text), style, emptyMap(), modifier, color, textAlign, maxLines)
+
+/** The same with something drawn among its words, such as a check after a name. */
+@Composable
+fun WholeWordsText(
+    text: AnnotatedString,
+    style: TextStyle,
+    inlineContent: Map<String, InlineTextContent>,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
         text,
@@ -42,6 +55,7 @@ fun WholeWordsText(
         textAlign = textAlign,
         style = style.lineHeightInEm(),
         maxLines = maxLines,
+        inlineContent = inlineContent,
         overflow = TextOverflow.Ellipsis,
         autoSize = WholeWords(style.fontSize),
     )

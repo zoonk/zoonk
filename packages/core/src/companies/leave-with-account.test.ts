@@ -16,6 +16,7 @@ import { listBilledCompanies } from "../brands/billing/list-billed-companies";
 import { keepPagesOwned } from "../brands/team/keep-owned";
 import { claimNewOwnerMail } from "../brands/team/new-owner-mail";
 import { registerServerSinks } from "../server-sinks";
+import { anEmail } from "../teams/_test-utils/an-email";
 import { payByCard } from "../teams/_test-utils/pay-by-card";
 import { makeCompany } from "../teams/_test-utils/teams-world";
 import { everyCompanyDb } from "../teams/access/system-db";
@@ -60,7 +61,7 @@ async function companyOf(owner: User, { hasNext }: { hasNext: boolean }) {
       // oxlint-disable-next-line no-await-in-loop -- One after the other, as they came.
       await client
         .insert(tables.teamsPeople)
-        .values({ ...person, approvedAt: new Date() })
+        .values({ ...person, approvedAt: new Date(), email: anEmail() })
         .returning(),
     );
 
@@ -178,7 +179,7 @@ describe("somebody who owns a page of Brands and a company of Teams, and deletes
 
     await expect(readCompany(company.organizationId)).resolves.toMatchObject({
       isClosed: true,
-      said: ["closeOwnerless"],
+      said: ["accountGone", "closeOwnerless"],
     });
 
     expect(update.mock.calls.filter(([id]) => id === page.card)).toHaveLength(1);

@@ -3,7 +3,7 @@ import { type TransactionClient, type UsageKind } from "@zoonk/db";
 import { findHold } from "../../brands/billing/holds";
 import { type EntitlementTier } from "../contract";
 import { type AdmittedCover, admitCover, findOwnHold } from "./admit-cover";
-import { admitSponsor, toUsageHold } from "./admit-sponsor";
+import { admitSponsor, toRunHold, toUsageHold } from "./admit-sponsor";
 import { type EntitlementViewer } from "./entitlement-viewer";
 
 /** What a company set aside for a use of this person's that it took, while its work goes on. */
@@ -11,7 +11,9 @@ export async function findPaidHold(
   transaction: TransactionClient,
   use: { kind: UsageKind; organizationId: string; targetId: string; userId: string },
 ): Promise<string | null> {
-  const shared = await findHold({ db: transaction, ...toUsageHold(use) });
+  const shared =
+    (await findHold({ db: transaction, ...toRunHold(use) })) ??
+    (await findHold({ db: transaction, ...toUsageHold(use) }));
 
   // What's shared has one hold for all, which may be another company's.
   if (shared?.organizationId === use.organizationId) {

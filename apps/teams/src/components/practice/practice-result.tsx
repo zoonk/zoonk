@@ -1,31 +1,16 @@
 "use client";
 
+import { PracticeFace } from "@/components/look/practice-face";
 import { type PracticeEnd, type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { PageSubtitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
-import { Disclosure } from "@zoonk/ui/components/disclosure";
-import { LearnerBubble } from "@zoonk/ui/components/message";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { getFirstName } from "@zoonk/utils/first-name";
-import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Goals, OtherWords } from "./practice-parts";
+import { Goals } from "./practice-parts";
 
-type Line = SeenPractice["lines"][number];
+const FACE = 132;
 
-/** "I didn't say that", beside each of their lines. */
-type DropLine = { isBusy: boolean; onDrop: (position: number) => void };
-
-function useEndTitle({
-  end,
-  isCall,
-  name,
-}: {
-  end: PracticeEnd;
-  isCall: boolean;
-  name: string;
-}): string {
+function useEndTitle({ end, isCall, name }: { end: PracticeEnd; isCall: boolean; name: string }) {
   const t = useExtracted();
 
   if (end.how === "fedUp") {
@@ -41,176 +26,86 @@ function useEndTitle({
   );
 }
 
-function Moment({ lines, review }: { lines: readonly Line[]; review: PracticeEnd["review"] }) {
+function NextTime({
+  end,
+  hasSaid,
+  isReviewing,
+  onReview,
+}: {
+  end: PracticeEnd;
+  hasSaid: boolean;
+  isReviewing: boolean;
+  onReview: () => void;
+}) {
   const t = useExtracted();
-  const said = lines.filter(({ isDropped }) => !isDropped);
-  const index = said.findIndex(({ position }) => position === review?.moment);
-  const line = said[index];
-  const before = said[index - 1];
 
-  if (!review || !line) {
-    return null;
+  const title = t({
+    description: "Over one sentence: what to do differently the next time somebody practices.",
+    message: "Next time",
+  });
+
+  if (!isReviewing && !end.review) {
+    return (
+      hasSaid && (
+        <Button onClick={onReview} variant="outline">
+          {t({
+            description:
+              "A button, after a practice whose advice didn't load: asks again for what to do next time.",
+            message: "What to do next time",
+          })}
+        </Button>
+      )
+    );
   }
 
   return (
-    <>
-      <section className="ring-border flex flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset">
-        <h2 className="text-sm font-semibold">
-          {t({
-            description: "Title over the two lines of a practice where it went well or wrong.",
-            message: "The moment",
-          })}
-        </h2>
-        <div className="flex flex-col gap-3">
-          {before && <OtherWords words={before.words} />}
-          <LearnerBubble>{line.words || "…"}</LearnerBubble>
-        </div>
-        {review.note && <p className="text-muted-foreground text-sm">{review.note}</p>}
-      </section>
-      <section className="flex flex-col gap-1.5">
-        <h2 className="text-sm font-semibold">
-          {t({ description: "Title over one sentence to say next time.", message: "Try this" })}
-        </h2>
-        <p className="text-xl leading-7 font-semibold tracking-tight text-balance">
-          {review.tryThis}
-        </p>
-      </section>
-    </>
-  );
-}
-
-function MomentSkeleton() {
-  return (
-    <div className="ring-border flex flex-col gap-4 rounded-2xl p-5 ring-1 ring-inset">
-      <Skeleton className="h-4 w-24" />
-      <Skeleton className="h-5 w-3/5" />
-      <Skeleton className="h-10 w-2/5 self-end rounded-xl" />
-      <Skeleton className="h-4 w-4/5" />
-    </div>
-  );
-}
-
-function WholeTalk({
-  drop,
-  isCall,
-  lines,
-}: {
-  drop?: DropLine;
-  isCall: boolean;
-  lines: readonly Line[];
-}) {
-  const t = useExtracted();
-
-  return (
-    <Disclosure
-      summary={
-        isCall
-          ? t({
-              description: "Opens every line of a practice by phone.",
-              message: "The whole call",
-            })
-          : t({ description: "Opens every line of a practice.", message: "The whole chat" })
-      }
+    <section
+      aria-busy={isReviewing}
+      className="bg-muted flex min-h-20 w-full flex-col justify-center gap-1 rounded-2xl px-5 py-4 text-start"
     >
-      <div className="flex flex-col gap-4 pt-3">
-        {lines.map(({ isDropped, position, side, words }) =>
-          side === "person" ? (
-            <div className="flex flex-col items-end gap-1" key={position}>
-              <LearnerBubble className={cn(isDropped && "line-through opacity-60")}>
-                {words || "…"}
-              </LearnerBubble>
-              {/* What somebody typed was never heard wrong. */}
-              {isCall && drop && !isDropped && (
-                <Button
-                  disabled={drop.isBusy}
-                  onClick={() => drop.onDrop(position)}
-                  size="xs"
-                  variant="ghost"
-                >
-                  {t({
-                    description: "A button. Takes out a line of a practice that was heard wrong.",
-                    message: "I didn’t say that",
-                  })}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <OtherWords key={position} words={words} />
-          ),
-        )}
-      </div>
-    </Disclosure>
+      <h2 className="text-muted-foreground text-sm">{title}</h2>
+      {isReviewing ? (
+        <Skeleton className="h-5 w-4/5" />
+      ) : (
+        <p className="font-medium text-pretty">{end.review?.tryThis}</p>
+      )}
+    </section>
   );
 }
 
+/** How they left, what came of it and one thing for next time. All it says is whoever practiced's alone. */
 export function PracticeResult({
   children,
-  drop,
   end,
   isReviewing,
-  note,
   onReview,
-  practice: { channel, lines, person },
+  practice: { channel, lines, mood, person },
 }: {
+  /** One quiet line under what came of it. */
   children?: React.ReactNode;
-  drop?: DropLine;
   end: PracticeEnd;
   isReviewing: boolean;
-  note: string;
   onReview: () => void;
   practice: SeenPractice;
 }) {
-  const t = useExtracted();
-  const name = getFirstName(person.name);
-  const isCall = channel === "phone";
-  const heading = useEndTitle({ end, isCall, name });
-  const hasSaid = lines.some(({ side }) => side === "person");
+  const title = useEndTitle({ end, isCall: channel === "phone", name: getFirstName(person.name) });
 
   return (
-    <>
-      <header>
-        <h1 className="text-title text-balance">{heading}</h1>
-        <PageSubtitle className="flex-nowrap">
-          <EyeOffIcon aria-hidden="true" className="size-4 shrink-0" />
-          {note}
-        </PageSubtitle>
-      </header>
+    <div className="flex flex-col items-center gap-8 pt-2 lg:my-auto">
+      <div className="flex flex-col items-center gap-5 text-center">
+        <PracticeFace mood={mood} person={person} size={FACE} />
+        <header className="flex flex-col items-center gap-2">
+          <h1 className="text-title text-balance">{title}</h1>
+          {children}
+        </header>
+      </div>
       {end.goals.length > 0 && <Goals goals={end.goals} />}
-
-      {end.hid && (
-        <section className="bg-muted flex flex-col gap-2 rounded-2xl p-5">
-          <h2 className="text-sm font-semibold">
-            {end.hid.isPartSaid
-              ? t({
-                  description:
-                    "Title over the whole reason behind a conversation, after a practice ends. The other person said only part of it.",
-                  message: "The whole story",
-                })
-              : t({
-                  description:
-                    "Title over a secret, after a practice ends. {name} is the invented person somebody practices with, such as Diane.",
-                  message: "What {name} didn’t tell you",
-                  values: { name },
-                })}
-          </h2>
-          <p>{end.hid.words}</p>
-        </section>
-      )}
-
-      {isReviewing ? <MomentSkeleton /> : <Moment lines={lines} review={end.review} />}
-
-      {!isReviewing && !end.review && hasSaid && (
-        <Button className="self-start" onClick={onReview} variant="outline">
-          {t({
-            description: "A button. Opens the lines where a practice started to go well or wrong.",
-            message: "Show me the moment it turned",
-          })}
-        </Button>
-      )}
-
-      {children}
-
-      {lines.length > 0 && <WholeTalk drop={drop} isCall={isCall} lines={lines} />}
-    </>
+      <NextTime
+        end={end}
+        hasSaid={lines.some(({ side }) => side === "person")}
+        isReviewing={isReviewing}
+        onReview={onReview}
+      />
+    </div>
   );
 }

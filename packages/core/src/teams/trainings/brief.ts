@@ -32,11 +32,15 @@ const briefSchema = z.object({
    */
   asOf: z.record(z.string(), z.iso.datetime()).default({}),
   aside: z.array(z.string()).default([]),
+  /** When somebody said to write its lessons. Null while they're only named, which is on us. */
+  askedToWrite: z.iso.datetime().nullable().default(null),
   /** Nothing else of the company's is read for this course. */
   documentIds: z.array(uuidSchema()).default([]),
   freeLessons: z.int().default(0),
   /** Every ask a run works on. `work` is the course it's for, one for each language, or `TEST_WORK`. */
   going: z.array(askSchema).default([]),
+  /** Each time we were asked to name its lessons. None for a course we never named, such as one written by hand. */
+  namings: z.array(z.iso.datetime()).default([]),
   /** Since when its documents wait to be read for rules, and its lessons to be looked at against them. */
   owed: z
     .object({ check: z.iso.datetime().nullable(), reading: z.iso.datetime().nullable() })
@@ -72,6 +76,11 @@ export function listGoing({ going }: Brief, work: string): Brief["going"] {
 /** Somebody is reading, writing or checking it, so what isn't there is on its way. */
 export function isGoing(brief: Brief, work: string): boolean {
   return listGoing(brief, work).length > 0;
+}
+
+/** Its lessons are ours to write, and nobody said to yet. */
+export function isNamedOnly({ askedToWrite, namings }: Brief): boolean {
+  return askedToWrite === null && namings.length > 0;
 }
 
 /** Nobody knows what it leaves out: somebody works on it, or its rules or its lessons changed since anybody looked. */

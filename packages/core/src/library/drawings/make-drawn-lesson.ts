@@ -10,14 +10,16 @@ import {
   writeDrawnLesson,
 } from "@zoonk/ai/tasks/drawn-lesson/write-drawn-lesson";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { checkDrawnLesson, statesOf } from "./check-drawn-lesson";
+import { checkDrawnLesson } from "./check-drawn-lesson";
 import { findPictures } from "./drawing-pictures";
 import { describeDrawing, photographDrawing } from "./drawing-sheet";
 import { type DrawnLessonProblems, isNearerWhole } from "./drawn-lesson-notes";
 import { type LessonRun } from "./lesson-run";
 import { type MadeDrawing, inspectDrawing } from "./make-drawing";
+import { packDrawing } from "./pack-drawing";
 import { withStage } from "./page/open-stage";
 import { type RecordedDrawing, recordDrawing } from "./program/record-drawing";
+import { recordLesson } from "./program/record-lesson";
 
 export type WrittenWords = {
   /** The answer as it is, for its repair. */
@@ -52,7 +54,7 @@ export async function readWords({
   const endings = { choices: { questions }, endings: { question }, written: { written } };
   // A lesson ends one way, whatever else the answer brought.
   const lesson: DrawnLesson = { ...words, ...endings[ending] };
-  const drawing = await recordDrawing(program, statesOf(lesson));
+  const drawing = await recordLesson(program, lesson);
 
   const { broken, weak } = checkDrawnLesson({
     drawing,
@@ -138,17 +140,22 @@ export async function repairWords({
 export type ReadLesson = { drawing: MadeDrawing; words: WrittenWords };
 
 async function seeLesson({ drawing, words }: ReadLesson) {
-  const recorded = await recordDrawing(drawing.program, words.lesson ? statesOf(words.lesson) : []);
+  const recorded = words.lesson
+    ? await recordLesson(drawing.program, words.lesson)
+    : await recordDrawing(drawing.program);
 
   const { load } = await findPictures(recorded.icons);
 
-  return withStage(load, (stage) =>
-    photographDrawing({
+  return withStage(load, async (stage) => {
+    const { book } = await packDrawing({ drawing: recorded, stage });
+
+    return photographDrawing({
+      book,
       drawing: recorded,
       hasSurprise: drawing.plan.cases.some(({ surprise }) => surprise),
       stage,
-    }),
-  );
+    });
+  });
 }
 
 /**

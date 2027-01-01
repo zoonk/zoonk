@@ -1,6 +1,7 @@
 "use client";
 
 import { type PracticeEvent, practiceEventSchema } from "@/lib/practice-events";
+import { type PracticeMood } from "@zoonk/core/practice/practice-person";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
 import { useState } from "react";
 
@@ -53,6 +54,7 @@ export function usePracticeChat({
     practice.lines.map(({ position, side, words }) => ({ key: String(position), side, words })),
   );
 
+  const [mood, setMood] = useState<PracticeMood>(practice.mood);
   const [answer, setAnswer] = useState("");
   const [pending, setPending] = useState<Pending | null>(() => findUnanswered(practice.lines));
   const [status, setStatus] = useState<Status>(pending ? "failed" : "idle");
@@ -74,6 +76,12 @@ export function usePracticeChat({
       if (event.kind === "danger") {
         onDanger();
         return;
+      }
+
+      if (event.kind === "mood") {
+        setMood(event.mood);
+        // oxlint-disable-next-line no-continue -- Their words are still to come.
+        continue;
       }
 
       if (event.kind === "words") {
@@ -109,6 +117,7 @@ export function usePracticeChat({
   return {
     answer,
     lines,
+    mood,
     retry: () => pending && send(pending),
     say: (text: string) => {
       const requestId = crypto.randomUUID();

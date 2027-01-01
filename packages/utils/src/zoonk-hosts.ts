@@ -1,4 +1,4 @@
-/** Names under `zoonk.app` that are never a company's page, so one of these never opens one. */
+/** Names under `zoonk.app`, `zoonk.me` and `zoonk.com` that are never somebody's page, so one of these never opens one. */
 export const ZOONK_HOSTS: ReadonlySet<string> = new Set([
   "admin",
   "api",
@@ -14,6 +14,7 @@ export const ZOONK_HOSTS: ReadonlySet<string> = new Set([
   "login",
   "mail",
   "new",
+  "people",
   "preview",
   "schools",
   "sites",

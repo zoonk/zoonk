@@ -57,6 +57,7 @@ struct AskScreen: View {
         .closesTask()
         .barName(Text(verbatim: company?.name ?? ""))
     }
+    .loads(company.map { [brands.profile(slug: $0.slug)] } ?? [], refreshable: false)
     .presentsSheet(isPresented: $asksConsent) {
       if let company {
         ContinueToBrandSheet(
@@ -179,11 +180,19 @@ struct AskScreen: View {
       )
 
     return CompanyStepList(title: String(localized: title), company: company) {
-      CompanyBox(
-        words: $words, composer: composer,
-        example: company.flatMap { brands.profile(slug: $0.slug).value?.example } ?? ""
-      ) { words, files in
-        send(words, files: files, replacing: request)
+      Section {
+        CompanyBox(
+          words: $words, composer: composer,
+          example: company.map {
+            String(
+              localized: "get started with \($0.name)", table: "Brands",
+              comment:
+                "The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”."
+            )
+          } ?? ""
+        ) { words, files in
+          send(words, files: files, replacing: request)
+        }
       }
 
       if let error = work.outcome {
@@ -371,7 +380,7 @@ struct AskScreen: View {
           asksConsent = true
         case .started:
           asksConsent = false
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         case .courseGone, .jobClosed, .subscriptionNeeded:
           return .planFailed
         }
@@ -451,6 +460,7 @@ private struct RequestProducts: View {
 /// What a company makes, by its own picture, or by the first letter of its name.
 private struct ProductMark: View {
   @Environment(\.imageLoader) private var images
+  @Environment(\.displayScale) private var displayScale
   @ScaledMetric(relativeTo: .body) private var size = 40.0
 
   let product: BrandRequest.Product
@@ -461,6 +471,13 @@ private struct ProductMark: View {
         ArtworkImage(loader: images, token: nil, url: url) { phase in
           if case .loaded(let image) = phase {
             image.resizable().scaledToFill()
+              .frame(width: size, height: size)
+              .background(.white)
+              .overlay {
+                // So a picture on white still has the tile's shape on a white page.
+                RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
+                  .strokeBorder(Color(.foreground).opacity(0.1), lineWidth: 1 / displayScale)
+              }
           } else {
             letter
           }

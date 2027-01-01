@@ -33,6 +33,7 @@ const e2eAliases: Record<string, string> = isE2E
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
+      "@zoonk/ai/tasks/people/check-page-words": "../../packages/e2e/src/page-words-checker.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
   : {};
@@ -55,7 +56,7 @@ const visitorSummaryRewrite = {
   source: "/api/learner/summary",
 };
 
-/** Plan prefetches its subject links together. Direct visits and other pages need just one subject. */
+/** Full plan prefetches its subject links together. Direct visits and other pages need just one subject. */
 function planSubjectsRewrite(routeBase: string) {
   return {
     destination: `${routeBase}/:lang/plan/subjects/:subject`,

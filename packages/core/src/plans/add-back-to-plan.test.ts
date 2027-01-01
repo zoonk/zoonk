@@ -91,7 +91,7 @@ describe(addBackToPlan, () => {
     expect(known.map((id) => one.get(id))).toStrictEqual(["testedOut", "todo", "testedOut"]);
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
-      block: { stops: [{ status: "known" }, { status: "todo" }, { status: "known" }] },
+      block: { stops: [{ status: "known" }, { status: "todo" }] },
       nextKey: `lesson:${known[1]}`,
     });
 
@@ -103,6 +103,14 @@ describe(addBackToPlan, () => {
     const whole = await readStatuses(goal.id);
 
     expect(known.map((id) => whole.get(id))).toStrictEqual(["todo", "todo", "todo"]);
+
+    await settleItems({ ids: items.slice(0, 3).map(({ id }) => id), status: "testedOut" });
+    await refreshGoalPath({ goalId: goal.id });
+    await addBackToPlan({ goalId: goal.id, key: `lesson:${known[0]}`, scope: "topic" });
+
+    const together = await readStatuses(goal.id);
+
+    expect(known.map((id) => together.get(id))).toStrictEqual(["todo", "todo", "todo"]);
   });
 
   it("brings a subject back as it was left out, through a rebuild", async () => {

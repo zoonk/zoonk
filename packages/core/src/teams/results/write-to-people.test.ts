@@ -1,5 +1,6 @@
 import { matching, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
+import { anEmail } from "../_test-utils/an-email";
 import { get } from "../_test-utils/ask-teams";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { writeToPeople } from "./write-to-people";
@@ -15,6 +16,7 @@ describe("a message somebody writes", () => {
       .values(
         Array.from({ length: MANY }, (_, index) => ({
           approvedAt: new Date("2026-03-02"),
+          email: anEmail(),
           name: `Person ${index}`,
         })),
       )

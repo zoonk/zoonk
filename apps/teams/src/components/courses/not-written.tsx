@@ -1,7 +1,7 @@
 "use client";
 
 import { useChange } from "@/components/use-change";
-import { writeAgainAction } from "@/lib/actions/training-actions";
+import { updateLanguageAction, writeAgainAction } from "@/lib/actions/training-actions";
 import {
   NoticeCard,
   NoticeCardActions,
@@ -20,6 +20,7 @@ export function NotWritten({
   company,
   cost,
   hasScreens,
+  languageId,
   lessons,
   trainingId,
 }: {
@@ -27,6 +28,8 @@ export function NotWritten({
   cost: WritingCost;
   /** Our checks found something wrong in what's there. */
   hasScreens: boolean;
+  /** Of another of the course's languages, which is said again from the first one. */
+  languageId?: string;
   /** How many the press writes, since it's for all that failed. */
   lessons?: number;
   trainingId: string;
@@ -35,6 +38,11 @@ export function NotWritten({
   const refusals = useCourseRefusals();
   const toPrice = useWritingPrice(cost);
   const { change, pending } = useChange();
+
+  const again = () =>
+    languageId
+      ? updateLanguageAction(company, { editionId: languageId, trainingId })
+      : writeAgainAction(company, { trainingId });
 
   return (
     <NoticeCard>
@@ -50,13 +58,15 @@ export function NotWritten({
         <NoticeCardActions>
           <Button
             busy={pending}
-            onClick={() => change(() => writeAgainAction(company, { trainingId }), { refusals })}
+            onClick={() => change<unknown>(again, { refusals })}
             size="sm"
             variant="outline"
           >
             {t({ description: "Writes again what couldn't be written.", message: "Try again" })}
           </Button>
-          <span className="text-muted-foreground text-sm">{toPrice(lessons)}</span>
+          <span className="text-muted-foreground text-sm">
+            {toPrice(lessons, { isTranslation: languageId !== undefined })}
+          </span>
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>

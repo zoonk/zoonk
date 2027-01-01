@@ -54,7 +54,7 @@ describe("app history", () => {
 
   it("returns from Settings to Plan after Plan refreshed its history entry", () => {
     const history = browserHistory();
-    history.open("/today");
+    history.open("/learn");
     markAppEntry();
     const plan = history.open("/plan");
     markAppEntry();
@@ -68,7 +68,7 @@ describe("app history", () => {
 
   it("keeps Plan's mark across a reload before opening Settings", async () => {
     const history = browserHistory();
-    history.open("/today");
+    history.open("/learn");
     markAppEntry();
     const plan = history.open("/plan");
     markAppEntry();
@@ -99,7 +99,7 @@ describe("app history", () => {
 
   it("returns from a page outside a section to the section's page it came from", () => {
     const history = browserHistory();
-    history.open("/today");
+    history.open("/learn");
     markAppEntry();
     const privacy = history.open("/settings/privacy");
     markAppEntry("(settings)");

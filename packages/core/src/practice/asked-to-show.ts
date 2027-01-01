@@ -1,3 +1,4 @@
+import { practicePersonSchema } from "@zoonk/ai/tasks/practice/practice-page";
 import { type PracticeRun, asc, desc } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
@@ -18,7 +19,7 @@ function toShowable({ channel, endedAt, ending, id, page, result }: PracticeRun)
   const how = howSchema.safeParse(ending === "theyLeft" ? (leaves ?? "fedUp") : ending);
 
   return endedAt && data && how.success && channel !== "colleague"
-    ? { endedAt, how: how.data, name: data.scene.person.name, runId: id }
+    ? { endedAt, how: how.data, person: data.scene.person, runId: id }
     : null;
 }
 
@@ -123,7 +124,12 @@ export const seeWhatToShow = defineOwnRead({
   name: "seeWhatToShow",
   output: z.object({
     runs: z.array(
-      z.object({ endedAt: z.date(), how: howSchema, name: z.string(), runId: uuidSchema() }),
+      z.object({
+        endedAt: z.date(),
+        how: howSchema,
+        person: practicePersonSchema,
+        runId: uuidSchema(),
+      }),
     ),
     title: z.string(),
     to: z.string(),

@@ -8,11 +8,26 @@ import { formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useState } from "react";
 
-const PEOPLE = { max: 200, start: 10, step: 5 };
+/** One at a time while each of them matters, and then as many as the next one does. */
+const SIZES = [
+  ...Array.from({ length: 30 }, (_, index) => index + 1),
+  ...Array.from({ length: 14 }, (_, index) => 35 + index * 5),
+  ...Array.from({ length: 10 }, (_, index) => 110 + index * 10),
+];
 
-function Line({ children, price }: { children: ReactNode; price: string }) {
+const START = 10;
+
+function Line({
+  children,
+  className,
+  price,
+}: {
+  children: ReactNode;
+  className?: string;
+  price: string;
+}) {
   return (
-    <div>
+    <div className={className}>
       <dt>{children}</dt>
       <dd>{price}</dd>
     </div>
@@ -22,7 +37,7 @@ function Line({ children, price }: { children: ReactNode; price: string }) {
 export function MonthCard({ currency }: { currency: BillCurrency }) {
   const t = useExtracted("teamMonth");
   const locale = useAppLocale();
-  const [people, setPeople] = useState(PEOPLE.start);
+  const [people, setPeople] = useState(START);
   const [withCalls, setWithCalls] = useState(true);
   const price = (cents: number) => formatPrice(cents, currency, locale);
   const { call, chat, lesson, person } = TEAM_PRICES[currency];
@@ -50,12 +65,11 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
         })}
         aria-valuetext={size}
         className="st-range"
-        max={PEOPLE.max}
+        max={SIZES.length - 1}
         min={0}
-        onChange={(event) => setPeople(Math.max(1, event.target.valueAsNumber))}
-        step={PEOPLE.step}
+        onChange={(event) => setPeople(SIZES[event.target.valueAsNumber] ?? START)}
         type="range"
-        value={alone ? 0 : people}
+        value={SIZES.indexOf(people)}
       />
       <dl className="st-plan-lines st-plan-bill">
         <Line price={price(amounts.team)}>
@@ -102,7 +116,7 @@ export function MonthCard({ currency }: { currency: BillCurrency }) {
             values: { count: counts.chats, price: price(chat) },
           })}
         </Line>
-        <Line price={price(total)}>
+        <Line className="st-plan-total" price={price(total)}>
           {t({
             description:
               "On an example bill, beside the month's total, an estimate in large type: “A month, about $58”.",

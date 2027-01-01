@@ -12,6 +12,8 @@ function isGuess(step: LessonQuestionStepContext | null | undefined): boolean {
   );
 }
 
+export type ScreenSuggestion = "deeper" | "example" | "simpler";
+
 type ScreenVariantContext = {
   call?: { kind: string; targetLanguage: string; targetRegion: string | null };
   scope: { kind: string };
@@ -31,11 +33,13 @@ export function getLessonScreenVariants({
   context,
   practitioner = false,
   search = false,
+  suggestion,
 }: {
   context: ScreenVariantContext;
   practitioner?: boolean;
   /** The tutor can search the web before it answers. */
   search?: boolean;
+  suggestion?: ScreenSuggestion | null;
 }) {
   const onStep = context.scope.kind === "step";
   const guessScreen = onStep && isGuess(context.step);
@@ -47,6 +51,7 @@ export function getLessonScreenVariants({
     practitioner,
     questionScreen: !guessScreen && !teachingScreen,
     search,
+    simplerTap: suggestion === "simpler",
     teachingScreen,
     unansweredStep: onStep && !guessScreen && !teachingScreen,
     ...getCallVariants(context.call),

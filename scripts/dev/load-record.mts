@@ -2,7 +2,7 @@
 // that import only from Node.
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
-import { cpus, freemem, homedir, loadavg, setPriority } from "node:os";
+import { cpus, freemem, homedir, loadavg } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tryExclusiveLock } from "./exclusive-lock.mts";
@@ -11,6 +11,7 @@ import {
   type MemoryCounters,
   readCpuTimes,
   readCwd,
+  readFootprints,
   readMemoryCounters,
   readProcesses,
   readWorktreeRoots,
@@ -21,6 +22,8 @@ import {
   type Resolver,
   accountInterval,
   addTo,
+  describeCommand,
+  isUnnamedKind,
   kindOf,
 } from "./load-sample.mts";
 
@@ -36,10 +39,9 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const TOP_OTHERS = 8;
 const GIGABYTE = 1024 ** 3;
 const KILOBYTE = 1024;
-const LOWEST_PRIORITY = 19;
 const ROUND = 10;
 // Smaller holdings would only crowd the report.
-const MIN_RESIDENT_GB = 0.1;
+const MIN_HELD_GB = 0.1;
 const MAX_CACHED_FOLDERS = 10_000;
 
 const sources = ["load-record.mts", "load-sample.mts", "load-machine.mts", "load-kinds.mts"].map(
@@ -58,7 +60,21 @@ function toSeconds(totals: Map<string, number>, limit?: number): Record<string, 
   return Object.fromEntries(entries);
 }
 
-function residentByKind(processes: ProcessSample[]): Record<string, number> {
+const toGigabytes = (totals: Map<string, number>): Record<string, number> =>
+  Object.fromEntries(
+    [...totals]
+      .filter(([, gigabytes]) => gigabytes >= MIN_HELD_GB)
+      .map(([name, gigabytes]) => [name, round(gigabytes)]),
+  );
+
+/** The memory held now by kind of job, and by command for the kinds that don't name one. */
+function measureMemory(processes: ProcessSample[]) {
+  const footprints = readFootprints();
+
+  if (!footprints) {
+    return {};
+  }
+
   const resolver: Resolver = {
     byPid: new Map(processes.map((process) => [process.pid, process])),
     kinds: new Map(),
@@ -66,17 +82,20 @@ function residentByKind(processes: ProcessSample[]): Record<string, number> {
     worktrees: new Map(),
   };
 
-  const totals = new Map<string, number>();
+  const kinds = new Map<string, number>();
+  const others = new Map<string, number>();
 
   for (const process of processes) {
-    addTo(totals, kindOf(resolver, process.pid), (process.rssKb * KILOBYTE) / GIGABYTE);
+    const gigabytes = footprints.get(process.pid) ?? 0;
+    const kind = kindOf(resolver, process.pid);
+    addTo(kinds, kind, gigabytes);
+
+    if (isUnnamedKind(kind)) {
+      addTo(others, describeCommand(process.command), gigabytes);
+    }
   }
 
-  return Object.fromEntries(
-    [...totals]
-      .filter(([, gigabytes]) => gigabytes >= MIN_RESIDENT_GB)
-      .map(([kind, gb]) => [kind, round(gb)]),
-  );
+  return { heldGb: toGigabytes(kinds), heldOthersGb: toGigabytes(others) };
 }
 
 type Minute = {
@@ -149,6 +168,7 @@ function writeMinute({
       system: round(minute.cpu.system / 1000),
       user: round(minute.cpu.user / 1000),
     },
+    ...measureMemory(processes),
     kinds: toSeconds(minute.kinds),
     load: round(loadavg()[0] ?? 0),
     memory: {
@@ -156,9 +176,11 @@ function writeMinute({
       compressedMbPerSecond,
       freeGb: round(freemem() / GIGABYTE),
       swapGb: memory.swapGb === undefined ? undefined : round(memory.swapGb),
+      usedGb: memory.usedGb === undefined ? undefined : round(memory.usedGb),
     },
     others: toSeconds(minute.others, TOP_OTHERS),
-    residentGb: residentByKind(processes),
+    // `pnpm dev:load` in a checkout from before December 29, 2026 reads this log too, and crashes without it.
+    residentGb: {},
     seconds: round(seconds),
     worktrees: Object.fromEntries(
       [...minute.worktrees].map(([worktree, perKind]) => [worktree, toSeconds(perKind)]),
@@ -252,7 +274,8 @@ function cachedCwdReader(): (process: ProcessSample) => string | undefined {
  * Samples every process each `SAMPLE_MS` and appends a line a minute to `LOAD_DIRECTORY`. One
  * recorder runs per machine; it stops when its checkout's copy changes or goes, so the next
  * `pnpm worktree:setup` or `pnpm dev:load` starts the current one. A sample `ps` fails is skipped,
- * so the next one counts from the last good one.
+ * so the next one counts from the last good one. It keeps the normal priority: on a full machine a
+ * lower one gets no turn, and what ran in the gap goes unseen.
  */
 export async function recordLoad(): Promise<void> {
   const first = readProcesses();
@@ -261,7 +284,6 @@ export async function recordLoad(): Promise<void> {
     return;
   }
 
-  setPriority(LOWEST_PRIORITY);
   const stamp = sourceStamp();
 
   const state: RecorderState = {

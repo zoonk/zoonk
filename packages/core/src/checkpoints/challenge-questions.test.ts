@@ -1,4 +1,4 @@
-import { db } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { choiceItemContent, itemFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -59,14 +59,10 @@ describe(requestChallengeQuestions, () => {
 });
 
 describe(requestChallengeQuestions, () => {
-  it("counts a challenge's writing once, however many ask for it at once", async () => {
+  it("names one run however many ask at once, and leaves paying to it", async () => {
     const { boss, user } = await reachedFightFixture({ itemsPerSkill: 1 });
-
-    const requests = await Promise.all([
-      requestChallengeQuestions({ planItemId: boss.id }),
-      requestChallengeQuestions({ planItemId: boss.id }),
-      requestChallengeQuestions({ planItemId: boss.id }),
-    ]);
+    const ask = () => requestChallengeQuestions({ planItemId: boss.id });
+    const requests = await Promise.all([ask(), ask(), ask()]);
 
     const keys = requests.map((request) => {
       if (request.status !== "start") {
@@ -79,7 +75,7 @@ describe(requestChallengeQuestions, () => {
     expect(new Set(keys).size).toBe(1);
 
     await expect(
-      db.query.usageRecords.findMany({ columns: { targetId: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ targetId: boss.id }]);
+      db.$count(tables.usageRecords, eq(tables.usageRecords.userId, user.id)),
+    ).resolves.toBe(0);
   });
 });

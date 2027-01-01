@@ -21,7 +21,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
-const BACK_HREF = "/today";
+const BACK_HREF = "/learn";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -38,7 +38,7 @@ async function CertificatesContent() {
         <Page>
           <CertificatesHeader />
           <CertificateRequirements />
-          <AuthGate bar next="/certificates" />
+          <AuthGate next="/certificates" />
         </Page>
       </>
     );

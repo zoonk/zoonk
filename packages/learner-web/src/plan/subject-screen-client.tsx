@@ -8,7 +8,8 @@ import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
-import { useParams } from "next/navigation";
+import { useExtracted } from "next-intl";
+import { useParams, useSearchParams } from "next/navigation";
 import { createContext, use, useMemo } from "react";
 import { LearnerTutorScope, type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { useLearnerSite } from "../components/learn/learner-site";
@@ -16,7 +17,8 @@ import { SiteTitle } from "../components/learn/site-title";
 import { useRouter } from "../i18n/navigation";
 import { useWriteNow } from "../lib/essays/use-write-now";
 import { useTopicOutlineActions } from "../lib/topic-outlines/use-topic-outline-actions";
-import { changePlanAction } from "./journey-actions";
+import { changePlanAction } from "./plan-actions";
+import { getStagesHref } from "./stages-hrefs";
 
 type Subject = React.ComponentProps<typeof SubjectScreen>["subject"];
 
@@ -74,7 +76,9 @@ function ChosenSubject({
   syllabus,
   tutor,
 }: SharedProps & { subject: Subject }) {
+  const t = useExtracted();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { places } = useLearnerSite();
   const writeNow = useWriteNow();
   const hear = useHearMissions();
@@ -104,12 +108,14 @@ function ChosenSubject({
           actions={{
             restore: (areas) => change([{ areas, kind: "restoreAreas" }]),
             setWrittenCadence: (cadence) => change([{ cadence, kind: "setWrittenCadence" }]),
-            write: () => writeNow({ goalId }),
+            write: (taskKey) => writeNow({ goalId, taskKey }),
           }}
           ask={<AskTutorEntry />}
           hrefs={{
             answer: (attemptId) => `/essay/answers/${attemptId}`,
-            back: "/plan",
+            ...(searchParams.get("from") === "exam"
+              ? { back: "/exam", backLabel: t("Your exam") }
+              : { back: getStagesHref(subject.key) }),
             chapter: (chapterId) =>
               `/content/chapters/${chapterId}?from=${encodeURIComponent(subject.key)}`,
             essay: (blockId) => `/essay/${encodeURIComponent(blockId)}`,

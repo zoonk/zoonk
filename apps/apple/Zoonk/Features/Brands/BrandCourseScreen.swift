@@ -17,7 +17,7 @@ struct BrandCourseScreen: View {
       switch store.opening(ofCourse: slug, brandSlug: brandSlug) {
       case .course(let course, let company):
         BrandCoursePage(course: course, company: company, start: start)
-          .companyPlanStart(start, .course(course.id), at: company)
+          .companyPlanStart(start, at: company)
           .onChange(of: start.stop) { _, stop in
             if stop == .gone { Task { await refresh(reads) } }
           }
@@ -80,7 +80,6 @@ private struct BrandCoursePage: View {
         }
       }
     }
-    .lonePage()
     .bottomBar(note: start.courseNote) {
       if start.error?.needsAccount == true {
         LogInButton()
@@ -92,5 +91,6 @@ private struct BrandCoursePage: View {
         title: Text(
           "Start", tableName: "Brands", comment: "[start-button] Starts a course from its page."))
     }
+    .lonePage()
   }
 }

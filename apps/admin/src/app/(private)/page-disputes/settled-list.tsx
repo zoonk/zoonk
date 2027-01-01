@@ -5,8 +5,8 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { type UndoableDispute } from "@zoonk/core/brands/pages/handovers";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { undoHandoverAction } from "./_actions/undo-handover";
 
 function Settled({ dispute, timeZone }: { dispute: UndoableDispute; timeZone: string }) {

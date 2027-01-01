@@ -163,7 +163,7 @@
     "src/_browser-tests/sandbox-query.browser.test.tsx": 0.1,
     "src/_browser-tests/sandbox-regex.browser.test.tsx": 0.1,
     "src/_browser-tests/sandbox-session.browser.test.tsx": 0.1,
-    "src/_browser-tests/say-it-block.browser.test.tsx": 4.2,
+    "src/_browser-tests/block-screens.browser.test.tsx": 4.2,
     "src/_browser-tests/screen-tutor-entries.browser.test.tsx": 3.5,
     "src/_browser-tests/session-story.browser.test.tsx": 1.4,
     "src/_browser-tests/speaking-task-limit.browser.test.tsx": 4.2,

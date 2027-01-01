@@ -60,6 +60,8 @@ final class LiveCall {
   }
 
   enum Turn: Equatable {
+    /// Over, while what was said is settled.
+    case ended
     case calling, reconnecting, goodbye, characterTalking, muted, typing, listening, yourTurn
   }
 
@@ -175,6 +177,10 @@ final class LiveCall {
   /// Whose turn the row shows, the first that applies. Until the character's first words the call
   /// still reads as calling: the intro said the character answers first.
   var turn: Turn {
+    if phase == .ended {
+      return .ended
+    }
+
     if reconnecting {
       return .reconnecting
     }
@@ -763,8 +769,9 @@ extension CallReservation {
 extension LiveCallClient {
   /// Every request runs under the session that started the call.
   @MainActor
-  static func live(conversationId: String, voice: VoiceServices, api: LiveCallAPI) -> LiveCallClient
-  {
+  static func live(
+    conversationId: String, voice: VoiceServices, api: LiveCallAPI, skillTest: Bool = false
+  ) -> LiveCallClient {
     let owner = voice.cache.session.authenticatedSession
 
     return LiveCallClient(
@@ -792,7 +799,8 @@ extension LiveCallClient {
         let answer = await voice.cache.mutate { identity in
           guard identity == owner else { throw APIError.unavailable }
           return try await api.redeemSdp(
-            conversationId: conversationId, connectionId: connectionId, offer: offer, turns: turns,
+            conversationId: conversationId, connectionId: connectionId, offer: offer,
+            turns: skillTest ? [] : turns,
             token: identity.bearerToken)
         }
 
@@ -800,6 +808,7 @@ extension LiveCallClient {
           throw APIError.unavailable
         }
 
+        guard !skillTest || answered._protocol == .gptLive else { throw APIError.unavailable }
         return answered
       },
       end: { connectionId in
@@ -821,6 +830,8 @@ extension LiveCallClient {
         }
       },
       checkObjectives: { connectionId, turns in
+        // A test's goals are graded at its end, never during its call.
+        guard !skillTest else { return nil }
         let check = await voice.cache.mutate { identity in
           guard identity == owner else { throw APIError.unavailable }
           return try await api.checkObjectives(

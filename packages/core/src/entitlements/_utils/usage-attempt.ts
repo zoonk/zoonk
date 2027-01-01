@@ -19,11 +19,13 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
 export function readAttempt({
   existing,
   generated,
+  spendOnly,
   targetId,
   tutorRevision,
 }: {
   existing: UsageRecord | undefined;
   generated: boolean;
+  spendOnly?: boolean;
   targetId: string;
   tutorRevision?: number;
 }) {
@@ -33,6 +35,10 @@ export function readAttempt({
 
   if (existing?.kind === "outline" || existing?.kind === "mindMap") {
     return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
+  }
+
+  if (spendOnly && !existing) {
+    return { holdTarget: targetId, recordTarget: targetId, retry: true };
   }
 
   const retry = retriesPaidMessage(existing, tutorRevision);

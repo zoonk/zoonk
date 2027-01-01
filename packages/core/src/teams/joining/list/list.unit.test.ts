@@ -88,34 +88,6 @@ Lee;Marcus;marcus@finch.example;Shops;Leo Martins;
 Total;4;;;;
 `;
 
-/** Two lines of one name, on one tab with a column of teams, and on a tab for each team. */
-async function planBothWays(columns: string, [first, second]: [string, string]) {
-  const oneTab = await readList(
-    `Name,Team,${columns}\nSam Lee,North,${first}\nSam Lee,South,${second}`,
-  );
-
-  const twoTabs = readDropped(
-    await openTabs(
-      [first, second].map((said, at) => ({
-        name: at === 0 ? "North" : "South",
-        rows: [
-          ["Name", ...columns.split(",")],
-          ["Sam Lee", ...said.split(",")],
-          [`Ana ${at === 0 ? "Dias" : "Reis"}`],
-        ],
-      })),
-    ),
-    { country: "US", known: [], today: TODAY },
-  );
-
-  return [oneTab, twoTabs.listed].map((listed) => {
-    const { added, doubts } = planList({ known: [], listed });
-    const sams = added.filter(({ name }) => name === "Sam Lee");
-
-    return { asks: doubts.map(({ isLikely }) => isLikely), teams: sams.map(({ teams }) => teams) };
-  });
-}
-
 describe("reading a list of people", () => {
   it("keeps one line about one person whole, and cuts one with many names", async () => {
     await expect(readPastedRows("Nina Park, Forklifts, 2025-11-04")).resolves.toStrictEqual([
@@ -191,6 +163,7 @@ describe("reading a list of people", () => {
     expect(people[0]).toStrictEqual({
       email: "nina.park@finch.example",
       firstDay: "2026-03-02",
+      isNamed: true,
       language: null,
       lead: "Leo Martins",
       leads: [{ lead: "Leo Martins", team: "Support" }],
@@ -198,7 +171,6 @@ describe("reading a list of people", () => {
       name: "Nina Park",
       notDay: null,
       number: null,
-      phone: null,
       place: null,
       row: 0,
       sheet: null,
@@ -464,16 +436,15 @@ describe("reading a list of people", () => {
       ["Bo Li", null, "Cooks", "Kitchen"],
     ]);
 
-    const { added, doubts } = planList({ known: [], listed });
+    const typed = listed.map((line) =>
+      line.name === "Nina Park" ? { ...line, email: "nina@a.example" } : line,
+    );
 
-    expect(doubts).toStrictEqual([]);
+    const { added, needEmail } = planList({ known: [], listed: typed });
 
-    expect(added.map(({ name, teams }) => [name, teams])).toStrictEqual([
-      ["Nina Park", ["Shop", "Cooks"]],
-      ["Leo Martins", ["Shop"]],
-      ["Bo Li", ["Shop", "Cooks"]],
-      ["Ada Cole", ["Cooks"]],
-    ]);
+    expect(added).toMatchObject([{ name: "Nina Park", teams: ["Shop", "Cooks"] }]);
+    // Nobody's joined to somebody else by a name, so each line needs its own.
+    expect(needEmail.map(({ row }) => row)).toStrictEqual([1, 2, 3, 5, 6]);
   });
 
   it.each([
@@ -482,12 +453,37 @@ describe("reading a list of people", () => {
     ["Paul Novak, paul@finch", "paul@finch"],
     ["Paul Novak paul@finch,example", "paul@finch"],
     ["Raj Patel\nPaul Novak <paul@finch>", "paul@finch"],
-  ])("says an email is mistyped, and not that there's none: %s", async (text, email) => {
-    const plan = planList({ known: [], listed: await readList(text) });
+  ])(
+    "adds nobody by an email with a slip in it, and says what was written: %s",
+    async (text, email) => {
+      const plan = planList({ known: [], listed: await readList(text) });
 
-    expect(plan.mistyped).toStrictEqual([{ email, name: "Paul Novak" }]);
-    expect(plan.added.every((person) => person.email === null)).toBe(true);
-  });
+      expect(plan.needEmail.find(({ name }) => name === "Paul Novak")).toMatchObject({
+        isOf: null,
+        written: email,
+      });
+
+      expect(plan.added).toStrictEqual([]);
+    },
+  );
+
+  it.each(["Name,Email\nNina Park,", "Nina Park, ", "Name\nNina Park "])(
+    "keeps a long email whole, and asks for one longer than an email can be: %s",
+    async (start) => {
+      const planOf = async (mailbox: number) => {
+        const email = `${"n".repeat(mailbox)}@department.example.com.br`;
+        return { email, plan: planList({ known: [], listed: await readList(start + email) }) };
+      };
+
+      const long = await planOf(57);
+
+      expect(long.plan).toMatchObject({ added: [{ email: long.email }], needEmail: [] });
+
+      const tooLong = await planOf(300);
+
+      expect(tooLong.plan).toMatchObject({ added: [], needEmail: [{ written: tooLong.email }] });
+    },
+  );
 
   const ada = known({ email: "ada@finch.example", id: "ada", name: "Ada Bell" });
   const leo = known({ email: "leo@finch.example", id: "leo", name: "Leo Martins" });
@@ -734,7 +730,13 @@ describe("reading a list of people", () => {
       known({ id: "bia", name: "Bia Lima" }),
     ];
 
-    const plan = planList({ known: managers, listed });
+    const plan = planList({
+      known: managers,
+      listed: listed.map((line) => ({
+        ...line,
+        email: `${line.name.split(" ")[1]?.toLowerCase()}@finch.example`,
+      })),
+    });
 
     expect(plan.added[0]).toMatchObject({ name: "Sérgio Melo", teams: ["Boa Vista", "Olinda"] });
 
@@ -742,45 +744,6 @@ describe("reading a list of people", () => {
       { lead: "Ana Reis", team: "Boa Vista" },
       { lead: "Bia Lima", team: "Olinda" },
     ]);
-  });
-
-  it("takes two lines of one name for one person only when nothing disagrees, on one tab as on two", async () => {
-    const isOne = { asks: [], teams: [["North", "South"]] };
-    const isAsked = { asks: [false], teams: [["North"], ["South"]] };
-
-    const cases: [string, [string, string], typeof isOne | typeof isAsked][] = [
-      ["Email", ["", ""], isOne],
-      ["Email", ["sam@a.example", ""], isOne],
-      ["Email", ["sam@a.example", "sam@a.example"], isOne],
-      ["Start date", ["2026-02-01", "2026-02-01"], isOne],
-      ["Phone", ["+1 415 555 0134", "415-555-0134"], isOne],
-      ["Email,Start date", ["sam@a.example,2026-02-01", "sam@a.example,2026-06-01"], isOne],
-      ["Email", ["sam@a.example", "lee@a.example"], isAsked],
-      ["Start date", ["2026-02-01", "2026-06-01"], isAsked],
-      ["Employee ID", ["1041", "1042"], isAsked],
-      ["Phone", ["415-555-0134", "415-555-0177"], isAsked],
-      ["Email,Start date", ["sam@a.example,2026-02-01", ",2026-06-01"], isAsked],
-    ];
-
-    const plans = await Promise.all(cases.map(([columns, said]) => planBothWays(columns, said)));
-
-    expect(plans).toStrictEqual(cases.map((one) => [one[2], one[2]]));
-  });
-
-  it("asks about a line that could be either of two people, whichever comes first", async () => {
-    const lines = ["Sam Lee,North,2026-02-01", "Sam Lee,South,", "Sam Lee,West,2026-06-01"];
-    const orders = [lines, lines.toReversed(), [lines[1], lines[0], lines[2]]];
-
-    const plans = await Promise.all(
-      orders.map(async (order) => {
-        const listed = await readList(["Name,Team,Start date", ...order].join("\n"));
-        const { added, doubts } = planList({ known: [], listed });
-
-        return [added.length, doubts.map(({ isLikely }) => isLikely)];
-      }),
-    );
-
-    expect(plans).toStrictEqual(orders.map(() => [3, [false, false]]));
   });
 
   it("goes by a column of teams when there is one, whatever the tabs are called", async () => {
@@ -845,7 +808,7 @@ describe("reading a list of people", () => {
 
 function known(attrs: Partial<KnownPerson> & Pick<KnownPerson, "id" | "name">): KnownPerson {
   return {
-    email: null,
+    email: `${attrs.id}@known.example`,
     firstDay: null,
     fromList: true,
     hasCome: true,
@@ -859,73 +822,193 @@ function known(attrs: Partial<KnownPerson> & Pick<KnownPerson, "id" | "name">): 
   };
 }
 
-/** With the answers its page starts with. */
-async function planOf(lines: string[], team: KnownPerson[]) {
-  const listed = await readList(["Name,Start date,Email,Team", ...lines].join("\n"));
-  const { doubts } = planList({ known: team, listed });
-  const answers = Object.fromEntries(doubts.map(({ id, isLikely }) => [id, isLikely]));
-  return planList({ answers, known: team, listed });
-}
-
 describe("what a list would do", () => {
-  it("asks only whether two alike are one person, and never joins them by itself", async () => {
-    const listed = await readList(FINCH);
-    const plan = planList({ known: [], listed });
+  it("knows who a line is by an email or a number, and never by a name", async () => {
+    const team = [
+      known({ id: "nina", name: "Nina Park", number: "7" }),
+      known({ id: "leo", name: "Leo Martins" }),
+    ];
 
-    expect(plan).toMatchObject({
-      doubts: [
-        {
-          first: { name: "Daniel Cho", team: "Drivers" },
-          second: { name: "Dan Cho", team: "Warehouse" },
-        },
-      ],
-      newTeams: [
-        { lines: ["0", "3"], name: "Support" },
-        { lines: ["1"], name: "Drivers" },
-        { lines: ["2"], name: "Warehouse" },
-        { lines: ["3"], name: "Shops" },
-      ],
-    });
+    const lines = [
+      "Nina Park,,7,Support",
+      "Leo Martins,leo@home.example,,Support",
+      "Leo Martins,leo@known.example,,Shops",
+      "Sam Lee,sam@a.example,,North",
+      "Sam Lee,SAM@a.example,,South",
+      "Sam Lee,lee@a.example,,West",
+      "Leo Martins,,,Drivers",
+    ];
 
-    expect(plan.added).toHaveLength(4);
+    const orders = [lines, lines.toReversed()];
 
-    expect(plan.added.find(({ name }) => name === "Marcus Lee")?.teams).toStrictEqual([
-      "Support",
-      "Shops",
-    ]);
+    const plans = await Promise.all(
+      orders.map(async (order) => {
+        const listed = await readList(["Name,Email,Employee number,Team", ...order].join("\n"));
+        const { added, changed, needEmail } = planList({ known: team, listed });
 
-    const [doubt] = plan.doubts;
-    const joined = planList({ answers: { [doubt?.id ?? ""]: true }, known: [], listed });
-
-    expect(joined.added).toHaveLength(3);
-    expect(plan.added.map(({ rows }) => rows[0])).toContain(doubt?.row);
-
-    expect(joined.added.find(({ name }) => name === "Daniel Cho")?.teams).toStrictEqual([
-      "Drivers",
-      "Warehouse",
-    ]);
-  });
-
-  it("asks about one name with an email each, and about one email for two names", async () => {
-    const two = await readList(
-      "Name,Email\nMaria Silva,maria1@a.example\nMaria Silva,maria2@a.example\nShop One,shop@a.example\nShop Two,shop@a.example",
+        return {
+          added: added
+            .map(({ email, teams }) => [email, ...teams.toSorted()])
+            .toSorted(([a = ""], [b = ""]) => a.localeCompare(b)),
+          changed: changed
+            .map(({ id, teams }) => [id, ...teams])
+            .toSorted(([a = ""], [b = ""]) => a.localeCompare(b)),
+          needEmail: needEmail.map(({ isOf, name, written }) => [name, isOf, written]),
+        };
+      }),
     );
 
-    const plan = planList({ known: [], listed: two });
+    expect(plans).toStrictEqual(
+      orders.map(() => ({
+        added: [
+          ["lee@a.example", "West"],
+          ["leo@home.example", "Support"],
+          ["sam@a.example", "North", "South"],
+        ],
+        changed: [
+          ["leo", "Shops"],
+          ["nina", "Support"],
+        ],
+        needEmail: [["Leo Martins", null, null]],
+      })),
+    );
+  });
 
-    expect(plan.added).toHaveLength(4);
+  it("adds one person for one address, and names whoever else it's written beside", async () => {
+    const plan = planList({
+      known: [known({ email: "office@a.example", hasCome: false, id: "ana", name: "Ana Lima" })],
+      listed: await readList(
+        [
+          "Name,Email",
+          "Caio Lima,office@a.example",
+          "Shop One,shop@a.example",
+          "Shop Two,shop@a.example",
+          "Dan Cho,cho@a.example",
+          "Daniel Cho,cho@a.example",
+        ].join("\n"),
+      ),
+    });
 
-    expect(plan.doubts).toMatchObject([
-      { first: { name: "Maria Silva" }, isLikely: false, second: { name: "Maria Silva" } },
-      { first: { name: "Shop One" }, isLikely: false, second: { name: "Shop Two" } },
-    ]);
+    expect(plan).toMatchObject({
+      added: [{ name: "Shop One" }, { email: "cho@a.example", name: "Daniel Cho", rows: [3, 4] }],
+      changed: [],
+      missing: [{ id: "ana" }],
+      needEmail: [
+        { isOf: "Ana Lima", name: "Caio Lima", written: "office@a.example" },
+        { isOf: "Shop One", name: "Shop Two", written: "shop@a.example" },
+      ],
+    });
+  });
 
-    expect(plan.added.map(({ email }) => email)).toStrictEqual([
-      "maria1@a.example",
-      "maria2@a.example",
-      "shop@a.example",
-      null,
-    ]);
+  it.each([
+    [
+      "two names, one of them the mailbox's",
+      ["Ana Lima,ben.diaz@a.example,101,East", "Ben Diaz,ben.diaz@a.example,102,West"],
+      { added: ["Ben Diaz"], asked: ["Ana Lima"] },
+    ],
+    [
+      "two names and no numbers",
+      ["Ana Lima,ben@a.example,,East", "Ben Diaz,ben@a.example,,West"],
+      { added: ["Ben Diaz"], asked: ["Ana Lima"] },
+    ],
+    [
+      "almost one name and two numbers",
+      ["Ann Smith,ann.smith@a.example,102,West", "Anna Smith,ann.smith@a.example,101,East"],
+      { added: ["Ann Smith"], asked: ["Anna Smith"] },
+    ],
+  ])("never makes one person of two who share an email: %s", async (_case, lines, expected) => {
+    const plans = await Promise.all(
+      [lines, lines.toReversed()].map(async (order) =>
+        planList({
+          known: [],
+          listed: await readList(["Name,Email,Employee number,Team", ...order].join("\n")),
+        }),
+      ),
+    );
+
+    expect(
+      plans.map(({ added, needEmail }) => ({
+        added: added.map(({ name }) => name),
+        asked: needEmail.map(({ name }) => name),
+        teams: added.map(({ teams }) => teams.length),
+      })),
+    ).toStrictEqual(plans.map(() => ({ ...expected, teams: [1] })));
+  });
+
+  it("keeps somebody the company has apart from whoever a list writes beside their email", async () => {
+    const ana = known({
+      email: "ben.diaz@a.example",
+      hasCome: false,
+      id: "ana",
+      name: "Ana Lima",
+      number: "101",
+    });
+
+    const planOf = async (line: string) =>
+      planList({ known: [ana], listed: await readList(`Name,Email,Employee number\n${line}`) });
+
+    await expect(planOf("Ben Diaz,ben.diaz@a.example,102")).resolves.toMatchObject({
+      added: [],
+      changed: [],
+      needEmail: [{ isOf: "Ana Lima", name: "Ben Diaz" }],
+    });
+
+    // A company that numbers its people again still has the same people.
+    await expect(planOf("Ana Lima,ben.diaz@a.example,A-1")).resolves.toMatchObject({
+      changed: [{ after: { number: "A-1" }, id: "ana" }],
+      needEmail: [],
+    });
+  });
+
+  it("goes by what somebody answered before any rule of ours", async () => {
+    const given = {
+      isFile: false,
+      isWhole: false,
+      known: [
+        known({ hasCome: false, id: "maya", name: "Maya Torres", number: "1" }),
+        known({ id: "bo", name: "Bo Lin", number: "2" }),
+      ],
+      listed: await readList(
+        "Name,Email,Employee number\nMaya Torres,maya@new.example,2\n,maya@new.example,",
+      ),
+    };
+
+    const [asked] = planList(given).namesakes;
+
+    expect(planList({ ...given, answers: { [asked?.id ?? ""]: true } })).toMatchObject({
+      added: [],
+      changed: [{ after: { email: "maya@new.example" }, id: "maya" }],
+      needEmail: [],
+    });
+  });
+
+  it("keeps the name we have when a list is of addresses alone, or has a part of it", async () => {
+    const plan = planList({
+      known: [
+        known({ email: "npark@a.example", id: "nina", name: "Nina Park" }),
+        known({ email: "leo@a.example", id: "leo", name: "Leo Martins" }),
+      ],
+      listed: await readList("npark@a.example\nLeo, leo@a.example"),
+    });
+
+    expect(plan).toMatchObject({ added: [], changed: [], needEmail: [], same: 2 });
+
+    // Whoever logs in with it typed another name, and keeps it.
+    const cy = known({ email: "hal.qaa@a.example", id: "cy", name: "Cy Qfa", number: "1" });
+    const again = await readList("Name,Email,Employee number\nHal Qaa,hal.qaa@a.example,2");
+
+    expect(
+      planList({ known: [cy], listed: again }).changed.map(({ after }) => after),
+    ).toStrictEqual([{ number: "2" }]);
+
+    // One they typed themselves is made whole, since a record needs it.
+    const bia = known({ email: "beatriz.souza@a.example", id: "bia", name: "Bia" });
+    const listed = await readList("Beatriz Souza, beatriz.souza@a.example");
+
+    expect(planList({ known: [bia], listed })).toMatchObject({
+      changed: [{ after: { name: "Beatriz Souza" }, id: "bia" }],
+      needEmail: [],
+    });
   });
 
   it("asks about a team that's almost another, and never about two that are only numbered or lettered", async () => {
@@ -1001,12 +1084,7 @@ describe("what a list would do", () => {
     const askedOf = async (pasted: readonly string[], isFile: boolean) => {
       const listed = await readList(["Name", ...pasted].join("\n"));
 
-      const plan = planList({
-        answers: Object.fromEntries(pasted.map((name, row) => [`${name}-${row}`, true])),
-        isFile,
-        known: before,
-        listed,
-      });
+      const plan = planList({ isFile, known: before, listed });
 
       return plan.missing.map(({ name }) => name);
     };
@@ -1015,41 +1093,6 @@ describe("what a list would do", () => {
     await expect(askedOf(["Mia Sol"], true)).resolves.toStrictEqual(names);
     await expect(askedOf(names.slice(0, 2), false)).resolves.toStrictEqual([]);
     await expect(askedOf(names.slice(0, 3), false)).resolves.toStrictEqual(["Dev Rao", "Eli Fox"]);
-  });
-
-  it("starts with a yes only for somebody of one whole name with nothing against it", async () => {
-    const plan = planList({
-      known: [
-        known({ email: "nina@a.example", id: "nina", name: "Nina Park" }),
-        known({ email: "leo@a.example", id: "leo", name: "Leo Martins" }),
-        known({ id: "bo", name: "Bo" }),
-      ],
-      listed: await readList("Name,Email\nnina park,\nLeo Martins,leo@home.example\nBo,"),
-    });
-
-    expect(plan.doubts.map(({ isLikely, knownId }) => [knownId, isLikely])).toStrictEqual([
-      ["nina", true],
-      ["leo", false],
-      ["bo", false],
-    ]);
-  });
-
-  it("asks about a slip in a last name of somebody who's there, and about nobody else", async () => {
-    const listed = await readList("Tom Beker\nMaria Silva\nBo Li\nAna Souza");
-
-    const plan = planList({
-      known: [
-        known({ email: "tom@a.example", id: "tom", name: "Tom Becker" }),
-        known({ id: "mario", name: "Mario Silva" }),
-        known({ id: "bo", name: "Bo Lu" }),
-        known({ id: "ana", name: "Ana Rocha" }),
-      ],
-      listed,
-    });
-
-    expect(plan.doubts).toMatchObject([
-      { first: { name: "Tom Becker" }, knownId: "tom", second: { name: "Tom Beker" } },
-    ]);
   });
 
   it("shows only what changes the second time", async () => {
@@ -1077,15 +1120,13 @@ describe("what a list would do", () => {
       listed,
     });
 
+    // Daniel is on it with no email, so he's asked for one and never said to have left.
     expect(plan).toMatchObject({
       changed: [{ id: "marcus", teams: ["Support", "Shops"] }],
-      missing: [{ id: "paula" }, { id: "daniel" }],
+      missing: [{ id: "paula" }],
+      needEmail: [{ name: "Daniel Cho" }, { name: "Dan Cho" }],
       same: 1,
     });
-
-    expect(plan.doubts).toContainEqual(
-      expect.objectContaining({ id: "daniel-1", knownId: "daniel" }),
-    );
   });
 
   it("puts right the email of somebody who never came in, and never one somebody signs in with", async () => {
@@ -1108,151 +1149,29 @@ describe("what a list would do", () => {
     expect(plan).toMatchObject({
       added: [],
       changed: [{ after: { email: "nina@finch.example" }, id: "nina" }],
-      doubts: [],
+      needEmail: [],
       same: 1,
     });
   });
 
-  it("asks about somebody of one whole name with another email, unless another line is them for sure", async () => {
-    const team = [
-      known({ email: "ivy@finch.example", id: "ivy", name: "Ivy Stone" }),
-      known({ email: "maria@finch.example", id: "maria", name: "Maria Silva" }),
-    ];
-
-    const listed = await readList(
-      "Name,Email\nIvy Stone,ivy@home.example\nMaria Silva,maria@finch.example\nMaria Silva,maria2@finch.example",
-    );
-
-    const plan = planList({ known: team, listed });
-    const [, doubt] = plan.doubts;
-
-    expect(plan.doubts).toMatchObject([
-      { first: { email: "maria@finch.example" }, second: { email: "maria2@finch.example" } },
-      { first: { email: "ivy@finch.example" }, second: { email: "ivy@home.example" } },
-    ]);
-
-    expect(plan.added).toHaveLength(2);
-
-    const joined = planList({ answers: { [doubt?.id ?? ""]: true }, known: team, listed });
-
-    expect(joined.added.map(({ email }) => email)).toStrictEqual(["maria2@finch.example"]);
-  });
-
-  it("tells two people of one name apart, whichever line comes first and however often the list comes", async () => {
-    const north = "Sam Lee,2025-02-01,,North";
-    const south = "Sam Lee,2025-06-01,sam@a.example,South";
-
-    const inNorth = known({
-      firstDay: "2025-02-01",
-      id: "north",
-      name: "Sam Lee",
-      teams: ["North"],
-    });
-
-    const inSouth = known({
-      firstDay: "2025-06-01",
-      id: "south",
-      name: "Sam Lee",
-      teams: ["South"],
-    });
-
-    const orders = [
-      [north, south],
-      [south, north],
-    ];
-
-    const [onlyNorth, both] = await Promise.all(
-      [[inNorth], [inSouth, inNorth]].map((team) =>
-        Promise.all(orders.map((lines) => planOf(lines, team))),
-      ),
-    );
-
-    const isNew = {
-      added: [{ email: "sam@a.example", firstDay: "2025-06-01", teams: ["South"] }],
-      changed: [],
-    };
-
-    const isKnown = {
-      added: [],
-      changed: [{ after: { email: "sam@a.example" }, id: "south", teams: [] }],
-    };
-
-    expect(onlyNorth).toMatchObject([isNew, isNew]);
-    expect(both).toMatchObject([isKnown, isKnown]);
-  });
-
-  it("asks which of two it is when nothing says so, whatever the order, and starts with neither", async () => {
-    const north = known({ id: "north", name: "Sam Lee", number: "1041", teams: ["North"] });
-    const south = known({ id: "south", name: "Sam Lee", number: "1042", teams: ["South"] });
-    const lines = ["Sam Lee,one@a.example", "Sam Lee,two@a.example"];
-
-    const asksOf = async (said: string[], team: KnownPerson[]) => {
-      const listed = await readList(["Name,Email", ...said].join("\n"));
-      const { doubts } = planList({ known: team, listed });
-      const ofThem = doubts.filter(({ knownId }) => knownId !== null);
-
-      return ofThem
-        .map(({ isLikely, knownId, second }) => `${knownId} ${second.email} ${isLikely}`)
-        .toSorted();
-    };
-
-    const all = [
-      "north one@a.example false",
-      "north two@a.example false",
-      "south one@a.example false",
-      "south two@a.example false",
-    ];
-
-    await expect(asksOf(lines, [north, south])).resolves.toStrictEqual(all);
-    await expect(asksOf(lines.toReversed(), [north, south])).resolves.toStrictEqual(all);
-    await expect(asksOf(lines.slice(0, 1), [north, south])).resolves.toHaveLength(2);
-    await expect(asksOf(lines, [north])).resolves.toStrictEqual(all.slice(0, 2));
-
-    const listed = await readList(["Name,Email", ...lines].join("\n"));
-
-    expect(
-      planList({ answers: { "north-1": true, "south-0": true }, known: [north, south], listed }),
-    ).toMatchObject({
-      added: [],
-      changed: [
-        { after: { email: "one@a.example" }, id: "south" },
-        { after: { email: "two@a.example" }, id: "north" },
-      ],
-    });
-  });
-
-  it("keeps the address we have of somebody whose two lines are said to be one", async () => {
-    const team = [known({ email: "north@a.example", id: "sam", name: "Sam Lee" })];
-    const lines = ["Sam Lee,south@a.example", "Sam Lee,north@a.example"];
-
-    const plans = await Promise.all(
-      [lines, lines.toReversed()].map(async (said) =>
-        planList({
-          answers: { "0-1": true },
-          known: team,
-          listed: await readList(["Name,Email", ...said].join("\n")),
-        }),
-      ),
-    );
-
-    expect(plans).toMatchObject([
-      { added: [], changed: [], same: 1 },
-      { added: [], changed: [], same: 1 },
-    ]);
-  });
-
   it("has somebody lead by what the same list changes of them", async () => {
     const team = [
-      known({ id: "tom", leads: ["North"], name: "Tom Tan", teams: ["North"] }),
+      known({
+        hasCome: false,
+        id: "tom",
+        leads: ["North"],
+        name: "Tom Tan",
+        number: "7",
+        teams: ["North"],
+      }),
       known({ email: "ada@a.example", id: "ada", name: "Ada Bell", teams: ["North"] }),
     ];
 
     const leadsOf = async (lead: string, itsTeam: string) =>
       planList({
-        answers: { "tom-1": true },
         known: team,
         listed: await readList(
-          `Name,Email,Team,Manager\nAda Bell,ada@a.example,North,${lead}\nTom Tan,tom@a.example,${itsTeam},`,
+          `Name,Email,Employee number,Team,Manager\nAda Bell,ada@a.example,,North,${lead}\nTom Tan,tom@a.example,7,${itsTeam},`,
         ),
       }).leads;
 
@@ -1264,55 +1183,10 @@ describe("what a list would do", () => {
     ]);
   });
 
-  it("reads names alone of 5,000 people against 5,000 more before the write that adds them gives up", () => {
-    const names = Array.from({ length: 5000 }, (_, index) => `First${index} Last${index % 700}`);
-
-    const plan = planList({
-      known: names.map((name, index) => known({ email: `p${index}@a.example`, id: name, name })),
-      listed: names.map((name, row) => ({
-        email: null,
-        firstDay: null,
-        language: null,
-        lead: null,
-        leads: [],
-        mistyped: null,
-        name,
-        notDay: null,
-        number: null,
-        phone: null,
-        place: null,
-        row,
-        sheet: null,
-        teams: [],
-        unread: null,
-      })),
-    });
-
-    expect(plan.doubts.filter(({ knownId }) => knownId)).toHaveLength(5000);
-  }, 5000);
-
-  it("keeps what the later of two lines says, once somebody said both are one colleague", async () => {
-    const plan = planList({
-      answers: { "ana-0": true, "ana-1": true },
-      known: [known({ id: "ana", name: "Ana Souza", place: "Shop 1", teams: ["Support"] })],
-      listed: await readList(
-        "Name,Email,Team,Location\nAna Souza,ana@a.example,Shops,Shop 2\nAna Souza,souza@a.example,Drivers,Shop 1",
-      ),
-    });
-
-    expect(plan).toMatchObject({
-      added: [],
-      changed: [{ after: { email: "souza@a.example" }, id: "ana", teams: ["Drivers"] }],
-    });
-
-    expect(plan.changed[0]?.after).not.toHaveProperty("place");
-  });
-
   it("changes nothing of somebody only an owner may change", async () => {
-    const listed = await readList("Name,Email\nVictor Hale,mine@a.example");
+    const listed = await readList("Name,Email,Team\nVictor Hale,victor@known.example,Shops");
 
     const plan = planList({
-      answers: { "victor-0": true },
       known: [known({ fromList: false, id: "victor", isFixed: true, name: "Victor Hale" })],
       listed,
     });
@@ -1324,12 +1198,11 @@ describe("what a list would do", () => {
     const plan = planList({
       known: [
         known({ email: "taro@a.example", id: "taro", name: "山田太郎" }),
-        known({ id: "minsu", name: "김민수" }),
+        known({ email: "minsu@a.example", id: "minsu", name: "김민수" }),
       ],
-      listed: await readList("Name,Email\n山田 太郎,taro@a.example\n김 민수,"),
+      listed: await readList("Name,Email\n山田 太郎,taro@a.example\n김 민수,minsu@a.example"),
     });
 
-    expect(plan).toMatchObject({ added: [{ name: "김 민수" }], changed: [], same: 1 });
-    expect(plan.doubts).toMatchObject([{ knownId: "minsu" }]);
+    expect(plan).toMatchObject({ added: [], changed: [], needEmail: [], same: 2 });
   });
 });

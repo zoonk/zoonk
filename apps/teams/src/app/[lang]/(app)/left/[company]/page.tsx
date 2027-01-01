@@ -1,6 +1,6 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { DoorSkeleton } from "@/components/join/door-page";
 import { Leaving } from "@/components/leaving/leaving";
-import { StepSkeleton } from "@/components/steps/step-page";
 import { getCompanyPath } from "@/lib/company-paths";
 import { getMyCompanies } from "@zoonk/core/teams/company/my-companies";
 import { seeLeft } from "@zoonk/core/teams/leaving/see-left";
@@ -45,16 +45,18 @@ async function Left({ params }: Pick<Props, "params">) {
 
   return (
     <Leaving
+      email={mine.account.email}
       certificates={certificates.filter((certificate) => certificate !== null)}
       company={left.company}
       day={null}
+      hasPasskey={left.hasPasskey}
     />
   );
 }
 
 export default function LeftPage({ params }: Props) {
   return (
-    <Suspense fallback={<StepSkeleton />}>
+    <Suspense fallback={<DoorSkeleton />}>
       <Left params={params} />
     </Suspense>
   );

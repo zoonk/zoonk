@@ -2,6 +2,7 @@
 
 import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { Button } from "@zoonk/ui/components/button";
+import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, LinkIcon } from "lucide-react";
@@ -18,12 +19,18 @@ export function CopyLinkButton({
 }) {
   const { copy, isCopied } = useClipboard();
 
+  const copyLink = async () => {
+    if (!(await copy(link))) {
+      showErrorToast("We couldn’t copy the link.");
+    }
+  };
+
   return (
     <Button
       aria-label={isCopied ? undefined : `Copy link to ${name}'s page`}
       className={cn("shrink-0", size === "sm" && ROW_BUTTON_CLASS)}
       icon={isCopied ? <CheckIcon aria-hidden="true" /> : <LinkIcon aria-hidden="true" />}
-      onClick={() => void copy(link)}
+      onClick={() => void copyLink()}
       size={size}
       variant="outline"
     >

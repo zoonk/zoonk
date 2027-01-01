@@ -189,7 +189,7 @@ describe("mocks taken any time", () => {
       writes.flatMap(({ questionsPerSkill, skillIds }) =>
         skillIds.flatMap((skillId) =>
           Array.from({ length: questionsPerSkill }, () =>
-            itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId }),
+            itemFixture({ examBlueprintId: goal.examBlueprintId, heldFor: "mock", skillId }),
           ),
         ),
       ),
@@ -433,6 +433,42 @@ describe("mocks taken any time", () => {
     await expect(readMock(id)).resolves.toMatchObject({ adapt: null });
   });
 
+  it("offers nothing from an old mock on a topic the learner has missed since", async () => {
+    const { goal, plan, skills, user } = await anytimeSetup();
+    const skillId = skills[0]?.id ?? "";
+    const id = await startMath(goal.id);
+
+    await answerSection({ id, rightOn: new Set([skillId]) });
+    await finishAndSettle({ blockId: id, input: { timeZone: UTC } });
+
+    await expect(readMock(id)).resolves.toMatchObject({ adapt: { skip: { lessons: 1 } } });
+
+    const [missed] = await mockQuestionFixtures({
+      blueprintId: goal.examBlueprintId ?? "",
+      count: 1,
+      skillId,
+    });
+
+    await attemptFixture({
+      answeredAt: new Date(Date.now() + 1000),
+      evidence: "independent",
+      isCorrect: false,
+      itemId: missed?.id,
+      skillId,
+      userId: user.id,
+    });
+
+    await expect(readMock(id)).resolves.toMatchObject({ adapt: null });
+
+    await expect(
+      adaptPlanFromMock({ blockId: id, input: { offer: "skip", timeZone: UTC } }),
+    ).resolves.toStrictEqual({ status: "unchanged" });
+
+    await expect(
+      db.$count(tables.planItems, matching.planItems({ planId: plan.id, status: "testedOut" })),
+    ).resolves.toBe(0);
+  });
+
   it("withdraws the objective skip offer when the notice defines the topic as written", async () => {
     const { goal, plan, skills } = await anytimeSetup();
     const [first] = skills;
@@ -534,7 +570,11 @@ describe("mocks taken any time", () => {
       skills
         .slice(0, 2)
         .map((skill) =>
-          itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId: skill.id }),
+          itemFixture({
+            examBlueprintId: goal.examBlueprintId,
+            heldFor: "mock",
+            skillId: skill.id,
+          }),
         ),
     );
 
@@ -585,8 +625,8 @@ describe("mocks taken any time", () => {
       .where(
         matching.items({
           examBlueprintId: sameAs(goal.examBlueprintId),
+          heldFor: "mock",
           id: { notIn: [...running] },
-          mockOnly: true,
         }),
       );
 
@@ -678,7 +718,7 @@ describe("mocks taken any time", () => {
         .slice(0, SKILLS_PER_AREA)
         .flatMap(({ id }) =>
           Array.from({ length: 4 }, () =>
-            itemFixture({ examBlueprintId: goal.examBlueprintId, mockOnly: true, skillId: id }),
+            itemFixture({ examBlueprintId: goal.examBlueprintId, heldFor: "mock", skillId: id }),
           ),
         ),
     );

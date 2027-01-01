@@ -7,6 +7,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { readGoalStartBand } from "../../goals/find-opening";
 import { findBandStart, withLibraryBand } from "../../goals/goal-opening";
 import { findCourseByTitle } from "../identity/kinds/course-identity";
+import { isPrivateScope } from "../private-to";
 import {
   type CurriculumAnalytics,
   type CurriculumScope,
@@ -146,7 +147,7 @@ export async function writeGoalOpening({
     ...prompt,
     ...kind,
     analytics,
-    libraryInput: !scope.ownerId,
+    libraryInput: !isPrivateScope(scope),
     model: getScopeModel(scope),
     serviceTier: chooseServiceTier({ wait: "learner" }),
   });

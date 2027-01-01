@@ -1,14 +1,20 @@
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type StatedLevel } from "@zoonk/core/learner/placement/placement-contract";
 import { parseCefrScore } from "@zoonk/utils/cefr";
 import { readStringArray } from "@zoonk/utils/json";
 
-const OWN_LEVELS: readonly OnboardingOwnLevel[] = ["advanced", "basic", "intermediate", "none"];
+const OWN_LEVELS: readonly StatedLevel[] = [
+  "advanced",
+  "basic",
+  "conversational",
+  "intermediate",
+  "none",
+];
 
 export type SetupLevel =
-  | { kind: "own"; level: OnboardingOwnLevel }
+  | { kind: "own"; level: StatedLevel }
   | { kind: "tested" | "words"; text: string };
 
-export function readOwnLevel(details: Record<string, unknown>): OnboardingOwnLevel | null {
+export function readOwnLevel(details: Record<string, unknown>): StatedLevel | null {
   return OWN_LEVELS.find((level) => level === details.level) ?? null;
 }
 

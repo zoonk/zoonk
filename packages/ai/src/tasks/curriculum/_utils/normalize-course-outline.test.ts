@@ -64,6 +64,27 @@ describe(normalizeCourseOutline, () => {
     });
   });
 
+  it("keeps a chapter's scene once when its lessons list it too, beside one that shares its title", () => {
+    const scene = {
+      canDo: "Order a drink",
+      description: "At the counter.",
+      title: "Order a drink",
+    };
+
+    const namesake = rawLesson({ ...scene, canDo: "Name a drink" });
+
+    const { chapters } = normalizeCourseOutline({
+      level: "beginner",
+      raw: { chapters: [rawChapter({ lessons: [namesake, rawLesson(scene)], scene })] },
+      requiredSkillKeys: [],
+    });
+
+    expect(chapters[0]?.lessons.map((lesson) => [lesson.canDo, lesson.scene])).toStrictEqual([
+      ["Name a drink", undefined],
+      ["Order a drink", true],
+    ]);
+  });
+
   it("takes em dashes and Markdown marks out of what learners read, and drops unfinished titles", () => {
     const outline = normalizeCourseOutline({
       level: "beginner",
@@ -185,5 +206,27 @@ describe(normalizeCourseOutline, () => {
     ]);
 
     expect(outline.uncoveredSkillKeys).toStrictEqual(["vectors"]);
+  });
+
+  it("names a reading lesson the model left out after its own chapter, never the one before", () => {
+    const { chapters } = normalizeCourseOutline({
+      level: "beginner",
+      raw: {
+        chapters: [
+          rawChapter({
+            reading: { canDo: "", description: "", title: "Read a drink order" },
+            title: "Order a drink",
+          }),
+          rawChapter({ reading: null, title: "Find a restroom" }),
+        ],
+      },
+      readingChapters: 2,
+      requiredSkillKeys: [],
+    });
+
+    expect(chapters.map(({ lessons }) => lessons.at(-1)?.title)).toStrictEqual([
+      "Read a drink order",
+      "Find a restroom",
+    ]);
   });
 });

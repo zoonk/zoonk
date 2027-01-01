@@ -1,0 +1,1443 @@
+{
+  "course": {
+    "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5010",
+    "progress": { "done": 39, "total": 102, "value": 0.3824, "level": null },
+    "stages": [
+      {
+        "closer": null,
+        "id": 1,
+        "lastNumber": 1,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 1,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-96-TYUAEWqpyLZxCZuYpdnX7WUihu0uAm.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-256-x7t1PjUpzc5hwroHTY888Q8zkmwWvD.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Your first photos"
+      },
+      {
+        "closer": null,
+        "id": 2,
+        "lastNumber": 2,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 2,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "What the buttons do"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+          "state": "done",
+          "stopKey": "boss:3"
+        },
+        "id": 3,
+        "lastNumber": 3,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 3,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-96-VEQwtYRPvJCcLirg5KyI9bsUyk2egl.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-256-agLDbM04EBwahU1Gg2UcSc31gY75MF.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Shutter speed"
+      },
+      {
+        "closer": null,
+        "id": 4,
+        "lastNumber": 4,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 4,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-96-GH56FV2e3NcO6P93XwXE0PegBfJILz.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-256-T2387HIzhz87k07Jofh0ClPPl3JKk6.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Freezing a moment"
+      },
+      {
+        "closer": null,
+        "id": 5,
+        "lastNumber": 5,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 5,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-96-GH56FV2e3NcO6P93XwXE0PegBfJILz.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-256-T2387HIzhz87k07Jofh0ClPPl3JKk6.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Showing movement"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+          "state": "done",
+          "stopKey": "boss:6"
+        },
+        "id": 6,
+        "lastNumber": 6,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 6,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Aperture and depth"
+      },
+      {
+        "closer": null,
+        "id": 7,
+        "lastNumber": 7,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 7,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Sharp from front to back"
+      },
+      {
+        "closer": null,
+        "id": 8,
+        "lastNumber": 8,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 8,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-96-1sRmJMkgP3vOh90qhJj6N9mx0t0vAQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-256-r4WCCdygBUOyve6G3feGU7TIgf0yF4.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Noise in the dark"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+          "state": "done",
+          "stopKey": "boss:9"
+        },
+        "id": 9,
+        "lastNumber": 9,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 9,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Reading the light"
+      },
+      {
+        "closer": null,
+        "id": 10,
+        "lastNumber": 10,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 10,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Exposure on purpose"
+      },
+      {
+        "closer": null,
+        "id": 11,
+        "lastNumber": 11,
+        "lessonsDone": 1,
+        "lessonsTotal": 4,
+        "number": 11,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "current",
+        "subject": null,
+        "title": "Color at capture"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+          "state": "todo",
+          "stopKey": "boss:12"
+        },
+        "id": 12,
+        "lastNumber": 12,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 12,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Portraits in daylight"
+      },
+      {
+        "closer": null,
+        "id": 13,
+        "lastNumber": 13,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 13,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-96-Y4dHJJiiDWyZ0yCPi8tdM6zTWs8CW5.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-256-09A25iylZG0yUvBVpEGIoiGGbmQyQe.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Portraits indoors"
+      },
+      {
+        "closer": null,
+        "id": 14,
+        "lastNumber": 14,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 14,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-96-6fOd3Hd3XSqx2ST2YZukwNGkDzlORJ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-256-6Ai3tHWUJZWhYvQuL4lZ4mQySmrnMn.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Backgrounds that help"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+          "state": "todo",
+          "stopKey": "boss:15"
+        },
+        "id": 15,
+        "lastNumber": 15,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 15,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-96-VxJLFmKi3VrNR8tFCLbzfNsa7OVswK.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-256-fcevaX8Ryos8nS8puFXYeshfjZTZIA.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Framing a shot"
+      },
+      {
+        "closer": null,
+        "id": 16,
+        "lastNumber": 16,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 16,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-96-cL7HrAUjHIWlYRdZ2FFiMxfzebE2Qu.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-256-84PAGxzL9nRvym6wM56N4JL1GCubpj.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Leading the eye"
+      },
+      {
+        "closer": null,
+        "id": 17,
+        "lastNumber": 17,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 17,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sunrise-96-kuKkXDDscI9MACXV1TH7VMvqrshCBf.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sunrise-256-RM84alxiioYNFpDokmUk9iBERUgUgS.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "The hour before sunset"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+          "state": "todo",
+          "stopKey": "boss:18"
+        },
+        "id": 18,
+        "lastNumber": 18,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 18,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-96-1sRmJMkgP3vOh90qhJj6N9mx0t0vAQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-256-r4WCCdygBUOyve6G3feGU7TIgf0yF4.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Photos at night"
+      },
+      {
+        "closer": null,
+        "id": 19,
+        "lastNumber": 19,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 19,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Using a flash"
+      },
+      {
+        "closer": null,
+        "id": 20,
+        "lastNumber": 20,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 20,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-96-u79Gw2LzYAQzlO9ynuhSCB9JCcZJws.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-256-jqKxqsrFQPJKgaprUse4xpOyuxQQa0.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Street scenes"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+          "state": "todo",
+          "stopKey": "boss:21"
+        },
+        "id": 21,
+        "lastNumber": 21,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 21,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pizza-96-08SKCxdLDTQL7VYOJflo8ddmOU1giQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pizza-256-9WAHVpM1Oxl4LtsD6wZJnxeSEWvSiA.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Food on a table"
+      },
+      {
+        "closer": null,
+        "id": 22,
+        "lastNumber": 22,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 22,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Landscapes with depth"
+      },
+      {
+        "closer": null,
+        "id": 23,
+        "lastNumber": 23,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 23,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-96-VxJLFmKi3VrNR8tFCLbzfNsa7OVswK.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-256-fcevaX8Ryos8nS8puFXYeshfjZTZIA.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Choosing your best"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7018",
+          "state": "todo",
+          "stopKey": "boss:24"
+        },
+        "id": 24,
+        "lastNumber": 24,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 24,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Editing light"
+      },
+      {
+        "closer": null,
+        "id": 25,
+        "lastNumber": 25,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 25,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/umbrella-96-IqQSIxhLRqmxYDeX8FYSGcMgfthqmY.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/umbrella-256-Foax2Cf13fn2Snl3AWhBr2UYBlkAyS.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Editing color"
+      },
+      {
+        "closer": null,
+        "id": 26,
+        "lastNumber": 26,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 26,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-96-VxJLFmKi3VrNR8tFCLbzfNsa7OVswK.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-256-fcevaX8Ryos8nS8puFXYeshfjZTZIA.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Printing a photo"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f701b",
+          "state": "todo",
+          "stopKey": "boss:27"
+        },
+        "id": 27,
+        "lastNumber": 27,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 27,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-96-7yclYt1MjX8e51CXdppAtGpaCJAUqv.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-256-snjDpuIZLlibtjQOahF4YeudEHFIkn.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "A series that tells a story"
+      }
+    ],
+    "subjects": []
+  },
+  "exam": {
+    "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5011",
+    "progress": { "done": 62, "total": 83, "value": 0.747, "level": null },
+    "stages": [
+      {
+        "closer": null,
+        "id": 1,
+        "lastNumber": 1,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 1,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-96-7yclYt1MjX8e51CXdppAtGpaCJAUqv.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-256-snjDpuIZLlibtjQOahF4YeudEHFIkn.webp"
+        },
+        "state": "done",
+        "subject": "Languages",
+        "title": "Finding the main idea"
+      },
+      {
+        "closer": null,
+        "id": 2,
+        "lastNumber": 2,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 2,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-96-VqvHQI4FwfWTI0UyUgnLBoVNYw9IAA.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-256-RnV1WaRrMj4Wrpq1sqoVvgcCVwiYvl.webp"
+        },
+        "state": "done",
+        "subject": "Mathematics",
+        "title": "Fractions in a recipe"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+          "state": "done",
+          "stopKey": "boss:3"
+        },
+        "id": 3,
+        "lastNumber": 3,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 3,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "done",
+        "subject": "Humanities",
+        "title": "Brazil's climates"
+      },
+      {
+        "closer": null,
+        "id": 4,
+        "lastNumber": 4,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 4,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+        },
+        "state": "done",
+        "subject": "Natural Sciences",
+        "title": "Heat and temperature"
+      },
+      {
+        "closer": null,
+        "id": 5,
+        "lastNumber": 5,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 5,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/ear-96-k5kRM4LB8Fl3AB7uDrHVJYff1OAATU.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/ear-256-6NeJvRfPcf5bFdOzc1Gz6VDp6Wl5at.webp"
+        },
+        "state": "done",
+        "subject": "Languages",
+        "title": "Who is speaking"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+          "state": "done",
+          "stopKey": "boss:6"
+        },
+        "id": 6,
+        "lastNumber": 6,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 6,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+        },
+        "state": "done",
+        "subject": "Mathematics",
+        "title": "Ratios"
+      },
+      {
+        "closer": null,
+        "id": 7,
+        "lastNumber": 7,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 7,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-96-zlV10nSJul2MmsX3v5ox99E6OYyLeQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-256-R2mVaXuTwrfkolZm2ZmBpR0fypOu6M.webp"
+        },
+        "state": "done",
+        "subject": "Humanities",
+        "title": "The coffee years"
+      },
+      {
+        "closer": null,
+        "id": 8,
+        "lastNumber": 8,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 8,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "done",
+        "subject": "Natural Sciences",
+        "title": "Energy at home"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+          "state": "done",
+          "stopKey": "boss:9"
+        },
+        "id": 9,
+        "lastNumber": 9,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 9,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+        },
+        "state": "done",
+        "subject": "Mathematics",
+        "title": "Reading a chart"
+      },
+      {
+        "closer": null,
+        "id": 10,
+        "lastNumber": 10,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 10,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "done",
+        "subject": "Humanities",
+        "title": "Scales on a map"
+      },
+      {
+        "closer": null,
+        "id": 11,
+        "lastNumber": 11,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 11,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-96-u79Gw2LzYAQzlO9ynuhSCB9JCcZJws.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-256-jqKxqsrFQPJKgaprUse4xpOyuxQQa0.webp"
+        },
+        "state": "done",
+        "subject": "Humanities",
+        "title": "Cities that grew"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+          "state": "done",
+          "stopKey": "boss:12"
+        },
+        "id": 12,
+        "lastNumber": 12,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 12,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-96-mJP30wX88OrhYphcwWckSwK6EDu7y0.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-256-U2X9zoEZkXlrw3DTHXhQlSNcmWikHd.webp"
+        },
+        "state": "done",
+        "subject": "Natural Sciences",
+        "title": "The water cycle"
+      },
+      {
+        "closer": null,
+        "id": 13,
+        "lastNumber": 13,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 13,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/newspaper-96-30dTdnu2NCqRouISkrL4dG9DL7nFRn.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/newspaper-256-OgJCekB5xGJR0Z5LuVPEWdxtxD78fH.webp"
+        },
+        "state": "done",
+        "subject": "Languages",
+        "title": "What an ad wants"
+      },
+      {
+        "closer": null,
+        "id": 14,
+        "lastNumber": 14,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 14,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-96-u79Gw2LzYAQzlO9ynuhSCB9JCcZJws.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-256-jqKxqsrFQPJKgaprUse4xpOyuxQQa0.webp"
+        },
+        "state": "done",
+        "subject": "Mathematics",
+        "title": "Areas and tiles"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+          "state": "done",
+          "stopKey": "boss:15"
+        },
+        "id": 15,
+        "lastNumber": 15,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 15,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-96-cL7HrAUjHIWlYRdZ2FFiMxfzebE2Qu.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-256-84PAGxzL9nRvym6wM56N4JL1GCubpj.webp"
+        },
+        "state": "done",
+        "subject": "Humanities",
+        "title": "Work and strikes"
+      },
+      {
+        "closer": null,
+        "id": 16,
+        "lastNumber": 16,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 16,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-96-6fOd3Hd3XSqx2ST2YZukwNGkDzlORJ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-256-6Ai3tHWUJZWhYvQuL4lZ4mQySmrnMn.webp"
+        },
+        "state": "done",
+        "subject": "Natural Sciences",
+        "title": "Food chains"
+      },
+      {
+        "closer": null,
+        "id": 17,
+        "lastNumber": 17,
+        "lessonsDone": 2,
+        "lessonsTotal": 4,
+        "number": 17,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pizza-96-08SKCxdLDTQL7VYOJflo8ddmOU1giQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pizza-256-9WAHVpM1Oxl4LtsD6wZJnxeSEWvSiA.webp"
+        },
+        "state": "current",
+        "subject": "Mathematics",
+        "title": "Percentages"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+          "state": "todo",
+          "stopKey": "boss:18"
+        },
+        "id": 18,
+        "lastNumber": 18,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 18,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/newspaper-96-30dTdnu2NCqRouISkrL4dG9DL7nFRn.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/newspaper-256-OgJCekB5xGJR0Z5LuVPEWdxtxD78fH.webp"
+        },
+        "state": "todo",
+        "subject": "Languages",
+        "title": "Reading between the lines"
+      },
+      {
+        "closer": null,
+        "id": 19,
+        "lastNumber": 19,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 19,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "todo",
+        "subject": "Humanities",
+        "title": "Rivers and dams"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7014",
+          "state": "todo",
+          "stopKey": "boss:20"
+        },
+        "id": 20,
+        "lastNumber": 20,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 20,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-96-VqvHQI4FwfWTI0UyUgnLBoVNYw9IAA.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-256-RnV1WaRrMj4Wrpq1sqoVvgcCVwiYvl.webp"
+        },
+        "state": "todo",
+        "subject": "Natural Sciences",
+        "title": "Acids in the kitchen"
+      },
+      {
+        "closer": null,
+        "id": 21,
+        "lastNumber": 21,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 21,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+        },
+        "state": "todo",
+        "subject": "Mathematics",
+        "title": "Chance"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7016",
+          "state": "todo",
+          "stopKey": "boss:22"
+        },
+        "id": 22,
+        "lastNumber": 22,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 22,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "todo",
+        "subject": "Humanities",
+        "title": "Borders of Latin America"
+      }
+    ],
+    "subjects": [
+      { "name": "Languages", "progress": { "done": 12, "total": 16, "value": 0.75 } },
+      { "name": "Mathematics", "progress": { "done": 18, "total": 24, "value": 0.75 } },
+      { "name": "Humanities", "progress": { "done": 20, "total": 28, "value": 0.7143 } },
+      { "name": "Natural Sciences", "progress": { "done": 12, "total": 15, "value": 0.8 } }
+    ]
+  },
+  "language": {
+    "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5012",
+    "progress": { "done": 31, "total": 59, "value": 0.5254, "level": "A1" },
+    "stages": [
+      {
+        "closer": null,
+        "id": 1,
+        "lastNumber": 1,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 1,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-96-cL7HrAUjHIWlYRdZ2FFiMxfzebE2Qu.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-256-84PAGxzL9nRvym6wM56N4JL1GCubpj.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Saying hello"
+      },
+      {
+        "closer": null,
+        "id": 2,
+        "lastNumber": 2,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 2,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-96-u79Gw2LzYAQzlO9ynuhSCB9JCcZJws.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-256-jqKxqsrFQPJKgaprUse4xpOyuxQQa0.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Where you're from"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+          "state": "done",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7803"
+        },
+        "id": 3,
+        "lastNumber": 3,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 3,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Numbers up to 20"
+      },
+      {
+        "closer": null,
+        "id": 4,
+        "lastNumber": 4,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 4,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-96-zlV10nSJul2MmsX3v5ox99E6OYyLeQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-256-R2mVaXuTwrfkolZm2ZmBpR0fypOu6M.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "At the bar"
+      },
+      {
+        "closer": null,
+        "id": 5,
+        "lastNumber": 5,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 5,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-96-VqvHQI4FwfWTI0UyUgnLBoVNYw9IAA.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cup-256-RnV1WaRrMj4Wrpq1sqoVvgcCVwiYvl.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Ordering a coffee"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+          "state": "done",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7806"
+        },
+        "id": 6,
+        "lastNumber": 6,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 6,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Paying"
+      },
+      {
+        "closer": null,
+        "id": 7,
+        "lastNumber": 7,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 7,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-96-cL7HrAUjHIWlYRdZ2FFiMxfzebE2Qu.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-256-84PAGxzL9nRvym6wM56N4JL1GCubpj.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Your family"
+      },
+      {
+        "closer": null,
+        "id": 8,
+        "lastNumber": 8,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 8,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-96-cL7HrAUjHIWlYRdZ2FFiMxfzebE2Qu.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/person-256-84PAGxzL9nRvym6wM56N4JL1GCubpj.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "What you do"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+          "state": "todo",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7809"
+        },
+        "id": 9,
+        "lastNumber": 9,
+        "lessonsDone": 1,
+        "lessonsTotal": 3,
+        "number": 9,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-96-VEQwtYRPvJCcLirg5KyI9bsUyk2egl.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-256-agLDbM04EBwahU1Gg2UcSc31gY75MF.webp"
+        },
+        "state": "current",
+        "subject": null,
+        "title": "Telling the time"
+      },
+      {
+        "closer": null,
+        "id": 10,
+        "lastNumber": 10,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 10,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-96-zlV10nSJul2MmsX3v5ox99E6OYyLeQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/coffee-cup-256-R2mVaXuTwrfkolZm2ZmBpR0fypOu6M.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Making plans"
+      },
+      {
+        "closer": null,
+        "id": 11,
+        "lastNumber": 11,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 11,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-96-GH56FV2e3NcO6P93XwXE0PegBfJILz.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-256-T2387HIzhz87k07Jofh0ClPPl3JKk6.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "On the bus"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+          "state": "todo",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f780c"
+        },
+        "id": 12,
+        "lastNumber": 12,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 12,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Asking the way"
+      },
+      {
+        "closer": null,
+        "id": 13,
+        "lastNumber": 13,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 13,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-96-6fOd3Hd3XSqx2ST2YZukwNGkDzlORJ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-256-6Ai3tHWUJZWhYvQuL4lZ4mQySmrnMn.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "At the market"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700e",
+          "state": "todo",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f780e"
+        },
+        "id": 14,
+        "lastNumber": 14,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 14,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-96-u79Gw2LzYAQzlO9ynuhSCB9JCcZJws.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/house-256-jqKxqsrFQPJKgaprUse4xpOyuxQQa0.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Your home"
+      },
+      {
+        "closer": null,
+        "id": 15,
+        "lastNumber": 15,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 15,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-96-mJP30wX88OrhYphcwWckSwK6EDu7y0.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cloud-256-U2X9zoEZkXlrw3DTHXhQlSNcmWikHd.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "The weather"
+      },
+      {
+        "closer": {
+          "kind": "call",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7010",
+          "state": "todo",
+          "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7810"
+        },
+        "id": 16,
+        "lastNumber": 16,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 16,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-96-7yclYt1MjX8e51CXdppAtGpaCJAUqv.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/book-256-snjDpuIZLlibtjQOahF4YeudEHFIkn.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Last weekend"
+      }
+    ],
+    "subjects": []
+  },
+  "topics-ahead": {
+    "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5010",
+    "progress": { "done": 39, "total": 102, "value": 0.3824, "level": null },
+    "stages": [
+      {
+        "closer": null,
+        "id": 1,
+        "lastNumber": 1,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 1,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-96-TYUAEWqpyLZxCZuYpdnX7WUihu0uAm.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-256-x7t1PjUpzc5hwroHTY888Q8zkmwWvD.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Your first photos"
+      },
+      {
+        "closer": null,
+        "id": 2,
+        "lastNumber": 2,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 2,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-96-vgaEpWimjxjhXoNRTVIFpRiITu9NK1.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/calculator-256-OBlhmD5Ki160wpINvNZ1REuycEZsiL.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "What the buttons do"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+          "state": "done",
+          "stopKey": "boss:3"
+        },
+        "id": 3,
+        "lastNumber": 3,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 3,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-96-VEQwtYRPvJCcLirg5KyI9bsUyk2egl.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/clock-256-agLDbM04EBwahU1Gg2UcSc31gY75MF.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Shutter speed"
+      },
+      {
+        "closer": null,
+        "id": 4,
+        "lastNumber": 4,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 4,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-96-GH56FV2e3NcO6P93XwXE0PegBfJILz.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-256-T2387HIzhz87k07Jofh0ClPPl3JKk6.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Freezing a moment"
+      },
+      {
+        "closer": null,
+        "id": 5,
+        "lastNumber": 5,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 5,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-96-GH56FV2e3NcO6P93XwXE0PegBfJILz.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/bicycle-256-T2387HIzhz87k07Jofh0ClPPl3JKk6.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Showing movement"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+          "state": "done",
+          "stopKey": "boss:6"
+        },
+        "id": 6,
+        "lastNumber": 6,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 6,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Aperture and depth"
+      },
+      {
+        "closer": null,
+        "id": 7,
+        "lastNumber": 7,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 7,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-96-bkFuxOouWsqg7ftypvHWmnDVN1HoxG.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/mountain-256-XoV2U6r0sTuDXMDEG9xnPXqDXGI0It.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Sharp from front to back"
+      },
+      {
+        "closer": null,
+        "id": 8,
+        "lastNumber": 8,
+        "lessonsDone": 3,
+        "lessonsTotal": 3,
+        "number": 8,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-96-1sRmJMkgP3vOh90qhJj6N9mx0t0vAQ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/candle-256-r4WCCdygBUOyve6G3feGU7TIgf0yF4.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Noise in the dark"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+          "state": "done",
+          "stopKey": "boss:9"
+        },
+        "id": 9,
+        "lastNumber": 9,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 9,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-96-TgBO2LRiBhoLyjeb9iAxCjfe1FLxwV.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/sun-256-X8OPo40dE6jzNkssFta76hvtKb8t74.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Reading the light"
+      },
+      {
+        "closer": null,
+        "id": 10,
+        "lastNumber": 10,
+        "lessonsDone": 4,
+        "lessonsTotal": 4,
+        "number": 10,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "done",
+        "subject": null,
+        "title": "Exposure on purpose"
+      },
+      {
+        "closer": null,
+        "id": 11,
+        "lastNumber": 11,
+        "lessonsDone": 1,
+        "lessonsTotal": 4,
+        "number": 11,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+        },
+        "state": "current",
+        "subject": null,
+        "title": "Color at capture"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+          "state": "todo",
+          "stopKey": "boss:12"
+        },
+        "id": 12,
+        "lastNumber": 12,
+        "lessonsDone": 0,
+        "lessonsTotal": 3,
+        "number": 12,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-96-np6VDgfnLynmv1PnKBVo3rlWgn8aji.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/eye-256-luL4hgMG9jNbApbocbEjopRVnkPZgS.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Portraits in daylight"
+      },
+      {
+        "closer": null,
+        "id": 13,
+        "lastNumber": 13,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 13,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-96-Y4dHJJiiDWyZ0yCPi8tdM6zTWs8CW5.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-256-09A25iylZG0yUvBVpEGIoiGGbmQyQe.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Portraits indoors"
+      },
+      {
+        "closer": null,
+        "id": 14,
+        "lastNumber": 14,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 14,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-96-6fOd3Hd3XSqx2ST2YZukwNGkDzlORJ.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/tree-256-6Ai3tHWUJZWhYvQuL4lZ4mQySmrnMn.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Backgrounds that help"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+          "state": "todo",
+          "stopKey": "boss:15"
+        },
+        "id": 15,
+        "lastNumber": 15,
+        "lessonsDone": 0,
+        "lessonsTotal": 4,
+        "number": 15,
+        "picture": {
+          "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-96-VxJLFmKi3VrNR8tFCLbzfNsa7OVswK.webp",
+          "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/picture-frame-256-fcevaX8Ryos8nS8puFXYeshfjZTZIA.webp"
+        },
+        "state": "todo",
+        "subject": null,
+        "title": "Framing a shot"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+          "state": "todo",
+          "stopKey": "boss:18"
+        },
+        "id": 16,
+        "lastNumber": 18,
+        "lessonsDone": 0,
+        "lessonsTotal": 11,
+        "number": 16,
+        "picture": null,
+        "state": "todo",
+        "subject": null,
+        "title": "Light at the end of the day"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+          "state": "todo",
+          "stopKey": "boss:21"
+        },
+        "id": 19,
+        "lastNumber": 21,
+        "lessonsDone": 0,
+        "lessonsTotal": 11,
+        "number": 19,
+        "picture": null,
+        "state": "todo",
+        "subject": null,
+        "title": "Photos of people and food"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7018",
+          "state": "todo",
+          "stopKey": "boss:24"
+        },
+        "id": 22,
+        "lastNumber": 24,
+        "lessonsDone": 0,
+        "lessonsTotal": 11,
+        "number": 22,
+        "picture": null,
+        "state": "todo",
+        "subject": null,
+        "title": "Landscapes"
+      },
+      {
+        "closer": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f701b",
+          "state": "todo",
+          "stopKey": "boss:27"
+        },
+        "id": 25,
+        "lastNumber": 27,
+        "lessonsDone": 0,
+        "lessonsTotal": 12,
+        "number": 25,
+        "picture": null,
+        "state": "todo",
+        "subject": null,
+        "title": "Editing"
+      }
+    ],
+    "subjects": []
+  }
+}

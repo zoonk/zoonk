@@ -14,7 +14,7 @@ export function useRoleWords(): Record<BrandRole, { can: string; name: string }>
       name: t({ description: "A role on a company's team.", message: "Admin" }),
     },
     member: {
-      can: t("Reads everything and edits courses"),
+      can: t("Sees people, and edits the page, products, courses and jobs"),
       name: t({ description: "A role on a company's team.", message: "Member" }),
     },
     owner: {

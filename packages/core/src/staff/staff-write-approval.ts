@@ -12,6 +12,7 @@ export type StaffWrite = {
   kind:
     | "banUser"
     | "changePlan"
+    | "clearBirthYear"
     | "endContract"
     | "eraseMemoryFact"
     | "freshnessCommand"
@@ -27,6 +28,8 @@ export type StaffWrite = {
     | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"
+    | "restorePersonPage"
+    | "takeDownPersonPage"
     | "resetExamSkillGraph"
     | "revokeCliLogins"
     | "revokeSessions"

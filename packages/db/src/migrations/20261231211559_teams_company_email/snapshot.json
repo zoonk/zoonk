@@ -1,0 +1,56 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d9b7426d-5488-4ae4-938c-d1330e334b55",
+  "prevIds": ["eecc4767-c476-4e05-abd6-e5f4feb7e256", "c93bd37d-2986-4559-9bd2-30b93cdf8947"],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "teams_people", "apart_from"],
+      "writes": [
+        "s|col|public.teams_people.apart_from",
+        "n|col|public.teams_people.apart_from",
+        "e|col|public.teams_people.apart_from"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "teams_people", "became_one_at"],
+      "writes": [
+        "s|col|public.teams_people.became_one_at",
+        "n|col|public.teams_people.became_one_at",
+        "e|col|public.teams_people.became_one_at"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": ["column", "public", "teams_people", "was_also"],
+      "writes": [
+        "s|col|public.teams_people.was_also",
+        "n|col|public.teams_people.was_also",
+        "e|col|public.teams_people.was_also"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "teams_people", "email"],
+      "writes": ["s|colprop|public.teams_people.email.notNull"],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public", "n|col|public.teams_people.email"],
+      "sqlHash": "dcc590bfa57567f6"
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "columns\u0000[\"public\",\"teams_people\",\"apart_from\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"teams_people\",\"became_one_at\"]" },
+    { "op": "drop", "key": "columns\u0000[\"public\",\"teams_people\",\"was_also\"]" },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"teams_people\",\"email\"]",
+      "set": { "notNull": true }
+    }
+  ]
+}

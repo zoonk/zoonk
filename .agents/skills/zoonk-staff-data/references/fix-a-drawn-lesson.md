@@ -18,7 +18,7 @@ With few people the numbers say where to look, never what's wrong. A lesson nobo
 
 `pnpm zoonk staff drawings get <lessonId> --out <dir>` writes:
 
-- `before/`: each screen with a drawing, by its number, at phone width. A `watch` shows before and after the press, a `try` shows how it opens, the right answer and every wrong one, each with its words under it. Then the cases on a ruler, small as in the last question and on the map, and at night.
+- `before/`: each screen with a drawing as learners have it now, by its number, at phone width. A `watch` shows before and after the press, a `try` shows how it opens, the right answer and every wrong one, each with its words under it. A drawing on the page is only looked at, as in the app: tiles and buttons are plain words there, and what the screen isn't about is faded. On a gray panel it's touched. Then the cases on a ruler, small as in the last question and on the map, and at night.
 - `drawing.tsx`, the program; `words.json`, the whole lesson as its writer gave it; `parts.json`, which part of the drawing each small copy and each first screen shows, as `[x, y, width, height]`, or `null` when code chose; `lesson.json`, with the version you started from and the `reason` you'll write.
 
 What it prints under `problems` is what a ruler finds now: words on top of each other, cut or too small, and texts longer than their room.
@@ -43,6 +43,8 @@ Go through it as the learner in [drawn-lesson](../../zoonk-design/references/dra
 
 1. Write `reason` in `lesson.json`: what was wrong for the learner, what you changed and the source you checked a fact against, in your own words. Add `"feedbackId"` when it answers a report.
 2. `pnpm zoonk staff drawings propose <dir>...` checks each one again and proposes them, up to 20 in one batch. Then relay the links and stop, as in [propose a fix](propose-a-fix.md), which also has how to confirm, withdraw and revert. When the lesson changed since you got it, it says so: get it again in another folder and carry your change over.
+
+A fix to the code that packs drawings reaches a stored lesson only when it's made again. Once the fix is released, get the lesson, check it and propose it with only `reason` written: it's refused as "the lesson as it is" when nothing a learner sees would change.
 
 Proposing also takes the lesson off the list, whatever the approver decides.
 

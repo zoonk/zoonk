@@ -49,7 +49,7 @@ export function useSubjectStateText() {
   return stateText;
 }
 
-/** The test's invitation: also its row's line on the Plan while it hasn't started. */
+/** The test's invitation: also its row's line on Full plan while it hasn't started. */
 export function useFocusTestTitle() {
   const t = useExtracted();
 
@@ -57,8 +57,23 @@ export function useFocusTestTitle() {
     suggestsFocus ? t("Find what to study most") : t("Already know some of this?");
 }
 
+export function useFocusTestNames() {
+  const t = useExtracted();
+
+  return {
+    quick: t({
+      description: "The shorter of the Focus test's two lengths, on the card that offers it.",
+      message: "Quick test",
+    }),
+    wholeCourse: t({
+      description: "The longer of the Focus test's two lengths, on the card or row that offers it.",
+      message: "Full test",
+    }),
+  };
+}
+
 /**
- * What the test is and why. In Today's suggestion, "It never removes a subject" is exact: focusing
+ * What the test is and why. In Learn's suggestion, "It never removes a subject" is exact: focusing
  * gives some subjects more time and takes none out, though too little time can still leave one out.
  */
 export function useFocusTestLine() {
@@ -66,6 +81,11 @@ export function useFocusTestLine() {
   const formatDuration = useFormatDuration();
 
   return {
+    full: t({
+      description:
+        "What the Focus test's longer length does that the quick one doesn't: a line on its card, under its name.",
+      message: "Also finds lessons you can skip",
+    }),
     offer: (suggestsFocus: boolean): string =>
       suggestsFocus
         ? t("A test shows what you already know, so more of your time goes to what you need most.")
@@ -95,9 +115,9 @@ export function useFocusTestRowFacts() {
   const title = useFocusTestTitle();
   const facts = useTestFacts();
 
-  return ({ offer, sitting, state, suggestsFocus }: FocusTestSummary) => {
+  return ({ sitting, state, suggestsFocus }: FocusTestSummary) => {
     if (state === "notStarted") {
-      return [title(suggestsFocus), offer && facts.about(offer.minutes)];
+      return [title(suggestsFocus)];
     }
 
     if (state !== "sitting") {

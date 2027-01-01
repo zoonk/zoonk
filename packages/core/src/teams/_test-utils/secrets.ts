@@ -48,7 +48,7 @@ function workOf({ of, world: { lifting, refunds } }: Hiding): string {
   return (of === "nina" ? refunds : lifting).workOf(of);
 }
 
-/** Theirs alone: what they answered, drafted and practiced, how long it took, their account and their own Zoonk. */
+/** Theirs alone: what they answered, drafted and practiced, how long it took and their own Zoonk. */
 async function hideTheirOwn(hiding: Hiding): Promise<void> {
   const { of, say, world } = hiding;
   const { db: client, people, refunds } = world;
@@ -59,7 +59,7 @@ async function hideTheirOwn(hiding: Hiding): Promise<void> {
 
   await db
     .update(tables.users)
-    .set({ email: say("account") })
+    .set({ email: say("email") })
     .where(eq(tables.users.id, userId));
 
   await goalFixture({ title: say("goal"), userId });
@@ -106,7 +106,11 @@ async function hideTheirOwn(hiding: Hiding): Promise<void> {
         createdAt: at,
         endedAt: at,
         ending: "personLeft",
-        page: { isHard: false, language: "en", scene: { ...scene, title: say("own practice") } },
+        page: {
+          isHard: false,
+          language: "en",
+          scene: { ...scene, opening: say("own practice"), title: say("own practice") },
+        },
         userId,
       })
       .returning(),
@@ -158,7 +162,7 @@ async function hideRecords(hiding: Hiding, lead: Persona): Promise<void> {
       personId,
       toId: people[lead].id,
       until: new Date("2099-01-01"),
-      words: { how: "personLeft", lines: [], other: scene.person.name, title: say("shown") },
+      words: { how: "personLeft", lines: [], person: scene.person, title: say("shown") },
     });
 }
 
@@ -180,10 +184,10 @@ export async function hideSecrets(
   const records = [lead, "maya", "victor"] as const;
 
   const hears: Record<string, readonly Persona[]> = {
-    account: [],
     answer: [],
     draft: [],
-    email: [],
+    // The one they log in with, which whoever leads them is shown nowhere.
+    email: ["maya", "victor"],
     excuse: records,
     feedback: [],
     goal: [],

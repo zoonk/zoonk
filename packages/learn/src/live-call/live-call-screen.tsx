@@ -10,6 +10,7 @@ import {
 } from "@zoonk/ui/components/message-scroller";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { type ReadingScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -18,8 +19,8 @@ import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskBody } from "../_components/task-layout";
 import { formatClock } from "../_utils/clock";
 import { TaskFrame } from "../shell/task-frame";
-import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
-import { CallEndedStatus } from "./call-problem";
+import { CallControls, CallTurn } from "./call-control";
+import { type CallEnding, CallFoot } from "./call-foot";
 import { TypedReply } from "./call-reply";
 import { CharacterRow } from "./character-row";
 import { type LiveCall } from "./use-live-call";
@@ -28,11 +29,21 @@ const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const NO_BREAK_SPACE = "\u00A0";
 
-export type CallEnding = { onRetry: () => void; state: "failed" | "saving" };
-
 export type CallCharacter = { detail: string; name: string; place?: string };
 
-function Transcript({ call, language, name }: { call: LiveCall; language: string; name: string }) {
+type Spoken = {
+  /** What both sides speak, so their words are read aloud in it. */
+  language: string;
+  /** The script this person reads it in, which what they said is shown in. */
+  readingScript?: ReadingScript | null;
+};
+
+function Transcript({
+  call,
+  language,
+  name,
+  readingScript = null,
+}: Spoken & { call: LiveCall; name: string }) {
   const t = useExtracted();
 
   return (
@@ -49,7 +60,7 @@ function Transcript({ call, language, name }: { call: LiveCall; language: string
             lang={language}
           >
             <span className="sr-only">{t("You:")} </span>
-            {keepSpacedMarks(turn.text)}
+            {keepSpacedMarks(inReadingScript({ language, script: readingScript, text: turn.text }))}
           </LearnerBubble>
         ) : (
           <p
@@ -70,12 +81,8 @@ function Transcript({ call, language, name }: { call: LiveCall; language: string
 function CallBody({
   call,
   character,
-  language,
-}: {
-  call: LiveCall;
-  character: CallCharacter;
-  language: string;
-}) {
+  ...spoken
+}: Spoken & { call: LiveCall; character: CallCharacter }) {
   const t = useExtracted();
 
   return (
@@ -87,7 +94,7 @@ function CallBody({
       >
         <TaskBody>
           <CharacterRow {...character} talking={Boolean(call.turn?.characterSpeaking)} />
-          <Transcript call={call} language={language} name={character.name} />
+          <Transcript call={call} name={character.name} {...spoken} />
         </TaskBody>
       </MessageScrollerViewport>
       <MessageScrollerButton aria-label={t("Scroll to latest")} behavior="auto">
@@ -163,6 +170,7 @@ export function LiveCallScreen({
   language,
   onEnd,
   onHelp,
+  readingScript,
   saving,
   timedMinutes = null,
   tip,
@@ -174,13 +182,12 @@ export function LiveCallScreen({
   character: CallCharacter;
   children?: ReactNode;
   ending?: CallEnding | null;
-  /** What both sides speak, so their words are read aloud in it. */
-  language: string;
   onEnd: () => void;
   saving: ReactNode;
   timedMinutes?: number | null;
   title: string;
-} & Pick<ComponentProps<typeof CallControls>, "helpPopup" | "onHelp"> &
+} & Spoken &
+  Pick<ComponentProps<typeof CallControls>, "helpPopup" | "onHelp"> &
   Pick<ComponentProps<typeof CallTurn>, "tip">) {
   const timed = useCallProgress({ call, minutes: timedMinutes });
   const running = timed && call.turn !== null && !ending ? timed : null;
@@ -194,21 +201,11 @@ export function LiveCallScreen({
         fit="always"
         footer={
           <div className="lg:max-w-column flex w-full flex-col gap-3 lg:mx-auto lg:px-4">
-            <CallAnnouncer
-              call={call}
-              ended={ending?.state === "saving"}
-              name={name}
-              saving={saving}
-            />
-            {ending ? (
-              <CallEndedStatus onRetry={ending.onRetry} saving={saving} state={ending.state} />
-            ) : (
-              <>
-                <CallTurn call={call} name={name} tip={tip} />
-                <TypedReply call={call} />
-                <CallControls call={call} helpPopup={helpPopup} onEnd={onEnd} onHelp={onHelp} />
-              </>
-            )}
+            <CallFoot call={call} ending={ending ?? null} name={name} saving={saving}>
+              <CallTurn call={call} name={name} tip={tip} />
+              <TypedReply call={call} />
+              <CallControls call={call} helpPopup={helpPopup} onEnd={onEnd} onHelp={onHelp} />
+            </CallFoot>
           </div>
         }
         headerTitle={
@@ -225,7 +222,12 @@ export function LiveCallScreen({
         progress={running ? { label: running.label, value: running.value } : undefined}
       >
         {above}
-        <CallBody call={call} character={character} language={language} />
+        <CallBody
+          call={call}
+          character={character}
+          language={language}
+          readingScript={readingScript}
+        />
       </TaskFrame>
       {children}
     </MessageScrollerProvider>

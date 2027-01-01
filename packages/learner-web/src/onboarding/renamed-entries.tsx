@@ -20,7 +20,7 @@ export function renameEntry({ page, url }: { page: HTMLElement | null; url: URL 
 
 /**
  * Next.js restores a renamed history entry as the page it was before: Back would show the empty
- * goal box, or Today, under a card's address. Once the page that renamed it is gone, a Back opens
+ * goal box, or Learn, under a card's address. Once the page that renamed it is gone, a Back opens
  * the address instead. Runs once before hydration (`instrumentation-client.ts`), so it hears the
  * Back before Next.js does.
  */

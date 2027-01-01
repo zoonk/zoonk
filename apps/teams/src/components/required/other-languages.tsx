@@ -4,16 +4,12 @@ import { WriteInLanguage } from "@/components/courses/write-in-language";
 import { type WritingCost } from "@/components/courses/writing-price";
 import { useLanguageInSentence } from "@/components/given/given-title";
 import { addWordsLanguageAction } from "@/lib/actions/training-actions";
-import { OTHER_LANGUAGES_ID } from "@/lib/required-paths";
 import { type WordsGap } from "@zoonk/core/teams/languages/words-gap";
 import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef } from "react";
 import { useOtherLanguageWords } from "./use-other-language-words";
-
-/** A policy is a page or a few, which costs about a tenth of what a lesson does at the most. */
-const WORDS_IN_LESSONS = 0.1;
+import { WORDS_IN_TRANSLATIONS } from "./words-price";
 
 function WriteWords({
   company,
@@ -32,7 +28,7 @@ function WriteWords({
     <WriteInLanguage
       cost={cost}
       language={language}
-      lessons={WORDS_IN_LESSONS}
+      lessons={WORDS_IN_TRANSLATIONS}
       onAsked={onAsked}
       write={() => addWordsLanguageAction(company, { language, trainingId })}
     />
@@ -87,27 +83,4 @@ export function OtherLanguageNotes({
       </span>
     </li>
   ));
-}
-
-/** On a page, where nothing around them is a list. Today's row about it opens the page here. */
-export function OtherLanguages(
-  props: Omit<React.ComponentProps<typeof OtherLanguageNotes>, "onAsked">,
-) {
-  const list = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    if (globalThis.location.hash === `#${OTHER_LANGUAGES_ID}`) {
-      list.current?.scrollIntoView({ block: "center" });
-    }
-  }, []);
-
-  return (
-    <ul
-      className="text-muted-foreground flex flex-col gap-3 text-sm"
-      id={OTHER_LANGUAGES_ID}
-      ref={list}
-    >
-      <OtherLanguageNotes {...props} />
-    </ul>
-  );
 }

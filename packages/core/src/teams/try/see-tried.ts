@@ -1,17 +1,20 @@
 import "server-only";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type ReadySituation } from "../../practice/ready/ready-situation";
 import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { findRequirement } from "../../requirements/requirements";
+import { readLessonPictures } from "../pictures/lesson-pictures";
 import { loadLibraryChapters } from "../trainings/find-library-chapters";
 import { type OurLesson, listOurLessons } from "./our-lessons";
 import { type Tried } from "./tried";
 
-export type TriedLesson = Omit<OurLesson, "minutes"> & { minutes: number | null };
+type TriedLesson = Pick<OurLesson, "id" | "title"> & { picture: LessonIcon | null };
 
-type SeenPage = Pick<ReadySituation["page"], "goals" | "opening" | "person" | "title" | "wants"> & {
-  story: string | null;
-};
+type SeenPage = Pick<
+  ReadySituation["page"],
+  "goals" | "opening" | "person" | "starts" | "title" | "wants"
+> & { story: string | null };
 
 /** It reads and never writes, so opening `/start` again costs nothing. */
 export type SeenTry =
@@ -19,6 +22,12 @@ export type SeenTry =
   | { kind: "course"; lessons: TriedLesson[]; source: "library" | "plan"; title: string }
   | { kind: "language"; language: SupportedLocale }
   | { kind: "practice"; page: SeenPage; readyId: string };
+
+/** Each by its picture, once it's written. */
+async function draw(lessons: readonly Pick<TriedLesson, "id" | "title">[]): Promise<TriedLesson[]> {
+  const pictureOf = await readLessonPictures(lessons.flatMap(({ id }) => id ?? []));
+  return lessons.map(({ id, title }) => ({ id, picture: id ? pictureOf(id) : null, title }));
+}
 
 export async function seeTried({
   locale,
@@ -36,11 +45,20 @@ export async function seeTried({
       }
 
       // Their secret, their limit and what makes it worse stay here: the page is read by whoever practices.
-      const { goals, opening, person, story, title, wants } = getReadyPage(ready, locale).page;
+      const { page } = getReadyPage(ready, locale);
+      const { goals, opening, person, starts, story, title, wants } = page;
 
       return {
         kind: "practice",
-        page: { goals, opening, person, story: ready.openingTells ? null : story, title, wants },
+        page: {
+          goals,
+          opening,
+          person,
+          starts,
+          story: ready.openingTells ? null : story,
+          title,
+          wants,
+        },
         readyId: ready.id,
       };
     }
@@ -51,13 +69,10 @@ export async function seeTried({
         card && {
           cardId: card.id,
           kind: "course",
-          lessons:
+          lessons: await draw(
             (await listOurLessons({ cardId: card.id, locale })) ??
-            card.lessons.map(({ title }) => ({
-              id: null,
-              minutes: null,
-              title: title[locale] ?? title.en,
-            })),
+              card.lessons.map(({ title }) => ({ id: null, title: title[locale] ?? title.en })),
+          ),
           source: "law",
           title: card.name[locale] ?? card.name.en,
         }
@@ -72,12 +87,13 @@ export async function seeTried({
         ? null
         : {
             kind: "course",
-            lessons: theirs.flatMap(({ lessons }) =>
-              lessons.map(({ id, isWritten, minutes, title: name }) => ({
-                id: isWritten ? id : null,
-                minutes,
-                title: name,
-              })),
+            lessons: await draw(
+              theirs.flatMap(({ lessons }) =>
+                lessons.map(({ id, isWritten, title: name }) => ({
+                  id: isWritten ? id : null,
+                  title: name,
+                })),
+              ),
             ),
             source: "library",
             title,
@@ -86,7 +102,7 @@ export async function seeTried({
     case "plan":
       return {
         kind: "course",
-        lessons: tried.lessons.map((title) => ({ id: null, minutes: null, title })),
+        lessons: tried.lessons.map((title) => ({ id: null, picture: null, title })),
         source: "plan",
         title: tried.title,
       };

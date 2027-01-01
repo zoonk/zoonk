@@ -1,16 +1,20 @@
-import { foundRow } from "@zoonk/db";
+import { asc, foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { CLASS_FIELDS, listClassFields } from "../../requirements/certificate-fields";
 import { ACTIVITIES, NEEDS, isActivity } from "../../requirements/requirement-contract";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { holdsNeed } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { getLawGiving, lawGivingSchema } from "../giving/_utils/law-giving";
-import { findWordsGaps, wordsGapSchema } from "../languages/words-gap";
+import { type WordsGap, findWordsGaps, wordsGapSchema } from "../languages/words-gap";
+import { shownPersonSchema } from "../people/person-look-contract";
+import { readPictures } from "../pictures/read-pictures";
 import { listLooseFor, looseSchema } from "../proof/loose-records";
+import { findWhoseDay } from "../results/_utils/whose-day";
 import { findTaughtInPerson } from "../work/find-taught-in-person";
 import { readCoverage } from "./_utils/coverage";
 import { dutySchema, listDuties, listTickers } from "./_utils/duties";
@@ -22,7 +26,7 @@ import { readSaidGroups, saidGroupsSchema } from "./_utils/said-groups";
 import { isOnScreen, takesClass } from "./_utils/takes-class";
 import { getCompanyDay } from "./_utils/today";
 import { wayHereSchema } from "./_utils/way-taught";
-import { WHATS_LEFT } from "./_utils/whats-left";
+import { WHATS_LEFT, type WhatsLeft } from "./_utils/whats-left";
 import { companyPartSchema, listMissingNeeds, readCompanyPart } from "./company-part";
 import { listCardChanges } from "./law-changes";
 import { type ReadLaw, findLaw, toPlace } from "./law-reader";
@@ -32,7 +36,14 @@ import { notForHereSchema, readNotForHere } from "./see-law";
 const daySchema = z.iso.date();
 const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
 
-const missingSchema = namedSchema.extend({
+const inGroupsSchema = shownPersonSchema.extend({ groupIds: z.array(uuidSchema()) });
+
+const coveredSchema = inGroupsSchema.extend({
+  doneOn: daySchema.nullable(),
+  until: daySchema.nullable(),
+});
+
+const missingSchema = inGroupsSchema.extend({
   dueOn: daySchema.nullable(),
   excused: z
     .object({ isAway: z.boolean(), until: daySchema.nullable(), why: z.string().nullable() })
@@ -41,6 +52,25 @@ const missingSchema = namedSchema.extend({
   left: z.enum(WHATS_LEFT).nullable(),
   workId: uuidSchema().nullable(),
 });
+
+type Open = { dueOn: Date | null; excused: unknown; id: string; left: WhatsLeft | null };
+
+/** Whoever's day it is and can do something about it: nobody hears of what they can't read, or what waits for the company. */
+function listToRemind<Person extends Open>(
+  missing: readonly Person[],
+  { gap, isInPerson, today }: { gap: WordsGap | null; isInPerson: boolean; today: Date },
+) {
+  const cannotRead = new Set(gap?.readers.flatMap(({ ids }) => ids));
+
+  return findWhoseDay(
+    isInPerson
+      ? []
+      : missing.filter(
+          ({ excused, id, left }) => !excused && left !== "sheet" && !cannotRead.has(id),
+        ),
+    today,
+  );
+}
 
 const NO_LAW = {
   askIds: [],
@@ -117,10 +147,14 @@ export const readRequired = defineTeamsRead({
     changesOn: daySchema.nullable(),
     /** What its law wants on the certificate that only whoever records a class can say. */
     classFields: z.array(z.enum(CLASS_FIELDS)),
+    /** Whoever has a good record of it, of those it counts. */
+    covered: z.array(coveredSchema),
     done: z.int().nonnegative(),
     /** For whoever runs training. A team's lead has none of it. */
     duties: z.array(dutySchema),
     everyMonths: z.int().nullable(),
+    /** The teams whoever is covered or missing is in. */
+    groups: z.array(namedSchema),
     id: uuidSchema(),
     isGiven: z.boolean(),
     isInPerson: z.boolean(),
@@ -134,8 +168,11 @@ export const readRequired = defineTeamsRead({
     missingNeeds: z.array(z.enum(NEEDS)),
     notForHere: notForHereSchema,
     part: partSchema,
+    picture: lessonIconSchema.nullable(),
     /** How many people have a record of it. */
     recorded: z.int().nonnegative(),
+    /** Whom a reminder goes to, and the day it says. */
+    remind: z.object({ dueOn: daySchema.nullable(), people: z.array(namedSchema) }),
     rules: rulesSchema.nullable(),
     saidGroups: saidGroupsSchema,
     selfId: uuidSchema().nullable(),
@@ -192,11 +229,32 @@ export const readRequired = defineTeamsRead({
           ? listLooseFor(db, { card: law.card, place: law.reader.place, title: training.title })
           : [],
         readSaidGroups(db, { laws: [law], where: { leftOn: { isNull: true } } }),
-        runs ? findWordsGaps(db, { main, now, trainingIds: [trainingId] }) : null,
+        findWordsGaps(db, { main, now, trainingIds: [trainingId] }),
         findTaughtInPerson(db, { trainingIds: [trainingId] }),
       ]);
 
-    const { all, done, isAsked, missing, recorded } = coverage(trainingId);
+    const { all, covered, done, isAsked, missing: waiting, recorded } = coverage(trainingId);
+    const counted = covered.filter(({ isCounted }) => isCounted);
+    const gap = words.get(trainingId) ?? null;
+
+    const missing = waiting.map((person) => ({
+      ...person,
+      left: (person.workId && left.get(person.workId)) || null,
+    }));
+
+    const remind = listToRemind(missing, { gap, isInPerson: inPerson.has(trainingId), today });
+
+    const people = [...counted, ...missing];
+
+    const [groups, lookOf, pictureOf] = await Promise.all([
+      db.query.teamsGroups.findMany({
+        columns: { id: true, name: true },
+        orderBy: (row) => [asc(row.name), asc(row.id)],
+        where: { id: { in: people.flatMap(({ groupIds }) => groupIds) } },
+      }),
+      db.findLooks(people.map(({ id }) => id)),
+      readPictures([training]),
+    ]);
 
     const nameOf = (id: string | null) => named.find((person) => person.id === id) ?? null;
     const { assignments, editions, points, policy } = training;
@@ -208,9 +266,16 @@ export const readRequired = defineTeamsRead({
       ...readOfLaw(law, { open, ours, today, training }),
       all,
       canPickOther: there > 1,
+      covered: counted.map(({ doneOn, until, ...person }) => ({
+        ...person,
+        doneOn: doneOn && toIsoDay(doneOn),
+        look: lookOf(person.id),
+        until: until && toIsoDay(until),
+      })),
       done,
       duties: runs ? listDuties({ coverage: { all, done }, law, names: named, part, today }) : [],
       everyMonths: assignments.find(({ everyMonths }) => everyMonths)?.everyMonths ?? null,
+      groups,
       id: trainingId,
       isGiven: isAsked,
       isInPerson: inPerson.has(trainingId),
@@ -222,7 +287,7 @@ export const readRequired = defineTeamsRead({
         ...person,
         dueOn: dueOn && toIsoDay(dueOn),
         excused: excused && { ...excused, until: excused.until && toIsoDay(excused.until) },
-        left: (person.workId && left.get(person.workId)) || null,
+        look: lookOf(person.id),
       })),
       notForHere,
       part: {
@@ -232,14 +297,16 @@ export const readRequired = defineTeamsRead({
         policy,
         worksAt: { city, country, region, work },
       },
+      picture: pictureOf(training),
       recorded,
+      remind: { ...remind, dueOn: remind.dueOn && toIsoDay(remind.dueOn) },
       saidGroups,
       selfId: runs ? null : actor.personId,
       takesClass:
         training.state === "ready" && takesClass({ law: law && { ...law, ours }, training }),
       title: training.title,
       today,
-      words: words?.get(trainingId) ?? null,
+      words: runs ? gap : null,
     };
   },
   tool: false,

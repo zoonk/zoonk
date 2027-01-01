@@ -74,6 +74,13 @@ export const uploadTokenRequestSchema = z
           description:
             "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space.",
         }),
+      purpose: z
+        .literal("page")
+        .optional()
+        .meta({
+          description:
+            "For a picture or a CV on the person's own page, which takes none of their uploads of material. Only for accounts",
+        }),
       sketch: sketchUploadSchema.optional(),
     }),
     type: z.literal("blob.generate-presigned-url"),

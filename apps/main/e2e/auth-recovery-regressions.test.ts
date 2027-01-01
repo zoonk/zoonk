@@ -3,9 +3,9 @@ import { createE2EUser, generateOneTimeToken } from "@zoonk/e2e/fixtures/users";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { mockCentralAuthTransport, mockCentralSignOut } from "./auth-transport";
 import { expect, test } from "./fixtures";
-import { createStudySet, findTodayStart } from "./study-set";
+import { createStudySet, findLearnStart } from "./study-set";
 
-test("signing in with a real token lands a learner on an interactive Today", async ({
+test("signing in with a real token lands a learner on an interactive Learn", async ({
   browser,
 }) => {
   const { user } = await createStudySet();
@@ -20,10 +20,10 @@ test("signing in with a real token lands a learner on an interactive Today", asy
   try {
     await page.goto(callback.href);
 
-    await expect(page).toHaveURL(/\/today$/u);
-    await expect(page.getByRole("heading", { exact: true, name: "Today" })).toBeVisible();
+    await expect(page).toHaveURL(/\/learn$/u);
+    await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
 
-    await expectHydrated(findTodayStart(page));
+    await expectHydrated(findLearnStart(page));
 
     await expect(page.getByRole("heading", { name: "This page didn’t load" })).toHaveCount(0);
   } finally {

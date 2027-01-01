@@ -1,6 +1,10 @@
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
-import { AREA_STARTS, LANGUAGE_ACTIVITIES, WRITTEN_CADENCES } from "../plans/normalize-plan-edit";
+import {
+  AREA_STARTS,
+  LANGUAGE_ACTIVITIES,
+  type WRITTEN_CADENCES,
+} from "../plans/normalize-plan-edit";
 
 /**
  * What the buddy can change in a plan, one kind per thing the learner asked. Core checks each
@@ -28,6 +32,9 @@ const PLAN_CHANGE_KINDS = [
   "restoreActivities",
   "setLanguageFocus",
   "setAim",
+  "moveChapters",
+  "addEasyRound",
+  "startLevelBelow",
 ] as const;
 
 type PlanChangeKind = (typeof PLAN_CHANGE_KINDS)[number];
@@ -36,6 +43,18 @@ const MOCK_CADENCES = ["usual", "weekly", "off"] as const;
 const DIFFICULTY_BIASES = ["easier", "standard", "harder"] as const;
 const LANGUAGE_AIMS = ["A2", "B1", "B2", "C1"] as const;
 
+const CHAPTER_PLACES = ["next", "later", "out"] as const;
+
+/** When the plan asks for the exam's written test, by what each choice is. */
+export const WRITTEN_PACES = ["closeToExam", "allAlong", "halfAsOften"] as const;
+
+/** The plan's names say "weekly" for what it counts in lessons, and the buddy repeats what it reads. */
+export const CADENCE_OF_PACE: Record<
+  (typeof WRITTEN_PACES)[number],
+  (typeof WRITTEN_CADENCES)[number]
+> = { allAlong: "weekly", closeToExam: "finalWeeks", halfAsOften: "biweekly" };
+
+const MAX_CHAPTERS = 12;
 const MAX_WORDS_LENGTH = 300;
 const MAX_DAYS = 7;
 
@@ -62,6 +81,13 @@ export const planChangeRequestSchema = z.object({
       "Area kinds, reviseDeepening: the plan's areas exactly as setup.areas names them; for reviseDeepening, the ones that give up time",
     ),
   bias: z.enum(DIFFICULTY_BIASES).nullable().describe("setDifficultyBias"),
+  chapters: z
+    .array(z.object({ title: z.string(), to: z.enum(CHAPTER_PLACES) }))
+    .max(MAX_CHAPTERS)
+    .nullable()
+    .describe(
+      "moveChapters: each chapter to move, its title exactly as the plan's chapters list it, and where: next (before anything else to do; several come in this order), later (the end of its level) or out",
+    ),
   date: daySchema.nullable().describe("setTargetDate: the exam's new date"),
   days: z
     .array(daySchema)
@@ -98,7 +124,7 @@ export const planChangeRequestSchema = z.object({
     .describe(
       "focusAreas when the learner names only part of an area, addTopics, deepenTopic, reviseDeepening: what they want, self-contained, in their language, with every detail the conversation gave (never 'this' or 'the second one')",
     ),
-  writtenCadence: z.enum(WRITTEN_CADENCES).nullable().describe("setWrittenCadence"),
+  writtenCadence: z.enum(WRITTEN_PACES).nullable().describe("setWrittenCadence"),
 });
 
 export type PlanChangeRequest = z.infer<typeof planChangeRequestSchema>;

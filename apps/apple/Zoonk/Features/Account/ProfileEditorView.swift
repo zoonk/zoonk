@@ -12,6 +12,7 @@ struct ProfileEditorView: View {
   @State private var isSaved = false
   /// The save's failure, said while the learner is on the page.
   @State private var saving = VisitRequest<ProfileSave>()
+  @State private var passkeys = PasskeysVisit()
   @FocusState private var focusedField: Field?
 
   private enum Field {
@@ -21,10 +22,16 @@ struct ProfileEditorView: View {
 
   let account: CurrentAccount
   let isRequiredSetup: Bool
+  /// Decides what follows setup, while its name saves.
+  private let decideNext: @MainActor () async -> Void
 
-  init(account: CurrentAccount, isRequiredSetup: Bool) {
+  init(
+    account: CurrentAccount, isRequiredSetup: Bool,
+    decideNext: @escaping @MainActor () async -> Void = {}
+  ) {
     self.account = account
     self.isRequiredSetup = isRequiredSetup
+    self.decideNext = decideNext
     _name = State(initialValue: account.user.name)
     _username = State(initialValue: account.user.username ?? "")
   }
@@ -121,22 +128,27 @@ struct ProfileEditorView: View {
                     .textContentType(.username)
                     .focused($focusedField, equals: .username)
                     .accessibilityHint(
-                      usernameStatus == .taken ? takenUsername : usernameRules,
+                      usernameStatus == .taken
+                        ? usernameHint.takenUsername : usernameHint.usernameRules,
                       isEnabled: isRequiredSetup
                         && (usernameStatus == .taken || usernameStatus == .invalid))
                   }
                 }
               } hint: {
                 if !isRequiredSetup { usernameHint }
+                if !normalizedUsername.isEmpty, usernameStatus != .invalid, usernameStatus != .taken
+                {
+                  UsernameAddresses(name: normalizedUsername)
+                }
               }
             }
           }
-          .disabled(session.isWorking)
+          .disabled(isSaving)
           .listRowSeparator(isRequiredSetup ? .hidden : .automatic)
           if isRequiredSetup {
             VStack(alignment: .leading, spacing: 8) {
               StepButtons(canContinue: isValid, onContinue: save)
-                .environment(\.isSavingAnswer, session.isWorking)
+                .environment(\.isSavingAnswer, isSaving)
               if isNameTooLong {
                 FailureLine(
                   message: LocalizedStringResource(
@@ -171,15 +183,19 @@ struct ProfileEditorView: View {
             .foregroundStyle(.successText)
           }
         }
+
+        if !isRequiredSetup {
+          PasskeysSection(visit: passkeys)
+        }
       }
     }
     .bottomBar(note: failureNote) {
       if !isRequiredSetup {
-        BusyButton(isBusy: session.isWorking, action: save) {
+        BusyButton(isBusy: saving.isRunning, action: save) {
           Text("Save", tableName: "Account", comment: "Button that saves profile changes")
         }
         .buttonStyle(.mainAction)
-        .disabled(!isValid)
+        .disabled(!saving.isRunning && (!isValid || !isChanged || session.isWorking))
         .keyboardShortcut(.defaultAction)
       }
     }
@@ -201,7 +217,9 @@ struct ProfileEditorView: View {
       }
     }
     .task(id: normalizedUsername) {
-      await checkUsername()
+      if usernameStatus == .checking, let check = await session.checkAddress(normalizedUsername) {
+        usernameCheck = check
+      }
     }
     .task(id: saving.outcome) {
       // Taken since it was suggested: the next Continue saves another.
@@ -209,6 +227,7 @@ struct ProfileEditorView: View {
         await suggestUsername()
       }
     }
+    .passkeysVisit(passkeys, isShown: !isRequiredSetup)
     .onDisappear { saving.leave() }
     .onChange(of: name) { isSaved = false }
     .onChange(of: username) {
@@ -250,69 +269,24 @@ struct ProfileEditorView: View {
       normalizedUsername, current: (account.user.username ?? "").lowercased(), check: usernameCheck)
   }
 
-  @ViewBuilder
-  private var usernameHint: some View {
-    switch usernameStatus {
-    case .checking:
-      HStack(spacing: 6) {
-        ProgressView()
-          .controlSize(.mini)
-        Text("Checking…", tableName: "Account", comment: "While a typed username is being checked")
-      }
-    case .available:
-      Text(
-        "\(normalizedUsername) is available", tableName: "Account",
-        comment: "The typed username is free; the argument is the username"
-      )
-      .foregroundStyle(.successText)
-    case .taken:
-      takenUsername.foregroundStyle(.destructiveText)
-    case .idle:
-      usernameRules
-    case .invalid:
-      usernameRules
-        .foregroundStyle(.destructiveText)
-    }
-  }
-
-  private var takenUsername: Text {
-    Text("\(normalizedUsername) is already taken", tableName: "Account")
-  }
-
-  private var usernameRules: Text {
-    Text(
-      "3–30 characters. Letters a–z, numbers, and underscores only.",
-      tableName: "Account")
-  }
-
-  private func checkUsername() async {
-    let candidate = normalizedUsername
-
-    guard usernameStatus == .checking else {
-      return
-    }
-
-    do {
-      try await Task.sleep(for: .milliseconds(300))
-    } catch {
-      return
-    }
-
-    let isAvailable = await session.isUsernameAvailable(candidate)
-
-    guard !Task.isCancelled else {
-      return
-    }
-
-    let status: UsernameStatus = isAvailable.map { $0 ? .available : .taken } ?? .idle
-    usernameCheck = UsernameCheck(username: candidate, status: status)
+  private var usernameHint: UsernameHint {
+    UsernameHint(normalizedUsername: normalizedUsername, usernameStatus: usernameStatus)
   }
 
   private func save() {
     isSaved = false
 
-    saving.run { [session, normalizedName, normalizedUsername] in
-      await session.updateProfile(name: normalizedName, username: normalizedUsername)
+    saving.run {
+      [session, isRequiredSetup, decideNext, normalizedName, normalizedUsername] in
+      async let decided: Void = isRequiredSetup ? decideNext() : ()
+      let outcome = await session.updateProfile(
+        name: normalizedName, username: normalizedUsername)
+
+      if outcome == .saved {
+        await decided
+      }
+
+      return outcome
     } then: { outcome in
       switch outcome {
       case .saved? where isRequiredSetup:
@@ -329,6 +303,11 @@ struct ProfileEditorView: View {
     }
   }
 
+  /// Setup is still saving while what comes after it is decided.
+  private var isSaving: Bool {
+    session.isWorking || (isRequiredSetup && saving.isRunning)
+  }
+
   private var normalizedName: String {
     name.trimmingCharacters(in: .whitespacesAndNewlines)
   }
@@ -339,6 +318,11 @@ struct ProfileEditorView: View {
 
   private var isNameTooLong: Bool {
     ProfileName.isChangeTooLong(normalizedName, saved: account.user.name)
+  }
+
+  private var isChanged: Bool {
+    ProfileName.isChange(name, saved: account.user.name)
+      || normalizedUsername != (account.user.username ?? "").lowercased()
   }
 
   private var isValid: Bool {
@@ -363,4 +347,63 @@ struct ProfileEditorView: View {
       isRequiredSetup: false)
   }
   .environment(SessionStore.preview())
+}
+
+struct UsernameHint: View {
+  let normalizedUsername: String
+  let usernameStatus: UsernameStatus
+  var body: some View {
+    switch usernameStatus {
+    case .checking:
+      HStack(spacing: 6) {
+        ProgressView()
+          .controlSize(.mini)
+        Text("Checking…", tableName: "Account", comment: "While a typed username is being checked")
+      }
+    case .available:
+      Text(
+        "\(normalizedUsername) is available", tableName: "Account",
+        comment: "The typed username is free; the argument is the username"
+      )
+      .foregroundStyle(.successText)
+    case .taken:
+      takenUsername.foregroundStyle(.destructiveText)
+    case .idle:
+      usernameRules
+    case .invalid:
+      usernameRules
+        .foregroundStyle(.destructiveText)
+    }
+  }
+
+  var takenUsername: Text {
+    Text("\(normalizedUsername) is already taken", tableName: "Account")
+  }
+
+  var usernameRules: Text {
+    Text(
+      "3–30 characters. Letters a–z, numbers, and underscores only.",
+      tableName: "Account")
+  }
+
+}
+
+extension SessionStore {
+  func checkAddress(_ candidate: String) async -> UsernameCheck? {
+
+    do {
+      try await Task.sleep(for: .milliseconds(300))
+    } catch {
+      return nil
+    }
+
+    let isAvailable = await isUsernameAvailable(candidate)
+
+    guard !Task.isCancelled else {
+      return nil
+    }
+
+    let status: UsernameStatus = isAvailable.map { $0 ? .available : .taken } ?? .idle
+    return UsernameCheck(username: candidate, status: status)
+  }
 }

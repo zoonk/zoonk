@@ -47,6 +47,31 @@ function writeLesson(
   });
 }
 
+/** A company's own course, with both lessons written. */
+export async function writeCourse(organizationId: string): Promise<{ trainingId: string }> {
+  const [{ id: trainingId }, lessons] = await Promise.all([
+    db
+      .insert(tables.teamsTrainings)
+      .values({ organizationId, state: "ready", title: "Safe lifting" })
+      .returning()
+      .then(foundRow),
+    Promise.all([HEAVY, TURNING].map((lesson) => writeLesson(organizationId, lesson))),
+  ]);
+
+  const { id: courseId } = await courseOf(
+    lessons.map(({ lesson }) => lesson),
+    { organizationId },
+  );
+
+  const readyAt = toUTCMidnight(new Date(Date.now() - DAYS_THERE * MS_PER_DAY));
+
+  await db
+    .insert(tables.teamsEditions)
+    .values({ courseId, language: "en", organizationId, readyAt, trainingId });
+
+  return { trainingId };
+}
+
 export async function openShop({
   baseURL,
   lead,
@@ -79,30 +104,16 @@ export async function openShop({
       timeZone: "UTC",
     });
 
-  const [team, users, training, lessons] = await Promise.all([
+  const [team, users, { trainingId }] = await Promise.all([
     db
       .insert(tables.teamsGroups)
       .values({ name: group, organizationId })
       .returning()
       .then(foundRow),
     db.query.users.findMany({ where: { email: { in: [...emails] } } }),
-    db
-      .insert(tables.teamsTrainings)
-      .values({ organizationId, state: "ready", title: "Safe lifting" })
-      .returning()
-      .then(foundRow),
-    Promise.all([HEAVY, TURNING].map((lesson) => writeLesson(organizationId, lesson))),
+    writeCourse(organizationId),
     startPaying(company),
   ]);
-
-  const { id: courseId } = await courseOf(
-    lessons.map(({ lesson }) => lesson),
-    { organizationId },
-  );
-
-  await db
-    .insert(tables.teamsEditions)
-    .values({ courseId, language: "en", organizationId, readyAt: joined, trainingId: training.id });
 
   await Promise.all(
     [names.lead, names.worker].map(async (name, index) => {
@@ -137,7 +148,7 @@ export async function openShop({
     }),
   );
 
-  return { company, group, trainingId: training.id, worker: names.worker };
+  return { company, group, trainingId, worker: names.worker };
 }
 
 export async function giveCourse(
@@ -148,7 +159,7 @@ export async function giveCourse(
   await page.getByRole("button", { name: "Give it to…" }).click();
   // The row, as a person presses it: its checkbox is only for screen readers, and the sheet slides in first.
   await page.getByRole("dialog").getByText(group, { exact: true }).click();
-  await page.getByRole("button", { name: /^Give it to \d/u }).click();
+  await page.getByRole("button", { name: /^Give to \d/u }).click();
 
   await expect(page.getByText("Given to 2 people")).toBeVisible();
 }

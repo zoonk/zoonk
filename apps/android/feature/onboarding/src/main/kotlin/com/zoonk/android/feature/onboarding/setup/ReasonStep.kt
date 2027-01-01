@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.Choice
 import com.zoonk.android.feature.onboarding.ChoiceList
-import com.zoonk.android.feature.plan.reasonTitleResource
+import com.zoonk.android.feature.stages.reasonTitleResource
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputReason
 import com.zoonk.api.models.PathOnboardingLanguageAim

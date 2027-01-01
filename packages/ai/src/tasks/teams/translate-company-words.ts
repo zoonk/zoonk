@@ -1,5 +1,5 @@
 import "server-only";
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { z } from "zod";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { type HouseWords, hasHouseWords, toHouseWordsInput } from "../_utils/house-words";
@@ -8,7 +8,6 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type TeamsTaskOptions, runTeamsTask } from "./run-teams-task";
 import promptTemplate from "./translate-company-words.prompt.md";
 
-/** Not measured on its own cases yet: see `read-document-points`. */
 const CHAIN = ["openai/gpt-6.1-terra", "anthropic/claude-sonnet-5.6"] as const;
 
 const schema = z.object({ lines: z.array(z.object({ number: z.int(), text: z.string() })) });

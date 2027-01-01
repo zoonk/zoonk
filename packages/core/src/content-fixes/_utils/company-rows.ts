@@ -55,10 +55,14 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM chapter_mind_maps map JOIN library_chapters row ON row.id = map.chapter_id
         WHERE map.id = asked.id AND row.organization_id = ${organizationId}::uuid ${forEveryone})
       OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
-      OR EXISTS (SELECT 1 FROM academy_shelves row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
+      OR EXISTS (SELECT 1 FROM brand_topics row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
+      OR EXISTS (SELECT 1 FROM product_uses row JOIN products product ON product.id = row.product_id
+        WHERE row.id = asked.id AND product.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid ${readByEveryone})
       OR EXISTS (SELECT 1 FROM brand_openings row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
+      OR EXISTS (SELECT 1 FROM opening_lines row JOIN brand_openings opening ON opening.id = row.opening_id
+        WHERE row.id = asked.id AND opening.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_problems row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM sources row WHERE row.id = asked.id ${forEveryone} AND (row.organization_id = ${organizationId}::uuid
         OR EXISTS (SELECT 1 FROM brand_document_sources link JOIN brand_documents doc ON doc.id = link.document_id

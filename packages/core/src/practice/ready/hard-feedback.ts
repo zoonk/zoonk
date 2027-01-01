@@ -13,6 +13,7 @@ export const hardFeedback: ReadySituation = {
     person: {
       about: "careful, proud of her work",
       age: 29,
+      face: "hard-feedback",
       gender: "woman",
       name: "Lina Costa",
       relation: "two years on your team",
@@ -69,5 +70,6 @@ export const hardFeedback: ReadySituation = {
     wants: "To know if she’s in trouble.",
     worse: ["“You always”", "Anything about her attitude", "Being compared with a colleague"],
   },
+  picture: "notepad",
   team: "leads",
 };

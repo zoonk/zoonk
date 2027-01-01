@@ -1,17 +1,14 @@
 import { LawQuestions } from "@/components/laws/law-by-place";
-import { Piece } from "@/components/pieces";
+import { LawFourCard } from "@/components/scene/law-four-card";
 import { SitePage } from "@/components/site-page";
 import {
-  type LawPlace,
   findCommonText,
   getLawCurrency,
   getLawLocales,
   getLawPath,
-  getLawPlace,
   readLawTitle,
 } from "@/lib/laws";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { type PieceName } from "@/lib/pieces";
 import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
@@ -19,23 +16,12 @@ import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
-import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
+import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { useExtracted } from "next-intl";
 import { getExtracted } from "next-intl/server";
-
-const PLACE_PIECES: Record<LawPlace, PieceName> = {
-  BR: "requiredBrazil",
-  DE: "requiredEurope",
-  ES: "requiredEurope",
-  EU: "requiredEurope",
-  FR: "requiredEurope",
-  GB: "requiredKingdom",
-  PT: "requiredEurope",
-  US: "requiredStates",
-};
 
 const YEAR = 12;
 
@@ -215,21 +201,11 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
       tone="mint"
     >
       <SplitHero
-        clip
         lead={useLead(card, isReady)}
         scene={
-          <Scene height={760} phone={470}>
-            <Piece
-              alt={t({
-                description: "Describes a picture for people who can't see it.",
-                message: "The training a company requires, and how many people took each.",
-              })}
-              at={[150, 50, 380, 4]}
-              eager
-              name={PLACE_PIECES[getLawPlace(card)]}
-              phone={[70, 20, 250, 4]}
-            />
-          </Scene>
+          <div className="teams-law-hero">
+            <LawFourCard card={card} />
+          </div>
         }
         title={<LawTitle card={card} />}
         tone="mint"
@@ -247,7 +223,7 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
             </a>
           )}
           {text && (
-            <a className="st-button teams-outline" href={text.url}>
+            <a className={cn("st-button", isReady && "teams-outline")} href={text.url}>
               {card.basis === "law"
                 ? t({
                     description: "Opens a law's official text, on the government's site.",

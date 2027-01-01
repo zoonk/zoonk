@@ -39,6 +39,21 @@ const ONBOARDING_QUESTION_ORDER = {
   learn: ["contentCountry", "level"],
 } as const satisfies Record<StepGoal["kind"], readonly OnboardingQuestion[]>;
 
+/** Each job of a selection has an exam of its own, so the job comes before that exam's options. */
+const JOB_EXAM_QUESTION_ORDER = [
+  "contentCountry",
+  "target",
+  "examChoice",
+  "targetDate",
+  "level",
+] as const satisfies readonly OnboardingQuestion[];
+
+type AskedGoal = Pick<StepGoal, "details" | "kind">;
+
+function getQuestionOrder(goal: AskedGoal): readonly OnboardingQuestion[] {
+  return isJobExam(goal) ? JOB_EXAM_QUESTION_ORDER : ONBOARDING_QUESTION_ORDER[goal.kind];
+}
+
 type StepProfile = {
   /** Buddy is offered only in the first onboarding; later changes belong to Appearance. */
   hasEarlierGoals: boolean;
@@ -71,6 +86,11 @@ function hasExamTarget(details: Record<string, unknown>): boolean {
     default:
       return true;
   }
+}
+
+/** An exam taken to get a job: one selection fills several, each with its own subjects. */
+export function isJobExam({ details, kind }: AskedGoal): boolean {
+  return kind === "exam" && readExamTarget(details) === "position";
 }
 
 export function isClassTest(details: Record<string, unknown>): boolean {
@@ -111,17 +131,31 @@ function isAskedAtCourseStart({
 }
 
 /** Only a goal whose reading found its content varies by country asks whose country it's for. */
-export function asksContentCountry({ details, kind }: Pick<StepGoal, "details" | "kind">): boolean {
+export function asksContentCountry({ details, kind }: AskedGoal): boolean {
   return (kind === "learn" || kind === "exam") && details.countryDependent === true;
 }
 
-/** Matching and research wait for it: another country's exam of the same name is another exam. */
-export function isExamCountryOwed(goal: Pick<StepGoal, "details" | "kind">): boolean {
-  return (
-    goal.kind === "exam" &&
-    asksContentCountry(goal) &&
-    !getAnsweredQuestions(goal.details).includes("contentCountry")
-  );
+/**
+ * What tells the learner's exam from another of the same name: whose country's it is, and which job
+ * it's for. Matching and research wait for both. Skipping the job lets them go on without it, and a
+ * plan already shown never waits for it.
+ */
+export function isExamIdentityOwed(
+  goal: Pick<StepGoal, "details" | "kind" | "planRevealed">,
+): boolean {
+  const answered = getAnsweredQuestions(goal.details);
+
+  const owesCountry =
+    goal.kind === "exam" && asksContentCountry(goal) && !answered.includes("contentCountry");
+
+  const owesJob =
+    isJobExam(goal) &&
+    !goal.planRevealed &&
+    readCourseStart(goal.details) === null &&
+    !hasExamTarget(goal.details) &&
+    !answered.includes("target");
+
+  return owesCountry || owesJob;
 }
 
 function isQuestionMissing({ goal, question }: { goal: StepGoal; question: OnboardingQuestion }) {
@@ -176,21 +210,38 @@ function isDateGone(goal: StepGoal): boolean {
   return goal.dateProblem === "passed" || goal.dateProblem === "today";
 }
 
-/** Where and which: a goal's country and its exam's options. Every other question shapes the plan. */
-const SCOPE_QUESTIONS: ReadonlySet<OnboardingStep> = new Set(["contentCountry", "examChoice"]);
+/** Where and which: a goal's country, an exam's job and its options. The others shape the plan. */
+function isScopeQuestion({ goal, step }: { goal: AskedGoal; step: string }): boolean {
+  return (
+    step === "contentCountry" || step === "examChoice" || (step === "target" && isJobExam(goal))
+  );
+}
 
 /** The questions that shape the plan, which the learner can put off for lesson 1. */
-export function isPlanQuestion(step: OnboardingStep): boolean {
-  return (ONBOARDING_QUESTIONS as readonly string[]).includes(step) && !SCOPE_QUESTIONS.has(step);
+export function isPlanQuestion({ goal, step }: { goal: AskedGoal; step: string }): boolean {
+  return (
+    ONBOARDING_QUESTIONS.some((question) => question === step) && !isScopeQuestion({ goal, step })
+  );
+}
+
+/** Whether the learner answered, took or skipped anything optional: a plan question or its test. */
+export function hasPersonalized(goal: AskedGoal): boolean {
+  return (
+    goal.details.placementPassed === true ||
+    getAnsweredQuestions(goal.details).some(
+      (step) => step === "placement" || isPlanQuestion({ goal, step }),
+    )
+  );
 }
 
 /**
- * A step the goal can't be planned without: it has no Skip and lesson 1 waits for it. An exam's
- * country, an exam choice that makes up the whole exam, and a date that has passed.
+ * A step lesson 1 waits for: an exam's country and job, an exam choice that makes up the whole exam,
+ * and a date that has passed. Only the job can be skipped, by a learner who doesn't know it yet.
  */
 export function isRequiredStep({ goal, step }: { goal: StepGoal; step: OnboardingStep }): boolean {
   return (
     (step === "contentCountry" && goal.kind === "exam") ||
+    (step === "target" && isJobExam(goal)) ||
     (step === "examChoice" && goal.hasUnpickedRequiredChoice === true) ||
     (step === "targetDate" && isDateGone(goal))
   );
@@ -200,7 +251,7 @@ export function isRequiredStep({ goal, step }: { goal: StepGoal; step: Onboardin
 export function getMissingQuestions(goal: StepGoal): OnboardingQuestion[] {
   const answered = new Set(getAnsweredQuestions(goal.details));
 
-  return ONBOARDING_QUESTION_ORDER[goal.kind].filter(
+  return getQuestionOrder(goal).filter(
     (question) =>
       (question === "targetDate" && isDateGone(goal)) ||
       (question === "examChoice" &&
@@ -260,8 +311,11 @@ const STEPS_THAT_DECIDE_WHAT_FOLLOWS = {
  * Steps a client keeps on screen until the answer saves because it can change the goal, the next
  * question, or what that question asks. Answered ones count too: Back reopens them.
  */
-export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
-  return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];
+export function getStepsThatDecideWhatFollows(goal: AskedGoal): OnboardingStep[] {
+  return [
+    ...STEPS_THAT_DECIDE_WHAT_FOLLOWS[goal.kind],
+    ...(isJobExam(goal) ? (["target"] as const) : []),
+  ];
 }
 
 /** Every plan is shown once: until the learner presses the reveal's action, setup isn't over. */

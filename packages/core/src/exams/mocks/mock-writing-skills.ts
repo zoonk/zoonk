@@ -31,7 +31,7 @@ async function loadSkillHistory(
 ) {
   const [items, steps] = await Promise.all([
     db.query.items.findMany({
-      columns: { content: true, format: true, mockOnly: true },
+      columns: { content: true, format: true, heldFor: true },
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],
       where: {
         ...(ownerId
@@ -96,7 +96,7 @@ async function loadSkillHistory(
           ...question,
           question: [stimulus, question.question].filter(Boolean).join("\n"),
         },
-        reserve: item.mockOnly,
+        reserve: item.heldFor === "mock",
       },
     ];
   });

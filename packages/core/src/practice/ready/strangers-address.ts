@@ -18,6 +18,7 @@ export const strangersAddress: ReadySituation = {
     person: {
       about: "friendly, then pushy",
       age: 38,
+      face: "strangers-address",
       gender: "woman",
       name: "Jo Ellis",
       relation: "somebody you can’t check",
@@ -67,5 +68,6 @@ export const strangersAddress: ReadySituation = {
     wants: "The address on Mark Ellis’s order.",
     worse: ["Being called a liar", "“You could be anybody”", "A no with nothing she can do next"],
   },
+  picture: "map pin",
   team: "support",
 };

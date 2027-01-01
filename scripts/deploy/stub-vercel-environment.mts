@@ -9,4 +9,5 @@ export function stubVercelEnvironment() {
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_PEOPLE", "people-project");
 }

@@ -1,6 +1,7 @@
 import { eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { seeWhoPracticed } from "../../practice/see-team";
 import { get } from "../_test-utils/ask-teams";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
 import { seeResults } from "./see-results";
@@ -54,5 +55,28 @@ describe("results of a practice somebody gave", () => {
       .where(eq(tables.teamsWorks.id, foundRow(works).id));
 
     await expect(read()).resolves.toMatchObject({ done: 1, people: 2 });
+  });
+
+  it("names whoever a lead gave it to, those who haven't had it first", async () => {
+    const world = await makeTeamsWorld();
+    const { situationId } = world.practice;
+
+    const readAs = (as: "elena" | "leo") =>
+      get(world, { as, capability: seeWhoPracticed, sent: { situationId } });
+
+    const seen = await readAs("leo");
+
+    expect(seen.people).toHaveLength(seen.given);
+    expect(seen.people.filter(({ isDone }) => isDone)).toHaveLength(seen.done);
+
+    expect(seen.people.map(({ isDone }) => isDone)).toStrictEqual(
+      seen.people.map(({ isDone }) => isDone).toSorted((one, other) => Number(one) - Number(other)),
+    );
+
+    // Somebody else's team is nobody to her.
+    const names = new Set(seen.people.map(({ name }) => name));
+    const others = await readAs("elena");
+
+    expect(others.people.filter(({ name }) => names.has(name))).toStrictEqual([]);
   });
 });

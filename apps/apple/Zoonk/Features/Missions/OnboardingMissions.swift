@@ -13,7 +13,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
     case review, mistakes, challenge
     case courseGoal, placement, chapterTest
     case languageGoal, call, pronunciation, levelTest
-    case examGoal, focus, mock, essay
+    case examGoal, focus, mock
   }
 
   enum State: String, UnknownAPIValue, Sendable {
@@ -68,7 +68,7 @@ struct OnboardingMissions: Decodable, Hashable, Sendable {
   let next: Next?
   let missions: [Mission]
 
-  /// The mission Today's row counts and the sheet opens on: the next step's, else the first open.
+  /// The mission Learn's row counts and the sheet opens on: the next step's, else the first open.
   var current: Mission? {
     next.flatMap { next in missions.first { $0.key == next.mission } }
       ?? missions.first { $0.state == .open }
@@ -96,23 +96,23 @@ extension OnboardingMissions.MissionKey {
     switch self {
     case .firstSteps:
       LocalizedStringResource(
-        "First steps", table: "Today", comment: "Onboarding mission: set a goal and start it")
+        "First steps", table: "Home", comment: "Onboarding mission: set a goal and start it")
     case .studyTools:
       LocalizedStringResource(
-        "Study tools", table: "Today",
+        "Study tools", table: "Home",
         comment: "Onboarding mission: the buddy, explanations, mind maps and more")
     case .practice:
       LocalizedStringResource(
-        "practiceMission", defaultValue: "Practice", table: "Today",
+        "practiceMission", defaultValue: "Practice", table: "Home",
         comment: "[mission] Onboarding mission: practice, review and the Trickster")
     case .courses:
-      LocalizedStringResource("Courses", table: "Today", comment: "Onboarding mission: courses")
+      LocalizedStringResource("Courses", table: "Home", comment: "Onboarding mission: courses")
     case .languages:
       LocalizedStringResource(
-        "Languages", table: "Today",
+        "Languages", table: "Home",
         comment: "[language-subject] Onboarding mission: learning a language")
     case .exams:
-      LocalizedStringResource("Exams", table: "Today", comment: "Onboarding mission: exams")
+      LocalizedStringResource("Exams", table: "Home", comment: "Onboarding mission: exams")
     }
   }
 }
@@ -127,75 +127,71 @@ extension OnboardingMissions.StepKey {
     case .personalize:
       String(localized: OnboardingCopy.personalizeStep)
     case .lesson:
-      String(localized: "Finish a lesson", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Finish a lesson", table: "Home", comment: "Onboarding mission step")
     case .plan:
       String(
         localized: "See your plan", table: "Onboarding",
         comment: "The last step of the first mission: the learner's plan")
     case .askBuddy:
       String(
-        localized: "Ask \(buddy) a question", table: "Today",
+        localized: "Ask \(buddy) a question", table: "Home",
         comment: "Onboarding mission step; the argument is the buddy's name")
     case .explain:
       String(
-        localized: "Get a quick explanation", table: "Today",
+        localized: "Get a quick explanation", table: "Home",
         comment: "Onboarding mission step: ask a question explained in a few minutes")
     case .mindMap:
-      String(localized: "Make a mind map", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Make a mind map", table: "Home", comment: "Onboarding mission step")
     case .saveLesson:
-      String(localized: "Save a lesson", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Save a lesson", table: "Home", comment: "Onboarding mission step")
     case .upload:
       String(
-        localized: "Add your own material", table: "Today",
+        localized: "Add your own material", table: "Home",
         comment: "Onboarding mission step: upload notes or a document to a goal")
     case .editPlan:
-      String(localized: "Change your plan", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Change your plan", table: "Home", comment: "Onboarding mission step")
     case .review:
       String(
-        localized: "reviewMission", defaultValue: "Review", table: "Today",
+        localized: "reviewMission", defaultValue: "Review", table: "Home",
         comment: "[mission] Mission: do the day's review")
     case .mistakes:
       String(
-        localized: "Revisit your mistakes", table: "Today", comment: "Onboarding mission step")
+        localized: "Revisit your mistakes", table: "Home", comment: "Onboarding mission step")
     case .challenge:
       String(
-        localized: "Face the Trickster", table: "Today",
+        localized: "Face the Trickster", table: "Home",
         comment: "Onboarding mission step: a fight with the Trickster, won or lost")
     case .courseGoal:
-      String(localized: "Start a course", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Start a course", table: "Home", comment: "Onboarding mission step")
     case .placement:
       String(
-        localized: "Check your level", table: "Today",
+        localized: "Check your level", table: "Home",
         comment: "Onboarding mission step: a course's placement test")
     case .chapterTest:
       String(
-        localized: "Take a chapter test", table: "Today",
+        localized: "Take a chapter test", table: "Home",
         comment: "Onboarding mission step: test out of a chapter")
     case .languageGoal:
-      String(localized: "Start a language", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Start a language", table: "Home", comment: "Onboarding mission step")
     case .call:
       String(
-        localized: "Have a conversation", table: "Today",
+        localized: "Have a conversation", table: "Home",
         comment: "Onboarding mission step: a practice call in the language")
     case .pronunciation:
       String(
-        localized: "Practice pronunciation", table: "Today", comment: "Mission: pronunciation")
+        localized: "Practice pronunciation", table: "Home", comment: "Mission: pronunciation")
     case .levelTest:
       String(
-        localized: "Check your language level", table: "Today",
+        localized: "Check your language level", table: "Home",
         comment: "Onboarding mission step: a language's level test")
     case .examGoal:
-      String(localized: "Prepare for an exam", table: "Today", comment: "Onboarding mission step")
+      String(localized: "Prepare for an exam", table: "Home", comment: "Onboarding mission step")
     case .focus:
       String(
-        localized: "Choose a focus", table: "Today",
+        localized: "Choose a focus", table: "Home",
         comment: "Onboarding mission step: pick what an exam plan focuses on")
     case .mock:
-      String(localized: "Take the mock exam", table: "Today", comment: "Mission: a mock exam")
-    case .essay:
-      String(
-        localized: "Write an essay", table: "Today",
-        comment: "Onboarding mission step: an exam's writing")
+      String(localized: "Take the mock exam", table: "Home", comment: "Mission: a mock exam")
     }
   }
 
@@ -220,11 +216,10 @@ extension OnboardingMissions.StepKey {
     case .chapterTest: LearnKind.test.systemImage
     case .languageGoal: "translate"
     case .call: LearnKind.conversation.systemImage
-    case .pronunciation: "mic"
+    case .pronunciation: "waveform"
     case .examGoal: "graduationcap"
     case .mock: LearnKind.mock.systemImage
     case .focus: "scope"
-    case .essay: LearnKind.essay.systemImage
     }
   }
 }
@@ -235,13 +230,13 @@ extension OnboardingMissions.Step {
     switch blockedBy {
     case .account:
       Text(
-        "With an account", tableName: "Today",
+        "With an account", tableName: "Home",
         comment: "Why an onboarding mission step can't be done by a guest")
     case .goal:
       goalReason(in: mission)
     case .notYet:
       Text(
-        "After a few lessons", tableName: "Today",
+        "After a few lessons", tableName: "Home",
         comment: "Why an onboarding mission step can't be done yet: the plan hasn't reached it")
     case .unrecognized, nil:
       nil
@@ -252,26 +247,26 @@ extension OnboardingMissions.Step {
     switch mission {
     case .courses:
       Text(
-        "Start a course first", tableName: "Today",
+        "Start a course first", tableName: "Home",
         comment: "Why a Courses mission step can't be done yet: the learner has no course goal")
     case .languages:
       Text(
-        "Start a language first", tableName: "Today",
+        "Start a language first", tableName: "Home",
         comment: "Why a Languages mission step can't be done yet: the learner has no language goal")
     case .exams:
       Text(
-        "Start an exam first", tableName: "Today",
+        "Start an exam first", tableName: "Home",
         comment: "Why an Exams mission step can't be done yet: the learner has no exam goal")
     case .firstSteps, .studyTools, .practice:
       Text(
-        "Set a goal first", tableName: "Today",
+        "Set a goal first", tableName: "Home",
         comment: "Why an onboarding mission step needs a study goal of any kind")
     }
   }
 }
 
 extension AppRouter {
-  /// Opens where an onboarding mission's step is done. A stop opens through Today's start.
+  /// Opens where an onboarding mission's step is done. A stop opens through Learn's start.
   func open(
     _ opens: OnboardingMissions.Opens, learner: LearnerSummaryStore, goalSwitch: GoalSwitch
   ) {
@@ -282,7 +277,9 @@ extension AppRouter {
       present(.account(.aboutYou))
     case .plan, .goal, .upload, .chapterTest, .mockChooser:
       guard let goalID = opens.goalId else { return }
-      let destination: AppLink = opens.kind == .mockChooser ? .route(.mockChooser) : .tab(.plan)
+      let destination: AppLink =
+        opens.kind == .mockChooser
+        ? .route(.mockChooser) : .route(.stages(chapters: opens.kind == .chapterTest))
       goalSwitch.start(goalID, learner: learner, router: self, then: destination)
     case .buddy:
       select(.buddy)
@@ -300,7 +297,7 @@ extension AppRouter {
       if let goalID = opens.goalId { open(.levelTest(goalId: goalID)) }
     case .examFocus:
       open(.focusTest(goalId: opens.goalId))
-    // Today starts a stop.
+    // Learn starts a stop.
     case .stop:
       break
     }
@@ -354,18 +351,18 @@ struct OnboardingMissionsAPI: Sendable {
   }
 }
 
-/// Skips and brings back onboarding missions. Today shows the reply at once and reads again.
+/// Skips and brings back onboarding missions. Learn shows the reply at once and reads again.
 @MainActor
 @Observable
 final class OnboardingMissionsStore {
   @ObservationIgnored private let api: OnboardingMissionsAPI
   @ObservationIgnored private let cache: AppCache
-  @ObservationIgnored private let today: TodayStore
+  @ObservationIgnored private let home: LearnStore
 
-  init(api: OnboardingMissionsAPI, cache: AppCache, today: TodayStore) {
+  init(api: OnboardingMissionsAPI, cache: AppCache, home: LearnStore) {
     self.api = api
     self.cache = cache
-    self.today = today
+    self.home = home
   }
 
   func skip(_ keys: [String]) async -> Bool {
@@ -383,7 +380,7 @@ final class OnboardingMissionsStore {
 
     switch result {
     case .done(let missions):
-      today.show(missions)
+      home.show(missions)
       return true
     case .failed:
       return false

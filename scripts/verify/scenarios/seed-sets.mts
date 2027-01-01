@@ -45,7 +45,7 @@ export async function seedFirstSet({ goal, state }: SeedContext) {
 
   await planFixture({ goalId: goal.id, items });
 
-  return failed ? "/session" : "/today";
+  return failed ? "/session" : "/learn";
 }
 
 export async function seedFinishedGoal({ goal, now, userId }: SeedContext) {
@@ -76,5 +76,5 @@ export async function seedFinishedGoal({ goal, now, userId }: SeedContext) {
     learningProfileFixture({ activeGoalId: finished.id, userId }),
   ]);
 
-  return "/today";
+  return "/learn";
 }

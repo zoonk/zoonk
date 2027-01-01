@@ -1,9 +1,8 @@
 import { db, eq, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { actWhileHeld } from "../_test-utils/act-while";
-import { signedInAs } from "../_test-utils/sign-in";
+import { provenUser, signedInAs } from "../_test-utils/sign-in";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { changeTeams } from "../access/run-teams-capability";
 import { getMyCompanies } from "../company/my-companies";
@@ -28,7 +27,7 @@ async function openDoor() {
   const token = made.data.path.slice("/j/".length);
 
   const askAs = async (name: string) => {
-    const { id } = await userFixture({ name });
+    const { id } = await provenUser({ name });
     await signedInAs(id, () => joinWithLink({ locale: "en", name, token }));
     return id;
   };

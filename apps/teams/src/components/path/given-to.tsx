@@ -2,7 +2,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { type SeenPath } from "./row-words";
 
-export function useGivenTo(): (givenTo: SeenPath["givenTo"]) => string | null {
+function useGivenTo(): (givenTo: SeenPath["givenTo"]) => string | null {
   const t = useExtracted();
   const locale = useAppLocale();
 

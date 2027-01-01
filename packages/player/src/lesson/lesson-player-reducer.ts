@@ -1,4 +1,4 @@
-import { finishDrawnPlay } from "./_utils/drawn-steps";
+import { playDrawing } from "./_utils/drawn-steps";
 import { changeDispute, dropLeftTake } from "./_utils/lesson-disputes";
 import { isAtEnd, setCompletionStatus } from "./_utils/lesson-end";
 import { explainFirst, resolveCheck, skipSteps, startQuickCheck } from "./_utils/lesson-flow";
@@ -135,6 +135,7 @@ const SERVER_ACTION_TYPES = [
   "completionRetried",
   "completionSaved",
   "disputeChanged",
+  "runFailed",
   "runRefused",
   "runResynced",
   "runStarted",
@@ -164,6 +165,8 @@ function reduceServerAction(state: LessonPlayerState, action: ServerAction): Les
       return restartChanged(state, startRun(state, action));
     case "runResynced":
       return restartChanged(state, rememberPlace(state, resyncRun(state, action)));
+    case "runFailed":
+      return { ...state, run: { status: "failed" } };
     case "runRefused":
       return { ...state, run: { refusal: action.refusal, status: "refused" } };
     case "unsentPlaced":
@@ -238,7 +241,7 @@ function reduceLearnerAction(
     case "continue":
       return dropLeftTake(state, continueFrom(state));
     case "drawnPlayed":
-      return finishDrawnPlay(state, action.stepId);
+      return playDrawing(state, action);
     case "skipWriting":
       return skipWriting(state, action);
     case "skipSpeaking":

@@ -3,6 +3,7 @@ import { type Goal, db, foundRow } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import {
+  getAllowanceCacheTag,
   getGoalsCacheTag,
   getLearnerModelCacheTag,
   getLearningProfileCacheTag,
@@ -119,6 +120,7 @@ export async function updatePathGoal({
   }
 
   revalidateCacheTags([
+    getAllowanceCacheTag(userId),
     getGoalsCacheTag(userId),
     getLearningProfileCacheTag(userId),
     getLearnerModelCacheTag(userId),

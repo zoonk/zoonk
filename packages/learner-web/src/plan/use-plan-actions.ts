@@ -11,14 +11,14 @@ import {
   chooseExamOptionAction,
   decidePlanAction,
   previewPlanChangeAction,
-} from "./journey-actions";
+} from "./plan-actions";
 
 export function usePlanActions(goalId: string): PlanActions {
   const router = useRouter();
   const hear = useHearMissions();
 
   return {
-    addBack: (key) => hear(addBackToPlanAction(goalId, key)),
+    addBack: (key) => hear(addBackToPlanAction(goalId, { key })),
     adviseOnBases: () => getGoalBasesAdvice(goalId),
     change: async (operations) => {
       const here = currentVisit();

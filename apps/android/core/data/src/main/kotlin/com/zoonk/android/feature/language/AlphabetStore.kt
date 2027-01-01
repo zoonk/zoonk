@@ -37,7 +37,7 @@ class LiveAlphabetApi(
     ) = perform { api.clients(session).language.skipAlphabetIntro(goalId) }
 }
 
-/** A language goal's alphabet lesson, for a script the learner's language doesn't use, read with the goal's units. */
+/** Where a language goal is in its reading lessons, for a script the learner's language doesn't use, read with the goal's units. */
 class AlphabetStore(
     private val api: AlphabetApi,
     private val cache: AppCache,

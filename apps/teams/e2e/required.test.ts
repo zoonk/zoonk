@@ -1,4 +1,6 @@
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { centerOf } from "@zoonk/e2e/hydration";
+import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { db, foundRow, tables } from "../../../packages/db/src/index";
 import { courseFixture } from "../../../packages/testing/src/fixtures/courses";
 import { openOwnCompany } from "./_test-utils/own-company";
@@ -44,7 +46,7 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await page.getByRole("button", { name: "Record 1 person" }).click();
 
   // Nobody was asked to take it, so there's only who has a record.
-  await expect(page.getByText("1 person has a record")).toBeVisible();
+  await expect(page.getByText("1 of 1 person")).toBeVisible();
 
   await page.goto(`${required}/past`);
 
@@ -53,9 +55,11 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
     .fill("Maya Torres, Forklifts, 2025-11-04");
 
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Add them" }).click();
+  await page.getByRole("button", { name: "Add 1 record" }).click();
 
-  await expect(page.getByText("2 have a record")).toBeVisible();
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
+
+  await expect(page.getByText("2 of 2 people")).toBeVisible();
 
   await page.goto(`${required}/past`);
   await page.getByRole("link", { name: "Pasted list" }).click();
@@ -63,6 +67,8 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
   await expect(page.getByRole("button", { name: "Take this list back" })).toBeVisible();
 
   await page.goto(`${required}/inspector`);
+
+  await page.getByRole("link", { name: /^Forklifts/u }).click();
 
   await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
 
@@ -110,13 +116,113 @@ test("a company sets up what a law asks, corrects a record and hands an inspecto
 
   await expect(page.getByText(/Opened by Ines Duarte/u)).toBeVisible();
 
-  await page.getByRole("button", { name: "Stop it" }).click();
+  await page.getByRole("button", { name: "Stop it: Forklifts" }).click();
 
   await expect(page.getByText("Ended")).toBeVisible();
 
   await inspector.reload();
 
   await expect(inspector.getByText("Carla M. Mendes")).toHaveCount(0);
+});
+
+/** Each training with the record of one person. Without a law, it's only kept by its own name. */
+async function keepRecords(
+  address: string,
+  records: readonly { cardId: string | null; personName: string; title: string }[],
+): Promise<void> {
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  await Promise.all(
+    records.map(async ({ cardId, personName, title }) => {
+      const person = foundRow(
+        await db.query.teamsPeople.findFirst({ where: { name: personName, organizationId } }),
+      );
+
+      const training =
+        cardId &&
+        (await db
+          .insert(tables.teamsTrainings)
+          .values({ cardId, organizationId, state: "ready", title })
+          .returning()
+          .then(foundRow));
+
+      await db
+        .insert(tables.teamsProofs)
+        .values({
+          code: uniqueTag(),
+          doneOn: new Date("2026-06-14"),
+          organizationId,
+          personId: person.id,
+          personName,
+          source: cardId ? "inPerson" : "beforeZoonk",
+          title,
+          trainingId: training ? training.id : null,
+        });
+    }),
+  );
+}
+
+test("what a company prints for one training has nobody else's records", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const address = await openOwnCompany({ baseURL, context });
+  const drill = "Fire/smoke drill, 100%";
+
+  await keepRecords(address, [
+    { cardId: "us-forklifts", personName: "Maya Torres", title: "Forklifts" },
+    { cardId: "us-ai-at-work", personName: "Carla Mendes", title: "AI at work" },
+    { cardId: null, personName: "Carla Mendes", title: drill },
+  ]);
+
+  const answer = Promise.withResolvers<null>();
+
+  await page.route(/\/inspector\/training\//u, async (route) => {
+    await answer.promise;
+    await route.continue();
+  });
+
+  await page.goto(`/c/${address}/required/inspector`);
+
+  // Everything is what was open first, and never what the next address shows.
+  await expect(page.getByRole("link", { name: /^AI at work/u })).toBeVisible();
+
+  const print = page.getByRole("link", { name: "Print or save" });
+
+  const { x, y } = await centerOf(print);
+  await page.getByLabel("Which training").selectOption({ label: "Forklifts" });
+
+  // Until its records are there, a press would print the ones before, so it does nothing.
+  await page.mouse.click(x, y);
+  answer.resolve(null);
+
+  await expect(page.getByRole("heading", { name: "Forklifts" })).toBeVisible();
+
+  await print.click();
+
+  const papers = page.getByRole("heading", { level: 2 });
+
+  await expect(papers).toHaveText(["Forklifts"]);
+  await expect(page.getByRole("row", { name: /Maya Torres/u })).toBeVisible();
+
+  await page.getByRole("switch", { name: "Add signatures, tests and every lesson" }).click();
+
+  await expect(page.getByText(/^Each line says what was kept/u)).toBeVisible();
+  await expect(papers).toHaveText(["Forklifts"]);
+
+  await page.getByRole("link", { name: "Proof for an inspector" }).click();
+  await page.getByLabel("Which training").selectOption({ label: "Everything required" });
+  await page.getByRole("link", { name: drill }).click();
+
+  // Until it's there, the button still prints the page on screen.
+  await expect(page.getByRole("heading", { name: drill })).toBeVisible();
+
+  await print.click();
+
+  await expect(papers).toHaveText([drill]);
 });
 
 /** Zoonk's own course on it, with every lesson written. */
@@ -177,11 +283,46 @@ test("a law's course asks who gets it first, and then what it needs from the com
   await expect(sheet.getByRole("textbox", { name: "The AI tools" })).toBeVisible();
 
   await sheet.getByRole("button", { name: "Later" }).click();
-  await sheet.getByRole("button", { name: "Give it with a link for a group chat" }).click();
+  await sheet.getByRole("button", { exact: true, name: "More" }).click();
+  await sheet.getByRole("button", { name: "Get a link for your group chat" }).click();
 
   // The page behind it has no button to give it anymore, and the link is still there to copy.
   await expect(page.getByText("0 of 2 people")).toBeVisible();
-  await expect(sheet.getByRole("textbox", { name: "Link" })).toHaveValue(/\/j\//u);
+  await expect(sheet.getByText(/\/j\//u)).toBeVisible();
+});
+
+test("whoever left to pay for a law's course comes back to the same people on its own page", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  await writeOurCourse("us-ai-at-work");
+  const address = await openOwnCompany({ baseURL, context });
+
+  const { organizationId } = foundRow(
+    await db.query.teamsCompanies.findFirst({ where: { address } }),
+  );
+
+  const [training, carla] = await Promise.all([
+    db
+      .insert(tables.teamsTrainings)
+      .values({ cardId: "us-ai-at-work", organizationId, title: "AI at work" })
+      .returning()
+      .then(foundRow),
+    db.query.teamsPeople
+      .findFirst({ where: { name: "Carla Mendes", organizationId } })
+      .then(foundRow),
+  ]);
+
+  // Where the payment page sends them, as the sheet they left asked it to.
+  await page.goto(`/c/${address}/courses/${training.id}?give=1&to=${carla.id}&paid=1`);
+
+  await expect(page).toHaveURL(new RegExp(`/required/${training.id}$`, "u"));
+
+  const sheet = page.getByRole("dialog");
+
+  await expect(sheet.getByText("Carla Mendes")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Next, 3 questions" })).toBeEnabled();
 });
 
 test("a company finds the laws of its place by what its people do, and says later which dates are its own", async ({
@@ -194,29 +335,29 @@ test("a company finds the laws of its place by what its people do, and says late
 
   await page.goto(`/c/${address}/required/laws`);
 
-  await expect(page.getByRole("heading", { name: "Training laws in New York" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What does the law ask of you?" })).toBeVisible();
+
   await expect(page.getByRole("link", { name: shops })).toBeHidden();
 
-  await page.getByRole("button", { name: "What do your people do?" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Shops" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
-
-  await expect(page.getByRole("heading", { name: "Shops" })).toBeVisible();
-
+  await page.getByRole("button", { name: "Shops" }).click();
   await page.getByRole("button", { name: `Add ${shops}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "I don’t know yet" }).click();
-  await page.getByRole("link", { name: `${shops} ` }).click();
-  await page.getByRole("button", { name: "Which is yours?" }).click();
 
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "50 or more people in shops" })
-    .click();
+  // Until it's on their list, its card opens the law and not their training.
+  const card = page.getByRole("link", { name: shops });
 
-  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
-  await expect(page.getByText("every 2 years", { exact: true })).toBeHidden();
+  await expect(card).not.toHaveAttribute("href", /\/law\//u);
+
+  await card.click();
+
+  // Until somebody says which one is theirs, the page asks it and gives no date.
+  const larger = page.getByRole("button", { name: "50 or more people in shops" });
+  await larger.click();
+
+  await expect(page.getByRole("heading", { name: "Which is yours?" })).toHaveCount(0);
 
   await page.reload();
 
-  await expect(page.getByRole("button", { name: "50 or more people in shops" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: shops })).toBeVisible();
+  await expect(larger).toHaveCount(0);
 });

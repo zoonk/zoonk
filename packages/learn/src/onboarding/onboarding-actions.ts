@@ -10,6 +10,7 @@ import { type SourceReadStatus } from "@zoonk/core/library/sources/source-contra
 import { type LessonVisual } from "@zoonk/core/library/steps/contract/step-contract";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
+import { type LessonOneHeld } from "@zoonk/core/sessions/next-hold-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import {
   type GoalUnderstandingInput,
@@ -219,7 +220,9 @@ export type RevealedPlan = {
 export type PlanOutcome = (RevealedPlan & { status: "ready" }) | { status: "failed" };
 
 export type OnboardingActions = {
-  readFirstLesson: (goalId: string) => Promise<Pick<OnboardingView, "firstLesson" | "required">>;
+  readFirstLesson: (
+    goalId: string,
+  ) => Promise<Pick<OnboardingView, "firstLesson" | "required"> & { hold: LessonOneHeld | null }>;
   /** `tailor` goes on with every question left, also once lesson 1 was started. */
   answer: (input: {
     goalId: string;
@@ -239,7 +242,7 @@ export type OnboardingActions = {
     question: string;
     sourceIds: string[];
   }) => Promise<MaterialQuestionOutcome>;
-  /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
+  /** Ends onboarding: until it's saved, Learn and resume bring the learner back to the reveal. */
   /** Null when it wasn't saved; the first press can finish an onboarding mission. */
   markPlanRevealed: (
     goalId: string,
@@ -276,7 +279,7 @@ export type GoalOpens =
 export type OnboardingNavigation = {
   /**
    * Drops the pages the browser kept: they were read before this setup changed the goal and its
-   * plan, so Today would open on what they showed.
+   * plan, so Learn would open on what they showed.
    */
   refreshPages: () => void;
   /** Replaces the page, so the archived goal's isn't kept in history. */
@@ -290,5 +293,5 @@ export type OnboardingNavigation = {
   toStart: () => void;
   toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
   toTailor: (goalId: string) => void;
-  toToday: () => void;
+  toLearn: () => void;
 };

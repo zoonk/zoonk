@@ -111,7 +111,7 @@ export function CallIntro({
       {conversation.objectives && (
         <TaskAsideContent
           aria-labelledby="call-goals"
-          className="flex w-full flex-col gap-1"
+          className="flex w-full flex-col gap-3"
           role="region"
         >
           <PageSectionTitle className="with-aside:sr-only" id="call-goals">

@@ -119,6 +119,12 @@ const effectSchema = z.discriminatedUnion("kind", [
     .object({ kind: z.literal("marksKept"), lessonId: idSchema })
     .meta({ description: "The lesson's idea marks, icons and maps stay as they were drawn" }),
   z
+    .object({ kind: z.literal("coverOwed"), lessonId: idSchema })
+    .meta({
+      description:
+        "The lesson's cover is written again once a learner's plan comes near it; its description shows until then",
+    }),
+  z
     .object({ kind: z.literal("screenLeftOut"), stepId: idSchema })
     .meta({ description: "A question about the detached numbered picture is no longer asked" }),
   z

@@ -139,7 +139,7 @@ internal val ZoonkMaterialTypography =
             titleMedium = titleMedium.role(16f, 500, 24f).balanced(),
             // A row's title (`ListRowTitle`), and what titles a card or an item.
             titleSmall = titleSmall.role(14f, 500, 20f).balanced(),
-            // Reading: a question's context, Today's queue.
+            // Reading: a question's context, Learn's queue.
             bodyLarge = bodyLarge.role(16f, 400, 24f),
             // The app's body (`text-sm`).
             bodyMedium = bodyMedium.role(14f, 400, 20f),

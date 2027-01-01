@@ -24,7 +24,7 @@ async function readLearnerState(userId: string) {
   return { aiCalls, conversations, items, sessions, usage };
 }
 
-test("Today and the call's page write nothing until the learner starts the call", async ({
+test("Learn and the call's page write nothing until the learner starts the call", async ({
   browser,
 }) => {
   const { block, user } = await createLanguageChallenge({ plus: true });
@@ -32,8 +32,8 @@ test("Today and the call's page write nothing until the learner starts the call"
   const before = await readLearnerState(user.id);
   const page = await openAs(browser, user);
 
-  await page.goto("/today");
-  await expectHydrated(page.getByRole("heading", { level: 1, name: "Today" }));
+  await page.goto("/learn");
+  await expectHydrated(page.getByRole("navigation", { name: "Stages" }).getByRole("link").first());
 
   const title = page.getByRole("heading", { level: 1, name: RENTING_SCENARIO.title });
   await page.goto(href);

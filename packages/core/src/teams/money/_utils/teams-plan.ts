@@ -1,5 +1,3 @@
-import { LESSON_HOLD_MICROS } from "../../../brands/billing/_utils/bill-amounts";
-
 /** The plan's name in our subscription rows and its price's lookup key in Stripe. */
 export const TEAMS_PLAN = { lookupKey: "teams_monthly", name: "teams" } as const;
 
@@ -14,7 +12,7 @@ export const USE_HOLDS = {
   chat: CHAT_HOLD_MICROS,
   chatTest: 400_000,
   help: 20_000,
-  newLesson: LESSON_HOLD_MICROS,
+  newLesson: 1_200_000,
 } as const;
 
 /** So nobody's script empties their company's month. */

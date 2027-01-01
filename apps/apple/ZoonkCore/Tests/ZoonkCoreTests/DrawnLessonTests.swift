@@ -140,7 +140,9 @@ struct DrawnLessonTests {
     let answer = try #require(placing.answer)
     #expect(answer.pairs?[first.id] == wrong)
     #expect(isRight(answer, in: step) == false)
-    #expect(!step.isRetried, "nothing asks it again at the lesson's end")
+    #expect(
+      !step.comesBack(answer: .activity(answer), targetLanguage: nil),
+      "nothing asks it again at the lesson's end")
   }
 
   /// The state after leaving halfway: only what the place says, as the server hands it back.
@@ -173,6 +175,41 @@ struct DrawnLessonTests {
     while let situation = again.inHand { _ = again.tap(situation.groupId) }
     #expect(again.answer?.pairs?[first.id] == wrong, "the miss still counts")
     #expect(again.answer?.pairs?[second.id] == alsoWrong)
+  }
+
+  @Test func theBuddyOffersHelpAfterTwoMissedTriesUntilOneWorks() throws {
+    let step = try #require(
+      SentLesson.named("marchas-da-bicicleta").steps.first { $0.isDrawnTry })
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+
+    state.missTry(step.id)
+    #expect(!state.isStruggling)
+    state.missTry(step.id)
+    #expect(state.isStruggling)
+    state.play(step.id)
+    #expect(!state.isStruggling)
+  }
+
+  @Test(arguments: [1, 2])
+  func theBuddyOffersHelpOnceTwoSituationsWereMissed(_ misses: Int) throws {
+    var (step, placing) = try board()
+
+    for _ in 0..<misses {
+      let (asked, wrong) = try missable(placing)
+      _ = placing.tap(wrong)
+      _ = placing.tap(asked.groupId)
+    }
+    while let situation = placing.inHand { _ = placing.tap(situation.groupId) }
+
+    let answer = LessonAnswer.activity(try #require(placing.answer))
+    var state = LessonPlayerState(lessonId: "lesson", steps: [step])
+    state.select(answer, for: step.id)
+    state.resolve(
+      step.id,
+      result: LessonStepResult(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil))
+
+    #expect(state.isStruggling == (misses == 2))
   }
 
   @Test func aBoardLeftBeforeItsAnswerWasKeptAsksOnlyItsLastSituationAgain() throws {

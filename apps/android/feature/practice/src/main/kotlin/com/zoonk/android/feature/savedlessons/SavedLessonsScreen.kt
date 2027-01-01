@@ -38,10 +38,12 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.SECTION_TITLE_GAP
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.pagePadding
 import kotlinx.coroutines.launch
@@ -114,7 +116,10 @@ internal fun SavedLessons(
 
             if (gone.isNotEmpty()) {
                 item(key = "gone", contentType = "section") {
-                    SectionHeader(stringResource(R.string.savedlessons_no_longer_available), Modifier.padding(top = 24.dp, bottom = 8.dp))
+                    SectionHeader(
+                        stringResource(R.string.savedlessons_no_longer_available),
+                        Modifier.padding(top = DETAIL_GAP, bottom = SECTION_TITLE_GAP),
+                    )
                 }
                 itemsIndexed(gone, key = { _, lesson -> "gone-${lesson.lessonId}" }, contentType = { _, _ -> "gone" }) { index, lesson ->
                     Divided(index > 0) {

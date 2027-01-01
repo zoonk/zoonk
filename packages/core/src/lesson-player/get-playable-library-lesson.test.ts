@@ -21,10 +21,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
-import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-orders-constants";
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
+import { parseStepContent } from "../library/steps/contract/step-contract";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
@@ -522,7 +522,9 @@ describe(getPlayableLibraryLesson, () => {
       wordHints: null,
     });
 
-    expect(steps[4]).toMatchObject({
+    const said = steps[4];
+
+    expect(said).toMatchObject({
       kind: "spokenAnswer",
       listening: {
         kind: "listening",
@@ -537,40 +539,51 @@ describe(getPlayableLibraryLesson, () => {
   });
 
   it.each([
-    { attempts: 0, expected: false, ordersOwedAt: null },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS - 1, expected: true, ordersOwedAt: new Date() },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS, expected: false, ordersOwedAt: new Date() },
-  ])(
-    "serves pending orders only while attempts remain (%s)",
-    async ({ attempts, expected, ordersOwedAt }) => {
-      const { lesson, sentence } = await languageLessonFixture();
+    { hidden: true, inView: false, level: "beginner" },
+    { hidden: false, inView: true, level: "beginner" },
+    { hidden: true, inView: undefined, level: "intermediate" },
+    { hidden: false, inView: undefined, level: "beginner" },
+  ] as const)(
+    "keeps the line in view as its lesson decided, or when it's long for the level: %o",
+    async ({ hidden, inView, level }) => {
+      const { lesson, steps } = await languageLessonFixture();
+      const spoken = foundRow(steps.find((step) => step.kind === "spokenAnswer"));
 
-      await db
-        .update(tables.lessonSentences)
-        .set({ ordersOwedAt })
-        .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
-
-      await db
-        .update(tables.lessons)
-        .set({ sentenceOrdersAttempts: attempts })
-        .where(eq(tables.lessons.id, lesson.id));
+      await Promise.all([
+        db.update(tables.lessons).set({ level }).where(eq(tables.lessons.id, lesson.id)),
+        db
+          .update(tables.steps)
+          .set({ content: { ...parseStepContent("spokenAnswer", spoken.content), inView } })
+          .where(eq(tables.steps.id, spoken.id)),
+      ]);
 
       const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-      const steps = result?.status === "ready" ? result.lesson.steps : [];
+      const said = result?.status === "ready" ? result.lesson.steps.at(-1) : undefined;
 
-      expect(steps.find((step) => step.kind === "reading")).toMatchObject({
-        exercise: { sentence: { ordersPending: expected } },
-      });
+      expect(said?.kind).toBe("spokenAnswer");
 
-      expect(steps.find((step) => step.kind === "listening")).toMatchObject({
-        exercise: { sentence: { ordersPending: expected } },
-      });
+      const tiles =
+        said?.kind === "spokenAnswer" ? said.fromMemory?.tiles.map((tile) => tile.word) : null;
 
-      expect(steps.find((step) => step.kind === "spokenAnswer")).toMatchObject({
-        listening: { sentence: { ordersPending: expected } },
-      });
+      expect(tiles?.filter((word) => word === "How" || word === "rent?").toSorted()).toStrictEqual(
+        hidden ? ["How", "rent?"] : undefined,
+      );
     },
   );
+
+  it("shows a line the lesson never showed before asking the learner to say it", async () => {
+    const { lesson } = await languageLessonFixture();
+
+    await db
+      .delete(tables.steps)
+      .where(matching.steps({ kind: { ne: "spokenAnswer" }, lessonId: lesson.id }));
+
+    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const [step] = result?.status === "ready" ? result.lesson.steps : [];
+
+    expect(step?.kind).toBe("spokenAnswer");
+    expect(step).not.toHaveProperty("fromMemory");
+  });
 
   it("plays a sentence word that only another lesson saved and voiced", async () => {
     const word = randomUUID();

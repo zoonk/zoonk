@@ -1,3 +1,4 @@
+import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { getAiDollars } from "../model-ai";
 import { before, total } from "../model-calendar";
 import { keyOf } from "../model-plans";
@@ -9,15 +10,12 @@ import { type Kind } from "./work-world";
 const SET_ASIDE: Record<Kind, number> = {
   call: 90,
   chat: 10,
-  lesson: 80,
+  lesson: 120,
   map: 50,
-  outline: 24,
+  outline: 12 * TEST_AI_PRICE,
   script: 10,
   test: 40,
 };
-
-/** We charge twice what an AI costs us, in every test. */
-const PRICE = 2;
 
 /** Until its first bill is paid or our team gives it a contract, in cents: one part, and one for each who came in. */
 const CEILING = { each: 200, start: 5000 };
@@ -39,13 +37,13 @@ const sumBilled = ({ model: { plan } }: Life) =>
     [...plan.cards, ...plan.contracts].flatMap(({ aiDollars }) => [...(aiDollars?.values() ?? [])]),
   );
 
-/** What an AI answered that nobody was or will be asked for, at what it cost us. */
+/** What an AI answered that nobody was or will be asked for, by the plan's own rate. */
 const sumOurs = (works: readonly Work[]) =>
   total(
     works.map(({ billed, cents, isWaiting, isDone }) =>
       isWaiting && !isDone ? 0 : cents - billed,
     ),
-  ) / PRICE;
+  ) / TEST_AI_PRICE;
 
 type Asked = { kind: Kind; works: readonly Work[] };
 
@@ -67,8 +65,9 @@ function isFull({ limit, model: { plan } }: Life, { kind, works }: Asked): boole
 
 /** What we let a company use before it paid us anything, every plan of theirs together. */
 function getCeiling(life: Life, { kind, works }: Asked): { isMet: boolean; isMetTwice: boolean } {
-  const came = new Set(life.model.listLetIn({ hasAccount: true }).map(({ account }) => account));
-  const ceiling = CEILING.start + CEILING.each * came.size;
+  const { model } = life;
+  const came = model.places.filter((place) => model.isHere(place) && place.isYes && place.account);
+  const ceiling = CEILING.start + CEILING.each * came.length;
   const asked = sumBilled(life) + sumHeld(works) + SET_ASIDE[kind];
 
   return {

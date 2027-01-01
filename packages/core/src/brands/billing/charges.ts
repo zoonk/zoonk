@@ -14,6 +14,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
+import { isSaidAgain } from "../../teams/languages/language-pair";
 import {
   FINISHED_LESSON_MICROS,
   MICROS_PER_CENT,
@@ -64,23 +65,24 @@ const isLesson = ({ workKey }: BrandHold) => workKey.startsWith(toWorkKey("lesso
  * We say "about" a price before a lesson is written, once, in the company's own currency, and it never costs more than
  * twice that, however many drafts it took. Rounded down, so a part of a cent never adds one to a bill.
  */
-function capToLesson({
-  hold,
-  micros,
-  terms: { currency, product },
-  usdRate,
-}: {
-  hold: BrandHold;
-  micros: number;
-  terms: BillTerms;
-  usdRate: BrandPeriod["usdRate"];
-}): number {
+async function capToLesson(
+  tx: TransactionClient,
+  {
+    hold,
+    micros,
+    terms: { currency, product },
+    usdRate,
+  }: { hold: BrandHold; micros: number; terms: BillTerms; usdRate: BrandPeriod["usdRate"] },
+): Promise<number> {
   if (product !== "teams" || !isLesson(hold)) {
     return micros;
   }
 
   const said = BILL_CURRENCIES.find((code) => code === currency);
-  const cents = TEAM_PRICES[said ?? "usd"].lesson * MOST_TIMES_THE_PRICE;
+  const { lessonId, organizationId } = hold;
+  const isTranslation = lessonId && (await isSaidAgain(tx, { lessonId, organizationId }));
+  const price = TEAM_PRICES[said ?? "usd"];
+  const cents = (isTranslation ? price.translation : price.lesson) * MOST_TIMES_THE_PRICE;
 
   const most = getLimitInDollars({
     limitMicros: BigInt(cents * MICROS_PER_CENT),
@@ -139,7 +141,7 @@ async function addLine(
     return;
   }
 
-  const micros = capToLesson({ hold, micros: used, terms, usdRate: period.usdRate });
+  const micros = await capToLesson(tx, { hold, micros: used, terms, usdRate: period.usdRate });
   const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =

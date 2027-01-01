@@ -46,7 +46,7 @@ export type FixContext = {
 /** Who may propose an operation. A company reaches only its own rows with it. */
 export type FixAudience = "company" | "everyone" | "staff";
 
-type OperationGuide = { example?: Json; rules: string };
+type OperationGuide = { example?: Json; fields?: readonly string[]; rules: string };
 
 type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string }> = {
   /** Staff only unless a handler says otherwise. */
@@ -58,7 +58,7 @@ type FixHandlerSpec<Model extends string, Proposed, Stored extends { id: string 
   op: string;
   /** Present for an operation the CLI may propose; an operation only a revert builds has none. */
   proposal?: {
-    /** What a company's AI reads instead, where staff's rules name what only staff can do. */
+    /** What a company's AI reads instead, where staff's fields or rules name what only staff can do. */
     company?: OperationGuide;
     /** What the AI of a company that trains its people reads, where a public page's rules don't fit it. */
     teams?: OperationGuide;

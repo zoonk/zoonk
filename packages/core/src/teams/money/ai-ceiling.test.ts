@@ -7,6 +7,7 @@ import { savePaidCall } from "../../ai-calls/save-call";
 import { type AiCallRow } from "../../ai-calls/write-ai-calls";
 import { MICROS_PER_DOLLAR } from "../../brands/billing/_utils/bill-amounts";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
+import { anEmail } from "../_test-utils/an-email";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { type makeCompany } from "../_test-utils/teams-world";
 import { endAiCeiling } from "./_utils/ai-ceiling";
@@ -29,7 +30,7 @@ async function addPeople(
       const { id } = foundRow(
         await client
           .insert(tables.teamsPeople)
-          .values({ approvedAt: new Date(), name: "Ana", role, userId: user?.id })
+          .values({ approvedAt: new Date(), email: anEmail(), name: "Ana", role, userId: user?.id })
           .returning(),
       );
 
@@ -139,15 +140,14 @@ describe("a company whose card never paid", () => {
       return held.status;
     };
 
-    // Of the first $97 a bill has $1.20, which is 60 cents at our cost. The rest and what failed are ours.
-    await expect(answer(97, true)).resolves.toBe("held");
-    await expect(answer(0.9, false)).resolves.toBe("held");
-    await expect(answer(0.8, false)).resolves.toBe("held");
-    await expect(answer(0.1, false)).resolves.toBe("paused");
+    await expect(answer(90, true)).resolves.toBe("held");
+    await expect(answer(5, false)).resolves.toBe("held");
+    await expect(answer(5, false)).resolves.toBe("held");
+    await expect(answer(5, false)).resolves.toBe("paused");
 
     await expect(readMonth(organizationId)).resolves.toMatchObject({
       reservedMicros: 0n,
-      settledMicros: 1_200_000n,
+      settledMicros: 1_800_000n,
     });
   });
 
@@ -191,7 +191,13 @@ describe("a company whose card never paid", () => {
         const { id } = foundRow(
           await company.db
             .insert(tables.teamsPeople)
-            .values({ approvedAt: new Date(), name: "Ana", role: "owns", userId: opener.id })
+            .values({
+              approvedAt: new Date(),
+              email: anEmail(),
+              name: "Ana",
+              role: "owns",
+              userId: opener.id,
+            })
             .returning(),
         );
 

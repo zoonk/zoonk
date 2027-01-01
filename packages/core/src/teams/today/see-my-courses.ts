@@ -1,8 +1,9 @@
-import "server-only";
 import { asc, db } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { PRACTICE_MINUTES } from "../../practice/practice-minutes";
 import { defineOwnRead } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
@@ -10,6 +11,7 @@ import { readTimeZone } from "../lessons/_utils/read-returns";
 import { type Given, countMinutes, getGivenId, listLeft, outlineCourses } from "../lessons/given";
 import { readNeeds } from "../lessons/read-needs";
 import { listSavedLessons, savedLessonSchema } from "../lessons/saved-lessons";
+import { readPictures } from "../pictures/read-pictures";
 import { isExcusedOn } from "../required/read-excuse";
 import { WORK_NEEDS } from "../work/work-facts";
 import { byDayThenLength, getTheirDay } from "./_utils/their-day";
@@ -22,12 +24,11 @@ const courseSchema = z.object({
   isRequired: z.boolean(),
   lessons: z.int(),
   minutes: z.int(),
+  picture: lessonIconSchema.nullable(),
   title: z.string(),
   /** What's first of what's left of one they were given. */
   waitsFor: z.enum(WORK_NEEDS).nullable(),
 });
-
-export type MyCourse = z.output<typeof courseSchema>;
 
 async function listBegunIds(database: OwnDb): Promise<string[]> {
   const [parts, done] = await Promise.all([
@@ -115,6 +116,8 @@ export const seeMyCourses = defineOwnRead({
 
     const doneTrainings = new Set(done.map(({ trainingId }) => trainingId));
 
+    const pictureOf = await readPictures(courses.map((course) => course?.training));
+
     const rows = courses
       .filter((course) => course !== null)
       .map((course) => {
@@ -136,6 +139,7 @@ export const seeMyCourses = defineOwnRead({
           isRequired: training.cardId !== null,
           lessons: left.length,
           minutes: countMinutes(left) + (theirs.includes("practice") ? PRACTICE_MINUTES : 0),
+          picture: pictureOf(training),
           title,
           waitsFor: theirs[0] ?? null,
         };

@@ -2,7 +2,9 @@ import { db as database, eq, foundRow, matching, tables } from "@zoonk/db";
 import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { sofaArrivedTorn } from "../../practice/ready/sofa-arrived-torn";
+import { anEmail } from "../_test-utils/an-email";
 import { get } from "../_test-utils/ask-teams";
+import { invitePerson } from "../_test-utils/invite-person";
 import { startPaying } from "../_test-utils/paying-team";
 import { type Persona, type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type TeamsCapability } from "../access/define-teams-capability";
@@ -431,6 +433,31 @@ describe("somebody who starts on Monday, on the Saturday before", () => {
     expect(given?.dueOn).toStrictEqual(new Date("2027-01-04"));
   });
 
+  it("says on the page of somebody invited what they were given, before they're in", async () => {
+    const world = await makeTeamsWorld();
+    const { refunds } = world;
+    const { person } = await invitePerson(world);
+
+    await get(world, {
+      capability: give,
+      sent: {
+        by: { day: "2027-01-04", kind: "day" },
+        to: some({ personIds: [person.id] }),
+        what: { kind: "training", trainingId: refunds.trainingId },
+        whoeverJoins: false,
+      },
+    });
+
+    const { firstDay, waits, works } = await get(world, {
+      capability: seePerson,
+      sent: { personId: person.id },
+    });
+
+    expect(firstDay).toBeNull();
+    expect(works).toStrictEqual([]);
+    expect(waits.map(({ title }) => title)).toContain("Refunds after 30 days");
+  });
+
   it("isn't the day anybody is told, so whoever is there has a week from Monday", async () => {
     const world = await makeTeamsWorld();
     const what = { kind: "training", trainingId: world.refunds.trainingId };
@@ -482,9 +509,9 @@ describe("people a company added who can't come in yet", () => {
     const before = await read();
 
     await world.db.insert(tables.teamsPeople).values([
-      { approvedAt: new Date(), name: "Uwe Bauer" },
-      { approvedAt: new Date(), name: "Kevin Schmidt" },
-      { approvedAt: new Date(), firstDay: new Date(FAR), name: "Starts Later" },
+      { approvedAt: new Date(), email: anEmail(), name: "Uwe Bauer" },
+      { approvedAt: new Date(), email: anEmail(), name: "Kevin Schmidt" },
+      { approvedAt: new Date(), email: anEmail(), firstDay: new Date(FAR), name: "Starts Later" },
     ]);
 
     // Nobody is behind on a course before their first day.

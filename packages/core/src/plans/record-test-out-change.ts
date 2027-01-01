@@ -6,7 +6,7 @@ import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
-import { exemptKnownClosers } from "./path/known-closers";
+import { settleClosers } from "./path/settle-closers";
 
 type Input = {
   goalId: string;
@@ -95,7 +95,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
             }),
             planId: context.plan.id,
             reason: starts
-              ? "Your placement test found your starting lesson."
+              ? "A test found lessons the learner can skip until practice says otherwise."
               : "Placement or a test-out skipped lessons the learner already knows.",
             status: "applied",
           })
@@ -104,7 +104,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
 
       await savePlanSnapshot({ changeId: change.id, context, tx });
 
-      await exemptKnownClosers(tx, { goalId: goal.id });
+      await settleClosers(tx, { goalId: goal.id });
 
       await owePlanStartLessons({ db: tx, goalId: goal.id, userId });
     }),

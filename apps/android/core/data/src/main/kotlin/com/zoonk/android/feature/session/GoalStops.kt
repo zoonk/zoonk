@@ -14,10 +14,10 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.challenge.CHALLENGE_QUESTIONS_NEEDED
 import com.zoonk.android.feature.essay.LiveEssayApi
 import com.zoonk.android.feature.essay.startRoute
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.toNotWritten
-import com.zoonk.android.feature.today.TodayStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.StopWritingAnswer
 import com.zoonk.api.apis.GoalPathApi
@@ -42,7 +42,7 @@ data class StopRef(
 
 fun PathStop.ref(goalId: UUID) = StopRef(goalId, key)
 
-/** Where a finished task goes on when Up next isn't its last screen: the goal's next stop, or Today with nothing next yet. */
+/** Where a finished task goes on when Up next isn't its last screen: the goal's next stop, or Learn with nothing next yet. */
 fun afterTask(
     goalId: UUID?,
     next: GoalNextView?,
@@ -50,7 +50,7 @@ fun afterTask(
     if (goalId != null && next?.next != null) {
         AppRoute.Session(goalId = goalId.toString())
     } else {
-        AppRoute.Today
+        AppRoute.Learn
     }
 
 /** The writes a tap on a goal's stops makes. Starting a stop, and asking for what's next, can start AI work. */
@@ -173,15 +173,15 @@ data class StopSkip(
     val story: StudyCompletionStory?,
 )
 
-/** What comes next in a goal outside Today, and the taps its stops take. An answer's `next` shows on Today at once. */
+/** What comes next in a goal outside Learn, and the taps its stops take. An answer's `next` shows on Learn at once. */
 class GoalStopStore(
     private val api: GoalStopApi,
     private val cache: AppCache,
-    private val today: TodayStore,
+    private val learn: LearnStore,
     private val timeZone: () -> String,
 ) {
     val next: KeyedResources<UUID, GoalNextView> =
-        cache.keyed(Audience.SignedIn, TodayStore.DOMAINS) { session, goalId ->
+        cache.keyed(Audience.SignedIn, LearnStore.DOMAINS) { session, goalId ->
             session?.let { api.next(it, goalId, timeZone()).toView() }
         }
 
@@ -210,13 +210,13 @@ class GoalStopStore(
             cache.request(invalidating = STARTING, explained = tooLittle) { session ->
                 refusals -= stop.goalId to stop.key
                 try {
-                    val body = GoalStopStartInput(stop.key, timeZone(), afterWriting.takeIf { it })
+                    val body = GoalStopStartInput(stopKey = stop.key, timeZone = timeZone(), afterWriting = afterWriting.takeIf { it })
                     // An API older than `view` answers `started`.
                     when (val answer = api.start(session, stop.goalId, body)) {
                         is GoalStopStart.GoalStopOpenedValue -> opened(session, answer.value.opening)
                         is GoalStopStart.GoalStopStartedValue -> opened(session, answer.value.opening)
                         is GoalStopStart.GoalStopChangedValue -> StopStart.Changed(answer.value.next.toView())
-                        is GoalStopStart.GoalStopStartUnknownValue -> StopStart.Open(AppRoute.Today)
+                        is GoalStopStart.GoalStopStartUnknownValue -> StopStart.Open(AppRoute.Learn)
                     }
                 } catch (e: StopWritingAnswer) {
                     StopStart.Open(stop.upNext(writing = e.writing.kind.value, generationId = e.writing.generationId))
@@ -268,11 +268,23 @@ class GoalStopStore(
             result
         }
 
-    suspend fun skip(stop: StopRef): MutationResult<StopSkip> =
+    /** With [topic], everything left on the stop's topic leaves the plan, as known. */
+    suspend fun skip(
+        stop: StopRef,
+        topic: Boolean = false,
+    ): MutationResult<StopSkip> =
         cache.save {
+            val scope = if (topic) GoalStopSkipInput.Scope.TOPIC else null
             val result =
                 cache.mutate(invalidating = SKIPPING) { session ->
-                    when (val answer = api.skip(session, stop.goalId, GoalStopSkipInput(stop.key, timeZone()))) {
+                    when (
+                        val answer =
+                            api.skip(
+                                session,
+                                stop.goalId,
+                                GoalStopSkipInput(stopKey = stop.key, scope = scope, timeZone = timeZone()),
+                            )
+                    ) {
                         is GoalStopSkip.GoalStopSkippedValue -> StopSkip(true, answer.value.next.toView(), answer.value.story)
                         is GoalStopSkip.GoalStopChangedValue -> StopSkip(false, answer.value.next.toView(), null)
                         is GoalStopSkip.GoalStopSkipUnknownValue -> StopSkip(false, null, null)
@@ -314,7 +326,7 @@ class GoalStopStore(
     ) {
         if (came == null) return
         next[goalId].update { came }
-        today.showNext(goalId, came)
+        learn.showNext(goalId, came)
     }
 
     private suspend fun opened(
@@ -324,7 +336,7 @@ class GoalStopStore(
         StopStart.Open(
             when (opening) {
                 is StudyBlockOpening.StudyBlockOpeningEssayValue -> api.startWriting(session, opening.value.blockId)
-                else -> opening.route() ?: AppRoute.Today
+                else -> opening.route() ?: AppRoute.Learn
             },
         )
 

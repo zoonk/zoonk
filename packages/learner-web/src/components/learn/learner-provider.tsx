@@ -3,7 +3,6 @@ import { trackEvent } from "@zoonk/core/analytics/client";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type LearnAdapters, LearnProvider } from "@zoonk/learn/learn-provider";
 import { loadCountries } from "../../lib/countries/load-countries";
-import { useWriteNow } from "../../lib/essays/use-write-now";
 import { WorkflowRunFollower } from "../../lib/workflow/workflow-run-follower";
 import { useLearnerSite } from "./learner-site";
 import { LearningLink } from "./learning-link";
@@ -13,18 +12,22 @@ const LEARN_ADAPTERS = {
   analytics: { track: trackEvent },
   linkComponent: LearningLink,
   loadCountries,
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/today" },
+  routes: {
+    buddy: "/buddy",
+    learn: "/learn",
+    practice: "/practice",
+    signUp: "/login",
+    stages: "/plan",
+  },
 } satisfies Omit<LearnAdapters, "routes"> & { routes: Partial<LearnAdapters["routes"]> };
 
 export function LearnerProvider({ children }: { children: React.ReactNode }) {
   const { allGoalsHref, upgradeHref } = useLearnerSite();
   const signUp = useSignUpHref();
-  const writeNow = useWriteNow();
 
   const adapters: LearnAdapters = {
     ...LEARN_ADAPTERS,
     routes: { ...LEARN_ADAPTERS.routes, allGoals: allGoalsHref, signUp, upgrade: upgradeHref },
-    writeNow,
   };
 
   return (

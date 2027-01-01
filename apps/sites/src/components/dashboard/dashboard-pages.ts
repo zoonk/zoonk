@@ -9,6 +9,7 @@ import {
   HouseIcon,
   LibraryIcon,
   MessageCircleQuestionIcon,
+  PackageIcon,
   SettingsIcon,
   UsersIcon,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export function useDashboardPages(): FramePlace[] {
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
+    { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",
       icon: LibraryIcon,

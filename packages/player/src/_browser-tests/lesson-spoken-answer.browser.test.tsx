@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { reopenAnswered } from "../_test-utils/reopen-answered";
+import { sayIt } from "../_test-utils/say-it";
 import {
   chooseScreenOption,
   closeScreenOptions,
@@ -42,11 +43,6 @@ function speakingOff() {
 
 function hang<T>(): Promise<T> {
   return new Promise<T>(() => {});
-}
-
-async function sayIt() {
-  await page.getByRole("button", { name: "Record" }).click();
-  await page.getByRole("button", { name: /^Stop/u }).click();
 }
 
 describe("spoken answers", () => {

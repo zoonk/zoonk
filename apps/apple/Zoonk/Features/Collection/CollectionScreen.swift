@@ -37,7 +37,7 @@ struct CollectionScreen: View {
 
 private struct CollectionContent: View {
   @Environment(BuddyStore.self) private var store
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(AppRouter.self) private var router
 
   let collection: BuddyCollection
@@ -134,7 +134,7 @@ private struct CollectionContent: View {
         Section {
           FailureLine(
             message: LocalizedStringResource(
-              "We couldn’t open this step. Try again.", table: "Today",
+              "We couldn’t open this step. Try again.", table: "Home",
               comment: "Under a step of the day, or a mission, that didn't open")
           )
           .typeStyle(.note)
@@ -184,7 +184,7 @@ private struct CollectionContent: View {
     switch opens {
     case .CollectionOpensStop(let stop):
       opening.open(
-        StopPlace(goalID: stop.goalId, stopKey: stop.stopKey), today: today, router: router)
+        StopPlace(goalID: stop.goalId, stopKey: stop.stopKey), home: home, router: router)
     case .CollectionOpensCall(let call):
       router.open(.languageUnit(chapterId: call.chapterId))
     case .CollectionOpensBuddy:
@@ -198,7 +198,7 @@ private struct CollectionContent: View {
     case .CollectionOpensMockChooser:
       router.open(.mockChooser)
     case .CollectionOpensToday:
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     case .CollectionOpensPronunciation(let pronunciation):
       router.open(.pronunciation(goalId: pronunciation.goalId))
     case .CollectionOpensUnknown:

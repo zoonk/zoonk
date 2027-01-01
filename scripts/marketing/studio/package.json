@@ -18,7 +18,6 @@
     "marketing:stills": "node ../capture-stills.mts"
   },
   "dependencies": {
-    "@zoonk/company-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/learner-web": "workspace:*",
@@ -29,6 +28,7 @@
     "next": "catalog:",
     "next-intl": "catalog:",
     "nuqs": "catalog:",
+    "qr": "0.7.2",
     "react": "catalog:",
     "react-dom": "catalog:",
     "server-only": "catalog:"

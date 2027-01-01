@@ -41,7 +41,7 @@ function returnFrom({ login = "/login", page }: { login?: string; page?: string 
 describe(startOneTimeTokenLogin, () => {
   it("binds a new state to the browser and sends it to central auth in its language", () => {
     const response = startOneTimeTokenLogin({
-      callbackPath: "/auth/callback?next=%2Fpt%2Ftoday",
+      callbackPath: "/auth/callback?next=%2Fpt%2Flearn",
       locale: "pt",
       request: new NextRequest("http://localhost:3000/pt/login"),
     });
@@ -61,7 +61,7 @@ describe(startOneTimeTokenLogin, () => {
       "http://localhost:3000/auth/callback",
     );
 
-    expect(callbackUrl.searchParams.get("next")).toBe("/pt/today");
+    expect(callbackUrl.searchParams.get("next")).toBe("/pt/learn");
     expect(state).toMatch(/^[\da-f]{64}$/u);
     expect(cookie).toContain(`${getLoginStateCookieName(state ?? "")}=${state};`);
     expect(cookie).toContain("Path=/;");
@@ -135,7 +135,7 @@ describe(getLoginReturnPath, () => {
   });
 
   it("comes back to the page its link names over the one it was on", () => {
-    expect(returnFrom({ login: "/login?next=%2Ftoday", page: "/pricing" })).toBe("/today");
+    expect(returnFrom({ login: "/login?next=%2Flearn", page: "/pricing" })).toBe("/learn");
   });
 
   it.each([

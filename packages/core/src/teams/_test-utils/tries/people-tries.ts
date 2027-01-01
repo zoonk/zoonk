@@ -70,12 +70,6 @@ async function startStranger(world: TeamsWorld) {
   return { listId };
 }
 
-/** Noah came by a link, and the list has him with nobody behind the name. */
-async function listNoah(world: TeamsWorld) {
-  const { person } = await invitePerson(world);
-  return { listedId: person.id, personId: world.people.noah.id };
-}
-
 /** Added out of work hours, so their first invitation waits. */
 async function holdInvitation(world: TeamsWorld) {
   const { person } = await invitePerson(world);
@@ -103,6 +97,12 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
   approvePeople: { as: "maya", input: askedToJoin },
   askOwnerToPay: { input: () => ({ words: "Could you add a card?" }), isPaid: false },
   bringBackPerson: { input: ({ people }) => ({ personId: people.former.id }) },
+  changeEmail: {
+    input: async (world) => ({
+      email: "noah.fischer@home.example",
+      personId: (await invitePerson(world)).person.id,
+    }),
+  },
   changeGroupPeople: {
     input: ({ groupId, people }) => ({
       groups: [{ add: [people.carla.id], groupId: groupId("Support") }],
@@ -150,12 +150,18 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       return { personId: people.noah.id };
     },
   },
-  joinPeople: { input: listNoah },
   keepPastList: {
     input: async (world) => ({ isKept: true, listId: (await readPast(world)).listId }),
   },
   markClosed: { input: () => ({}), isPaid: false },
   readPeopleList: { input: startList },
+  sayWhoIsOnList: {
+    input: async (world) => ({
+      ...(await startStranger(world)),
+      personId: world.people.nina.id,
+      strangerId: "joanne walker",
+    }),
+  },
   seeHeldInvitations: { input: holdInvitation },
   seePeopleBill: { input: payForPeople, isPaid: false },
   sendInvitations: { input: holdInvitation },
@@ -208,7 +214,6 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       return law;
     },
   },
-  tellPeopleApart: { input: listNoah },
   undoPastTraining: {
     input: async (world) => {
       const { listId, places } = await readPast(world);
@@ -222,5 +227,11 @@ export const PEOPLE_TRIES: Partial<Record<string, Try>> = {
       await get(world, { capability: innerTeams("applyPeopleList"), sent: list });
       return list;
     },
+  },
+  writeListEmails: {
+    input: async (world) => ({
+      ...(await startList(world)),
+      emails: { "1": "elena.p@home.example" },
+    }),
   },
 };

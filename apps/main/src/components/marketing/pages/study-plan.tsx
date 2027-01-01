@@ -4,31 +4,20 @@ import { PosterWall, Scene, back } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { describePlan } from "../describe-plan";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
 import { Cast, GoalWords, Piece, Poster, Prop } from "../poster-art";
 import { getFreeQuestion } from "./shared-questions";
 
-async function describePlan(goal: string) {
-  const t = await getExtracted("marketing");
-
-  return t({
-    description:
-      "Describes a picture of the app for screen readers: today's lessons in a study plan.",
-    message:
-      "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after.",
-    values: { goal },
-  });
-}
-
-async function TodayScene({ goal }: { goal: string }) {
+async function NextLessonScene({ goal }: { goal: string }) {
   return (
     <Scene height={900} phone={646}>
       <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[4, 0, 150, -8]} />
       <Piece
         alt={await describePlan(goal)}
-        at={[60, 190, 540, 3]}
+        at={[60, 170, 520, 3]}
         eager
         layer={3}
         name="planExam"
@@ -66,7 +55,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["language-learning"])}
                 at={[32, 235, 323, -3]}
                 name="planLanguage"
-                phone={[25, 195, 300, -3]}
+                phone={[44, 158, 262, -3]}
               />
             </Poster>
             <Poster
@@ -81,7 +70,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["career-change"])}
                 at={[32, 235, 323, 2]}
                 name="planCareer"
-                phone={[25, 195, 300, 2]}
+                phone={[44, 158, 262, 2]}
               />
             </Poster>
             <Poster
@@ -96,7 +85,7 @@ async function GoalPlans() {
                 alt={await describePlan(goals["grow-your-business"])}
                 at={[32, 235, 323, -2]}
                 name="planBusiness"
-                phone={[25, 195, 300, -2]}
+                phone={[44, 158, 262, -2]}
               />
             </Poster>
           </PosterWall>
@@ -121,7 +110,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
     ),
     hero: (
       <SplitHero
-        scene={<TodayScene goal={goals["exam-prep"]} />}
+        scene={<NextLessonScene goal={goals["exam-prep"]} />}
         title={t.rich({
           description: "The Study plan page's headline. <em> marks the part on its own line.",
           message: "Know what to <em>study today.</em>",
@@ -146,13 +135,13 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         }),
         id: "path",
         lead: t(
-          "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back.",
+          "Your plan comes in short stages of a few lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits for you, ready to add back.",
         ),
         scene: (
           <Scene height={820} phone={540}>
             <Piece
               alt={t(
-                "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped.",
+                "A plan in numbered stages down one line: three done and the Trickster beaten, the one the learner is on, then the next one and the goal’s flag.",
               )}
               at={[10, 110, 440, -3]}
               name="planPath"

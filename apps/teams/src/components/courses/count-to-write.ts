@@ -1,4 +1,4 @@
-import { type SeenEdition } from "./course-draft";
+import { type SeenEdition } from "./seen-training";
 
 /** How many lessons “Try again” writes. Undefined when nobody knows yet, since they aren't named. */
 export function countToWrite({

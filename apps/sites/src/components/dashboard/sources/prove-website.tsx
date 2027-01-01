@@ -1,6 +1,6 @@
 "use client";
 
-import { CodeForm, breakAnywhere } from "@/components/claim-code";
+import { CodeForm, SendCode, breakAnywhere, useTypedCode } from "@/components/claim-code";
 import { EndedField, WebMethods } from "@/components/claim-form";
 import { type Proof, ProofLines } from "@/components/claim-proof";
 import { type Refusal, useRefusalText } from "@/components/claim-words";
@@ -14,7 +14,7 @@ import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 type Step = { id: string; kind: "code" } | { kind: "form" } | { kind: "proof"; proof: Proof };
 
@@ -91,6 +91,8 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
   const refusalText = useRefusalText(domain);
   const proof = useProof({ documentId, domain, isHosted });
   const { busy, method, refusal, step } = proof;
+  const formId = useId();
+  const typed = useTypedCode(step.kind === "code" ? step.id : null);
   const byEmail = method === "email";
 
   const error = refusal && (
@@ -115,21 +117,22 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
           })}
         </p>
         <CodeForm
-          back={
-            <Button
-              className="mx-auto"
-              onClick={() => proof.change("email")}
-              type="button"
-              variant="ghost"
-            >
-              {t("Change email")}
-            </Button>
-          }
           busy={busy}
-          error={error}
+          id={formId}
+          {...typed}
           onCode={(token) => proof.finish({ id: step.id, token })}
-          owner={null}
-        />
+        >
+          <SendCode busy={busy} className="w-full" code={typed.code} />
+          {error}
+          <Button
+            className="mx-auto"
+            onClick={() => proof.change("email")}
+            type="button"
+            variant="ghost"
+          >
+            {t("Change email")}
+          </Button>
+        </CodeForm>
       </div>
     );
   }
@@ -141,6 +144,7 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
       <div className="max-w-form flex flex-col gap-6">
         <ProofLines method={method} proof={step.proof} />
         <div className="flex flex-col gap-3">
+          {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One section of a source's page or its sheet. */}
           <EnterButton busy={busy} onClick={() => proof.finish({ id, token })} size="lg">
             {t({
               description: "Asks us to look on the person's website or domain now.",
@@ -179,6 +183,7 @@ export function ProveWebsite({ documentId, domain, isHosted }: Website) {
       )}
       {!byEmail && !isHosted && <WebMethods method={method} onChange={proof.change} />}
       <div className="flex flex-col gap-3">
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One section of a source's page or its sheet. */}
         <EnterButton busy={busy} className="w-full" enter="host" size="lg" type="submit">
           {byEmail ? t("Send me a code") : t("Continue")}
         </EnterButton>

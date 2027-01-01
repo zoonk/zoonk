@@ -90,7 +90,7 @@ test("the CLI fails for a violation and allows the shared module", () => {
 
   try {
     mkdirSync(path.join(temporary, "scripts"));
-    mkdirSync(path.join(temporary, "Zoonk/Features/Plan"), { recursive: true });
+    mkdirSync(path.join(temporary, "Zoonk/Features/Stages"), { recursive: true });
     const checker = path.join(temporary, "scripts/check-formatting.mts");
     const rules = path.join(temporary, "scripts/formatting-rules.mts");
     writeFileSync(checker, readFileSync(new URL("check-formatting.mts", import.meta.url)));

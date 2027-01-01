@@ -20,6 +20,7 @@ import {
 import { startProxy } from "./proxy.mts";
 import { waitForTurn } from "./queue.mts";
 import { type Service, announceWhenReady, formatServices, sortServices } from "./ready.mts";
+import { waitForServerPlace } from "./server-line.mts";
 import { writeAndroidDevelopmentConfiguration } from "./write-android-configuration.mts";
 import { writeAppleDevelopmentConfiguration } from "./write-apple-configuration.mts";
 
@@ -74,7 +75,18 @@ async function runDevelopmentCommand({
   });
 }
 
+function stopWhenUnused(): void {
+  place?.watch(() => {
+    process.stderr.write(
+      "\nStopped: nobody used these servers for ten minutes and another task needs the memory. Start them again when you need them.\n",
+    );
+
+    process.kill(process.pid, "SIGTERM");
+  });
+}
+
 async function startDirectDevelopment(): Promise<CommandResult> {
+  stopWhenUnused();
   writeAppleDevelopmentConfiguration({ apiUrl: "http://localhost:4000", currentDirectory });
   writeAndroidDevelopmentConfiguration({ apiUrl: "http://localhost:4000", currentDirectory });
 
@@ -129,6 +141,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     MAILBOX_URL: getMailboxCaptureUrl(mailboxUrl),
     MAIN_APP_URL: mainUrl,
     NEXT_PUBLIC_API_URL: apiUrl,
+    PEOPLE_APP_URL: getServiceUrl({ ...service, serviceName: "people" }),
     SITES_APP_URL: getServiceUrl({ ...service, serviceName: "sites" }),
     ...(startedApps.includes("teams") && {
       TEAMS_APP_URL: getServiceUrl({ ...service, serviceName: "teams" }),
@@ -148,6 +161,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     }
   }
 
+  stopWhenUnused();
   const stopped = new AbortController();
   void announceWhenReady({ services, signal: stopped.signal });
 
@@ -173,6 +187,8 @@ process.stdout.write(
   })}\n`,
 );
 
+const place = await waitForServerPlace({ production: productionMode });
+
 if (startedApps.some((name) => readsDatabase(join(currentDirectory, "apps", name)))) {
   await updateDevelopmentDatabase(realpathSync(currentDirectory));
 }
@@ -182,4 +198,5 @@ const result =
     ? await startDirectDevelopment()
     : await startPortlessDevelopment(startedApps);
 
+place?.leave();
 applyCommandExit(result);

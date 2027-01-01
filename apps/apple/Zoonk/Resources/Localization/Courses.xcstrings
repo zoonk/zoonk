@@ -131,7 +131,7 @@
       "comment" : "Opens a lesson at the learner's saved place"
     },
     "Continue your plan" : {
-      "comment" : "Takes a learner whose goal follows this course back to Today"
+      "comment" : "Takes a learner whose goal follows this course back to Learn"
     },
     "Couldn’t load more courses." : {
       "comment" : "Message when another course page cannot be loaded."

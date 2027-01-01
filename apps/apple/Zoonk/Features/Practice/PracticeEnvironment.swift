@@ -13,7 +13,7 @@ enum PracticeDestination: Equatable, Sendable {
   case mistakePractice(MistakePracticeScope)
   case mock(blockId: String, sessionId: String?)
   case subscription
-  case today
+  case learn
 }
 
 enum PracticeAskTarget: Equatable, Sendable {

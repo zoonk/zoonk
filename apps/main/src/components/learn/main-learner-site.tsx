@@ -29,6 +29,7 @@ const MAIN_SITE: LearnerSite = {
     energy: MENU_URLS.energy,
     level: MENU_URLS.level,
     mindMaps: MENU_URLS.mindMaps,
+    page: MENU_URLS.page,
     patterns: MENU_URLS.patterns,
     pricing: MENU_URLS.pricing,
     profile: MENU_URLS.profile,

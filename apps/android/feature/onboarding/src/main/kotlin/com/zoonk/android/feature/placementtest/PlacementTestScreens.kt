@@ -1,35 +1,23 @@
 package com.zoonk.android.feature.placementtest
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
@@ -42,17 +30,16 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.plan.PathStageRowContent
-import com.zoonk.android.feature.plan.lessonsSkippedLine
-import com.zoonk.android.feature.plan.nestedRowsIndent
-import com.zoonk.android.feature.plan.restoredLessonsLine
-import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.stages.PathStageRowContent
+import com.zoonk.android.feature.stages.lessonsSkippedLine
+import com.zoonk.android.feature.stages.nestedRowsIndent
+import com.zoonk.android.feature.stages.restoredLessonsLine
+import com.zoonk.android.feature.stages.stageName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.Facts
-import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LinkButton
@@ -62,18 +49,11 @@ import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.QuietAction
-import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.controlInk
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.BarError
-import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * One way to start (main's `TestOfferCard`): a test with its kind's mark, the most it asks and its minutes as the
@@ -107,7 +87,7 @@ internal fun testCard(
 )
 
 /**
- * Main's `TestOffer`, one piece for every test: a title, one sentence, and each way to start as a card. With two
+ * Main's `TestOffer`, one piece for every test: a title, at most one sentence, and each way to start as a card. With two
  * cards [initial] comes picked and the main action starts the picked one; a test offered alone is its card and the way
  * in. [onNotNow] is the Plan's way out; onboarding has none, since its first lesson is the way to decline. [test] says
  * the offer was shown, once per time it shows.
@@ -115,7 +95,7 @@ internal fun testCard(
 @Composable
 internal fun ColumnScope.TestOffer(
     title: String,
-    sentence: String,
+    sentence: String?,
     cards: List<OfferCard>,
     initial: TestRow,
     pressed: Pressed?,
@@ -142,8 +122,11 @@ internal fun ColumnScope.TestOffer(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             cards.forEach { option ->
-                OfferCardFace(
-                    card = option,
+                TestOfferCard(
+                    label = AnnotatedString(option.label),
+                    line = option.line?.let(::AnnotatedString),
+                    kind = option.kind,
+                    minutes = option.minutes,
                     picked = cards.size > 1 && option.id == selected,
                     onPick = { selected = option.id }.takeIf { cards.size > 1 && pressed == null },
                 )
@@ -163,52 +146,6 @@ internal fun ColumnScope.TestOffer(
                     )
                 }
             }
-        }
-    }
-}
-
-/** A card of the offer: the picked one in the pick's soft fill, the other on its line; a lone card has no radio. */
-@Composable
-private fun OfferCardFace(
-    card: OfferCard,
-    picked: Boolean,
-    onPick: (() -> Unit)?,
-) {
-    val tone = answerTone(picked = picked, result = null)
-    val choosable = onPick != null || picked
-    Surface(
-        shape = RoundedCornerShape(ZoonkRadius.xl),
-        color = if (picked) tone.container else Color.Transparent,
-        border = if (picked) tone.border else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier =
-            Modifier.fillMaxWidth().then(
-                if (choosable) {
-                    Modifier.selectable(
-                        selected = picked,
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = onPick != null,
-                        role = Role.RadioButton,
-                    ) { onPick?.invoke() }
-                } else {
-                    Modifier
-                },
-            ),
-    ) {
-        Row(
-            Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            KindMark(card.kind)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(card.label, style = MaterialTheme.zoonkType.shortReading.copy(fontWeight = FontWeight.Medium))
-                card.line?.let {
-                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            card.minutes?.let { Readout(formatMinutes(it, currentLocale()), style = MaterialTheme.typography.headlineSmall) }
-            if (choosable) RadioButton(selected = picked, onClick = null, modifier = Modifier.controlInk())
         }
     }
 }

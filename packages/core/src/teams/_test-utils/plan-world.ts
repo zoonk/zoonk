@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { type ContractPayment, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_HOUR, MS_PER_MINUTE, MS_PER_SECOND } from "@zoonk/utils/date";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { vi } from "vitest";
@@ -16,12 +15,14 @@ import { hasLivePlan } from "../has-live-plan";
 import { cancelTeamsPlan, resumeTeamsPlan } from "../money/teams-checkout";
 import { endTeamsPlan, giveTeamsPlan } from "../staff/give-teams-plan";
 import { makeOwner } from "./act-as-owner";
+import { anEmail } from "./an-email";
 import { chargeAi } from "./charge-ai";
 import { forgetFirstDay } from "./forget-first-day";
 import { CARD_CENTS } from "./model-plans";
 import { setMoney } from "./paying-team";
 import { readAsked, readLedger } from "./read-money";
 import { type Agreed, toSent } from "./sent-contract";
+import { provenUser } from "./sign-in";
 import { makeStripeClock, neverClear } from "./stripe-clock";
 import { makeCompany } from "./teams-world";
 import { unlessDown } from "./unless-down";
@@ -59,7 +60,13 @@ async function join(
     foundRow(
       await database
         .insert(tables.teamsPeople)
-        .values({ approvedAt: new Date(), name, role: userId ? "owns" : "learns", userId })
+        .values({
+          approvedAt: new Date(),
+          email: anEmail(),
+          name,
+          role: userId ? "owns" : "learns",
+          userId,
+        })
         .returning(),
     );
 
@@ -136,7 +143,7 @@ export async function makePlanWorld({
 
   const fake = createFakeStripe();
   const { address, db: database, organizationId } = await makeCompany({ country, timeZone });
-  const owner = await userFixture();
+  const owner = await provenUser();
   const currency = CURRENCIES[country] ?? "usd";
   const customer = `cus_${organizationId}`;
   const given = new Map<string, string>();

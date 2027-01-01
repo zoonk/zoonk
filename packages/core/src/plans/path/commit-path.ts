@@ -21,9 +21,10 @@ import { keepGoalConnections } from "../goal-connections";
 import { PlanConflictError } from "../plan-conflict";
 import { applyStartsToNewLessons } from "./apply-starts-to-new-lessons";
 import { type ComputedPath } from "./compute-path";
-import { loadStartedItemIds } from "./load-path-inputs";
+import { loadStartedItems } from "./load-path-inputs";
 import { isPathOperation, isPathProposal } from "./path-operations";
 import { savePathItems } from "./save-path-items";
+import { closeMovedCalls } from "./settle-closers";
 
 async function maintainChanges({
   context,
@@ -186,14 +187,19 @@ export async function commitPath({
 }): Promise<string | null> {
   const changeId = await db.transaction(async (tx) => {
     const plan = await markPlanWrite(tx, context.plan);
-    const started = await loadStartedItemIds(tx, context.goal.id);
+    const started = await loadStartedItems(tx, context.goal.id);
 
-    if (!isDeepStrictEqual(started, computed.startedItemIds)) {
+    if (!isDeepStrictEqual(started, computed.startedItems)) {
       throw new PlanConflictError();
     }
 
     await writePathMetadata({ computed, context: { ...context, plan }, tx });
     await savePathItems({ context, items: computed.built.items, tx });
+
+    if (context.goal.kind === "language") {
+      await closeMovedCalls(tx, { goalId: context.goal.id });
+    }
+
     await maintainChanges({ context, keepsOpenUndo, tx });
 
     const settings = { after: computed.state.settings, before: context.state.settings };
@@ -202,9 +208,7 @@ export async function commitPath({
       await oweDatedPapers(tx, { ...settings, goal: context.goal });
     }
 
-    if (context.goal.kind === "learn") {
-      await applyStartsToNewLessons({ context, items: computed.built.items, tx });
-    }
+    await applyStartsToNewLessons({ context, items: computed.built.items, tx });
 
     await extraWrites?.(tx);
     await settlePlanOpening(tx, { goal: context.goal, items: computed.built.items });

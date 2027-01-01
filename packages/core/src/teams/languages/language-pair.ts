@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, eq, tables } from "@zoonk/db";
+import { type Lesson, type TransactionClient, asc, db as database, eq, tables } from "@zoonk/db";
 import { systemDb } from "../access/system-db";
 import { type Brief, readBrief } from "../trainings/brief";
 import {
@@ -220,4 +220,71 @@ export async function markBehind(
       .set({ behindSince: at, readLessonIds: readLessonIds.filter((read) => !theirs.has(read)) })
       .where(eq(tables.teamsEditions.id, id));
   }, Promise.resolve());
+}
+
+export type TeamLesson = Pick<Lesson, "id" | "identityKey" | "organizationId" | "ownerId"> & {
+  homeChapter: { homeCourse: { id: string } | null } | null;
+};
+
+/** The lesson of the first language this one says again, and the rules it lost the last time it did. */
+export async function findTwin({
+  homeChapter,
+  id: writtenId,
+  identityKey,
+  organizationId,
+  ownerId,
+}: TeamLesson): Promise<{ id: string; lost: string[]; title: string } | null> {
+  const courseId = homeChapter?.homeCourse?.id;
+
+  if (!organizationId || ownerId || !courseId) {
+    return null;
+  }
+
+  const id = readWaitedLessonId({ identityKey, organizationId }) ?? writtenId;
+  const client = systemDb(database, organizationId);
+  const edition = await client.query.teamsEditions.findFirst({ where: { courseId } });
+  const trainingId = edition?.trainingId;
+
+  const pair = trainingId
+    ? await findLanguagePair(database, { courseId, organizationId, trainingId })
+    : null;
+
+  const place = pair?.other.lessons.findIndex((lesson) => lesson.id === id) ?? -1;
+  const twin = pair?.first.lessons[place];
+
+  if (!trainingId || !pair || !twin) {
+    return null;
+  }
+
+  const lost = await client.query.teamsPoints.findMany({
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: { key: { in: pair.untold[id] ?? [] }, trainingId },
+  });
+
+  return { id: twin.id, lost: lost.map(({ words }) => words), title: twin.title };
+}
+
+/** Whether a company's lesson says another one again, in another language of its course. */
+export async function isSaidAgain(
+  tx: TransactionClient,
+  { lessonId, organizationId }: { lessonId: string; organizationId: string },
+): Promise<boolean> {
+  const lesson = await tx.query.lessons.findFirst({
+    columns: {},
+    where: { id: lessonId },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
+  });
+
+  const courseId = lesson?.homeChapter?.homeCourseId;
+
+  if (!courseId) {
+    return false;
+  }
+
+  const edition = await systemDb(tx, organizationId).query.teamsEditions.findFirst({
+    where: { courseId },
+    with: { training: { columns: {}, with: { editions: EDITIONS_IN_ORDER } } },
+  });
+
+  return edition !== undefined && edition.training.editions[0]?.id !== edition.id;
 }

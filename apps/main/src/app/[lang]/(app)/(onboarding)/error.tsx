@@ -6,7 +6,7 @@ import { FramePageError } from "@zoonk/learner-web/components/errors/frame-page-
 export default function OnboardingError(props: React.ComponentProps<typeof FramePageError>) {
   return (
     <>
-      <LearnPageBar back={{ href: "/today" }} root />
+      <LearnPageBar back={{ href: "/learn" }} root />
       <FramePageError {...props} />
     </>
   );

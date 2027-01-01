@@ -1,0 +1,41 @@
+import { type AlphabetLessonInputs } from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { uniqueBy } from "@zoonk/utils/unique-by";
+import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
+import { startAt } from "../_utils/start-at";
+
+const MAX_WORDS_TO_READ = 4;
+const MAX_WRONG_WORDS = 2;
+
+/**
+ * The chapter's words the learner can now read, each alone and with no romanization, to choose what
+ * it says. The other choices are words they say too, so only reading the signs tells them apart.
+ */
+export function buildReadingWordChecks({
+  reads,
+  words,
+}: Pick<AlphabetLessonInputs, "reads" | "words">): MultipleChoiceStepContent[] {
+  const known = uniqueBy(words, ({ translation }) => translation.toLowerCase());
+
+  return uniqueBy(known, ({ word }) => word)
+    .filter(({ word }) => reads.includes(word))
+    .slice(0, MAX_WORDS_TO_READ)
+    .flatMap((read, index) => {
+      const others = known.filter(({ word }) => word !== read.word);
+      const wrong = startAt(others, index).slice(0, MAX_WRONG_WORDS);
+
+      return wrong.length > 0
+        ? [
+            {
+              context: read.word,
+              options: [read, ...wrong].map((option, position) => ({
+                feedback: "",
+                id: String(position),
+                isCorrect: position === 0,
+                ...(option.romanization ? { romanization: option.romanization } : {}),
+                text: option.translation,
+              })),
+            },
+          ]
+        : [];
+    });
+}

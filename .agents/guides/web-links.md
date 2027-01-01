@@ -31,4 +31,5 @@ Next's own pages, for the version installed: `node_modules/next/dist/docs/app/gu
 ## Checking a tap
 
 - `pnpm verify:pages --nav <from> <to>` on `pnpm start` holds the server's answer back and says whether the page came **from prefetch**. `next dev` never prefetches, so a tap there proves nothing.
+- On `next start`, an address behind a rewrite in `next.config.ts` with no query of its own, such as Teams' `/c/…`, counts as having none, so a link that changes only the query shows the same page: Next sends an empty `x-nextjs-rewritten-query` ([vercel/next.js#101082](https://github.com/vercel/next.js/issues/101082)), which Vercel's adapter leaves out. An app with such a rewrite drops the header as its server starts (`rewritten-query.ts` in Teams).
 - The build's instant check (`instantInsights` in Main and Admin) proves only that a tap shows something, and a skeleton counts. Sites doesn't run it: signed out, its pages stop at the company's gate, so the build never reaches them. `apps/sites/e2e/dashboard.test.ts` taps each page instead.

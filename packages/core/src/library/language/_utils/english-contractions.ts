@@ -31,8 +31,15 @@ function isLongFormOf(short: string, long: string): boolean {
   return LONG_FORMS.get(short)?.includes(long) ?? false;
 }
 
+const HAS_DIGIT = /\p{N}/u;
+
 export function isSameSpokenWord(expected: string, heard: string): boolean {
   return expected === heard || isLongFormOf(expected, heard) || isLongFormOf(heard, expected);
+}
+
+/** For a transcript already known to say the line's numbers, which it can write in digits. */
+export function isSameWordOrNumber(one: string, other: string): boolean {
+  return isSameSpokenWord(one, other) || HAS_DIGIT.test(one) || HAS_DIGIT.test(other);
 }
 
 export function joinContractions(text: string): string {

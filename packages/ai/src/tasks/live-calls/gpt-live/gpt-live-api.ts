@@ -1,5 +1,7 @@
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { isTestEnvironment } from "../../../_utils/is-test-environment";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
+import { isAiSpendDisabled } from "../../../_utils/no-ai-spend";
 import { getOpenAiAuthorization } from "../_utils/openai-key";
 
 /**
@@ -11,6 +13,37 @@ const API_URL = "https://api.openai.com/v1/live/sessions";
 const NOT_FOUND = 404;
 
 export type GptLiveAnswer = { body: unknown; isOver: boolean; ok: boolean; status: number };
+
+/** OpenAI answered the request with an error of its own. */
+export class GptLiveError extends Error {
+  readonly statusCode: number;
+
+  constructor(action: string, { body, status }: GptLiveAnswer) {
+    super(`OpenAI didn't ${action} a GPT-Live session (${status}): ${JSON.stringify(body)}`);
+    this.name = "GptLiveError";
+    this.statusCode = status;
+  }
+}
+
+/** A second connection to a session an app is on, which only hears it. */
+export function openGptLiveSideband(sessionId: string): WebSocket {
+  if (isTestEnvironment() || isAiSpendDisabled()) {
+    throw new Error("Live call connections are disabled here.");
+  }
+
+  const url = `${API_URL.replace("https:", "wss:")}/${encodeURIComponent(sessionId)}/attach`;
+  // Node's WebSocket sends headers on the upgrade; the DOM's types leave them out.
+  const socket: unknown = Reflect.construct(WebSocket, [
+    url,
+    { headers: getOpenAiAuthorization() },
+  ]);
+
+  if (!(socket instanceof WebSocket)) {
+    throw new TypeError("Expected a WebSocket.");
+  }
+
+  return socket;
+}
 
 function parseBody(text: string): unknown {
   try {

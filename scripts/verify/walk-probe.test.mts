@@ -224,6 +224,15 @@ test("counts actions whose controls disappeared as skipped", async () => {
   assert.equal(report.actionsSkipped, 1);
 });
 
+test("walks the first links of a long list, and every other control", async () => {
+  const rows = Array.from({ length: 30 }, (_, row) => `<li><a href="/${row}">Row ${row}</a></li>`);
+  const { target } = fixture(`<ol>${rows.join("")}</ol><button>Adjust plan</button>`);
+
+  const report = await walkStates(target, { path: "/", viewport: "phone" });
+  assert.equal(report.actionsTried, 13);
+  assert.equal(report.actionsSkipped, 18);
+});
+
 test("undoes a tab switch in its own list without pressing an active tab twice", async () => {
   const { state, target } = fixture(`
     <div role="tablist">
@@ -361,6 +370,18 @@ function menuClick(event: Event) {
     document.querySelector<HTMLElement>("[role=dialog]")?.focus();
   }
 }
+
+test("takes a task menu left open by its switch to the task, never to the task's header", () => {
+  document.body.innerHTML =
+    '<div data-task-header><button aria-haspopup="menu" data-zoonk-act="menu">Options</button></div><button id="tile">Tile</button>';
+
+  const target = { opener: "switch", returnTo: "menu" };
+  document.querySelector<HTMLElement>("#tile")?.focus();
+  assert.equal(focusReturned(target), true);
+  assert.equal(focusReturned({ opener: "menu" }), true);
+  document.querySelector<HTMLElement>("[data-zoonk-act=menu]")?.focus();
+  assert.equal(focusReturned({ opener: "menu" }), false);
+});
 
 test("returns from a closed drawer’s confirmation to its surviving trigger", () => {
   document.body.innerHTML =

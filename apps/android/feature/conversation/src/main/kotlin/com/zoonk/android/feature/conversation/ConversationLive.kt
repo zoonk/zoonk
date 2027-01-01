@@ -1,6 +1,8 @@
 package com.zoonk.android.feature.conversation
 
 import android.animation.ValueAnimator
+import android.icu.text.Transliterator
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
@@ -85,8 +87,8 @@ import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.ObserveEdits
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.WORDS_MARK
@@ -100,6 +102,7 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationObjectivesInner
 import com.zoonk.api.models.LanguageConversationTurn.Speaker
+import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -292,8 +295,9 @@ private fun MockParts(
     call: LiveCallState,
     objectives: List<LanguageConversationObjectivesInner>,
 ) {
-    SectionHeader(stringResource(R.string.conversation_goals)) { PartCount(objectives, call) }
-    Checklist(objectives, conversation.targetLanguage, met = { it in call.metLabels })
+    PageSection(stringResource(R.string.conversation_goals), trailing = { PartCount(objectives, call) }) {
+        Checklist(objectives, conversation.targetLanguage, met = { it in call.metLabels })
+    }
 }
 
 @Composable
@@ -350,15 +354,17 @@ private fun Turn(
     conversation: LanguageConversation,
     modifier: Modifier = Modifier,
 ) {
-    val words = inLanguage(text, conversation.targetLanguage)
     if (speaker == Speaker.LEARNER) {
-        val said = spokenAs(stringResource(R.string.conversation_you_said, WORDS_MARK), text, conversation.targetLanguage)
+        val heard = remember(text) { conversation.inReadingScript(text) }
+        val words = inLanguage(heard, conversation.targetLanguage)
+        val said = spokenAs(stringResource(R.string.conversation_you_said, WORDS_MARK), heard, conversation.targetLanguage)
         Box(modifier, contentAlignment = Alignment.CenterEnd) {
             LearnerBubble(Modifier.fillMaxWidth(BUBBLE_SHARE).wrapContentWidth(Alignment.End).clearAndSetSemantics { this.text = said }) {
                 ReadingText(words, style = MaterialTheme.zoonkType.message)
             }
         }
     } else {
+        val words = inLanguage(text, conversation.targetLanguage)
         val said =
             spokenAs(
                 stringResource(R.string.conversation_character_said, conversation.character.name, WORDS_MARK),
@@ -381,8 +387,8 @@ private fun Phrases(
     speech: SpeechPlayer,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
-        SectionHeader(stringResource(if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases))
+    val title = if (conversation.hints.size == 1) R.string.conversation_phrase else R.string.conversation_phrases
+    PageSection(stringResource(title), modifier) {
         conversation.hints.forEachIndexed { index, hint ->
             if (index > 0) HorizontalDivider()
             Row(
@@ -431,20 +437,22 @@ private fun LiveBar(
     }
 }
 
-private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted, Typed, Listening, Yours }
+private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted, Typed, Listening, Yours, Ended }
 
 /**
  * Main's turn row: whose turn it is, and what to do. It's read when TalkBack reaches it; only the
- * wrap-up line and reconnecting announce themselves, since every other change is already heard.
+ * wrap-up line, reconnecting and the end announce themselves, since every other change is already heard.
  */
 @Composable
-private fun CallTurn(
+internal fun CallTurn(
     call: LiveCallState,
     name: String,
     parts: List<LanguageConversationObjectivesInner>,
 ) {
     val state =
         when {
+            call.phase == LiveCallPhase.Ended -> TurnState.Ended
+
             // The intro says the character answers first: until it does, the call is still ringing.
             call.phase != LiveCallPhase.Live || !call.answered -> if (call.reconnecting) TurnState.Reconnecting else TurnState.Calling
 
@@ -471,11 +479,12 @@ private fun CallTurn(
             TurnState.Muted -> stringResource(R.string.conversation_muted)
             TurnState.Typed, TurnState.Yours -> stringResource(R.string.conversation_your_turn)
             TurnState.Listening -> stringResource(R.string.conversation_listening)
+            TurnState.Ended -> stringResource(R.string.conversation_call_ended)
         }
     val detail =
         when (state) {
             TurnState.Calling -> stringResource(R.string.conversation_answers_first, name)
-            TurnState.Reconnecting, TurnState.Goodbye -> null
+            TurnState.Reconnecting, TurnState.Goodbye, TurnState.Ended -> null
             TurnState.Character -> wrapUp ?: stringResource(R.string.conversation_listen_then_answer).takeIf { firstTurn }
             TurnState.Muted -> wrapUp ?: stringResource(R.string.conversation_muted_detail)
             TurnState.Typed -> wrapUp ?: stringResource(R.string.conversation_type_below)
@@ -489,7 +498,11 @@ private fun CallTurn(
             Column {
                 Text(
                     title,
-                    Modifier.semantics { if (state == TurnState.Reconnecting) liveRegion = LiveRegionMode.Polite },
+                    Modifier.semantics {
+                        if (state == TurnState.Reconnecting || state == TurnState.Ended) {
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    },
                     style = MaterialTheme.typography.titleSmall,
                 )
                 if (detail != null) {
@@ -599,6 +612,10 @@ private fun TurnMark(
             MarkDisc(R.drawable.ic_mic_off, MaterialTheme.colorScheme.surfaceContainerHigh)
         }
 
+        TurnState.Ended -> {
+            MarkDisc(R.drawable.ic_call_end, MaterialTheme.colorScheme.surfaceContainerHigh)
+        }
+
         TurnState.Typed -> {
             MarkDisc(R.drawable.ic_keyboard, MaterialTheme.colorScheme.surfaceContainerHigh)
         }
@@ -618,7 +635,7 @@ private fun TurnMark(
 }
 
 @Composable
-private fun MarkDisc(
+internal fun MarkDisc(
     @DrawableRes icon: Int,
     color: Color,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
@@ -699,14 +716,7 @@ private fun CallControls(
                 enabled = canMute,
                 modifier = Modifier.size(CONTROL_SIZE),
                 shape = ICON_BUTTON_SHAPE,
-                // Muted reads as a pick: the ink fill, not a lighter tonal one.
-                colors =
-                    IconButtonDefaults.filledTonalIconToggleButtonColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        checkedContainerColor = MaterialTheme.colorScheme.primary,
-                        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
+                colors = muteColors(),
             ) {
                 Icon(painterResource(if (off) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = label, modifier = glyph)
             }
@@ -728,6 +738,16 @@ private fun CallControls(
         }
     }
 }
+
+/** Muted reads as a pick: the ink fill, not a lighter tonal one. */
+@Composable
+internal fun muteColors() =
+    IconButtonDefaults.filledTonalIconToggleButtonColors(
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        checkedContainerColor = MaterialTheme.colorScheme.primary,
+        checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+    )
 
 /** A call control as phones show them: the button, its name under it, muted with it while it can't be used. */
 @Composable
@@ -752,6 +772,7 @@ private fun Control(
 
 /** A call's feedback takes a few seconds, an exam's grade about half a minute. */
 @Composable
+@Suppress("MainActionInPage") // Drawn where the call's controls were, at the bottom.
 private fun EndedStatus(ended: EndedCall) {
     if (ended.save == CallSave.Saving) {
         val slow by produceState(false) {
@@ -815,7 +836,7 @@ private suspend fun LazyListState.scrollToEnd(animate: Boolean) {
 }
 
 private const val BUBBLE_SHARE = 0.8f
-private val CONTROL_SIZE = 56.dp
+internal val CONTROL_SIZE = 56.dp
 private const val HEARD_RING_ALPHA = 0.4f
 private const val TRANSCRIPT_TAIL = 3
 
@@ -823,3 +844,14 @@ private const val TRANSCRIPT_TAIL = 3
 private const val FOLLOW_SLACK = 4
 private const val SLOW_FEEDBACK_MS = 20_000L
 private const val SLOW_GRADE_MS = 45_000L
+
+/**
+ * The words a call hears come in the script its transcriber writes: Cyrillic for Serbian, which most learners read in Latin
+ * letters. Android has had the letters' own rules since version 10.
+ */
+private fun LanguageConversation.inReadingScript(text: String): String =
+    if (readingScript == ReadingScript.LATN && targetLanguage.startsWith("sr") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        Transliterator.getInstance("Serbian-Latin/BGN").transliterate(text)
+    } else {
+        text
+    }

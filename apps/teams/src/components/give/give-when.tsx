@@ -33,6 +33,90 @@ function useDueInName(): (dueIn: DueIn) => string {
   };
 }
 
+type Chip = "afterStart" | "none" | "pickDay" | "twoWeeks" | "week";
+
+function toChip(when: When, { isProposed }: { isProposed: boolean }): Chip {
+  switch (when.kind) {
+    case "day":
+      return isProposed ? "twoWeeks" : "pickDay";
+    case "daysIn":
+    case "monthsIn":
+      return "afterStart";
+    case "none":
+    case "week":
+      return when.kind;
+    default:
+      return when satisfies never;
+  }
+}
+
+function useWhenOptions(today: Date) {
+  const t = useExtracted();
+  const words = useDateWords(today);
+
+  return function toOptions({
+    chip,
+    when,
+    withDaysIn,
+    withWeek,
+  }: {
+    chip: Chip;
+    when: When;
+    withDaysIn: boolean;
+    /** This week has a day left. */
+    withWeek: boolean;
+  }): { label: React.ReactNode; value: Chip }[] {
+    return [
+      {
+        label: t({ description: "Something with no day to be done by.", message: "No date" }),
+        value: "none" as const,
+      },
+      ...(withWeek
+        ? [
+            {
+              label: t({ description: "By the end of this week.", message: "This week" }),
+              value: "week" as const,
+            },
+          ]
+        : []),
+      {
+        label: t({
+          description: "By when people do a course: two weeks from the day they hear of it.",
+          message: "In 2 weeks",
+        }),
+        value: "twoWeeks" as const,
+      },
+      ...(withDaysIn
+        ? [
+            {
+              label: t({
+                description:
+                  "By when a new person has to do something: some days after they start there.",
+                message: "After they start",
+              }),
+              value: "afterStart" as const,
+            },
+          ]
+        : []),
+      {
+        label:
+          chip === "pickDay" && when.kind === "day" ? (
+            <>
+              <CalendarIcon aria-hidden="true" />
+              {words(when.day)}
+            </>
+          ) : (
+            t({
+              description: "Opens a calendar to say by when people do a course.",
+              message: "Pick a day",
+            })
+          ),
+        value: "pickDay" as const,
+      },
+    ];
+  };
+}
+
 function WhenSkeleton() {
   return (
     <div className="flex flex-col gap-3">
@@ -66,8 +150,9 @@ export function GiveWhen({
   withDaysIn: boolean;
 }) {
   const t = useExtracted();
-  const words = useDateWords(today);
   const nameOf = useDueInName();
+  const toOptions = useWhenOptions(today);
+  const words = useDateWords(today);
   const [isPicking, setIsPicking] = useState(false);
 
   if (!isKnown) {
@@ -80,7 +165,7 @@ export function GiveWhen({
   });
 
   const thisFriday = getThisFriday({ today, toldOn });
-
+  const proposed = getProposedDay(toldOn);
   const dueIn = getDueIn(when);
 
   const choices = new Map(
@@ -90,19 +175,20 @@ export function GiveWhen({
     ].map((one) => [JSON.stringify(one), one]),
   );
 
-  const day = when.kind === "day" ? when.day : getProposedDay(toldOn);
+  const isProposed = when.kind === "day" && when.day === proposed && !isPicking;
+  const chip = toChip(when, { isProposed });
 
-  const pick = (kind: When["kind"]) => {
-    const picked: Record<When["kind"], When> = {
-      day: { day, kind: "day" },
-      daysIn: toDueWhen(lawDueIn ?? { count: FIRST_MONTH, unit: "days" }),
-      monthsIn: toDueWhen(lawDueIn ?? { count: FIRST_MONTH, unit: "days" }),
+  const pick = (pressed: Chip) => {
+    const picked: Record<Chip, When> = {
+      afterStart: toDueWhen(lawDueIn ?? { count: FIRST_MONTH, unit: "days" }),
       none: { kind: "none" },
-      week: { day: thisFriday ?? day, kind: "week" },
+      pickDay: { day: when.kind === "day" ? when.day : proposed, kind: "day" },
+      twoWeeks: { day: proposed, kind: "day" },
+      week: { day: thisFriday ?? proposed, kind: "week" },
     };
 
-    onChange(picked[kind]);
-    setIsPicking(kind === "day");
+    onChange(picked[pressed]);
+    setIsPicking(pressed === "pickDay");
   };
 
   return (
@@ -111,42 +197,8 @@ export function GiveWhen({
       <RadioChips
         label={label}
         onPick={pick}
-        options={[
-          ...(thisFriday
-            ? [
-                {
-                  label: t({ description: "By the end of this week.", message: "This week" }),
-                  value: "week" as const,
-                },
-              ]
-            : []),
-          {
-            label: (
-              <>
-                <CalendarIcon aria-hidden="true" />
-                {words(day)}
-              </>
-            ),
-            value: "day",
-          },
-          ...(withDaysIn
-            ? [
-                {
-                  label: t({
-                    description:
-                      "By when a new person has to do something: some days after they start there.",
-                    message: "After they start",
-                  }),
-                  value: "daysIn" as const,
-                },
-              ]
-            : []),
-          {
-            label: t({ description: "Something with no day to be done by.", message: "No date" }),
-            value: "none",
-          },
-        ]}
-        value={when.kind === "monthsIn" ? "daysIn" : when.kind}
+        options={toOptions({ chip, when, withDaysIn, withWeek: thisFriday !== null })}
+        value={chip}
       />
       {when.kind === "day" && isPicking && (
         <Input

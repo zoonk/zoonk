@@ -15,7 +15,6 @@ import { type ProgressChange } from "../../../stats/credit-activity";
 import { openFinishDay } from "../../../stops/_utils/day-record";
 import { type LanguageConversationCompletionInput } from "../conversation-contract";
 import { findOwnedConversation } from "../get-language-conversation";
-import { readCallEnding } from "./call-ending";
 import { deliverConversationView } from "./conversation-access";
 
 /** The call commits before mission or session rewards; retrying can repair those rewards. */
@@ -78,7 +77,6 @@ export async function finishConversationDay({
     ? withActivityMissionMoment({
         result: toSiteResult(learner, {
           ...celebration,
-          ...readCallEnding(callEvent?.contentIds),
           conversation,
           status: "completed" as const,
           week,

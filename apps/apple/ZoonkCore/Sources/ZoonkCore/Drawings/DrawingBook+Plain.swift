@@ -1,8 +1,8 @@
 import CoreGraphics
 
 extension DrawingBook {
-  /// The drawing where it's only looked at. A handle isn't drawn, and the card around a value that's
-  /// set later on loses its line and stays as plain words, so nobody takes either for something that
+  /// The drawing where it's only looked at. A handle isn't drawn, nor is the card around a value
+  /// that's set later on, which stays as plain words, so nobody takes either for something that
   /// answers.
   public func plain(_ shapes: [PaintedShape]) -> [PaintedShape] {
     let parts = Dictionary(grouping: shapes.filter { touchable.contains(String($0.owner)) }) {
@@ -10,10 +10,9 @@ extension DrawingBook {
     }
     let handles = Set(parts.filter { Self.isHandle($0.value) }.keys)
 
-    return shapes.compactMap { shape in
+    return shapes.filter { shape in
       let owner = String(shape.owner)
-      if handles.contains(owner) { return nil }
-      return touchable.contains(owner) && shape.isCard ? shape.withoutLine() : shape
+      return !handles.contains(owner) && !(touchable.contains(owner) && shape.isCard)
     }
   }
 
@@ -24,6 +23,9 @@ extension DrawingBook {
   }
 }
 
+/// A taller box is a place on the drawing, where things go, and not a card around a value.
+private let tallestCard: CGFloat = 70
+
 extension PaintedShape {
   fileprivate var isDisc: Bool {
     abs(frame.width - frame.height) < 2 && Set(corners).count == 1
@@ -31,7 +33,8 @@ extension PaintedShape {
   }
 
   fileprivate var isCard: Bool {
-    traits.kind == .box && traits.dash.isEmpty && fill?.isPage == true
+    traits.kind == .box && traits.dash.isEmpty && frame.height <= tallestCard
+      && fill?.isPage == true
   }
 }
 

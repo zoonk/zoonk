@@ -140,22 +140,23 @@ export function useAway({ company, person }: { company: string; person: AwayPers
       ? change(() => sayAwayAction(company, { away: null, personId: person.id }))
       : setIsOpen(true);
 
+  const label = person.isAway
+    ? t({
+        description: "In a menu about somebody who is away: they're at work.",
+        message: "They’re back",
+      })
+    : t({ description: "In a menu about somebody: they're out for some days.", message: "Away" });
+
   return {
     item: (
       <DropdownMenuItem onClick={press}>
         <CalendarOffIcon aria-hidden="true" />
-        {person.isAway
-          ? t({
-              description: "In a menu about somebody who is away: they're at work.",
-              message: "They’re back",
-            })
-          : t({
-              description: "In a menu about somebody: they're out for some days.",
-              message: "Away",
-            })}
+        {label}
       </DropdownMenuItem>
     ),
+    label,
     pending,
+    press,
     sheet: isOpen && (
       <AwaySheet company={company} onClose={() => setIsOpen(false)} person={person} />
     ),

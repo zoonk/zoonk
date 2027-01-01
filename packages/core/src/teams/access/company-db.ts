@@ -27,6 +27,7 @@ import {
   type TableOf,
   openDoor,
 } from "./open-door";
+import { type FindsLooks, openLooks } from "./open-looks";
 import { type ReachScope, cutFor, cutReads } from "./reach";
 
 type Look = Pick<Organization, "logo" | "name">;
@@ -84,6 +85,7 @@ export type CompanyDb = Adds<AddedTable> &
   Counts<OpenTable> &
   CountsTeam &
   Deletes<AddedTable> &
+  FindsLooks &
   Groups<OpenTable> &
   Reads<OpenTable> & {
     names: TeamsNames;
@@ -188,6 +190,7 @@ export function companyDb(tx: TransactionClient, scope: CompanyScope): PeopleDb 
       refuseNotes(asked[0]);
       return $groups(...asked);
     },
+    ...openLooks(tx, whose),
     names: openColumns(people.query.teamsPeople, { by: NAMES, shows: NAMES }),
     organization: openOrganization(tx, scope.organizationId),
     query: { ...door.query, teamsNotes: openNotes(door.query.teamsNotes) },

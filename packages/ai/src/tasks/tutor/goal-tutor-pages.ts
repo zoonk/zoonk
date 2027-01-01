@@ -94,7 +94,7 @@ const PAGE_USES: Record<GoalTutorPage, string> = {
   support:
     "help: ask a question, report a problem or share an idea; the team answers by email. For a problem with the app.",
   today:
-    "what's next: the current block's stops in order, the day's review, their missions and their week, which opens what it added up to. For what to do now or what they did this week.",
+    "what's next: the current stage's stops in order, the day's review, their missions and their week, which opens what it added up to. For what to do now or what they did this week.",
 };
 
 /** Each host turns it into its own link; core never knows the routes. */

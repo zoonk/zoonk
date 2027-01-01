@@ -3,7 +3,8 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 export type UnderstoodGoalKind = "exam" | "language" | "learn";
-type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
+/** `conversational` is a language goal's only: past greetings and set phrases, before B1. */
+type UnderstoodOwnLevel = "advanced" | "basic" | "conversational" | "intermediate" | "none";
 
 /** A learn goal asks for a whole subject (`field`) or one bounded thing inside one (`bounded`). */
 type UnderstoodBreadth = "field" | "bounded";

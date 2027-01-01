@@ -67,7 +67,7 @@ export function takeEarlyPastes({
  * The limit stays out of the server's HTML: a browser cuts a paste at `maxLength` before the page's
  * code arrives. What was pasted then goes to `onPaste` as a paste would, and the words typed stay:
  * at once in a box that keeps material, and when the words are sent in a box without room for it
- * (the Plan's, the buddy's), which carries it to Start.
+ * (Full plan's, the buddy's), which carries it to Start.
  */
 function useEarlyPaste({
   goal,
@@ -126,7 +126,8 @@ type ComposerBoxProps = {
   children?: React.ReactNode;
   classNames?: ComposerBoxClassNames;
   defaultValue?: string;
-  example: React.ReactNode;
+  /** Drawn after the label until something is typed. A box named by its `placeholder` has none. */
+  example?: React.ReactNode;
   goal: Pick<GoalAction, "action" | "field" | "replace">;
   /** The form's id, for a submit button drawn outside the box. */
   id?: string;
@@ -135,8 +136,12 @@ type ComposerBoxProps = {
   material?: React.ReactNode;
   onDropFiles?: (files: File[]) => void;
   onPaste?: GoalPasteHandler;
+  /** Every change to the words, for a page that answers as they're typed. */
+  onType?: (words: string) => void;
   /** Undo right after a paste became material; true when it took the undo. */
   onUndo?: () => boolean;
+  /** The box's own question, in place of a label and an example. */
+  placeholder?: string;
   /** While what was sent waits on its material: the words it went with can't change under it. */
   readOnly?: boolean;
 };
@@ -159,7 +164,9 @@ export function ComposerBox({
   material,
   onDropFiles,
   onPaste,
+  onType,
   onUndo,
+  placeholder = " ",
   readOnly = false,
 }: ComposerBoxProps) {
   const inputId = useId();
@@ -198,14 +205,16 @@ export function ComposerBox({
         </GoalFieldLabel>
 
         <div className={cn("group/goal grid min-w-0 grow basis-3/5", classNames?.words)}>
-          <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>
+          {example && <GoalFieldExample id={exampleId}>{example}</GoalFieldExample>}
           <GoalFieldText
-            aria-describedby={exampleId}
+            aria-describedby={example ? exampleId : undefined}
             autoFocusOnPointer={autoFocusOnPointer}
             className="col-start-1 row-start-1 contain-inline-size"
             defaultValue={defaultValue}
             id={inputId}
             maxLength={maxLength}
+            // Not `onChange`, which React skips for words the box puts in itself (`replace`).
+            onInput={(event) => onType?.(event.currentTarget.value)}
             onKeyDown={(event) => {
               const undo =
                 (event.metaKey || event.ctrlKey) &&
@@ -221,7 +230,7 @@ export function ComposerBox({
                 event.preventDefault();
               }
             }}
-            placeholder=" "
+            placeholder={placeholder}
             readOnly={readOnly}
             {...goal.field}
           />
@@ -245,7 +254,7 @@ export function ComposerBox({
 }
 
 /**
- * The box a goal is typed in on every app page that starts one (Today, the Plan, the buddy): "I want
+ * The box a goal is typed in on every app page that starts one (Learn, Full plan, the buddy): "I want
  * to" and an example from the learner's own country.
  */
 export function GoalBox(props: Omit<ComposerBoxProps, "autoFocusOnPointer" | "example" | "label">) {

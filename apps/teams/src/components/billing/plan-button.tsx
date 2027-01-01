@@ -3,7 +3,6 @@
 import { useRunsCompany } from "@/components/app/company-context";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useTransition } from "react";
 import { usePlanSheet } from "./plan-sheet-context";
 
@@ -29,16 +28,5 @@ export function PlanButton({ children }: { children: React.ReactNode }) {
     >
       {children}
     </EnterButton>
-  );
-}
-
-/** A page whose one action waits for a plan, with why over it. */
-export function PlanBar({ children, note }: { children: React.ReactNode; note: string }) {
-  return (
-    <BottomBar note={note}>
-      <BottomBarActions>
-        <PlanButton>{children}</PlanButton>
-      </BottomBarActions>
-    </BottomBar>
   );
 }

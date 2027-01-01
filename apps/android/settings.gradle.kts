@@ -26,8 +26,9 @@ include(
     ":feature:conversation",
     ":feature:exam",
     ":feature:onboarding",
-    ":feature:plan",
+    ":feature:people",
+    ":feature:stages",
     ":feature:practice",
     ":feature:player",
-    ":feature:today",
+    ":feature:home",
 )

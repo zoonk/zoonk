@@ -20,8 +20,9 @@ class RhythmTapPadTest {
     @Test
     fun aThumbThatLandsBeforeTheOtherLiftsCountsWhenItLands() {
         val taps = mutableListOf<Double>()
+        val focus = FocusRequester()
         rule.setContent {
-            ZoonkTheme { RhythmTapPad(isActive = true, isCountingIn = false, focus = FocusRequester(), onTap = taps::add) }
+            ZoonkTheme { RhythmTapPad(isActive = true, isCountingIn = false, focus, onTap = taps::add) }
         }
 
         rule.onNode(hasClickAction()).performTouchInput {

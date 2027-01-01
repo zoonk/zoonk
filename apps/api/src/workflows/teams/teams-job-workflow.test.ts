@@ -35,6 +35,7 @@ import { getStartMock } from "../_test-utils/start-mock";
 import { type LessonPayer } from "../brands/pay-lesson";
 import { answerProblemWorkflow } from "../brands/problems/answer-problem-workflow";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { chapterCoversWorkflow } from "../lessons/lesson-covers-workflow";
 import { startTeamsJob } from "./start-teams-job";
 import { teamsJobWorkflow } from "./teams-job-workflow";
 
@@ -68,6 +69,24 @@ function everyRunEnds(
   } as unknown as ReturnType<typeof getRun>);
 }
 
+async function holdFor({
+  organizationId,
+  requestId,
+}: {
+  organizationId: string;
+  requestId: string;
+}): Promise<string | null> {
+  const held = await db.transaction((tx) =>
+    placeHolds(tx, {
+      asks: [{ id: requestId, micros: 1000, work: "outline" }],
+      now: new Date(),
+      organizationId,
+    }),
+  );
+
+  return held.status === "held" ? (held.ids[0] ?? null) : null;
+}
+
 async function askedCourse(kind: "company" | "free") {
   const { organizationId } = await payingTeam();
   const course = await makeCourse({ contentStatus: "pending", organizationId });
@@ -80,17 +99,6 @@ async function askedCourse(kind: "company" | "free") {
   const { courseId } = course;
   await db.transaction((tx) => openWork(tx, { by: requestId, courseId, organizationId }));
 
-  const held =
-    kind === "company"
-      ? await db.transaction((tx) =>
-          placeHolds(tx, {
-            asks: [{ id: requestId, micros: 1000, work: "outline" }],
-            now: new Date(),
-            organizationId,
-          }),
-        )
-      : null;
-
   const payer: WritingPayer =
     kind === "company"
       ? { kind, organizationId }
@@ -98,13 +106,7 @@ async function askedCourse(kind: "company" | "free") {
 
   return {
     ...course,
-    job: {
-      courseId: course.courseId,
-      holdId: held?.status === "held" ? (held.ids[0] ?? null) : null,
-      job: "writeCourse" as const,
-      payer,
-      requestId,
-    },
+    job: { courseId: course.courseId, job: "nameCourse" as const, payer, requestId },
     organizationId,
   };
 }
@@ -136,18 +138,10 @@ async function askedLanguage({ limit }: { limit?: number } = {}) {
 
   const requestId = randomUUID();
 
-  const held = await db.transaction((tx) =>
-    placeHolds(tx, {
-      asks: [{ id: requestId, micros: 1000, work: "outline" }],
-      now: new Date(),
-      organizationId,
-    }),
-  );
-
   return {
     job: {
       courseId: spanish.courseId,
-      holdId: held.status === "held" ? (held.ids[0] ?? null) : null,
+      holdId: await holdFor({ organizationId, requestId }),
       job: "writeLanguage" as const,
       payer: { kind: "company" as const, organizationId },
       requestId,
@@ -225,7 +219,15 @@ async function changedCourse() {
       }),
     );
 
-  return { correct, job: { ...job, job: "checkCourse" as const }, owe, readTraining, trainingId };
+  const holdId = await holdFor({ organizationId, requestId: job.requestId });
+
+  return {
+    correct,
+    job: { ...job, holdId, job: "checkCourse" as const },
+    owe,
+    readTraining,
+    trainingId,
+  };
 }
 
 function mockReading(): void {
@@ -276,26 +278,30 @@ describe(teamsJobWorkflow, () => {
     vi.unstubAllEnvs();
   });
 
-  it("names and writes a company's course on its holds, and gives back what's left", async () => {
-    const { job, lessonIds, organizationId } = await askedCourse("company");
+  it("names a company's course and picks its pictures on us, and writes nothing until somebody says so", async () => {
+    const { chapterIds, job, organizationId } = await askedCourse("company");
 
     await teamsJobWorkflow(job);
 
-    expect(findNaming()?.[1]).toStrictEqual([
-      { analytics: { holdId: job.holdId }, target: { id: job.courseId, kind: "team" } },
-    ]);
+    expect(findNaming()?.[1]).toStrictEqual([{ target: { id: job.courseId, kind: "team" } }]);
 
-    const holds = await db.query.brandHolds.findMany({ where: { organizationId } });
-    const lessonHolds = holds.filter(({ id }) => id !== job.holdId).map(({ id }) => id);
-    const writings = listWritings();
+    expect(
+      getStartMock().mock.calls.flatMap(([workflow, args]) =>
+        workflow === chapterCoversWorkflow ? args : [],
+      ),
+    ).toStrictEqual([{ analytics: {}, chapterId: chapterIds[0], guestId: null }]);
 
-    expect(writings.map(({ lessonId }) => lessonId).toSorted()).toStrictEqual(lessonIds.toSorted());
+    expect(listWritings()).toStrictEqual([]);
 
-    expect(writings).toHaveLength(lessonHolds.length);
-    expect(new Set(writings.map(({ payer }) => payer.holdId))).toStrictEqual(new Set(lessonHolds));
+    await expect(
+      db.query.brandHolds.findMany({ where: { organizationId } }),
+    ).resolves.toStrictEqual([]);
 
-    expect(holds.every(({ settledAt }) => settledAt !== null)).toBe(true);
-    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
+    const { brief } = foundRow(
+      await db.query.teamsTrainings.findFirst({ where: { organizationId } }),
+    );
+
+    expect(readBrief(brief).going).toStrictEqual([]);
   });
 
   it("writes one of ours once when two companies give it in the same second, on one bill, and both have it", async () => {
@@ -374,25 +380,6 @@ describe(teamsJobWorkflow, () => {
     ]);
   });
 
-  it("costs a course's plan once its lessons are named, whatever becomes of them", async () => {
-    const { job, organizationId } = await askedCourse("company");
-    await spendOn(job.holdId ?? "", 60_000);
-
-    getStartMock().mockImplementation(async (_, args) => {
-      const [{ payer }] = args as [Partial<Writing>];
-      await (payer?.holdId && spendOn(payer.holdId, 500_000));
-      return { runId: "a-run" } as never;
-    });
-
-    await teamsJobWorkflow(job);
-
-    expect(listWritings()).not.toHaveLength(0);
-
-    await expect(listCharges(organizationId)).resolves.toMatchObject([
-      { amountMicros: 60_000n, work: "newLesson" },
-    ]);
-  });
-
   it("costs nothing for a look that failed, and each one that worked once", async () => {
     const { job, owe, readTraining } = await changedCourse();
     const { organizationId } = job.payer;
@@ -438,7 +425,7 @@ describe(teamsJobWorkflow, () => {
     const { id: deciderId } = foundRow(
       await db
         .insert(tables.teamsPeople)
-        .values({ name: "Maya Torres", organizationId })
+        .values({ email: "maya@finch.example", name: "Maya Torres", organizationId })
         .returning(),
     );
 
@@ -640,16 +627,13 @@ describe(teamsJobWorkflow, () => {
       "went with a course put away meanwhile",
       () => everyRunEnds("completed", { named: "missing" }),
     ],
-  ])("writes nothing when its lessons %s, and its plan costs nothing", async (_, end) => {
-    const { job, organizationId } = await askedCourse("company");
-    await spendOn(job.holdId ?? "", 60_000);
+  ])("writes nothing of a free course when its lessons %s", async (_, end) => {
+    const { job } = await askedCourse("free");
     end();
 
     await teamsJobWorkflow(job);
 
     expect(listWritings()).toStrictEqual([]);
-    await expect(listCharges(organizationId)).resolves.toStrictEqual([]);
-    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 
   it("leaves a course to be asked for again when what the company gave couldn't be read", async () => {
@@ -676,6 +660,5 @@ describe(teamsJobWorkflow, () => {
 
     expect(brief.going).toMatchObject([{ by: job.requestId, work: job.courseId }]);
     await expect(readGoing()).resolves.toMatchObject({ going: [] });
-    await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });
   });
 });

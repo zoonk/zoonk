@@ -351,7 +351,6 @@ private fun UseRows(
             ListRow(
                 headline = { Text(row.name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)) },
                 leading = { DrawnIcon(row, ROW_ICON) },
-                leadingIsGlyph = false,
                 supporting = row.does?.let { does -> { Text(does, style = MaterialTheme.typography.bodyMedium) } },
             )
         }
@@ -366,7 +365,6 @@ private fun UseRows(
                     )
                 },
                 leading = { OwnUseMark() },
-                leadingIsGlyph = false,
             )
         }
     }

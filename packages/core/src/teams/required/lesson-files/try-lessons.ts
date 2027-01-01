@@ -1,18 +1,26 @@
 import "server-only";
 import { db, desc, eq, foundRow, tables } from "@zoonk/db";
 import { applyApprovedBatch } from "../../../content-fixes/_utils/apply-approved-batch";
-import { prepareBatch, storeBatch } from "../../../content-fixes/_utils/fix-batch";
+import {
+  type ProposedFix,
+  prepareBatch,
+  storeBatch,
+} from "../../../content-fixes/_utils/fix-batch";
 import { STAFF_SCOPE } from "../../../content-fixes/_utils/fix-scope";
 import { proposedChange } from "../../../content-fixes/_utils/prepare-content-fix";
+import { makeDrawingChange } from "../../../content-fixes/handlers/lesson-screens/make-drawing-change";
 import { requirements } from "../../../requirements/requirements";
 import { ZOONK_TEAMS_SLUG } from "../../zoonk-company";
 import { keepOurTrainings } from "../keep-our-trainings";
-import { type toScreenList } from "./lesson-file";
+import { type FileLesson, type toScreenList } from "./lesson-file";
 
 type PackedCourse = {
   card: string;
   language: string;
-  lessons: readonly ({ identityKey: string } & ReturnType<typeof toScreenList>)[];
+  lessons: readonly ({ identityKey: string } & (
+    | Pick<FileLesson, "drawn">
+    | ReturnType<typeof toScreenList>
+  ))[];
 };
 
 async function writeCourse({ card, language, lessons }: PackedCourse, deciderId: string) {
@@ -25,7 +33,9 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
     with: { steps: { limit: 1, orderBy: (row) => [desc(row.version), desc(row.id)] } },
   });
 
-  const proposals = lessons.map(({ identityKey, ...screens }) => {
+  const proposals: ProposedFix[] = [];
+
+  for (const { identityKey, ...content } of lessons) {
     const row = rows.find((one) => one.identityKey === identityKey);
 
     if (!row) {
@@ -33,9 +43,16 @@ async function writeCourse({ card, language, lessons }: PackedCourse, deciderId:
     }
 
     const version = row.steps[0]?.version ?? 0;
-    const change = { id: row.id, model: "Lesson", setScreens: { ...screens, version } };
-    return { changes: [proposedChange(change, STAFF_SCOPE)], reason: `${card}, ${language}` };
-  });
+    const of = { id: row.id, model: "Lesson" };
+
+    const change =
+      "drawn" in content
+        ? // oxlint-disable-next-line no-await-in-loop -- Each opens a browser.
+          await makeDrawingChange({ ...of, setDrawing: { ...content.drawn, version } })
+        : proposedChange({ ...of, setScreens: { ...content, version } }, STAFF_SCOPE);
+
+    proposals.push({ changes: [change], reason: `${card}, ${language}` });
+  }
 
   const batch = await prepareBatch(proposals, STAFF_SCOPE);
 

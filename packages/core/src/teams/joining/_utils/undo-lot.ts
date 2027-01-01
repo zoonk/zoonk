@@ -6,14 +6,14 @@ import { matching } from "../../access/matching";
 import { type SystemDb, systemDb } from "../../access/system-db";
 import { giveAndTell } from "../../giving/give-and-tell";
 import { readToday } from "../../people/_utils/read-today";
-import { bringBack, endStays, openStays } from "../../people/stays";
+import { bringBack } from "../../people/stays";
+import { findTaken } from "./find-taken";
 import { inviteNewEmails } from "./invite-new-email";
 import { leaveTeams } from "./leave-teams";
 import { type Made, type Member, personFieldsSchema } from "./list-contract";
 import { setLeads } from "./list-teams";
 import { removePeople } from "./remove-people";
 import { savePeople } from "./save-people";
-import { readWhoStays } from "./who-stays";
 
 type Lot = {
   made: Made;
@@ -71,137 +71,61 @@ const factsOf = ({ firstDay, ...person }: TeamsPerson) => ({
   firstDay: firstDay && toIsoDay(firstDay),
 });
 
-/** What the list wrote and nobody wrote over since. */
+/** What the list wrote and nobody wrote over since, less an email or a number that somebody else has by now. */
 async function keepDecided(db: SystemDb, lot: readonly Changed[]): Promise<Changed[]> {
-  const people = await db.query.teamsPeople.findMany({
-    where: { id: { in: lot.map(({ id }) => id) } },
-  });
+  const [isTaken, people] = await Promise.all([
+    findTaken(
+      db,
+      lot.map(({ before }) => before),
+    ),
+    db.query.teamsPeople.findMany({ where: { id: { in: lot.map(({ id }) => id) } } }),
+  ]);
 
   const byId = new Map(people.map((person) => [person.id, factsOf(person)]));
 
   return lot.map(({ after, before, ...one }) => {
     const saved = byId.get(one.id);
 
+    // The email somebody logged in with stays theirs.
     const isTheirs = (key: string) =>
+      !(key === "email" && saved?.userId) &&
       Reflect.get(after, key) === (saved && Reflect.get(saved, key));
 
     return {
       ...one,
       after,
       before: personFieldsSchema.parse(
-        Object.fromEntries(Object.entries(before).filter(([key]) => isTheirs(key))),
+        Object.fromEntries(
+          Object.entries(before).filter(
+            ([key, value]) =>
+              isTheirs(key) &&
+              !((key === "email" || key === "number") && isTaken(key, value, one.id)),
+          ),
+        ),
       ),
     };
   });
 }
 
-/**
- * Whoever came in by an email this takes back leaves with what they did, and the person it was for is there again
- * as they were. It answers who each of them is now.
- */
-async function splitWhoCame(
-  tx: TransactionClient,
-  { lot, now, organizationId }: Pick<Lot, "now" | "organizationId"> & { lot: readonly Changed[] },
-): Promise<Map<string, string>> {
-  const db = systemDb(tx, organizationId);
-
-  const came = await db.query.teamsPeople.findMany({
-    where: {
-      id: {
-        in: lot.flatMap(({ before, hadCome, id }) => (!hadCome && "email" in before ? [id] : [])),
-      },
-      leftOn: { isNull: true },
-      userId: { isNotNull: true },
-    },
-    with: { groups: true },
-  });
-
-  if (came.length === 0) {
-    return new Map();
-  }
-
-  const ended = await endStays(tx, { now, organizationId, personIds: came.map(({ id }) => id) });
-
-  // One of them owns it by now, and nobody else does, so they stay who they are.
-  if (ended === "lastOwner") {
-    return new Map();
-  }
-
-  const back = await db
-    .insert(tables.teamsPeople)
-    .values(
-      came.map((person) => {
-        const { firstDay = person.firstDay && toIsoDay(person.firstDay), ...before } =
-          lot.find(({ id }) => id === person.id)?.before ?? {};
-
-        return {
-          approvedAt: person.approvedAt,
-          awayFrom: person.awayFrom,
-          awayUntil: person.awayUntil,
-          buddyId: person.buddyId,
-          buddyUntil: person.buddyUntil,
-          importId: person.importId,
-          language: person.language,
-          leavesOn: person.leavesOn,
-          name: person.name,
-          number: person.number,
-          place: person.place,
-          timeZone: person.timeZone,
-          ...before,
-          firstDay: firstDay ? new Date(firstDay) : null,
-        };
-      }),
-    )
-    .returning();
-
-  const rows = back.flatMap(({ id: personId }, index) =>
-    (came[index]?.groups ?? []).map(({ groupId, joinedOn, leads }) => ({
-      groupId,
-      joinedOn,
-      leads,
-      personId,
-    })),
-  );
-
-  if (rows.length > 0) {
-    await db.insert(tables.teamsGroupPeople).values(rows);
-  }
-
-  await openStays(tx, { now, organizationId, personIds: back.map(({ id }) => id) });
-  return new Map(came.map(({ id }, index) => [id, back[index]?.id ?? id]));
-}
-
 async function restorePeople(
   tx: TransactionClient,
-  { lot: listed, made, now, organizationId }: Lot & { lot: readonly Changed[] },
+  { lot: listed, made, organizationId }: Lot & { lot: readonly Changed[] },
 ): Promise<Made> {
   const db = systemDb(tx, organizationId);
   const lot = await keepDecided(db, listed);
-  const split = await splitWhoCame(tx, { lot, now, organizationId });
 
   await savePeople(
     db,
-    lot.flatMap(({ before, id }) => (split.has(id) ? [] : [{ fields: before, id }])),
+    lot.map(({ before, id }) => ({ fields: before, id })),
   );
 
   await inviteNewEmails(tx, {
     about: "email",
     organizationId,
-    personIds: lot.flatMap(({ before, id }) => ("email" in before && !split.has(id) ? [id] : [])),
+    personIds: lot.flatMap(({ before, id }) => ("email" in before ? [id] : [])),
   });
 
-  const toWho = (member: Member): Member => ({
-    ...member,
-    personId: split.get(member.personId) ?? member.personId,
-  });
-
-  return {
-    ...made,
-    changed: made.changed.slice(lot.length),
-    joined: made.joined.map((member) => toWho(member)),
-    left: made.left.map((member) => toWho(member)),
-    promoted: made.promoted.map((member) => toWho(member)),
-  };
+  return { ...made, changed: made.changed.slice(0, -lot.length) };
 }
 
 async function restoreTeams(
@@ -245,12 +169,10 @@ async function restoreTeams(
 
 export async function undoLot(
   tx: TransactionClient,
-  { made: saved, size, ...rest }: Lot & { size: number },
+  { size, ...given }: Lot & { size: number },
 ): Promise<Made> {
-  const { organizationId, since } = rest;
+  const { made, organizationId } = given;
   const db = systemDb(tx, organizationId);
-  const { made } = (await readWhoStays(db, since))({ made: saved, startedAt: since });
-  const given = { ...rest, made };
   const back = made.ended.slice(0, size);
 
   if (back.length > 0) {
@@ -258,7 +180,8 @@ export async function undoLot(
     return { ...made, ended: made.ended.slice(size) };
   }
 
-  const changed = made.changed.slice(0, size);
+  // The last first: an email one of them took can be what another had before.
+  const changed = made.changed.slice(-size);
 
   if (changed.length > 0) {
     return restorePeople(tx, { ...given, lot: changed });

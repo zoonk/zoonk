@@ -16,10 +16,12 @@ async function sendHomeGoal({
   attempt,
   goal,
   language,
+  sourceIds,
 }: {
   attempt: OnboardingAttempt;
   goal: string;
   language: string;
+  sourceIds?: string[];
 }): Promise<StartUnderstandingOutcome> {
   const { data: actions } = await safeAsync(
     () => import("../../onboarding/understanding-client-actions"),
@@ -29,7 +31,13 @@ async function sendHomeGoal({
     return { status: "failed" };
   }
 
-  return sendGoal({ attempt, goal, language, understanding: actions.WEB_UNDERSTANDING_ACTIONS });
+  return sendGoal({
+    attempt,
+    goal,
+    language,
+    material: { sourceIds },
+    understanding: actions.WEB_UNDERSTANDING_ACTIONS,
+  });
 }
 
 /** `/start` opens at once and shows the goal on its way, then what was understood or what went wrong. */
@@ -37,13 +45,16 @@ export function useSendGoal() {
   const locale = useAppLocale();
   const router = useRouter();
 
-  return (goal: string) => {
-    const attempt = startOnboardingAttempt({ hasAttachment: false, track: trackEvent });
+  return (goal: string, sourceIds?: string[]) => {
+    const attempt = startOnboardingAttempt({
+      hasAttachment: Boolean(sourceIds?.length),
+      track: trackEvent,
+    });
 
     handOffGoal({
       attemptId: attempt.id,
       goal,
-      outcome: sendHomeGoal({ attempt, goal, language: locale }),
+      outcome: sendHomeGoal({ attempt, goal, language: locale, sourceIds }),
     });
 
     router.push("/start");

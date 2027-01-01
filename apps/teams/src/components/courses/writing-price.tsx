@@ -17,13 +17,16 @@ function roundEstimate(cents: number): number {
 
 /**
  * `lessons` is how many, when somebody can count them. `asTheyGo`: the first are written now and the others as people
- * get to them, so it's the most it comes to.
+ * get to them, so it's the most it comes to. `isTranslation`: each says one that's written in another language.
  */
-export function useWritingPrice({ currency, kind, lessonCents }: WritingCost) {
+export function useWritingPrice({ currency, kind, lessonCents, translationCents }: WritingCost) {
   const t = useExtracted();
   const locale = useAppLocale();
 
-  return function toPrice(lessons?: number, { asTheyGo = false } = {}): string {
+  return function toPrice(
+    lessons?: number,
+    { asTheyGo = false, isTranslation = false } = {},
+  ): string {
     if (kind === "free") {
       return t({
         description: "Beside the button that writes a company's first course.",
@@ -31,7 +34,8 @@ export function useWritingPrice({ currency, kind, lessonCents }: WritingCost) {
       });
     }
 
-    const price = formatPrice(roundEstimate(lessonCents * (lessons ?? 1)), currency, locale);
+    const cents = (isTranslation ? translationCents : lessonCents) * (lessons ?? 1);
+    const price = formatPrice(roundEstimate(cents), currency, locale);
 
     if (asTheyGo) {
       return t({

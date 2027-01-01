@@ -30,9 +30,15 @@ export function useArrivalOf({
   turn: ScreenTurn | null;
 }): ScreenArrival {
   const { state } = useLessonPlayer();
-  const previous = state.steps[state.queue[state.position - 1] ?? ""];
+  const { position, queue, steps } = state;
+  const previousId = queue[position - 1] ?? "";
   const arrived = isShown && turn === "forward" && state.enteredByContinue && !state.reviewing;
-  const continues = arrived && step.kind === "reply" && previous?.kind === "reply";
+
+  // Two missed turns can come back next to each other without following each other.
+  const followsOn = queue.indexOf(previousId) === queue.indexOf(step.id) - 1;
+
+  const continues =
+    arrived && step.kind === "reply" && steps[previousId]?.kind === "reply" && followsOn;
 
   return useMemo(() => ({ arrived, continues }), [arrived, continues]);
 }

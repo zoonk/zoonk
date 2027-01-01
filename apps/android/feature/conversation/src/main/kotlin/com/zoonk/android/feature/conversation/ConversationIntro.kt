@@ -29,7 +29,7 @@ import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatMinutes
@@ -51,8 +51,9 @@ internal fun CallIntro(
     val parts: (@Composable ColumnScope.() -> Unit)? =
         objectives?.let {
             {
-                SectionHeader(stringResource(R.string.conversation_goals))
-                Checklist(it, conversation.targetLanguage, met = { false })
+                PageSection(stringResource(R.string.conversation_goals)) {
+                    Checklist(it, conversation.targetLanguage, met = { false })
+                }
             }
         }
 

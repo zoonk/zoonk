@@ -11,6 +11,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { toAnsweredStep } from "./_utils/answered-step";
 import { gradeDrawnBoard } from "./_utils/drawn-board";
 import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, revealPractice } from "./_utils/grade-practice";
@@ -18,11 +19,11 @@ import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
   type PlayableLibraryStep,
-  type PlayableSpokenAnswerStep,
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
 export { needsPrivateCheck } from "./_utils/private-check";
+export { toBuildingStep, toListeningStep, toPlainPrompt } from "./_utils/answered-step";
 export { getStepSampleAnswer } from "./_utils/step-sample-answer";
 
 export type GradedStepAnswer = {
@@ -230,29 +231,12 @@ function gradeExercise({
   };
 }
 
-export function toListeningStep({
-  listening,
-  step,
-}: {
-  listening: SerializedStep;
-  step: PlayableSpokenAnswerStep;
-}): PlayableLanguageStep {
-  return {
-    exercise: listening,
-    id: step.id,
-    kind: "listening",
-    position: step.position,
-    skillId: step.skillId,
-    wordHints: null,
-  };
-}
-
 /** Returns null for mismatched answers and for typed/spoken answers requiring server grading. */
 export function gradeStepAnswer({
   answer,
   language,
   savedIsCorrect,
-  step,
+  step: asked,
 }: {
   answer: LessonStepAnswer;
   savedIsCorrect?: boolean;
@@ -260,6 +244,8 @@ export function gradeStepAnswer({
   language: string;
   step: PlayableLibraryStep;
 }): GradedStepAnswer | null {
+  const step = toAnsweredStep({ answer, step: asked });
+
   if (step.kind === "check") {
     return answer.kind === "check"
       ? gradeOption({ optionId: answer.optionId, options: step.content.options })
@@ -293,12 +279,6 @@ export function gradeStepAnswer({
     }
 
     return gradeActivity({ answer, language, step });
-  }
-
-  if (step.kind === "spokenAnswer") {
-    return step.listening
-      ? gradeExercise({ answer, step: toListeningStep({ listening: step.listening, step }) })
-      : null;
   }
 
   if ("exercise" in step) {

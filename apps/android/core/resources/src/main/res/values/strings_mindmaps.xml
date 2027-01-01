@@ -136,7 +136,7 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
-    <!-- A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
+    <!-- [your-maps] A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
     <string name="mindmaps_tab_yours">Yours</string>
     <string name="mindmaps_new_map">New map</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->
@@ -176,8 +176,6 @@
     <string name="mindmaps_to_keep_it">to keep it.</string>
     <!-- After the link “Create a free account”, when a visitor without one asks for another new mind map. -->
     <string name="mindmaps_to_make_more">to make more maps.</string>
-    <!-- Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows. -->
-    <string name="mindmaps_used_up">You’ve used your mind maps. Subscribe to make this one now.</string>
     <!-- Under “We haven't drawn this one yet”, when a visitor without an account has made all the mind maps they can. -->
     <string name="mindmaps_used_up_guest">You’ve made all the maps you can without an account.</string>
     <!-- Heading over maps already made on topics close to what the learner asked for, which they can open now while theirs can't be made. -->

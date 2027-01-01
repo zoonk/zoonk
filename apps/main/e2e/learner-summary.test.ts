@@ -101,5 +101,5 @@ async function signInInAnotherTab({ context, user }: { context: BrowserContext; 
     `/auth/callback?state=${encodeURIComponent(state)}&token=${encodeURIComponent(token)}`,
   );
 
-  await other.waitForURL(/\/today$/u);
+  await other.waitForURL(/\/learn$/u);
 }

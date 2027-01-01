@@ -38,6 +38,7 @@ import {
   teamsTextKind,
   teamsTopicsKind,
 } from "./enums";
+import { lessonIcons } from "./library";
 
 export const teamsCompanies = pgTable(
   "teams_companies",
@@ -119,8 +120,6 @@ export type TeamsCompany = typeof teamsCompanies.$inferSelect;
 export const teamsPeople = pgTable(
   "teams_people",
   {
-    /** The entries with a name like theirs that somebody said are other people. Plain ids: one may be gone. */
-    apartFrom: uuid("apart_from").array().notNull().default([]),
     /** Null: they asked to join and nobody answered. */
     approvedAt: timestamp("approved_at", { precision: 3 }),
     /**
@@ -129,16 +128,13 @@ export const teamsPeople = pgTable(
      */
     awayFrom: date("away_from", { mode: "date" }),
     awayUntil: date("away_until", { mode: "date" }),
-    /** When two entries of theirs became this one. Undoing a list from before leaves them as they are. */
-    becameOneAt: timestamp("became_one_at", { precision: 3 }),
     buddyId: uuid("buddy_id"),
     buddyUntil: date("buddy_until", { mode: "date" }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /**
-     * In lowercase. Null for whoever joined with an account of their own, whose address the company never
-     * sees.
-     */
-    email: text(),
+    /** The face they picked for themselves here, one of core's `DRAWN_FACES`. Null: their account's photo. */
+    drawnFace: text("drawn_face"),
+    /** In lowercase, and the one they log in with: an account with another never gets this place. */
+    email: text().notNull(),
     firstDay: date("first_day", { mode: "date" }),
     id: uuid()
       .default(sql`uuidv7()`)
@@ -178,8 +174,6 @@ export const teamsPeople = pgTable(
      * out.
      */
     userId: uuid("user_id"),
-    /** The entries that became this one. Plain ids: most are gone. */
-    wasAlso: uuid("was_also").array().notNull().default([]),
   },
   // Somebody comes by a link, and somebody made it, so TypeScript has to be told where that ends.
   (t): PgTableExtraConfigValue[] => [
@@ -458,6 +452,8 @@ export const teamsTrainings = pgTable(
     /** What only this company can say. A law's course isn't given without what its card needs. */
     companyFacts: jsonb("company_facts"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Its picture, one of the library's that every lesson is offered. Null: its law's, or none yet. */
+    iconId: uuid("icon_id"),
     id: uuid()
       .default(sql`uuidv7()`)
       .primaryKey(),
@@ -495,6 +491,13 @@ export const teamsTrainings = pgTable(
       name: "teams_trainings_organization_id_answerer_id_fkey",
     }).onUpdate("cascade"),
     foreignKey({
+      columns: [t.iconId],
+      foreignColumns: [lessonIcons.id],
+      name: "teams_trainings_icon_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
       columns: [t.organizationId],
       foreignColumns: [teamsCompanies.organizationId],
       name: "teams_trainings_organization_id_fkey",
@@ -521,6 +524,7 @@ export const teamsTrainings = pgTable(
       foreignColumns: [teamsSituations.organizationId, teamsSituations.id],
       name: "teams_trainings_organization_id_situation_id_fkey",
     }).onUpdate("cascade"),
+    index("teams_trainings_icon_id_idx").on(t.iconId),
     index("teams_trainings_organization_id_answerer_id_idx").on(t.organizationId, t.answererId),
     uniqueIndex("teams_trainings_organization_id_card_id_key").on(t.organizationId, t.cardId),
     uniqueIndex("teams_trainings_organization_id_id_key").on(t.organizationId, t.id),

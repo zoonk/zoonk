@@ -21,7 +21,10 @@ type CoverageRecord = {
 };
 
 /** The last of each person's for each training. One we dated by a law comes with the day it was done alone. */
-export async function readRecords(db: PeopleDb, ids: readonly string[]) {
+export async function readRecords(
+  db: PeopleDb,
+  { ids, rows }: { ids: readonly string[]; rows?: readonly string[] },
+) {
   const [company, laws] = await Promise.all([
     db.query.teamsCompanies.findFirst().then(foundRow),
     db.query.teamsTrainings.findMany({
@@ -30,36 +33,41 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     }),
   ]);
 
+  const lawIds = laws.map(({ id }) => id);
+
   const where = {
     correctedBy: false,
     trainingId: { in: [...ids] },
+    ...(rows && { personId: { in: [...rows] } }),
   } satisfies Filter<"teamsProofs">;
 
   const byDay = {
-    OR: [
-      { validUntil: { isNull: true } },
-      { isEndGiven: false, trainingId: { in: laws.map(({ id }) => id) } },
-    ],
+    OR: [{ validUntil: { isNull: true } }, { isEndGiven: false, trainingId: { in: lawIds } }],
   } satisfies Filter<"teamsProofs">;
 
-  const [dated, done, first] = await Promise.all([
+  const [dated, first] = await Promise.all([
     db.$groups(
       tables.teamsProofs,
       { by: ["trainingId", "personId", "lawGroup"], max: "validUntil" },
       matching.teamsProofs({ ...where, NOT: byDay }),
     ),
-    db.$groups(
-      tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
-      matching.teamsProofs({ ...where, ...byDay }),
-    ),
     // The earliest of each says as much as all of them of whether one came before.
     db.$groups(
       tables.teamsProofs,
-      { by: ["trainingId", "personId", "lawGroup"], min: ["doneOn"] },
+      { by: ["trainingId", "personId", "lawGroup"], max: "doneOn", min: ["doneOn"] },
       matching.teamsProofs(where),
     ),
   ]);
+
+  // With no end written on any of them, the last of each is among the ones just read.
+  const done =
+    dated.length > 0
+      ? await db.$groups(
+          tables.teamsProofs,
+          { by: ["trainingId", "personId", "lawGroup"], max: "doneOn" },
+          matching.teamsProofs({ ...where, ...byDay }),
+        )
+      : first;
 
   const records: CoverageRecord[] = [
     ...dated.map(({ lawGroup, max: until, personId, trainingId }) => ({
@@ -78,11 +86,24 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
     })),
   ];
 
-  const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
-    doneOn ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+  const latestOf = first.flatMap(({ max: doneOn, personId, trainingId }) =>
+    doneOn ? [{ doneOn, personId, trainingId }] : [],
   );
 
-  return { company, earliestOf, laws: new Map(laws.map((law) => [law.id, law])), records };
+  const ofLaws = new Set<string | null>(lawIds);
+
+  // Only a law asks whether one came before.
+  const earliestOf = first.flatMap(({ lawGroup, min: { doneOn }, personId, trainingId }) =>
+    doneOn && ofLaws.has(trainingId) ? [{ doneOn, lawGroup, personId, trainingId }] : [],
+  );
+
+  return {
+    company,
+    earliestOf,
+    latestOf,
+    laws: new Map(laws.map((law) => [law.id, law])),
+    records,
+  };
 }
 
 /**

@@ -1,5 +1,6 @@
 import "server-only";
 import { searchCourses } from "../courses/search-courses";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { searchLibraryChapters } from "./_utils/search-library-chapters";
 
 const CATALOG_CHAPTER_SEARCH_LIMIT = 5;
@@ -36,16 +37,19 @@ export type ChapterSearchResult = {
 };
 
 function toCourseSearchResult(course: SearchCourse): CourseSearchResult {
-  return {
-    brandSlug: course.organization.slug,
-    description: course.description,
-    id: course.id,
-    imageUrl: course.imageUrl,
-    language: course.language,
-    slug: course.slug,
-    targetLanguage: course.targetLanguage,
-    title: course.title,
-  };
+  return inDefaultScript(
+    {
+      brandSlug: course.organization.slug,
+      description: course.description,
+      id: course.id,
+      imageUrl: course.imageUrl,
+      language: course.language,
+      slug: course.slug,
+      targetLanguage: course.targetLanguage,
+      title: course.title,
+    },
+    course.targetLanguage,
+  );
 }
 
 function toChapterSearchResult({ homeCourse, ...chapter }: SearchChapter): ChapterSearchResult[] {
@@ -54,17 +58,20 @@ function toChapterSearchResult({ homeCourse, ...chapter }: SearchChapter): Chapt
   }
 
   return [
-    {
-      brandSlug: homeCourse.organization.slug,
-      courseId: homeCourse.id,
-      courseSlug: homeCourse.slug,
-      courseTitle: homeCourse.title,
-      description: chapter.description,
-      id: chapter.id,
-      language: chapter.language,
-      slug: chapter.slug,
-      title: chapter.title,
-    },
+    inDefaultScript(
+      {
+        brandSlug: homeCourse.organization.slug,
+        courseId: homeCourse.id,
+        courseSlug: homeCourse.slug,
+        courseTitle: homeCourse.title,
+        description: chapter.description,
+        id: chapter.id,
+        language: chapter.language,
+        slug: chapter.slug,
+        title: chapter.title,
+      },
+      chapter.targetLanguage,
+    ),
   ];
 }
 

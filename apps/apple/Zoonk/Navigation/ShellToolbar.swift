@@ -140,10 +140,10 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
-  /// As on main, a phone's bar has no plain "New goal" on Today, whose goal box starts a goal; the
+  /// As on main, a phone's bar has no plain "New goal" on Learn, whose goal box starts a goal; the
   /// iPad's bar and sidebar keep it.
   private var showsGoalSwitcher: Bool {
-    guard router.selectedTab == .today, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
+    guard router.selectedTab == .learn, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
       let summary = learner.summary.value
     else {
       return true
@@ -351,7 +351,8 @@ struct GoalSwitcher: View {
   var activeOnly = false
 
   private var nameWidth: CGFloat {
-    shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
+    guard shownGoal != nil else { return maxTitleWidth }
+    return max(44, maxTitleWidth - markWidth - 4)
   }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
@@ -694,7 +695,7 @@ private struct WidthCap: Layout {
 private var startGoalTitle: Text {
   Text(
     "New goal", tableName: "Navigation",
-    comment: "Opens Today, where the learner starts a goal")
+    comment: "Opens Learn, where the learner starts a goal")
 }
 
 /// Nil for a goal under way with nothing to say of it: only an exam's last 30 days are counted.
@@ -731,5 +732,29 @@ extension EnvironmentValues {
     } else {
       false
     }
+  }
+}
+
+extension Components.Schemas.GoalNumber {
+  /// "27%", or "A1 27%" where it counts a language level's lessons.
+  var words: String {
+    let percent = goalProgressPercent(value)
+    guard let level, level != .unrecognized else { return percent }
+    return "\(level.rawValue) \(percent)"
+  }
+}
+
+struct GoalShare: View {
+  let progress: Components.Schemas.GoalNumber
+
+  var body: some View {
+    HStack(spacing: 4) {
+      GoalRing(share: progress.value, size: 14) {}
+      Text(verbatim: progress.words)
+    }
+    .typeStyle(.meta.weight(.semibold).monospacedDigit())
+    .foregroundStyle(.success)
+    .fixedSize()
+    .accessibilityElement(children: .combine)
   }
 }

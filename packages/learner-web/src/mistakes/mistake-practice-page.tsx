@@ -59,10 +59,10 @@ function getPracticeHref({ blockId, mockId, mockPage, skillId }: PracticeScope) 
   };
 }
 
-/** A run ends where it was opened from: Today for a day's block, a mock's result, or the notebook. */
+/** A run ends where it was opened from: Learn for a day's block, a mock's result, or the notebook. */
 function getBackHref({ blockId, mockPage }: PracticeScope): string {
   if (blockId) {
-    return "/today";
+    return "/learn";
   }
 
   return mockPage ? `/mock/${mockPage}` : "/mistakes";

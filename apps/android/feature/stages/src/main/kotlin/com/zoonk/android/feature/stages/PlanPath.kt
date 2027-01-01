@@ -1,0 +1,76 @@
+package com.zoonk.android.feature.stages
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.home.FoldChevron
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageSection
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.rowMarkSize
+
+/** Main's `PendingRedoSection`: the lessons the learner asked to study again. */
+@Composable
+internal fun PendingRedoSection(page: PlanPageState) {
+    PageSection(stringResource(R.string.plan_lessons_to_redo), Modifier.fillMaxWidth()) {
+        Column(Modifier.bleed(LIST_ITEM_INSET)) {
+            page.plan.pendingRedos.orEmpty().forEachIndexed { index, redo ->
+                if (index > 0) ListDivider()
+                ListRow(
+                    chevronSpace = true,
+                    headline = { Text(redo.lessonTitle) },
+                    leading = {
+                        Icon(
+                            painterResource(R.drawable.ic_replay),
+                            contentDescription = stringResource(R.string.tutor_deepen_redo),
+                            modifier = Modifier.size(rowMarkSize()),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Main's `FoldRow` for the chapters a list leaves out: the fold arrow in the mark column, then the words. With [open]
+ * it folds them away again, and TalkBack hears whether it's open.
+ */
+@Composable
+internal fun MoreChaptersRow(
+    text: String,
+    open: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val openWords = stringResource(if (open) R.string.disclosure_expanded else R.string.disclosure_collapsed)
+
+    ListRow(
+        modifier =
+            Modifier.semantics {
+                stateDescription = openWords
+                if (open) collapse { onClick().let { true } } else expand { onClick().let { true } }
+            },
+        headline = { Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        onClick = onClick,
+        chevron = false,
+        leading = { FoldChevron(open) },
+    )
+}
+
+internal val SHEET_MARGIN = 24.dp

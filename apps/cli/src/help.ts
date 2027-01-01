@@ -36,23 +36,18 @@ Disputed recordings
                                            base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
 
+Account repairs
+  staff repair-birth-year <userId> [--apply]
+                                           Whether the birth year this person gave keeps them from
+                                           publishing their page ("preview"). With --apply, clear
+                                           it, so they're asked again. Never prints the year.
+
 Release repairs
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
-  staff repair-language-plan-sizes [--apply]
-                                           List the language plans whose situations their sizing
-                                           stretched past the skill graph's lessons; with --apply,
-                                           put them back and lay out each path again, and lay out
-                                           again any other path out of date ("relaid"). Running it
-                                           again finds nothing left.
-  staff repair-language-plan-sizes <planId> --graph <languageSkillGraphId> [--apply]
-                                           The same for one plan it lists as unverified, whose own
-                                           skill graph a goal with the same answers replaced:
-                                           size it from the graph you name, the one that replaced
-                                           it. A graph sharing no situation leaves it unverified.
 
 Lessons to try
   staff write-sample-openings              Per app language, the openings the lessons to try would

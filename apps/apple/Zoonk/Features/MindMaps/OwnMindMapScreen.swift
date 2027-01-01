@@ -708,12 +708,7 @@ private struct MindMapNotDrawn: View {
         ))
     } else {
       SubscribeGate(
-        title: nil,
-        line: Text(
-          "You’ve used your mind maps. Subscribe to make this one now.", tableName: "MindMaps",
-          comment:
-            "Under “We haven't drawn this one yet”, when the learner has used their mind maps; the Subscribe button follows."
-        ))
+        title: nil, line: Text("You’ve used your mind maps", tableName: "Subscriptions"))
     }
   }
 }
@@ -782,24 +777,17 @@ private struct MindMapStop: View {
   /// The failed map Try again sends again.
   var retrying: OwnMindMap? = nil
 
+  private var resendable: OwnMindMap? {
+    retrying.flatMap { maker.missingMaterial == $0.id ? nil : $0 }
+  }
+
   var body: some View {
     ZoonkList {
       Section {
         PageHeader(title, supporting: line)
       }
 
-      if let retrying, maker.missingMaterial != retrying.id {
-        Section {
-          BusyButton(isBusy: maker.isRetrying) {
-            maker.retry(retrying, with: store, then: open)
-          } label: {
-            Text("Try again", tableName: "MindMaps", comment: "Retries")
-          }
-          .buttonStyle(.mainAction)
-          .controlSize(.large)
-          .listRowSeparator(.hidden)
-        }
-
+      if resendable != nil {
         if let failure = maker.failure {
           Section {
             MindMapMakeFailureLine(failure: failure)
@@ -820,6 +808,17 @@ private struct MindMapStop: View {
         }
 
         MindMapMakerBox(maker: maker, onMade: open)
+      }
+    }
+    .bottomBar {
+      if let resendable {
+        BusyButton(isBusy: maker.isRetrying) {
+          maker.retry(resendable, with: store, then: open)
+        } label: {
+          Text("Try again", tableName: "MindMaps", comment: "Retries")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
     }
     .lonePage()

@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { practiceCallSchema } from "../../view-models/language/language-view-contract";
+import { speakingTaskPreviewSchema } from "../exam-speaking/speaking-contract";
 import { languageConversationIntroSchema } from "./checkpoint-call-contract";
 import { speakingMockExamSchema } from "./conversation-contract";
 
@@ -27,19 +28,28 @@ export const callPageSchema = z
     activity: z
       .string()
       .optional()
-      .meta({
-        description:
-          "Speaking task activity to localize, with the official name in topics as a fallback",
-      }),
+      .meta({ deprecated: true, description: "The exam task's activity. Read `speakingTask`" }),
     call: practiceCallSchema,
     conversationId: uuidSchema().nullable(),
     intro: languageConversationIntroSchema.nullable(),
+    mock: speakingMockExamSchema
+      .nullable()
+      .meta({ description: "The exam a speaking mock is for; null for any other call" }),
     plusRequired: z.boolean(),
     previewId: uuidSchema()
       .nullable()
       .meta({ description: "Identity of the saved unit scenario at preview time" }),
+    speakingTask: speakingTaskPreviewSchema
+      .nullable()
+      .meta({ description: "The exam task the call practices; null for any other call" }),
     title: z.string(),
-    topics: z.array(z.string()),
+    topics: z
+      .array(z.string())
+      .meta({
+        deprecated: true,
+        description:
+          "A unit's objectives, or the exam task's or the mock's name. Read `speakingTask` or `mock`",
+      }),
   })
   .meta({ id: "CallPage" });
 export type CallPage = z.infer<typeof callPageSchema>;
@@ -62,6 +72,10 @@ export const unitCallsSchema = z
     call: practiceCallSchema,
     current: unitCallSchema.nullable(),
     earlier: z.array(unitCallSchema),
+    finished: z
+      .int()
+      .nonnegative()
+      .meta({ description: "How many finished calls the goal's history lists" }),
     goalId: uuidSchema(),
     hasPaper: z.boolean(),
     mock: speakingMockExamSchema.nullable(),
@@ -72,6 +86,10 @@ export type UnitCalls = z.infer<typeof unitCallsSchema>;
 export const callHistoryQuerySchema = z.object({ cursor: uuidSchema().optional() });
 const pastCallSchema = z
   .object({
+    activity: z
+      .string()
+      .nullable()
+      .meta({ description: "An exam task's activity to localize, whose official name is `title`" }),
     atLevel: z.int().nullable(),
     bandHigh: z.number().nullable(),
     bandLow: z.number().nullable(),

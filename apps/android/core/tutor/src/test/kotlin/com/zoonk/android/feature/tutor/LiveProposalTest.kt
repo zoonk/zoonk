@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.tutor
 
-import com.zoonk.android.feature.plan.planChange
+import com.zoonk.android.feature.stages.planChange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

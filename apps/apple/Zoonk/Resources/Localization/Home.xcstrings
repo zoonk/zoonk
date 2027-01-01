@@ -1,0 +1,525 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    ", done" : {
+      "comment" : "Said after a finished block's title"
+    },
+    ", skipped" : {
+      "comment" : "[block-status] Said after a skipped block's title"
+    },
+    "%@ is in your plan." : {
+      "comment" : "After an exam choice, the subject or list of subjects the learner picked"
+    },
+    "%lld days" : {
+      "comment" : "Beside “This week”: how many days the learner studied this week, as “3 days”.\nDays until the exam below the flag",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld left" : {
+      "comment" : "On a row of lessons, beside their cells: how many the learner has left, as in “2 left”.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld left"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A %@ test shows what you already know, so more of your time goes to what you need most. It never removes a subject." : {
+      "comment" : "What the Focus test is and why, on Learn; the argument is how long it takes, such as \"15 min\""
+    },
+    "Add your class material" : {
+      "comment" : "Asks for a class's material, since the teacher's test isn't published"
+    },
+    "Add your own material" : {
+      "comment" : "Onboarding mission step: upload notes or a document to a goal"
+    },
+    "After a few lessons" : {
+      "comment" : "Why an onboarding mission step can't be done yet: the plan hasn't reached it"
+    },
+    "Ask %@ a question" : {
+      "comment" : "Onboarding mission step; the argument is the buddy's name"
+    },
+    "Ask %@ something" : {
+      "comment" : "Mission: ask the buddy"
+    },
+    "Beat the Trickster" : {
+      "comment" : "[label] Name of the mission to beat the Trickster."
+    },
+    "Bring back" : {
+      "comment" : "Brings back a skipped mission step"
+    },
+    "Bring this mission back" : {
+      "comment" : "Brings back a skipped onboarding mission"
+    },
+    "Cancel" : {
+      "comment" : "Keeps the onboarding missions"
+    },
+    "Change your plan" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Check your connection and try again." : {
+      "comment" : "Learn failed to load"
+    },
+    "Check your language level" : {
+      "comment" : "Onboarding mission step: a language's level test"
+    },
+    "Check your level" : {
+      "comment" : "Onboarding mission step: a course's placement test"
+    },
+    "Choose a focus" : {
+      "comment" : "Onboarding mission step: pick what an exam plan focuses on"
+    },
+    "Continue" : {
+      "comment" : "Continues today's session"
+    },
+    "Couldn’t save. Check your connection and try again." : {
+      "comment" : "Resuming the goal failed"
+    },
+    "Counts toward a mission" : {
+      "comment" : "A block that moves today's missions"
+    },
+    "Courses" : {
+      "comment" : "Onboarding mission: courses"
+    },
+    "Daily missions start tomorrow instead." : {
+      "comment" : "What follows skipping every onboarding mission left"
+    },
+    "Daily missions start tomorrow." : {
+      "comment" : "Learn's missions row the day the learner finished or skipped every first mission"
+    },
+    "Do a new lesson" : {
+      "comment" : "Mission: a new lesson"
+    },
+    "Done" : {
+      "comment" : "[completion-status] A mission that's done"
+    },
+    "Exams" : {
+      "comment" : "Onboarding mission: exams"
+    },
+    "Face the Trickster" : {
+      "comment" : "Onboarding mission step: a fight with the Trickster, won or lost"
+    },
+    "Finish “%@”" : {
+      "comment" : "Mission: finish a stage"
+    },
+    "Finish a lesson" : {
+      "comment" : "Onboarding mission step"
+    },
+    "First steps" : {
+      "comment" : "Onboarding mission: set a goal and start it\nOnboarding missions"
+    },
+    "Get a quick explanation" : {
+      "comment" : "Onboarding mission step: ask a question explained in a few minutes"
+    },
+    "Get lessons" : {
+      "comment" : "Asks for the next lessons, which aren't written yet"
+    },
+    "Getting ready…" : {},
+    "Getting your next lessons ready…" : {},
+    "Have a call" : {
+      "comment" : "Mission: a practice call"
+    },
+    "Have a conversation" : {
+      "comment" : "Onboarding mission step: a practice call in the language"
+    },
+    "Languages" : {
+      "comment" : "[language-subject] Onboarding mission: learning a language"
+    },
+    "Lesson skipped" : {
+      "comment" : "A short notice after the learner skipped a lesson, beside an Undo button."
+    },
+    "Make a mind map" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Missions" : {
+      "comment" : "Learn's row of the day's missions"
+    },
+    "missionSkipped" : {
+      "comment" : "[mission-status] An onboarding mission the learner skipped",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Skipped"
+          }
+        }
+      }
+    },
+    "Mistakes notebook" : {
+      "comment" : "Opens the mistakes notebook"
+    },
+    "More" : {
+      "comment" : "[other-options] Opens the missions' menu"
+    },
+    "More options" : {},
+    "More options for %@" : {},
+    "Next" : {
+      "comment" : "[schedule-label] The day's next block"
+    },
+    "Not now" : {
+      "comment" : "Dismisses the ask for a document"
+    },
+    "Paste the text, or attach a file" : {
+      "comment" : "Placeholder for adding or replacing a goal's material"
+    },
+    "Paused" : {
+      "comment" : "[status] Learn's title while the learner's goal is paused."
+    },
+    "Practice" : {
+      "comment" : "[action] Mission: practice"
+    },
+    "Practice %@" : {
+      "comment" : "[mission] Mission: practice an area"
+    },
+    "Practice mistakes" : {
+      "comment" : "A block fixing mistakes"
+    },
+    "Practice pronunciation" : {
+      "comment" : "Mission: pronunciation"
+    },
+    "Practice writing" : {
+      "comment" : "Mission: write an essay"
+    },
+    "practiceMission" : {
+      "comment" : "[mission] Onboarding mission: practice, review and the Trickster",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice"
+          }
+        }
+      }
+    },
+    "practiceSubject" : {
+      "comment" : "A block practising one subject the learner chose. {subject} names it, like \"Percentages\".",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Practice: %@"
+          }
+        }
+      }
+    },
+    "Prepare for an exam" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Quick explanation" : {},
+    "Rematch" : {
+      "comment" : "A second go at the Trickster, the character a stage's fight is against"
+    },
+    "Rematch the Trickster" : {
+      "comment" : "Mission: a rematch"
+    },
+    "Resume" : {
+      "comment" : "Resumes the paused goal"
+    },
+    "reviewMission" : {
+      "comment" : "[mission] Mission: do the day's review",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Review"
+          }
+        }
+      }
+    },
+    "Revisit your mistakes" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Save a lesson" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Say %lld words again" : {
+      "comment" : "Mispronounced words due to be said again today",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Say %lld word again"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Say %lld words again"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "See your exam" : {
+      "comment" : "Opens the exam"
+    },
+    "Set a goal first" : {
+      "comment" : "Why an onboarding mission step needs a study goal of any kind"
+    },
+    "Skip" : {
+      "comment" : "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
+    },
+    "Skip a step" : {
+      "comment" : "Opens the steps of a mission to skip one"
+    },
+    "Skip all" : {
+      "comment" : "Skips every onboarding mission left; daily missions start tomorrow"
+    },
+    "Skip every mission?" : {
+      "comment" : "Asks before every onboarding mission left is skipped"
+    },
+    "Skip this call" : {},
+    "Skip this lesson" : {},
+    "Skip this mission" : {
+      "comment" : "Skips one onboarding mission"
+    },
+    "Skip this mock exam" : {},
+    "Skip this practice" : {
+      "comment" : "A menu item that skips a set of practice questions."
+    },
+    "Skip this review" : {
+      "comment" : "A menu item that skips a review of what the learner studied before."
+    },
+    "Skip this test" : {},
+    "Skip this writing" : {
+      "comment" : "A menu item that skips a written answer to an exam-style question."
+    },
+    "Start" : {
+      "comment" : "[start-button] Starts today's session"
+    },
+    "Start a course" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Start a course first" : {
+      "comment" : "Why a Courses mission step can't be done yet: the learner has no course goal"
+    },
+    "Start a language" : {
+      "comment" : "Onboarding mission step"
+    },
+    "Start a language first" : {
+      "comment" : "Why a Languages mission step can't be done yet: the learner has no language goal"
+    },
+    "Start an exam first" : {
+      "comment" : "Why an Exams mission step can't be done yet: the learner has no exam goal"
+    },
+    "Study tools" : {
+      "comment" : "Onboarding mission: the buddy, explanations, mind maps and more"
+    },
+    "Take a chapter test" : {
+      "comment" : "Onboarding mission step: test out of a chapter"
+    },
+    "Take the mock exam" : {
+      "comment" : "Mission: a mock exam"
+    },
+    "Take the test" : {},
+    "Thanks. We’re reading it now, and your plan will update in a few minutes." : {
+      "comment" : "After the learner uploaded the document research asked for"
+    },
+    "The Focus test shows what to study most." : {
+      "comment" : "Learn's suggestion of the Focus test, in one line"
+    },
+    "The Trickster" : {
+      "comment" : "A stage's fight, named by the character it's against"
+    },
+    "This week" : {
+      "comment" : "The week's header"
+    },
+    "Today" : {
+      "comment" : "The current day of the week"
+    },
+    "Undo" : {
+      "comment" : "Brings back the lesson just skipped\nUndoes a plan change the learner applied",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
+    "Upload a document" : {
+      "comment" : "Opens the ways to add the goal's official source"
+    },
+    "Upload the notice" : {
+      "comment" : "Opens the ways to add the exam notice"
+    },
+    "Upload the official guide" : {
+      "comment" : "Opens the ways to add a language certificate's official guide"
+    },
+    "Upload the official guide so your plan follows the real exam." : {
+      "comment" : "Why a language certificate's official guide is asked for"
+    },
+    "Upload the official notice so your plan follows the real exam." : {
+      "comment" : "Why the exam notice is asked for"
+    },
+    "Upload the official text or guide you study from so your lessons follow it." : {
+      "comment" : "Why the goal's official source is asked for"
+    },
+    "Upload your material" : {
+      "comment" : "Opens the ways to add a class's material"
+    },
+    "We couldn’t confirm your exam’s details" : {
+      "comment" : "What research found didn't match the exam"
+    },
+    "We couldn’t find the official guide" : {
+      "comment" : "Research found no official guide for a language certificate"
+    },
+    "We couldn’t find the official notice" : {
+      "comment" : "Research found no exam notice"
+    },
+    "We couldn’t find the official source" : {
+      "comment" : "Research found no official source for the goal"
+    },
+    "We couldn’t open the next step. Try again." : {
+      "comment" : "Opening the day's next step failed"
+    },
+    "We couldn’t open this step. Try again." : {
+      "comment" : "Under a step of the day, or a mission, that didn't open"
+    },
+    "What changed" : {
+      "comment" : "A change to the goal's sources"
+    },
+    "With an account" : {
+      "comment" : "Why an onboarding mission step can't be done by a guest"
+    },
+    "You can take the test from your plan." : {
+      "comment" : "After the learner dismissed Learn's suggestion of the Focus test"
+    },
+    "You didn’t finish setting this up." : {
+      "comment" : "Under a goal the learner typed and didn't confirm"
+    },
+    "You finished your %@ goal" : {
+      "comment" : "Learn for a finished goal"
+    },
+    "You finished your plan." : {},
+    "Your lessons" : {
+      "comment" : "Opens the learner’s lessons"
+    },
+    "Your teacher’s test isn’t published anywhere. Upload the slides, notes or list of topics so your plan follows your class." : {
+      "comment" : "Why a class's material is asked for"
+    },
+    "Skip the Trickster" : {},
+    "Lessons from %@ are back on %@" : {
+      "comment" : "Title when a company paid for as many lessons as it wanted to this month. The first value is its name and the second the day it pays for lessons again, like “January 1”.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lessons from %1$@ are back on %2$@"
+          }
+        }
+      }
+    },
+    "%lld questions on what you’ve learned." : {
+      "comment" : "The review on the cover",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld question on what you’ve learned."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld questions on what you’ve learned."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add result" : {
+      "comment" : "Opens the exam to record a result"
+    },
+    "Add your result, or keep going from where you are." : {
+      "comment" : "Options after the exam"
+    },
+    "Back to Stage %lld" : {
+      "comment" : "Returns to the learner’s current stage"
+    },
+    "Finish the stage" : {
+      "comment" : "Mission"
+    },
+    "Learn" : {
+      "comment" : "Learn tab's title"
+    },
+    "Learn didn’t load" : {
+      "comment" : "Learn failed to load"
+    },
+    "Your exam is over" : {
+      "comment" : "After exam day"
+    },
+    "Keep going from where you are." : {
+      "comment" : "After reporting a result"
+    },
+    "See the checklist" : {
+      "comment" : "Opens the exam day checklist"
+    },
+    "“Think you know it? Show me.”" : {
+      "comment" : "The Trickster invites the learner to a fight"
+    },
+    "Practice your mistakes" : {
+      "comment" : "Opens today's mistakes practice"
+    },
+    "Back to %@" : {
+      "comment" : "Returns to the named page, such as Learn"
+    },
+    "Your next lessons" : {
+      "comment" : "Title over the button that gets the next lessons written"
+    },
+    "Skip topic" : {
+      "comment" : "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan."
+    },
+    "Topic skipped" : {
+      "comment" : "A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button."
+    }
+  },
+  "version" : "1.0"
+}

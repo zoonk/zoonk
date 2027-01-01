@@ -54,6 +54,11 @@ export async function prepareQuestionBlock({
   if (!firstAnsweredAt) {
     const itemIds = getBlockItemIds(payload);
 
+    // An answer to a lesson screen that nobody could check is never saved, so none may be here.
+    if (block.status === "active" && payload.screens?.length) {
+      return "emptyBlock";
+    }
+
     // An essay is never a session question, so a produce block would always count as empty.
     if (
       block.status === "active" &&

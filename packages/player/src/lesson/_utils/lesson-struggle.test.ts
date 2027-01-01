@@ -1,97 +1,77 @@
+import bikeGears from "@zoonk/core/fixtures/drawn-lessons/marchas-da-bicicleta.json";
 import { describe, expect, it } from "vitest";
-import {
-  answerCheck,
-  checkStep,
-  explanationStep,
-  workedExampleStep,
-} from "../_test-utils/lesson-steps";
+import { drawnLesson } from "../../preview/preview-drawn-lessons";
+import { answerCheck, checkStep, stepResult } from "../_test-utils/lesson-steps";
 import { lessonPlayerReducer } from "../lesson-player-reducer";
 import { type LessonPlayerAction, createInitialState } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
-import { getStruggleOffer } from "./lesson-struggle";
+import { getDrawnPlay, isDrawnBoard } from "./drawn-steps";
+import { isStruggling } from "./lesson-struggle";
 
-function withSkill(step: PlayableLibraryStep, skillId: string): PlayableLibraryStep {
-  return { ...step, skillId };
+const { steps } = drawnLesson(bikeGears);
+
+function getStep(isIt: (step: PlayableLibraryStep) => boolean): PlayableLibraryStep {
+  const step = steps.find((candidate) => isIt(candidate));
+
+  if (!step) {
+    throw new Error("The drawn lesson has no such screen");
+  }
+
+  return step;
 }
 
-function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]) {
+const drawnTry = getStep((step) => getDrawnPlay(step)?.kind === "try");
+const board = getStep((step) => isDrawnBoard(step));
+
+function play(screens: PlayableLibraryStep[], actions: LessonPlayerAction[]) {
   return actions.reduce(
     (state, action) => lessonPlayerReducer(state, action),
-    createInitialState({ hasMap: false, id: "lesson", steps }),
+    createInitialState({ hasMap: false, id: "lesson", steps: screens, targetLanguage: null }),
   );
 }
 
-const lesson = [
-  withSkill(explanationStep("idea"), "skill-a"),
-  withSkill(checkStep("first"), "skill-a"),
-  withSkill(checkStep("second"), "skill-a"),
-  withSkill(explanationStep("other"), "skill-b"),
-  withSkill(checkStep("third"), "skill-b"),
-];
+function answerBoard(pairs: Record<string, string>): LessonPlayerAction[] {
+  return [
+    {
+      answer: { answer: { kind: "assignment", pairs }, kind: "activity" },
+      stepId: board.id,
+      type: "selectAnswer",
+    },
+    { counts: true, result: stepResult(false), stepId: board.id, type: "checkResolved" },
+  ];
+}
 
-describe(getStruggleOffer, () => {
-  it("offers the idea's explanation right after two misses in a row on it", () => {
-    const once = play(lesson, [{ type: "continue" }, ...answerCheck("first", false)]);
+describe(isStruggling, () => {
+  it("offers help on a drawing after its second missed try, until a try works", () => {
+    const miss = { stepId: drawnTry.id, type: "drawnPlayed", works: false } as const;
+    const screens = [drawnTry, checkStep("next")];
 
-    expect(getStruggleOffer(once)).toBeNull();
+    expect(isStruggling(play(screens, [miss]))).toBe(false);
+    expect(isStruggling(play(screens, [miss, miss]))).toBe(true);
 
-    const twice = play(lesson, [
-      { type: "continue" },
-      ...answerCheck("first", false),
-      { type: "continue" },
-      ...answerCheck("second", false),
-    ]);
+    const worked = [miss, miss, { stepId: drawnTry.id, type: "drawnPlayed", works: true } as const];
 
-    expect(getStruggleOffer(twice)?.id).toBe("idea");
+    expect(isStruggling(play(screens, worked))).toBe(false);
 
-    expect(getStruggleOffer(lessonPlayerReducer(twice, { type: "continue" }))).toBeNull();
+    const nextMissed = [...worked, { type: "continue" } as const, ...answerCheck("next", false)];
+
+    expect(isStruggling(play(screens, nextMissed))).toBe(false);
   });
 
-  it("starts over after a right answer and ignores misses on different ideas", () => {
-    const recovered = play(lesson, [
-      { type: "continue" },
-      ...answerCheck("first", false),
-      { type: "continue" },
-      ...answerCheck("second", true),
-    ]);
+  it("counts each situation put in the wrong place first on a drawn lesson's last question", () => {
+    const right = {
+      "situation-1": "ending-3",
+      "situation-2": "ending-1",
+      "situation-3": "ending-3",
+      "situation-4": "ending-2",
+    };
 
-    expect(getStruggleOffer(recovered)).toBeNull();
-
-    const differentIdeas = play(lesson, [
-      { type: "continue" },
-      ...answerCheck("first", true),
-      { type: "continue" },
-      ...answerCheck("second", false),
-      { type: "continue" },
-      { type: "continue" },
-      ...answerCheck("third", false),
-    ]);
-
-    expect(getStruggleOffer(differentIdeas)).toBeNull();
-  });
-
-  it("offers the explanation after a question that opens the lesson, and none without one", () => {
-    const opensWithQuestion = [
-      withSkill(checkStep("try"), "skill-a"),
-      withSkill(workedExampleStep("example"), "skill-a"),
-    ];
-
-    const missedTwice = play(opensWithQuestion, [
-      ...answerCheck("try", false),
-      { type: "continue" },
-      { type: "continue" },
-      { type: "continue" },
-      { type: "continue" },
-      ...answerCheck("try", false),
-    ]);
-
-    expect(getStruggleOffer(missedTwice)?.id).toBe("example");
-
-    const noExplanation = play(
-      [checkStep("a"), checkStep("b")],
-      [...answerCheck("a", false), { type: "continue" }, ...answerCheck("b", false)],
+    expect(isStruggling(play([board], answerBoard({ ...right, "situation-1": "ending-1" })))).toBe(
+      false,
     );
 
-    expect(getStruggleOffer(noExplanation)).toBeNull();
+    const twoWrong = { ...right, "situation-1": "ending-1", "situation-4": "ending-3" };
+
+    expect(isStruggling(play([board], answerBoard(twoWrong)))).toBe(true);
   });
 });

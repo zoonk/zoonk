@@ -371,6 +371,27 @@ describe(proposeBrandChanges, () => {
     expect(Object.keys(COMPANY_CHANGES).toSorted()).toStrictEqual(operations.toSorted());
   });
 
+  it("neither tells a company's AI of a lesson's cover nor takes a change to it", async () => {
+    const world = await companyWorld();
+    await signInAs(world.owner);
+
+    const told = COMPANY_MODELS.brands.get("Lesson")?.find(({ operation }) => operation === "set");
+
+    expect(told?.fields).toContain("title");
+    expect(JSON.stringify(told)).not.toMatch(/cover|iconId|setTitle/u);
+
+    const results = await Promise.all(
+      [{ coverLine: "A line." }, { iconId: randomUUID() }, { setTitle: "A stage" }].map((set) =>
+        checkBrandChanges({
+          input: toInput({ id: world.lessonId, model: "Lesson", set }),
+          organizationId: world.organizationId,
+        }),
+      ),
+    );
+
+    expect(results).toMatchObject(results.map(() => ({ status: "invalid" })));
+  });
+
   it("refuses a batch whole when one change in it is another company's", async () => {
     const [world, other] = await Promise.all([companyWorld(), companyWorld()]);
     await signInAs(world.owner);

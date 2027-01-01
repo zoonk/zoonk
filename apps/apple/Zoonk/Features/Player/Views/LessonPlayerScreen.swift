@@ -10,7 +10,7 @@ final class LessonPlayerDependencies {
   let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
-  /// Starts a set's stop, as Today's tap does, and says what opens it.
+  /// Starts a set's stop, as Learn's tap does, and says what opens it.
   let startStop: @MainActor (StopPlace) async -> MutationResult<StudyDestination>
   private var lessons: [String: Resource<LessonLoad>] = [:]
 
@@ -47,10 +47,11 @@ final class LessonPlayerDependencies {
   func lesson(id: String, hostedAs host: LessonHost? = nil) -> Resource<LessonLoad> {
     let key = host.map { "\($0.title):\(id)" } ?? id
     // A lesson follows the learner's goals and active goal: a language plan's skipped activities, and
-    // the active goal's versions for a lesson in no plan.
+    // the active goal's versions for a lesson in no plan. A language lesson opens with the words due
+    // back, which every lesson, Review and notebook answer can move.
     return lessons.kept(key) {
       cache.resource(
-        audience: .viewer, domains: [.goals, .learningProfile, .lessonProgress(id)]
+        audience: .viewer, domains: [.goals, .learnerModel, .learningProfile, .lessonProgress(id)]
       ) { [api] session in
         let load = try await api.getLesson(id: id, token: session?.bearerToken)
         guard let host, case .ready(let lesson) = load else { return load }
@@ -66,7 +67,7 @@ final class LessonPlayerDependencies {
   }
 }
 
-/// What a host plays of a lesson: an explanation goes by its question's title, as Today names it,
+/// What a host plays of a lesson: an explanation goes by its question's title, as Learn names it,
 /// and leaves out the summary it shows as its recap.
 struct LessonHost: Sendable {
   let title: String
@@ -121,8 +122,8 @@ struct LessonPlayerScreen: View {
       lessonFinished: router.ratings.lessonFinished, runStarting: player.runStarting,
       blockId: blockId, opensStop: opensStop,
       opensElsewhere: { destination in
-        // What the stop opens instead starts from Today, as the tap would have opened it.
-        router.showRoot(of: .today)
+        // What the stop opens instead starts from Learn, as the tap would have opened it.
+        router.showRoot(of: .learn)
         router.openStudy(destination)
       })
   }
@@ -146,7 +147,7 @@ private struct LessonPlayerContent: View {
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
   /// reports no screen, as main's.
   let isHosted: Bool
-  @State private var answerOption: LessonAnswerOption?
+  @State private var answerOptions: [LessonAnswerOption] = []
   @State private var playing: PlayingSetKey.Playing?
   @State private var isLeaving = false
   @State private var reviewed = false
@@ -195,7 +196,7 @@ private struct LessonPlayerContent: View {
         )
         .toolbar(removing: isUnwritten ? .title : nil)
         .taskClose { closeButton }
-        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOptions = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
@@ -427,7 +428,7 @@ private struct LessonPlayerContent: View {
           if let goalID {
             router.open(.goalSetup(goalId: goalID))
           } else {
-            router.showRoot(of: .today)
+            router.showRoot(of: .learn)
           }
         }
     case .sessionRequired(let outline):
@@ -641,7 +642,7 @@ private struct LessonPlayerContent: View {
       .disabled(state.phase == .checking)
     }
 
-    answerOption?.button
+    LessonAnswerOptionItems(options: answerOptions)
 
     if let playing {
       PlayMenuItems(set: playing.set)
@@ -680,7 +681,7 @@ private struct LessonPlayerContent: View {
         Label {
           Text(LessonMapView.name)
         } icon: {
-          Image(systemName: LessonMapView.symbol)
+          Image(systemName: ActionIcon.mindMap.rawValue)
         }
       }
     }

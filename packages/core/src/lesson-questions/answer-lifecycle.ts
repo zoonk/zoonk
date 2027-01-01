@@ -181,6 +181,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
     question,
     questionId,
     revision,
+    suggestion,
   } = claimed.claim;
 
   const [tutor, learnerNames, reader] = await Promise.all([
@@ -216,6 +217,7 @@ export async function claimLessonQuestionAnswer(input: { questionId: string }) {
       reader,
       revision,
       shareAnswer,
+      suggestion,
     },
     status: "ready" as const,
   };

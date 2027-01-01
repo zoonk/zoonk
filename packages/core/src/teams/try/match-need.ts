@@ -1,4 +1,5 @@
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { READY_SITUATIONS, getReadyPage } from "../../practice/ready/ready-situations";
 import { listNearSubjects } from "../../requirements/laws-here";
 import { type LawCard, type RequirementPlace } from "../../requirements/requirement-contract";
 import { hasLessons, lawCards } from "../../requirements/requirements";
@@ -85,6 +86,17 @@ function findNamed(asked: Asked): LawCard | null {
   return pickCard(listNamed(asked.need), asked);
 }
 
+/** Somebody pressed one of our people on the site, which sends the practice's own title. */
+function findNamedTalk({ locale, need }: Asked): string | null {
+  const words = toPlainWords(need);
+
+  const ready = READY_SITUATIONS.find(
+    (one) => toPlainWords(getReadyPage(one, locale).page.title) === words,
+  );
+
+  return ready?.id ?? null;
+}
+
 /** Whoever pressed the course of one state said which state is theirs. One of several states says nothing yet. */
 export function findPickedState(need: string): { country: string; region: string } | null {
   const [place, ...others] = listNamed(need).flatMap(({ places }) => places);
@@ -103,6 +115,12 @@ export function matchNeed(asked: Asked): Matched | null {
 
   if (named) {
     return { cardId: named.id, kind: "law" };
+  }
+
+  const talked = findNamedTalk(asked);
+
+  if (talked) {
+    return { kind: "practice", readyId: talked };
   }
 
   if (isTheirOwn(asked.need)) {

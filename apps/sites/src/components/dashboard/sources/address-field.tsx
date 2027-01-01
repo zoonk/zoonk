@@ -60,6 +60,7 @@ export function AddressField({
           value={url}
         />
         {isMain ? (
+          // oxlint-disable-next-line zoonk/main-action-in-bar -- The field's own button, at its end.
           <EnterButton busy={busy} className="h-control" disabled={!typed} size="lg" type="submit">
             {action}
           </EnterButton>

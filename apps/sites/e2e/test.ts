@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { X509Certificate, createHash } from "node:crypto";
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { request as forward } from "node:http";
@@ -11,6 +12,12 @@ import { test as base } from "@zoonk/e2e/fixtures";
 export { expect } from "@zoonk/e2e/fixtures";
 
 const BAD_GATEWAY = 502;
+
+/** What Chromium's `--ignore-certificate-errors-spki-list` knows a certificate by. */
+function fingerprint(cert: Buffer) {
+  const key = new X509Certificate(cert).publicKey.export({ format: "der", type: "spki" });
+  return createHash("sha256").update(key).digest("base64");
+}
 
 function createCertificate() {
   const directory = mkdtempSync(join(tmpdir(), "zoonk-sites-"));
@@ -37,7 +44,9 @@ function createCertificate() {
 async function startEdge(target: string) {
   const { hostname, port } = new URL(target);
 
-  const server = createServer(createCertificate(), (incoming, outgoing) => {
+  const certificate = createCertificate();
+
+  const server = createServer(certificate, (incoming, outgoing) => {
     const upstream = forward(
       {
         headers: { ...incoming.headers, "x-forwarded-proto": "https" },
@@ -70,30 +79,31 @@ async function startEdge(target: string) {
       server.closeAllConnections();
       server.close();
     },
-    port: address.port,
+    launchArgs: [
+      `--host-resolver-rules=MAP * 127.0.0.1:${address.port}`,
+      // Playwright's `ignoreHTTPSErrors` instead makes Chromium fail some requests with
+      // ERR_TOO_MANY_RETRIES, and a page whose stylesheet fails reports React error 419.
+      `--ignore-certificate-errors-spki-list=${fingerprint(certificate.cert)}`,
+    ],
   };
 }
 
 /** Opens a company's address signed in with `cookie`, on the real host over HTTPS. */
 type VisitSite = (visit: { cookie: string; host: string }) => Promise<string>;
 
-export const test = base.extend<{ visitSite: VisitSite }, { edgePort: number }>({
-  contextOptions: async ({ contextOptions }, use) => {
-    await use({ ...contextOptions, ignoreHTTPSErrors: true });
-  },
-  edgePort: [
+export const test = base.extend<{ visitSite: VisitSite }, { edgeArgs: string[] }>({
+  edgeArgs: [
     // oxlint-disable-next-line eslint/no-empty-pattern -- Playwright requires destructuring pattern
     async ({}, use) => {
       const edge = await startEdge(process.env.E2E_BASE_URL ?? "");
-      await use(edge.port);
+      await use(edge.launchArgs);
       edge.close();
     },
     { scope: "worker" },
   ],
   launchOptions: [
-    async ({ edgePort, launchOptions }, use) => {
-      const rule = `--host-resolver-rules=MAP * 127.0.0.1:${edgePort}`;
-      await use({ ...launchOptions, args: [...(launchOptions.args ?? []), rule] });
+    async ({ edgeArgs, launchOptions }, use) => {
+      await use({ ...launchOptions, args: [...(launchOptions.args ?? []), ...edgeArgs] });
     },
     { scope: "worker" },
   ],

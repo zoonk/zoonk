@@ -76,6 +76,7 @@ const PIECES = {
     show: "[data-slot=activity-canvas] ul",
     view: store("earth"),
   },
+  learn: { pad: 16, show: slots("stage-heading", "cover"), view: "plan-learn-anything" },
   missed: {
     height: 961,
     pad: 14,
@@ -104,7 +105,6 @@ const PIECES = {
     show: slots("first-set"),
     view: { en: store("ready.plan"), pt: store(`ready.${MARKET.pt}`) },
   },
-  today: { pad: 16, show: slots("today-path-stage", "today-set"), view: "plan-learn-anything" },
   tutor: { pad: 16, range: [0, 2], show: slots("message"), view: store("tutor") },
   verdict: { pad: 12, show: slots("verdict-bar"), view: store("lesson") },
 } as const satisfies Record<string, Piece>;

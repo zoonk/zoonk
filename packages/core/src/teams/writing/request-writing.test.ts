@@ -3,32 +3,23 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { settleHold } from "../../brands/billing/charges";
 import { endWork } from "../_test-utils/end-work";
+import { leaveOneNaming, makeOwnTraining } from "../_test-utils/own-training";
 import { payingTeam, readMonth } from "../_test-utils/paying-team";
 import { makeCourse, readHolds } from "../_test-utils/teams-courses";
 import { makeCompany } from "../_test-utils/teams-world";
 import { systemDb } from "../access/system-db";
 import { type WritingPayer } from "../jobs";
-import { addEdition, createTraining } from "../trainings/create-training";
+import { addEdition } from "../trainings/create-training";
 import { holdNamedLessons } from "./hold-named-lessons";
-import { findPayer, requestCourseWriting, requestWriting } from "./request-writing";
+import { findPayer, requestNaming, requestWriting } from "./request-writing";
 
 function listOwed(userId: string) {
   return db.query.followUps.findMany({ where: { kind: "teams", userId } });
 }
 
-async function makeTraining(organizationId: string) {
-  const course = await makeCourse({ contentStatus: "pending", organizationId });
+type Training = Awaited<ReturnType<typeof makeOwnTraining>>;
 
-  const made = await db.transaction((tx) =>
-    createTraining(tx, { course: { id: course.courseId }, organizationId, title: "Refunds" }),
-  );
-
-  return { ...course, trainingId: made.status === "created" ? made.trainingId : "" };
-}
-
-type Training = Awaited<ReturnType<typeof makeTraining>>;
-
-function write({
+function name({
   organizationId,
   training: { courseId, trainingId },
   userId,
@@ -39,12 +30,12 @@ function write({
 }) {
   return db.transaction(async (tx) => {
     const payer = await findPayer(tx, { organizationId, trainingId });
-    return requestCourseWriting(tx, { courseId, payer, userId });
+    return requestNaming(tx, { courseId, payer, trainingId, userId });
   });
 }
 
 async function askCourse({ organizationId }: { organizationId: string }, userId: string) {
-  return write({ organizationId, training: await makeTraining(organizationId), userId });
+  return name({ organizationId, training: await makeOwnTraining({ organizationId }), userId });
 }
 
 function askFor({
@@ -64,7 +55,7 @@ function askFor({
 describe(requestWriting, () => {
   it("puts a company's lessons on its bill, each with a hold its run carries", async () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    const { lessonIds, trainingId } = await makeTraining(organizationId);
+    const { lessonIds, trainingId } = await makeOwnTraining({ organizationId });
 
     const asked = await db.transaction(async (tx) => {
       const payer = await findPayer(tx, { organizationId, trainingId });
@@ -89,26 +80,31 @@ describe(requestWriting, () => {
     ]);
   });
 
-  it("sets money aside once for a course asked again, by anybody, while its lessons are being named", async () => {
+  it("names a course once however many ask, on us, and again once that ended without names", async () => {
     const [{ organizationId }, first, second] = await Promise.all([
       payingTeam(),
       userFixture(),
       userFixture(),
     ]);
 
-    const training = await makeTraining(organizationId);
-    const ask = (userId: string) => write({ organizationId, training, userId });
+    const training = await makeOwnTraining({ organizationId });
+    const ask = (userId: string) => name({ organizationId, training, userId });
 
-    await expect(ask(first.id)).resolves.toStrictEqual({ status: "owed" });
-    await expect(ask(first.id)).resolves.toStrictEqual({ status: "owed" });
-    await expect(ask(second.id)).resolves.toStrictEqual({ status: "owed" });
-    await expect(readHolds(organizationId)).resolves.toHaveLength(1);
+    await expect(
+      Promise.all([ask(first.id), ask(first.id), ask(second.id)]),
+    ).resolves.toStrictEqual(Array.from({ length: 3 }, () => ({ status: "owed" })));
+
+    const listNamings = async () =>
+      [...(await listOwed(first.id)), ...(await listOwed(second.id))].length;
+
+    await expect(listNamings()).resolves.toBe(1);
 
     const { courseId, trainingId } = training;
     await endWork(systemDb(db, organizationId), { courseId, organizationId, trainingId });
     await ask(second.id);
 
-    await expect(readHolds(organizationId)).resolves.toHaveLength(2);
+    await expect(listNamings()).resolves.toBe(2);
+    await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
   });
 
   it("lets a second company pay for a lesson of ours after the first one's writing failed", async () => {
@@ -159,7 +155,7 @@ describe(requestWriting, () => {
       userFixture(),
     ]);
 
-    const { lessonIds } = await makeTraining(other.organizationId);
+    const { lessonIds } = await makeOwnTraining({ organizationId: other.organizationId });
 
     await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
       status: "notFound",
@@ -172,7 +168,7 @@ describe(requestWriting, () => {
       userFixture(),
     ]);
 
-    const { lessonIds } = await makeTraining(organizationId);
+    const { lessonIds } = await makeOwnTraining({ organizationId });
 
     await expect(askFor({ lessonIds, organizationId, userId: user.id })).resolves.toStrictEqual({
       status: "limitFull",
@@ -195,7 +191,7 @@ describe(requestWriting, () => {
   });
 });
 
-describe(requestCourseWriting, () => {
+describe(requestNaming, () => {
   it("writes one free course for somebody alone: once for the company, once for the account", async () => {
     const [first, second, user, friend] = await Promise.all([
       makeCompany(),
@@ -213,7 +209,7 @@ describe(requestCourseWriting, () => {
     await expect(askCourse(taken, friend.id)).resolves.toStrictEqual({ status: "freeUsed" });
 
     await expect(listOwed(user.id)).resolves.toMatchObject([
-      { input: { holdId: null, job: "writeCourse", payer: { kind: "free" } } },
+      { input: { job: "nameCourse", payer: { kind: "free" } } },
     ]);
   });
 
@@ -222,13 +218,13 @@ describe(requestCourseWriting, () => {
     const user = await userFixture();
 
     const [free, other, spanish] = await Promise.all([
-      makeTraining(organizationId),
-      makeTraining(organizationId),
+      makeOwnTraining({ organizationId }),
+      makeOwnTraining({ organizationId }),
       makeCourse({ contentStatus: "pending", language: "es", organizationId }),
     ]);
 
     const { trainingId } = free;
-    await write({ organizationId, training: free, userId: user.id });
+    await name({ organizationId, training: free, userId: user.id });
 
     await db.transaction((tx) =>
       addEdition(tx, { course: { id: spanish.courseId }, organizationId, trainingId }),
@@ -258,8 +254,32 @@ describe(requestCourseWriting, () => {
     ]);
 
     await expect(
-      write({ organizationId, training: { ...spanish, trainingId }, userId: user.id }),
+      name({ organizationId, training: { ...spanish, trainingId }, userId: user.id }),
     ).resolves.toStrictEqual({ status: "freeUsed" });
+  });
+
+  it("counts every try at the free course, so one that keeps failing stops at the day's limit", async () => {
+    const { organizationId } = await makeCompany();
+
+    const [user, training] = await Promise.all([
+      userFixture(),
+      makeOwnTraining({ organizationId }),
+    ]);
+
+    const { courseId, trainingId } = training;
+
+    const failToName = async () => {
+      const answer = await name({ organizationId, training, userId: user.id });
+      await endWork(systemDb(db, organizationId), { courseId, organizationId, trainingId });
+      return answer;
+    };
+
+    await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
+
+    await leaveOneNaming({ organizationId, trainingId });
+
+    await expect(failToName()).resolves.toStrictEqual({ status: "owed" });
+    await expect(failToName()).resolves.toStrictEqual({ status: "namedEnough" });
   });
 
   it("never writes another company's course, and sets nothing aside for it", async () => {
@@ -269,10 +289,10 @@ describe(requestCourseWriting, () => {
       userFixture(),
     ]);
 
-    const theirs = await makeTraining(other.organizationId);
+    const theirs = await makeOwnTraining({ organizationId: other.organizationId });
 
     await expect(
-      write({ organizationId, training: theirs, userId: user.id }),
+      name({ organizationId, training: theirs, userId: user.id }),
     ).resolves.toStrictEqual({ status: "notFound" });
 
     await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
@@ -281,7 +301,7 @@ describe(requestCourseWriting, () => {
 
   it("writes nothing more of a course somebody put away while it waited for room", async () => {
     const [{ organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    const { courseId, trainingId } = await makeTraining(organizationId);
+    const { courseId, trainingId } = await makeOwnTraining({ organizationId });
 
     await db
       .update(tables.teamsTrainings)
@@ -300,14 +320,17 @@ describe(requestCourseWriting, () => {
     await expect(readHolds(organizationId)).resolves.toStrictEqual([]);
   });
 
-  it("is on the bill of a company with a plan, and leaves its free course alone", async () => {
+  it("leaves the free course of a company with a plan alone", async () => {
     const [{ db: client, organizationId }, user] = await Promise.all([payingTeam(), userFixture()]);
-    await write({ organizationId, training: await makeTraining(organizationId), userId: user.id });
 
-    const [hold] = await readHolds(organizationId);
+    await name({
+      organizationId,
+      training: await makeOwnTraining({ organizationId }),
+      userId: user.id,
+    });
 
     await expect(listOwed(user.id)).resolves.toMatchObject([
-      { input: { holdId: hold?.id, payer: { kind: "company", organizationId } } },
+      { input: { payer: { kind: "company", organizationId } } },
     ]);
 
     await expect(client.query.teamsCompanies.findFirst()).resolves.toMatchObject({

@@ -52,6 +52,7 @@ export function GuestSignUpLink({ signUpHref }: { signUpHref: string }) {
   return (
     <PendingLink
       className={ONBOARDING_ACTION_LINK_CLASS.other}
+      data-sign-up=""
       href={signUpHref}
       icon={<UserPlusIcon aria-hidden="true" />}
     >

@@ -42,7 +42,7 @@
 - “followers” (of a company): “te suivent”, never “abonnés”, who are paying subscribers
 - “claim” (a company's page, by proving the website is theirs): “revendiquer”; “take down” (a page): “retirer”
 - “owner” / “admin” (of a company's page): “propriétaire” / “administrateur”
-- On a company's bill, “finished lesson”: “leçon terminée”; “AI usage”: “utilisation de l’IA”; “billing month”: “mois de facturation”
+- On a company's bill, “completed lesson”: “leçon terminée”; “AI usage”: “utilisation de l’IA”; “billing month”: “mois de facturation”
 - “approve” (a change someone suggested): “approuver”; “turn down”: “rejeter”
 - “cancel” (a subscription): “résilier”, never “annuler”
 - “record” (of a domain): “enregistrement”, never “données”; a company's “job”: “offre d’emploi”
@@ -65,7 +65,6 @@
 - “fight” (against the Trickster): “combat”; “Fights won”: “Combats remportés”
 - “Broken” / “Held” (shield): “Brisé” / “A tenu”
 - “Stage” (the plan’s numbered part, “Stage 2”): “phase” (“Phase 2”), not “étape”
-- “Beat” a stage of the plan, as in a game: “réussir” (“Réussir 5 phases”), never “terminer”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “Examen blanc”, not “simulation”
 - “Fading” (needs review): “À revoir”
 - “Overview” (course level): “Vue d’ensemble”

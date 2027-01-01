@@ -3,6 +3,7 @@ import { type Goal } from "@zoonk/db";
 import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { readReadingScripts } from "../../../learner/facts/reading-scripts";
 import { getLearnerSession } from "../../../users/get-session";
+import { inDefaultScript } from "../in-default-script";
 import { type Reader, inReaderScript } from "./in-reader-script";
 import { getReaderScript, loadReadingScripts } from "./reader-script";
 
@@ -42,5 +43,8 @@ export async function inSessionReadingScript<T>(value: T, language: string | nul
   }
 
   const session = await getLearnerSession();
-  return session ? inLearnerScript(value, { language, userId: session.user.id }) : value;
+
+  return session
+    ? inLearnerScript(value, { language, userId: session.user.id })
+    : inDefaultScript(value, language);
 }

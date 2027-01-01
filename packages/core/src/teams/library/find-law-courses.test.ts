@@ -65,7 +65,7 @@ describe("a course on a law, for whoever types what they need in their own words
     );
 
     expect(everything?.required).toStrictEqual([
-      { cardId: FOOD, id: null, taught: "here", title: TITLE },
+      { cardId: FOOD, id: null, picture: null, taught: "here", title: TITLE },
     ]);
 
     expect(sortTeamNeed).not.toHaveBeenCalled();
@@ -131,6 +131,8 @@ describe("a course on a law, for whoever types what they need in their own words
     const world = await makeBakery();
     await world.db.delete(tables.teamsWorks);
     await world.db.delete(tables.teamsAssignments);
+    await world.db.update(tables.teamsSituations).set({ state: "retired" });
+    await world.db.update(tables.teamsTrainings).set({ state: "retired" });
 
     await world.db
       .insert(tables.teamsHistories)
@@ -139,12 +141,12 @@ describe("a course on a law, for whoever types what they need in their own words
     const see = () => ask(world, { capability: seeDayOne });
 
     await expect(see()).resolves.toMatchObject({
-      data: { law: { cardId: FOOD, title: TITLE, trainingId: null } },
+      data: { ready: { cardId: FOOD, kind: "law", title: TITLE, trainingId: null } },
     });
 
     const trainingId = await addFood(world);
 
-    await expect(see()).resolves.toMatchObject({ data: { law: { trainingId } } });
+    await expect(see()).resolves.toMatchObject({ data: { ready: { trainingId } } });
   });
 
   it("leaves the company's own way of doing it to whoever reads the whole sentence", async () => {

@@ -1,27 +1,27 @@
 "use client";
 
+import { toFacePerson } from "@/components/look/to-face-person";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type SeenPractice } from "@zoonk/core/practice/see-practice";
-import { RadioChips } from "@zoonk/learn/_components/choice-chips";
-import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { type ShownPerson } from "@zoonk/core/teams/people/person-look-contract";
+import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { TaskFrame, TaskMainButton } from "@zoonk/learn/shell/task-frame";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { EyeIcon } from "lucide-react";
+import { getFirstName } from "@zoonk/utils/first-name";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { showAction } from "./practice-actions";
-import { QuietLine } from "./practice-parts";
 import { ShownWords } from "./shown-words";
 import { usePracticeAction } from "./use-practice-action";
 
+/** Who gets it, as in any message: a face, what they get under it, and Send. */
 export function ShowScreen({
   company,
   people,
-  practice: { lines, title },
+  practice: { end, lines, person },
   runId,
 }: {
   company: string;
-  people: readonly { id: string; name: string }[];
+  people: readonly ShownPerson[];
   practice: SeenPractice;
   runId: string;
 }) {
@@ -29,64 +29,60 @@ export function ShowScreen({
   const send = usePracticeAction();
   const [toId, setToId] = useState(people[0]?.id ?? null);
   const to = people.find(({ id }) => id === toId);
+  const name = to && getFirstName(to.name);
+  const how = end && end.how !== "danger" && end.how !== "dropped" ? end.how : "personLeft";
 
   return (
     <TaskFrame
       exitHref={getCompanyPath(company, `/practice/run/${runId}`)}
       footer={
-        to && (
+        name && (
           <TaskMainButton
             busy={send.isBusy}
             onClick={() => send.run(() => showAction({ company, runId, toId: to.id }))}
           >
             {t({
-              description: "A button. Shows one practice to a colleague. {name} is the colleague.",
-              message: "Show it to {name}",
-              values: { name: to.name },
+              description:
+                "A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
+              message: "Send to {name}",
+              values: { name },
             })}
           </TaskMainButton>
         )
       }
-      headerTitle={title}
     >
-      <h1 className="text-title text-balance">{t("Who can read this?")}</h1>
-
-      {to ? (
-        <RadioChips
-          label={t({
-            description: "Names a choice, for screen readers: which colleague reads a practice.",
-            message: "Who sees it",
-          })}
-          onPick={setToId}
-          options={people.map((person) => ({
-            label: (
-              <>
-                <PersonAvatar person={person} />
-                {person.name}
-              </>
-            ),
-            value: person.id,
-          }))}
-          value={toId}
-        />
-      ) : (
-        <p>{t("Nobody leads your team here yet")}</p>
-      )}
-
-      {to && (
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-title text-balance">
+          {name
+            ? t({
+                description: "Over the colleagues somebody can show one of their practices to.",
+                message: "Who do you show it to?",
+              })
+            : t("Nobody leads your team here yet")}
+        </h1>
+        {name && (
+          <p className="text-muted-foreground text-sm">
+            {t("Only {name} reads it, for 30 days. You can take it back.", { name })}
+          </p>
+        )}
+      </header>
+      {name && (
         <>
-          <QuietLine icon={<EyeIcon aria-hidden="true" />}>
-            {t("Only {name} reads it, for 30 days. You can take it back", { name: to.name })}
-          </QuietLine>
-          <section className="flex flex-col gap-4">
-            <PageSectionTitle>
-              {t({
-                description: "Title over the lines of a practice a colleague will read.",
-                message: "What they get",
-              })}
-            </PageSectionTitle>
-            <ShownWords answerLine={null} lines={lines.filter(({ isDropped }) => !isDropped)} />
-          </section>
+          <FaceWall>
+            {people.map((one) => (
+              <FaceWallPerson
+                isPicked={one.id === toId}
+                key={one.id}
+                label={getFirstName(one.name)}
+                open={{ onClick: () => setToId(one.id) }}
+                person={toFacePerson(one)}
+              />
+            ))}
+          </FaceWall>
+          <ShownWords
+            answerLine={null}
+            words={{ how, lines: lines.filter(({ isDropped }) => !isDropped), person }}
+          />
         </>
       )}
     </TaskFrame>

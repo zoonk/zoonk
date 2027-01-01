@@ -7,8 +7,10 @@ import { useEffect } from "react";
 import { getCourseHref } from "../../data/courses/course-href";
 import { useReminderAskActions } from "../../lib/reminders/use-reminder-ask-actions";
 import { useAcceptNextLevel } from "../../lib/session/use-accept-next-level";
+import { certificateTestHref } from "../../lib/skill-test/skill-test-href";
 import { wearBuddyGlassesAction } from "../../settings/appearance-actions";
 import { markCertificateShownAction } from "../learn/certificate-actions";
+import { useLearnerSite } from "../learn/learner-site";
 import { markMilestoneShownAction } from "../learn/milestone-actions";
 import { LazyStoryUpNext, storyUpNext } from "./lazy-story-up-next";
 
@@ -24,6 +26,7 @@ export function LearnerStoryHost({
 }) {
   const acceptNextLevel = useAcceptNextLevel();
   const reminder = useReminderAskActions();
+  const { company } = useLearnerSite();
 
   useEffect(() => {
     void storyUpNext.load();
@@ -37,6 +40,7 @@ export function LearnerStoryHost({
     markMilestoneShown: (milestoneId) => void markMilestoneShownAction(milestoneId),
     reminder,
     renderUpNext: (input) => <LazyStoryUpNext {...input} />,
+    skillTestPath: company ? undefined : certificateTestHref,
     soundsEnabled,
     wearGlasses: buddy ? wearBuddyGlassesAction : undefined,
   };

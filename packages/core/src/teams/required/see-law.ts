@@ -1,6 +1,7 @@
 import { type Filter, foundRow } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { asksStateFor } from "../../requirements/law-views";
 import { findLawHere, isLawIn, readLawName, readWhom } from "../../requirements/laws-here";
 import { type LawCard } from "../../requirements/requirement-contract";
@@ -10,6 +11,7 @@ import { type Place, readAs } from "../../requirements/where";
 import { defineTeamsRead } from "../access/define-teams-capability";
 import { type Reads } from "../access/open-door";
 import { notThere } from "../access/teams-answer";
+import { PICTURED_TRAINING, readPictures } from "../pictures/read-pictures";
 import { lawSchema, readLaw } from "./_utils/read-law";
 import { readPlaceCode, toPlace } from "./law-reader";
 import { findOurTrainings } from "./our-trainings";
@@ -73,6 +75,7 @@ export const seeLaw = defineTeamsRead({
     asksRegionOf: z.string().nullable(),
     name: wordsSchema,
     notForHere: notForHereSchema,
+    picture: lessonIconSchema.nullable(),
     trainingId: uuidSchema().nullable(),
     whom: wordsSchema,
   }),
@@ -87,7 +90,7 @@ export const seeLaw = defineTeamsRead({
     const [company, training, ours] = await Promise.all([
       db.query.teamsCompanies.findFirst().then(foundRow),
       db.query.teamsTrainings.findFirst({
-        columns: { id: true },
+        columns: { ...PICTURED_TRAINING, id: true },
         where: { cardId, state: { ne: "retired" } },
       }),
       findOurTrainings(),
@@ -95,12 +98,15 @@ export const seeLaw = defineTeamsRead({
 
     const place = code ? readPlaceCode(code) : toPlace(company);
     const law = findLawHere(card, place);
+    const shown = training ?? { cardId, iconId: null };
+    const pictureOf = await readPictures([shown]);
 
     return {
       ...readLaw(card, { ours, reader: readAs(card, { place }) }),
       asksRegionOf: law.kind === "askRegion" || asksStateFor(card, place) ? place.country : null,
       name: readLawName(card, place),
       notForHere: await readNotForHere(db, { card, place }),
+      picture: pictureOf(shown),
       trainingId: training?.id ?? null,
       whom: readWhom(card, place),
     };

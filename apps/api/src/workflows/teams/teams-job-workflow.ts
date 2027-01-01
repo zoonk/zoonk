@@ -4,9 +4,9 @@ import { checkCourse } from "./check-course";
 import { finishWaiting } from "./finish-waiting";
 import { giveToAll } from "./give-to-all";
 import { movePeopleOfList } from "./move-people";
+import { nameCourse } from "./name-course";
 import { sendDueMessages } from "./send-due-messages";
 import { testSituation } from "./test-situation";
-import { writeCourse } from "./write-course";
 import { writeLanguage } from "./write-language";
 import { writeAskedLessons } from "./write-lessons";
 import { writeWords } from "./write-words";
@@ -34,8 +34,8 @@ export async function teamsJobWorkflow(job: TeamsJob): Promise<void> {
       return giveToAll(job);
     case "checkCourse":
       return checkCourse(job);
-    case "writeCourse":
-      return writeCourse(job);
+    case "nameCourse":
+      return nameCourse(job);
     case "writeLanguage":
       return writeLanguage(job);
     case "writeLessons":

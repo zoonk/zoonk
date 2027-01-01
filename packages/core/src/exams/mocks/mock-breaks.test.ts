@@ -200,7 +200,7 @@ describe("a mock with the notice's breaks, tools and penalty", () => {
     const alternative = await itemFixture({
       content: choiceItemContent(),
       examBlueprintId: mock.examBlueprintId,
-      mockOnly: true,
+      heldFor: "mock",
       skillId: chosenItem.skillId,
     });
 

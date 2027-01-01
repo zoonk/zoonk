@@ -34,52 +34,63 @@ fun TextItemRow(
     menuNote: String? = null,
     leading: @Composable () -> Unit,
 ) {
-    var isMenuOpen by rememberSaveable { mutableStateOf(false) }
-
     ListRow(
         headline = { Text(text, color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified) },
         modifier = modifier,
         leading = leading,
-        trailing = {
-            Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
-                MoreButton(
-                    onClick = { isMenuOpen = true },
-                    contentDescription = stringResource(R.string.memory_fact_options, text),
-                    enabled = enabled,
-                    quiet = true,
-                )
-                DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
-                    if (menuNote != null) {
-                        Text(
-                            text = menuNote,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.memory_edit)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
-                        onClick = {
-                            isMenuOpen = false
-                            onEdit()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.memory_delete)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
-                        colors =
-                            MenuDefaults.itemColors(
-                                textColor = MaterialTheme.colorScheme.error,
-                                leadingIconColor = MaterialTheme.colorScheme.error,
-                            ),
-                        onClick = {
-                            isMenuOpen = false
-                            onDelete()
-                        },
-                    )
-                }
-            }
-        },
+        trailing = { RowMenu(text, onEdit, onDelete, enabled = enabled, note = menuNote) },
     )
+}
+
+/** The "⋯" at the end of a row the learner can change: its menu edits what the row [name]s, in the words of [edit], or deletes it. */
+@Composable
+fun RowMenu(
+    name: String,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    edit: String = stringResource(R.string.memory_edit),
+    enabled: Boolean = true,
+    note: String? = null,
+) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+
+    Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
+        MoreButton(
+            onClick = { isOpen = true },
+            contentDescription = stringResource(R.string.memory_fact_options, name),
+            enabled = enabled,
+            quiet = true,
+        )
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            if (note != null) {
+                Text(
+                    text = note,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(edit) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+                onClick = {
+                    isOpen = false
+                    onEdit()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.memory_delete)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+                colors =
+                    MenuDefaults.itemColors(
+                        textColor = MaterialTheme.colorScheme.error,
+                        leadingIconColor = MaterialTheme.colorScheme.error,
+                    ),
+                onClick = {
+                    isOpen = false
+                    onDelete()
+                },
+            )
+        }
+    }
 }

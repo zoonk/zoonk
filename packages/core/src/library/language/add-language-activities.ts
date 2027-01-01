@@ -9,8 +9,7 @@ import {
 } from "../lessons/add-lesson-activities";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { safeParseStepContent } from "../steps/contract/step-contract";
-import { cleanLanguageActivities } from "./_utils/clean-language-lesson";
-import { buildLanguageActivities } from "./_utils/language-lesson-activities";
+import { prepareDraftScreens } from "./_utils/draft-screens";
 import { readLanguageLessonInputs } from "./_utils/language-lesson-inputs";
 import {
   describeLanguageDraft,
@@ -166,55 +165,6 @@ export async function writeLanguageDraft({
   };
 }
 
-function prepareScreens(
-  lesson: StoredLanguageLesson,
-  targetLanguage: string,
-  written: Extract<LanguageDraftState, { stage: "languageCheck" }>["written"],
-) {
-  const taught = taughtSentences(lesson);
-
-  const built = buildLanguageActivities({
-    content: {
-      ...cleanLanguageActivities(written, targetLanguage),
-      sentences: taught.map(({ sentence, ...row }) => ({
-        ...row,
-        ...sentence,
-        speakingPrompt: null,
-      })),
-    },
-    targetLanguage,
-  });
-
-  const dropped = Object.entries(built).flatMap(([template, { issues }]) =>
-    issues.length > 0 ? [`The ${template} was left out: ${issues.join("; ")}`] : [],
-  );
-
-  const activities = {
-    ...(built.conversation.content ? { conversation: built.conversation.content } : {}),
-    ...(built.patternTable.content ? { patternTable: built.patternTable.content } : {}),
-  };
-
-  const byText = new Map(taught.map((row) => [row.sentence.sentence, row.sentenceId]));
-  const sentenceRef = (text: string) => byText.get(text) ?? text;
-
-  const newSentences = (activities.conversation ?? []).flatMap(({ sentence }) =>
-    byText.has(sentence.sentence)
-      ? []
-      : [
-          {
-            distractors: sentence.distractors,
-            explanation: sentence.explanation,
-            sentence: { romanization: sentence.romanization, sentence: sentence.sentence },
-            sentenceId: sentence.sentence,
-            translation: sentence.translation,
-            translationDistractors: sentence.translationDistractors,
-          },
-        ],
-  );
-
-  return { activities, dropped, newSentences, sentenceRef, taught };
-}
-
 /**
  * Places the written screens where new lessons have them, a new conversation in place of the one the
  * lesson has, checks them with the language lesson check, and returns the `setScreens` fix that
@@ -239,11 +189,11 @@ export async function checkLanguageDraft({
     stage: "done",
   });
 
-  const { activities, dropped, newSentences, sentenceRef, taught } = prepareScreens(
+  const { activities, dropped, newSentences, sentenceRef, taught } = prepareDraftScreens({
+    inputs,
     lesson,
-    inputs.targetLanguage,
-    state.written,
-  );
+    written: state.written,
+  });
 
   const { placed } = placeLanguageDraft({ activities, steps: lesson.steps });
 

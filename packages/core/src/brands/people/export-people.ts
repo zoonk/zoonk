@@ -6,6 +6,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { z } from "zod";
 import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { defineApprovedAction } from "../approvals/define-brand-action";
+import { followsOf } from "../following/_utils/follows-of";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { findBrandSubscription } from "../sites/subscription";
@@ -92,6 +93,7 @@ async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerso
         user: {
           columns: { email: true, name: true, username: true },
           with: {
+            follows: { columns: { id: true }, limit: 1, where: followsOf(organizationId) },
             goals: {
               ...PLAN_NAME_SELECT,
               limit: 1,
@@ -113,13 +115,13 @@ async function* readPeople(organizationId: string): AsyncGenerator<ExportedPerso
     });
 
     for (const row of rows) {
-      const { consentedAt, createdAt, followAgreedAt, followedAt, user, userId } = row;
+      const { consentedAt, createdAt, followAgreedAt, user, userId } = row;
       const { email, name, username } = toSharedAccount({ consentedAt, user });
       const [goal] = user.goals;
 
       yield {
         email,
-        follows: followedAt !== null,
+        follows: user.follows.length > 0,
         joinedAt: consentedAt ?? followAgreedAt ?? createdAt,
         learning: goal ? toPlanName(goal) : null,
         lessons: lessons.get(userId) ?? 0,

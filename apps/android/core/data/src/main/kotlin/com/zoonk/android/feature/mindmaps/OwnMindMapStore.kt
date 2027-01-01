@@ -206,7 +206,7 @@ class OwnMindMapStore(
         val written = MindMapRequestInput.Language.entries.firstOrNull { it.value == language } ?: MindMapRequestInput.Language.EN
         val input = MindMapRequestInput(clientKey, written, sourceIds.ifEmpty { null }, words)
         return asked(
-            cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
+            cache.request(invalidating = setOf(DataDomain.Allowance, DataDomain.OwnMindMaps), replacing = {
                 listOf(map[it.mindMap.id].replacing(it.mindMap))
             }) { api.request(it, input) },
         )
@@ -221,7 +221,7 @@ class OwnMindMapStore(
         clientKey: UUID,
     ): MindMapAsked? =
         asked(
-            cache.request(invalidating = setOf(DataDomain.Allowance), replacing = {
+            cache.request(invalidating = setOf(DataDomain.Allowance, DataDomain.OwnMindMaps), replacing = {
                 listOf(map[it.mindMap.id].replacing(it.mindMap))
             }) { api.retry(it, id, clientKey) },
         )
@@ -256,7 +256,7 @@ class OwnMindMapStore(
     /** Takes the map off the learner's list; a public map stays for everyone else. */
     suspend fun delete(id: UUID): MutationResult<Unit> =
         cache.save {
-            val result = cache.mutate { api.delete(it, id) }
+            val result = cache.mutate(invalidating = setOf(DataDomain.OwnMindMaps)) { api.delete(it, id) }
             if (result is MutationResult.Done) {
                 list.update { maps -> maps.copy(mindMaps = maps.mindMaps.filterNot { it.id == id }) }
                 map.invalidate { it == id }
@@ -285,7 +285,10 @@ class OwnMindMapStore(
     suspend fun saveLibrary(slug: String): MutationResult<OwnMindMap> =
         cache.save {
             val result =
-                cache.mutate(replacing = { listOf(map[it.id].replacing(it), librarySave[slug].replacing(LibraryMindMapSave(it.id))) }) {
+                cache.mutate(
+                    invalidating = setOf(DataDomain.OwnMindMaps),
+                    replacing = { listOf(map[it.id].replacing(it), librarySave[slug].replacing(LibraryMindMapSave(it.id))) },
+                ) {
                     api.saveLibrary(it, slug)
                 }
             if (result is MutationResult.Done) list.invalidate()

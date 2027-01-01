@@ -11,6 +11,13 @@ export type PlannerLesson = {
   lessonId: string;
   linkedSkillIds?: readonly string[];
   minutes: number;
+  /**
+   * Teaches signs of a language's script at the end of its chapter. It comes on top of the topic's
+   * size and keeps its place in the path, since each builds on the signs of the ones before.
+   */
+  reading?: true;
+  /** Ends its language chapter by playing what the other lessons taught (`listSituations`). */
+  scene?: true;
   skillIds: readonly string[];
   title: string;
 };

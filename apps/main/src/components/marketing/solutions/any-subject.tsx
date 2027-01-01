@@ -173,22 +173,20 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
         feature: "study-plan",
         headline: t.rich({
           description:
-            "On the Any subject page, over today's lessons in a plan. <em> marks the part on its own line.",
+            "On the Any subject page, over a few lessons of a plan. <em> marks the part on its own line.",
           message: "Then a whole course, <em>bit by bit.</em>",
           values: { em },
         }),
         lead: t("Tell us what you want to understand, and your plan starts from scratch."),
         scene: (
-          <Scene height={820} phone={560}>
+          <Scene height={820} phone={614}>
             <Piece
-              alt={t(
-                "Today’s lessons in a plan about quantum physics, the next one ready to start.",
-              )}
+              alt={t("A few lessons of a plan about quantum physics, the next one ready to start.")}
               at={[0, 110, 440, -3]}
-              name="planPhysics"
+              name="stagePhysics"
               phone={[30, 30, 320, -2]}
             />
-            <Cast at={[385, 440, 250, 6]} layer={4} name="zu-happy" phone={[248, 392, 138, 6]} />
+            <Cast at={[415, 450, 235, 6]} layer={4} name="zu-happy" phone={[248, 446, 138, 6]} />
           </Scene>
         ),
         tone: "blue",

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, type TransactionClient, asc, eq, foundRow, matching, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
+import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { getGoalStartLevel } from "../../library/curriculum/goal-course-level";
 import { goalOpeningSkillSchema } from "../../library/curriculum/opening-graph";
 import { parsePlanGraph } from "../../plans/path/plan-state";
@@ -74,9 +75,12 @@ export async function refreshReadyOpening(tx: TransactionClient, goalId: string)
   const details = isJsonObject(goal.details) ? goal.details : {};
   const saved = goalOpeningSkillSchema.safeParse(goal.openingSkill).data;
 
+  const startsPastFirst =
+    goal.kind === "language" && (await loadLanguageStart(goal, { db: tx })) === "A2";
+
   const fits =
     readCourseStart(details)?.chapterId ||
-    saved?.skill.level === getGoalStartLevel({ details, kind: goal.kind });
+    (!startsPastFirst && saved?.skill.level === getGoalStartLevel({ details, kind: goal.kind }));
 
   if (next.openingLessonId || !fits) {
     foundRow(

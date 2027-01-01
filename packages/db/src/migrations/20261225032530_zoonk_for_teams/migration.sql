@@ -25,8 +25,6 @@ CREATE TYPE "TeamsTopicsKind" AS ENUM('hard_lessons', 'hard_practice', 'knows', 
 ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingNear';
 ALTER TYPE "BrandBillNoticeKind" ADD VALUE 'ceilingReached';
 ALTER TYPE "BrandChargeKind" ADD VALUE 'people';
-ALTER TYPE "FollowUpKind" ADD VALUE 'teams';
-ALTER TYPE "FollowUpKind" ADD VALUE 'remove_files';
 CREATE TABLE "exchange_rates" (
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"currency" varchar(3),

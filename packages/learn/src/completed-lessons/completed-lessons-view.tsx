@@ -19,6 +19,7 @@ import {
 import { PageTab, PageTabs } from "../_components/page-tabs";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { type LessonSaves } from "../saved-lessons/use-lesson-saves";
+import { showView } from "../shell/app-history";
 import { GroupDot, type GroupTones, LessonRow } from "./completed-lesson-row";
 
 export type CompletedLessonsHrefs = {
@@ -36,10 +37,6 @@ function groupByMonth(lessons: readonly CompletedLesson[]) {
 export function useGroupsTitle(kind: CompletedLessonFilter["kind"]): string {
   const t = useExtracted();
   return kind === "subjects" ? t("Subjects") : t("Modules");
-}
-
-export function showView(href: string) {
-  globalThis.history.pushState(null, "", href);
 }
 
 /** Each lesson's day ends its row, so a month's lessons read as one list however few a day has. */

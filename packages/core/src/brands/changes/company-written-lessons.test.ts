@@ -1,6 +1,8 @@
+import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { type Lesson, db, foundRow, sameAs, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it, vi } from "vitest";
 import { signBrandChanges, signInAs, signInWithPasskey } from "../../_test-utils/brand-member";
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { listCharges, payingCompany } from "../../_test-utils/company-learner";
@@ -12,7 +14,9 @@ import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { claimLibraryGeneration } from "../../library/claims/generation-claim";
 import { completeLessonContent } from "../../library/generation/lesson-generation-state";
 import { currentSteps } from "../../library/lessons/_test-utils/current-steps";
+import { draftChapterCovers, saveChapterCovers } from "../../library/lessons/lesson-cover-writing";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { listCoversAhead } from "../../lookahead/covers-ahead";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { LESSON_GUIDE } from "../capabilities/_utils/lesson-guide";
 import { startBrandPlan } from "../problems/start-brand-plan";
@@ -21,7 +25,9 @@ import { saveConsent } from "../sites/_utils/save-consent";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { getBrandChangeReview } from "./get-brand-change-review";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
-import { undoBrandChanges } from "./publish-brand-changes";
+import { publishBrandChanges, undoBrandChanges } from "./publish-brand-changes";
+
+vi.mock("@zoonk/ai/tasks/lessons/lesson-covers", () => ({ generateLessonCovers: vi.fn() }));
 
 type Company = Awaited<ReturnType<typeof payingCompany>> & {
   owner: { email: string; id: string; name: string };
@@ -157,6 +163,28 @@ async function customerOf({ organization, organizationId }: Company, words: stri
   return { goalId, user };
 }
 
+async function writeCoversAhead(goalId: string): Promise<number> {
+  const ahead = await listCoversAhead(goalId);
+  const chapterIds = ahead?.chapterIds ?? [];
+
+  for (const chapterId of chapterIds) {
+    // oxlint-disable-next-line no-await-in-loop -- Each chapter's draft is saved before the next.
+    const covers = await draftChapterCovers({
+      analytics: { goalId },
+      chapterId,
+      guestId: ahead?.guestId ?? null,
+      workflowRunId: RUN,
+    });
+
+    if (covers) {
+      // oxlint-disable-next-line no-await-in-loop -- The same.
+      await saveChapterCovers(covers);
+    }
+  }
+
+  return chapterIds.length;
+}
+
 /** Answers every question, the first time wrong, then finishes. */
 async function study({ goalId, lessonId }: { goalId: string; lessonId: string }) {
   const started = await startLibraryLesson({ input: { goalId, timeZone: "UTC" }, lessonId });
@@ -202,7 +230,7 @@ function withScreens(list: unknown[]) {
 }
 
 describe("lessons a company's own AI writes", () => {
-  it("are ready once approved, and only a finish is ever billed", async () => {
+  it("are ready once approved, and bill only a finish and the cover we write", async () => {
     const theirs = await payingBrand();
     const batchId = await suggest(theirs, course([screens]));
     await signInAs(theirs.owner);
@@ -244,6 +272,50 @@ describe("lessons a company's own AI writes", () => {
 
     const { goalId, user } = await customerOf(theirs, "Your first ride");
 
+    const cover = {
+      coverLine: "The saddle sits low, and every hill hurts.",
+      setTitle: "Fit the bike",
+    };
+
+    vi.mocked(generateLessonCovers).mockResolvedValue({
+      ...taskResult([{ line: cover.coverLine, picture: null, setTitle: cover.setTitle }]),
+      coursePicture: null,
+    });
+
+    await expect(writeCoversAhead(goalId)).resolves.toBe(1);
+    await expect(findLesson(theirs)).resolves.toMatchObject(cover);
+
+    const renamed = { description: "Set it once.", title: "Set the saddle" };
+    const rename = { id: lesson.id, model: "Lesson", set: renamed };
+
+    await signInAs(theirs.owner);
+
+    await publishBrandChanges({
+      input: { fixes: [{ changes: [rename] }] },
+      organizationId: theirs.organizationId,
+    });
+
+    await approve(
+      theirs,
+      await suggest(theirs, { ...rename, set: { title: "Set the saddle right" } }),
+    );
+
+    await expect(findLesson(theirs)).resolves.toMatchObject({
+      ...cover,
+      description: renamed.description,
+      title: "Set the saddle right",
+    });
+
+    await expect(writeCoversAhead(goalId)).resolves.toBe(0);
+
+    expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        analytics: expect.objectContaining({ holdId: expect.any(String) }),
+      }),
+    );
+
+    mockSiteSession({ organizationId: theirs.organizationId, userId: user.id });
+
     await expect(study({ goalId, lessonId: lesson.id })).resolves.toMatchObject({
       status: "completed",
     });
@@ -259,10 +331,10 @@ describe("lessons a company's own AI writes", () => {
       }),
     ]);
 
-    // Making a plan sets a little aside too. Neither is for writing.
+    // Making a plan sets a little aside too, and so does the cover. None is for writing the lesson.
     const held = new Set(holds.map((hold) => hold.workKey.split(":")[0]));
 
-    expect(held).toStrictEqual(new Set(["finish", "goal"]));
+    expect(held).toStrictEqual(new Set(["finish", "goal", "system"]));
     expect(charges.map((charge) => charge.kind)).toStrictEqual(["lesson"]);
     expect(owed).toStrictEqual([]);
   });

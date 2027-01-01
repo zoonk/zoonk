@@ -1,7 +1,6 @@
 "use client";
 
 import { AskedGroups } from "@/components/give/asked-groups";
-import { YesNo } from "@/components/steps/list-parts";
 import { useStayOnEscape } from "@/components/steps/use-stay-on-escape";
 import { useChange } from "@/components/use-change";
 import {
@@ -13,13 +12,7 @@ import { getCompanyPath } from "@/lib/company-paths";
 import { PAST_PARAM, getRequiredPath } from "@/lib/required-paths";
 import { type readPastTraining } from "@zoonk/core/teams/proof/past-training";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -29,6 +22,7 @@ import { useExtracted } from "next-intl";
 import { type z } from "zod";
 import { DayField, KindRow, Takers } from "./past-kind";
 import { LeftOut } from "./past-left-out";
+import { PastStrangers } from "./past-strangers";
 import { LEFT_OUT, usePastChoices } from "./use-past-choices";
 
 type List = z.output<typeof readPastTraining.output>;
@@ -92,7 +86,7 @@ export function PastFound({ company, list }: { company: string; list: List }) {
   const router = useRouter();
   const { change, pending } = useChange();
   const choices = usePastChoices(list);
-  const { doubts, kinds, laws, strangers, trainings } = list;
+  const { kinds, laws, strangers, trainings } = list;
   const { addPeople, pending: isOpening } = useStrangers({ company, id: list.id });
   const isNobodyHere = kinds.length === 0 && strangers.length > 0;
 
@@ -180,45 +174,20 @@ export function PastFound({ company, list }: { company: string; list: List }) {
         said={list.saidGroups}
         ticked={choices.ticked}
       />
-      {doubts.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>
-            {t(
-              "{count, plural, one {Is this the same person?} other {Are these the same person?}}",
-              { count: doubts.length },
-            )}
-          </PageSectionTitle>
-          <ListGroup>
-            {doubts.map(({ id: doubt, listed, person }) => (
-              <ListRow key={doubt}>
-                <ListRowContent>
-                  <ListRowTitle>{person.name}</ListRowTitle>
-                  <ListRowDescription>
-                    {t({
-                      description:
-                        "Under somebody's name: how a list writes the person who may be them.",
-                      message: "{name}, on the list",
-                      values: { name: listed },
-                    })}
-                  </ListRowDescription>
-                </ListRowContent>
-                <YesNo
-                  isYes={choices.answers[doubt] ?? null}
-                  label={`${person.name}, ${listed}`}
-                  onChange={(isSame) => choices.answer(doubt, isSame)}
-                />
-              </ListRow>
-            ))}
-          </ListGroup>
-        </PageSection>
-      )}
-      <LeftOut {...list}>
+      <PastStrangers company={company} listId={list.id} strangers={strangers}>
         {!isNobodyHere && (
-          <Button busy={isOpening} onClick={addPeople} size="sm" variant="outline">
+          <Button
+            busy={isOpening}
+            className="self-start"
+            onClick={addPeople}
+            size="sm"
+            variant="outline"
+          >
             {addPeopleWords}
           </Button>
         )}
-      </LeftOut>
+      </PastStrangers>
+      <LeftOut {...list} />
       <BottomBar>
         <BottomBarActions>
           {(isNobodyHere || list.isKept) && <KeepButton company={company} list={list} />}
@@ -227,11 +196,13 @@ export function PastFound({ company, list }: { company: string; list: List }) {
               {addPeopleWords}
             </EnterButton>
           ) : (
-            <EnterButton busy={pending} disabled={!choices.canAdd} onClick={add}>
+            <EnterButton busy={pending} disabled={choices.records === 0} onClick={add}>
               {t({
                 description:
-                  "A button. Adds trainings people took before to the company's records.",
-                message: "Add them",
+                  "A button. Adds trainings people took before to the company's records. Beside it, another one adds people.",
+                message:
+                  "{count, plural, =0 {Add records} one {Add # record} other {Add # records}}",
+                values: { count: choices.records },
               })}
             </EnterButton>
           )}

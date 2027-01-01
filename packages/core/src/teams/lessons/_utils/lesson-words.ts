@@ -1,6 +1,18 @@
 import { type PlayableLibraryLesson } from "../../../lesson-player/playable-lesson";
+import { drawnExplanationSchema } from "../../../library/drawings/drawn-contract";
+import { linesOfDrawn } from "../../../library/drawings/words-of-drawn";
 
-const UNSAID = new Set(["audience", "kind", "language", "template", "type", "url", "variant"]);
+const UNSAID = new Set([
+  "audience",
+  "drawing",
+  "icon",
+  "kind",
+  "language",
+  "template",
+  "type",
+  "url",
+  "variant",
+]);
 
 const FIRST = ["title", "context", "question", "prompt", "text"];
 
@@ -15,6 +27,16 @@ function rank(key: string): number {
 
 function isChoice(value: unknown): value is { isCorrect: boolean } {
   return typeof value === "object" && value !== null && "isCorrect" in value;
+}
+
+/** On a drawing or a tool, `text` says again in one piece what the screen shows in parts. */
+function readDrawnScreen(value: object): string[] | null {
+  const { drawn: shown, text: _text, title, ...rest }: Record<string, unknown> = { ...value };
+  const drawn = drawnExplanationSchema.safeParse(shown);
+
+  return drawn.success
+    ? [...readWords(title), ...linesOfDrawn(drawn.data), ...readWords(rest)]
+    : null;
 }
 
 function readWords(value: unknown): string[] {
@@ -35,6 +57,12 @@ function readWords(value: unknown): string[] {
 
   if (typeof value !== "object" || value === null) {
     return [];
+  }
+
+  const drawn = readDrawnScreen(value);
+
+  if (drawn) {
+    return drawn;
   }
 
   const [first = "", ...others] = Object.entries(value)

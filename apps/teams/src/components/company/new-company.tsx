@@ -5,62 +5,24 @@ import { giveToCompanyAction } from "@/components/try/try-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { type CompanyFacts } from "@zoonk/core/teams/company/company-facts";
 import { type CompanyStart } from "@zoonk/core/teams/company/company-start";
-import { type CompanySite } from "@zoonk/core/teams/company/read-company-site";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { safeAsync } from "@zoonk/utils/error";
 import { type SupportedLocale } from "@zoonk/utils/locale";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useEffect, useRef, useState } from "react";
 import { StepsGuard } from "../steps/steps-guard";
 import { AlreadyOpen, ListedAt } from "./already-open";
-import { CheckCompany } from "./check-company";
-import { type KeptCompany, forgetCompany, keepCompany, readKeptCompany } from "./kept-company";
-import { WorkEmail } from "./work-email";
+import { NameCompany } from "./name-company";
 
-type Place = Pick<CompanyFacts, "city" | "country" | "region">;
-
-export type Found = {
-  description: string | null;
-  domain: string | null;
-  facts: CompanyFacts;
-  logo: string | null;
-  pageId: string | null;
-};
-
-const COUNTRY_ENDINGS: Readonly<Record<string, string>> = { uk: "GB" };
-const TWO_LETTERS = 2;
-
-/** "ipe.com.br" is in Brazil, wherever whoever types it happens to be. */
-function findPlace(domain: string | null, here: Place): Place {
-  const ending = domain?.split(".").at(-1) ?? "";
-  const code = COUNTRY_ENDINGS[ending] ?? ending.toUpperCase();
-
-  const names =
-    ending.length === TWO_LETTERS &&
-    new Intl.DisplayNames("en", { fallback: "none", type: "region" }).of(code);
-
-  return names && code !== here.country ? { city: null, country: code, region: null } : here;
-}
-
-type Step =
-  | { found: Found; name: "check" }
-  | { name: "email" }
-  | { name: "listed" }
-  | { name: "opened" };
+type Step = "listed" | "name" | "opened";
 
 /** Whoever a company put on its list is let in before anything else is asked. */
-function getFirstStep({ listed, opened }: CompanyStart, kept: KeptCompany | null): Step {
+function getFirstStep({ listed, opened }: CompanyStart): Step {
   if (listed.length > 0) {
-    return { name: "listed" };
+    return "listed";
   }
 
-  if (kept) {
-    return { found: kept.found, name: "check" };
-  }
-
-  return { name: opened.length > 0 ? "opened" : "email" };
+  return opened.length > 0 ? "opened" : "name";
 }
 
 type Props = {
@@ -69,139 +31,55 @@ type Props = {
   company: string | null;
   language: SupportedLocale;
   need: string | null;
-  place: Place;
+  place: Pick<CompanyFacts, "city" | "country" | "region">;
   start: CompanyStart;
 };
 
-/**
- * The server can't know what this tab kept, so it's read once the page is in the browser. With nothing kept nothing is
- * drawn again, or what somebody typed before the scripts came would be gone.
- */
-export function NewCompany(props: Props) {
-  const { owner } = props.start;
+export function NewCompany({ company: running, language, need, start, ...page }: Props) {
+  const router = useRouter();
   const locale = useAppLocale();
-  const [company, setCompany] = useState(props.company);
-  const made = useRef(props.company);
+  const [company, setCompany] = useState(running);
+  const [step, setStep] = useState(() => getFirstStep(start));
+  const made = useRef(running);
 
   // Next.js keeps this page as it was left, so once it's behind them it leads to the company they made here.
   useEffect(() => () => setCompany(made.current), []);
-
-  const isKept = useBrowserValue(
-    () => readKeptCompany(owner) !== null,
-    () => false,
-  );
 
   if (company) {
     return redirect({ href: getCompanyPath(company), locale });
   }
 
-  return (
-    <Steps
-      key={isKept ? "kept" : "new"}
-      {...props}
-      isKept={isKept}
-      onMade={(address) => {
-        made.current = address;
-      }}
-    />
-  );
-}
+  /** On to giving what they saw, or to the one question of an empty company. */
+  const openFirst = async (address: string) => {
+    const { data: given } = need
+      ? await safeAsync(() => giveToCompanyAction({ company: address, locale: language, need }))
+      : { data: null };
 
-function Steps({
-  backHref,
-  isKept,
-  language,
-  need,
-  onMade,
-  place,
-  start,
-}: Omit<Props, "company"> & { isKept: boolean; onMade: (address: string) => void }) {
-  const router = useRouter();
-  const [kept, setKept] = useState(() => (isKept ? readKeptCompany(start.owner) : null));
-  const [step, setStep] = useState<Step>(() => getFirstStep(start, kept));
-
-  const toFound = ({
-    pageId = null,
-    site,
-  }: {
-    pageId?: string | null;
-    site: (Omit<CompanySite, "domain"> & { domain: string | null }) | null;
-  }): Found => ({
-    description: site?.description ?? null,
-    domain: site?.domain ?? null,
-    facts: {
-      ...findPlace(site?.domain ?? null, place),
-      color: site?.color ?? null,
-      languages: [language],
-      name: site?.name ?? "",
-      timeZone: getLocalTimeZone(),
-      work: [],
-    },
-    logo: site?.logo ?? null,
-    pageId,
-  });
-
-  const openFirst = async (company: string) => {
-    const { data: given } = await safeAsync(() =>
-      giveToCompanyAction({ company, locale: language, need }),
-    );
-
-    onMade(company);
-    forgetCompany();
+    made.current = address;
     carryNeed(given?.need ?? "");
-    router.push(given?.href ?? `${getCompanyPath(company, "/people/add")}?new=1`);
-  };
-
-  const toEmail = () => {
-    forgetCompany();
-    setKept(null);
-    setStep({ name: "email" });
+    router.push(given?.href ?? getCompanyPath(address));
   };
 
   const drawStep = () => {
-    if (step.name === "listed") {
-      return <ListedAt companies={start.listed} onOpenAnother={() => setStep({ name: "email" })} />;
+    if (step === "listed") {
+      return <ListedAt companies={start.listed} onOpenAnother={() => setStep("name")} />;
     }
 
-    if (step.name === "opened") {
+    if (step === "opened") {
       return (
         <AlreadyOpen
           companies={start.opened}
-          onOpenAnother={() => setStep({ name: "email" })}
+          email={start.email}
+          onOpenAnother={() => setStep("name")}
           personName={start.personName}
         />
       );
     }
 
-    if (step.name === "email") {
-      return (
-        <WorkEmail
-          backHref={backHref}
-          domain={start.workDomain}
-          onFound={(site) => setStep({ found: toFound({ site }), name: "check" })}
-          onPage={({ id, ...look }) =>
-            setStep({
-              found: toFound({ pageId: id, site: { ...look, description: null, domain: null } }),
-              name: "check",
-            })
-          }
-          pages={start.pages}
-        />
-      );
-    }
-
     return (
-      <CheckCompany
-        found={step.found}
-        kept={kept}
-        need={need}
-        onBack={toEmail}
-        onKeep={(company) => keepCompany(start.owner, company)}
-        onOpened={openFirst}
-        personName={start.personName}
-      />
+      <NameCompany language={language} need={need} onOpened={openFirst} start={start} {...page} />
     );
   };
 
-  return <StepsGuard shown={step.name}>{drawStep()}</StepsGuard>;
+  return <StepsGuard shown={step}>{drawStep()}</StepsGuard>;
 }

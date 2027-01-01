@@ -1,3 +1,5 @@
+import { LEARN_KIT_PIECES } from "./kit-learn";
+import { PEOPLE_KIT_PIECES } from "./kit-people";
 import { STORY_STATES } from "./story-states";
 
 /**
@@ -14,6 +16,8 @@ export type KitPiece = {
 };
 
 export const KIT_PIECES = [
+  ...LEARN_KIT_PIECES,
+  ...PEOPLE_KIT_PIECES,
   {
     file: "packages/learn/src/_components/verdict-bar.tsx",
     id: "verdict-bar",
@@ -52,7 +56,7 @@ export const KIT_PIECES = [
     id: "story",
     states: STORY_STATES,
     summary:
-      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished block or stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
+      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, the end of a stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
   },
   {
@@ -143,50 +147,17 @@ export const KIT_PIECES = [
     title: "The bar's second choice",
   },
   {
-    file: "packages/learn/src/_components/path-stage-bar.tsx",
-    id: "set",
+    file: "packages/learn/src/stages/stage-list.tsx",
+    id: "stage-list",
     states: [
-      { id: "mid", label: "Mid-block" },
-      { id: "first", label: "A goal's first block" },
-      { id: "review", label: "The review next" },
-      { id: "active", label: "Under way" },
-      { id: "writing", label: "Being written" },
-      { id: "skipped", label: "One skipped" },
-      { id: "mock", label: "A mock next" },
-      { id: "test", label: "A test next" },
-      { id: "call", label: "Ends in a call" },
-      { id: "returning", label: "A lesson came back" },
-      { id: "mistakes", label: "Mistakes next" },
-      { id: "mistakesActive", label: "Mistakes under way" },
+      { id: "course", label: "A course" },
+      { id: "exam", label: "An exam" },
+      { id: "language", label: "A language" },
+      { id: "topics", label: "Topics ahead" },
     ],
     summary:
-      "The learner's stage of the plan (its number, its count and a bar with a part per lesson, ending in what ends it), then their next few lessons: the next stop as the large tile, the rest as rows with their kind, and what comes after them. Then the missions and the week as rows.",
-    title: "A stage and its block",
-  },
-  {
-    file: "packages/learn/src/_components/week-days-row.tsx",
-    id: "week-row",
-    states: [
-      { id: "some", label: "Some days" },
-      { id: "first", label: "The first day" },
-      { id: "back", label: "None yet" },
-      { id: "every", label: "Every day" },
-    ],
-    summary:
-      "How many days the learner studied this week, with the week as seven rings: a day studied closes its ring, every other day is the same plain ring, and a dot marks today.",
-    title: "Week row",
-  },
-  {
-    file: "packages/learn/src/_components/exam-date.tsx",
-    id: "exam-date",
-    states: [
-      { id: "confirmed", label: "Confirmed" },
-      { id: "estimated", label: "Estimated" },
-      { id: "month", label: "A month" },
-    ],
-    summary:
-      "An exam's day as the Plan's second readout: a flag, the day and month, the year small. A date that isn't confirmed is gray behind a \"~\".",
-    title: "Exam date",
+      "Every stage of a plan down one line to the goal's flag: done ones behind in color, the learner's stage larger with how far they are, the ones ahead as line drawings, and the Trickster or a call between groups. Stages nobody outlined yet share one long mark.",
+    title: "Stage list",
   },
   {
     file: "packages/ui/src/components/date-leaf.tsx",

@@ -1,8 +1,9 @@
 import { foundRow } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
-import { asksRegion, listWorkHere } from "../../requirements/laws-here";
+import { asksRegion, listLawsHere, listWorkHere } from "../../requirements/laws-here";
 import { defineTeamsRead } from "../access/define-teams-capability";
+import { readPictures } from "../pictures/read-pictures";
 import { getCompanyDay } from "./_utils/today";
 import { listWork, readPlaceCode, toPlace, toPlaceCode } from "./law-reader";
 import { activitySchema, lawSectionSchema, toLawSections } from "./law-sections";
@@ -45,11 +46,17 @@ export const readLawList = defineTeamsRead({
     const work = listWork(company);
     const isAsking = asksRegion(place);
 
+    const pictureOf = await readPictures(
+      listLawsHere(place, work).flatMap(({ cards }) =>
+        cards.map(({ id }) => ({ cardId: id, iconId: null })),
+      ),
+    );
+
     return {
       asksRegion: isAsking,
       isElsewhere: toPlaceCode(place) !== toPlaceCode(own),
       place: { country: place.country, region: place.region ?? null },
-      sections: isAsking ? [] : toLawSections(place, { idOf, ours, today, work }),
+      sections: isAsking ? [] : toLawSections(place, { idOf, ours, pictureOf, today, work }),
       work,
       workHere: listWorkHere(place),
     };

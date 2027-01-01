@@ -31,6 +31,7 @@ data class SessionFile(
     val session: StoredSession? = null,
     val pendingApple: PendingAppleSignIn? = null,
     val restoreChecked: Boolean = false,
+    val lastLogin: LoginMethod? = null,
 )
 
 /** A file that can't be decrypted (the Keystore key was lost) resets, which signs the learner out. */
@@ -67,6 +68,12 @@ class EncryptedSessionCredentials(
 
     override suspend fun markRestoreChecked() {
         withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { it.copy(restoreChecked = true) } } }
+    }
+
+    override suspend fun lastLogin(): LoginMethod? = withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.data.first().lastLogin } }
+
+    override suspend fun writeLastLogin(method: LoginMethod?) {
+        withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { it.copy(lastLogin = method) } } }
     }
 
     // Some devices' Keystore fails outright; the session then can't be kept, which callers handle.

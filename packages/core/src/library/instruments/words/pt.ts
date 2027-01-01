@@ -847,6 +847,7 @@ export const pt: LanguageWords = {
       title: "Do grave ao agudo",
     },
   },
+  secondStage: "Das notas à música",
   tunes: {
     "amazing-grace": "Amazing Grace",
     "au-clair-de-la-lune": "Au clair de la lune",

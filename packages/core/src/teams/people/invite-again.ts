@@ -44,10 +44,6 @@ export const inviteAgain = defineTeamsChange({
       return refuse("alreadyIn");
     }
 
-    if (!person.email) {
-      return refuse("noEmail");
-    }
-
     if (await hasInvitedToday(db, { byId: actor.personId, now, personId })) {
       return refuse("invitedToday");
     }
