@@ -41,6 +41,11 @@
     --picture-room: 23.5rem;
     --picture-max-h: max(14rem, 100dvh - var(--picture-room));
   }
+
+  /* So does the button into the product, under it. */
+  [data-page-screen]:has([data-slot="product-link"]) .product-picture {
+    --picture-room: 27.5rem;
+  }
 }
 
 /* A light edge on both sides, since it lies on any picture: a dark app, a photo of a workbench. */

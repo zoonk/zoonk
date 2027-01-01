@@ -20,7 +20,10 @@ import { type StepOf } from "../steps/lesson-step-view-props";
 const MAIN_ACTION_CLASS = "min-h-11 grow lg:min-w-40 lg:shrink-0 lg:grow-0";
 
 /** A page opens beside the lesson; a phone number or an email address opens no page at all. */
-export function OutsideLink({ children, ...props }: EnterLinkHostProps & { id?: string }) {
+export function OutsideLink({
+  children,
+  ...props
+}: EnterLinkHostProps & { "data-slot"?: string; id?: string }) {
   return (
     <a {...props} rel="noopener" target={props.href.startsWith("https:") ? "_blank" : undefined}>
       {children}
@@ -41,6 +44,7 @@ export function ProductLink({
   return (
     <OutsideLink
       className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-fit", className)}
+      data-slot="product-link"
       href={url}
       onClick={onClick}
     >
