@@ -99,7 +99,7 @@ function OneTraining({ company, kept, today }: { company: string; kept: Kept; to
         <PageSectionDetail>{countRecords(kept)}</PageSectionDetail>
       </PageSectionHeader>
       {missingWords && (
-        <MissingRow words={missingWords}>
+        <MissingRow title={title} words={missingWords}>
           <Missing missing={missing} />
         </MissingRow>
       )}

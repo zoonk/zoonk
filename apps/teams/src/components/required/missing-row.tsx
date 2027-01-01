@@ -11,7 +11,17 @@ import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/compo
 import { useState } from "react";
 
 /** How many have no record of a training, before its file goes to an inspector, whom it names. A press names them here. */
-export function MissingRow({ children, words }: { children: React.ReactNode; words: string }) {
+export function MissingRow({
+  children,
+  title,
+  words,
+}: {
+  /** Their names, under how many they are. */
+  children: React.ReactNode;
+  /** The training's. */
+  title: string;
+  words: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -26,7 +36,7 @@ export function MissingRow({ children, words }: { children: React.ReactNode; wor
       <Drawer onOpenChange={setIsOpen} open={isOpen}>
         <DrawerPopup>
           <SheetHeader>
-            <DrawerTitle>{words}</DrawerTitle>
+            <DrawerTitle>{title}</DrawerTitle>
           </SheetHeader>
           <DrawerContent>{children}</DrawerContent>
         </DrawerPopup>
