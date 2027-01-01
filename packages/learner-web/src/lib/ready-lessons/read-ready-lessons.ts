@@ -1,8 +1,5 @@
 import "server-only";
-import {
-  type ReadyLessonsPage,
-  type ReadyLessonsQuery,
-} from "@zoonk/core/catalog/ready-lesson-contract";
+import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { listReadyLessons } from "@zoonk/core/catalog/ready-lessons";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
@@ -16,7 +13,7 @@ export const NO_READY_LESSONS: OfferedLessons = {
 
 /** The same for everyone, so a prerendered page can show it; with a goal, the learner's own course is left out. */
 export async function readReadyLessonsPage(
-  only: Pick<ReadyLessonsQuery, "goalId" | "kind"> = {},
+  only: { goalId?: string; languagesOnly?: boolean } = {},
 ): Promise<ReadyLessonsPage> {
   const result = await listReadyLessons({ ...only, language: await getAppLocale() });
 

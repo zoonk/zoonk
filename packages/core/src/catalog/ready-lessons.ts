@@ -36,13 +36,6 @@ function toKind({ format }: Pick<Course, "format">): ReadyLesson["kind"] {
   return "learn";
 }
 
-/** The courses `toKind` gives a kind. */
-const OF_KIND: Record<ReadyLesson["kind"], Filter<"courses">> = {
-  exam: { format: "exam" },
-  language: { format: "language" },
-  learn: { format: { notIn: ["exam", "language"] } },
-};
-
 /** Finds too much: any written lesson of the course can match, and its row shows only the first. */
 function mayMatch(query: string): Filter<"courses"> {
   const normalizedTitle = { like: `%${escapeLike(query)}%` };
@@ -113,14 +106,14 @@ async function toReadyLessons({
 /** One page of courses in title order, after the cursor, leaving out the popular ones already shown. */
 async function loadReadyPage({
   cursor,
-  kind,
   language,
+  languagesOnly,
   leftOut,
   query,
 }: {
   cursor: string | null;
-  kind: ReadyLesson["kind"] | null;
   language: string;
+  languagesOnly: boolean;
   leftOut: readonly string[];
   query: string | null;
 }): Promise<ReadyLessonsPage> {
@@ -147,7 +140,7 @@ async function loadReadyPage({
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
-      ...(kind && OF_KIND[kind]),
+      ...(languagesOnly && { format: "language" }),
       ...(query && { AND: [mayMatch(query)] }),
       ...(after && {
         OR: [
@@ -202,10 +195,13 @@ async function loadPlayablePage({
 async function loadReadyLessons({
   cursor,
   keep,
-  kind,
   language,
+  languagesOnly,
   query,
-}: Omit<ReadyLessonsQuery, "goalId"> & { keep: Keep }): Promise<ReadyLessonsPage> {
+}: Omit<ReadyLessonsQuery, "goalId"> & {
+  keep: Keep;
+  languagesOnly: boolean;
+}): Promise<ReadyLessonsPage> {
   const locale = getContentLocale(language) ?? language;
   const words = query ? normalizeString(query) : null;
   const popular = words ? [] : await listPopularOpenings(locale);
@@ -213,13 +209,15 @@ async function loadReadyLessons({
   const page = await loadPlayablePage({
     cursor: cursor ?? null,
     keep,
-    kind: kind ?? null,
     language: locale,
+    languagesOnly,
     leftOut: popular.map(({ course }) => course.id),
     query: words,
   });
 
-  const opening = popular.filter((lesson) => keep(lesson) && (!kind || lesson.kind === kind));
+  const opening = popular.filter(
+    (lesson) => keep(lesson) && (!languagesOnly || lesson.kind === "language"),
+  );
 
   return { ...page, lessons: cursor ? page.lessons : [...opening, ...page.lessons] };
 }
@@ -234,10 +232,16 @@ export type ReadyLessonsResult =
  */
 export async function listReadyLessons({
   goalId,
+  languagesOnly = false,
   ...input
-}: ReadyLessonsQuery): Promise<ReadyLessonsResult> {
+}: ReadyLessonsQuery & {
+  /** Only lessons that teach a language, for a page about languages. */
+  languagesOnly?: boolean;
+}): Promise<ReadyLessonsResult> {
+  const read = (keep: Keep) => loadReadyLessons({ ...input, keep, languagesOnly });
+
   if (!goalId) {
-    return { ...(await loadReadyLessons({ ...input, keep: () => true })), status: "ready" };
+    return { ...(await read(() => true)), status: "ready" };
   }
 
   const owned = await getOwnedGoal(goalId);
@@ -246,6 +250,5 @@ export async function listReadyLessons({
     return owned;
   }
 
-  const keep: Keep = (lesson) => !isOwnCourse(owned.goal, lesson);
-  return { ...(await loadReadyLessons({ ...input, keep })), status: "ready" };
+  return { ...(await read((lesson) => !isOwnCourse(owned.goal, lesson))), status: "ready" };
 }

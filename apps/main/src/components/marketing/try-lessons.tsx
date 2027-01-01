@@ -45,17 +45,17 @@ function LessonLink({
 
 /** A few lessons anyone can play at once, each from a course of its own. */
 export async function TryLessons({
-  kind,
+  languagesOnly = false,
   origin,
 }: {
-  /** Only this kind of goal's lessons; every kind's without it. */
-  kind?: ReadyLesson["kind"];
+  /** Only lessons that teach a language. */
+  languagesOnly?: boolean;
   /** The page it's on, which a tried lesson leads back to. */
   origin: EntryOrigin;
 }) {
   const [t, { lessons: ready }] = await Promise.all([
     getExtracted(),
-    readReadyLessonsPage({ kind }),
+    readReadyLessonsPage({ languagesOnly }),
   ]);
 
   const lessons = ready.slice(0, SHOWN);

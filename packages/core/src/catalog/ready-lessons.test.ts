@@ -86,7 +86,7 @@ describe(listReadyLessons, () => {
     expect(first).toMatchObject({ lessons: [{ course: { title: "Written" } }], nextCursor: null });
   });
 
-  it("lists only the lessons of the kind of goal it's asked for", async () => {
+  it("lists only the lessons that teach a language for a page about languages", async () => {
     const language = "nso";
 
     await Promise.all([
@@ -99,8 +99,7 @@ describe(listReadyLessons, () => {
       openingCourseFixture({ language, title: "Ancient Greece" }),
     ]);
 
-    await expect(titles({ kind: "language", language })).resolves.toStrictEqual(["Italian"]);
-    await expect(titles({ kind: "learn", language })).resolves.toStrictEqual(["Ancient Greece"]);
+    await expect(titles({ language, languagesOnly: true })).resolves.toStrictEqual(["Italian"]);
   });
 
   it("refuses a cursor no page gave", () => {

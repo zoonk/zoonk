@@ -782,20 +782,6 @@
           },
           {
             "in": "query",
-            "name": "kind",
-            "schema": {
-              "description": "Only the lessons of courses this kind of goal follows",
-              "type": "string",
-              "enum": [
-                "language",
-                "exam",
-                "learn"
-              ]
-            },
-            "description": "Only the lessons of courses this kind of goal follows"
-          },
-          {
-            "in": "query",
             "name": "language",
             "schema": {
               "type": "string",

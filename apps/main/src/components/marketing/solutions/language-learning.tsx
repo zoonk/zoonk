@@ -134,7 +134,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
     hero: <LanguageHero />,
     ideas: [
       {
-        below: <TryLessons kind="language" origin="/solutions/language-learning" />,
+        below: <TryLessons languagesOnly origin="/solutions/language-learning" />,
         feature: "short-lessons",
         headline: usual.conversation,
         lead: t(
