@@ -1146,16 +1146,15 @@ describe("an absence nobody explained", () => {
   });
 
   it("says at night that the school day is over, so nobody reads that their child is still there", async () => {
-    const today = async () => {
-      const children = await world.as("mother", () => askSchool(listChildren, {}));
-      return children.status === "ready" ? children.data[0]?.today : null;
-    };
-
-    await expect(today()).resolves.toMatchObject({ isOver: false });
+    await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
+      data: [{ today: { isOver: false } }],
+    });
 
     wait(12 * 60 * MINUTE);
 
-    await expect(today()).resolves.toMatchObject({ day: TODAY, isOver: true });
+    await expect(world.as("mother", () => askSchool(listChildren, {}))).resolves.toMatchObject({
+      data: [{ today: { day: TODAY, isOver: true } }],
+    });
   });
 
   it("takes back what an answer excused when it changes, and nothing a teacher decided since", async () => {

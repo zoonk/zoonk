@@ -17,6 +17,7 @@ export function MakingPlan({ item, line }: { item: LibraryItem; line: React.Reac
     <CoverShelf>
       <SchoolCover
         ground="unwritten"
+        isPageTitle
         line={line}
         note={
           <span className="text-foreground text-base font-medium" role="status">

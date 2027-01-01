@@ -57,15 +57,26 @@ test("a principal opens a school no list has, brings its people, and takes them 
   await page.getByRole("link", { exact: true, name: "School" }).click();
 
   // Nobody has confirmed the school, so it keeps first names, and no family at all.
-  await expect(page.getByRole("link", { name: "Noah" })).toBeVisible();
-  await expect(page.getByText(/Moss|Reyes/u)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Families" })).toHaveCount(0);
+  const main = page.getByRole("main");
 
-  await page.getByRole("button", { name: "Add students" }).click();
-  await page.getByRole("menuitem", { name: "Take the last list back" }).click();
+  await expect(main.getByRole("link", { name: /^Classes/u })).toBeVisible();
+  await expect(main.getByRole("link", { name: /^Families/u })).toHaveCount(0);
+
+  await main.getByRole("link", { name: /^Students/u }).click();
+  await main.getByRole("link", { name: "Sunflowers" }).click();
+
+  await expect(main.getByRole("link", { name: "Noah" })).toBeVisible();
+  await expect(page.getByText(/Moss|Reyes/u)).toHaveCount(0);
+
+  await page.goto("/people/add");
+  await page.getByRole("button", { name: "Take the last list back" }).click();
   await page.getByRole("button", { name: "Take it back" }).click();
 
-  await expect(page.getByRole("heading", { name: "Nobody’s here yet" })).toBeVisible();
+  await expect(page.getByText("Taken back")).toBeVisible();
+
+  await page.goto("/people");
+
+  await expect(page.getByRole("heading", { name: "Bring your students" })).toBeVisible();
 });
 
 test("the office moves a child to another class, and takes it back", async ({
@@ -84,21 +95,20 @@ test("the office moves a child to another class, and takes it back", async ({
     staff: [{ email, name: ["Rita", "Nunes"], role: "office" }],
   });
 
-  await page.goto("/people");
-  await page.getByRole("searchbox", { name: "Search by name, family or number" }).fill("ava");
+  await page.goto("/people/students");
 
   await expect(page.getByRole("link", { name: /Ben Ito/u })).toHaveCount(0);
 
   await page.getByRole("link", { name: /Ava Moss/u }).click();
-  await page.getByRole("button", { name: "Change class" }).click();
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "Change class" }).click();
 
   const sheet = page.getByRole("dialog", { name: "Change class" });
   await sheet.getByRole("combobox", { name: "Class" }).selectOption({ label: "6B" });
   await sheet.getByRole("button", { name: "Save" }).click();
 
   await expect(page.getByText("Ava is in class 6B")).toBeVisible();
-  // Under her name, and where the office changes it.
-  await expect(page.getByRole("main").getByText("6B", { exact: true })).toHaveCount(2);
+  await expect(page.getByRole("main").getByText("6B", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Undo" }).click();
 

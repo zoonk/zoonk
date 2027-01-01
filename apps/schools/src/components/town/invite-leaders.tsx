@@ -56,6 +56,7 @@ export function InviteLeaders({
   });
 
   const shown = only ? schools.filter(({ id }) => id === only) : schools;
+
   const at = Math.max(
     0,
     shown.findIndex(({ id }) => id === atId),

@@ -6,6 +6,7 @@ import { listTimetableDays, toTimetable } from "@zoonk/core/schools/classes/clas
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
@@ -85,8 +86,9 @@ export async function AttendanceSheet({
 }
 
 export async function TimetableSheet({ classId }: { classId: string }) {
-  const [{ cycle, subjects, name, week: weekDays }, t] = await Promise.all([
+  const [{ cycle, subjects, name, week: weekDays }, language, t] = await Promise.all([
     readClassView(classId),
+    getAppLocale(),
     getExtracted(),
   ]);
 

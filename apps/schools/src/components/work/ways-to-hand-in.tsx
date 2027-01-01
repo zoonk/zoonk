@@ -68,7 +68,10 @@ function VoiceDoor({ onPick }: { onPick: Pick }) {
     <Door
       kind="readAloud"
       open={{ onClick: () => void start() }}
-      title={t({ description: "A student records their voice to hand it in.", message: "Voice" })}
+      title={t({
+        description: "[noun] A student records their voice to hand it in.",
+        message: "Voice",
+      })}
     >
       {status === "denied" && <span role="alert">{t("The microphone is off for this page")}</span>}
     </Door>
@@ -99,7 +102,7 @@ export function WaysToHandIn({
             kind="file"
             open={{ onClick: () => photos.current?.click() }}
             title={t({
-              description: "A student takes a photo of what they did to hand it in.",
+              description: "[noun] A student takes a photo of what they did to hand it in.",
               message: "Photo",
             })}
           />
@@ -120,7 +123,7 @@ export function WaysToHandIn({
             kind="worksheet"
             open={{ onClick: () => documents.current?.click() }}
             title={t({
-              description: "A student picks a file from their device to hand it in.",
+              description: "[noun] A student picks a file from their device to hand it in.",
               message: "File",
             })}
           />
