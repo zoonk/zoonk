@@ -49,7 +49,7 @@ internal class LanguageModel(
             when (val result = store.languages.placement(course, answer)) {
                 is MutationResult.Done -> if (visit.number == it) question = result.value.question
                 is MutationResult.Failed -> failed.send(it, Unit)
-                MutationResult.Obsolete -> Unit
+                MutationResult.Obsolete -> {}
             }
         }
 
@@ -73,9 +73,7 @@ internal class LanguageModel(
                     failed.send(asked, Unit)
                 }
 
-                MutationResult.Obsolete -> {
-                    Unit
-                }
+                MutationResult.Obsolete -> {}
             }
         }
 
@@ -86,7 +84,7 @@ internal class LanguageModel(
             when (val result = store.languages.review(course, current.lesson != null, answer)) {
                 is MutationResult.Done -> if (visit.number == asked) review = current.copy(choice = meaning, result = result.value)
                 is MutationResult.Failed -> failed.send(asked, Unit)
-                MutationResult.Obsolete -> Unit
+                MutationResult.Obsolete -> {}
             }
         }
     }
@@ -111,7 +109,7 @@ internal class LanguageModel(
         when (val result = store.openLesson(item)) {
             is MutationResult.Done -> opened.send(asked, result.value)
             is MutationResult.Failed -> failed.send(asked, Unit)
-            MutationResult.Obsolete -> Unit
+            MutationResult.Obsolete -> {}
         }
     }
 
