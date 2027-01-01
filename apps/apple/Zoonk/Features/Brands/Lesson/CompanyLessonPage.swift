@@ -54,7 +54,7 @@ struct CompanyLessonPage: View {
         }
       }
     } else if let picture {
-      scroll {
+      scroll(inMiddleOf: height) {
         PictureOverLine(
           ratio: picture.aspectRatio,
           room: pictureRoom - (namesWhole ? Self.gap + wholeHeight : 0), gap: Self.gap,
@@ -69,7 +69,7 @@ struct CompanyLessonPage: View {
     } else {
       scroll(
         spacing: isSaid ? (isWide ? 36 : 28) : Self.gap,
-        inMiddleOf: isInMiddle ? height : nil
+        inMiddleOf: step == nil || isExplanation ? height : nil
       ) {
         words
         shown(room: height)
@@ -84,6 +84,10 @@ struct CompanyLessonPage: View {
   }
 
   private var isInMiddle: Bool { isSaid || step == nil }
+
+  private var isExplanation: Bool {
+    if case .explanation = step?.content { true } else { false }
+  }
 
   private var isWide: Bool { sizeClass == .regular && panes == nil }
 
@@ -234,9 +238,7 @@ struct CompanyLessonPage: View {
   }
 
   /// Later screens have its icon alone, in the bar, which nobody finds by itself.
-  private var namesWhole: Bool {
-    if isFirst, case .explanation = step?.content { true } else { false }
-  }
+  private var namesWhole: Bool { isFirst && isExplanation }
 
   private var wholeHeight: CGFloat { ZoonkButtonStyle.minHeight(.regular, at: dynamicTypeSize) }
 
