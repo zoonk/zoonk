@@ -1,11 +1,12 @@
-import { db, tables } from "@zoonk/db";
+import { db, foundRow, matching, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
-import { MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
 
 test("a visitor plays a company's lesson from its page on zoonk.com, and is back on the page after", async ({
@@ -34,6 +35,41 @@ test("a visitor plays a company's lesson from its page on zoonk.com, and is back
   await page.waitForURL(`**/b/${organization.slug}`);
 
   await expect(page.getByRole("link", { name: /Turn on a lamp.*Finished/u })).toBeVisible();
+});
+
+test("a company sees who finished its lesson, once they agreed to share that with it", async ({
+  authenticatedPage: page,
+  withProgressUser: { id: userId },
+}) => {
+  const { organization, product } = await brandSiteFixture({ name: `Birch Lamps ${uniqueTag()}` });
+  const organizationId = organization.id;
+
+  const { course, lessons } = await pageCourseFixture({ organizationId, productId: product.id });
+  const lessonId = foundRow(lessons[0]).id;
+
+  await Promise.all([
+    libraryStepFixture({ content: { text: "Now dim it." }, lessonId, position: 2 }),
+    db.insert(tables.brandPeople).values({ consentedAt: new Date(), organizationId, userId }),
+  ]);
+
+  await page.goto(`/b/${organization.slug}/lessons/${course.slug}`);
+  await page.getByRole("button", { exact: true, name: RINGED }).click();
+
+  await expect
+    .poll(() => db.query.brandPeople.findFirst({ where: { organizationId, userId } }))
+    .toMatchObject({ openLessonId: lessonId });
+
+  // Long enough ago to have read it.
+  await db
+    .update(tables.brandPeople)
+    .set({ lessonOpenedAt: new Date(Date.now() - MS_PER_MINUTE) })
+    .where(matching.brandPeople({ organizationId, userId }));
+
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
+  await expect
+    .poll(() => db.query.brandFinishes.findMany({ where: { lessonId } }))
+    .toMatchObject([{ userId }]);
 });
 
 test("someone follows a company and one of its products, and finds both first on the list", async ({
