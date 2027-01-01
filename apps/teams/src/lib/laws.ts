@@ -102,7 +102,6 @@ export function listUnnamedStates(card: LawCard): LawCard["places"] {
 
 /**
  * Sends every language a law's page doesn't have to its page in English.
- * @lintignore `next.config.ts` reads it.
  */
 export function getLawRedirects() {
   return lawCards.flatMap((card) => {

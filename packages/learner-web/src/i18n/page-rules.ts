@@ -83,7 +83,10 @@ export function getCountryRule(currency: string) {
   };
 }
 
-/** An address in a language that no page answers: a static page that says so in that language. */
+/**
+ * An address in a language that no page answers: a static page that says so in that language.
+ * @lintignore Each app's `next.config.ts` reads it.
+ */
 export const MISSING_PAGE_REWRITE = {
   destination: "/:lang/missing",
   source: `/:lang(${LANGUAGES})/:path*`,
@@ -92,6 +95,7 @@ export const MISSING_PAGE_REWRITE = {
 /**
  * A name with a dot that's no file of ours, such as `/wp-login.php`. Next.js would take it for a
  * language and store a page for each one somebody tries.
+ * @lintignore Each app's `next.config.ts` reads it.
  */
 export const MISSING_FILE_REWRITE = {
   destination: `/${DEFAULT_LOCALE}/missing`,
