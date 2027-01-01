@@ -48,7 +48,7 @@ export function AddedLanguages({
         {classes.map(({ id, name }) => (
           <Door
             key={id}
-            art={<ClassCircle isNamed name={name} size="48cqw" />}
+            art={<ClassCircle isNamed name={name} size="100cqw" />}
             title={name}
             open={{ href: printing ? getClassKeysPath(id) : getClassPath(id) }}
           />

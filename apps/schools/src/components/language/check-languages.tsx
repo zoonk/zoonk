@@ -162,7 +162,7 @@ export function CheckLanguages({
       }
     >
       <ListGroup>
-        {duolingo.map(({ name }, index) => {
+        {duolingo.map(({ name }) => {
           const room = seen.classes.find((one) => one.name === name);
 
           return (
@@ -177,7 +177,7 @@ export function CheckLanguages({
                 </ListRowDescription>
               </ListRowContent>
               <LanguageField
-                id={String(index)}
+                room={name}
                 initial={selected[name] ?? null}
                 languages={languages}
                 onChange={(code) => setSelected({ ...selected, [name]: code })}
