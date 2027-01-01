@@ -21,7 +21,10 @@ type CoverageRecord = {
 };
 
 /** The last of each person's for each training. One we dated by a law comes with the day it was done alone. */
-export async function readRecords(db: PeopleDb, ids: readonly string[]) {
+export async function readRecords(
+  db: PeopleDb,
+  { ids, rows }: { ids: readonly string[]; rows?: readonly string[] },
+) {
   const [company, laws] = await Promise.all([
     db.query.teamsCompanies.findFirst().then(foundRow),
     db.query.teamsTrainings.findMany({
@@ -35,6 +38,7 @@ export async function readRecords(db: PeopleDb, ids: readonly string[]) {
   const where = {
     correctedBy: false,
     trainingId: { in: [...ids] },
+    ...(rows && { personId: { in: [...rows] } }),
   } satisfies Filter<"teamsProofs">;
 
   const byDay = {

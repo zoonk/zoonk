@@ -26,8 +26,8 @@ type Person = Page["people"][number];
 const FACE_SIZE = 44;
 const DAYS_BY_NAME = 7;
 
-/** So the next ones are there before the last row is. */
-const AHEAD = "600px";
+/** So the next ones are there before the last row is, and never with the page itself. */
+const AHEAD = "300px";
 
 const ITEM_CLASS =
   "hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 flex min-w-0 flex-1 items-center gap-3.5 rounded-lg px-2 py-2 text-start outline-none focus-visible:ring-[3px]";
