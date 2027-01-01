@@ -8,7 +8,8 @@ import { NOTICE_SOURCE } from "../../plans/plan-change-contract";
 import { type NoSitting, type NoticeDay } from "../../plans/plan-view-contract";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { readOfferedNoticeDay } from "../kept-month";
-import { getExamEditionDays, readExamMonth, readExamYear } from "./exam-edition-days";
+import { isUnchosenEstimate } from "./exam-calendar";
+import { getExamEditionDays } from "./exam-edition-days";
 import { countSittingDays } from "./exam-sitting-days";
 import {
   type SittingDay,
@@ -17,6 +18,7 @@ import {
   findNearestSitting,
   groupSittings,
 } from "./exam-sittings";
+import { readExamMonth, readExamYear } from "./named-exam-time";
 
 type NoticeDayBlueprint = Pick<ExamBlueprint, "edition" | "ownerId" | "structure">;
 
@@ -35,10 +37,12 @@ function getTomorrow(today: string): string {
 function readNoticeDays({
   blueprint,
   details,
+  goalDate,
   today,
 }: {
   blueprint: NoticeDayBlueprint;
   details: unknown;
+  goalDate: string | null;
   today: string;
 }) {
   return getExamEditionDays({
@@ -46,6 +50,7 @@ function readNoticeDays({
     examMonth: readExamMonth(details),
     examYear: readExamYear(details),
     from: today,
+    goalDate,
     sittingDays: countSittingDays(blueprint.structure),
   });
 }
@@ -67,6 +72,36 @@ function findMovedSitting<Day extends SittingDay>({
     : null;
 }
 
+/** The day to look near, or null for whichever sitting comes next. */
+function findMeantDate({
+  blueprint,
+  details,
+  goalDate,
+  noticeDate,
+  today,
+}: {
+  blueprint: NoticeDayBlueprint;
+  details: unknown;
+  goalDate: string | null;
+  noticeDate: string | null;
+  today: string;
+}): string | null {
+  if (goalDate === null || goalDate < today) {
+    return null;
+  }
+
+  const isUnchosen =
+    goalDate === noticeDate &&
+    isUnchosenEstimate({
+      details,
+      edition: examEditionSchema.safeParse(blueprint.edition).data ?? null,
+      goalDate,
+      sittingDays: countSittingDays(blueprint.structure),
+    });
+
+  return isUnchosen ? null : goalDate;
+}
+
 function getNoticeDay({
   blueprint,
   details,
@@ -86,15 +121,14 @@ function getNoticeDay({
     return null;
   }
 
-  const { days, estimated } = readNoticeDays({ blueprint, details, today });
-
-  const isPassed = goalDate !== null && goalDate < today;
-  const isNoticeDated = goalDate === null || goalDate === noticeDate || isPassed;
+  const meant = findMeantDate({ blueprint, details, goalDate, noticeDate, today });
+  const { days, estimated } = readNoticeDays({ blueprint, details, goalDate: meant, today });
+  const isNoticeDated = goalDate === noticeDate || goalDate === null || goalDate < today;
   const tomorrow = getTomorrow(today);
 
   const sitting =
-    findLearnerSitting({ days, from: tomorrow, goalDate: isPassed ? null : goalDate }) ??
-    findMovedSitting({ days, goalDate, isNoticeDated: isNoticeDated && !isPassed, tomorrow });
+    findLearnerSitting({ days, from: tomorrow, goalDate: meant }) ??
+    findMovedSitting({ days, goalDate: meant, isNoticeDated, tomorrow });
 
   const offered = sitting?.find((day) => day.date >= tomorrow);
 
@@ -134,7 +168,7 @@ export function getNoSitting({
     return null;
   }
 
-  const { days, estimated } = readNoticeDays({ blueprint, details, today });
+  const { days, estimated } = readNoticeDays({ blueprint, details, goalDate, today });
 
   if (estimated || findLearnerSitting({ days, from: tomorrow, goalDate })) {
     return null;
