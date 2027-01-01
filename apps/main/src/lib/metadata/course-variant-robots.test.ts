@@ -36,7 +36,8 @@ describe(getCourseVariantRules, () => {
     "/pt/b/ai/c/historia-pt",
     "/pt/b/ai/c/historia-pt/ch/colonia/l/engenhos",
     `/tr/b/ai/c/${encodeURIComponent("insansız-hava-tr")}/ch/giris`,
-    "/ko/b/ai/c/other-course",
+    "/ko/b/ai/courses/spanish",
+    "/ko/b/ai",
     "/ko/courses",
   ])("keeps %s open to crawlers", (path) => {
     expect(isAllowed(rules, path)).toBe(true);
@@ -53,5 +54,9 @@ describe(getCourseVariantRules, () => {
     `/de/b/ai/c/${encodeURIComponent("insansız-hava-tr")}`,
   ])("keeps crawlers off %s, another language's copy", (path) => {
     expect(isAllowed(rules, path)).toBe(false);
+  });
+
+  it("keeps crawlers off a new course's copies before any rule names it", () => {
+    expect(isAllowed(rules, "/fr/b/ai/c/astronomia-pt/ch/estrelas/l/o-sol")).toBe(false);
   });
 });
