@@ -49,11 +49,12 @@ struct LinkedMessageScreen: View {
     NavigationStack {
       Group {
         if message.link.state == .gone {
-          StepPage(
+          QuestionPage(
             LocalizedStringResource(
               "This message isn’t here anymore", table: "Family",
               comment:
-                "A message's link opens nothing: it was taken back, or isn't theirs to read.")
+                "A message's link opens nothing: it was taken back, or isn't theirs to read."),
+            kind: .message
           ) {
             EmptyView()
           }
@@ -99,31 +100,35 @@ private struct OpenedMessage: View {
   @State private var isStopped = false
 
   var body: some View {
-    StepPage(
-      nil,
-      school: ClassNumbers.School(
-        name: seen.school.name, color: seen.school.color,
-        crestURL: seen.school.crestUrl.flatMap { URL(string: $0) })
-    ) {
-      QuestionView(message: seen, messages: message.messages, flow: message.flow) {
-        open(.all(schoolID: seen.schoolId, report: $0))
-      }
-
-      Divider()
-
-      VStack(alignment: .leading, spacing: 4) {
-        Button {
-          open(.all(schoolID: seen.schoolId, report: nil))
-        } label: {
-          Text(verbatim: seen.ours.allChildren)
-            .multilineTextAlignment(.leading)
-            .wordedIn(seen.language)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 24) {
+        QuestionView(message: seen, messages: message.messages, flow: message.flow) {
+          open(.all(schoolID: seen.schoolId, report: $0))
         }
 
-        stop
+        Divider()
+
+        VStack(alignment: .leading, spacing: 4) {
+          Button {
+            open(.all(schoolID: seen.schoolId, report: nil))
+          } label: {
+            Text(verbatim: seen.ours.allChildren)
+              .multilineTextAlignment(.leading)
+              .wordedIn(seen.language)
+          }
+
+          stop
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .controlSize(.large)
       }
-      .buttonStyle(.ghost.onEdge(.leading))
-      .controlSize(.large)
+      .taskColumn(alignment: .leading)
+    }
+    .toolbar {
+      SchoolTitle(
+        school: ClassNumbers.School(
+          name: seen.school.name, color: seen.school.color,
+          crestURL: seen.school.crestUrl.flatMap { URL(string: $0) }))
     }
     .task { await message.open() }
     .onVisitEnd {

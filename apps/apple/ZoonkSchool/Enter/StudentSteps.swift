@@ -5,17 +5,15 @@ struct ClassCodeStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("What’s your class’s code?", table: "Enter")) {
+    QuestionPage(
+      LocalizedStringResource("What’s your class’s code?", table: "Enter"), kind: .loginCode
+    ) {
       CodeEntry(
         label: LocalizedStringResource("Your class’s code", table: "Enter"), kind: .letters,
         wrongWords: LocalizedStringResource(
           "That code isn’t right. Check the board or your card.", table: "Enter"), flow: flow)
 
-      WayRows {
-        CardWay(flow: flow)
-        EmailWay(flow: flow)
-        AdultWay(flow: flow)
-      }
+      OtherWays([.email, .card], flow: flow)
     }
   }
 }
@@ -26,7 +24,7 @@ struct StudentEmailStep: View {
 
   var body: some View {
     AddressStep(
-      title: LocalizedStringResource("What’s your email?", table: "Enter"),
+      title: LocalizedStringResource("What’s your email?", table: "Enter"), kind: .message,
       address: $flow.studentEmail, flow: flow, send: flow.sendStudentCode)
   }
 }
@@ -37,11 +35,12 @@ struct PickSchoolStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("Which school?", table: "Enter")) {
+    QuestionPage(LocalizedStringResource("Which school?", table: "Enter"), kind: .school) {
       if let problem = flow.problem { ProblemLine(problem: problem) }
 
-      WayRows {
+      VStack(spacing: 0) {
         ForEach(schools, id: \.id) { one in
+          if one.id != schools.first?.id { Divider() }
           Button {
             flow.pick(schoolId: one.id)
           } label: {
@@ -58,49 +57,26 @@ struct PickSchoolStep: View {
   }
 }
 
-private struct CardWay: View {
-  let flow: EnterFlow
-
-  var body: some View {
-    WayRow(
-      symbol: "qrcode.viewfinder", title: LocalizedStringResource("Use my card", table: "Enter")
-    ) { flow.go(.camera) }
-  }
-}
-
-private struct EmailWay: View {
-  let flow: EnterFlow
-
-  var body: some View {
-    WayRow(
-      symbol: "envelope", title: LocalizedStringResource("Use my email", table: "Enter")
-    ) { flow.go(.studentEmail) }
-  }
-}
-
-private struct AdultWay: View {
-  let flow: EnterFlow
-
-  var body: some View {
-    WayRow(
-      symbol: "person", title: LocalizedStringResource("I’m not a student", table: "Enter")
-    ) { flow.go(.email) }
-  }
-}
-
 /// The class as numbers, big enough for a small finger. A tablet several classes share shows each.
 struct NumberStep: View {
+  @ScaledMetric(relativeTo: .title2) private var least = 60.0
+
   let flow: EnterFlow
+
+  private var classes: [ClassNumbers] {
+    (flow.classes ?? []).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+  }
 
   var body: some View {
     if let shown = flow.shownClass {
-      StepPage(
-        LocalizedStringResource("What’s your number?", table: "Enter"), school: shown.school
+      QuestionPage(
+        String(localized: "What’s your number?", table: "Enter"),
+        art: classes.count > 1 ? nil : .circle(ClassCircle(name: shown.name))
       ) {
-        VStack(alignment: .leading, spacing: 20) {
-          classes(shown)
+        VStack(spacing: 20) {
+          if classes.count > 1 { pills(shown) }
 
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: 68), spacing: 10)], spacing: 10) {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: least), spacing: 12)], spacing: 12) {
             ForEach(shown.students, id: \.number) { student in
               Button {
                 flow.pick(student)
@@ -111,20 +87,14 @@ struct NumberStep: View {
                     .minimumScaleFactor(0.5)
                 }
               }
-              .buttonStyle(TileStyle(radius: 16))
+              .buttonStyle(TileStyle(shape: .circle))
             }
           }
         }
 
-        WayRows {
-          CardWay(flow: flow)
-          if shown.hasEmails { EmailWay(flow: flow) }
-          WayRow(
-            symbol: "plus", title: LocalizedStringResource("Another class", table: "Enter")
-          ) { flow.go(.classCode) }
-          AdultWay(flow: flow)
-        }
+        OtherWays([shown.hasEmails ? .email : nil, .card, .anotherClass], flow: flow)
       }
+      .toolbar { SchoolTitle(school: shown.school) }
     } else if flow.classesFailed {
       PageNotRead(error: .unavailable) { flow.loadClasses() }
     } else {
@@ -132,34 +102,23 @@ struct NumberStep: View {
     }
   }
 
-  @ViewBuilder
-  private func classes(_ shown: ClassNumbers) -> some View {
-    let all = (flow.classes ?? []).sorted {
-      $0.name.localizedStandardCompare($1.name) == .orderedAscending
-    }
-
-    if all.count > 1 {
-      // Each stays where it was, whichever is shown.
-      FlowLayout(spacing: 8) {
-        ForEach(all, id: \.code) { one in
-          Button {
-            flow.pick(one)
-          } label: {
-            Text(verbatim: one.name)
-              .typeStyle(.rowTitle)
-              .padding(.horizontal, 16)
-              .frame(minHeight: 44)
-              .foregroundStyle(Color(one.code == shown.code ? .background : .foreground))
-              .background(one.code == shown.code ? Color(.foreground) : .muted, in: .capsule)
-          }
-          .buttonStyle(.plain)
-          .accessibilityAddTraits(one.code == shown.code ? .isSelected : [])
+  /// Each stays where it was, whichever is shown.
+  private func pills(_ shown: ClassNumbers) -> some View {
+    FlowLayout(spacing: 8) {
+      ForEach(classes, id: \.code) { one in
+        Button {
+          flow.pick(one)
+        } label: {
+          Text(verbatim: one.name)
+            .typeStyle(.rowTitle)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .foregroundStyle(Color(one.code == shown.code ? .background : .foreground))
+            .background(one.code == shown.code ? Color(.foreground) : .muted, in: .capsule)
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(one.code == shown.code ? .isSelected : [])
       }
-    } else {
-      Text(verbatim: shown.name)
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
     }
   }
 }
@@ -179,13 +138,17 @@ struct SquareTile<Content: View>: View {
 struct TileStyle: ButtonStyle {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  let radius: CGFloat
+  let shape: AnyShape
+
+  init(shape: some Shape) {
+    self.shape = AnyShape(shape)
+  }
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .foregroundStyle(Color(.foreground))
-      .background(Color.muted.opacity(0.6), in: .rect(cornerRadius: radius))
-      .contentShape(.rect(cornerRadius: radius))
+      .background(Color.muted.opacity(0.6), in: shape)
+      .contentShape(shape)
       .scaleEffect(configuration.isPressed && !reduceMotion ? 0.95 : 1)
   }
 }
@@ -195,14 +158,14 @@ struct CardCodeStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(
-      LocalizedStringResource("What’s the code on your card?", table: "Enter"),
-      school: flow.shownClass?.school
+    QuestionPage(
+      LocalizedStringResource("What’s the code on your card?", table: "Enter"), kind: .loginCard
     ) {
       CodeEntry(
         label: LocalizedStringResource("The code on your card", table: "Enter"), kind: .letters,
         flow: flow)
     }
+    .toolbar { SchoolTitle(school: flow.shownClass?.school) }
   }
 }
 
@@ -210,15 +173,9 @@ struct CameraStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("Show me your card", table: "Enter")) {
+    QuestionPage(LocalizedStringResource("Show me your card", table: "Enter"), kind: .loginCard) {
       SquareCamera(onSquare: flow.read)
-
-      WayRows {
-        WayRow(
-          symbol: "key", title: LocalizedStringResource("Use my class’s code", table: "Enter")
-        ) { flow.go(.classCode) }
-        AdultWay(flow: flow)
-      }
+      OtherWays([.email, .classCode], flow: flow)
     }
   }
 }
@@ -233,10 +190,10 @@ struct CardStep: View {
     let people = flow.peopleHere
 
     if !people.isEmpty {
-      StepPage(
+      QuestionPage(
         LocalizedStringResource(
           "Log \(people.formatted(.list(type: .and))) out so a student can log in?", table: "Enter",
-          comment: "The names of whoever is signed in on this device")
+          comment: "The names of whoever is signed in on this device"), kind: .school
       ) {}
       .bottomBar {
         if let close {
@@ -247,11 +204,13 @@ struct CardStep: View {
           .buttonStyle(.mainAction)
       }
     } else if flow.problem != nil {
-      StepPage(LocalizedStringResource("That didn’t work. Try again.", table: "Enter")) {}
-        .bottomBar {
-          Button(action: flow.sendCard) { Text("Try again", tableName: "Enter") }
-            .buttonStyle(.mainAction)
-        }
+      QuestionPage(
+        LocalizedStringResource("That didn’t work. Try again.", table: "Enter"), kind: .loginCard
+      ) {}
+      .bottomBar {
+        Button(action: flow.sendCard) { Text("Try again", tableName: "Enter") }
+          .buttonStyle(.mainAction)
+      }
     } else {
       PageLoading()
         .accessibilityLabel(Text("Logging you in", tableName: "Enter"))
@@ -264,18 +223,17 @@ struct DeviceStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("Whose device is this?", table: "Enter")) {
+    QuestionPage(LocalizedStringResource("Whose device is this?", table: "Enter"), kind: nil) {
       if let problem = flow.problem { ProblemLine(problem: problem) }
 
-      WayRows {
-        WayRow(
-          symbol: "iphone", title: LocalizedStringResource("Mine", table: "Enter"),
-          detail: LocalizedStringResource("You stay logged in for a month", table: "Enter")
+      Doors {
+        Door(
+          String(localized: "Mine", table: "Enter"), kind: .laptop,
+          line: String(localized: "You stay logged in for a month", table: "Enter")
         ) { flow.say(isShared: false) }
-        WayRow(
-          symbol: "building.columns",
-          title: LocalizedStringResource("The school’s", table: "Enter"),
-          detail: LocalizedStringResource("You’re logged out tonight", table: "Enter")
+        Door(
+          String(localized: "The school’s", table: "Enter"), kind: .school,
+          line: String(localized: "You’re logged out tonight", table: "Enter")
         ) { flow.say(isShared: true) }
       }
       .disabled(flow.isBusy)
@@ -291,11 +249,10 @@ struct AskTeacherStep: View {
   var body: some View {
     ScrollView {
       VStack(spacing: 24) {
-        Image(systemName: "hand.raised")
-          .typeStyle(.heroTitle)
-          .frame(width: 128, height: 128)
-          .background(.muted, in: .circle)
-          .accessibilityHidden(true)
+        StickerImage(name: PictureKind.askAdult.sticker)
+          .frame(width: 112, height: 112)
+          .frame(width: 176, height: 176)
+          .background(Color.warning.opacity(0.15), in: .circle)
 
         Group {
           if schoolLeft {
@@ -304,8 +261,9 @@ struct AskTeacherStep: View {
             Text("Put your hand up. Your teacher will let you in.", tableName: "Enter")
           }
         }
-        .typeStyle(.pageTitle)
+        .typeStyle(.heroTitle)
         .multilineTextAlignment(.center)
+        .frame(maxWidth: 384)
         .accessibilityAddTraits(.isHeader)
       }
       .padding(.top, 64)

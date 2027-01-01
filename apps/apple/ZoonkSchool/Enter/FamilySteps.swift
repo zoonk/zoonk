@@ -14,7 +14,7 @@ struct FamilyAddressStep: View {
 
   var body: some View {
     AddressStep(
-      title: title, address: $flow.address,
+      title: title, kind: .home, address: $flow.address,
       problemWords: flow.problem == .invalidAddress && flow.takesPhones
         ? LocalizedStringResource(
           "Write an email address, or a phone with its area code.", table: "Enter") : nil,
@@ -27,6 +27,7 @@ struct FamilyAddressStep: View {
 /// What a school wrote for somebody, and a code sent there.
 struct AddressStep: View {
   let title: LocalizedStringResource
+  let kind: PictureKind
   @Binding var address: String
   var problemWords: LocalizedStringResource?
   let flow: EnterFlow
@@ -34,7 +35,7 @@ struct AddressStep: View {
   @FocusState private var isFocused: Bool
 
   var body: some View {
-    StepPage(title) {
+    QuestionPage(title, kind: kind) {
       VStack(alignment: .leading, spacing: 12) {
         AddressField(
           text: $address, title: title, showsTitle: false, isWrong: flow.problem != nil,
@@ -59,7 +60,9 @@ struct FamilyLinkStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("See all your children in one place", table: "Enter")) {
+    QuestionPage(
+      LocalizedStringResource("See all your children in one place", table: "Enter"), kind: .home
+    ) {
       ProblemLine(problem: flow.problem)
     }
     .bottomBar {
@@ -96,10 +99,11 @@ struct TypedCodeStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(LocalizedStringResource("Type your code", table: "Enter")) {
+    QuestionPage(LocalizedStringResource("Type your code", table: "Enter"), kind: .message) {
       if flow.problem?.takesAnother != false {
         Text("If your school has \(address), a code is on its way there.", tableName: "Enter")
           .typeStyle(.body)
+          .multilineTextAlignment(.center)
       }
 
       CodeEntry(
@@ -114,8 +118,8 @@ struct FamilyAccountStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(
-      LocalizedStringResource("Are you \(name)?", table: "Enter")
+    QuestionPage(
+      LocalizedStringResource("Are you \(name)?", table: "Enter"), kind: .school
     ) {
       ProblemLine(problem: flow.problem)
     }
@@ -140,12 +144,15 @@ struct OtherPersonStep: View {
   let close: (() -> Void)?
 
   var body: some View {
-    StepPage(LocalizedStringResource("You’re already here as \(name)", table: "Enter")) {
+    QuestionPage(
+      LocalizedStringResource("You’re already here as \(name)", table: "Enter"), kind: .school
+    ) {
       Text(
         "This code opens another page. If it’s yours too, ask the school to join both.",
         tableName: "Enter"
       )
       .typeStyle(.body)
+      .multilineTextAlignment(.center)
 
       if let problem = flow.problem { ProblemLine(problem: problem) }
     }

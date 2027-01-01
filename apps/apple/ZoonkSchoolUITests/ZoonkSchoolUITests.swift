@@ -86,7 +86,7 @@ struct ZoonkSchoolUITests {
     try press("I’m a student")
     try #require(app.textFields["Your class’s code"].waitForExistence(timeout: 10))
     look("email-1-class-code")
-    try press("Use my email")
+    try press("I use my email")
 
     let address = app.textFields["What’s your email?"]
     try #require(address.waitForExistence(timeout: 10))

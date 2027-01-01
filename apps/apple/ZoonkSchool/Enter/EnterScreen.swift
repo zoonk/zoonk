@@ -72,22 +72,24 @@ struct CodeEntry: View {
   var sendAgain: (() -> Void)?
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: 4) {
       if problem?.takesAnother != false {
         CodeBoxes(
           code: $code, label: Text(label), kind: kind, isWrong: problem == .wrong,
-          isBusy: isBusy, onFull: onFull)
+          isBusy: isBusy, onFull: onFull
+        )
+        .padding(.bottom, 8)
       }
 
       ProblemLine(problem: problem, words: problemWords)
 
       if let sendAgain, problem != .tooMany {
         Button(action: sendAgain) { Text("Send a new code", tableName: "Enter") }
-          .buttonStyle(.outline)
+          .buttonStyle(.ghost.onEdge(.leading))
           .disabled(isBusy)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: 384, alignment: .leading)
   }
 }
 
@@ -111,7 +113,7 @@ struct SentCodeStep: View {
   let flow: EnterFlow
 
   var body: some View {
-    StepPage(title) {
+    QuestionPage(title, kind: .message) {
       CodeEntry(
         label: LocalizedStringResource("Code from the email", table: "Enter"), sendsAgain: true,
         flow: flow)
