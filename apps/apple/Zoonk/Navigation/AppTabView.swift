@@ -115,7 +115,6 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.practice.title)
         }
-        .defaultVisibility(.hidden, for: .tabBar)
       } else {
         Tab(value: AppTab.practice) {
           TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
@@ -152,7 +151,6 @@ struct AppTabView: View {
         } header: {
           Text(AppTab.statistics.title)
         }
-        .defaultVisibility(.hidden, for: .tabBar)
       }
     }
     // No `defaultTabBarPlacement(.sidebar)`: on the open iPhone Duo a sidebar would take the room

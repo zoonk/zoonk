@@ -21,6 +21,8 @@ struct ShellToolbar: ViewModifier {
   private var besideNameByNumber: CGFloat { scaled(219) }
   private let besideNameByTabs: CGFloat = 70
   private var barEndWithLevelInWords: CGFloat { scaled(196) }
+  private var barEndWithLevelByNumber: CGFloat { scaled(159) }
+  private var barEndWithOptions: CGFloat { scaled(252) }
   private var shortestName: CGFloat { scaled(96) }
 
   let isShown: Bool
@@ -40,7 +42,7 @@ struct ShellToolbar: ViewModifier {
     } else {
       measured(content).toolbar {
         items(
-          goal: goal, account: account(at: .topBarTrailing), level: level,
+          goal: goal, account: account(at: .topBarTrailing), level: levelBesideAccount,
           visitorPlaces: visitorPlaces, logIn: logIn)
       }
     }
@@ -90,6 +92,20 @@ struct ShellToolbar: ViewModifier {
     }
 
     return (barWidth ?? .infinity) - besideNameByNumber < shortestName
+  }
+
+  /// iOS 26 can't pin the account, so a bar short of room would hide it in the overflow menu before
+  /// the level. Beside the iPad's tabs the level goes instead: it only opens Statistics, a tab there.
+  private var levelFitsBesideAccount: Bool {
+    guard tabBarPlacement == .topBar, let barWidth else {
+      return true
+    }
+
+    let barEnd =
+      hasScreenOptions
+      ? barEndWithOptions : isLevelInWords ? barEndWithLevelInWords : barEndWithLevelByNumber
+
+    return (barWidth - topTabsWidth) / 2 >= barEnd
   }
 
   /// iPhone Duo's folded vertical bar can't fit the tab's title and the goal's name, and the system
@@ -201,6 +217,12 @@ struct ShellToolbar: ViewModifier {
       if let level = learner.summary.value?.level {
         LevelButton(level: level, inWords: isLevelInWords)
       }
+    }
+  }
+
+  @ToolbarContentBuilder private var levelBesideAccount: some ToolbarContent {
+    if levelFitsBesideAccount {
+      level
     }
   }
 
