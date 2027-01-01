@@ -64,7 +64,9 @@ export function NotWritten({
           >
             {t({ description: "Writes again what couldn't be written.", message: "Try again" })}
           </Button>
-          <span className="text-muted-foreground text-sm">{toPrice(lessons)}</span>
+          <span className="text-muted-foreground text-sm">
+            {toPrice(lessons, { isTranslation: languageId !== undefined })}
+          </span>
         </NoticeCardActions>
       </NoticeCardContent>
     </NoticeCard>

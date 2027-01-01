@@ -36,9 +36,9 @@ const FREE_TRIES = 3;
 
 const atOne = () => new Date(toUTCMidnight(new Date()).getTime() + MS_PER_HOUR);
 
-async function holdLesson(organizationId: string): Promise<string> {
+async function holdLesson(organizationId: string, lessonId?: string): Promise<string> {
   const held = await db.transaction((tx) =>
-    holdForCompany(tx, { id: randomUUID(), organizationId, what: "newLesson" }),
+    holdForCompany(tx, { id: randomUUID(), lessonId, organizationId, what: "newLesson" }),
   );
 
   if (held.status !== "held") {
@@ -182,28 +182,28 @@ describe("a company pays for what it got, once", () => {
   it("no more than twice the price it was told, however many drafts a lesson took", async () => {
     const { organizationId } = await payingTeam();
     const [usual, long] = [await holdLesson(organizationId), await holdLesson(organizationId)];
-    await spendOn(usual, 1_190_000);
+    await spendOn(usual, 990_000);
     await spendOn(long, 1_000_000);
     await spendOn(long, 840_000);
     await settleHold(usual, { isMade: true });
     await settleHold(long, { isMade: true });
 
     await expect(readLines(organizationId)).resolves.toStrictEqual([
-      ["newLesson", 1_190_000n],
-      ["newLesson", 1_200_000n],
+      ["newLesson", 990_000n],
+      ["newLesson", 1_000_000n],
     ]);
 
     await expect(readMoney(organizationId)).resolves.toStrictEqual({
       reservedMicros: 0n,
-      settledMicros: 2_390_000n,
+      settledMicros: 1_990_000n,
     });
   });
 
   it.each([
-    { currency: "eur", most: 1_090_909n, usdRate: "1.1" },
-    { currency: "eur", most: 1_200_000n, usdRate: "1" },
-    { currency: "brl", most: 1_138_461n, usdRate: "6.5" },
-    { currency: "brl", most: 1_480_000n, usdRate: "5" },
+    { currency: "eur", most: 909_090n, usdRate: "1.1" },
+    { currency: "eur", most: 1_000_000n, usdRate: "1" },
+    { currency: "brl", most: 953_846n, usdRate: "6.5" },
+    { currency: "brl", most: 1_240_000n, usdRate: "5" },
   ])(
     "no more than twice the price it reads in $currency, at $usdRate a dollar",
     async ({ currency, most, usdRate }) => {
@@ -227,12 +227,58 @@ describe("a company pays for what it got, once", () => {
     },
   );
 
-  // The most a lesson costs is €1.20, or a hair under in dollars, so nothing beside it may add a cent.
+  it("no more than twice the price of a language for a lesson said again in it", async () => {
+    const { organizationId } = await payingTeam();
+
+    const [english, spanish] = [
+      await makeCourse({ organizationId }),
+      await makeCourse({ language: "es", organizationId }),
+    ];
+
+    const training = foundRow(
+      await db
+        .insert(tables.teamsTrainings)
+        .values({ organizationId, title: "Refunds" })
+        .returning(),
+    );
+
+    for (const [minutes, { courseId, language }] of [
+      { courseId: english.courseId, language: "en" },
+      { courseId: spanish.courseId, language: "es" },
+    ].entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- The first one made is the course's own language.
+      await db
+        .insert(tables.teamsEditions)
+        .values({
+          courseId,
+          createdAt: new Date(Date.now() + minutes * MS_PER_MINUTE),
+          language,
+          organizationId,
+          trainingId: training.id,
+        });
+    }
+
+    for (const lessonId of [english.lessonIds[0], spanish.lessonIds[0]]) {
+      // oxlint-disable-next-line no-await-in-loop -- The bill takes one hold at a time.
+      const holdId = await holdLesson(organizationId, lessonId);
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await spendOn(holdId, 300_000);
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await settleHold(holdId, { isMade: true });
+    }
+
+    await expect(readLines(organizationId)).resolves.toStrictEqual([
+      ["newLesson", 300_000n],
+      ["newLesson", 200_000n],
+    ]);
+  });
+
+  // The most a lesson costs is €1, or a hair under in dollars, so nothing beside it may add a cent.
   it.each([
-    { beside: 0, cents: 119 },
-    { beside: 9089, cents: 120 },
-    { beside: 9090, cents: 120 },
-    { beside: 9092, cents: 121 },
+    { beside: 0, cents: 99 },
+    { beside: 9090, cents: 100 },
+    { beside: 9091, cents: 100 },
+    { beside: 9092, cents: 101 },
   ])("a cent less rather than one more, with $beside beside it", async ({ beside, cents }) => {
     const { organizationId } = await payingTeam();
 

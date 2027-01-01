@@ -263,3 +263,28 @@ export async function findTwin({
 
   return { id: twin.id, lost: lost.map(({ words }) => words), title: twin.title };
 }
+
+/** Whether a company's lesson says another one again, in another language of its course. */
+export async function isSaidAgain(
+  tx: TransactionClient,
+  { lessonId, organizationId }: { lessonId: string; organizationId: string },
+): Promise<boolean> {
+  const lesson = await tx.query.lessons.findFirst({
+    columns: {},
+    where: { id: lessonId },
+    with: { homeChapter: { columns: { homeCourseId: true } } },
+  });
+
+  const courseId = lesson?.homeChapter?.homeCourseId;
+
+  if (!courseId) {
+    return false;
+  }
+
+  const edition = await systemDb(tx, organizationId).query.teamsEditions.findFirst({
+    where: { courseId },
+    with: { training: { columns: {}, with: { editions: EDITIONS_IN_ORDER } } },
+  });
+
+  return edition !== undefined && edition.training.editions[0]?.id !== edition.id;
+}

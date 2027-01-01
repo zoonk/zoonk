@@ -14,7 +14,7 @@ import { listDrawingWords } from "./drawing-words";
 import { listEveryLine, sayAt } from "./drawn-lines";
 import { recordDrawing } from "./program/record-drawing";
 import { remakeDrawnLesson } from "./remake-drawn-lesson";
-import { measureRoom } from "./word-room";
+import { findCrossed, measureRoom } from "./word-room";
 
 /** A lesson that's already written, on the drawing another language of it keeps. */
 export type LessonToTranslate = {
@@ -89,7 +89,7 @@ export async function translateWords({
     return { lesson: null, onDrawing: data.drawing, problems, provenance };
   }
 
-  const { problems } = await remakeDrawnLesson({
+  const { made, problems } = await remakeDrawnLesson({
     ending: endingOfLesson(words),
     language,
     parts,
@@ -100,7 +100,11 @@ export async function translateWords({
   return {
     lesson: problems.broken.length > 0 ? null : answer.data,
     onDrawing: data.drawing,
-    problems: [...problems.broken, ...problems.found],
+    problems: [
+      ...problems.broken,
+      ...problems.found,
+      ...(made ? findCrossed({ before: book, now: made.drawing.book }) : []),
+    ],
     provenance,
   };
 }

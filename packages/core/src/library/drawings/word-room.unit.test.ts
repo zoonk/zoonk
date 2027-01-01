@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DrawingBook } from "./drawing-contract";
-import { measureRoom } from "./word-room";
+import { findCrossed, measureRoom } from "./word-room";
 
 const LETTER = 10;
 
@@ -43,13 +43,39 @@ describe(measureRoom, () => {
       book(box(0, 128), word("refund", 34, { anchor: "middle" }), box(140, 128), word("fix", 144)),
     );
 
-    // 60 wide with 34 on each side, and 30 wide with 94 after it, each less a gap.
-    expect(Object.fromEntries(room)).toStrictEqual({ fix: 12, refund: 12 });
+    // 60 wide with 34 on each side, and 30 wide with 94 after it, each less a gap and the edge.
+    expect(Object.fromEntries(room)).toStrictEqual({ fix: 11, refund: 10 });
   });
 
   it("stops at its neighbor, and takes the tightest of the pictures it's in", () => {
     const tight = book(word("day", 10), word("later", 74), word("day", 10, { y: 150 }));
 
     expect(measureRoom(tight).get("day")).toBe(6);
+  });
+
+  it("stops at a bar beside it", () => {
+    const beside = book(word("length", 10), { ...box(104, 100), fill: 0 });
+
+    expect(measureRoom(beside).get("length")).toBe(9);
+  });
+});
+
+describe(findCrossed, () => {
+  const bar = { ...box(104, 100), fill: 0 };
+
+  it("finds a word that runs into a bar, and not one that did before it was changed", () => {
+    const [before, now] = [book(word("length", 10), bar), book(word("comprimento", 10), bar)];
+
+    expect(findCrossed({ before, now })).toStrictEqual([
+      "“comprimento” runs into the shape beside it",
+    ]);
+
+    expect(findCrossed({ before: now, now })).toStrictEqual([]);
+  });
+
+  it("leaves a word alone that's whole inside a shape, or beside it", () => {
+    const now = book(word("fix", 120), word("length", 10), bar);
+
+    expect(findCrossed({ before: book(bar), now })).toStrictEqual([]);
   });
 });

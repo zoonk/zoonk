@@ -10,8 +10,8 @@ import { LanguagesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOtherLanguageWords } from "./use-other-language-words";
 
-/** A policy is a page or a few, which costs about a tenth of what a lesson does at the most. */
-const WORDS_IN_LESSONS = 0.1;
+/** A policy is a page or a few, which costs about half of what a lesson said again does at the most. */
+const WORDS_IN_LESSONS = 0.5;
 
 function WriteWords({
   company,

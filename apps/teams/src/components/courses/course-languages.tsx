@@ -130,7 +130,7 @@ export function CourseLanguages({
                       { onReady: () => setIsAdding(false), refusals },
                     )
                   }
-                  price={toPrice(first.lessons.length)}
+                  price={toPrice(first.lessons.length, { isTranslation: true })}
                 />
               ))}
             </ListGroup>

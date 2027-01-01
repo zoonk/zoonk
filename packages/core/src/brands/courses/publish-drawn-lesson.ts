@@ -19,6 +19,7 @@ import { listBookWords } from "../../library/drawings/drawing-words";
 import { editDrawnWords, listDrawnLines } from "../../library/drawings/drawn-lines";
 import { findNumbersLeft } from "../../library/drawings/numbers-on-picture";
 import { remakeDrawnLesson } from "../../library/drawings/remake-drawn-lesson";
+import { findCrossed } from "../../library/drawings/word-room";
 import {
   type Submission,
   type SubmitRefusal,
@@ -101,7 +102,11 @@ async function remake(
     words: edited,
   });
 
-  const ruled = [...problems.broken, ...problems.found];
+  const ruled = [
+    ...problems.broken,
+    ...problems.found,
+    ...(made ? findCrossed({ before: book, now: made.drawing.book }) : []),
+  ];
 
   const unfit = Object.values(edits.onPicture).filter((text) =>
     ruled.some((problem) => problem.includes(`“${text.slice(0, QUOTED)}`)),
