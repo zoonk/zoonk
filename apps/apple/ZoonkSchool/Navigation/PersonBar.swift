@@ -28,7 +28,9 @@ struct PersonBar: ToolbarContent {
       }
       ToolbarSpacer(.fixed, placement: .topBarTrailing)
     }
+    // A circle already, which the bar's glass would widen.
     ToolbarItem(placement: .topBarTrailing) { AccountMenu(person: person) }
+      .sharedBackgroundVisibility(.hidden)
   }
 }
 
