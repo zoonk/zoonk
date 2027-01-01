@@ -38,12 +38,31 @@ public struct ActivityProgressDay: Codable, Equatable, Identifiable, Sendable {
 }
 
 public struct EnergyProgress: Codable, Equatable, Sendable {
+  public let changes: EnergyChanges
   public let currentEnergy: Double
   public let days: [EnergyProgressDay]
+  public let fullDays: Int
 
-  public init(currentEnergy: Double, days: [EnergyProgressDay]) {
+  public init(
+    changes: EnergyChanges, currentEnergy: Double, days: [EnergyProgressDay], fullDays: Int
+  ) {
+    self.changes = changes
     self.currentEnergy = currentEnergy
     self.days = days
+    self.fullDays = fullDays
+  }
+}
+
+/// What one of each adds, or takes when negative, on Energy's 0–100 scale.
+public struct EnergyChanges: Codable, Equatable, Sendable {
+  public let correctAnswer: Double
+  public let dayWithoutStudy: Double
+  public let incorrectAnswer: Double
+
+  public init(correctAnswer: Double, dayWithoutStudy: Double, incorrectAnswer: Double) {
+    self.correctAnswer = correctAnswer
+    self.dayWithoutStudy = dayWithoutStudy
+    self.incorrectAnswer = incorrectAnswer
   }
 }
 

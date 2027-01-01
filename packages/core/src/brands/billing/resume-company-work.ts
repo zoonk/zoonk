@@ -3,8 +3,8 @@ import { db, matching, tables } from "@zoonk/db";
 import { startFollowUps } from "../../follow-ups/follow-up-starter";
 
 /**
- * Once a company's bill has room again: starts the work its edits still owe. Its lessons that wait
- * to be rewritten start with the daily sweep.
+ * Once a company's bill has room again: starts the work its edits still owe. Its flagged lessons
+ * start with the daily sweep, and its approved rewrites with the hourly run (`listRewritesToStart`).
  */
 export async function resumeCompanyWork(organizationId: string): Promise<void> {
   const waiting = await db

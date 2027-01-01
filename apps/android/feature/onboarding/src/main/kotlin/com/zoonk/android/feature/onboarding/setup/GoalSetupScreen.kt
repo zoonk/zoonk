@@ -553,16 +553,21 @@ private fun ColumnScope.QuestionStep(
         }
 
         PathOnboardingStep.TARGET -> {
-            val words = rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details))
-            TextStep(
-                when (details.text("examTarget")) {
-                    "position" -> TextQuestion.Position
-                    "score" -> TextQuestion.Score
-                    else -> TextQuestion.Admission
-                },
-                pending,
-                words,
-            ) { vm.answer(it, words = words.values) }
+            if (view.examJobs.isEmpty()) {
+                val words = rememberUnsentWords(vm.goalId, step.value, count = 1, openingTarget(given, details))
+                TextStep(
+                    when (details.text("examTarget")) {
+                        "position" -> TextQuestion.Position
+                        "score" -> TextQuestion.Score
+                        else -> TextQuestion.Admission
+                    },
+                    pending,
+                    words,
+                ) { vm.answer(it, words = words.values) }
+            } else {
+                val words = rememberUnsentWords(vm.goalId, step.value, count = 2, openingJob(given, details, view.examJobs))
+                JobStep(view.examJobs, pending, words) { vm.answer(it, words = words.values) }
+            }
         }
 
         PathOnboardingStep.TARGET_DATE -> {

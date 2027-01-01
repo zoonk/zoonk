@@ -1,6 +1,7 @@
 import { BLOG_URL } from "@zoonk/utils/url";
 import {
   AwardIcon,
+  BatteryMediumIcon,
   BellIcon,
   Brain,
   CalendarCheckIcon,
@@ -32,7 +33,6 @@ import {
   TargetIcon,
   TimerIcon,
   UserRoundIcon,
-  ZapIcon,
 } from "lucide-react";
 import { MENU_URLS } from "./menu-urls";
 import { OPEN_MENU } from "./open-menu";
@@ -47,7 +47,7 @@ const menu = {
   certificates: { icon: AwardIcon, url: MENU_URLS.certificates },
   collection: { icon: GlassesIcon, url: MENU_URLS.collection },
   download: { icon: SmartphoneIcon, url: MENU_URLS.download },
-  energy: { icon: ZapIcon, url: MENU_URLS.energy },
+  energy: { icon: BatteryMediumIcon, url: MENU_URLS.energy },
   exam: { icon: GraduationCapIcon, url: MENU_URLS.exam },
   home: { icon: Home, url: MENU_URLS.home },
   learn: { icon: RouteIcon, url: MENU_URLS.learn },

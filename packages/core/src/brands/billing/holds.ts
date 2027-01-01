@@ -16,6 +16,7 @@ import {
   type HoldWork,
   MICROS_PER_DOLLAR,
   PERSON_DAY_STARTS,
+  toRewriteWork,
   toWorkKey,
 } from "./_utils/bill-amounts";
 import { lockBill } from "./_utils/lock-bill";
@@ -34,7 +35,10 @@ export function getHeldLeft(
   return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
 }
 
-/** Gives back what work that ended without saying so still holds. */
+/**
+ * Gives back what work that ended without saying so still holds. An approved rewrite keeps its hold:
+ * an open one is what has the hourly run start it again (`listRewritesToStart`).
+ */
 export async function releaseStaleHolds(
   tx: TransactionClient,
   { now, period }: { now: Date; period: BrandPeriod },
@@ -43,6 +47,7 @@ export async function releaseStaleHolds(
 
   const stale = await tx.query.brandHolds.findMany({
     where: {
+      NOT: { workKey: { like: `${toWorkKey("system", toRewriteWork(""))}%` } },
       OR: [
         { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
         { createdAt: { lt: before("finish") } },

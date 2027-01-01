@@ -11,6 +11,7 @@ import {
   lessonPlace,
   renderLessonPlayer,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { stubTutorApi } from "../_test-utils/tutor-api";
 import { buildTutor } from "../_test-utils/tutor-config";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
@@ -161,7 +162,7 @@ describe("a lesson on its drawing", () => {
 
     await next();
 
-    await expect.element(page.getByText("suas pernas estão girando demais")).toBeVisible();
+    await expect.element(shownText("suas pernas estão girando demais")).toBeVisible();
   });
 
   it("tells a screen reader how a try came out only once it has played", async () => {

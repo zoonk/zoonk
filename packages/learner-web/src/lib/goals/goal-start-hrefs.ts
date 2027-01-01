@@ -7,6 +7,9 @@ export function getGoalStartHref(goal: string) {
 /** Opening the start page never creates anything; its button does. */
 export const CHAPTER_PARAM = "chapter";
 
+/** One of an exam page's jobs, phases or papers, by the name its button says. */
+export const JOB_PARAM = "job";
+
 /** A Server Action has no route params to read the page's language from, so the start form sends it. */
 export const LOCALE_FIELD = "locale";
 
@@ -17,15 +20,21 @@ export function getCourseStartHref({
   chapterId,
   courseId,
   error,
+  job,
 }: {
   chapterId?: string | null;
   courseId: string;
   error?: string;
+  job?: string | null;
 }) {
   const query = new URLSearchParams();
 
   if (chapterId) {
     query.set(CHAPTER_PARAM, chapterId);
+  }
+
+  if (job) {
+    query.set(JOB_PARAM, job);
   }
 
   if (error) {

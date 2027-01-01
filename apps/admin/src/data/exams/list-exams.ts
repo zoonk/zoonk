@@ -1,45 +1,65 @@
 import "server-only";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
 import { type Filter, asc, count, db, matching, tables } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
+import { EXAM_JOB_COLUMNS } from "./_utils/named-exam";
+import { getNextDate } from "./_utils/next-date";
 
 async function countGoals(examIds: string[]) {
   const rows = await db
-    .select({ examBlueprintId: tables.goals.examBlueprintId, total: count() })
+    .select({ examId: tables.goals.examId, total: count() })
     .from(tables.goals)
-    .where(
-      matching.goals({ examBlueprintId: { in: examIds }, ...trackedAnalyticsUserRelationWhere }),
-    )
-    .groupBy(tables.goals.examBlueprintId);
+    .where(matching.goals({ examId: { in: examIds }, ...trackedAnalyticsUserRelationWhere }))
+    .groupBy(tables.goals.examId);
 
-  return new Map(rows.map((row) => [row.examBlueprintId, row.total]));
+  return new Map(rows.map((row) => [row.examId, row.total]));
+}
+
+/** An exam nobody read a notice for yet has nothing to open, so it isn't listed. */
+function findExams(search: string | undefined) {
+  const named = { ilike: `%${escapeLike(search ?? "")}%` };
+
+  return {
+    readings: true,
+    ...(search && { OR: [{ name: named }, { readings: { role: named } }] }),
+  } satisfies Filter<"exams">;
 }
 
 async function cachedListExams(limit: number, offset: number, search?: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const where = search
-    ? ({ name: { ilike: `%${escapeLike(search)}%` } } satisfies Filter<"examBlueprints">)
-    : undefined;
+  const where = findExams(search);
 
-  const [exams, total] = await Promise.all([
-    db.query.examBlueprints.findMany({
-      columns: { edition: false, structure: false, topicFrequency: false },
+  const [exams, total, now] = await Promise.all([
+    db.query.exams.findMany({
       limit,
       offset,
-      orderBy: (row) => [asc(row.name), asc(row.language), asc(row.id)],
-      ...(where && { where }),
-      with: { pages: { columns: { isPublished: true, language: true, slug: true } } },
+      orderBy: (row) => [asc(row.name), asc(row.id)],
+      where,
+      with: {
+        pages: { columns: { isPublished: true, language: true, slug: true } },
+        readings: { columns: EXAM_JOB_COLUMNS, orderBy: (row) => [asc(row.role), asc(row.id)] },
+      },
     }),
-    db.$count(tables.examBlueprints, where && matching.examBlueprints(where)),
+    db.$count(tables.exams, matching.exams(where)),
+    getRequestInstant(),
   ]);
 
   const goalsByExam = await countGoals(exams.map((exam) => exam.id));
 
   return {
-    exams: exams.map((exam) => ({ ...exam, totals: { goals: goalsByExam.get(exam.id) ?? 0 } })),
+    exams: exams.map(({ readings, ...exam }) => ({
+      ...exam,
+      boards: [...new Set(readings.flatMap(({ board }) => board ?? []))],
+      examDate: getNextDate({ dates: readings.map(({ examDate }) => examDate), now }),
+      jobs: [...new Set(readings.flatMap(({ role }) => role ?? []))],
+      nextCheckAt: getNextDate({ dates: readings.map(({ nextCheckAt }) => nextCheckAt), now }),
+      readingIds: readings.map(({ id }) => id),
+      totals: { goals: goalsByExam.get(exam.id) ?? 0 },
+    })),
     total,
   };
 }

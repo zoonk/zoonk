@@ -10,6 +10,7 @@ import {
   getExamChoiceFormats,
   getExamFormats,
 } from "../library/exams/exam-choice-format";
+import { WITH_EXAM, toExamReading } from "../library/exams/exam-reading";
 import { describeFormat } from "../library/exams/format-style";
 import { type NoticeFormats } from "../library/exams/notice-formats";
 import { readGoalExamFormats } from "../library/exams/short-answers";
@@ -24,7 +25,7 @@ export async function readItemExamPlan(goalId: string) {
   const goal = await db.query.goals.findFirst({
     columns: { kind: true, language: true, targetLanguage: true },
     where: { id: goalId },
-    with: { examBlueprint: true, plan: { columns: { graph: true } } },
+    with: { examBlueprint: { with: WITH_EXAM }, plan: { columns: { graph: true } } },
   });
 
   if (goal?.kind !== "exam" || !goal.examBlueprint) {
@@ -35,7 +36,7 @@ export async function readItemExamPlan(goalId: string) {
   const firstRound = Math.min(...graph.skills.map((skill) => skill.round));
 
   const blueprint = await toLearnerBlueprint({
-    blueprint: goal.examBlueprint,
+    blueprint: toExamReading(goal.examBlueprint),
     language: goal.language,
     wording: "store",
   });

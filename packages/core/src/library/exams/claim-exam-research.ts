@@ -22,15 +22,19 @@ function getCorrectionTarget(goalId: string): string {
  * The goal's own admission paid for the research that waited for its first answer, so that one is
  * never refused. One correction leaves the learner's allowance alone too. A guest's, like a first
  * answer after research already read the exam, comes out of the day all guests share. Every later
- * change pays for its research. What was used is counted in usage rows, since a goal's `details` can
- * be sent by a client.
+ * change pays for its research. One to a notice already read costs a small call and leaves the
+ * correction alone. What was used is counted in usage rows, since a goal's `details` can be sent by
+ * a client.
  */
 export async function claimExamResearch({
   goal: { id: goalId, organizationId, userId },
+  isRead,
   tx,
   waited,
 }: {
   goal: Pick<Goal, "id" | "organizationId" | "userId">;
+  /** The notice it moved to is stored and current, so research reuses it. */
+  isRead: boolean;
   tx: TransactionClient;
   /** Research was waiting for this answer to know which exam it is. */
   waited: boolean;
@@ -55,12 +59,17 @@ export async function claimExamResearch({
     (target) => !used.some(({ targetId }) => targetId === target),
   );
 
+  const isPaidByAdmission = covered === firstAnswer && waited;
+
+  if (isRead && !isPaidByAdmission) {
+    return claimAssistInWrite({ subject: { goalId }, transaction: tx, viewer });
+  }
+
   if (!covered) {
     return claimAssistInWrite({ costMicros, subject: { goalId }, transaction: tx, viewer });
   }
 
   const now = new Date();
-  const isPaidByAdmission = covered === firstAnswer && waited;
   const guestSpendMicros = viewer.isGuest && !isPaidByAdmission ? costMicros : 0;
 
   if (

@@ -2,7 +2,7 @@ import Foundation
 
 public struct CurrentAccount: Decodable, Equatable, Sendable {
   public var account: AccountAccess
-  public let user: AccountUser
+  public var user: AccountUser
 
   public init(account: AccountAccess, user: AccountUser) {
     self.account = account
@@ -84,7 +84,7 @@ public struct AppleSubscriptionSynchronization: Equatable, Sendable {
 public struct AccountUser: Decodable, Equatable, Sendable {
   public let email: String
   public let id: String
-  public let image: String?
+  public var image: String?
   public let name: String
   public let username: String?
 

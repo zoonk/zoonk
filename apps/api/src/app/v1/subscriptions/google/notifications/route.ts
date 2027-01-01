@@ -1,6 +1,5 @@
 import { respondOrThrow } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { scheduleGooglePlayRenewalCheck } from "@/lib/google-play-renewal";
 import { readBody } from "@/lib/request-input";
 import { googlePlayNotificationSchema } from "@zoonk/core/subscriptions/google-play-contract";
 import { processGooglePlayNotification } from "@zoonk/core/subscriptions/process-google-play-notification";
@@ -20,7 +19,6 @@ async function createGooglePlayNotification(request: NextRequest) {
       audience: PUSH_AUDIENCE,
       authorization: request.headers.get("authorization"),
       message,
-      scheduleRenewalCheck: scheduleGooglePlayRenewalCheck,
     }),
   );
 

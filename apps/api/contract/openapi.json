@@ -37773,6 +37773,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "job": {
+            "description": "One of the exam page's `jobs`, by name: the plan is for that job, phase or paper. Left out, or a name the exam doesn't have, onboarding asks which one when there are several",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
           "language": {
             "description": "The language the learner studies in. When omitted, the course’s language is used",
             "type": "string",
@@ -50519,6 +50525,13 @@
               "$ref": "#/components/schemas/ExamPagePart"
             },
             "description": "What's on the test, as the notice splits it"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPageJob"
+            },
+            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: up to 4 each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
           }
         },
         "required": [
@@ -50526,7 +50539,8 @@
           "examDate",
           "examDateExpected",
           "noticeUrl",
-          "parts"
+          "parts",
+          "jobs"
         ],
         "additionalProperties": false
       },
@@ -50637,6 +50651,66 @@
           "onlyFor",
           "questions",
           "topics"
+        ],
+        "additionalProperties": false
+      },
+      "ExamPageJob": {
+        "type": "object",
+        "properties": {
+          "board": {
+            "nullable": true,
+            "description": "Who runs the exam",
+            "type": "string"
+          },
+          "examDate": {
+            "nullable": true,
+            "description": "The next exam day an official document names; null when none is ahead",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "examDateExpected": {
+            "type": "boolean",
+            "description": "The document calls the day probable, so it can still move"
+          },
+          "noticeUrl": {
+            "nullable": true,
+            "description": "The official notice, on its own site",
+            "type": "string"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPagePart"
+            },
+            "description": "What's on the test, as the notice splits it"
+          },
+          "id": {
+            "type": "string",
+            "description": "The same in every language: a goal for this job has it as its `examJobId`"
+          },
+          "name": {
+            "type": "string",
+            "description": "As its notice names it. Starting it sends this as the start's `job`"
+          },
+          "questions": {
+            "nullable": true,
+            "description": "How many questions its notice says it has in all",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "board",
+          "examDate",
+          "examDateExpected",
+          "noticeUrl",
+          "parts",
+          "id",
+          "name",
+          "questions"
         ],
         "additionalProperties": false
       },
@@ -81204,6 +81278,16 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
+          "examJob": {
+            "nullable": true,
+            "description": "Which of its exam page's `jobs` the goal is for, by name, so the page offers to continue that one and to start another; null for any other goal",
+            "type": "string"
+          },
+          "examJobId": {
+            "nullable": true,
+            "description": "That job's `id` on the exam's page, the same in every language",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -81254,7 +81338,7 @@
             "description": "The countries a language goal can set as `targetRegion`, named in the goal's language and sorted by name; empty for other goals and languages without countries"
           },
           "startCourseIds": {
-            "description": "Courses whose start opens this goal, including its source and their editions.",
+            "description": "Courses whose start opens this goal, including its source and their editions. An exam's page is in every goal on that exam, which `examJob` tells apart",
             "type": "array",
             "items": {
               "type": "string",
@@ -81300,6 +81384,8 @@
           "courseLevel",
           "displayName",
           "examDate",
+          "examJob",
+          "examJobId",
           "id",
           "isActive",
           "isSettingUp",
@@ -88331,9 +88417,29 @@
         "type": "object",
         "properties": {
           "energy": {
-            "nullable": true,
             "type": "object",
             "properties": {
+              "changes": {
+                "type": "object",
+                "properties": {
+                  "correctAnswer": {
+                    "type": "number"
+                  },
+                  "dayWithoutStudy": {
+                    "type": "number"
+                  },
+                  "incorrectAnswer": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "correctAnswer",
+                  "dayWithoutStudy",
+                  "incorrectAnswer"
+                ],
+                "additionalProperties": false,
+                "description": "Points of Energy, out of 100, that one of each adds, or takes when negative. A day without study counts once it ends"
+              },
               "currentEnergy": {
                 "type": "number",
                 "minimum": 0,
@@ -88388,6 +88494,7 @@
               }
             },
             "required": [
+              "changes",
               "currentEnergy",
               "days",
               "insights"
@@ -95808,6 +95915,10 @@
               ],
               "additionalProperties": false
             }
+          },
+          "replacesOthers": {
+            "description": "True when its options are different exams, such as a selection's jobs: the choices listed after it belong to the picked one, so a client asks none of them once the learner picks another",
+            "type": "boolean"
           },
           "required": {
             "type": "boolean",
@@ -106946,6 +107057,12 @@
             },
             "description": "The exam's dates for the named year (or the next ones): from its stored notice, or estimated from its usual timing"
           },
+          "examId": {
+            "description": "Exam goals only: the stored exam the words name, whichever of its jobs, phases or papers they want. The goal takes it from the stored card, never from a request. Absent when none matched",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "instrumentChoices": {
             "default": [],
             "description": "The instruments a goal to play one can change to for `draft.instrument`, named in the learner's language, the most played first; edit it with field instrument. Empty for other goals",
@@ -107849,7 +107966,7 @@
             "items": {
               "$ref": "#/components/schemas/ExamChoice"
             },
-            "description": "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. Empty for other goals"
+            "description": "The exam's choices (ENEM's foreign language: English or Spanish), each with its options and the learner's pick, for the `examChoice` screen. Until the learner picks, the pick is the option they stated as theirs, by its whole name (the position their goal's reading records, or a target or follow-up answer), which the server takes without asking, so `steps` has no `examChoice` screen for it; null when nothing names one. The plan studies only the picked options. An exam known here for several jobs, phases or papers, when nothing says which is the learner's, asks that first: a choice named after the exam. Empty for other goals"
           },
           "examDays": {
             "nullable": true,
@@ -107886,6 +108003,13 @@
               "estimated"
             ],
             "additionalProperties": false
+          },
+          "examJobs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The jobs of the exam's selection whose subjects are known, for the `target` screen to list when the exam is for a job. A pick is sent as `target`, and so is the name of any other job, typed. With any listed, offer no way to skip the question. Empty for other goals"
           },
           "examSubjects": {
             "type": "array",
@@ -108093,6 +108217,7 @@
           "decidesWhatFollows",
           "examChoices",
           "examDays",
+          "examJobs",
           "examSubjects",
           "firstLesson",
           "generationId",

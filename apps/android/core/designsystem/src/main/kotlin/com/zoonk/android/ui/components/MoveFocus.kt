@@ -26,7 +26,7 @@ fun isScreenReaderOn(): Boolean = LocalContext.current.getSystemService(Accessib
 fun Modifier.focusReadingTitle(): Modifier = if (isScreenReaderOn()) focusOnShow().focusable() else this
 
 @Composable
-fun Modifier.focusReadingAction(): Modifier = if (isScreenReaderOn()) this else focusOnShow()
+fun Modifier.focusReadingAction(place: Any? = Unit): Modifier = if (isScreenReaderOn()) this else focusOnShow(place)
 
 @Composable
 private fun rememberFocusMoves(): () -> Boolean {

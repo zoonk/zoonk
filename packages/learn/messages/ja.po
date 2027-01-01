@@ -4977,6 +4977,12 @@ msgctxt "vjjzth"
 msgid "Get lessons"
 msgstr "レッスンを用意する"
 
+#: src/home/home-energy.tsx
+#: src/session/story/story-screens.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "エネルギー"
+
 #. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
 #: src/home/home-exam-choice.tsx
 msgctxt "9xkM8-"
@@ -6238,17 +6244,17 @@ msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}〜{max}分"
 
-#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
-msgctxt "y2fpaL"
-msgid "Wrong"
-msgstr "間違い"
-
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/grammar-tip/use-tip-leads.ts
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "正しい文"
+
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/use-tip-leads.ts
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "間違い"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"
@@ -9785,6 +9791,12 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "必要なスコアはどのくらいですか？"
 
+#. The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one.
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "-IMZQc"
+msgid "Another position"
+msgstr "ほかの職種"
+
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
@@ -12340,11 +12352,6 @@ msgstr "{count, plural, other {#ステップ}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "レベル{level}"
-
-#: src/session/story/story-screens.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "エネルギー"
 
 #. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
 #: src/session/story/story-screens.tsx

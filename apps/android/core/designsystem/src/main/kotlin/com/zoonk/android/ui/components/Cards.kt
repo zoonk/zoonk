@@ -39,12 +39,13 @@ fun OutlinedCard(
 fun OutlinedCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    containerColor: Color = cardColor,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     androidx.compose.material3.OutlinedCard(
         onClick = onClick,
         modifier = modifier,
-        colors = CardDefaults.outlinedCardColors(containerColor = cardColor),
+        colors = CardDefaults.outlinedCardColors(containerColor = containerColor),
         content = content,
     )
 }

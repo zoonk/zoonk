@@ -1989,11 +1989,13 @@ msgstr "Boşluk {position}: {item}. Kaldır."
 
 #. The numbered gap in a fill-in-the-blank sentence, read by screen readers.
 #: src/components/fill-blank-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "FmmJ_j"
 msgid "Blank {position}"
 msgstr "{position}. boşluk"
 
 #: src/components/listening-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "aAmWaS"
 msgid "What do you hear?"
 msgstr "Ne duyuyorsun?"
@@ -2007,11 +2009,13 @@ msgstr "Yeniden oynat"
 #: src/components/listening-step.tsx
 #: src/components/reading-step.tsx
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "wCy_Tc"
 msgid "Translate"
 msgstr "Çevir"
 
 #: src/components/match-columns-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "fV1MzK"
 msgid "Match the pairs."
 msgstr "Çiftleri eşleştir."
@@ -2038,6 +2042,7 @@ msgstr "Yavaşça oynat"
 
 #. [spoken-lead-in] Read by a screen reader before the other person's line in a lesson's conversation.
 #: src/components/reply-step.tsx
+#: src/lesson/_components/screen-said.tsx
 #: src/lesson/feedback/reply-conversation.tsx
 msgctxt "9-BMAt"
 msgid "They say:"
@@ -2050,6 +2055,7 @@ msgid "The conversation so far"
 msgstr "Şu ana kadarki konuşma"
 
 #: src/components/translation-step.tsx
+#: src/lesson/_components/screen-said.tsx
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Hangisi bu anlama geliyor?"
@@ -2107,6 +2113,22 @@ msgstr "Kavram {current} / {total}"
 msgctxt "NU9JUx"
 msgid "What you’ll learn in this lesson"
 msgstr "Bu derste öğreneceklerin"
+
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/steps/summary-step.tsx
+msgctxt "RrCui3"
+msgid "Summary"
+msgstr "Özet"
+
+#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
+#: src/lesson/_components/screen-said.tsx
+#: src/lesson/controls/lesson-map-sheet.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/lesson-map-screen.tsx
+#: src/lesson/lesson-screen-menu.tsx
+msgctxt "Oku1XG"
+msgid "Lesson map"
+msgstr "Ders haritası"
 
 #. Opens practice on the mistakes that are ready to fix.
 #: src/lesson/access/lesson-access-screen.tsx
@@ -2249,15 +2271,6 @@ msgstr "Bitir"
 msgctxt "cd_q95"
 msgid "Explain first"
 msgstr "Önce açıklamayı göster"
-
-#. A small diagram of this lesson's main ideas, drawn by the app. Not the chapter's mind map.
-#: src/lesson/controls/lesson-map-sheet.tsx
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/lesson-map-screen.tsx
-#: src/lesson/lesson-screen-menu.tsx
-msgctxt "Oku1XG"
-msgid "Lesson map"
-msgstr "Ders haritası"
 
 #: src/lesson/controls/lesson-map-sheet.tsx
 msgctxt "NYTGIb"
@@ -2587,11 +2600,6 @@ msgstr "Bu cihaz sesini kaydedemiyor."
 msgctxt "kPYFKc"
 msgid "Show the sentence"
 msgstr "Cümleyi göster"
-
-#: src/lesson/steps/summary-step.tsx
-msgctxt "RrCui3"
-msgid "Summary"
-msgstr "Özet"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "-LUe1w"

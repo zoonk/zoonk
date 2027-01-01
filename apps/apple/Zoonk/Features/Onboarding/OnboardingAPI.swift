@@ -911,11 +911,16 @@ struct OnboardingAPI: Sendable {
   func startCourse(
     courseID: String,
     chapterID: String?,
+    job: String?,
     level: String?,
     language: String,
     token: String
   ) async throws -> String {
     var body: [String: Any] = ["language": language, "timeZone": TimeZone.current.identifier]
+
+    if let job {
+      body["job"] = job
+    }
 
     // A chapter's start doesn't ask the level: the plan starts at that chapter.
     if let chapterID {

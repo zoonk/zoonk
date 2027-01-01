@@ -3,7 +3,6 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { z } from "zod";
 import { verifyGooglePlayPush } from "./google-play-push";
 import {
-  type ScheduleRenewalCheck,
   findGooglePlayLineOwner,
   saveGooglePlayPurchase,
 } from "./reconcile-google-play-subscription";
@@ -50,12 +49,10 @@ export async function processGooglePlayNotification({
   audience,
   authorization,
   message,
-  scheduleRenewalCheck,
 }: {
   audience: string;
   authorization: string | null;
   message: { data: string; messageId: string };
-  scheduleRenewalCheck: ScheduleRenewalCheck;
 }) {
   await verifyGooglePlayPush({ audience, authorization });
 
@@ -74,6 +71,5 @@ export async function processGooglePlayNotification({
         existingReferenceId: null,
       }),
     purchaseToken,
-    scheduleRenewalCheck,
   });
 }

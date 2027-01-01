@@ -5,18 +5,25 @@ import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
-import { NEW_ATTEMPT_COST_MICROS, getDailySpendBudgetMicros } from "../../entitlements/limits";
+import {
+  NEW_ATTEMPT_COST_MICROS,
+  getDailySpendBudgetMicros,
+  getEstimatedCostMicros,
+} from "../../entitlements/limits";
 import { linkGoalToExamBlueprint } from "../../library/exams/exam-learners";
 import { loadResearchGoal } from "../../library/sources/plan-research";
+import { listExamJobs } from "./_utils/exam-entry-question";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 
-async function jobExamGoal(examBlueprintId: string | null = null) {
+async function jobExamGoal(examBlueprintId: string | null = null, examId: string | null = null) {
   const user = await userFixture();
 
   return goalFixture({
     details: { answered: [], examName: "Banco Central", examTarget: "position" },
     examBlueprintId,
+    examId,
     kind: "exam",
+    language: "pt",
     planRevealedAt: null,
     userId: user.id,
   });
@@ -62,15 +69,57 @@ describe("the job an exam is for", () => {
     },
   );
 
+  it("lists the jobs already read, and puts the learner on the one they say at once", async () => {
+    const auditor = await examBlueprintFixture({ country: "BR", language: "pt", role: "Auditor" });
+    const { examId } = auditor;
+
+    const clerk = await examBlueprintFixture({
+      examId,
+      language: "pt",
+      role: "Técnico do Seguro Social",
+    });
+
+    const goal = await jobExamGoal(null, examId);
+
+    await expect(listExamJobs(goal)).resolves.toStrictEqual([
+      "Auditor",
+      "Técnico do Seguro Social",
+    ]);
+
+    await answerJob(goal, "tecnico - seguro social");
+
+    await expect(readLinkedExam(goal)).resolves.toBe(clerk.id);
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ awaitingIdentity: false });
+    await expect(listOwed(goal)).resolves.toStrictEqual(["researchGoal"]);
+
+    // Another job has no notice here yet, so research looks for one.
+    const answered = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
+    await answerJob(answered, "Procurador");
+
+    await expect(readLinkedExam(goal)).resolves.toBeNull();
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ examId, job: "Procurador" });
+  });
+
+  it("still asks which one when an app that doesn't list them lets the learner skip", async () => {
+    const { examId } = await examBlueprintFixture({ language: "pt", role: "Auditor" });
+    await examBlueprintFixture({ examId, language: "pt", role: "Técnico" });
+    const goal = await jobExamGoal(null, examId);
+
+    await answerJob(goal, null);
+
+    await expect(loadResearchGoal(goal.id)).resolves.toMatchObject({ awaitingIdentity: true });
+    await expect(listOwed(goal)).resolves.toStrictEqual([]);
+  });
+
   it.each([
     { keeps: false, owed: ["rebuildGoalCurriculum", "researchGoal"], role: "Analista" },
     { keeps: false, owed: ["rebuildGoalCurriculum", "researchGoal"], role: null },
-    { keeps: true, owed: [], role: "Técnico, área de suporte" },
+    { keeps: true, owed: ["researchGoal"], role: "Técnico, área de suporte" },
   ])(
     "corrects a plan built from the exam for $role once the learner says Técnico",
     async ({ keeps, owed, role }) => {
       const [exam, skill] = await Promise.all([
-        examBlueprintFixture({ country: "BR", role }),
+        examBlueprintFixture({ country: "BR", language: "pt", role }),
         skillFixture(),
       ]);
 
@@ -86,7 +135,7 @@ describe("the job an exam is for", () => {
 
   it("never links the exam an older run found for a job the learner has corrected", async () => {
     const [exam, goal] = await Promise.all([
-      examBlueprintFixture({ country: "BR" }),
+      examBlueprintFixture({ country: "BR", language: "pt" }),
       jobExamGoal(),
     ]);
 
@@ -185,8 +234,100 @@ describe("the job an exam is for", () => {
     ).resolves.toStrictEqual([{ guestSpendMicros: NEW_ATTEMPT_COST_MICROS.research }]);
   });
 
+  it("counts a job whose notice is already read as a small call, and keeps the free correction", async () => {
+    const { examId } = await examBlueprintFixture({ language: "pt", role: "Auditor" });
+    const technician = await examBlueprintFixture({ examId, language: "pt", role: "Técnico" });
+    const goal = await jobExamGoal(null, examId);
+
+    await answerJob(goal, "Auditor");
+    await answerJob(goal, "Técnico");
+
+    await expect(readLinkedExam(goal)).resolves.toBe(technician.id);
+
+    await answerJob(goal, "Procurador");
+
+    const spent = await db.query.usageRecords.findMany({
+      columns: { costMicros: true },
+      orderBy: { costMicros: "asc" },
+      where: { kind: "assist", userId: goal.userId },
+    });
+
+    expect(spent).toStrictEqual([
+      { costMicros: 0 },
+      { costMicros: 0 },
+      { costMicros: getEstimatedCostMicros({ generated: false, kind: "assist" }) },
+    ]);
+  });
+
+  it("undoes a job, notice and name picked from the exam's list when it's refused", async () => {
+    const first = await examBlueprintFixture({ language: "pt", role: "Fase 1" });
+    const { examId, name } = first;
+    await examBlueprintFixture({ examId, language: "pt", role: "Fase 2" });
+    const user = await userFixture();
+
+    const goal = await goalFixture({
+      details: { examName: name },
+      examId,
+      kind: "exam",
+      language: "pt",
+      planRevealedAt: null,
+      title: name,
+      userId: user.id,
+    });
+
+    await planFixture({ goalId: goal.id });
+
+    const pick = (subject: string) =>
+      saveAnswerInputs({
+        goal,
+        input: { choices: [{ group: name, subjects: [subject] }], question: "examChoice" },
+      });
+
+    await expect(pick("Fase 1")).resolves.toMatchObject({ status: "saved" });
+    await expect(readLinkedExam(goal)).resolves.toBe(first.id);
+
+    await usageRecordsFixture({
+      costMicros: getDailySpendBudgetMicros("free"),
+      count: 1,
+      kind: "upload",
+      userId: user.id,
+    });
+
+    const before = await db.query.goals.findFirst({ where: { id: goal.id }, with: { plan: true } });
+
+    await expect(
+      saveAnswerInputs({
+        goal: foundRow(before),
+        input: { choices: [{ group: name, subjects: ["Fase 2"] }], question: "examChoice" },
+      }),
+    ).resolves.toMatchObject({ status: "limitReached" });
+
+    await expect(
+      db.query.goals.findFirst({ where: { id: goal.id }, with: { plan: true } }),
+    ).resolves.toStrictEqual(before);
+  });
+
+  it("counts a job whose notice is out of date as research, since it's looked for again", async () => {
+    const { examId } = await examBlueprintFixture({ language: "pt", role: "Auditor" });
+    const past = new Date("2020-01-01");
+    await examBlueprintFixture({ examDate: past, examId, language: "pt", role: "Técnico" });
+    const goal = await jobExamGoal(null, examId);
+
+    await answerJob(goal, "Auditor");
+    await answerJob(goal, "Procurador");
+    await answerJob(goal, "Técnico");
+
+    await expect(
+      db.query.usageRecords.findFirst({
+        columns: { costMicros: true },
+        orderBy: { costMicros: "desc" },
+        where: { kind: "assist", userId: goal.userId },
+      }),
+    ).resolves.toStrictEqual({ costMicros: NEW_ATTEMPT_COST_MICROS.research });
+  });
+
   it("keeps the saved job and its exam when a change is refused", async () => {
-    const exam = await examBlueprintFixture({ country: "BR", role: "Técnico" });
+    const exam = await examBlueprintFixture({ country: "BR", language: "pt", role: "Técnico" });
     const goal = await jobExamGoal(exam.id);
 
     await answerJob(goal, "Analista");

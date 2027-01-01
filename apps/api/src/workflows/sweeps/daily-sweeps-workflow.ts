@@ -49,6 +49,7 @@ import {
   getExamNoticePlansToken,
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import { checkGooglePlayRenewals } from "../subscriptions/check-google-play-renewals";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
@@ -256,6 +257,7 @@ function sweep() {
     flagged: rewriteFlaggedContent(),
     followUps: startOldFollowUps(),
     goalConnections: writeOwedGoalConnections(),
+    googlePlayRenewals: checkGooglePlayRenewals(),
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),

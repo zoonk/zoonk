@@ -8,7 +8,10 @@ export async function pressArrived(action: Locator, { timeout }: { timeout?: num
   await expect(action).toBeVisible({ timeout });
 
   await expect(async () => {
-    await action.click({ timeout: 1000 });
+    // A press that took can finish after the last check, and then nothing is left to press.
+    if (await action.isVisible()) {
+      await action.click({ timeout: 1000 });
+    }
 
     await expect(action).toBeHidden({ timeout: 1000 });
   }).toPass();

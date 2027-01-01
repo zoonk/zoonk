@@ -9,6 +9,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { shownText } from "../_test-utils/shown-text";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { teachingStep } from "../preview/preview-steps";
@@ -129,7 +130,7 @@ describe("the lesson map", () => {
 
     await expect.element(mapHeading()).toBeVisible();
     await expect.element(page.getByText(lesson.title, { exact: true }).last()).toBeVisible();
-    await expect.element(page.getByText("Electrons live in clouds.")).toBeVisible();
+    await expect.element(shownText("Electrons live in clouds.")).toBeVisible();
     expect(adapters.completeLesson).not.toHaveBeenCalled();
 
     await next();
@@ -180,7 +181,7 @@ describe("the opening guess's action bar", () => {
 
     await next();
 
-    await expect.element(page.getByText("A cloud, not a little ball")).toBeVisible();
+    await expect.element(shownText("A cloud, not a little ball")).toBeVisible();
 
     await next();
 
@@ -263,7 +264,7 @@ describe("the opening guess's action bar", () => {
 
     renderLessonPlayer({ adapters, lesson, resume: answers });
 
-    await expect.element(page.getByText("Reading it")).toBeVisible();
+    await expect.element(shownText("Reading it")).toBeVisible();
     await expect.element(page.getByText("Just a guess, it doesn’t count")).not.toBeInTheDocument();
   });
 });

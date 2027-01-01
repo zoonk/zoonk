@@ -413,9 +413,10 @@ class OnboardingStore(
         chapterId: String?,
         level: LevelChoice?,
         language: String,
+        job: String? = null,
     ): WriteOutcome<CourseStarted> {
         startAsGuest()?.let { return it }
-        val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id)
+        val body = courseStartBody(chapterId, level, language, TimeZone.getDefault().id, job)
         val started =
             request(setOf(DataDomain.Goals, DataDomain.LearningProfile, DataDomain.Allowance)) {
                 api.startCourse(it, courseId, body)
@@ -967,8 +968,10 @@ internal fun courseStartBody(
     level: LevelChoice?,
     language: String,
     timeZone: String,
+    job: String? = null,
 ) = buildJsonObject {
     chapterId?.let { put("chapterId", it) }
+    job?.let { put("job", it) }
     put("language", language)
     when (level) {
         is LevelChoice.Own -> {

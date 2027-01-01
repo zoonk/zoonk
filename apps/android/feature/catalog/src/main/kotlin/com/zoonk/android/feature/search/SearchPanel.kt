@@ -77,6 +77,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.rememberResultsListState
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.components.shortcutListKey
 import com.zoonk.android.ui.format.currentLocale
@@ -200,7 +201,7 @@ internal fun SearchPanel(
 
     val results =
         @Composable { shown: List<SearchGroup>, modifier: Modifier ->
-            SearchResults(shown, highlighted = first, onOpen = { act(it.action) }, modifier)
+            SearchResults(shown, words = text.text.toString().trim(), highlighted = first, onOpen = { act(it.action) }, modifier)
         }
 
     if (search.anchored) {
@@ -408,6 +409,7 @@ internal fun searchedMocks(
 @Composable
 private fun SearchResults(
     groups: List<SearchGroup>,
+    words: String,
     highlighted: SearchItem?,
     onOpen: (SearchItem) -> Unit,
     modifier: Modifier = Modifier,
@@ -415,7 +417,7 @@ private fun SearchResults(
     val locale = currentLocale()
     val label = MaterialTheme.typography.labelMedium
 
-    LazyColumn(modifier.fillMaxSize()) {
+    LazyColumn(modifier.fillMaxSize(), state = rememberResultsListState(words)) {
         groups.forEach { group ->
             item(key = "group-${group.id}", contentType = "header") {
                 Text(

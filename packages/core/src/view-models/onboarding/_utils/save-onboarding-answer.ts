@@ -17,6 +17,7 @@ import { applyPlanOperations } from "../../../plans/path/plan-operations";
 import { assertTargetDates } from "../../../plans/target-date-range";
 import { getAnsweredQuestions, isPlanQuestion } from "../onboarding-steps";
 import { settleExamChoices } from "./exam-choice-answer";
+import { readEntryAnswer, saveSaidEntry } from "./exam-entry-answer";
 import {
   type GoalAnswerInput,
   getCountryAnswerData,
@@ -76,6 +77,19 @@ async function settleAnswer({ current, tx }: { current: Goal; tx: TransactionCli
   return settleOnboardingMissions(tx, { userId: current.userId });
 }
 
+async function saveSaidAnswer({
+  current,
+  details,
+  said,
+  tx,
+}: Parameters<typeof saveSaidEntry>[1] & { tx: TransactionClient }) {
+  const decision = await saveSaidEntry(tx, { current, details, said });
+
+  return decision?.status === "allowed"
+    ? { ...(await settleAnswer({ current, tx })), previousGoal: current, status: "saved" as const }
+    : unchanged(decision ?? { status: "saved" as const });
+}
+
 export async function saveAnswerInputs({
   goal,
   input,
@@ -87,8 +101,14 @@ export async function saveAnswerInputs({
     return { goalIds: [goal.id], status: "invalid" };
   }
 
-  await ensureGoalExamWords(goal);
-  const answer = await wordSubmittedSubjects({ goal, input });
+  const { input: read, said } = await readEntryAnswer({ goal, input });
+
+  await ensureGoalExamWords({
+    examBlueprintId: said?.examBlueprintId ?? goal.examBlueprintId,
+    language: goal.language,
+  });
+
+  const answer = await wordSubmittedSubjects({ goal, input: read });
 
   const result = await writeLearnerChange<OnboardingAnswerWrite>(
     { goalIds: [goal.id], planInputs: true, userId: goal.userId },
@@ -139,6 +159,10 @@ export async function saveAnswerInputs({
         }),
         answered: [...new Set([...getAnsweredQuestions(details), answer.question])],
       };
+
+      if (said) {
+        return saveSaidAnswer({ current, details: answeredDetails, said, tx });
+      }
 
       const choices = await settleExamChoices({
         before: current,

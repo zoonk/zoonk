@@ -1,25 +1,19 @@
 import "server-only";
-import { type ExamBlueprint, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
-import { formatExamName } from "../exams/exam-name";
 import { getAvailableCourseSlug } from "../library/_utils/available-course-slug";
 import { getContentCountryScope } from "../library/content-country";
-import { loadLearnerBlueprint } from "../library/exams/words/learner-exam";
+import { listExamReadings } from "../library/exams/find-exam-job";
+import { toLearnerBlueprint } from "../library/exams/words/learner-exam";
+import { type ExamInLanguage } from "./exams-without-page";
 
-/** One exam's pages in every language, whether one notice was worded in them or each had its own. */
-async function findFamilyId(
-  tx: TransactionClient,
-  blueprint: Pick<ExamBlueprint, "identityKey">,
-): Promise<string> {
+/** One exam's pages in every language. */
+async function findFamilyId(tx: TransactionClient, examId: string): Promise<string> {
   const sibling = await tx.query.courses.findFirst({
     columns: { familyId: true },
-    where: {
-      examBlueprint: { identityKey: blueprint.identityKey, ownerId: { isNull: true } },
-      familyId: { isNotNull: true },
-      format: "exam",
-    },
+    where: { examId, familyId: { isNotNull: true } },
   });
 
   return (
@@ -30,31 +24,29 @@ async function findFamilyId(
   );
 }
 
-/** Internal workflow bridge. The exam's page in a language, hidden until its copy is written. */
-export async function findOrCreateExamPage({
-  examBlueprintId,
-  language,
-}: {
-  examBlueprintId: string;
-  language: string;
-}): Promise<string> {
-  const [exam, organization] = await Promise.all([
-    loadLearnerBlueprint({ examBlueprintId, language, wording: "store" }),
+/** Internal workflow bridge. The exam's one page in a language, hidden until its copy is written. */
+export async function findOrCreateExamPage({ examId, language }: ExamInLanguage): Promise<string> {
+  const [[first], organization] = await Promise.all([
+    listExamReadings({ examId, languages: [language] }),
     db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }).then(foundRow),
   ]);
 
-  if (!exam || exam.ownerId || exam.visibility !== "public") {
-    throw new Error(`Exam ${examBlueprintId} can't have a public page`);
+  if (!first || first.visibility !== "public") {
+    throw new Error(`Exam ${examId} can't have a public page`);
   }
 
-  const title = formatExamName(exam);
+  const { country, name: title } = await toLearnerBlueprint({
+    blueprint: first,
+    language,
+    wording: "store",
+  });
 
   return db.transaction(async (tx) => {
     await lockCourseHome({ homeId: organization.id, transaction: tx });
 
     const existing = await tx.query.courses.findFirst({
       columns: { id: true },
-      where: { examBlueprintId, language },
+      where: { examId, language },
     });
 
     if (existing) {
@@ -65,9 +57,9 @@ export async function findOrCreateExamPage({
       await tx
         .insert(tables.courses)
         .values({
-          country: getContentCountryScope({ country: exam.country, language }),
-          examBlueprintId,
-          familyId: await findFamilyId(tx, exam),
+          country: getContentCountryScope({ country, language }),
+          examId,
+          familyId: await findFamilyId(tx, examId),
           format: "exam",
           isPublished: false,
           language,

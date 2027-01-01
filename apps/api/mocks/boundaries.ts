@@ -149,6 +149,12 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/find-choice-options": { findChoiceOptions: vi.fn() },
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },
+  // A notice has the role it's read for, unless a test says otherwise.
+  "@zoonk/ai/tasks/research/find-exam-roles": {
+    findExamRoles: vi.fn(async ({ role }: { role: string | null }) => ({
+      data: { asked: role ? [role] : [], roles: role ? [role] : [] },
+    })),
+  },
   "@zoonk/ai/tasks/research/find-official-sources": { findOfficialSources: vi.fn() },
   "@zoonk/ai/tasks/research/find-part-numbers": { findPartNumbers: vi.fn() },
   "@zoonk/ai/tasks/research/find-product-pages": { findProductPages: vi.fn() },

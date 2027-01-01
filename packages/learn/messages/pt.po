@@ -4977,6 +4977,12 @@ msgctxt "vjjzth"
 msgid "Get lessons"
 msgstr "Preparar aulas"
 
+#: src/home/home-energy.tsx
+#: src/session/story/story-screens.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energia"
+
 #. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
 #: src/home/home-exam-choice.tsx
 msgctxt "9xkM8-"
@@ -6238,17 +6244,17 @@ msgctxt "3wsc3Q"
 msgid "{min}–{max} min"
 msgstr "{min}–{max} min"
 
-#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
-msgctxt "y2fpaL"
-msgid "Wrong"
-msgstr "Errado"
-
 #. [spoken-lead-in] A screen reader introduction to the fixed sentence under the wrong one.
-#: src/language/grammar-tip/grammar-tip-steps.tsx
+#: src/language/grammar-tip/use-tip-leads.ts
 msgctxt "3kIIo-"
 msgid "Correct version"
 msgstr "Versão correta"
+
+#. [spoken-lead-in] A screen reader introduction to the wrong sentence a grammar tip crosses out, before its fix.
+#: src/language/grammar-tip/use-tip-leads.ts
+msgctxt "y2fpaL"
+msgid "Wrong"
+msgstr "Errado"
 
 #: src/language/level-test/level-test-offer.tsx
 msgctxt "mAeEfP"
@@ -9785,6 +9791,12 @@ msgctxt "Y7fjZb"
 msgid "What score do you need?"
 msgstr "De qual pontuação você precisa?"
 
+#. The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one.
+#: src/onboarding/steps/question-steps.tsx
+msgctxt "-IMZQc"
+msgid "Another position"
+msgstr "Outro cargo"
+
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "22M_i9"
 msgid "Which exam?"
@@ -12340,11 +12352,6 @@ msgstr "{count, plural, one {# passo} other {# passos}}"
 msgctxt "bzSrZ6"
 msgid "Level {level}"
 msgstr "Nível {level}"
-
-#: src/session/story/story-screens.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "Energia"
 
 #. Under the name of glasses the learner just earned, once they chose to put them on their buddy: the buddy wears them now. Beside a check mark.
 #: src/session/story/story-screens.tsx

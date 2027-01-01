@@ -21,6 +21,7 @@ import {
   getCourseCacheTag,
   getCourseRouteCacheTag,
   getExamBlueprintCacheTag,
+  getExamCacheTag,
   getLibraryLessonCacheTag,
 } from "./tags";
 
@@ -161,12 +162,13 @@ describe("course cache notifications", () => {
     await expect(pullLessonForFix(lesson.id)).resolves.toBe(false);
   });
 
-  it.each([getLibraryLessonCacheTag("lesson"), getExamBlueprintCacheTag("blueprint")])(
-    "refuses to expire %s in only the writing app's cache",
-    (tag) => {
-      expect(() => revalidateCacheTags(["goals:learner", tag])).toThrow("revalidateCourseContent");
-    },
-  );
+  it.each([
+    getLibraryLessonCacheTag("lesson"),
+    getExamCacheTag("exam"),
+    getExamBlueprintCacheTag("blueprint"),
+  ])("refuses to expire %s in only the writing app's cache", (tag) => {
+    expect(() => revalidateCacheTags(["goals:learner", tag])).toThrow("revalidateCourseContent");
+  });
 
   it.each(["main"])("does not send from %s", async (app) => {
     vi.stubEnv("ZOONK_APP", app);

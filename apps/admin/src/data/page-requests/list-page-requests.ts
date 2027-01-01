@@ -36,9 +36,7 @@ export async function listPageRequests(kind: PageRequestKind) {
       kind,
     },
     with: {
-      course: {
-        columns: { examBlueprintId: true, id: true, language: true, slug: true, title: true },
-      },
+      course: { columns: { examId: true, id: true, language: true, slug: true, title: true } },
     },
   });
 }

@@ -10,7 +10,7 @@ export async function getCourse(id: string) {
     .findFirst({
       where: { id },
       with: {
-        examBlueprint: { columns: { id: true, name: true } },
+        exam: { columns: { id: true, name: true } },
         organization: { columns: { slug: true } },
       },
     })

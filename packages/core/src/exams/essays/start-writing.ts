@@ -8,6 +8,7 @@ import { getLearnerModelCacheTag } from "../../cache/tags";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { WITH_EXAM } from "../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -180,7 +181,7 @@ export async function startWriting({
       const storedGoal = foundRow(
         await tx.query.goals.findFirst({
           where: { id: block.session.goalId },
-          with: { examBlueprint: true },
+          with: { examBlueprint: { with: WITH_EXAM } },
         }),
       );
 

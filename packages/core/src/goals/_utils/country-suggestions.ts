@@ -13,15 +13,15 @@ export async function loadRecentCountries(userId: string, organizationId?: strin
     columns: { contentCountry: true, details: true, id: true, kind: true, language: true },
     orderBy: { updatedAt: "desc" },
     where: { ...(organizationId && { organizationId }), userId },
-    with: { examBlueprint: { columns: { country: true } } },
+    with: { exam: { columns: { country: true } } },
   });
 }
 
 export type RecentCountries = Awaited<ReturnType<typeof loadRecentCountries>>;
 
 function recentCountry(goal: RecentCountries[number]): string | null {
-  if (goal.examBlueprint?.country || goal.contentCountry) {
-    return goal.examBlueprint?.country ?? goal.contentCountry;
+  if (goal.exam?.country || goal.contentCountry) {
+    return goal.exam?.country ?? goal.contentCountry;
   }
 
   const details = isJsonObject(goal.details) ? goal.details : {};
