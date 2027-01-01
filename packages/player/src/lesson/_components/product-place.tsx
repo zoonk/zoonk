@@ -29,7 +29,7 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
           <div className={cn(BOX_CLASS, "justify-center px-7 text-center")}>{label}</div>
           <PointerIcon
             aria-hidden="true"
-            className="fill-background absolute -end-3 -bottom-5 size-8 stroke-[1.5]"
+            className="fill-background absolute -inset-e-3 -bottom-5 size-8 stroke-[1.5]"
           />
         </div>
       );
@@ -84,16 +84,49 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
                 className="bg-progress ms-0.5 inline-block h-[1.2em] w-0.5 rounded-full align-text-bottom"
               />
             </div>
-            {copy && <div className="absolute end-2 top-2">{copy}</div>}
+            {copy && <div className="absolute inset-e-2 top-2">{copy}</div>}
           </div>
         </div>
       );
     case "see":
-      return <div className="text-center text-xl font-semibold text-balance">{label}</div>;
+      return null;
     default:
       return kind satisfies never;
   }
 }
+
+const DOTS = ["close", "hide", "grow"];
+
+/** Words come up on a screen, so they're drawn on one, with where it is along the top. */
+function Window({
+  label,
+  opens,
+  path,
+}: Pick<DrawingProps, "label" | "opens"> & { path: React.ReactNode }) {
+  return (
+    <div className="bg-background flex w-full max-w-xl grow flex-col rounded-t-xl border-2 border-b-0">
+      <div className="text-muted-foreground flex min-h-10 items-center gap-3 border-b px-3.5 py-2 text-sm">
+        <div aria-hidden="true" className="flex shrink-0 gap-1.5">
+          {DOTS.map((dot) => (
+            <div className="bg-muted-foreground/30 size-2 rounded-full" key={dot} />
+          ))}
+        </div>
+        {path}
+      </div>
+      <div
+        className={cn(
+          "flex grow items-center justify-center px-5 py-8 text-center text-balance wrap-anywhere",
+          opens === "page" ? "text-xl font-semibold" : "font-code text-base",
+        )}
+      >
+        {label}
+      </div>
+    </div>
+  );
+}
+
+const PATH_CLASS =
+  "text-muted-foreground flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm wrap-anywhere";
 
 /** The ground a place is drawn on, for someone to read it, or to write it there. */
 export function PlaceDrawing({
@@ -101,23 +134,32 @@ export function PlaceDrawing({
   path,
   ...control
 }: DrawingProps & { className?: string; path: React.ReactNode }) {
+  const isWindow = control.kind === "see";
+
   return (
     <div
       className={cn(
-        "bg-muted/40 flex min-h-[max(13rem,34dvh)] w-full flex-col items-center justify-center rounded-xl border px-5 py-9 sm:min-h-[max(16rem,42dvh)]",
+        "bg-muted/40 flex min-h-[max(13rem,34dvh)] w-full flex-col items-center rounded-xl border px-5 sm:min-h-[max(16rem,42dvh)]",
+        isWindow ? "overflow-hidden pt-7" : "justify-center py-9",
         className,
       )}
       data-slot="product-place"
       translate="no"
     >
-      <div className="flex w-full max-w-88 flex-col items-center gap-4">
-        {path && (
-          <div className="text-muted-foreground flex w-full flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-center text-sm">
-            {path}
-          </div>
-        )}
-        <Control {...control} />
-      </div>
+      {isWindow ? (
+        <Window
+          label={control.label}
+          opens={control.opens}
+          path={path && <div className={PATH_CLASS}>{path}</div>}
+        />
+      ) : (
+        <div className="flex w-full max-w-88 flex-col items-center gap-4">
+          {path && (
+            <div className={cn(PATH_CLASS, "w-full justify-center text-center")}>{path}</div>
+          )}
+          <Control {...control} />
+        </div>
+      )}
     </div>
   );
 }
