@@ -13,7 +13,7 @@ import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
 import { toPicture } from "./lesson-picture";
 import { SchoolApp } from "./school-app";
-import { CLASS_ID, toId, toShownName, useCast, useSchoolPlace } from "./school-data";
+import { CLASS_ID, NO_DOUBTS, toId, toShownName, useCast, useSchoolPlace } from "./school-data";
 import { StudentScreen } from "./school-student";
 
 const MONDAY = "2027-03-08";
@@ -92,18 +92,7 @@ export function DuolingoClasses() {
         seen={{
           classes: classes.map(({ name, students }) => ({ key: name, name, names: [], students })),
           counts: { classes: classes.length, families: 0, known: 0, staff: 0, students: 91 },
-          doubts: {
-            classes: [],
-            emails: null,
-            grades: [],
-            language: false,
-            noClass: 0,
-            pair: null,
-            rows: [],
-            samePerson: [],
-            sharedName: null,
-            teaches: [],
-          },
+          doubts: NO_DOUBTS,
           duolingo: null,
           grades: grades.map(({ key, name, short }) => ({ key, mayLearn: true, name, short })),
           keepsRecords: true,

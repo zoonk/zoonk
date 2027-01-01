@@ -10,7 +10,6 @@ import { PlannedCards } from "@/components/class-plan/planned-cards";
 import { OwnLessons } from "@/components/library/own-lessons";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { readClassPlan } from "@/lib/read-class-plan";
-import { readId, readPlanPlace } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getClassPath, getClassPlanPath } from "@/lib/school-paths";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
@@ -85,13 +84,10 @@ function WithNoCurriculum({
 }
 
 async function ClassPlan(props: Props) {
-  const [t, { classId, language, planned, query, seen }] = await Promise.all([
+  const [t, { classId, gradeKey, language, planned, seen, subjectId }] = await Promise.all([
     getExtracted(),
     readClassPlan(props),
   ]);
-
-  const { gradeKey = null } = readPlanPlace(query);
-  const subjectId = readId(query.subject);
 
   if (seen.status === "signedOut") {
     return <SignInGate next={getClassPlanPath(classId, { gradeKey, subjectId })} />;

@@ -138,6 +138,75 @@ describe("a talk that a message to a whole class opened", { timeout: 60_000 }, (
     expect(JSON.stringify(await see("ida", his?.id ?? ""))).not.toContain("Ana will come.");
   });
 
+  it("is one conversation with everything they said, whoever began, and with nobody else's", async () => {
+    await ask();
+    await reply("olaf", "no", "We can't pay for it.");
+    await reply("rosa", "yes", "Ana will come.");
+
+    vi.setSystemTime(Date.now() + 1000);
+
+    await as("olaf", () =>
+      changeSchool(writeToTeacher, {
+        personId: school.personId(EVE),
+        teacherId: school.personId(["Ida", "Vance"]),
+        words: "Eve forgot the book.",
+      }),
+    );
+
+    vi.setSystemTime(Date.now() + 1000);
+
+    await as("ida", () =>
+      changeSchool(sendMessage, {
+        asks: { kind: "yesNo" },
+        classId: school.classId("6A"),
+        personIds: [school.personId(EVE)],
+        words: "Can Eve bring it tomorrow?",
+      }),
+    );
+
+    const listed = async (person: "ida" | "olaf") => {
+      const talks = await as(person, () => askSchool(listTalks, {}));
+      return talks.status === "ready" ? talks.data : [];
+    };
+
+    const openTalk = async (person: "ida" | "olaf") => {
+      const talk = (await listed(person)).find(({ audience, children }) =>
+        audience === null ? children.includes("Eve") : false,
+      );
+
+      const { messages } = await see(person, talk?.id ?? "");
+      return messages.map(({ words }) => words);
+    };
+
+    const before = [
+      "Can your child come on the trip?",
+      "We can't pay for it.",
+      "Eve forgot the book.",
+    ];
+
+    // While Ida may still take it back, it's nobody else's.
+    await expect(openTalk("olaf")).resolves.toStrictEqual(before);
+    await expect(openTalk("ida")).resolves.toStrictEqual([...before, "Can Eve bring it tomorrow?"]);
+
+    vi.setSystemTime(Date.now() + TAKE_BACK_MS);
+
+    await expect(openTalk("olaf")).resolves.toStrictEqual([
+      ...before,
+      "Can Eve bring it tomorrow?",
+    ]);
+
+    await expect(listed("olaf")).resolves.toMatchObject([
+      { isNew: true, name: "Ida Vance", words: "Can Eve bring it tomorrow?" },
+    ]);
+
+    // One row for the class, and one for each family that wrote.
+    await expect(listed("ida")).resolves.toMatchObject([
+      { audience: null, name: "Olaf Holt" },
+      { audience: null, name: "Rosa Reis" },
+      { audience: { className: "6A" } },
+    ]);
+  });
+
   it("has every page a family sends of a paper, one photo after the other, and when the first came", async () => {
     await ask("file");
     const [copy] = await listCopies(ROSA);

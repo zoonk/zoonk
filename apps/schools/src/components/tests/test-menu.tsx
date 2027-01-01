@@ -124,7 +124,7 @@ export function TestActions({ assignmentId, classes, isPrinting, onPrint, test }
           <ScanLineIcon aria-hidden="true" data-icon="inline-start" />
           {t({
             description: "[button] Reads tests that came in later with the phone's camera.",
-            message: "Read more",
+            message: "Scan more",
           })}
         </SchoolLink>
       )}

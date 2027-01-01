@@ -7,8 +7,8 @@ import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ClassCircle } from "../look/class-circle";
-import { Door, Doors } from "../look/doors";
+import { ClassCard } from "../look/class-card";
+import { Doors } from "../look/doors";
 import { useTimeName } from "../plan/pick-time";
 import { PlanSheet } from "../plan/plan-sheet";
 import { usePlanChange } from "../plan/use-plan-reasons";
@@ -101,9 +101,10 @@ export function UseIt({
         <PlanSheet onClose={() => setIsAsking(false)} title={t("Which class?")}>
           <Doors>
             {classes.map((one) => (
-              <Door
-                art={<ClassCircle isNamed name={one.className} size="100cqw" />}
+              <ClassCard
+                chevron={false}
                 key={`${one.classSubjectId}:${one.gradeKey}`}
+                name={one.className}
                 open={
                   one.plannedId
                     ? { href: getPlanPath(one.plannedId) }
@@ -114,7 +115,6 @@ export function UseIt({
                         },
                       }
                 }
-                title={one.className}
               >
                 {one.plannedDay
                   ? t({
@@ -123,7 +123,7 @@ export function UseIt({
                       values: { when: nameTime({ day: one.plannedDay, starts: null }) },
                     })
                   : one.time && nameTime(one.time)}
-              </Door>
+              </ClassCard>
             ))}
           </Doors>
         </PlanSheet>

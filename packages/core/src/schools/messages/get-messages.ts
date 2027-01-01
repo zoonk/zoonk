@@ -5,7 +5,8 @@ import { seeRecipients } from "./find-recipients";
 import { listTalks } from "./list-talks";
 import { seeQuietHours } from "./quiet-hours-settings";
 import { seeMessage } from "./see-message";
-import { seeSentMessage, seeThread } from "./see-thread";
+import { seeSentMessage } from "./see-sent-message";
+import { seeThread } from "./see-thread";
 
 /** Everyone this person is talking with, in every school. */
 export async function getTalks() {
