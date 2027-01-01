@@ -7,13 +7,14 @@ import {
   PictureCards,
   type PictureState,
 } from "@zoonk/learn/_components/picture-card";
+import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { CircleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 /** The lessons of our course on a law while it isn't all there: each turns as it's written, and nobody opens half of it. */
 export function LawCourse({
   company,
-  course: { course, hasFailed, lessons },
+  course: { course, hasFailed, isGoing, lessons },
   mayTryAgain,
   trainingId,
 }: {
@@ -61,6 +62,14 @@ export function LawCourse({
           />
         ))}
       </PictureCards>
+      {isGoing && (
+        <>
+          <p className="sr-only" role="status">
+            {t("Getting ready…")}
+          </p>
+          <RefreshUntilReady again={t("Check again")} />
+        </>
+      )}
     </PageSection>
   );
 }

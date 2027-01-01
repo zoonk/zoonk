@@ -10,6 +10,7 @@ import { getTraining } from "@/lib/my-trainings";
 import { runsCompany } from "@/lib/places";
 import { missing } from "@/lib/ready-or-missing";
 import { getRequirementPath } from "@/lib/required-paths";
+import { readOurCourse } from "@zoonk/core/teams/required/read-our-course";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
@@ -32,6 +33,14 @@ async function readCourse({ params }: Pick<Props, "params">) {
     making: training.status === "ready" ? training.data : null,
     seen: progress.status === "ready" ? progress.data : null,
   };
+}
+
+async function isOnItsWay(seen: Awaited<ReturnType<typeof readCourse>>["seen"]): Promise<boolean> {
+  const cardId = seen?.lawGiving?.cardId;
+
+  const ours = cardId ? await readOurCourse({ cardId, locale: await getAppLocale() }) : null;
+
+  return ours !== null && ours.course !== "written";
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -63,8 +72,9 @@ async function Course({ params, searchParams }: Props) {
 
   const { address, color, isClosed } = mine;
 
-  // A law's course of ours has nothing to edit: whoever runs the company has a page for it.
-  if (making?.law && runsCompany(mine)) {
+  // A law's course of ours has nothing to edit: whoever runs the company has a page for it. So has whoever leads a
+  // team, until all of it is written: each lesson turns there.
+  if (making?.law ? runsCompany(mine) : await isOnItsWay(seen)) {
     const [query, locale] = await Promise.all([searchParams, getAppLocale()]);
     redirect({ href: keepGiving(getRequirementPath(address, trainingId), query), locale });
   }
