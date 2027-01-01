@@ -59,15 +59,13 @@ export function PictureCards({
     "--fill-radius": "calc(var(--radius) + min(4px, var(--cover-room, 1rem) * 999))",
     "--row-picture": 2.75,
     rowGap: cardSize({ card: CARD_GAP, row: 0 }),
-    // A shelf's whole row by its width: growing into one would also stretch the cards down a page that fills the screen.
-    ...(beside
-      ? { flex: `${beside} 1 ${beside * (CARD_BESIDE + CARD_GAP) - CARD_GAP}rem` }
-      : { width: "100%" }),
+    ...(beside && { flex: `${beside} 1 ${beside * (CARD_BESIDE + CARD_GAP) - CARD_GAP}rem` }),
   };
 
   return (
     <ul
-      className={cn("grid min-w-0", className)}
+      // A shelf's whole row by its width: growing into one would also stretch the cards down a page that fills the screen.
+      className={cn("grid min-w-0", !beside && "w-full", className)}
       data-slot="picture-cards"
       style={{ ...shelf, ...style }}
       {...props}

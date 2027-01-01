@@ -13,7 +13,7 @@ import { useExtracted } from "next-intl";
 
 /** One row on a phone, which scrolls sideways, so the law itself stays near them. */
 const PHONE_ROW_CLASS =
-  "max-sm:-mx-(--page-gutter,0px) max-sm:flex max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:px-(--page-gutter,0px) max-sm:*:w-[42%] max-sm:*:shrink-0";
+  "max-sm:-mx-(--page-gutter,0px) max-sm:flex max-sm:w-auto max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:px-(--page-gutter,0px) max-sm:*:w-[42%] max-sm:*:shrink-0";
 
 /** To the page's own edge, as its lists reach. */
 const TO_THE_EDGE: CSSPropertiesWithVariables = { "--scroll-inset": "var(--page-gutter, 0px)" };
