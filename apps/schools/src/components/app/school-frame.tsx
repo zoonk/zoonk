@@ -8,6 +8,7 @@ import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceFrame } from "@zoonk/learn/shell/place-frame";
+import { PlaceTabBarSkeleton } from "@zoonk/learn/shell/place-navigation";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Suspense } from "react";
 import { AlarmBar } from "../absences/alarm-bar";
@@ -170,7 +171,7 @@ export function SchoolFrame({ children }: { children: React.ReactNode }) {
         </Suspense>
       }
       tabs={
-        <Suspense fallback={null}>
+        <Suspense fallback={<PlaceTabBarSkeleton />}>
           <Navigation at="tabs" />
         </Suspense>
       }

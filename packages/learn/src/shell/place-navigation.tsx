@@ -99,3 +99,8 @@ export function PlaceTabBar({
     </TabBar>
   );
 }
+
+/** The bar's own room before it's known what goes in it, so a button over it doesn't jump when it comes. */
+export function PlaceTabBarSkeleton() {
+  return <TabBar aria-hidden="true" />;
+}
