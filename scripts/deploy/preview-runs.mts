@@ -11,7 +11,7 @@ export function gh(args: string[]): string {
 
 /** The previews asked for so far, far enough back to settle the limit's 30 days. */
 export function listPreviews(): Preview[] {
-  const query = `run list --workflow ${PREVIEW_WORKFLOW} --event workflow_dispatch --limit 200 --json createdAt,displayTitle,number`;
+  const query = `run list --workflow ${PREVIEW_WORKFLOW} --event workflow_dispatch --limit 1000 --json createdAt,displayTitle,number`;
 
   return readPreviews(
     z
