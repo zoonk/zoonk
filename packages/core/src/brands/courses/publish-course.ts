@@ -25,7 +25,7 @@ export type PublishCourseInput = z.input<typeof inputSchema>;
 
 export type PublishCourseAnswer =
   | PublishAnswer
-  /** `lessonId` is the first lesson that isn't ready, or null when the course has too few or no cover. */
+  /** `lessonId` is the first lesson that isn't ready, or null when the course has too few. */
   | { lessonId: string | null; status: "notReady" };
 
 type Place = { courseId: string; organizationId: string };
@@ -150,11 +150,6 @@ export async function publishCourse({
 
   if (unready) {
     return { ...unready, status: "notReady" };
-  }
-
-  // A translation stands under the cover of the one it says again.
-  if (!course.icon && !course.originalId) {
-    return { lessonId: null, status: "notReady" };
   }
 
   const stopped = await writeDrafts({ ...place, drafts });

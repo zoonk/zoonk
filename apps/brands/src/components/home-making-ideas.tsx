@@ -21,7 +21,7 @@ export function DocsIdea() {
       lead={t({
         description: "Under “Start from what you have.”",
         message:
-          "Paste a link to your help pages, your docs or an old course. AI turns them into lessons, one step at a time. You check each one before anyone sees it.",
+          "Paste a link to your help pages, your docs or an old course. AI turns it into lessons, and you check each one before anyone sees it.",
       })}
       scene={
         <Scene height={760} phone={600}>

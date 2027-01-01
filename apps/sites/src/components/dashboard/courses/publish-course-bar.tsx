@@ -12,12 +12,8 @@ import { usePoll } from "@zoonk/learn/_utils/use-poll";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { usePublish } from "../use-publish";
-import { CourseCoverPicker } from "./course-cover-picker";
 import { WriteLessonsBar } from "./write-lessons-bar";
-
-type MadeCourse = BrandCourseDetail & { onPage: NonNullable<BrandCourseDetail["onPage"]> };
 
 const MIN_LESSONS = 2;
 const LOOK_EVERY_MS = 4000;
@@ -37,22 +33,18 @@ function FirstLessonBar({ onAdd }: { onAdd: () => void }) {
   );
 }
 
-/**
- * One press for the whole course. While a lesson isn't ready it opens that one instead, and asks for
- * a cover when it has none.
- */
+/** One press for the whole course. While a lesson isn't ready it opens that one instead. */
 function PublishBar({
-  course: { chapters, id: courseId, onPage },
+  course: { chapters, id: courseId },
   onUnready,
   opening,
 }: {
-  course: MadeCourse;
+  course: BrandCourseDetail;
   onUnready: (lesson: OutlineLesson) => void;
   opening: boolean;
 }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const [isPicking, setIsPicking] = useState(false);
   const lessons = chapters.flatMap((chapter) => chapter.lessons);
 
   function press() {
@@ -60,11 +52,6 @@ function PublishBar({
 
     if (unready) {
       onUnready(unready);
-      return;
-    }
-
-    if (!onPage.cover && !onPage.isTranslation) {
-      setIsPicking(true);
       return;
     }
 
@@ -97,7 +84,6 @@ function PublishBar({
           {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
         </EnterButton>
       </BottomBarActions>
-      {isPicking && <CourseCoverPicker onClose={() => setIsPicking(false)} onPage={onPage} />}
     </BottomBar>
   );
 }
@@ -146,6 +132,6 @@ export function MakeCourseBar({
       lessonIds={lessonIds}
     />
   ) : (
-    <PublishBar {...bar} course={{ ...course, onPage }} />
+    <PublishBar {...bar} course={course} />
   );
 }
