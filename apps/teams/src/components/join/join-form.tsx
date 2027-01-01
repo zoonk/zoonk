@@ -6,6 +6,7 @@ import { joinWithLinkAction } from "@/lib/actions/start-actions";
 import { type DrawnFace } from "@zoonk/core/teams/people/person-look-contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DoorPage } from "./door-page";
@@ -18,6 +19,7 @@ export function JoinForm({
   email,
   image,
   isKnown,
+  otherHref,
   personName,
   title,
   token,
@@ -28,6 +30,8 @@ export function JoinForm({
   image: string | null;
   /** The company has them already, so nobody is asked. */
   isKnown: boolean;
+  /** This link again, for whoever logs in with their work email instead. */
+  otherHref: string;
   personName: string;
   title: string;
   token: string;
@@ -64,6 +68,7 @@ export function JoinForm({
       line={!isKnown && emailSeen({ company: company.name, email })}
       title={title}
     >
+      {!isKnown && <UseAnotherAccount isQuiet loginHref={otherHref} />}
       <EnterButton
         busy={pending}
         disabled={!isKnown && name.trim() === ""}
