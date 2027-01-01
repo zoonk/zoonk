@@ -31,7 +31,7 @@ struct PersonApp: View {
           }
         }
       }
-      .tabViewStyle(.sidebarAdaptable)
+      .modifier(PlacesStyle(hasOne: places.count == 1))
     }
     .asksWhichIsRight()
     .saysWhatWasRefused()
@@ -56,6 +56,19 @@ struct PersonApp: View {
     .onChange(of: places) {
       // Another school, or what the school changed: a place that's gone can't stay open.
       if !places.contains(router.place) { router.open(.today) }
+    }
+  }
+}
+
+/// An iPad has its places in a sidebar too. With one place there's nothing to open it for.
+private struct PlacesStyle: ViewModifier {
+  let hasOne: Bool
+
+  func body(content: Content) -> some View {
+    if hasOne {
+      content.tabViewStyle(.tabBarOnly)
+    } else {
+      content.tabViewStyle(.sidebarAdaptable)
     }
   }
 }
