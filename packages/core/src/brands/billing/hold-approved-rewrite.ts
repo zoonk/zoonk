@@ -1,13 +1,9 @@
 import "server-only";
 import { and, db, eq, foundRow, isNull, jsonAt, matching, sql, tables } from "@zoonk/db";
 import { findSubscribedBrands } from "../sites/subscription";
-import { LESSON_HOLD_MICROS, toWorkKey } from "./_utils/bill-amounts";
+import { LESSON_HOLD_MICROS, toRewriteWork, toWorkKey } from "./_utils/bill-amounts";
 import { findFullCompanies } from "./full-bills";
 import { type CompanyWork, holdCompanyWork } from "./hold-company-work";
-
-function toRewriteWork(fixId: string): string {
-  return `rewrite:${fixId}`;
-}
 
 /**
  * Before a lesson an admin approved to be written again is opened. The company agreed to pay for

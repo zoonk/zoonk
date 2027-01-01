@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { productFixture, productReleaseFixture } from "@zoonk/testing/fixtures/products";
 import { sourceChangeNoticeFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
 import {
@@ -162,7 +163,14 @@ describe("a company's own work at a full limit", () => {
       month: { limitReached: true, waiting: { changes: 0, lessons: 0 } },
     });
 
-    // A run that died after it took the hold is started again, even with the bill full since.
+    await db
+      .update(tables.brandHolds)
+      .set({ createdAt: new Date(Date.now() - 2 * MS_PER_DAY) })
+      .where(eq(tables.brandHolds.organizationId, organizationId));
+
+    await tidyBill(organizationId);
+
+    // A run that died after it took the hold is started again, however late and with the bill full.
     await expect(listRewritesToStart()).resolves.toContain(fix.batchId);
 
     await settleHold(started.status === "ready" ? started.holdId : "");
