@@ -110,6 +110,7 @@ export function TermHead({
   grades,
   students,
   term,
+  onMissing,
   overall,
   onOpen,
 }: Choices & {
@@ -117,6 +118,7 @@ export function TermHead({
   students: readonly GradeStudent[];
   term: SeenGrades["terms"][number];
   onOpen: ((sheet: OpenedSheet) => void) | null;
+  onMissing: (() => void) | null;
 }) {
   const t = useExtracted();
   const { scales } = grades;
@@ -159,7 +161,20 @@ export function TermHead({
             active && "portrait:max-md:hidden",
           )}
         >
-          {overall}
+          {onMissing ? (
+            <>
+              <span className="portrait:max-md:sr-only">{overall}</span>
+              <Button
+                className="text-warning-text hidden h-auto min-h-11 max-w-40 whitespace-normal portrait:max-md:inline-flex"
+                variant="ghost"
+                onClick={onMissing}
+              >
+                {t("See what’s missing")}
+              </Button>
+            </>
+          ) : (
+            overall
+          )}
         </MarksHead>
       )}
     </>
