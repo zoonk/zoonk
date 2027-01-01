@@ -271,9 +271,16 @@ export async function startPast(world: TeamsWorld, rows = PAST_ROWS): Promise<st
 }
 
 async function fillLinks(world: TeamsWorld): Promise<void> {
-  const { groupId } = world;
+  const { groupId, refunds } = world;
 
-  const { path } = await get(world, { capability: makeInspectorLink, sent: { days: 7 } });
+  const { path } = await get(world, {
+    capability: makeInspectorLink,
+    sent: {
+      days: 7,
+      shown: { from: "2026-01-01", groupId: groupId("Support"), trainingIds: [refunds.trainingId] },
+    },
+  });
+
   await openInspectorLink({ name: "Ana Rocha", token: path.split("/").at(-1) ?? "" });
 
   await get(world, {

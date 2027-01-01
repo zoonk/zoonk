@@ -12,6 +12,11 @@ export async function register() {
 
     // Better Auth serves this app's sign-ins and sign-outs here.
     registerServerSinks();
+
+    if (!process.env.VERCEL) {
+      const { keepRewrittenQueries } = await import("./lib/rewritten-query");
+      keepRewrittenQueries();
+    }
   }
 }
 

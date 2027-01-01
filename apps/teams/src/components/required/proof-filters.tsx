@@ -1,9 +1,10 @@
 "use client";
 
-import { type ShownProof, getProofPath } from "@/lib/shown-proof";
+import { getProofPath, readShown } from "@/lib/shown-proof";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { useExtracted } from "next-intl";
+import { useParams } from "next/navigation";
 import { useTransition } from "react";
 
 /** As far back as any of the laws we know wants a record kept. */
@@ -20,19 +21,19 @@ function listYears(today: string): string[] {
 export function ProofFilters({
   company,
   groups,
-  shown,
   today,
   trainings,
 }: {
   company: string;
   groups: readonly { id: string; name: string }[];
-  shown: ShownProof;
   today: string;
   trainings: readonly { id: string; title: string }[];
 }) {
   const t = useExtracted();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const { shown: parts } = useParams<{ shown?: string[] }>();
+  const shown = readShown(parts) ?? {};
   const { looseTitle } = shown;
   const [training = looseTitle ? NAMED : ""] = shown.trainingIds ?? [];
   const year = shown.from?.slice(0, "2027".length) ?? "";
