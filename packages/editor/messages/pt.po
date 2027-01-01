@@ -168,6 +168,149 @@ msgctxt "Egy6OC"
 msgid "Undone"
 msgstr "Desfeito"
 
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "A aula foi atualizada"
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "Colocar de volta"
+
+#. Takes a screen out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Tirar"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xinieF"
+msgid "Screen {number}: {words}"
+msgstr "Tela {number}: {words}"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr "Tela {number}"
+
+#. The last screen of a lesson: a map of what it taught.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "JnkeAS"
+msgid "What it taught"
+msgstr "O que a aula ensinou"
+
+#. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "S-McaH"
+msgid "“{words}” doesn’t fit on the picture. Say it in fewer words."
+msgstr "“{words}” não cabe na imagem. Use menos palavras."
+
+#. Throws away edits that aren't live yet.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "Descartar"
+
+#. Puts an edit live on a company's page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Publicar"
+
+#. [navigation-action] Goes to a list's next page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Próximo"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "dBIHPQ"
+msgid "What the button says"
+msgstr "O que o botão diz"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "wvWY-O"
+msgid "One or two words"
+msgstr "Uma ou duas palavras"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "uvhYq0"
+msgid "What came out"
+msgstr "O que resultou"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr "O que fazer"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "O que está escrito"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Título"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "Por quê"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "A imagem ainda mostra {number}. Peça uma mudança, e ela será desenhada de novo com o novo número."
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "Y3gdBy"
+msgid "What people see first"
+msgstr "O que as pessoas veem primeiro"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "88ChWn"
+msgid "What comes out"
+msgstr "O que resulta"
+
+#: src/drawn-lesson/drawn-strip.tsx
+msgctxt "SzGUe4"
+msgid "{name}, not finished"
+msgstr "{name}, não finalizada"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "Telas"
+
+#: src/drawn-lesson/drawn-strip.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "Rolar para a esquerda"
+
+#: src/drawn-lesson/drawn-strip.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "Rolar para a direita"
+
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "RkzGRZ"
+msgid "Words on the picture"
+msgstr "Palavras na imagem"
+
+#. [picture-words] A button over words drawn on a lesson's picture, for somebody who edits the lesson. {words} is what they say.
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "DqCcpJ"
+msgid "Change “{words}” on the picture"
+msgstr "Mudar “{words}” na imagem"
+
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
@@ -325,36 +468,14 @@ msgid "Fill this in."
 msgstr "Preencha este campo."
 
 #: src/lesson/lesson-editor.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "Telas"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
 msgstr "Nova tela"
 
 #: src/lesson/lesson-editor.tsx
-msgctxt "XPKvU_"
-msgid "The lesson is updated"
-msgstr "A aula foi atualizada"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "hO0-pA"
 msgid "Making the new pictures and audio. It takes a minute."
 msgstr "Criando as novas imagens e o áudio. Leva um minuto."
-
-#. Throws away edits that aren't live yet.
-#: src/lesson/lesson-editor.tsx
-msgctxt "nmpevl"
-msgid "Discard"
-msgstr "Descartar"
-
-#. Puts an edit live on a company's page.
-#: src/lesson/lesson-editor.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "Publicar"
 
 #: src/lesson/lesson-history.tsx
 msgctxt "jJ_VTG"

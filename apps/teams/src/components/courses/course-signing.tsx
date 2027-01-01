@@ -132,6 +132,7 @@ export function DocumentToSign({
               change(() => setCoursePolicyAction(company, { documentId, trainingId }), { refusals })
             }
             size="lg"
+            variant="outline"
           >
             {t({
               description: "A button. Asks whoever signed a document to sign its new words.",

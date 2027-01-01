@@ -826,11 +826,6 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (no se escuchó)"
 
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "Correo del trabajo"
-
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
@@ -1632,6 +1627,12 @@ msgctxt "VbmyoC"
 msgid "Use this device"
 msgstr "Usar este dispositivo"
 
+#. A topic the learner already knows
+#. A topic's state for screen readers.
+msgctxt "VgH7Fo"
+msgid "You know this"
+msgstr "Ya lo sabes"
+
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Preguntarle a {arg1} sobre esta llamada"
@@ -1872,10 +1873,6 @@ msgstr "Objetivo actual. Cambiar de objetivo"
 msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "Por repasar"
-
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "Abrir el curso"
 
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"

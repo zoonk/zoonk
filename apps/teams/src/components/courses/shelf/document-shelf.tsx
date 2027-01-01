@@ -128,7 +128,7 @@ function AddDocument({ company }: { company: string }) {
         </span>
       </button>
       <button
-        className="text-muted-foreground hover:text-foreground mt-3 flex w-fit items-center gap-1.5 text-xs underline-offset-4 hover:underline"
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mt-1 flex min-h-11 w-fit items-center gap-1.5 rounded-sm text-xs underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] pointer-fine:min-h-9"
         onClick={() => setIsLinking(true)}
         type="button"
       >

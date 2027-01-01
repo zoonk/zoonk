@@ -1,12 +1,10 @@
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { ShareScene } from "@/components/scene/share-scene";
 import { em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
 import { ShareCard } from "./share-card";
-import { SharePhoneScreen } from "./share-phone";
 
 export function TeamShareCard() {
   const t = useExtracted("teamDemo");
-  const locale = useAppLocale();
 
   return (
     <ShareCard
@@ -23,16 +21,9 @@ export function TeamShareCard() {
         message: "for teams",
       })}
     >
-      <SharePhoneScreen
-        className="top-20 right-68 -rotate-6"
-        locale={locale}
-        screen="team-zoonk-courses"
-      />
-      <SharePhoneScreen
-        className="top-40 -right-24 rotate-6"
-        locale={locale}
-        screen="team-first-day"
-      />
+      <div className="absolute inset-0">
+        <ShareScene />
+      </div>
     </ShareCard>
   );
 }

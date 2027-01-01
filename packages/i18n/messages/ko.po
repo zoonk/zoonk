@@ -826,11 +826,6 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
 
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "직장 이메일"
-
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
@@ -1632,6 +1627,12 @@ msgctxt "VbmyoC"
 msgid "Use this device"
 msgstr "이 기기로 받기"
 
+#. A topic the learner already knows
+#. A topic's state for screen readers.
+msgctxt "VgH7Fo"
+msgid "You know this"
+msgstr "이미 아는 내용"
+
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "{arg1}님에게 이 통화에 대해 질문하기"
@@ -1872,10 +1873,6 @@ msgstr "현재 목표. 목표 바꾸기"
 msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "잊혀 가는 중"
-
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "코스 열기"
 
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"

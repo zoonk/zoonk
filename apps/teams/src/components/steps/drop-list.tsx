@@ -142,6 +142,7 @@ export function PasteList({
           value={text}
         />
         {text.trim() !== "" && (
+          // oxlint-disable-next-line zoonk/main-action-in-bar -- The field's own button, once it holds something.
           <EnterButton busy={pending} className="self-start" size="lg" type="submit">
             {t("Continue")}
           </EnterButton>

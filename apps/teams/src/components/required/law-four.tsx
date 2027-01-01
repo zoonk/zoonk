@@ -1,67 +1,12 @@
-import { useShortClaims } from "@/components/laws/claim-words";
-import { pickClauses } from "@/components/laws/law-rules";
-import { readWords } from "@/lib/read-words";
+import { useLawFacts } from "@/components/laws/law-facts";
 import { getReadyLawPath } from "@/lib/required-paths";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules, findLawText } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import {
-  ArchiveIcon,
-  ArrowUpRightIcon,
-  ClockIcon,
-  type LucideIcon,
-  RepeatIcon,
-  ScaleIcon,
-  UsersIcon,
-} from "lucide-react";
+import { ArrowUpRightIcon, ScaleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-
-type Fact = { icon: LucideIcon; name: string; text: string | undefined };
-/** What it says of most people. Where a law doesn't say, there's no line here, and its own page tells so. */
-function useFacts({ card, rules }: { card: LawCard; rules: LawRules }): Fact[] {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  const short = useShortClaims();
-  const [rule] = rules.groups;
-  const group = card.groups.find(({ id }) => id === rule?.id);
-
-  return [
-    {
-      icon: UsersIcon,
-      name: t({
-        description: "Read aloud before whom a law asks a training of.",
-        message: "Who takes it",
-      }),
-      text: group && readWords(group.who, locale),
-    },
-    {
-      icon: RepeatIcon,
-      name: t({
-        description: "How often people take a training a law asks for.",
-        message: "How often",
-      }),
-      text: group && rule && short.again(pickClauses(group.again, rule.again)),
-    },
-    {
-      icon: ClockIcon,
-      name: t({
-        description: "By which day somebody has to take a training a law asks for.",
-        message: "By when",
-      }),
-      text: group && rule && short.first(pickClauses(group.first, rule.first)),
-    },
-    {
-      icon: ArchiveIcon,
-      name: t({
-        description: "Over the papers and records a law wants a company to keep of a training.",
-        message: "What to keep",
-      }),
-      text: short.keep(pickClauses(card.proof.keepFor, rules.keepFor)),
-    },
-  ];
-}
 
 const LINK_CLASS = "soft-link flex min-h-11 items-center gap-1.5 text-sm font-medium";
 
@@ -79,7 +24,7 @@ export function LawFour({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const facts = useFacts({ card, rules });
+  const facts = useLawFacts({ card, rules });
   const text = findLawText(card, rules);
 
   const read =

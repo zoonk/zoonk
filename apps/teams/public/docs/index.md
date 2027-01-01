@@ -8,7 +8,7 @@ These are examples of what you can say to it:
 > - Which teams still have the card payments course to do?
 > - Write a reminder for them.
 
-You need a [company on Zoonk for Teams](/). Reading works at once. For your AI to suggest, whoever runs training turns on **It can suggest courses**, in **Settings**, then **Artificial intelligence**, and the company needs an active plan.
+You need a [company on Zoonk for Teams](/). Reading works at once. For your AI to suggest, whoever runs training turns on **It can suggest courses**, in **Settings**, then **Your own AI**, and the company needs an active plan.
 
 ## Connect
 
