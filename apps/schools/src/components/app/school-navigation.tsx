@@ -1,6 +1,6 @@
 "use client";
 
-import { canUseLibrary, onlySeesMoney, runsSchool } from "@/lib/can-open";
+import { canUseLibrary, runsSchool } from "@/lib/can-open";
 import { pickByChild } from "@/lib/pick-by-child";
 import { type MySchool, type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
 import { PlaceSideNavigation, PlaceTabBar } from "@zoonk/learn/shell/place-navigation";
@@ -102,8 +102,8 @@ function useClassesPlace({
 }
 
 /**
- * Four at most, the same on a computer and a phone. What isn't a tab is under the face on a phone. Whoever only pays has
- * the bill and nothing around it, and a child who doesn't read yet has their Today.
+ * Four at most, the same on a computer and a phone. What isn't a tab is under the face on a phone. A child who doesn't
+ * read yet has their Today alone.
  */
 export function useSchoolPlaces({
   areas = NOWHERE,
@@ -121,7 +121,7 @@ export function useSchoolPlaces({
   const studentPlaces = useStudentPlaces({ hasLessons, isStudent, myMarks });
   const classesPlace = useClassesPlace({ areas, isLeader, kind, onlyClassId });
 
-  if (isYoung || onlySeesMoney(areas)) {
+  if (isYoung) {
     return [];
   }
 
@@ -156,6 +156,13 @@ export function useSchoolPlaces({
   return places.filter((place) => place !== undefined);
 }
 
+/** With one place, such as the bill for whoever only pays it, there's no menu. */
+function useMenuPlaces(menu: SchoolMenu): FramePlace[] {
+  const places = useSchoolPlaces(menu);
+
+  return places.length > 1 ? places : [];
+}
+
 function useNavigationLabel() {
   const t = useExtracted();
 
@@ -175,7 +182,7 @@ function SidePlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | n
     <PlaceSideNavigation
       label={useNavigationLabel()}
       pathname={pathname}
-      places={useSchoolPlaces(menu)}
+      places={useMenuPlaces(menu)}
     />
   );
 }
@@ -192,7 +199,7 @@ export function SchoolSideNavigation({ byChild = NO_CHILD, ...menu }: MenuProps)
 
 function TabPlaces({ menu, pathname }: { menu: SchoolMenu; pathname: string | null }) {
   const label = useNavigationLabel();
-  const places = useSchoolPlaces(menu).filter(({ tab }) => tab);
+  const places = useMenuPlaces(menu).filter(({ tab }) => tab);
 
   return places.length > 0 && <PlaceTabBar label={label} pathname={pathname} places={places} />;
 }

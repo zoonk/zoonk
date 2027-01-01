@@ -31,7 +31,15 @@ struct SchoolPlacesTests {
   }
 
   @Test func whoeverOnlyPaysHasNoSettings() {
-    #expect(!school(["money": .change]).hasSettings)
-    #expect(school(["money": .see, "messages": .see]).hasSettings)
+    let payer = school(["money": .change])
+    #expect(payer.onlyPays)
+    #expect(!payer.hasSettings)
+
+    let secretary = school(["money": .see, "messages": .see])
+    #expect(!secretary.onlyPays)
+    #expect(secretary.hasSettings)
+
+    // A parent has no part in running the school, its bill included.
+    #expect(!school([:]).onlyPays)
   }
 }

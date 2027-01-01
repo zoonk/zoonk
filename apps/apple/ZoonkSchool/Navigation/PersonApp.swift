@@ -21,7 +21,7 @@ struct PersonApp: View {
       TabView(selection: $router.place) {
         ForEach(places, id: \.self) { place in
           Tab(value: place) {
-            PlaceRoot(place: place, person: person)
+            PlaceRoot(place: place, isOnlyPlace: places.count == 1, person: person)
           } label: {
             Label {
               Text(place.title)
@@ -70,6 +70,8 @@ private struct PlaceRoot: View {
   @State private var isTitleInBar = false
 
   let place: SchoolPlace
+  /// With one place there's no bar.
+  let isOnlyPlace: Bool
   let person: PersonHere
 
   private var hasWeek: Bool {
@@ -79,7 +81,8 @@ private struct PlaceRoot: View {
 
   /// The school whoever works there finds somebody of from here.
   private var findsAt: SchoolHere? {
-    guard place != .messages, let school = sessions.here.school, !school.areas.isEmpty
+    guard place != .messages, let school = sessions.here.school, !school.areas.isEmpty,
+      !school.onlyPays
     else { return nil }
     return school
   }
@@ -106,7 +109,7 @@ private struct PlaceRoot: View {
               findsAt: findsAt)
           }
         }
-        .toolbarVisibility(person.who.isYoung ? .hidden : .automatic, for: .tabBar)
+        .toolbarVisibility(isOnlyPlace ? .hidden : .automatic, for: .tabBar)
         .failureScreen(place.failureScreen)
         .navigationDestination(for: AnySchoolPage.self) {
           $0.screen.raisesHand(for: person.who)

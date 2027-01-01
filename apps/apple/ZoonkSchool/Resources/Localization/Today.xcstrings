@@ -252,6 +252,9 @@
       "comment" : "[button] Opens where a teacher writes a note or takes photos of the board."
     },
     "Nothing waiting for you" : {},
+    "Plan" : {
+      "comment" : "[billing] What a school pays for and how much."
+    },
     "roadNow" : {
       "comment" : "Under the class that's on.",
       "extractionState" : "extracted_with_value",
@@ -263,6 +266,9 @@
           }
         }
       }
+    },
+    "See it" : {
+      "comment" : "[button] Opens what the school pays for."
     },
     "See the plan" : {
       "comment" : "[button] Opens the plan of a class."

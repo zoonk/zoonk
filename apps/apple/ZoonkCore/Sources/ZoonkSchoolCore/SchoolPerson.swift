@@ -128,10 +128,14 @@ public struct SchoolHere: Codable, Hashable, Identifiable, Sendable {
   /// There are lessons to look for, and a class of theirs to give them to.
   public var hasLibrary: Bool { hasLessons && areas["teaching"] == .change }
 
+  /// What the school pays is all there is for them here.
+  public var onlyPays: Bool {
+    areas["money"] != nil && areas.keys.allSatisfy { ["money", "settings"].contains($0) }
+  }
+
   /// Something of the school's setup is theirs to see. Whoever only pays for it has that alone.
   public var hasSettings: Bool {
-    let onlyPays = areas.keys.allSatisfy { ["money", "settings"].contains($0) }
-    return areas["settings"] == .change || areas["classes"] == .change
+    areas["settings"] == .change || areas["classes"] == .change
       || (areas["money"] != nil && !onlyPays)
       || ["exports", "roles", "history"].contains { areas[$0] != nil }
   }

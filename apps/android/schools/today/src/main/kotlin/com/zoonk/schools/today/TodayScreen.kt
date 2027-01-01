@@ -53,6 +53,8 @@ fun TodayScreen(
     attendance: AttendanceStore,
     navigator: SchoolNavigator,
     family: FamilyOnToday,
+    /** All there is for whoever only pays for the school, after their own children. */
+    bill: (@Composable (isAlone: Boolean) -> Unit)?,
     /** A student's, which their own module draws. */
     studentDay: @Composable ColumnScope.(OpenMyDayOutput) -> Unit,
 ) {
@@ -60,14 +62,31 @@ fun TodayScreen(
     TabRootScaffold { padding ->
         val modifier = Modifier.padding(padding)
         when (who.kind) {
-            WhoAmIOutput.Kind.STUDENT -> OwnDay(store.student, modifier, content = studentDay)
+            WhoAmIOutput.Kind.STUDENT -> {
+                OwnDay(store.student, modifier, content = studentDay)
+            }
 
-            WhoAmIOutput.Kind.FAMILY -> OnlyFamilyDay(who, store, family, modifier)
+            WhoAmIOutput.Kind.FAMILY -> {
+                OnlyFamilyDay(who, store, family, modifier)
+            }
 
-            WhoAmIOutput.Kind.ADULT -> AdultDay(who, store, attendance, navigator, family, modifier)
+            WhoAmIOutput.Kind.ADULT -> {
+                if (bill == null) {
+                    AdultDay(who, store, attendance, navigator, family, modifier)
+                } else if (who.schools.any { it.isFamily }) {
+                    OwnDay(store.family, modifier) {
+                        FamilyDay(it, who.schools, family, isOnly = false)
+                        bill(false)
+                    }
+                } else {
+                    Box(modifier) { PageColumn { bill(true) } }
+                }
+            }
 
             // A kind of person newer than this build has no day here to show.
-            WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> NoSchool(modifier)
+            WhoAmIOutput.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
+                NoSchool(modifier)
+            }
         }
     }
 }

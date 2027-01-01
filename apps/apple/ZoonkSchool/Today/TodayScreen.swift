@@ -47,6 +47,17 @@ struct TodayScreen: View {
         .hearsWhatWasTold(of: only)
         .asksFamily(answers, store.family)
       }
+    case .adult where sessions.here.school?.onlyPays == true:
+      // What the school pays is all there is for them here, after their own children.
+      if person.hasFamily {
+        DayPage(store.family, beside: familyReads) { _ in
+          FamilyUnderDay(schools: person.schools, answers: answers)
+          Bill(isAlone: false)
+        }
+        .asksFamily(answers, store.family)
+      } else {
+        PlacePage(.today) { Bill(isAlone: true) }
+      }
     case .adult where person.worksAtSchool:
       // A teacher's own children come under their day, from whichever school they go to.
       let classes = school.map { store.schools[$0.id] }
@@ -75,6 +86,37 @@ struct TodayScreen: View {
     // A kind of person newer than this build has no day here to show either.
     case .adult, .unknown:
       NoSchool()
+    }
+  }
+}
+
+/// What the school pays for is the web's: a cover where it's all there is, and a card where it isn't.
+private struct Bill: View {
+  @Environment(\.openURL) private var openURL
+
+  let isAlone: Bool
+
+  var body: some View {
+    let title = String(
+      localized: "Plan", table: "Today", comment: "[billing] What a school pays for and how much.")
+    let page = WebAddress.school("settings/contract")
+
+    Section {
+      if isAlone {
+        SchoolShelf {
+          SchoolCover(.kind(.bill), title: title) {
+            WebPageButton(
+              words: Text(
+                "See it", tableName: "Today", comment: "[button] Opens what the school pays for."),
+              page: page
+            )
+            .buttonStyle(.mainAction)
+          }
+        }
+        .listBlock()
+      } else {
+        Doors { Door(title, kind: .bill, isOnWeb: true) { openURL(page) } }.listBlock()
+      }
     }
   }
 }

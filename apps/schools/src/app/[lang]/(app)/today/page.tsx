@@ -26,6 +26,7 @@ import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -94,9 +95,16 @@ async function AwayLink() {
   return (await isOnlyFamily()) && <FamilyAwayLink />;
 }
 
+/** Somebody's own children go to one of their schools. */
+async function hasFamily(): Promise<boolean> {
+  const mine = await getMySchools();
+
+  return mine?.schools.some(({ isFamily }) => isFamily) ?? false;
+}
+
 /**
- * Whoever only pays lands on the bill, which is all there is for them here. A child who doesn't read yet only hears it,
- * so their picture starts at the top.
+ * Whoever only pays lands on the bill, where they have nothing else here. A child who doesn't read yet only hears it, so
+ * their picture starts at the top.
  */
 async function TodayTitle() {
   const [t, current, me] = await Promise.all([getExtracted(), getCurrentSchool(), getMyName()]);
@@ -105,9 +113,16 @@ async function TodayTitle() {
     return <span className="sr-only">{t("Today")}</span>;
   }
 
-  return current && onlySeesMoney(current.areas)
-    ? t({ description: "[billing] What a school pays for and how much.", message: "Plan" })
-    : t("Today");
+  return current && onlySeesMoney(current.areas) && !(await hasFamily()) ? (
+    <PlanWords />
+  ) : (
+    t("Today")
+  );
+}
+
+async function PlanWords() {
+  const t = await getExtracted();
+  return t({ description: "[billing] What a school pays for and how much.", message: "Plan" });
 }
 
 async function Today() {
@@ -116,8 +131,6 @@ async function Today() {
   if (mine?.kind === "student") {
     return <StudentToday />;
   }
-
-  const hasFamily = mine?.schools.some(({ isFamily }) => isFamily) ?? false;
 
   if (await isOnlyFamily()) {
     return (
@@ -128,14 +141,29 @@ async function Today() {
     );
   }
 
-  const current = await getCurrentSchool();
+  const [current, isParent] = await Promise.all([getCurrentSchool(), hasFamily()]);
+
+  // Their own child comes before what the school pays.
+  if (isParent && current && onlySeesMoney(current.areas)) {
+    return (
+      <div className="flex flex-col gap-12">
+        <FamilyDay isOnly={false} />
+        <PageSection>
+          <PageSectionTitle>
+            <PlanWords />
+          </PageSectionTitle>
+          <StaffToday mine={mine} />
+        </PageSection>
+      </div>
+    );
+  }
 
   // Whoever only answers beside a teacher alone has no class there, and nothing else to see.
   if (current?.school.kind === "solo" && !current.areas.classes) {
     return (
       <div className="flex flex-col gap-12">
         <ColleagueToday answers={current.areas.asks !== undefined} schoolId={current.school.id} />
-        {hasFamily && <FamilyDay isOnly={false} />}
+        {isParent && <FamilyDay isOnly={false} />}
       </div>
     );
   }
@@ -144,7 +172,7 @@ async function Today() {
   return (
     <div className="flex flex-col gap-12">
       <StaffToday mine={mine} />
-      {hasFamily && <FamilyDay isOnly={false} />}
+      {isParent && <FamilyDay isOnly={false} />}
     </div>
   );
 }

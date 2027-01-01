@@ -415,12 +415,15 @@ internal fun ResultsIndex() {
     }
 }
 
+/** What the school pays for is the web's: a cover where it's all there is, and a card where it isn't. */
 @Composable
-internal fun Bill() {
+internal fun Bill(isAlone: Boolean) {
     val web = rememberOpenSchoolPage()
-    StaffIndex {
-        SchoolCover(stringResource(R.string.school_place_bill), PictureKind.Bill) {
-            CoverButton(stringResource(R.string.school_place_see_it)) { web("settings/contract") }
-        }
+    val title = stringResource(R.string.school_place_bill)
+    val open = { web("settings/contract") }
+    if (isAlone) {
+        SchoolCover(title, PictureKind.Bill) { CoverButton(stringResource(R.string.school_place_see_it), onClick = open) }
+    } else {
+        Doors { Door(title, PictureKind.Bill, inBrowser = true, onClick = open) }
     }
 }

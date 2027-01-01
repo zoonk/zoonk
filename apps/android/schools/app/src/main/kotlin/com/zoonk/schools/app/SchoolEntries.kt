@@ -1,5 +1,6 @@
 package com.zoonk.schools.app
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -26,6 +27,7 @@ import com.zoonk.schools.student.today.StudentDay
 import com.zoonk.schools.tests.testsEntries
 import com.zoonk.schools.today.TodayScreen
 import com.zoonk.schools.today.townEntries
+import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.writing.WriteMenu
 import com.zoonk.schools.writing.writingEntries
 
@@ -39,14 +41,13 @@ internal fun schoolEntries(
         entry<PlaceRoot> { root ->
             when (root.place) {
                 Place.Today -> {
-                    if (com.zoonk.schools.ui.LocalPeopleHere.current.school
-                            ?.onlyPays ==
-                        true
-                    ) {
-                        Bill()
-                    } else {
-                        TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
-                    }
+                    val bill: (@Composable (isAlone: Boolean) -> Unit)? =
+                        if (LocalPeopleHere.current.school?.onlyPays == true) {
+                            { isAlone -> Bill(isAlone) }
+                        } else {
+                            null
+                        }
+                    TodayScreen(app.today, app.attendance, navigator, family, bill) { StudentDay(it, app, navigator) }
                 }
 
                 Place.School -> {
@@ -104,7 +105,6 @@ internal fun placesOf(here: PeopleHere): List<Place> {
     if (here.current?.kind == WhoAmIOutput.Kind.STUDENT) {
         return listOf(Place.Today, if (here.hasLessons) Place.Subjects else Place.Marks)
     }
-    if (school.onlyPays) return listOf(Place.Today)
     return listOfNotNull(
         Place.Today,
         when {
