@@ -336,3 +336,10 @@ export const seePlan = defineSchoolRead({
   },
   target: aboutPlan,
 });
+
+/** What goes along with a refused change: the plan as somebody else left it. */
+export const showChangedPlan = {
+  ask: ({ sessionId }: { sessionId: string }) => ({ sessionId }),
+  reason: "changedElsewhere",
+  see: seePlan,
+};

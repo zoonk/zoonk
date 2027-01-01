@@ -21,7 +21,7 @@ import {
 } from "./own-plan";
 import { findPinnedPlan } from "./pin-plan";
 import { aboutPlan, lockPlan, onPlan, saveOwnPlan } from "./plan-place";
-import { seePlan } from "./see-plan";
+import { showChangedPlan } from "./see-plan";
 
 const MOST_SAID = 500;
 
@@ -59,11 +59,7 @@ export const changeClassPlan = defineSchoolChange({
     return { after: { said }, before: null, output: { revision: next.revision } };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });
 
 /** Puts the teacher's own links beside the steps, all of them at once: one that's left out is gone. */
@@ -104,11 +100,7 @@ export const changePlanLinks = defineSchoolChange({
     };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });
 
 export const undoPlanChange = defineSchoolChange({
@@ -140,11 +132,7 @@ export const undoPlanChange = defineSchoolChange({
     };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });
 
 /** The teacher's own words with a mistake of ours put right in them. */
@@ -239,9 +227,5 @@ export const answerNewerPlan = defineSchoolChange({
     return { after: { taken: true }, before: null, output: {} };
   },
   target: aboutPlan,
-  whenChanged: {
-    ask: ({ sessionId }) => ({ sessionId }),
-    reason: "changedElsewhere",
-    see: seePlan,
-  },
+  whenChanged: showChangedPlan,
 });
