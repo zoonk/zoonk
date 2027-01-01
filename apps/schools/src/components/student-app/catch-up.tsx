@@ -11,14 +11,14 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { BoardTiles } from "../board-photos/photo-tiles";
 import { Doors } from "../look/doors";
-import { SubjectPicture } from "../look/picture";
+import { TopicPicture } from "../look/picture";
 import { ItemDoor } from "./item-door";
 import { StartItem } from "./start-item";
 
 /** A class with nothing to do about it: its topic, and what was on the board. */
 function MissedClassBoard({
   languages,
-  missed: { photos, sessionId, subject, title },
+  missed: { photos, picture, sessionId, subject, title },
 }: {
   languages: string[];
   missed: MissedClass;
@@ -27,9 +27,10 @@ function MissedClassBoard({
 
   return (
     <div className="flex items-start gap-4">
-      <SubjectPicture
+      <TopicPicture
         className="size-14 shrink-0"
         languages={languages}
+        picture={picture}
         size={56}
         subjectKey={subject.key}
       />

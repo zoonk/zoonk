@@ -1,9 +1,9 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ComeBackButton } from "@/components/attention/come-back";
 import { SchoolLine } from "@/components/family/school-line";
 import { ThingHead } from "@/components/look/thing-head";
 import { OwnMessage, Talk } from "@/components/messages/talk";
 import { TalkList } from "@/components/messages/talk-list";
+import { TalkMenu } from "@/components/messages/talk-menu";
 import { TalkName } from "@/components/messages/talk-name";
 import { getChildPath, getTalkPath } from "@/lib/family-paths";
 import { mustBeId } from "@/lib/must-be-id";
@@ -15,10 +15,8 @@ import { type MySchool, getMyAreas, getMySchools } from "@zoonk/core/schools/sch
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { ContactRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -57,7 +55,7 @@ const ASKS = new Set([
 /** Shown the same way, with nothing to write back under it. */
 const ONLY_READ = new Set(["meeting", "report", "year"]);
 
-/** From a family's words to what they change: how to reach whoever wrote, and a day to come back to the child. */
+/** What somebody at the school may do from a family's words. Nothing for the family itself. */
 async function StaffActions({
   schoolId,
   talk: { children, isFamily, other },
@@ -75,31 +73,21 @@ async function StaffActions({
     return null;
   }
 
-  const [t, areas, days] = await Promise.all([
-    getExtracted(),
+  const [areas, days] = await Promise.all([
     getMyAreas({ schoolId }),
     child ? getComeBacks({ personId: child.id }) : null,
   ]);
 
-  return (
-    <>
-      {child && days?.status === "ready" && days.data.canChange && (
-        <ComeBackButton isInBar student={child} today={days.data.today} />
-      )}
-      {areas.contacts === "change" && (
-        <LearnLink
-          className={buttonVariants({ size: "bar", variant: "outline" })}
-          href={getStudentPath(other.id)}
-        >
-          <ContactRoundIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "[button] Opens a parent's phones and emails, to read or change them.",
-            message: "Contacts",
-          })}
-        </LearnLink>
-      )}
-    </>
-  );
+  const reminders = days?.status === "ready" && days.data.canChange ? days.data : null;
+  const mayReach = areas.contacts === "change";
+
+  return reminders || mayReach ? (
+    <TalkMenu
+      contactsOf={mayReach ? other.id : null}
+      student={(reminders && child) ?? null}
+      today={reminders?.today ?? ""}
+    />
+  ) : null;
 }
 
 /** Which child it's about, a press from their page, and which school for somebody who's in several. */
