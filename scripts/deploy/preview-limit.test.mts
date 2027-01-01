@@ -59,12 +59,11 @@ describe(refusePreview, () => {
 
   it("counts only what was built for agents: none it refused, of the blog or the owner agreed to", () => {
     const blog = Array.from({ length: 12 }, () => "Preview #42: blog");
+    const refused = Array.from({ length: 30 }, () => PR);
 
     expect(answerLast([...blog, "Preview #42: api, main (owner agreed)", PR, PR])).toBeNull();
     expect(answerLast([PR, PR, PR, PR, "Preview #42: blog"])).toBeNull();
     expect(answerLast([PR, PR, PR, "Preview #42: api, main (owner agreed)"])).toBeNull();
-    expect(
-      answerLast([...Array.from({ length: 30 }, () => PR), "Preview #7: api, main"]),
-    ).toBeNull();
+    expect(answerLast([...refused, "Preview #7: api, main"])).toBeNull();
   });
 });

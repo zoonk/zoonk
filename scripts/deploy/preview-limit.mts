@@ -67,13 +67,17 @@ function findLimit(asked: Preview, built: readonly Preview[]): string | null {
  * the same moment can't both take the last place.
  */
 export function refusePreview(asked: Preview, previews: readonly Preview[]): string | null {
-  const built = previews
+  const earlier = previews
     .filter(({ number }) => number < asked.number)
-    .toSorted((left, right) => left.number - right.number)
-    .reduce<Preview[]>(
-      (kept, preview) => (findLimit(preview, kept) ? kept : [...kept, preview]),
-      [],
-    );
+    .toSorted((left, right) => left.number - right.number);
+
+  const built: Preview[] = [];
+
+  for (const preview of earlier) {
+    if (!findLimit(preview, built)) {
+      built.push(preview);
+    }
+  }
 
   return findLimit(asked, built);
 }

@@ -63,7 +63,11 @@ function request(): void {
   execFileSync(
     "gh",
     [
-      ...["workflow", "run", PREVIEW_WORKFLOW, "--ref", headRefName],
+      "workflow",
+      "run",
+      PREVIEW_WORKFLOW,
+      "--ref",
+      headRefName,
       ...inputs.flatMap((input) => ["-f", input]),
     ],
     { stdio: "inherit" },

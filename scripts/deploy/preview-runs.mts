@@ -22,6 +22,11 @@ export function listPreviews(): Preview[] {
 
 /** pr-preview.yml runs this before it builds anything, so the limit holds however a run was started. */
 export function assertPreviewAdmitted(): void {
+  // GitHub lists a run once however often it's run again, so the limit would never see the others.
+  if (requiredEnv("GITHUB_RUN_ATTEMPT") !== "1") {
+    throw new Error("Running this again isn't counted. Ask for another with `pnpm preview`.");
+  }
+
   const previews = listPreviews();
   const asked = previews.find(({ number }) => number === Number(requiredEnv("GITHUB_RUN_NUMBER")));
   const refusal = asked ? refusePreview(asked, previews) : "This run's title names no preview.";
