@@ -80,9 +80,7 @@ export function LawLessons({
           <Lessons {...given} />
         </PictureCards>
       )}
-      {(course === "waiting" || course === "writing") && (
-        <RefreshUntilReady again={t("Check again")} />
-      )}
+      {course === "writing" && <RefreshUntilReady again={t("Check again")} />}
     </LessonsSection>
   );
 }
