@@ -93,13 +93,16 @@ private fun NextLesson(
         chip = {
             if (week.target > 0) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (week.minutes >= week.target) {
+                    val done = week.minutes >= week.target
+                    if (done) {
                         DoneMark()
-                        Text(stringResource(ZoonkR.string.player_done))
                     } else {
                         Text(stringResource(R.string.school_today_minutes, week.minutes))
-                        ProgressMark(week.minutes.toFloat() / week.target)
                     }
+                    ProgressMark(
+                        (week.minutes.toFloat() / week.target).coerceAtMost(1f),
+                        contentDescription = if (done) stringResource(ZoonkR.string.player_done) else null,
+                    )
                 }
             }
         },

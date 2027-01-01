@@ -60,8 +60,12 @@ fun ColumnScope.StudentDay(
             ?.toInt()
     val older = age == null || age >= 13
     val language = day.speaking.firstOrNull()?.takeIf { day.top == null }
-    if (age != null && age <= 7 && (language == null || day.catchUp != null)) {
-        YoungDay(day, opener)
+    if (age != null && age <= 7) {
+        if (language != null && day.catchUp == null) {
+            LanguageCover(language.subject.id, language.courseId, app, navigator)
+        } else {
+            YoungDay(day, opener)
+        }
         return
     }
     val first = day.top ?: day.next.firstOrNull()?.takeIf { language == null }

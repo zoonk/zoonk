@@ -68,14 +68,14 @@ internal fun FamilyDay(
     var choosing by rememberSaveable { mutableStateOf(false) }
     if (choosing && eligible.size > 1) {
         TitledSheet(title = stringResource(R.string.school_family_who_away), onDismiss = { choosing = false }) {
-        Doors {
-            eligible.forEach { child ->
-                Door(child.name, art = { PersonFace(child.id, child.initials, size = it) }) {
-                    choosing = false
-                    on.onAway(child.id)
+            Doors {
+                eligible.forEach { child ->
+                    Door(child.name, art = { PersonFace(child.id, child.initials, size = it) }) {
+                        choosing = false
+                        on.onAway(child.id)
+                    }
                 }
             }
-        }
         }
     }
     val isOneChild = isOnly && day.children.size == 1

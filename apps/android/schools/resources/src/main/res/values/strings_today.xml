@@ -34,15 +34,12 @@
     <!-- Opens the day of a whole school, for whoever runs it. -->
     <string name="school_today_whole_school">The whole school</string>
     <string name="school_today_away">What you missed</string>
-    <string name="school_today_open_missed">Open</string>
     <!-- On a student's Today when nothing is left to do. -->
     <string name="school_today_all_done">All done</string>
     <!-- On a student's Today when no test or school event is near. -->
     <string name="school_today_nothing_coming">Nothing coming up</string>
-    <string name="school_today_to_do">To do</string>
     <string name="school_today_from_teacher">Your teacher wrote</string>
     <string name="school_today_tests">Tests</string>
-    <string name="school_today_next_lessons">Next lessons</string>
     <!-- Takes a test they already handed in once more. -->
     <string name="school_today_try_again">Try again</string>
     <!-- A test a student missed, which only their teacher can give them. -->
