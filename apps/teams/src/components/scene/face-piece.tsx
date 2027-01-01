@@ -18,14 +18,12 @@ export function FacePiece({
   );
 }
 
-const MOST_ACROSS = 4;
-
 /** A few people side by side: who something is for. */
 export function FacesPiece({ people, ...placed }: Placed & { people: readonly SceneFace[] }) {
   return (
     <Lying className="teams-faces" {...placed}>
       {people.map((person) => (
-        <TeamFace key={person.name} person={person} size={`${80 / MOST_ACROSS}cqw`} />
+        <TeamFace key={person.name} person={person} size="22cqw" />
       ))}
     </Lying>
   );

@@ -17,7 +17,7 @@ import { useLawPlaceName } from "../law-words";
 
 const PICTURE_SIZE = 72;
 
-/** How often, and whether a person teaches it. Where its text doesn't say, or ours doesn't know, nothing. */
+/** How often, and whether a person teaches it. Where the law leaves it open, or we didn't read it, nothing. */
 function LawLine({ law: { card, isInPerson, often } }: { law: FoundLaw }) {
   const t = useExtracted();
   const oftenOf = useLawOften();
@@ -37,7 +37,8 @@ function LawLine({ law: { card, isInPerson, often } }: { law: FoundLaw }) {
       })
     : null;
 
-  const time = often && often.often !== "notRead" ? oftenOf(often) : null;
+  const isSaid = often && often.often !== "notRead" && often.often !== "companysChoice";
+  const time = isSaid ? oftenOf(often) : null;
   const Icon = isInPerson ? PresentationIcon : RepeatIcon;
   const words = [person, time].filter(Boolean).join(", ");
 
@@ -62,7 +63,11 @@ function LawCover({ law }: { law: FoundLaw }) {
   return (
     <li data-in={codes?.join(" ")} data-work={card.work?.join(" ")}>
       <Link href={getLawPath(card)} locale={shown} prefetch={false}>
-        <LessonPicture picture={getSticker(getLawPicture(card))} size={PICTURE_SIZE} />
+        <LessonPicture
+          loading="lazy"
+          picture={getSticker(getLawPicture(card))}
+          size={PICTURE_SIZE}
+        />
         <span>
           <b>{titleOf(card.id, card.name)}</b>
           <small>

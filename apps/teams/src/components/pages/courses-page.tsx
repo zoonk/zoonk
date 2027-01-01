@@ -45,7 +45,7 @@ function PickIdea() {
       lead={t({
         description: "Under “Give one. Or let them pick.”",
         message:
-          "Give Excel to Finance with a date, like any course of your own. Or leave the door open, and each person learns what they want in a space only they see.",
+          "Give Excel to Finance by a day. Or let each person learn what they want, where only they see it.",
       })}
       scene={<PickScene />}
       tone="violet"

@@ -1,5 +1,5 @@
-import { LawQuestions, useFirstView } from "@/components/laws/law-by-place";
-import { useLawFacts } from "@/components/laws/law-facts";
+import { LawQuestions } from "@/components/laws/law-by-place";
+import { LawFourCard } from "@/components/scene/law-four-card";
 import { SitePage } from "@/components/site-page";
 import {
   findCommonText,
@@ -12,13 +12,9 @@ import { getPageMetadata } from "@/lib/page-metadata";
 import { readWords } from "@/lib/read-words";
 import { getStartHref } from "@/lib/start-path";
 import { findLawCourse, getWayTaught } from "@zoonk/core/requirements/course-hours";
-import { getLawPicture } from "@zoonk/core/requirements/law-pictures";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { hasLessons } from "@zoonk/core/requirements/requirements";
-import { type LawRules } from "@zoonk/core/requirements/rules";
-import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
@@ -192,48 +188,6 @@ function LawTitle({ card }: { card: LawCard }) {
       });
 }
 
-const PICTURE_SIZE = 256;
-
-/** Its picture, large, over what it says in four short lines, as the product shows it. */
-function LawFour({ card }: { card: LawCard }) {
-  const { name: place, rules } = useFirstView(card);
-  return rules && <FourFacts card={card} place={place} rules={rules} />;
-}
-
-function FourFacts({
-  card,
-  place,
-  rules,
-}: {
-  card: LawCard;
-  /** Said where another place has facts of its own. */
-  place?: string;
-  rules: LawRules;
-}) {
-  const facts = useLawFacts({ card, rules });
-
-  return (
-    <aside className="st-card teams-law-four">
-      <LessonPicture picture={getSticker(getLawPicture(card))} size={PICTURE_SIZE} />
-      {place && <p>{place}</p>}
-      <dl>
-        {facts.map(
-          ({ icon: Icon, name, text }) =>
-            text && (
-              <div key={name}>
-                <dt>
-                  <Icon aria-hidden="true" />
-                  <span className="sr-only">{name}</span>
-                </dt>
-                <dd>{text}</dd>
-              </div>
-            ),
-        )}
-      </dl>
-    </aside>
-  );
-}
-
 export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) {
   const t = useExtracted();
   const locale = useAppLocale();
@@ -248,7 +202,11 @@ export function LawPage({ card, isReady }: { card: LawCard; isReady: boolean }) 
     >
       <SplitHero
         lead={useLead(card, isReady)}
-        scene={<LawFour card={card} />}
+        scene={
+          <div className="teams-law-hero">
+            <LawFourCard card={card} />
+          </div>
+        }
         title={<LawTitle card={card} />}
         tone="mint"
       >

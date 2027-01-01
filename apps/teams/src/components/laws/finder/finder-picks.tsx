@@ -17,7 +17,7 @@ import { PLACE_NAME } from "./finder-css";
 
 const FLAGS = { BR: "br", EU: "eu", GB: "gb", US: "us" } as const;
 
-const WORK_PICTURE_SIZE = 64;
+const WORK_PICTURE_SIZE = 56;
 
 function useRegionQuestion(): Record<FinderPlace, string> {
   const t = useExtracted();
@@ -63,10 +63,7 @@ function RegionSelect({
   return (
     <div className="st-card teams-finder-region" data-place={place}>
       <MapPinIcon aria-hidden="true" />
-      <select
-        aria-label={question}
-        defaultValue={options.some(({ code }) => code === first) ? first : ""}
-      >
+      <select aria-label={question} defaultValue={first}>
         <option value="">{question}</option>
         {options.map(({ code, name }) => (
           <option key={code} value={code}>
@@ -85,7 +82,11 @@ function WorkTile({ work: { activity, codes } }: { work: FoundWork }) {
   return (
     <label className="st-card teams-finder-tile" data-in={codes?.join(" ")}>
       <input className="sr-only" type="checkbox" value={activity} />
-      <LessonPicture picture={getSticker(WORK_PICTURES[activity])} size={WORK_PICTURE_SIZE} />
+      <LessonPicture
+        loading="lazy"
+        picture={getSticker(WORK_PICTURES[activity])}
+        size={WORK_PICTURE_SIZE}
+      />
       <span>{words[activity]}</span>
     </label>
   );
@@ -94,12 +95,13 @@ function WorkTile({ work: { activity, codes } }: { work: FoundWork }) {
 /** Where they are, then what their people do there, each a picture to press. */
 export function FinderPicks({
   found,
+  member,
   place: firstPlace,
-  region,
 }: {
   found: Readonly<Record<FinderPlace, LawsIn>>;
+  /** The country of the union picked before anybody does. */
+  member: string;
   place: FinderPlace;
-  region: string;
 }) {
   const t = useExtracted();
   const names = usePlaceNames();
@@ -128,7 +130,12 @@ export function FinderPicks({
           </label>
         ))}
         {FINDER_PLACES.map((place) => (
-          <RegionSelect first={region} key={place} place={place} regions={found[place].regions} />
+          <RegionSelect
+            first={place === "EU" ? member : ""}
+            key={place}
+            place={place}
+            regions={found[place].regions}
+          />
         ))}
       </fieldset>
       {FINDER_PLACES.map((place) => (

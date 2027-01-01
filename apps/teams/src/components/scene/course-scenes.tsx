@@ -13,13 +13,13 @@ export function WallScene() {
   return (
     <Scene height={780} phone={440}>
       <CoverPiece
-        at={[316, 20, 290, 7]}
+        at={[344, 24, 270, 7]}
         picture="price tag"
         phone={[206, 4, 176, 7]}
         title={t("When they ask for a discount")}
       />
       <CoverPiece
-        at={[10, 64, 320, -6]}
+        at={[4, 64, 320, -6]}
         layer={3}
         picture="bar chart"
         phone={[6, 24, 192, -6]}
@@ -55,27 +55,27 @@ export function PickScene() {
   const { carla, leo, maya, nina } = FINCH_TEAM;
 
   return (
-    <Scene height={780} phone={560}>
+    <Scene height={780} phone={600}>
       <CoverPiece
-        at={[10, 80, 350, -5]}
+        at={[0, 60, 340, -5]}
         picture="bar chart"
-        phone={[10, 24, 236, -5]}
+        phone={[10, 24, 220, -5]}
         title={t("Excel for everyday work")}
       >
         <PeopleMeter className="teams-meter" done={2} total={4} underWay={1} />
       </CoverPiece>
       <FacesPiece
-        at={[70, 388, 300, 3]}
+        at={[40, 400, 260, 3]}
         layer={4}
         people={[maya, leo, nina, carla]}
-        phone={[28, 232, 200, 3]}
+        phone={[18, 254, 186, 3]}
       />
       <CoverPiece
-        at={[290, 330, 320, 5]}
+        at={[296, 372, 320, 5]}
         ground="conversation"
         layer={3}
         picture="guitar"
-        phone={[168, 250, 212, 5]}
+        phone={[168, 320, 212, 5]}
         title={t({
           description:
             "A course somebody picked for themselves, in a picture of a space only they see: playing the guitar.",
@@ -83,10 +83,10 @@ export function PickScene() {
         })}
       />
       <FacePiece
-        at={[520, 270, 110, 5]}
+        at={[524, 316, 110, 5]}
         layer={5}
         person={FINCH_TEAM.hugo}
-        phone={[318, 216, 72, 5]}
+        phone={[312, 284, 72, 5]}
       />
     </Scene>
   );

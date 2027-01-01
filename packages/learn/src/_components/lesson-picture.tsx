@@ -11,6 +11,7 @@ import { LessonIconDrawing } from "./lesson-icon-drawing";
 export function LessonPicture({
   className,
   drawn = false,
+  loading,
   picture,
   size,
   sizes,
@@ -18,6 +19,7 @@ export function LessonPicture({
   className?: string;
   /** As a line drawing. */
   drawn?: boolean;
+  loading?: "lazy";
   picture: LessonIcon | null;
   size: number;
   /** For one in color that some screens draw smaller. */
@@ -36,5 +38,10 @@ export function LessonPicture({
   }
 
   const props = { className: cn("object-contain", className), icon: picture, size };
-  return drawn ? <LessonIconDrawing {...props} /> : <LessonIconImage sizes={sizes} {...props} />;
+
+  return drawn ? (
+    <LessonIconDrawing {...props} />
+  ) : (
+    <LessonIconImage loading={loading} sizes={sizes} {...props} />
+  );
 }

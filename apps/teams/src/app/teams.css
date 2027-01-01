@@ -140,6 +140,10 @@
     border-radius: 0;
   }
 
+  & [data-slot="language-flag"] {
+    width: 40%;
+  }
+
   & > div {
     padding: 5cqw 6cqw 6cqw;
   }
@@ -178,7 +182,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4cqw;
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
   border-radius: 999px;
 }
 
@@ -192,6 +196,206 @@
     width: 5.4cqw;
     height: 5.4cqw;
     border-radius: 1.2cqw;
+  }
+}
+
+/* What somebody says, and its tail past the edge. */
+.teams-bubble {
+  overflow: visible;
+  border-radius: calc(26 * var(--u));
+
+  & > p {
+    max-width: none;
+    padding: 6cqw 7cqw;
+    border-radius: inherit;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  & > p > span {
+    bottom: -2.5cqw;
+    width: 6cqw;
+    height: 6cqw;
+  }
+}
+
+.teams-answer {
+  border-radius: calc(26 * var(--u)) calc(26 * var(--u)) calc(6 * var(--u));
+  background: #144af2;
+  color: #fff;
+
+  & > p {
+    padding: 6cqw 7cqw;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+}
+
+/* A page of somebody's document, as large as a cover. */
+.teams-page > [aria-hidden],
+.teams-page > :has(> [aria-hidden]) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  padding: 13cqw 12cqw;
+  gap: 6.2cqw;
+  border-radius: inherit;
+  box-shadow: none;
+
+  & > [aria-hidden] > span {
+    height: 3cqw;
+  }
+
+  & > [aria-hidden] > .bg-warning\/60 {
+    height: 8cqw;
+    border-radius: 1.5cqw;
+  }
+
+  & > [aria-hidden] > :last-child {
+    display: none;
+  }
+}
+
+.teams-wall > ul {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6cqw 0;
+  padding: 7cqw;
+}
+
+.teams-wrong {
+  padding: calc(24 * var(--u));
+
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+  }
+
+  & b {
+    font-size: 6.2cqw;
+    line-height: 1.2;
+    font-weight: 660;
+    letter-spacing: -0.03em;
+  }
+
+  & > p {
+    display: flex;
+    gap: 3cqw;
+    margin-top: 5cqw;
+    padding: 4.5cqw;
+    border-radius: 4.5cqw;
+    background: var(--st-fill);
+    font-size: 5.6cqw;
+    line-height: 1.3;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+
+  & svg {
+    width: 6cqw;
+    height: 6cqw;
+    flex-shrink: 0;
+    margin-top: 0.6cqw;
+    color: var(--st-muted);
+    stroke-width: 3;
+  }
+}
+
+.teams-law-scene {
+  position: relative;
+  display: grid;
+  padding-block: calc(40 * var(--u)) calc(110 * var(--u));
+
+  & > .st-card:last-child {
+    position: absolute;
+    right: calc(10 * var(--u));
+    bottom: calc(60 * var(--u));
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: calc(24 * var(--u)) calc(28 * var(--u));
+    border-radius: calc(26 * var(--u));
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: var(--st-lift);
+    rotate: 5deg;
+
+    & > b {
+      font-size: calc(44 * var(--u));
+      line-height: 1;
+      font-weight: 730;
+      letter-spacing: -0.05em;
+    }
+
+    & .teams-meter > [aria-hidden] {
+      gap: 6px;
+    }
+
+    & .teams-meter > [aria-hidden] > span {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+  }
+
+  @media (width < 64rem) {
+    padding-block: 24px 40px;
+
+    & > .st-card:last-child {
+      right: 0;
+      bottom: 36px;
+      padding: 16px 20px;
+      border-radius: 20px;
+
+      & > b {
+        font-size: 32px;
+      }
+    }
+  }
+}
+
+.teams-first-day {
+  padding-top: calc(110 * var(--u));
+
+  @media (width < 64rem) {
+    padding-top: calc(72 * var(--u));
+  }
+}
+
+/* It hangs over the next poster's edge. */
+.teams-month {
+  --background: var(--st-surface);
+  position: relative;
+  z-index: 3;
+  margin-top: calc(56 * var(--u));
+  margin-bottom: calc(-60 * var(--u));
+  padding: calc(48 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > div {
+    zoom: 1.3;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 32px;
+    padding: 24px;
+    border-radius: 28px;
+    text-align: start;
+
+    & > div {
+      zoom: 1.15;
+    }
   }
 }
 
@@ -442,11 +646,35 @@
 }
 
 /* Where somebody is and what their people do, each a card to press, then the laws on it. */
+[data-slot="law-finder"] {
+  & .st-center-hero {
+    padding-top: calc(48 * var(--u));
+
+    & > .st-headline {
+      --fit: 0.84;
+
+      &:lang(de) {
+        --fit: 0.72;
+      }
+
+      @media (width < 64rem) {
+        --fit: 0.9;
+      }
+    }
+
+    & > .st-lead {
+      margin-top: 16px;
+      text-wrap: balance;
+    }
+  }
+}
+
 .teams-finder-places {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
-  margin-top: calc(40 * var(--u));
+  min-width: 0;
+  margin-top: calc(28 * var(--u));
 
   @media (width < 64rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -569,7 +797,8 @@
 }
 
 .teams-finder-work {
-  margin-top: calc(28 * var(--u));
+  min-width: 0;
+  margin-top: calc(22 * var(--u));
   padding-bottom: calc(var(--st-shoulder) + 32px);
 
   & legend {
@@ -582,9 +811,9 @@
 
   & > div {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-    gap: 10px;
-    margin-top: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 9px;
+    margin-top: 12px;
   }
 
   @media (width < 64rem) {
@@ -610,11 +839,11 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  min-height: 118px;
-  padding: 14px 6px 10px;
-  border-radius: 18px;
-  font-size: 14px;
-  line-height: 17px;
+  min-height: 108px;
+  padding: 12px 5px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 15px;
 
   & span {
     margin-block: auto;
@@ -623,19 +852,11 @@
     overflow-wrap: anywhere;
     hyphens: auto;
   }
-
-  @media (width < 64rem) {
-    font-size: 13px;
-    line-height: 16px;
-
-    & img {
-      width: 56px;
-      height: 56px;
-    }
-  }
 }
 
 .teams-laws {
+  padding-top: calc(80 * var(--u));
+
   & section + section {
     margin-top: calc(72 * var(--u));
   }
@@ -745,6 +966,15 @@
   }
 }
 
+.teams-law-hero {
+  display: grid;
+
+  @media (width < 64rem) {
+    padding-inline: var(--st-margin);
+    padding-bottom: calc(var(--st-shoulder) + 40px);
+  }
+}
+
 /* A law's picture over its four facts. The picture hangs over the card's top edge. */
 .teams-law-four {
   justify-self: center;
@@ -761,6 +991,15 @@
     height: calc(230 * var(--u));
     margin: calc(-130 * var(--u)) auto calc(28 * var(--u));
     rotate: 4deg;
+  }
+
+  & > h3 {
+    margin-bottom: 20px;
+    font-size: max(21px, calc(28 * var(--u)));
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
   }
 
   & > p {
@@ -804,7 +1043,7 @@
   }
 
   @media (width < 64rem) {
-    margin: 84px auto calc(var(--st-shoulder) + 40px);
+    margin: 100px auto 0;
     padding: 24px;
     border-radius: 28px;
 

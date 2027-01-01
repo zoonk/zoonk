@@ -40,8 +40,9 @@ export type FoundLaw = {
   often: Often | null;
 };
 
+/** Short, and only ever read beside the place it's in. */
 export function toPlaceCode({ country, region }: Place): string {
-  return [country, region].filter(Boolean).join("-");
+  return region ?? country;
 }
 
 /** The states, members or nations of a place. */
@@ -78,9 +79,13 @@ function isAdvised({ card: { basis } }: FoundLaw): boolean {
   return basis === "defense" || basis === "goodPractice";
 }
 
-/** Those about one kind of work first, since they show only once somebody picks it. */
-function rankWork({ card }: FoundLaw): number {
-  return card.work ? 0 : 1;
+/** Those about a kind of work first, since they show only once somebody picks it. Then the whole country's, then a state's. */
+function rankLaw({ card, codes }: FoundLaw): number {
+  if (card.work) {
+    return 0;
+  }
+
+  return codes ? 2 : 1;
 }
 
 export type FoundWork = { activity: Activity; codes?: readonly string[] };
@@ -105,7 +110,7 @@ export function findLawsIn(place: FinderPlace) {
     .filter((card) => FINDER_PLACE_OF[getLawPlace(card)] === place)
     .map((card) => toFoundLaw(card, regions))
     .toSorted(
-      (one, other) => rankWork(one) - rankWork(other) || rankCard(one.card) - rankCard(other.card),
+      (one, other) => rankLaw(one) - rankLaw(other) || rankCard(one.card) - rankCard(other.card),
     );
 
   return {
@@ -150,9 +155,9 @@ export function getFirstPlace({
 }: {
   currency: BillCurrency;
   locale: SupportedLocale;
-}): { place: FinderPlace; region: string } {
+}): { member: string; place: FinderPlace } {
   return {
+    member: MEMBER_OF_LOCALE[locale] ?? "",
     place: PLACE_OF_CURRENCY[currency] ?? getPlaceOfReaders(locale),
-    region: MEMBER_OF_LOCALE[locale] ?? "",
   };
 }

@@ -22,7 +22,12 @@ function ShelfCover({
   return (
     <li>
       <a href={getStartHref({ locale, need: name })} rel="nofollow">
-        <CourseArt art={art} ground="learn" picture={picture ? getSticker(picture) : null} />
+        <CourseArt
+          loading="lazy"
+          art={art}
+          ground="learn"
+          picture={picture ? getSticker(picture) : null}
+        />
         <b>{name}</b>
       </a>
     </li>

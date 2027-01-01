@@ -25,6 +25,7 @@ export function CoverPiece({
         art={art}
         ground={ground}
         isDraft={isDraft}
+        loading="lazy"
         picture={picture ? getSticker(picture) : null}
       />
       {title && (

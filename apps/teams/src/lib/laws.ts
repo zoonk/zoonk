@@ -118,3 +118,21 @@ export function getLawRedirects() {
         }));
   });
 }
+
+const SHOWN_LAWS: Partial<Record<SupportedLocale, string>> = {
+  de: "de-equal-treatment",
+  es: "es-sexual-violence",
+  pt: "br-harassment",
+};
+
+/** The law a picture shows, from where most readers of a language are when its card speaks it. */
+export function getShownLaw(locale: SupportedLocale): LawCard {
+  const id = SHOWN_LAWS[locale] ?? "us-harassment-new-york";
+  const card = lawCards.find((one) => one.id === id);
+
+  if (!card) {
+    throw new Error(`The home page shows the law ${id}, which has no card anymore.`);
+  }
+
+  return card;
+}
