@@ -141,6 +141,7 @@ function addAnswers(old: ListAnswers, given: Partial<ListAnswers>): ListAnswers 
     pairs: given.pairs ?? old.pairs,
     rows: { ...old.rows, ...Object.fromEntries(rows) },
     samePerson: { ...old.samePerson, ...given.samePerson },
+    teaches: given.teaches ?? old.teaches,
   };
 }
 
@@ -239,6 +240,7 @@ export const saveImport = defineSchoolChange({
       place,
       school,
       schoolId: school.id,
+      teaches: school.kind === "solo" ? (content.answers.teaches ?? []) : null,
       today: getSchoolDay({ now, timeZone: school.timeZone }),
       year,
     });

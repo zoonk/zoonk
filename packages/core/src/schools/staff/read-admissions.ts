@@ -54,7 +54,7 @@ async function readGrades(schoolId: string) {
 /** What a teacher alone asked our team, with everything we have to check it against. */
 export async function readAdmissions({ id: schoolId }: Pick<School, "id">) {
   const rows = await db.query.schoolAdmissions.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: { id: "desc" },
     // One nobody agreed to was only started.
     where: { acceptedAt: { isNotNull: true }, schoolId },
     with: { officialSchool: true },

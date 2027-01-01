@@ -36,186 +36,188 @@
       "operation": "openMyDay",
       "body": {
         "data": {
-          "catchUp": null,
           "events": [],
-          "due": [
-            {
-              "dueOn": "2026-12-31",
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
-              "kind": "file",
-              "minutes": null,
-              "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "A plant in the dark",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "a1de6963-7a48-7eb4-8e86-cd653301472c",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "a1de6963-7a48-7eb4-8e86-cd653301472c" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The octopus who escaped",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "726af853-1e4f-7941-89fe-eb6a794cdae5",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "726af853-1e4f-7941-89fe-eb6a794cdae5" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The Lion and the Mouse",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "e8750ea5-6465-7faa-805e-f392c42f0831",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "e8750ea5-6465-7faa-805e-f392c42f0831" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The Crow and the Pitcher",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
-              "kind": "readAloud",
-              "minutes": null,
-              "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "The bridge of roots",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
-              "subject": {
-                "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
-                "key": "english",
-                "name": { "en": "English language arts", "es": "Inglés" },
-                "language": null
-              },
-              "title": "Your street",
-              "opensOn": null,
-              "picture": null
-            },
-            {
-              "dueOn": null,
-              "hasWords": false,
-              "isAgain": false,
-              "isMissed": false,
-              "isOpen": true,
-              "isStarted": false,
-              "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
-              "kind": "writing",
-              "minutes": null,
-              "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
-              "subject": {
-                "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
-                "key": "science",
-                "name": { "en": "Science", "es": "Ciencias" },
-                "language": null
-              },
-              "title": "Two plants",
-              "opensOn": null,
-              "picture": null
-            }
-          ],
-          "isInClass": false,
-          "next": [],
-          "replies": [],
-          "tests": [],
-          "top": {
-            "dueOn": null,
-            "hasWords": false,
-            "isAgain": false,
-            "isMissed": false,
-            "isOpen": true,
-            "isStarted": false,
-            "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
-            "kind": "lesson",
-            "minutes": 5,
-            "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
-            "subject": {
-              "id": "6a69be74-632b-734f-8767-c1656aa11477",
-              "key": "math",
-              "name": { "en": "Mathematics", "es": "Matemáticas" },
-              "language": null
-            },
-            "title": "Paint that matches",
-            "opensOn": null,
-            "picture": null
-          },
           "goal": { "share": 1 },
           "languages": ["en"],
           "today": "2026-12-24",
-          "speaking": []
+          "day": {
+            "catchUp": null,
+            "due": [
+              {
+                "dueOn": "2026-12-31",
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e",
+                "kind": "file",
+                "minutes": null,
+                "opens": { "assignmentId": "7bbb5c4e-4f0c-7e05-8d0e-78096fe9751e" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "A plant in the dark",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "a1de6963-7a48-7eb4-8e86-cd653301472c",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "a1de6963-7a48-7eb4-8e86-cd653301472c" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The octopus who escaped",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "726af853-1e4f-7941-89fe-eb6a794cdae5",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "726af853-1e4f-7941-89fe-eb6a794cdae5" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The Lion and the Mouse",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "e8750ea5-6465-7faa-805e-f392c42f0831",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "e8750ea5-6465-7faa-805e-f392c42f0831" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The Crow and the Pitcher",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b",
+                "kind": "readAloud",
+                "minutes": null,
+                "opens": { "assignmentId": "8bc6cb6e-f2b1-70dd-8ba7-828d5fc0145b" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "The bridge of roots",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "d3ba3b7c-c139-7285-8f88-b9caf1222226",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "d3ba3b7c-c139-7285-8f88-b9caf1222226" },
+                "subject": {
+                  "id": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
+                  "key": "english",
+                  "name": { "en": "English language arts", "es": "Inglés" },
+                  "language": null
+                },
+                "title": "Your street",
+                "opensOn": null,
+                "picture": null
+              },
+              {
+                "dueOn": null,
+                "hasWords": false,
+                "isAgain": false,
+                "isMissed": false,
+                "isOpen": true,
+                "isStarted": false,
+                "key": "afc2ae50-2719-7edc-8f9d-368c7e821761",
+                "kind": "writing",
+                "minutes": null,
+                "opens": { "assignmentId": "afc2ae50-2719-7edc-8f9d-368c7e821761" },
+                "subject": {
+                  "id": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
+                  "key": "science",
+                  "name": { "en": "Science", "es": "Ciencias" },
+                  "language": null
+                },
+                "title": "Two plants",
+                "opensOn": null,
+                "picture": null
+              }
+            ],
+            "isInClass": false,
+            "next": [],
+            "replies": [],
+            "speaking": [],
+            "tests": [],
+            "top": {
+              "dueOn": null,
+              "hasWords": false,
+              "isAgain": false,
+              "isMissed": false,
+              "isOpen": true,
+              "isStarted": false,
+              "key": "a0285788-08a7-7d9d-8872-173bc9f42905",
+              "kind": "lesson",
+              "minutes": 5,
+              "opens": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+              "subject": {
+                "id": "6a69be74-632b-734f-8767-c1656aa11477",
+                "key": "math",
+                "name": { "en": "Mathematics", "es": "Matemáticas" },
+                "language": null
+              },
+              "title": "Paint that matches",
+              "opensOn": null,
+              "picture": null
+            }
+          }
         }
       }
     }

@@ -58,7 +58,7 @@ function StepAnswer({
           grades={grades.length > 1 ? grades : []}
           label={title}
           name={name}
-          onGrades={state.setSaidGrades}
+          onGrades={state.setGrades}
           onName={state.setName}
         />
       );

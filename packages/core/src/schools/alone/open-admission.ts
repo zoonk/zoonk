@@ -29,9 +29,10 @@ export function readOpenAdmission(client: SchoolsDb): Promise<OwnAdmission | nul
     .then((row) => row ?? null);
 }
 
+/** By its id, which the database makes in order of time. It writes the date by its own clock's zone. */
 export function readLastAdmission(client: SchoolsDb): Promise<OwnAdmission | null> {
   return client.query.schoolAdmissions
-    .findFirst({ columns: OWN_COLUMNS, orderBy: { createdAt: "desc" } })
+    .findFirst({ columns: OWN_COLUMNS, orderBy: { id: "desc" } })
     .then((row) => row ?? null);
 }
 
@@ -58,7 +59,7 @@ export function readTeacherAlone(
   return client.query.schoolAdmissions
     .findFirst({
       columns: { acceptedByName: true, askedById: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: { id: "desc" },
       where: { acceptedByName: { isNotNull: true } },
     })
     .then((row) =>
