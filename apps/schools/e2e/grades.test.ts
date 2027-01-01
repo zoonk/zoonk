@@ -225,7 +225,12 @@ test("closing grades and looking at the sharing time both keep results private",
   const { classId, schoolId } = await signInTeacher({ baseURL, context, students: 1 });
 
   // The first of the fixture's three terms has already ended.
-  await page.goto(`/classes/${classId}/grades?term=1`);
+  await page.goto(`/classes/${classId}/reports?term=1`);
+  const dialog = page.getByRole("dialog");
+  await page.getByRole("button", { name: "Close without grades" }).click();
+  await expect(dialog.getByText(/There are no grades/u)).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("link", { name: "Enter grades" }).click();
   await addColumn(page, "Quiz");
   await page.getByRole("textbox", { name: "Student 1, Quiz" }).fill("83");
   await page.keyboard.press("Enter");
@@ -235,14 +240,13 @@ test("closing grades and looking at the sharing time both keep results private",
   await page.getByRole("link", { name: "Report cards" }).click();
 
   const close = /^Close the (?:semester|term)$/u;
-  const dialog = page.getByRole("dialog");
   await page.getByRole("button", { name: close }).click();
 
   await expect(dialog.getByText(/Nothing is shared yet/u)).toBeVisible();
 
   await dialog.getByRole("button", { name: close }).click();
 
-  const review = page.getByRole("button", { name: "Review sharing" });
+  const review = page.getByRole("button", { name: "Share results" });
   await review.click();
 
   await expect(dialog.getByText(/Students see it .+, families /u)).toBeVisible();

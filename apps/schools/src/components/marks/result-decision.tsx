@@ -14,7 +14,7 @@ import { useChange } from "@/lib/use-change";
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -24,7 +24,7 @@ type Scope = { classId: string } | { classSubjectId: string; termKey: string };
 type When = SeenGrades["nextSharing"];
 
 export function ResultDecision({
-  isBlank = false,
+  enterGrades,
   sharesWithFamilies,
   closeLabel,
   closed,
@@ -34,7 +34,7 @@ export function ResultDecision({
   nextSharing,
   timeZone,
 }: {
-  isBlank?: boolean;
+  enterGrades?: React.ReactNode;
   sharesWithFamilies: boolean;
   closeLabel: string;
   closed: boolean;
@@ -100,7 +100,8 @@ export function ResultDecision({
     );
   }
 
-  const confirmLabel = isBlank ? t("Close without grades") : closeLabel;
+  const shareLabel = t("Share results");
+  const confirmLabel = enterGrades ? t("Close without grades") : closeLabel;
 
   const confirm = () => {
     if (review === "close") {
@@ -122,14 +123,34 @@ export function ResultDecision({
 
   return (
     <BottomBar>
-      <EnterButton aria-haspopup="dialog" onClick={() => setReview(closed ? nextSharing : "close")}>
-        {closed ? t("Review sharing") : closeLabel}
-      </EnterButton>
+      {enterGrades ? (
+        <BottomBarActions
+          secondary={
+            <Button
+              aria-haspopup="dialog"
+              size="xl"
+              variant="outline"
+              onClick={() => setReview("close")}
+            >
+              {confirmLabel}
+            </Button>
+          }
+        >
+          {enterGrades}
+        </BottomBarActions>
+      ) : (
+        <EnterButton
+          aria-haspopup="dialog"
+          onClick={() => setReview(closed ? nextSharing : "close")}
+        >
+          {closed ? shareLabel : closeLabel}
+        </EnterButton>
+      )}
       {review && (
         <FormSheet
           busy={pending}
           title={review === "close" ? closeLabel : t("Share these grades?")}
-          action={review === "close" ? confirmLabel : t("Share results")}
+          action={review === "close" ? confirmLabel : shareLabel}
           beside={
             <Button type="button" variant="outline" size="lg" disabled={pending} onClick={cancel}>
               {t("Cancel")}
@@ -145,7 +166,7 @@ export function ResultDecision({
           <p className="text-lg font-semibold">{subject}</p>
           {review === "close" ? (
             <>
-              {isBlank && (
+              {enterGrades && (
                 <p className="font-medium">{t("There are no grades for this subject yet.")}</p>
               )}
               <p>{t("Only a school leader can change closed grades. Nothing is shared yet.")}</p>
