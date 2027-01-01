@@ -92,7 +92,8 @@ private fun QuestionView(
     val here = run.room.students.count { !it.isAway }
     TaskScaffold(
         onClose = onClose,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { main ->
@@ -211,7 +212,8 @@ private fun CardsView(
 
     TaskScaffold(
         onClose = onBack,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { main ->

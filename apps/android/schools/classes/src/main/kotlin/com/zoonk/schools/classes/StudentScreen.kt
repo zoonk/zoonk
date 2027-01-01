@@ -54,6 +54,7 @@ import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.SeeClassOutput
 import com.zoonk.schools.api.models.SeeNotesOutput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
+import com.zoonk.schools.api.models.SeePersonOutput
 import com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State
 import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
@@ -88,6 +89,12 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
 
+internal fun SeePersonOutput.writeHome(personId: String): NewMessagePage? {
+    if (student.hears.isNullOrEmpty()) return null
+    val schoolClass = student.classes.firstOrNull() ?: return null
+    return NewMessagePage(schoolId, schoolClass.id, personId)
+}
+
 /** How one student is doing, each part only for whoever may see it. What everyone must know comes first, and the family last. */
 @Composable
 internal fun StudentScreen(
@@ -108,8 +115,7 @@ internal fun StudentScreen(
             ?.schools
             ?.firstOrNull { it.id == seen?.schoolId }
     val areas = here?.areas
-    // Only where somebody gets it. Without that, the family's part of the page says what's missing.
-    val writes = !seen?.student?.hears.isNullOrEmpty()
+    val message = seen?.writeHome(page.personId)
 
     ResourcePage(
         if (detail == null) schoolClass?.name.orEmpty() else page.name,
@@ -117,8 +123,8 @@ internal fun StudentScreen(
         state,
         onBack = { navigator.back() },
         actions = {
-            if (writes && schoolClass != null) {
-                IconButton({ navigator.open(NewMessagePage(seen.schoolId, schoolClass.id, page.personId)) }) {
+            if (message != null) {
+                IconButton({ navigator.open(message) }) {
                     Icon(painterResource(ZoonkR.drawable.ic_chat_bubble), stringResource(R.string.school_writing_to_family))
                 }
             }

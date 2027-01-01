@@ -58,4 +58,6 @@
     <string name="school_room_how">How the class answers</string>
     <string name="school_room_others">Other questions</string>
     <string name="school_room_back">Back</string>
+    <string name="school_room_once_planned">Its questions show up here once it’s planned</string>
+    <string name="school_room_make_plan">Make the plan</string>
 </resources>

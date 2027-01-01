@@ -107,6 +107,9 @@
     <string name="school_student_no_days">No attendance yet</string>
     <string name="school_student_no_family">No adult yet</string>
     <string name="school_class_no_tests">No tests yet</string>
+    <string name="school_class_given">Given %1$s</string>
+    <string name="school_class_due">Due %1$s</string>
+    <string name="school_class_was_on">Was on %1$s</string>
     <string name="school_class_by">By %1$s</string>
     <string name="school_student_no_work">No work yet</string>
     <string name="school_student_ask_adult">Ask the office to add an adult</string>

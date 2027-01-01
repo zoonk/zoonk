@@ -23,7 +23,6 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.MenuSelect
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
@@ -39,6 +38,7 @@ import com.zoonk.schools.api.models.RoomToAsk
 import com.zoonk.schools.data.CHECK_LENGTH
 import com.zoonk.schools.data.lastTeams
 import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.Doors
 import com.zoonk.schools.ui.PictureKind
@@ -73,7 +73,7 @@ internal fun RoomStart(
     val start = stringResource(R.string.school_room_start)
     TaskScaffold(
         onClose = onClose,
-        title = { Text(room.className) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
         bottomBar =
             if (isRace) {
                 {
@@ -185,22 +185,29 @@ internal fun RoomStart(
     }
 }
 
-/** A class with no question yet: a lesson to show whole, or what it's at, each a tap from having a lesson and its questions written. */
 @Composable
 private fun NothingToAsk(room: RoomToAsk) {
-    val openSchoolPage = rememberOpenSchoolPage()
-    SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
-        CoverButton(stringResource(R.string.school_room_plans)) {
-            openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
-        }
-    }
     if (room.lessons.isNotEmpty()) {
-        SectionHeader(stringResource(R.string.school_room_show_lesson))
         LessonsToShow(room)
+        return
     }
-    Doors {
-        for (topic in room.topics) {
-            Door(topic.title, PictureKind.Lesson, picture = topic.picture) {
+    val openSchoolPage = rememberOpenSchoolPage()
+    val topic = room.topic
+    if (topic == null) {
+        SchoolCover(stringResource(R.string.school_room_nothing), PictureKind.Plan, line = stringResource(R.string.school_room_appear)) {
+            CoverButton(stringResource(R.string.school_room_plans)) {
+                openSchoolPage("classes/${room.classId}/plan?subject=${room.classSubjectId}")
+            }
+        }
+    } else {
+        SchoolCover(
+            topic.title,
+            PictureKind.Lesson,
+            line = stringResource(R.string.school_room_once_planned),
+            picture = topic.picture,
+            ground = CoverGround.Unwritten,
+        ) {
+            CoverButton(stringResource(R.string.school_room_make_plan)) {
                 openSchoolPage("library/${topic.id}/plan?class=${room.classSubjectId}")
             }
         }

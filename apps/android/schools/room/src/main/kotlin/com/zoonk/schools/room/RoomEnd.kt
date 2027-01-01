@@ -51,7 +51,7 @@ internal fun RoomEnd(
     }
     TaskScaffold(
         onClose = leave,
-        title = { Text(run.room.className) },
+        title = { Text(stringResource(R.string.school_class_ask)) },
         bottomBar = {
             TaskActionBar {
                 TaskActions { main ->

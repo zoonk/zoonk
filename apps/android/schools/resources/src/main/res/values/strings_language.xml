@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_language_current">This week</string>
-    <string name="school_language_ask">How many minutes a week?</string>
+    <string name="school_language_ask">How much practice a week?</string>
     <string name="school_language_week">Minutes a week</string>
     <string name="school_language_week_of">Week of %1$s</string>
     <string name="school_language_this">Minutes this week</string>
@@ -31,7 +31,7 @@
         <item quantity="other">%1$d minutes the week of %2$s</item>
     </plurals>
     <string name="school_language_move">Start %1$s somewhere else</string>
-    <string name="school_language_practice">Practice</string>
+    <string name="school_language_working">Working on: %1$s</string>
     <string name="school_language_minutes">minutes</string>
     <plurals name="school_language_own">
         <item quantity="one">%1$s: %2$d minute a week</item>

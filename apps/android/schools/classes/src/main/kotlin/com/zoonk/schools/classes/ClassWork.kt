@@ -115,13 +115,17 @@ internal fun ClassWork(
                         val cards = canRead && work.way == SeeClassWorkOutputWorkInner.Way.CARDS
                         val today = read.today.toJavaLocalDate()
                         val due = work.dueOn?.toJavaLocalDate()
+                        val test = work.kind == AssignmentKind.TEST
+                        val given = work.givenOn.toJavaLocalDate()
+                        val past = if (test) R.string.school_class_was_on else R.string.school_class_due
                         val line =
                             when {
                                 paper -> stringResource(R.string.school_tests_read)
                                 cards -> stringResource(R.string.school_tests_ask_cards)
                                 work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
-                                due == null || due < today -> showPastDay(due ?: work.givenOn.toJavaLocalDate(), today, currentLocale())
-                                work.kind == AssignmentKind.TEST -> showTestDays(due, work.opensOn?.toJavaLocalDate(), today)
+                                due == null -> stringResource(R.string.school_class_given, showPastDay(given, today, currentLocale()))
+                                due < today -> stringResource(past, showPastDay(due, today, currentLocale()))
+                                test -> showTestDays(due, work.opensOn?.toJavaLocalDate(), today)
                                 else -> stringResource(R.string.school_class_by, showNearDay(due, today))
                             }
                         Door(

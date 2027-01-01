@@ -430,7 +430,7 @@ internal fun LanguageWeek(
                 }
                 if (failed) Text(stringResource(R.string.school_not_saved), color = MaterialTheme.colorScheme.error)
             } else {
-                StudentWeek(page, store, student, report, week, place, editing) { editing = false }
+                StudentWeek(page, store, student, report, week, place, editing, navigator) { editing = false }
                 if (progress != null && place == null) {
                     val scope = rememberCoroutineScope()
                     ResourceContent(progress, onRetry = { scope.launch { placement.refresh() } }) {}
@@ -452,6 +452,7 @@ private fun StudentWeek(
     week: Week,
     place: SeeLanguageStudentOutput?,
     editing: Boolean,
+    navigator: SchoolNavigator,
     close: () -> Unit,
 ) {
     val model = viewModel { LanguageChanges(store) }
@@ -512,18 +513,37 @@ private fun StudentWeek(
                     pluralStringResource(R.plurals.school_language_past_time, minutes.toInt(), minutes, week.from.label())
                 }
             }
+        val personId = student.personId.toString()
+        val previous = model.undo
+        val message =
+            if (minutes < student.target && previous == null) {
+                val person by remember(personId) { store.person(personId) }.collectShown()
+                person.value?.writeHome(personId)
+            } else {
+                null
+            }
         SchoolCover(
-            at?.title ?: stringResource(R.string.school_language_practice),
+            total,
             PictureKind.Practice,
-            line = total,
+            line = at?.let { stringResource(R.string.school_language_working, it.title) },
             ground = CoverGround.Language,
-            art = { ProgressFace(student.personId.toString(), student.name.initials, student.share, it) },
+            art = { ProgressFace(personId, student.name.initials, student.share, it) },
             actions =
-                model.undo?.let { previous ->
-                    {
-                        CoverButton(stringResource(R.string.school_family_undo), enabled = !model.saving) {
-                            model.move(previous, back = true)
+                when {
+                    previous != null -> {
+                        {
+                            CoverButton(stringResource(R.string.school_family_undo), enabled = !model.saving) {
+                                model.move(previous, back = true)
+                            }
                         }
+                    }
+
+                    message != null -> {
+                        { CoverButton(stringResource(R.string.school_writing_to_family)) { navigator.open(message) } }
+                    }
+
+                    else -> {
+                        null
                     }
                 },
         )
