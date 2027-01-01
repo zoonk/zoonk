@@ -3932,7 +3932,7 @@ msgctxt "z_h36D"
 msgid "today at {time}"
 msgstr "hoy a las {time}"
 
-#. [date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.
+#. [leaves-at] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.
 #: src/components/hears/use-leaves-at.ts
 msgctxt "glROtB"
 msgid "{day} at {time}"
@@ -7378,11 +7378,11 @@ msgctxt "SWSSNW"
 msgid "{count, number} new"
 msgstr "{count, plural, one {{count, number} persona nueva} many {{count, number} de personas nuevas} other {{count, number} personas nuevas}}"
 
-#. A label beside somebody of a company who never logged in.
+#. [one-invited] A label beside one person of a company, man or woman, who was invited and never logged in. Their email may still have to leave.
 #: src/components/people/everyone.tsx
-msgctxt "qJje_s"
+msgctxt "oneInvited"
 msgid "Invited"
-msgstr "Invitaciones enviadas"
+msgstr "Invitación pendiente"
 
 #. A row on a sheet about a course a team was given: opens the course's page.
 #: src/components/people/given-sheet.tsx

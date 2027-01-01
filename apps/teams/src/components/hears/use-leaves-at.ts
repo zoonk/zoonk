@@ -34,7 +34,7 @@ export function useLeavesAt() {
         })
       : t({
           description:
-            "[date-and-time] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.",
+            "[leaves-at] When an email leaves, inside a sentence such as “It leaves Monday at 9:00 AM”. {day} is a weekday or a date and {time} a time. Any word your language needs before a day goes here: “am Montag um 9:00”, “el lunes a las 9:00”.",
           message: "{day} at {time}",
           values: {
             day: isNear ? formatWeekday(leavesAt) : formatDate(day, "sentence", { weekday: true }),

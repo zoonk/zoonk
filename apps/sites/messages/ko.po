@@ -2592,6 +2592,7 @@ msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "취소"
 
+#. [invited-people] Title over the people a company invited, who aren't in yet.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
 msgid "Invited"

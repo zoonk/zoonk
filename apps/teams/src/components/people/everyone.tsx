@@ -41,7 +41,9 @@ function useNote(): (person: Person) => string | null {
     return hasCome
       ? null
       : t({
-          description: "A label beside somebody of a company who never logged in.",
+          description:
+            "[one-invited] A label beside one person of a company, man or woman, who was invited and never logged in. Their email may still have to leave.",
+          id: "oneInvited",
           message: "Invited",
         });
   };
