@@ -33,6 +33,14 @@ export function isProgramOutput({
   return !title && OUTPUTS.has(language ?? "");
 }
 
+/** As a fence names words for one field of a form, whose name is its title. */
+export const FIELD_LANGUAGE = "text";
+const FILE = /^[^\s]*[./][^\s]*$/u;
+
+/** Whether it's what someone types in the field its title names. One named as a file is that file. */
+export const isForField = ({ language, title }: Pick<CodeFence, "language" | "title">): boolean =>
+  language === FIELD_LANGUAGE && Boolean(title) && !FILE.test(title ?? "");
+
 const LANGUAGE = /^[^\s{=]+(?=[\s{]|$)/u;
 const TITLE = /\b(?:filename|title)=(?:"(?<double>[^"]*)"|'(?<single>[^']*)')/u;
 const MARKED_LINES = /\{(?<lines>[\d\s,-]+)\}/u;
