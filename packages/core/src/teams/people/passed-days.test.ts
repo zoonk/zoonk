@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { addDays } from "@zoonk/utils/calendar-day";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { signUploadPlaces } from "../../_test-utils/blob-uploads";
+import { iconNamed } from "../../library/icons/_test-utils/icon-named";
 import { anEmail } from "../_test-utils/an-email";
 import { makeFullWorld } from "../_test-utils/full/full-world";
 import { READS } from "../_test-utils/operations";
@@ -11,6 +12,13 @@ import { type Persona, type TeamsWorld, makeCompany } from "../_test-utils/teams
 import { getMyCompanies } from "../company/my-companies";
 import { closeLastDays } from "../today/company-day";
 import { readToday } from "./_utils/read-today";
+
+/** Every test adds to the one library of pictures there is, so what this one offers a company is its own. */
+const PICTURES = vi.hoisted(() => [`harbor ${crypto.randomUUID()}`, `kite ${crypto.randomUUID()}`]);
+
+vi.mock("@zoonk/ai/tasks/drawn-lesson/library-pictures", () => ({
+  LIBRARY_PICTURES: new Set(PICTURES),
+}));
 
 const A_WEDNESDAY = new Date("2026-12-16T15:00:00Z");
 
@@ -55,6 +63,7 @@ describe.each(["noah", "maya"] as const)(
     beforeAll(async () => {
       stop();
       signUploadPlaces();
+      await Promise.all(PICTURES.map((name) => iconNamed(name)));
       const world = await makeFullWorld();
       const { today } = await readToday(world.db, new Date());
 
