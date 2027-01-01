@@ -48,6 +48,7 @@
     <!-- %1$s is a day, such as "Thursday, March 5". -->
     <string name="school_family_meet_together">Meetings on %1$s</string>
     <!-- [button] Takes every suggested time for a family's meetings. -->
+    <string name="school_family_meet_choose">Choose other times</string>
     <string name="school_family_meet_book_all">Book them all</string>
     <string name="school_family_meet_all_taken">Someone just took one of those times. Look again.</string>
     <!-- The title of a family's page with how their child is doing at school. %1$s is the child. -->

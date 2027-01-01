@@ -114,6 +114,24 @@ private fun MeetingWay.words(): Int =
         else -> R.string.school_meetings_in_person
     }
 
+@Composable
+internal fun MeetingPlace(
+    how: MeetingWay,
+    place: String?,
+) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    val words = stringResource(how.words())
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(how.icon()), contentDescription = null, Modifier.size(18.dp), tint = quiet)
+        if (how == MeetingWay.VIDEO && place != null) {
+            val context = LocalContext.current
+            TextButton(onClick = { openWebPage(context, place) }) { Text(words) }
+        } else {
+            Text(listOfNotNull(words, place?.takeIf { it.isNotBlank() }).joinToString(", "), color = quiet)
+        }
+    }
+}
+
 /** The one they have, with where it is, and what gives it back. */
 @Composable
 private fun Booked(
@@ -123,8 +141,6 @@ private fun Booked(
     onChange: () -> Unit,
 ) {
     val at = taken.startsAt.toJavaInstant()
-    val place = taken.place
-    val context = LocalContext.current
     OutlinedCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         Column(Modifier.padding(20.dp), Arrangement.spacedBy(20.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -132,15 +148,7 @@ private fun Booked(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(showSchoolTime(at, timeZone), style = MaterialTheme.typography.headlineMedium)
                     Text(showSchoolDay(at, timeZone, DateStyle.WeekdayDay), style = MaterialTheme.typography.bodyLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-                        Icon(painterResource(taken.how.icon()), contentDescription = null, Modifier.size(18.dp), tint = quiet)
-                        if (taken.how == MeetingWay.VIDEO && place != null) {
-                            TextButton(onClick = { openWebPage(context, place) }) { Text(stringResource(taken.how.words())) }
-                        } else {
-                            Text(place ?: stringResource(taken.how.words()), color = quiet, style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
+                    MeetingPlace(taken.how, taken.place)
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -169,8 +177,8 @@ private fun OfferedTimes(
     val current = picked.takeIf { id -> offered.times.any { it.id == id } }
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        offered.times.groupBy { it.how }.forEach { (how, slots) ->
-            Text(stringResource(how.words()), style = MaterialTheme.typography.titleMedium)
+        offered.times.groupBy { it.how to it.place }.forEach { (where, slots) ->
+            MeetingPlace(where.first, where.second)
             slots
                 .groupBy {
                     it.startsAt

@@ -3,7 +3,6 @@ package com.zoonk.schools.family
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,15 +35,12 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
@@ -173,8 +169,7 @@ fun FamilyQuestions(
     val question = questions.getOrNull(index)
     val pager: @Composable () -> Unit = { Pager(index + 1, count) { at = (index + 1) % count } }
     if (question == null) {
-        MeetingsTogether(app, groups[index - questions.size])
-        Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { pager() }
+        MeetingsTogether(app, groups[index - questions.size], onOpenTalk, pager)
     } else {
         key(question.deliveryId) {
             QuestionCard(app, question, onOpenTalk, pager) {
@@ -303,36 +298,40 @@ private class TogetherViewModel(
 private fun MeetingsTogether(
     app: SchoolsContainer,
     picks: List<ListMeetingsTogetherOutputInner>,
+    onOpenTalk: (String) -> Unit,
+    pager: @Composable () -> Unit,
 ) {
     val ordered = picks.sortedBy { it.startsAt }
     val first = ordered.firstOrNull() ?: return
     val model = viewModel(key = "together-${first.schoolId}") { TogetherViewModel(app.familyMessages, createSavedStateHandle()) }
 
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp)) {
-            val day = showSchoolDay(first.startsAt.toJavaInstant(), first.timeZone, DateStyle.WeekdayDay)
-            Text(
-                stringResource(R.string.school_family_meet_together, day),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
+    QuestionPanel(needed = false) {
+        val day = showSchoolDay(first.startsAt.toJavaInstant(), first.timeZone, DateStyle.WeekdayDay)
+        Text(
+            stringResource(R.string.school_family_meet_together, day),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        DayRows(ordered) { meeting ->
+            ListRow(
+                headline = { Text(stringResource(R.string.school_family_asker, meeting.teacher, meeting.child)) },
+                supporting = { MeetingPlace(meeting.how, meeting.place) },
+                meta = {
+                    Text(showSchoolTime(meeting.startsAt.toJavaInstant(), meeting.timeZone), style = MaterialTheme.zoonkType.data)
+                },
             )
-            DayRows(ordered) { meeting ->
-                ListRow(
-                    headline = { Text(meeting.teacher) },
-                    supporting = listRowDescription(meeting.child),
-                    meta = {
-                        Text(showSchoolTime(meeting.startsAt.toJavaInstant(), meeting.timeZone), style = MaterialTheme.zoonkType.data)
-                    },
-                )
-            }
-            model.problem?.let {
-                InlineFailure(
-                    stringResource(if (it.reason == "taken") R.string.school_family_meet_all_taken else R.string.school_messages_failed),
-                )
-            }
-            Button(onClick = { model.book(ordered) }, busy = model.busy != null) {
-                Text(stringResource(R.string.school_family_meet_book_all))
-            }
         }
+        model.problem?.let {
+            InlineFailure(
+                stringResource(if (it.reason == "taken") R.string.school_family_meet_all_taken else R.string.school_messages_failed),
+            )
+        }
+        OutlinedButton({ model.book(ordered) }, Modifier.fillMaxWidth(), busy = model.busy != null, colors = answerColors()) {
+            Text(stringResource(R.string.school_family_meet_book_all))
+        }
+        OutlinedButton({ onOpenTalk(first.deliveryId) }, Modifier.fillMaxWidth(), enabled = model.busy == null, colors = answerColors()) {
+            Text(stringResource(R.string.school_family_meet_choose))
+        }
+        Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { pager() }
     }
 }
