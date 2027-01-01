@@ -43,6 +43,7 @@ export function FamilyDoor({ takesPhones }: { takesPhones: boolean }) {
       ask={askCodeByAddressAction}
       code={FamilyTypedCode}
       keptAs="zoonk-family-asked"
+      picture="home"
       takesPhones={takesPhones}
       title={
         takesPhones

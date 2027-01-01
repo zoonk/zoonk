@@ -8,6 +8,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { CodeBoxes, type CodeProblem, useCodeProblems } from "../family/family-code";
+import { type PictureKind } from "../look/kind-stickers";
 import { StepBack } from "../setup/step-back";
 import { StepPage } from "../setup/step-page";
 import { TextStep } from "../setup/text-step";
@@ -90,6 +91,7 @@ export function TypedCodeStep({
           </BottomBar>
         ) : undefined
       }
+      picture="message"
       start={<StepBack onBack={onBack} />}
       title={t("Type your code")}
     >
@@ -99,7 +101,7 @@ export function TypedCodeStep({
         </p>
       ) : (
         <>
-          <p className="text-lg wrap-anywhere">
+          <p className="text-center text-base text-pretty wrap-anywhere">
             {t("If your school has {address}, a code is on its way there.", { address })}
           </p>
           <CodeBoxes busy={isChecking} onTyped={onTyped} problem={problem} />
@@ -125,6 +127,8 @@ type DoorProps = {
   /** Where this tab keeps what was asked for. */
   keptAs: string;
   onBack?: () => void;
+  /** Over the question. */
+  picture: PictureKind;
   takesPhones?: boolean;
   title: string;
 };
@@ -135,6 +139,7 @@ function Door({
   kept,
   keptAs,
   onBack,
+  picture,
   takesPhones = false,
   title,
 }: DoorProps & { kept: AskedAddress | null }) {
@@ -206,6 +211,7 @@ function Door({
       inputMode={takesPhones ? undefined : "email"}
       onBack={onBack}
       onNext={(address) => void start(address)}
+      picture={picture}
       problem={problem}
       start={asked?.address}
       title={title}

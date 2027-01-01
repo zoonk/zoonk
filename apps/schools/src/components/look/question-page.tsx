@@ -10,6 +10,7 @@ const PICTURE_SIZE = 144;
  * (`bar`). A question asked inside the app's frame is a `PlaceChildPage` with the same answers.
  */
 export function QuestionPage({
+  art,
   bar,
   children,
   line,
@@ -18,6 +19,8 @@ export function QuestionPage({
   top,
   wide,
 }: {
+  /** In the picture's place, such as a class's circle. */
+  art?: React.ReactNode;
   bar?: React.ReactNode;
   children?: React.ReactNode;
   /** One more fact, for a question that needs it. */
@@ -32,6 +35,7 @@ export function QuestionPage({
   return (
     <StepFrame bar={bar} top={top} wide={wide}>
       <div className="flex flex-col items-center gap-4 text-center">
+        {art}
         {picture && (
           <LessonPicture className="size-24 lg:size-36" picture={picture} size={PICTURE_SIZE} />
         )}

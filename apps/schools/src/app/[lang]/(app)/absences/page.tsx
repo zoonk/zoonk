@@ -14,7 +14,7 @@ type Props = PageProps<"/[lang]/absences">;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t({ description: "Students who aren't at school today.", message: "Not here" }) };
+  return { title: t({ description: "Children who are away without a reason.", message: "Away" }) };
 }
 
 async function Absences({ searchParams }: Pick<Props, "searchParams">) {
@@ -31,7 +31,9 @@ async function Absences({ searchParams }: Pick<Props, "searchParams">) {
     return <SignInGate next={`/absences?school=${schoolId}`} />;
   }
 
-  return <AbsenceList {...readyOrMissing(answer)} />;
+  const { absences, timeZone, today } = readyOrMissing(answer);
+
+  return <AbsenceList absences={absences} schoolId={schoolId} timeZone={timeZone} today={today} />;
 }
 
 export default async function AbsencesPage({ searchParams }: Props) {
@@ -40,9 +42,10 @@ export default async function AbsencesPage({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
-      className="gap-8"
-      measure="column"
-      title={t({ description: "Students who aren't at school today.", message: "Not here" })}
+      title={t({
+        description: "The page of children who are away and nobody has explained yet.",
+        message: "Away, and nobody knows why",
+      })}
     >
       <Suspense
         fallback={

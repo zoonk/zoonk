@@ -1,6 +1,8 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolList } from "../access/define-school-capability";
 import { type SchoolReach } from "../access/reach";
 import { nameCourses } from "../classes/name-courses";
@@ -35,7 +37,15 @@ const squareSchema = partSchema.extend({
     }),
   ),
   /** The least known first, since that's what to teach again. */
-  skills: z.array(partSchema.extend({ name: z.string(), share: z.number(), skillId: z.string() })),
+  skills: z.array(
+    partSchema.extend({
+      name: z.string(),
+      /** Of a lesson that teaches it. */
+      picture: lessonIconSchema,
+      share: z.number(),
+      skillId: z.string(),
+    }),
+  ),
   source: z.string(),
   /** How many the number is from. Null with it. */
   students: z.int().nullable(),
@@ -95,9 +105,12 @@ export const seeTownSquare = defineSchoolList({
       return null;
     }
 
-    const [[subject = seen.subject], rows] = await Promise.all([
+    const ids = toIdKey(seen.skills.map(({ skillId }) => skillId));
+
+    const [[subject = seen.subject], rows, pictures] = await Promise.all([
       nameCourses([seen.subject]),
-      getSkillNameRows(toIdKey(seen.skills.map(({ skillId }) => skillId))),
+      getSkillNameRows(ids),
+      listSkillPictures(ids),
     ]);
 
     const names = new Map(rows.map(({ id, name }) => [id, name]));
@@ -106,7 +119,7 @@ export const seeTownSquare = defineSchoolList({
       ...seen,
       skills: seen.skills.flatMap((skill) => {
         const name = names.get(skill.skillId);
-        return name ? [{ ...skill, name }] : [];
+        return name ? [{ ...skill, name, picture: pictures.get(skill.skillId) ?? null }] : [];
       }),
       subject,
     };
@@ -172,7 +185,7 @@ export const seeTownSquare = defineSchoolList({
           const known = school ? toParts(rows).get(school.id) : toPart(rows);
 
           return skillId && known && known.share !== null
-            ? [{ ...known, name: "", share: known.share, skillId }]
+            ? [{ ...known, name: "", picture: null, share: known.share, skillId }]
             : [];
         })
         .toSorted((a, b) => a.share - b.share || a.skillId.localeCompare(b.skillId))

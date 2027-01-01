@@ -137,6 +137,7 @@ export function FamilyCode({
   return (
     <StepPage
       bar={bar}
+      picture={sentTo ? "message" : "home"}
       school={school}
       start={onBack}
       title={

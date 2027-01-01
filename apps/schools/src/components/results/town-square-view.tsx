@@ -12,7 +12,8 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
-import { GroupRow, ShareBar } from "./share-row";
+import { GroupRow } from "./share-row";
+import { SkillCards } from "./skill-cards";
 import { useChangeText } from "./use-change-text";
 import { WritingPoints } from "./writing-points";
 
@@ -23,9 +24,11 @@ type Square = NonNullable<
 /** What a town's students know least first, then its schools by name. In one school, only what it knows. */
 export function TownSquareView({
   square: { languages, notTaken, points, schools, skills, source, test },
+  subjectKey,
   toPath,
 }: {
   square: Square;
+  subjectKey: string;
   /** Where each school opens. */
   toPath: Record<string, string>;
 }) {
@@ -50,20 +53,19 @@ export function TownSquareView({
 
   return (
     <>
-      {isCompared && compared && <p className="text-muted-foreground text-sm">{compared}</p>}
       {skills.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("Skills")}</PageSectionTitle>
-          <ListGroup>
-            {skills.map(({ change, name, share, skillId }) => (
-              <ListRow key={skillId}>
-                <ShareBar aside={toChange(change)} name={name} share={share} />
-                {schools.length > 0 && <ListRowChevronSpace />}
-              </ListRow>
-            ))}
-          </ListGroup>
-        </PageSection>
+        <SkillCards
+          skills={skills.map(({ change, name, picture, share, skillId }) => ({
+            change: toChange(change),
+            id: skillId,
+            name,
+            picture,
+            share,
+          }))}
+          subjectKey={subjectKey}
+        />
       )}
+      {isCompared && compared && <p className="text-muted-foreground text-sm">{compared}</p>}
       <WritingPoints languages={languages} points={points} />
       {schools.length + notTaken.length > 0 && (
         <PageSection>

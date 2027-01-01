@@ -28,11 +28,12 @@ export function CardCodeStep({
 
   return (
     <StepPage
+      picture="loginCard"
       school={school}
       start={<StepBack onBack={onBack} />}
       title={t("What’s the code on your card?")}
     >
-      <div aria-busy={isEntering} className="flex flex-col gap-3">
+      <div aria-busy={isEntering} className="flex flex-col items-center gap-3">
         <LetterCode
           autoFocus
           code={code}

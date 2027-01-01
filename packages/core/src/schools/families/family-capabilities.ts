@@ -1,6 +1,11 @@
 import { announceAbsence, takeBackAbsence } from "../absences/announce-absence";
 import { seeAbsences } from "../absences/list-absences";
-import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "../absences/look-for-child";
+import {
+  callFamily,
+  sayNoAnswer,
+  sayWhatTheySaid,
+  sayWhereTheyAre,
+} from "../absences/look-for-child";
 import { seeSaidAway } from "../absences/said-away";
 import { seeAlarms } from "../absences/see-alarms";
 import { type SchoolCapability } from "../access/define-school-capability";
@@ -31,7 +36,8 @@ import {
   seeFamily,
   seeFamilyRequests,
 } from "./family-people";
-import { listChildren, listQuestions } from "./list-children";
+import { listChildren } from "./list-children";
+import { listQuestions } from "./list-questions";
 import { addOwnContact, removeOwnContact } from "./own-contacts";
 import { seeHomeNeeds } from "./see-home-needs";
 import { seeReportWords } from "./see-report";
@@ -41,8 +47,9 @@ export const FAMILY_CAPABILITIES = [
   announceAbsence,
   takeBackAbsence,
   callFamily,
+  sayNoAnswer,
+  sayWhatTheySaid,
   sayWhereTheyAre,
-  sayWhoAnswered,
   seeAbsences,
   seeAlarms,
   answerFamilyRequest,

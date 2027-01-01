@@ -10,7 +10,8 @@ import { seeTeachers } from "../messages/write-to-teacher";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { pickStage } from "../work/old-enough";
 import { seeFamily } from "./family-people";
-import { listChildren, listQuestions } from "./list-children";
+import { listChildren } from "./list-children";
+import { listQuestions } from "./list-questions";
 import { seeHomeNeeds } from "./see-home-needs";
 import { seeReportWords } from "./see-report";
 

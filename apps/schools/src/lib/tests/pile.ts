@@ -23,7 +23,7 @@ export type Doubt = { marks: number[]; number: number };
 export type Look = { key: string; readings: readonly SheetReading[] };
 
 /** Two frames that say the same are an answer. After this many that don't, a person looks. */
-export const FRAMES_TO_SETTLE = 5;
+const FRAMES_TO_SETTLE = 5;
 
 function toKey({ page, sheet }: SheetReading): string {
   return `${sheet}:${page}`;

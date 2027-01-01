@@ -3,10 +3,10 @@ import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
 
 const LIST = [
-  "Student Name,Homeroom,DOB,Mother,Mother's phone",
-  '"MOSS, Ava",6A,4/9/2015,Maya Moss,(503) 555-0123',
-  '"ITO, Ben",6A,11/30/2014,Mei Ito,(503) 555-0147',
-  '"REYES, Noah",Sunflowers,2/17/2014,Elena Reyes,(503) 555-0160',
+  "Student Name,Homeroom,DOB,Mother,Mother's phone,Language",
+  '"MOSS, Ava",6A,4/9/2015,Maya Moss,(503) 555-0123,Spanish',
+  '"ITO, Ben",6A,11/30/2014,Mei Ito,(503) 555-0147,Spanish',
+  '"REYES, Noah",Sunflowers,2/17/2014,Elena Reyes,(503) 555-0160,Spanish',
 ].join("\n");
 
 test("a principal opens a school no list has, brings its people, and takes them all back", async ({
@@ -36,6 +36,10 @@ test("a principal opens a school no list has, brings its people, and takes them 
   const add = page.getByRole("button", { name: "Add everyone" });
 
   await expect(page.getByRole("heading", { name: "Check your list" })).toBeVisible();
+  await expect(add).toHaveCount(0);
+
+  await page.getByRole("button", { name: "They’re learning it" }).click();
+
   await expect(add).toHaveCount(0);
 
   await page

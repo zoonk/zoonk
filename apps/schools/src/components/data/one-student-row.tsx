@@ -2,6 +2,7 @@
 
 import { type FoundStudent } from "@/components/attention/talk-actions";
 import { useFoundStudents } from "@/components/attention/use-found-students";
+import { getPersonPartPath } from "@/lib/person-paths";
 import {
   ListGroup,
   ListRowButton,
@@ -18,13 +19,12 @@ import { Input } from "@zoonk/ui/components/input";
 import { UserIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { RECORDS_ID } from "./records-place";
 
 function Found({ students }: { students: readonly FoundStudent[] }) {
   return (
     <ListGroup>
       {students.map(({ about, id, name }) => (
-        <ListRowLink href={`/people/${id}#${RECORDS_ID}`} key={id}>
+        <ListRowLink href={getPersonPartPath({ part: "records", personId: id })} key={id}>
           <ListRowContent>
             <ListRowTitle>{name}</ListRowTitle>
           </ListRowContent>

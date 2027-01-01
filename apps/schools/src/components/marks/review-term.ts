@@ -25,7 +25,11 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
   );
 
   const optional =
-    grades.hasComments && students.find((student) => !student.terms[term.key]?.hasComment);
+    !required &&
+    !term.closedOn &&
+    grades.may.changeMarks &&
+    grades.hasComments &&
+    students.find((student) => !student.terms[term.key]?.hasComment);
 
   const isMissing = (student: (typeof students)[number]) => {
     const own = student.terms[term.key];

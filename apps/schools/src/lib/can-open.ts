@@ -59,7 +59,10 @@ export const runsSchool = (
 export const canSearch = ({
   areas = {},
   isStudent = false,
+  isYoung = false,
 }: {
   areas?: SchoolAreas;
   isStudent?: boolean;
-}) => isStudent || (Object.keys(areas).length > 0 && !onlySeesMoney(areas));
+  /** A child who doesn't read yet can't type what to look for. */
+  isYoung?: boolean;
+}) => (isStudent ? !isYoung : Object.keys(areas).length > 0 && !onlySeesMoney(areas));

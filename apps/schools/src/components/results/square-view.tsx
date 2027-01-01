@@ -1,13 +1,21 @@
 "use client";
 
+import { ClassCircle } from "@/components/look/class-circle";
+import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { type Scale } from "@zoonk/core/schools/places/place-schema";
 import { type getResultSkills } from "@zoonk/core/schools/results/get-results";
 import { type Results } from "@zoonk/core/schools/results/see-results";
-import { ListGroup, ListRow, ListRowLink } from "@zoonk/learn/_components/list-group";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { ListGroup, ListRow } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { useFormatShare } from "@zoonk/learn/_utils/percent";
 import { useExtracted } from "next-intl";
-import { GroupRow, ShareBar } from "./share-row";
-import { StudentRows } from "./student-rows";
+import { isLow } from "./low";
+import { ShareBar } from "./share-row";
+import { SkillCards } from "./skill-cards";
+import { StuckStudents } from "./student-tiles";
 import { useComparedText, useResultText } from "./use-change-text";
 import { WritingPoints } from "./writing-points";
 
@@ -16,7 +24,9 @@ type OneClass = Results["classes"][number];
 type Marks = NonNullable<Skills["marks"]>;
 type TermName = { key: string; name: string };
 
-/** Each class beside itself last term, by its name and never by its number. */
+const CIRCLE = 64;
+
+/** Each class with its number under it, by its name and never in the order of its number. */
 function Classes({ classes, scale }: { classes: readonly OneClass[]; scale: Scale | null }) {
   const t = useExtracted();
   const toText = useComparedText();
@@ -26,15 +36,21 @@ function Classes({ classes, scale }: { classes: readonly OneClass[]; scale: Scal
       <PageSectionTitle>
         {t({ description: "The groups of students a school teaches.", message: "Classes" })}
       </PageSectionTitle>
-      <ListGroup>
+      <ul className="flex flex-wrap gap-x-6 gap-y-4">
         {classes.map((one) => {
           const { now, was } = toText(one, scale);
 
           return (
-            <GroupRow aside={was} key={one.id} name={one.name} share={one.share} value={now} />
+            <li className="flex flex-col items-center gap-1.5" key={one.id}>
+              <ClassCircle name={one.name} size={CIRCLE} />
+              <span className="text-sm font-semibold tabular-nums">
+                {now || t("Too few students to say")}
+              </span>
+              {was && <span className="text-muted-foreground text-xs tabular-nums">{was}</span>}
+            </li>
           );
         })}
-      </ListGroup>
+      </ul>
     </PageSection>
   );
 }
@@ -74,65 +90,81 @@ function Below({ marks: { below, pass, scale } }: { marks: Marks }) {
 
   return (
     below.length > 0 && (
-      <PageSection>
-        <PageSectionTitle>
+      <div className="flex flex-col gap-6">
+        <h2 className="text-base font-semibold">
           {t({
             description:
               "Over the students whose grade is short of the pass mark. {mark} is the mark, such as “6.0”.",
             message: "Didn’t reach {mark}",
             values: { mark: toText({ average: pass, scale, share: null }) },
           })}
-        </PageSectionTitle>
-        <StudentRows students={below} />
-      </PageSection>
+        </h2>
+        <StuckStudents students={below} />
+      </div>
     )
   );
 }
 
-/** What was asked, the least known first, since that's what to teach again. */
-function SkillRows({
+/** What to teach again comes first, whole, with who needs it a press away. The rest of what was asked is under it. */
+function AskedSkills({
   skills: { canSeeStudents, skills },
+  subjectKey,
   toPath,
 }: {
   skills: Skills;
+  subjectKey: string;
   toPath: Record<string, string>;
 }) {
   const t = useExtracted();
+  const toShare = useFormatShare();
+  const [least] = skills;
+  const href = canSeeStudents && least ? toPath[least.skillId] : undefined;
+  const isFirst = least !== undefined && href !== undefined && isLow(least.share);
 
   return (
-    <PageSection>
-      <PageSectionTitle>
-        {t({
-          description:
-            "What a school's results are counted by: the questions its students got right.",
-          message: "Questions right",
-        })}
-      </PageSectionTitle>
-      <ListGroup>
-        {skills.map(({ name, share, skillId }) => {
-          const href = toPath[skillId];
-          const bar = <ShareBar name={name} share={share} />;
-
-          return canSeeStudents && href ? (
-            <ListRowLink href={href} key={skillId}>
-              {bar}
-            </ListRowLink>
-          ) : (
-            <ListRow key={skillId}>{bar}</ListRow>
-          );
-        })}
-      </ListGroup>
-    </PageSection>
+    <CoverShelf>
+      {isFirst && (
+        <SchoolCover
+          actions={
+            <EnterLink href={href} size="lg">
+              {t({
+                description: "[button] Opens the students who need help with a skill.",
+                message: "See who needs it",
+              })}
+            </EnterLink>
+          }
+          ground="needed"
+          line={t({
+            description: "Of a skill: what part of its questions a grade got right.",
+            message: "{share} right",
+            values: { share: toShare(least.share) },
+          })}
+          picture={least.picture ?? getSubjectPicture({ subjectKey })}
+          title={least.name}
+        />
+      )}
+      <SkillCards
+        skills={(isFirst ? skills.slice(1) : skills).map(({ name, picture, share, skillId }) => ({
+          href: canSeeStudents ? toPath[skillId] : undefined,
+          id: skillId,
+          name,
+          picture,
+          share,
+        }))}
+        subjectKey={subjectKey}
+      />
+    </CoverShelf>
   );
 }
 
-/** One grade in one subject: its classes, how it went and what it was asked. A single class has nobody beside it. */
+/** One grade in one subject: what it was asked, its classes and how it went. A single class has nobody beside it. */
 export function SquareView({
   classes,
   languages,
   marks,
   scale,
   skills,
+  subjectKey,
   terms,
   toPath,
 }: {
@@ -143,15 +175,18 @@ export function SquareView({
   /** What these numbers are on. Null for a share of the questions. */
   scale: Scale | null;
   skills: Skills;
+  subjectKey: string;
   terms: readonly TermName[];
   toPath: Record<string, string>;
 }) {
   return (
     <>
+      {skills.skills.length > 0 && (
+        <AskedSkills skills={skills} subjectKey={subjectKey} toPath={toPath} />
+      )}
       {classes.length > 1 && <Classes classes={classes} scale={scale} />}
-      {marks && marks.terms.length > 1 && <Terms marks={marks} terms={terms} />}
       {marks && <Below marks={marks} />}
-      {skills.skills.length > 0 && <SkillRows skills={skills} toPath={toPath} />}
+      {marks && marks.terms.length > 1 && <Terms marks={marks} terms={terms} />}
       <WritingPoints languages={languages} points={skills.points} />
     </>
   );

@@ -14,7 +14,7 @@ function getMiddayZone(): string {
   return `Etc/GMT${ahead > 0 ? `-${ahead}` : `+${-ahead}`}`;
 }
 
-test("a principal finds the class that didn't take attendance, and then how many came", async ({
+test("a principal finds the class that didn't take attendance, and then who nobody explained", async ({
   baseURL,
   context,
   page,
@@ -37,10 +37,7 @@ test("a principal finds the class that didn't take attendance, and then how many
 
   const main = page.getByRole("main");
 
-  await expect(main.getByText("Attendance not taken")).toBeVisible();
-  await expect(main.getByText("Nothing waiting for you")).toBeHidden();
-
-  await main.getByRole("link", { exact: true, name: "6A" }).click();
+  await main.getByRole("link", { exact: true, name: "6A, attendance not taken" }).click();
   await page.getByRole("checkbox", { name: "Student 2" }).click();
   await page.getByRole("button", { name: "Done" }).click();
 
@@ -55,12 +52,12 @@ test("a principal finds the class that didn't take attendance, and then how many
 
   await page.goto("/today");
 
-  await expect(main.getByRole("heading", { name: "2 of 3" })).toBeVisible();
-  await expect(main.getByText("Attendance not taken")).toBeHidden();
+  await expect(main.getByText("2 of 3 here")).toBeVisible();
 
-  await main.getByRole("link", { exact: true, name: "Student 2" }).click();
+  await main.getByRole("link", { exact: true, name: "Open" }).click();
 
-  await expect(page).toHaveURL(/\/people\//u);
+  await expect(page).toHaveURL(/\/absences\//u);
+  await expect(main.getByText("Student 2").first()).toBeVisible();
 });
 
 test("a principal opens the school's results, from the picture to who needs a hand", async ({
@@ -130,7 +127,7 @@ test("a principal opens the school's results, from the picture to who needs a ha
   await page.getByRole("link", { name: /80%/u }).click();
   await page.getByRole("link", { name: skill.name }).click();
 
-  await expect(page.getByRole("heading", { name: "Got half or more wrong" })).toBeVisible();
+  await expect(page.getByText("Got half or more wrong")).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 1" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Student 2" })).toBeHidden();
 });

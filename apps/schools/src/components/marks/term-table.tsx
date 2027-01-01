@@ -5,11 +5,11 @@ import { type TypedMark } from "@zoonk/core/schools/marks/typed-mark";
 import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import { isMarked } from "@zoonk/core/schools/places/scale-values";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { CountMark } from "../look/count-mark";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksTable } from "./marks-table";
@@ -58,6 +58,7 @@ function focusMark(
 
 /** What one student's term adds up to, which opens how it was made. */
 function ResultCell({
+  missing,
   onOpen,
   scale,
   student,
@@ -65,6 +66,7 @@ function ResultCell({
   value,
   words,
 }: {
+  missing: number;
   onOpen: () => void;
   scale: SeenGrades["scales"][string] | null;
   student: GradeStudent;
@@ -72,6 +74,8 @@ function ResultCell({
   value: number | null;
   words: Words;
 }) {
+  const t = useExtracted();
+
   if (!isMarked(scale)) {
     return student.terms[termKey]?.hasComment && <DoneMark className="ms-auto me-2" />;
   }
@@ -79,12 +83,22 @@ function ResultCell({
   return (
     <button
       aria-haspopup="dialog"
-      className="mark-box relative min-w-16 text-end text-lg"
+      className="mark-box inline-flex min-w-16 items-center justify-end gap-2 text-end text-lg"
       onClick={onOpen}
       type="button"
     >
       <span className="sr-only">{`${student.name.full}, ${words.term} `}</span>
       <ResultText scale={scale} value={value} />
+      {missing > 0 && (
+        <CountMark
+          className="order-first"
+          count={missing}
+          tone="needed"
+          label={t("{count, plural, one {# missing grade} other {# missing grades}}", {
+            count: missing,
+          })}
+        />
+      )}
     </button>
   );
 }
@@ -198,7 +212,7 @@ export function TermTable({
 
   const drawResult = (student: GradeStudent) => {
     const scale = getTermScale({ scales, student, termKey: term.key });
-    const { value } = toResult({ columns, scale, student, termKey: term.key });
+    const { missing: count, value } = toResult({ columns, scale, student, termKey: term.key });
 
     // In a class of several grades, one with levels alone has no result beside the others' numbers.
     if (value === null && isBySkill(grades, student)) {
@@ -207,6 +221,7 @@ export function TermTable({
 
     return (
       <ResultCell
+        missing={count}
         onOpen={() => onOpen({ enrollmentId: student.enrollmentId, is: "result" })}
         scale={scale}
         student={student}
@@ -269,15 +284,6 @@ export function TermTable({
         overall={hasResult ? overall : null}
         onAdd={mayChangeColumns ? () => onOpen({ is: "add" }) : null}
       />
-      {may.changeMarks && active === null && missing && (
-        <Button
-          variant="ghost"
-          className="text-warning-foreground hidden self-start portrait:max-md:inline-flex"
-          onClick={missing}
-        >
-          {t("See what’s missing")}
-        </Button>
-      )}
       <MarksTable
         head={
           <TermHead
@@ -287,6 +293,7 @@ export function TermTable({
             students={students}
             term={term}
             overall={hasResult ? overall : null}
+            onMissing={may.changeMarks ? missing : null}
             onOpen={mayChangeColumns ? onOpen : null}
           />
         }

@@ -50,6 +50,7 @@ export const instant = {
       ],
       // Next.js reads this without running the file, so each id is written out.
       params: {
+        absenceId: "00000000-0000-7000-8000-000000000000",
         assignmentId: "sample",
         classId: "00000000-0000-7000-8000-000000000000",
         classSubjectId: "00000000-0000-7000-8000-000000000000",
@@ -62,6 +63,7 @@ export const instant = {
         key: "math",
         lang: "en",
         lessonId: "00000000-0000-7000-8000-000000000000",
+        part: "family",
         personId: "00000000-0000-7000-8000-000000000000",
         piece: "sheet",
         planId: "00000000-0000-7000-8000-000000000000",
@@ -109,6 +111,8 @@ export const instant = {
         university: null,
         week: null,
         welcome: null,
+        who: null,
+        why: null,
         year: null,
       },
     },

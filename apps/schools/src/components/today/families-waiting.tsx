@@ -6,13 +6,13 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowLink,
+  ListRowPicture,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { MailIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { KindPicture } from "../look/picture";
 import { RemindButton } from "./remind-button";
 import { useWhoAnswers } from "./use-who-answers";
 
@@ -39,9 +39,9 @@ export function FamiliesWaiting({
         {waiting.map((one) => {
           const row = (
             <>
-              <ListRowIcon>
-                <MailIcon aria-hidden="true" />
-              </ListRowIcon>
+              <ListRowPicture>
+                <KindPicture className="size-full" kind="message" />
+              </ListRowPicture>
               <ListRowContent>
                 <ListRowTitle>{one.children.join(", ")}</ListRowTitle>
                 <ListRowDescription>{sayWho({ today, waiting: one })}</ListRowDescription>

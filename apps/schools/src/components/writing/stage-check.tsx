@@ -170,7 +170,7 @@ export function StageCheck({
       headerEnd={
         <Button
           aria-label={t({
-            description: "[button] Goes back to the faces of the whole class.",
+            description: "Goes back to the faces of the whole class.",
             message: "Everyone",
           })}
           icon={<LayoutGridIcon aria-hidden="true" />}

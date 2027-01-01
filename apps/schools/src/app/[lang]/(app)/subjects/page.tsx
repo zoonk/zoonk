@@ -1,7 +1,7 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { Door, Doors } from "@/components/look/doors";
-import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { getOwnSubjectPicture } from "@/components/student-app/item-picture";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getStudentCertificatePath, getSubjectPath } from "@/lib/school-paths";
 import { getSharedMarks } from "@zoonk/core/schools/marks/get-marks";
@@ -59,11 +59,11 @@ async function Subjects() {
 
   return (
     <Doors>
-      {subjects.map(({ id, key, name }) => (
+      {subjects.map(({ id, name, ...subject }) => (
         <Door
           key={id}
           open={{ href: getSubjectPath(id) }}
-          picture={getSubjectPicture({ languages, subjectKey: key })}
+          picture={getOwnSubjectPicture({ languages, subject })}
           title={readName({ language, languages, name })}
         />
       ))}

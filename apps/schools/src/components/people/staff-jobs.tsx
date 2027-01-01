@@ -15,7 +15,7 @@ import {
   ListRowContent,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader } from "@zoonk/learn/_components/page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
@@ -79,9 +79,6 @@ export function StaffJobs({
   return (
     <PageSection>
       <PageSectionHeader>
-        <PageSectionTitle>
-          {t({ description: "Over someone's jobs at a school.", message: "What they do here" })}
-        </PageSectionTitle>
         {canTeach && taught.length > 0 && choices.length > 0 && (
           <Button
             edge="end"
@@ -161,7 +158,7 @@ export function LeaveStaff({ person, schoolId }: { person: Person; schoolId: str
       description={t("They can’t get in anymore, from now on. What they did here stays.")}
       onSure={() =>
         change(() => leaveStaffAction({ personId: person.id, schoolId }), {
-          onDone: () => router.replace("/people?show=staff"),
+          onDone: () => router.replace("/people/staff"),
         })
       }
       title={t("Remove {name} from the school?", { name: person.name })}

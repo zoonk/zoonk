@@ -4,19 +4,13 @@ import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { emailInvitationsAction } from "@/lib/access-actions";
 import { useChange } from "@/lib/use-change";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
-import { Button } from "@zoonk/ui/components/button";
-import { MailIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { EMAIL } from "./invite-staff";
 import { useSaySent } from "./use-say-sent";
 
@@ -52,26 +46,20 @@ export function InviteAgain({
 
   return (
     <>
-      <ListGroup>
-        <ListRow className="items-center">
-          <ListRowIcon>
-            <MailIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent className={until ? "py-2.5" : undefined}>
-            <ListRowTitle>{t("Hasn’t joined yet")}</ListRowTitle>
-            {until && (
-              <ListRowDescription>
-                {t("Invited until {day}", { day: formatDay(until) })}
-              </ListRowDescription>
-            )}
-          </ListRowContent>
-          <Button onClick={() => setIsOpen(true)} size="sm" type="button" variant="outline">
-            {until
-              ? t("Invite again")
-              : t({ description: "Emails an invitation to one person.", message: "Invite" })}
-          </Button>
-        </ListRow>
-      </ListGroup>
+      <CoverShelf>
+        <SchoolCover
+          actions={
+            <EnterButton onClick={() => setIsOpen(true)} size="lg" type="button">
+              {until
+                ? t("Invite again")
+                : t({ description: "Emails an invitation to one person.", message: "Invite" })}
+            </EnterButton>
+          }
+          line={until && t("Invited until {day}", { day: formatDay(until) })}
+          picture={getKindPicture("message")}
+          title={t("Hasn’t joined yet")}
+        />
+      </CoverShelf>
       <FormSheet
         action={t({ description: "Emails an invitation to one person.", message: "Invite" })}
         busy={pending}

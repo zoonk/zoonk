@@ -267,16 +267,16 @@ const spanishNamedPeople: LanguageLessonCheckInput = {
 
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
-  clean("school-first-en-es-1-clean", {
+  clean("en-es-school-first-clean", {
     lesson: spanishClass.lesson,
     writer: { ...spanishClass.writer, readerStage: "youngTeens" },
   }),
-  clean("school-first-pt-en-1-clean", {
+  clean("pt-en-school-first-clean", {
     lesson: englishClass.lesson,
     writer: { ...englishClass.writer, readerStage: "youngTeens" },
   }),
   slip({
-    id: "school-personal-address",
+    id: "en-es-school-personal-address",
     input: plantSlip(
       { ...spanishClass, writer: { ...spanishClass.writer, readerStage: "youngTeens" } },
       (lesson) => ({

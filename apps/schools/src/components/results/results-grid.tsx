@@ -1,21 +1,11 @@
 "use client";
 
+import { SubjectPicture } from "@/components/look/picture";
 import { type Results } from "@zoonk/core/schools/results/see-results";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PenLineIcon } from "lucide-react";
-
-/** Hardly any group is under half or over nine in ten, so the shades are for what's between. */
-const FLOOR = 0.5;
-const TOP = 0.9;
-const LIGHTEST = 14;
-const DARKEST = 45;
-
-function toFill(share: number): string {
-  const depth = Math.min(1, Math.max(0, (share - FLOOR) / (TOP - FLOOR)));
-  const color = Math.round(LIGHTEST + depth * (DARKEST - LIGHTEST));
-  return `color-mix(in oklab, var(--success) ${color}%, var(--background))`;
-}
+import { isLow } from "./low";
 
 export type GridCell = {
   gradeKey: string;
@@ -28,54 +18,50 @@ export type GridCell = {
   subjectKey: string;
   /** Its number. Empty where too few students would be behind it. */
   value: string;
-  /** What it was before, in gray beside it. */
+  /** What it was before, in gray under it. */
   was?: string;
 };
 
-function Square({
-  cell: { href, isWriting, label, share, value, was },
-  isWide,
-  name,
-}: {
-  cell: GridCell;
-  /** Words fit in it on a phone too. */
-  isWide: boolean;
-  name: string;
-}) {
-  const box = (
-    <span
-      className="bg-muted text-foreground flex h-14 flex-col justify-end gap-x-2 rounded-lg px-1.5 py-1.5 font-mono text-xs tabular-nums forced-color-adjust-none sm:h-16 sm:flex-row sm:items-end sm:justify-start sm:px-3 sm:py-2.5"
-      style={share === null ? undefined : { background: toFill(share) }}
-    >
-      {value && <span className="font-medium">{value}</span>}
-      {was && <span className="text-foreground/65">{was}</span>}
-      {isWriting && !isWide && <PenLineIcon aria-hidden="true" className="size-4 sm:hidden" />}
-      {!value && (
-        <span
-          className={cn("text-muted-foreground line-clamp-2 font-sans", !isWide && "max-sm:hidden")}
-        >
-          {label}
-        </span>
-      )}
-    </span>
-  );
+const SQUARE_CLASS =
+  "flex min-h-16 min-w-0 flex-col items-center justify-center rounded-xl px-1 text-center sm:min-h-20";
 
-  // Too few students to say how they did, so there's nothing to open either.
-  if (share === null && !isWriting) {
+const NONE = "–";
+
+/** One grade in one subject. What's low is the one thing with a color, and with no test it's a dash. */
+function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
+  if (!cell || (cell.share === null && !cell.isWriting)) {
     return (
-      <span aria-label={`${name}, ${label}`} className="min-w-0" role="img">
-        {box}
+      <span
+        aria-label={[name, cell?.label ?? NONE].join(", ")}
+        className={cn(SQUARE_CLASS, "bg-muted/40 text-muted-foreground")}
+        role="img"
+      >
+        {NONE}
       </span>
     );
   }
 
+  const { href, isWriting, label, share, value, was } = cell;
+
   return (
     <LearnLink
       aria-label={`${name}, ${label}`}
-      className="focus-visible:ring-ring/50 min-w-0 rounded-lg transition-opacity outline-none hover:opacity-80 focus-visible:ring-[3px]"
+      className={cn(
+        SQUARE_CLASS,
+        "focus-visible:ring-ring/50 press outline-none focus-visible:ring-[3px]",
+        isLow(share) ? "bg-kind-review/15 hover:bg-kind-review/25" : "bg-muted/70 hover:bg-muted",
+      )}
+      data-low={isLow(share) || undefined}
       href={href}
     >
-      {box}
+      {isWriting ? (
+        <PenLineIcon aria-hidden="true" className="text-muted-foreground size-5" />
+      ) : (
+        <span className="text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">
+          {value}
+        </span>
+      )}
+      {was && <span className="text-muted-foreground text-xs tabular-nums">{was}</span>}
     </LearnLink>
   );
 }
@@ -83,61 +69,64 @@ function Square({
 /** This many whole grade names fit on a phone. More are numbers. */
 const FEW_GRADES = 3;
 
-/** Every grade in every subject, in the school's or the town's own order: darker is further. */
+/** Every grade in every subject, in the school's or the town's own order. */
 export function ResultsGrid({
   cells,
   grades,
+  languages,
   say,
   subjects,
-}: Pick<Results, "grades" | "subjects"> & {
+}: Pick<Results, "grades" | "languages" | "subjects"> & {
   cells: readonly GridCell[];
   say: (name: Results["grades"][number]["name"]) => string;
 }) {
   const isFew = grades.length <= FEW_GRADES;
   const byPlace = new Map(cells.map((cell) => [`${cell.gradeKey}:${cell.subjectKey}`, cell]));
-  // A few would be bars across the page, and look like how much of something is done.
-  const widest = isFew ? "14rem" : "1fr";
-  const columns = { gridTemplateColumns: `repeat(${grades.length}, minmax(2.5rem, ${widest}))` };
-  const row = "sm:grid sm:grid-cols-[8rem_minmax(0,1fr)] sm:items-center sm:gap-4";
+
+  const columns = {
+    gridTemplateColumns: `minmax(4.5rem, 13rem) repeat(${grades.length}, minmax(3.25rem, 1fr))`,
+  };
 
   return (
-    <div className="scroll-fade-x -mx-bleed px-bleed flex flex-col gap-4 overflow-x-auto pb-1 sm:gap-2">
-      <div aria-hidden="true" className={row}>
+    <div className="scroll-fade-x -mx-bleed px-bleed flex flex-col gap-1.5 overflow-x-auto pb-1 sm:gap-2">
+      <div
+        aria-hidden="true"
+        className="text-muted-foreground grid gap-1.5 text-center text-sm sm:gap-2"
+        style={columns}
+      >
         <span />
-        <span className="text-muted-foreground grid gap-1.5 text-sm sm:gap-2" style={columns}>
-          {grades.map(({ key, name, short }) => (
-            <span className="truncate px-1.5 sm:px-0" key={key}>
-              {isFew ? (
-                say(name)
-              ) : (
-                <>
-                  <span className="lg:hidden">{short}</span>
-                  <span className="max-lg:hidden">{say(name)}</span>
-                </>
-              )}
-            </span>
-          ))}
-        </span>
+        {grades.map(({ key, name, short }) => (
+          <span className="truncate" key={key}>
+            {isFew ? (
+              say(name)
+            ) : (
+              <>
+                <span className="lg:hidden">{short}</span>
+                <span className="max-lg:hidden">{say(name)}</span>
+              </>
+            )}
+          </span>
+        ))}
       </div>
       {subjects.map(({ key: subjectKey, name }) => (
-        <section className={cn("flex flex-col gap-1.5", row)} key={subjectKey}>
-          <h2 className="text-sm font-medium wrap-anywhere">{say(name)}</h2>
-          <div className="grid gap-1.5 sm:gap-2" style={columns}>
-            {grades.map((grade) => {
-              const cell = byPlace.get(`${grade.key}:${subjectKey}`);
-
-              return cell ? (
-                <Square
-                  cell={cell}
-                  isWide={isFew}
-                  key={grade.key}
-                  name={[say(name), say(grade.name)].join(", ")}
-                />
-              ) : (
-                <span key={grade.key} />
-              );
-            })}
-          </div>
+        <section className="grid items-center gap-1.5 sm:gap-2" key={subjectKey} style={columns}>
+          <span className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+            <SubjectPicture
+              className="size-8 shrink-0 sm:size-11"
+              languages={languages}
+              subjectKey={subjectKey}
+            />
+            <h3 className="long-words text-xs font-medium wrap-anywhere sm:text-base">
+              {say(name)}
+            </h3>
+          </span>
+          {grades.map((grade) => (
+            <Square
+              cell={byPlace.get(`${grade.key}:${subjectKey}`)}
+              key={grade.key}
+              name={[say(name), say(grade.name)].join(", ")}
+            />
+          ))}
         </section>
       ))}
     </div>

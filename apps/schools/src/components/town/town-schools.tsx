@@ -9,8 +9,6 @@ import {
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { useExtracted } from "next-intl";
 import { Need } from "../app/need";
 import { SchoolCrest } from "../class/school-crest";
@@ -52,38 +50,6 @@ function SchoolRow({ need, school }: { need: string | null; school: TownSchool }
   );
 }
 
-/** Everyone who's at school today, in the schools that said so far. */
-function EveryoneHere({ schools }: { schools: readonly TownSchool[] }) {
-  const t = useExtracted();
-  const said = schools.flatMap(({ here }) => here ?? []);
-
-  return said.length > 0 ? (
-    <h2 className="flex flex-col gap-1">
-      <BigQuantity className="text-2xl">
-        {t({
-          description: "How many students are at school today, of how many were expected.",
-          message: "{here, number} of {of, number}",
-          values: {
-            here: said.reduce((sum, { here }) => sum + here, 0),
-            of: said.reduce((sum, { of }) => sum + of, 0),
-          },
-        })}
-      </BigQuantity>
-      <span className="text-muted-foreground text-sm">
-        {t({
-          description:
-            "Under how many of a town's students are at school. Not every school has said yet.",
-          message:
-            "{count, plural, one {here, in the one school counted so far} other {here, in the # schools counted so far}}",
-          values: { count: said.length },
-        })}
-      </span>
-    </h2>
-  ) : (
-    <PageSectionTitle>{t("Schools")}</PageSectionTitle>
-  );
-}
-
 /** Every school of a town, by name: how many study there, who came today and what it needs its office for. */
 export function TownSchools({
   town: { asOf, schools },
@@ -98,8 +64,7 @@ export function TownSchools({
   const findNeed = useSchoolNeed();
 
   return (
-    <PageSection className="gap-5">
-      <EveryoneHere schools={schools} />
+    <div className="flex flex-col gap-5">
       <DayList
         rows={schools.map((school) => {
           const need = findNeed({ now, school, uninvitedIds });
@@ -123,6 +88,6 @@ export function TownSchools({
           placeholder: t("School name"),
         }}
       />
-    </PageSection>
+    </div>
   );
 }

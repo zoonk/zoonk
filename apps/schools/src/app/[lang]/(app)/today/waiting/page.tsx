@@ -1,8 +1,12 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { leadsSchool } from "@/components/today/leaders/leads-school";
+import { readLeader } from "@/components/today/leaders/read-leader";
+import { LeaderWaiting } from "@/components/today/leaders/waiting-things";
 import { readOwnDay } from "@/components/today/read-own-day";
 import { EverythingWaiting } from "@/components/today/teacher-day";
 import { WAITING_PATH } from "@/components/today/waiting-path";
-import { getCurrentSchool } from "@/lib/current-school";
+import { type CurrentSchool, getCurrentSchool } from "@/lib/current-school";
+import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PictureCardSkeleton, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
@@ -18,6 +22,33 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Waiting for you") };
 }
 
+type OwnDay = NonNullable<Awaited<ReturnType<typeof readOwnDay>>>;
+
+/** What waits for whoever runs a school: its children away and its families first. */
+async function WaitingForLeader({
+  current,
+  read: { day, own, steps },
+}: {
+  current: CurrentSchool;
+  read: OwnDay;
+}) {
+  const tests = current.areas.rounds ? await getTestsLeft(current.school.id) : null;
+
+  const {
+    away: _away,
+    day: _day,
+    ...facts
+  } = await readLeader({
+    current,
+    day,
+    schools: own.schools,
+    steps,
+    tests: tests?.status === "ready" ? tests.data.tests : [],
+  });
+
+  return <LeaderWaiting asOf={own.today.asOf} counts={own.counts} {...facts} />;
+}
+
 async function Waiting() {
   const [mine, current] = await Promise.all([getMySchools(), getCurrentSchool()]);
 
@@ -27,11 +58,15 @@ async function Waiting() {
 
   const read = await readOwnDay({ current, mine });
 
-  if (!read) {
+  if (!current || !read) {
     notFound();
   }
 
-  return <EverythingWaiting {...read.own} />;
+  return leadsSchool({ current, today: read.own.today }) ? (
+    <WaitingForLeader current={current} read={read} />
+  ) : (
+    <EverythingWaiting {...read.own} />
+  );
 }
 
 function WaitingSkeleton() {

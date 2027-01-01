@@ -130,6 +130,7 @@ export function EmailSignIn({ adult: signedIn }: { adult: string | null }) {
       code={StudentTypedCode}
       keptAs="zoonk-student-asked"
       onBack={() => router.push("/student")}
+      picture="message"
       title={t("What’s your email?")}
     />
   );

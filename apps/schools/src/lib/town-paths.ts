@@ -3,6 +3,7 @@ export function getTownSchoolPath(schoolId: string, source?: string) {
   return `/schools/${schoolId}${source ? (`?show=${source}` as const) : ""}` as const;
 }
 
+export const SCHOOLS_PATH = "/schools";
 export const ADD_SCHOOLS_PATH = "/schools/add";
 export const TOWN_AGREEMENT_PATH = "/schools/agreement";
 

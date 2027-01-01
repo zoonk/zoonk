@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findLanguagePlace } from "./student-place";
+import { findLanguagePlace } from "./find-language-place";
 
 const lessons = ["one", "two", "three", "four"].map((id, position) => ({
   chapterId: position < 2 ? "a" : "b",

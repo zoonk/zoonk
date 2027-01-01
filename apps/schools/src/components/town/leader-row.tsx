@@ -11,6 +11,9 @@ import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
+import { TextField } from "../app/text-field";
+import { SchoolCrest } from "../class/school-crest";
+import { ThingHead } from "../look/thing-head";
 import { type TypedLeader } from "./pasted-leaders";
 
 export type WaitingSchool = TownStart["waiting"][number];
@@ -108,15 +111,7 @@ function LeaderHint({
   );
 }
 
-/** One school and who runs it. Left empty, it waits for another day. */
-export function LeaderRow({
-  leader: { email, name },
-  onAsk,
-  onChange,
-  onPaste,
-  pending,
-  school,
-}: {
+type LeaderProps = {
   leader: TypedLeader;
   /** Asks the school somebody opened on their own to be this one. */
   onAsk: (lineId: string) => void;
@@ -125,7 +120,65 @@ export function LeaderRow({
   onPaste: (text: string) => boolean;
   pending: boolean;
   school: WaitingSchool;
-}) {
+};
+
+/** One school and who runs it, alone on the page. Left empty, it waits for another day. */
+export function LeaderForm({
+  leader: { email, name },
+  onAsk,
+  onChange,
+  pending,
+  school,
+}: Omit<LeaderProps, "onPaste">) {
+  const t = useExtracted();
+  const about = useAbout()(school);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-start gap-2">
+        <ThingHead
+          art={<SchoolCrest className="size-full text-2xl" school={school} />}
+          line={about}
+          title={t({
+            description: "A town's office says who the principal of one of its schools is.",
+            message: "Who runs {school}?",
+            values: { school: school.name },
+          })}
+        />
+        <LeaderHint
+          isEmpty={!name && !email}
+          onAsk={onAsk}
+          onPick={onChange}
+          pending={pending}
+          school={school}
+        />
+      </div>
+      <TextField
+        label={t("Principal’s name")}
+        maxLength={MAX_NAME}
+        onChange={(value) => onChange({ email, name: value })}
+        value={name}
+      />
+      <TextField
+        inputMode="email"
+        label={t({ description: "An empty box for an email address.", message: "Email" })}
+        onChange={(value) => onChange({ email: value, name })}
+        type="email"
+        value={email}
+      />
+    </div>
+  );
+}
+
+/** One school of many and who runs it, in a table somebody pastes a spreadsheet into. */
+export function LeaderRow({
+  leader: { email, name },
+  onAsk,
+  onChange,
+  onPaste,
+  pending,
+  school,
+}: LeaderProps) {
   const t = useExtracted();
   const about = useAbout()(school);
   const { id, name: schoolName } = school;

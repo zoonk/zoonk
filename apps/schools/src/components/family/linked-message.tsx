@@ -108,6 +108,7 @@ function OpenedLink({ link }: { link: string }) {
     return (
       <StepPage
         bar={<ToFamilyDoor />}
+        picture="message"
         title={t({
           description:
             "A message's link opens nothing: it was taken back, or isn't theirs to read.",
@@ -129,6 +130,7 @@ function OpenedLink({ link }: { link: string }) {
             </BottomBarActions>
           </BottomBar>
         }
+        picture="message"
         title={t("That didn’t work")}
       />
     );
