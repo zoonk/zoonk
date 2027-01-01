@@ -28,7 +28,10 @@ import { HintLine } from "./hint";
 import { MoodFace } from "./mood-face";
 import { ON_STAGE, PracticeStage, STAGE_END, StageMiddle } from "./practice-stage";
 
-const FACE = "min(13.5rem, 34dvh)";
+const FACE = "min(13.5rem, 28dvh)";
+
+/** As far as the rings open past the face, so the bar above never cuts them on a short phone. */
+const RING_ROOM = { paddingTop: `calc(${FACE} * 0.14)` };
 
 function RoundButton({ className, ...props }: React.ComponentProps<typeof Button>) {
   return (
@@ -223,7 +226,7 @@ export function CallScreen({
             </span>
           }
         >
-          <StageMiddle className="gap-12">
+          <StageMiddle className="gap-12" style={RING_ROOM}>
             <CallRing isSpeaking={isTalking}>
               <MoodFace isTalking={isTalking} mood={mood} person={person} size={FACE} />
             </CallRing>
