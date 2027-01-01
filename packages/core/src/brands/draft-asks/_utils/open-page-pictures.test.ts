@@ -49,7 +49,7 @@ describe(openPagePictures, () => {
     expect(kept).toStrictEqual(["png"]);
 
     expect(opened).toStrictEqual({
-      pages: [{ text: "\nPress Send.\n\n[picture 1] Sent\n\nHere it is." }],
+      pages: [{ text: "A drawing\nPress Send.\n\n[picture 1] Sent\nGone\nHere it is." }],
       pictureIds: ["id-1"],
     });
   });

@@ -1,5 +1,4 @@
 import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contract";
-import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { isRunOf, shareOf, toCodeLines } from "./_utils/code-lines";
 import { type LeftOutReason, type Material, type MaterialBlock } from "./material-contract";
 
@@ -9,6 +8,9 @@ export type LeftOut = { block: number; reason: LeftOutReason };
 const REPLACED = 0.5;
 
 const COMMENT = /^\s*(?:#|\/\/|::)/u;
+/** What a file says about itself, `// … the rest stays` included. Nobody types it for it to run. */
+const NOTE = /^\s*(?:#|\/\/|\/\*|\*|\{\/\*|<!--)/u;
+const MOVES = /^\s*cd\b/u;
 const SAVES_WORK = /^\s*git (?:add|branch|checkout|commit|diff|log|stash|status|switch)\b/u;
 
 const listCommands = (code: string) =>
@@ -33,17 +35,16 @@ function listShown(screens: readonly DraftScreen[]): Shown {
 
 function isShown({ code, kind }: MaterialBlock, { commands, files }: Shown): boolean {
   if (kind === "commands") {
-    return listCommands(code).every((line) => commands.has(line));
+    return listCommands(code).every((line) => commands.has(line) || MOVES.test(line));
   }
 
   if (files.some((file) => isRunOf(code, file))) {
     return true;
   }
 
-  // Longer than a screen holds, it's shown in parts.
-  const lines = toCodeLines(code);
+  // In parts over several screens, all of it is still there.
   const shown = new Set(files.flatMap((file) => toCodeLines(file)));
-  return lines.length > PAGE_LESSON_LIMITS.codeLines && lines.every((line) => shown.has(line));
+  return toCodeLines(code).every((line) => shown.has(line) || NOTE.test(line));
 }
 
 function isReplaced(block: MaterialBlock, blocks: readonly MaterialBlock[]): boolean {
@@ -74,10 +75,10 @@ function findOwnReason(
 }
 
 /**
- * What a lesson leaves out of its material, each with its reason, and what nobody gave one for: a
- * command, or a named file as the page leaves it. Someone would be stuck without those.
+ * What a lesson leaves out of its material, each with its reason: a command, or a file. `unsaid` is
+ * one nobody gave a reason for, which may leave someone stuck.
  */
-export function findMissing({
+export function listLeftOut({
   material: { blocks },
   said = [],
   screens,
@@ -86,28 +87,22 @@ export function findMissing({
   /** The reasons whoever wrote the lesson gave. */
   said?: readonly LeftOut[];
   screens: readonly DraftScreen[];
-}): { leftOut: LeftOut[]; missing: MaterialBlock[] } {
+}): LeftOut[] {
   const shown = listShown(screens);
   const reasons = new Map(said.map(({ block, reason }) => [block, reason]));
-  const leftOut: LeftOut[] = [];
-  const missing: MaterialBlock[] = [];
 
-  for (const block of blocks) {
+  return blocks.flatMap((block) => {
     const isNeeded = block.kind === "commands" || block.kind === "file";
 
-    if (isNeeded && !isShown(block, shown)) {
-      const reason =
-        findOwnReason(block, blocks) ??
-        reasons.get(block.number) ??
-        (block.kind === "file" && !block.name ? "aside" : null);
-
-      if (reason) {
-        leftOut.push({ block: block.number, reason });
-      } else {
-        missing.push(block);
-      }
+    if (!isNeeded || isShown(block, shown)) {
+      return [];
     }
-  }
 
-  return { leftOut, missing };
+    const reason =
+      findOwnReason(block, blocks) ??
+      reasons.get(block.number) ??
+      (block.kind === "file" && !block.name ? "aside" : "unsaid");
+
+    return [{ block: block.number, reason }];
+  });
 }

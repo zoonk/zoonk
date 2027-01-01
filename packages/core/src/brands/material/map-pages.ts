@@ -1,6 +1,5 @@
 import { chunk } from "@zoonk/utils/chunk";
-import { findMissing } from "./check-missing";
-import { type MaterialBlock } from "./material-contract";
+import { listLeftOut } from "./check-missing";
 import { type SourcePage } from "./order-pages";
 import { type PagePart, splitAtHeadings } from "./page-parts";
 import { readMaterial } from "./read-material";
@@ -22,7 +21,14 @@ function countScreens(files: number, commands: readonly unknown[]): string {
 /** Blank for words alone. */
 function toHolds(text: string): string {
   const { blocks } = readMaterial([{ text, title: "", url: null }]);
-  const needed: MaterialBlock[] = findMissing({ material: { blocks }, screens: [] }).missing;
+
+  const unsaid = new Set(
+    listLeftOut({ material: { blocks }, screens: [] }).flatMap(({ block, reason }) =>
+      reason === "unsaid" ? block : [],
+    ),
+  );
+
+  const needed = blocks.filter(({ number }) => unsaid.has(number));
   const files = [...new Set(needed.map(({ name }) => name).filter(Boolean))];
   const commands = needed.filter(({ kind }) => kind === "commands");
 

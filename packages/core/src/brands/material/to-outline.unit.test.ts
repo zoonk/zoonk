@@ -29,18 +29,33 @@ describe("a course suggested from a company's pages", () => {
     const ordered = orderPages(pages);
 
     expect(ordered.map(({ id }) => id)).toStrictEqual([
-      "taxes",
-      "taxes/set-up",
-      "taxes/file",
       "invoices",
       "invoices/draft",
       "invoices/send",
+      "taxes",
+      "taxes/set-up",
+      "taxes/file",
       "changelog",
     ]);
 
     expect(listSections({ base: SITE, pages: ordered })).toMatchObject([
-      { address: `${SITE}/taxes`, pageIds: ["taxes/set-up", "taxes/file"], title: "taxes" },
       { address: `${SITE}/invoices`, pageIds: ["invoices/draft", "invoices/send"] },
+      { address: `${SITE}/taxes`, pageIds: ["taxes/set-up", "taxes/file"], title: "taxes" },
+    ]);
+  });
+
+  it("follows the menu every page repeats, and never a link in what a page says", () => {
+    const menu = ["guide/open", "guide/fill", "guide/fill/paper", "guide/print"];
+    const guide = menu.map((path) => page(path, menu)).toReversed();
+    const news = [page("news/may", ["news/april"]), page("news/april"), page("news/march")];
+    const index = page("guide", ["guide/open", "guide/print"]);
+
+    expect(orderPages([...news, ...guide, index]).map(({ id }) => id)).toStrictEqual([
+      "guide",
+      ...menu,
+      "news/may",
+      "news/april",
+      "news/march",
     ]);
   });
 

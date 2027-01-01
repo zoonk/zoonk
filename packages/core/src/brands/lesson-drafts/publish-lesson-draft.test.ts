@@ -81,7 +81,8 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
             type: "file",
           },
           { commands: "npx tsx src/send.ts", id: "1", output: "Sent", type: "terminal" },
-          { code: "Thank Rosa.", id: "2", language: "", marked: [], name: "", type: "file" },
+          // A command and what it prints are two blocks of the text.
+          { code: "Thank Rosa.", id: "3", language: "", marked: [], name: "", type: "file" },
         ],
         fixes: [{ fix: "Copy it again | whole", id: "0", says: "`Wrong key`" }],
         id: crypto.randomUUID(),
@@ -97,13 +98,13 @@ function withEveryScreen(draft: LessonDraft, pictureIds: readonly string[]): Les
         link: null,
         pictureId: null,
         place: {
-          kind: "choose",
-          label: "Remind them",
+          kind: "type",
+          label: "Remind them every",
           path: "Settings > Invoices",
-          value: "Every week",
+          value: "7 days",
         },
         ring: null,
-        text: "Pick **Every week**.",
+        text: "Type **7 days**.",
         type: "picture",
       },
       {

@@ -11,6 +11,8 @@ export const PIECES = {
   booking: "brand-booking",
   course: "brand-course",
   courseNext: "brand-course-next",
+  docsCourse: "brand-docs-course",
+  docsStep: "brand-docs-step",
   draft: "brand-draft",
   film: "brand-film",
   freshBag: "brand-fresh-bag",

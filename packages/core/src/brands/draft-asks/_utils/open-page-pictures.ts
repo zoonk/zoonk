@@ -13,7 +13,8 @@ const PICTURES_AT_ONCE = 6;
 
 const PICTURE = /!\[(?<alt>[^\]]*)\]\((?<url>https?:\/\/[^\s)]+)(?:\s+"[^"]*")?\)/gu;
 
-export const withoutPictures = (text: string) => text.replaceAll(PICTURE, "");
+/** What they'd show is still said, such as the name of a button that's a picture. */
+export const withoutPictures = (text: string) => text.replaceAll(PICTURE, "$<alt>");
 
 const isSecure = (target: URL) => target.protocol === "https:";
 
@@ -77,7 +78,7 @@ async function keepPictures(urls: readonly string[], keep: Keep): Promise<Map<st
 
 /**
  * Pages with `[picture 1]` where their first picture sits, and what `keep` made of each. One that
- * doesn't open, or that `keep` answers null for, is left out as if its page didn't have it.
+ * doesn't open, or that `keep` answers null for, leaves the words its page has for it.
  */
 export async function openPagePictures<Page extends { text: string }>({
   keep,
@@ -98,7 +99,7 @@ export async function openPagePictures<Page extends { text: string }>({
   const toNumbered = (text: string) =>
     text.replaceAll(PICTURE, (_mark, alt: string, url: string) => {
       const number = numbers.get(url);
-      return number ? `[picture ${number}] ${alt}`.trim() : "";
+      return number ? `[picture ${number}] ${alt}`.trim() : alt;
     });
 
   return {

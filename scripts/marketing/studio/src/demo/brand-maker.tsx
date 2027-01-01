@@ -54,16 +54,14 @@ function toDraftScreen(screen: LessonScreen, index: number): DraftScreen {
     link: null,
     pictureId: toId("picture", index),
     ring: screen.ring ?? null,
-    shot: "",
+    place: null,
     text: screen.text,
     type: "picture",
   };
 }
 
 function toDraftPicture(screen: LessonScreen, index: number): DraftPicture[] {
-  return screen.kind === "compare"
-    ? []
-    : [{ ...screen.picture, clip: null, id: toId("picture", index) }];
+  return "picture" in screen ? [{ ...screen.picture, clip: null, id: toId("picture", index) }] : [];
 }
 
 function toDraft(

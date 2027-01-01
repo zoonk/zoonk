@@ -69,6 +69,7 @@ async function waitingCourse() {
 
   return {
     lessons: { missing, ready, unwritten, written },
+    organizationId,
     place,
     read: () => readLessonStates({ lessonIds: ids, organizationId }),
   };
@@ -90,8 +91,43 @@ describe(readLessonStates, () => {
     });
 
     expect(states.get(lessons.written)).toMatchObject({ problem: null, status: "draft" });
+    expect(states.get(lessons.ready)?.missing).toStrictEqual([]);
 
     expect([...states.values()].filter((state) => isReadyLesson(state))).toHaveLength(2);
+  });
+
+  it("says what our AI left out without a reason, until someone changes the lesson", async () => {
+    const { lessons, organizationId, place, read } = await waitingCourse();
+    await place(null);
+    const note = { name: "", text: "npm run send" };
+
+    await db.insert(tables.brandDraftAsks).values({
+      id: crypto.randomUUID(),
+      input: {},
+      kind: "lesson",
+      lessonId: lessons.ready,
+      organizationId,
+      report: {
+        leftOut: [
+          { ...note, reason: "unsaid" },
+          { ...note, reason: "optional", text: "npm test" },
+        ],
+      },
+      state: "ready",
+    });
+
+    await expect(
+      read().then((states) => states.get(lessons.ready)?.missing),
+    ).resolves.toStrictEqual(["npm run send"]);
+
+    await db
+      .update(tables.brandLessonDrafts)
+      .set({ updatedAt: new Date(Date.now() + 1000) })
+      .where(eq(tables.brandLessonDrafts.lessonId, lessons.ready));
+
+    await expect(
+      read().then((states) => states.get(lessons.ready)?.missing),
+    ).resolves.toStrictEqual([]);
   });
 
   it("calls a lesson live only once its course is on the page", async () => {

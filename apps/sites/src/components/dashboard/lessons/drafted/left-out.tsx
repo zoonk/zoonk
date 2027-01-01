@@ -29,6 +29,11 @@ export async function LeftOut({ draftId }: { draftId: string }) {
         "Why a command on a company's page isn't in its lesson: it does the same as one that is.",
       message: "Another way to do it",
     }),
+    unsaid: t({
+      description:
+        "Beside a command or a file of a company's page that our AI left out of its lesson without saying why.",
+      message: "Check if people need it",
+    }),
     versionControl: t({
       description: "Why a command on a company's page isn't in its lesson: it only saves to Git.",
       message: "Saving to Git",
@@ -36,7 +41,10 @@ export async function LeftOut({ draftId }: { draftId: string }) {
   };
 
   return (
-    <details className="text-muted-foreground mt-10 text-sm">
+    <details
+      className="text-muted-foreground mt-10 text-sm"
+      open={notes.some(({ reason }) => reason === "unsaid")}
+    >
       <summary className="focus-visible:ring-ring/50 cursor-pointer rounded-sm outline-none focus-visible:ring-[3px]">
         {t({
           description:

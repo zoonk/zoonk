@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type CodeBlock, type DraftScreen } from "../lesson-drafts/draft-contract";
 import { findMadeUp } from "./check-made-up";
-import { findMissing } from "./check-missing";
+import { listLeftOut } from "./check-missing";
 import { readMaterial } from "./read-material";
 
 const FIRST = `import { Marlowick } from "marlowick";
@@ -102,10 +102,9 @@ describe("a lesson of code held against its page", () => {
 
     expect(findMadeUp({ material, screens })).toStrictEqual([]);
 
-    const { leftOut, missing } = findMissing({ material, screens });
-
-    expect(missing).toStrictEqual([]);
-    expect(leftOut.map(({ reason }) => reason)).toStrictEqual(["versionControl"]);
+    expect(listLeftOut({ material, screens }).map(({ reason }) => reason)).toStrictEqual([
+      "versionControl",
+    ]);
   });
 
   it("passes a table of the page's, whole or some of its rows, and finds a changed cell", () => {
@@ -149,10 +148,16 @@ describe("a lesson of code held against its page", () => {
     expect(madeUpIn(guess("An expired key prints `403`."))).toStrictEqual(["403"]);
   });
 
-  it("asks for the file as the page leaves it and the command that runs it", () => {
-    const { leftOut, missing } = findMissing({ material, screens: [screenOf([file(FIRST)])] });
+  it("names the file as the page leaves it and the command that runs it, until both are there", () => {
+    const listUnsaid = (...blocks: CodeBlock[]) =>
+      listLeftOut({ material, screens: blocks.map((block) => screenOf([block])) })
+        .filter(({ reason }) => reason === "unsaid")
+        .map(({ block }) => material.blocks.find(({ number }) => number === block)?.code);
 
-    expect(missing.map(({ code }) => code)).toStrictEqual([WHOLE, "npx tsx src/send.ts"]);
-    expect(leftOut).toHaveLength(1);
+    expect(listUnsaid(file(FIRST))).toStrictEqual([WHOLE, "npx tsx src/send.ts"]);
+
+    // The rest of the file on a screen of its own is as good as all of it on one.
+    const rest = WHOLE.split("\n").slice(3).join("\n");
+    expect(listUnsaid(file(FIRST), file(rest), run("sent"))).toStrictEqual([]);
   });
 });

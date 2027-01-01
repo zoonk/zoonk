@@ -33,7 +33,7 @@
       }
     ],
     "path": "/academy",
-    "summary": "The lessons on your page, in order"
+    "summary": "The courses and lessons on your page, in order"
   },
   {
     "arguments": [],
@@ -110,7 +110,7 @@
       }
     ],
     "path": "/courses",
-    "summary": "Your lessons and courses"
+    "summary": "Every course and lesson you have, your team's too"
   },
   {
     "arguments": [
