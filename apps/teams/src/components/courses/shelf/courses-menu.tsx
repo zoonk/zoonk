@@ -2,34 +2,23 @@
 
 import { MoreMenu } from "@/components/more-menu";
 import { NewMonth } from "@/components/path/new-month";
-import { useChange } from "@/components/use-change";
 import { startBlankAction } from "@/lib/actions/training-actions";
 import { getCompanyPath } from "@/lib/company-paths";
 import { WRITERS_AI_PATH, getCoursePath } from "@/lib/training-paths";
 import { LearnLink } from "@zoonk/learn/learn-link";
-import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { FlagIcon, NotebookPenIcon, SparklesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { NameSheet } from "../name-sheet";
-import { useCourseRefusals } from "../use-refusals";
 
 function EmptyCourse({ company, onClose }: { company: string; onClose: () => void }) {
   const t = useExtracted();
-  const router = useRouter();
-  const refusals = useCourseRefusals();
-  const { save } = useChange();
 
   return (
     <NameSheet
       onClose={onClose}
-      onName={(named) =>
-        save(() => startBlankAction(company, named), {
-          onReady: ({ trainingId }) => router.push(getCoursePath({ company, trainingId })),
-          refusals,
-        })
-      }
+      make={(named) => startBlankAction(company, named)}
       saveLabel={t({
         description: "[start-button] Begins an activity, lesson, goal, or other learning flow.",
         message: "Start",
@@ -38,6 +27,7 @@ function EmptyCourse({ company, onClose }: { company: string; onClose: () => voi
         description: "Starts a course with nothing in it, for somebody who writes it themselves.",
         message: "Write one yourself",
       })}
+      toPath={({ trainingId }) => getCoursePath({ company, trainingId })}
     />
   );
 }

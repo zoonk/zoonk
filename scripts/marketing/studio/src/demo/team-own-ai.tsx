@@ -1,10 +1,12 @@
 "use client";
 
 import { DecisionBar } from "@/components/approve/decision-bar";
-import { PartRow } from "@/components/approve/part-row";
+import { PartCard } from "@/components/approve/part-card";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
+import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Button } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { LearnerBubble } from "@zoonk/ui/components/message";
@@ -61,21 +63,22 @@ export function ApproveCourse() {
       </p>
       <PageSection>
         <PageSectionTitle>{t("You read it all")}</PageSectionTitle>
-        <ListGroup>
+        <PictureCards most={4}>
           {read.map(({ name, size }, index) => (
-            <PartRow
+            <PartCard
               company={ADDRESS}
               detail={size}
               isOpened
               key={name}
+              picture={getSticker("open book")}
               partId={toId(index + 1)}
               proposalId={toId(1)}
               title={name}
             >
               {null}
-            </PartRow>
+            </PartCard>
           ))}
-        </ListGroup>
+        </PictureCards>
       </PageSection>
       <PageSection>
         <PageSectionTitle>

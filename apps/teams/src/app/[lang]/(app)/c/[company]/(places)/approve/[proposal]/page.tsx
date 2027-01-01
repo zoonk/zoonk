@@ -1,12 +1,15 @@
 import { type Decision, DecisionBar } from "@/components/approve/decision-bar";
 import { Proposal, type SeenProposal } from "@/components/approve/proposal";
+import { HeadLine, ThingHead } from "@/components/look/thing-head";
 import { getCompanyPath } from "@/lib/company-paths";
+import { getTargets } from "@/lib/lead-reads";
 import { getMyCompany } from "@/lib/my-company";
 import { getProposal, getWritingCost } from "@/lib/my-trainings";
-import { runsCompany } from "@/lib/places";
+import { leadsPeople, runsCompany } from "@/lib/places";
 import { missing, readyOrMissing } from "@/lib/ready-or-missing";
 import { toBillCents } from "@zoonk/company-prices/team-amounts";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
+import { type MyCompany } from "@zoonk/core/teams/company/my-companies";
 import { PlaceChildPage, PlaceChildPageSkeleton } from "@zoonk/learn/shell/place-page";
 import { listNeeded } from "@zoonk/learner-web/brands/reviewed-changes";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -75,6 +78,24 @@ async function findMedia({
   };
 }
 
+/** Whoever writes courses and leads nobody is told only how many they are. */
+async function findFaces({
+  company,
+  give,
+  mine,
+}: {
+  company: string;
+  give: SeenProposal["give"];
+  mine: MyCompany;
+}) {
+  const targets = give && leadsPeople(mine) ? await getTargets(company) : null;
+  const groups = targets?.status === "ready" ? targets.data.groups : [];
+
+  return groups
+    .filter(({ id }) => give?.groups?.some((group) => group.id === id) ?? true)
+    .flatMap(({ faces }) => faces);
+}
+
 async function Approve({ params }: Pick<Props, "params">) {
   const [t, { company, proposal: proposalId }, mine] = await Promise.all([
     getExtracted(),
@@ -87,7 +108,7 @@ async function Approve({ params }: Pick<Props, "params">) {
   }
 
   const proposal = readyOrMissing(await getProposal({ company, proposalId }));
-  const { batchId, give, message, problem, state, via } = proposal;
+  const { batchId, give, message, problem, reason, state, via } = proposal;
   const review = batchId ? await getBrandChangeReview({ batchId }) : null;
   const runs = runsCompany(mine);
   const name = findName({ proposal, review });
@@ -129,16 +150,25 @@ async function Approve({ params }: Pick<Props, "params">) {
           />
         )
       }
-      title={name ?? titles[state]}
+      header={
+        <ThingHead
+          ground={{ company: mine.color }}
+          picture={give?.picture ?? null}
+          title={name ?? titles[state]}
+        >
+          {name && (
+            <HeadLine>
+              <SparklesIcon aria-hidden="true" />
+              {titles[state]}
+            </HeadLine>
+          )}
+          {reason && <p className="max-w-prose text-base wrap-anywhere">{reason}</p>}
+        </ThingHead>
+      }
     >
-      {name && (
-        <p className="text-muted-foreground flex items-center gap-2">
-          <SparklesIcon aria-hidden="true" className="size-4 shrink-0" />
-          {titles[state]}
-        </p>
-      )}
       <Proposal
         company={company}
+        faces={await findFaces({ company, give, mine })}
         proposal={proposal}
         review={review?.status === "ready" ? review : null}
       />

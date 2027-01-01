@@ -1,5 +1,6 @@
 import "server-only";
 import { askTeams } from "@zoonk/core/teams/access/run-teams-capability";
+import { listTargets } from "@zoonk/core/teams/giving/preview-giving";
 import { seeGroup } from "@zoonk/core/teams/giving/see-group";
 import { seePlace } from "@zoonk/core/teams/leaving/change-last-day";
 import { seeWorkingHours } from "@zoonk/core/teams/messages/change-working-hours";
@@ -33,6 +34,12 @@ export async function getGroup({
 }) {
   "use cache: private";
   return askTeams(seeGroup, { company, input });
+}
+
+/** The teams somebody may give to, with a few of the faces in each. */
+export async function getTargets(company: string) {
+  "use cache: private";
+  return askTeams(listTargets, { company, input: {} });
 }
 
 export async function getProgress({
