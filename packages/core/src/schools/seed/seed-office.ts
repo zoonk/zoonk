@@ -1,10 +1,12 @@
 import "server-only";
 import { tables } from "@zoonk/db";
+import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { seal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
 import { DAYS_TO_HELP } from "../attention/see-to-talk";
 import { TALK } from "../attention/talk-reasons";
+import { toInstant } from "../day/school-time";
 import { toJson } from "../work/to-json";
 import { type SeededName, seededClassId, seededId, seededPersonId } from "./seeded-ids";
 import { type SeededSchool } from "./write-school";
@@ -21,6 +23,8 @@ export type SeededTalk = {
   words: string;
 };
 
+const BEFORE_SCHOOL = "7:40";
+
 const fullName = (name: SeededName) => name.filter(Boolean).join(" ");
 
 /** A family wrote and somebody at school answered, or hasn't yet, so whoever reads messages has one. */
@@ -32,13 +36,15 @@ export async function seedTalks(
     return;
   }
 
-  const now = Date.now();
   const person = (name: SeededName) => seededPersonId(key, name);
 
-  await workInSchool(seededId(key, "school"), async ({ db }) => {
+  await workInSchool(seededId(key, "school"), async ({ db, school: { timeZone } }) => {
+    const today = getIsoDay({ now: new Date(), timeZone });
+
     const written = talks.flatMap(({ about, adult, answer, language, staff, words }, index) => {
       const id = seededId(key, "talk", ...staff, ...adult);
-      const askedAt = new Date(now - (index + 1) * MS_PER_DAY - MS_PER_HOUR);
+      const day = addIsoDays({ day: today, days: -index - 1 });
+      const askedAt = toInstant({ day, time: BEFORE_SCHOOL, timeZone });
       const base = { aboutId: person(about), language };
       const copy = { childIds: [person(about)], state: "sent" as const, talkId: id };
       const question = { ...base, createdAt: askedAt, fromFamily: true, id, words };

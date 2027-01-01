@@ -73,7 +73,7 @@ async function TeacherQuestions() {
             description:
               "Answers “Does my school have to sign?” on the page about Duolingo for Schools.",
             message:
-              "To let students log in, yes: send your principal the page on how we protect them, and the prices. You can bring your classes and look around before that. In the United States, a teacher can also start alone with students of 13 and older, once a colleague at the same school says yes and we’ve checked both.",
+              "You can bring your classes and look around on your own. Before students log in, your school signs: send your principal this page on how we protect them, and the prices. In the United States and Brazil you can also start alone with students of 13 or older, and at a university with everyone, once a colleague there says yes and we’ve checked you both.",
           }),
           link: {
             href: getPathname({ href: "/safety", locale }),

@@ -67,6 +67,7 @@ describe(pickNow, () => {
 describe(pickNext, () => {
   it("leaves an ended class waiting for its outcome without showing it as next", () => {
     const taken = meeting("7B", ["09:00", "09:50"], { isTaken: true });
+
     const coming = [
       {
         ...taken,
@@ -79,7 +80,9 @@ describe(pickNext, () => {
         time: { day: DAY, ends: "09:50", isOver: false, slot: 1, starts: "09:00" },
       },
     ];
+
     const schools = [{ id: "school", timeZone: "UTC" }];
+
     const pick = (now: number, meetings: TodayMeeting[]) =>
       pickNext({ coming, day: pickNow({ meetings, now }), meetings, now, schools });
 
@@ -87,6 +90,7 @@ describe(pickNext, () => {
     expect(pick(at("09:51"), [taken])).toBeNull();
     expect(pick(at("09:51"), [])).toBeNull();
     expect(pick(at("09:15"), [{ ...taken, state: "taught" }])).toBeNull();
+
     expect(pick(at("09:51"), [{ ...taken, roll: { slot: 1, taken: null } }])).toMatchObject({
       isOwed: true,
     });

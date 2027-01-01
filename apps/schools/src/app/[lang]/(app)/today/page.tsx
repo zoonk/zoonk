@@ -2,6 +2,8 @@ import { LeftSchool } from "@/components/app/left-school";
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
 import { FamilyAwayBar, FamilyAwayLink, FamilyDay } from "@/components/family/family-day";
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { ON_COVER_CLASS, SchoolCover } from "@/components/look/school-cover";
 import { ContractView, ContractViewSkeleton } from "@/components/settings/contract-view";
 import { isYoung } from "@/components/student-app/student-ages";
 import { StudentToday } from "@/components/student-app/student-today";
@@ -23,17 +25,13 @@ import { getTestsLeft } from "@zoonk/core/schools/rounds/get-round";
 import { getMyName } from "@zoonk/core/schools/schools/my-name";
 import { getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { getTownStart } from "@zoonk/core/schools/town/get-town";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@zoonk/ui/components/empty";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CalendarDaysIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -239,31 +237,32 @@ async function NoSchool() {
   const [t, mine] = await Promise.all([getExtracted(), getMySchools()]);
 
   return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <SchoolIcon aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>
-          <h2>
-            {mine?.left
-              ? t("You’re not at {school} anymore.", { school: mine.left.name })
-              : t("You’re not in a school yet")}
-          </h2>
-        </EmptyTitle>
-      </EmptyHeader>
-      <EmptyContent>
-        <LearnLink className={buttonVariants()} href={NEW_SCHOOL_PATH}>
-          {t({
-            description: "Starts setting up the person's own school.",
-            message: "Add a school",
-          })}
-        </LearnLink>
-        <LearnLink className={buttonVariants({ variant: "outline" })} href="/join">
-          {t("I have a code")}
-        </LearnLink>
-      </EmptyContent>
-    </Empty>
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          <>
+            <EnterLink href={NEW_SCHOOL_PATH} size="lg">
+              {t({
+                description: "Starts setting up the person's own school.",
+                message: "Add a school",
+              })}
+            </EnterLink>
+            <LearnLink
+              className={cn(buttonVariants({ size: "lg", variant: "outline" }), ON_COVER_CLASS)}
+              href="/join"
+            >
+              {t("I have a code")}
+            </LearnLink>
+          </>
+        }
+        picture={getKindPicture("school")}
+        title={
+          mine?.left
+            ? t("You’re not at {school} anymore.", { school: mine.left.name })
+            : t("You’re not in a school yet")
+        }
+      />
+    </CoverShelf>
   );
 }
 

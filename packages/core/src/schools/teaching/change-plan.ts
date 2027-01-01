@@ -50,6 +50,7 @@ export const changeClassPlan = defineSchoolChange({
   run: async ({ actor, db }, { content, itemId, revision, said, sessionId }) => {
     const session = await lockPlan(db, sessionId);
     const own = checkSeen({ ownPlan: session.ownPlan, revision });
+
     if (itemId && !session.itemIds.includes(itemId)) {
       return refuse("changedElsewhere");
     }

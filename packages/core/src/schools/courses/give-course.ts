@@ -1,6 +1,7 @@
 import { foundRow, matching, tables } from "@zoonk/db";
 import "server-only";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSchoolCourse } from "../../courses/school-courses";
@@ -182,6 +183,10 @@ export const giveLanguageToClass = defineSchoolChange({
   area: "teaching",
   input: z.strictObject({
     classId: uuidSchema(),
+    reads: z
+      .enum(SUPPORTED_LOCALES)
+      .optional()
+      .describe("What they read at home. Asked for the language the school teaches in"),
     start: z.enum(["first", "check"]).optional(),
     targetLanguage: z.string().max(10).refine(isTTSSupportedLanguage),
   }),
@@ -190,13 +195,14 @@ export const giveLanguageToClass = defineSchoolChange({
   name: "giveLanguageToClass",
   needsLessons: true,
   output: z.object({ classSubjectId: uuidSchema(), courseId: uuidSchema() }),
-  run: async ({ actor, db, loaded, now }, { classId, start, targetLanguage }) => {
+  run: async ({ actor, db, loaded, now }, { classId, reads, start, targetLanguage }) => {
     const { gradeKeys, rules } = await readClassRules(db, classId);
 
     const { courseId, grades, subjectKey } = classLanguage({
       check: start === "check",
       gradeKeys,
       loaded,
+      reads,
       rules,
       targetLanguage,
     });

@@ -19,6 +19,19 @@ export function toClassKey(
   return readClassName({ gradeText: "", grades, pair, text: name })?.key ?? name;
 }
 
+export type ToClassKey = (schoolClass: { gradeKeys: string[]; name: string }) => string;
+
+/** How this list finds a class the school has. Duolingo's reports name each one whole. */
+export function makeClassKey({
+  duolingo,
+  grades,
+}: {
+  duolingo: unknown;
+  grades: GradeName[];
+}): ToClassKey {
+  return duolingo ? ({ name }) => name : (schoolClass) => toClassKey(grades, schoolClass);
+}
+
 export function openNumbers(sealed: string | null): OfficialNumber[] {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `toNumberFields` is the one that writes it.
   return sealed ? (JSON.parse(unseal(sealed)) as OfficialNumber[]) : [];
@@ -51,11 +64,11 @@ function toComparable({
 /** Everyone the school has, as a list's people are compared. A person joined to another isn't there twice. */
 export async function readExistingPeople({
   db,
-  grades,
+  toKey,
   today,
 }: {
   db: SchoolsDb;
-  grades: GradeName[];
+  toKey: ToClassKey;
   today: Date;
 }) {
   const students = await db.query.schoolPeople.findMany({
@@ -93,13 +106,13 @@ export async function readExistingPeople({
   return {
     classes: inOrder
       .flatMap(({ classes }) => classes)
-      .map((one) => ({ gradeKeys: one.gradeKeys, key: toClassKey(grades, one) })),
+      .map((one) => ({ gradeKeys: one.gradeKeys, key: toKey(one) })),
     staff: staff.map((person) => ({ ...toComparable(person), classKeys: [] })),
     students: students.map(({ adults, contacts, enrollments, studentEmails, ...person }) => ({
       ...toComparable({ ...person, contacts: [...contacts, ...studentEmails] }),
-      classKeys: enrollments.map(({ schoolClass }) => toClassKey(grades, schoolClass)),
+      classKeys: enrollments.map(({ schoolClass }) => toKey(schoolClass)),
       grades: Object.fromEntries(
-        enrollments.map(({ gradeKey, schoolClass }) => [toClassKey(grades, schoolClass), gradeKey]),
+        enrollments.map(({ gradeKey, schoolClass }) => [toKey(schoolClass), gradeKey]),
       ),
       hasFamily: adults.length > 0,
     })),

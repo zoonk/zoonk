@@ -86,14 +86,16 @@ function useDayParts({
   const lines = [...useWaitingLines({ counts, now, schools }), ...(isKept ? [] : roundTests)];
   const { current, unsaid, untaken } = own.day;
   const [line] = lines;
+
   const cover: Cover | null =
     line && (!own.next || CANT_WAIT.has(line.kind)) ? { is: "line", line } : own.next;
+
   const shown = cover?.is === "class" ? cover.meeting : null;
 
   const things = useWaitingThings({
     crestOf: own.crestOf,
     dayAt: own.dayAt,
-    lines: lines.filter((line) => !(cover?.is === "line" && cover.line === line)),
+    lines: lines.filter((one) => !(cover?.is === "line" && cover.line === one)),
     // A class that's on and isn't the cover is still theirs to open.
     meetings: current.filter((meeting) => meeting !== shown && hasBegun(meeting, now)),
     news,

@@ -21,10 +21,10 @@ function getHref({ assignmentIds, id }: Pick<Row, "assignmentIds" | "id">) {
   return only && (more.length > 0 ? getClassWorkPath(id) : getTestPath(only));
 }
 
-function Crest({ name }: { name: string }) {
+function Crest({ school }: { school: RoundPage["schools"][number] | undefined }) {
   return (
     <span className="block" style={{ height: ART, width: ART }}>
-      <SchoolCrest className="size-full text-2xl" school={{ color: null, crestUrl: null, name }} />
+      {school && <SchoolCrest className="size-full text-2xl" school={school} />}
     </span>
   );
 }
@@ -40,7 +40,10 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
   const {
     progress: { notIn, rows },
     round: { isTown },
+    schools,
   } = page;
+
+  const find = (id: string) => schools.find((school) => school.id === id);
 
   return (
     <>
@@ -53,7 +56,7 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
             <PictureCard
               art={
                 isTown ? (
-                  <Crest name={row.name} />
+                  <Crest school={find(row.id)} />
                 ) : (
                   <ClassCircle isNamed name={row.name} size={ART} />
                 )
@@ -80,7 +83,7 @@ export function RoundClasses({ page }: { page: RoundPage & { progress: Progress 
           <PictureCards>
             {notIn.map(({ id, name }) => (
               <PictureCard
-                art={<Crest name={name} />}
+                art={<Crest school={find(id)} />}
                 key={id}
                 open={{ href: getTownSchoolPath(id) }}
                 title={name}

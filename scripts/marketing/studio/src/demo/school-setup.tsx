@@ -53,7 +53,10 @@ export function ListRead() {
             }),
             sharedName: null,
           },
-          grades: place.stages.flatMap(({ grades }) => grades),
+          duolingo: null,
+          grades: place.stages.flatMap(({ grades }) =>
+            grades.map(({ key, name }) => ({ key, mayLearn: true, name })),
+          ),
           keepsRecords: true,
           left: 0,
           leftOut: [],
@@ -125,6 +128,7 @@ export function AiSettings() {
         <SchoolAiSettings
           schoolId={toId(1)}
           settings={{
+            hasFamilies: true,
             hasLessons: true,
             languages: [language],
             law: null,

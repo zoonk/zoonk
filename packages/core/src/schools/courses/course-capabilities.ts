@@ -1,3 +1,4 @@
+import { seeLanguageChoice } from "../language/language-choice";
 import { seeLanguageWeeks, setWeeklyMinutes } from "../language/language-weeks";
 import {
   checkLanguageStart,
@@ -23,6 +24,7 @@ export const LANGUAGE_AND_COURSE_CAPABILITIES = [
   giveCourseToClass,
   giveCourseToGrade,
   giveLanguageToClass,
+  seeLanguageChoice,
   seeLanguageWeeks,
   setWeeklyMinutes,
   takeCourseFromClass,

@@ -41,6 +41,37 @@ export function beginsOn({
   return rules.length > 0 || late || days.length === 0 ? afterWeek(from) : from;
 }
 
+const isForAll = ({ enrollmentIds }: WeeklyRule) => enrollmentIds.length === 0;
+
+/** A class's amount: everybody's, or the one some have where nobody else has any. */
+export function findClassRule(rules: readonly WeeklyRule[]): WeeklyRule | null {
+  return rules.findLast((one) => isForAll(one)) ?? rules.at(-1) ?? null;
+}
+
+/** Who has an amount of their own since everybody's was last said. */
+export function listOwnAmounts(rules: readonly WeeklyRule[]) {
+  const since = rules.slice(rules.findLastIndex((one) => isForAll(one)) + 1);
+  const later = (index: number) => since.slice(index + 1).flatMap((one) => one.enrollmentIds);
+
+  return since.flatMap(({ enrollmentIds, minutes }, index) => {
+    const own = enrollmentIds.filter((id) => !later(index).includes(id));
+    return own.length > 0 ? [{ enrollmentIds: own, minutes }] : [];
+  });
+}
+
+/**
+ * The rules with one more. An amount for everybody is everybody's from then on. One for some goes over it for them
+ * alone, so what the others have stays, even when both start the same week.
+ */
+export function addRule(rules: readonly WeeklyRule[], rule: WeeklyRule): WeeklyRule[] {
+  const isReplaced = (one: WeeklyRule) =>
+    one.from >= rule.from &&
+    (isForAll(rule) ||
+      (!isForAll(one) && one.enrollmentIds.every((id) => rule.enrollmentIds.includes(id))));
+
+  return [...rules.filter((one) => !isReplaced(one)), rule];
+}
+
 export function askedMinutes({
   dates,
   enrollmentId,
@@ -54,15 +85,12 @@ export function askedMinutes({
   joined: string;
   rules: readonly WeeklyRule[];
 }): number {
-  const rule = rules.findLast((one) => one.from <= from);
+  // Everybody's, or one for some with this student in it: whichever was said last.
+  const rule = rules.findLast(
+    (one) => one.from <= from && (isForAll(one) || one.enrollmentIds.includes(enrollmentId)),
+  );
 
-  if (!dates[0] || joined > dates[0] || !rule) {
-    return 0;
-  }
-
-  return rule.enrollmentIds.length === 0 || rule.enrollmentIds.includes(enrollmentId)
-    ? rule.minutes
-    : 0;
+  return dates[0] && joined <= dates[0] ? (rule?.minutes ?? 0) : 0;
 }
 
 export function practiceDays({

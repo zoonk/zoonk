@@ -4,7 +4,7 @@ import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { type KeyToCheck, listKeysToCheck, listSaidWrong } from "./keys-to-check";
 import { listRoundCopies } from "./list-copies";
-import { listRoundRooms } from "./list-rooms";
+import { type RoundRooms, listRoundRooms } from "./list-rooms";
 import { listClassesOf, readProgress } from "./round-progress";
 import { type SeenRound, type SeenRoundTest, seeRound, seeRoundTest } from "./see-round";
 import { type RunningRounds, seeRounds } from "./see-rounds";
@@ -19,7 +19,7 @@ export type RoundPage = {
   round: SeenRound;
   /** The grades and subjects some class has, and how many. */
   rooms: { classes: number; gradeKey: string; subjectKey: string }[];
-  schools: { id: string; name: string }[];
+  schools: RoundRooms["schools"];
   /** Questions teachers say have a wrong key, each with how many classes said so. */
   wrongKeys: { classes: number; questionId: string; roundTestId: string }[];
 };
