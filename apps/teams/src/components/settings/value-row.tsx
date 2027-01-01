@@ -15,6 +15,7 @@ import { type LucideIcon } from "lucide-react";
 export function ValueRow({
   children,
   className,
+  control,
   icon: Icon,
   isStrong = false,
   name,
@@ -23,6 +24,8 @@ export function ValueRow({
   /** What it is now. Left out while nobody said. */
   children?: React.ReactNode;
   className?: string;
+  /** What's pressed on it, such as a switch: always at its end, while what it is now can go under its name. */
+  control?: React.ReactNode;
   icon?: LucideIcon;
   /** What the row is there to say, such as an amount. */
   isStrong?: boolean;
@@ -46,6 +49,7 @@ export function ValueRow({
           </ListRowTrailing>
         )}
       </ListRowBody>
+      {control && <span className="flex shrink-0 self-center">{control}</span>}
     </>
   );
 

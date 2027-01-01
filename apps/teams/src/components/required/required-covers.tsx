@@ -8,6 +8,7 @@ import { CoverSkeleton } from "@zoonk/learn/_components/cover-skeleton";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PeopleMeter } from "@zoonk/learn/_components/people-meter";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PresentationIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type z } from "zod";
@@ -65,15 +66,20 @@ function CoverState({
   );
 }
 
-/** Where it stands, and the nearest day it's for. */
+/** Where it stands, and the nearest day it's for. The day goes under words with no room beside them; a bar shrinks instead. */
 export function TrainingState({ today, training }: { today: string; training: Training }) {
   return (
-    <>
+    <span
+      className={cn(
+        "flex min-w-0 grow items-center justify-between gap-x-3",
+        training.taught === "inPerson" && "flex-wrap",
+      )}
+    >
       <CoverState training={training} />
       {training.nextOn && !training.isWaiting && (
         <RequiredDay day={training.nextOn} today={today} />
       )}
-    </>
+    </span>
   );
 }
 

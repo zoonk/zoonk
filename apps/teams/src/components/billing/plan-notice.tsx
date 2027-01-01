@@ -26,7 +26,7 @@ function CardFailed({ company, paidBy }: { company: string; paidBy: Date | null 
               description:
                 "Under “The last payment didn’t go through”. {day} is a day, such as January 8, 2027.",
               message: "Update your card by {day}.",
-              values: { day: day(paidBy) },
+              values: { day: day(paidBy, "sentence") },
             })
           : t({
               description:
@@ -84,7 +84,8 @@ function NextRow({
     >
       {price === null
         ? t({
-            description: "Beside the day a company's next plan starts: its price.",
+            description: "[free-price] Beside the day a company's next plan starts: its price.",
+            id: "freePrice",
             message: "Free",
           })
         : forEach[unit]}

@@ -1447,11 +1447,11 @@ msgctxt "nupghw"
 msgid "From {day}"
 msgstr "From {day}"
 
-#. Beside the day a company's next plan starts: its price.
-#. Beside “Lessons already written”, where other rows have a price.
+#. [free-price] Beside the day a company's next plan starts: its price.
+#. [free-price] Beside “Lessons already written”, where other rows have a price.
 #: src/components/billing/plan-notice.tsx
 #: src/components/billing/practice-rows.tsx
-msgctxt "tf1lIh"
+msgctxt "freePrice"
 msgid "Free"
 msgstr "Free"
 
@@ -1590,7 +1590,7 @@ msgctxt "Ca7VCB"
 msgid "Only an owner sees what your company pays."
 msgstr "Only an owner sees what your company pays."
 
-#. On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.
+#. [owners] On a company's Plan and bills page, for somebody who can't see it. {names} are its owners, such as “Victor” or “Victor or Ana”.
 #: src/components/billing/who-sees-bills.tsx
 msgctxt "tADCy4"
 msgid "Ask {names}"

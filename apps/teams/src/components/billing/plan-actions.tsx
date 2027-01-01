@@ -51,7 +51,7 @@ function CancelPlan({ company, endsAt }: { company: string; endsAt: Date }) {
                   "Before a company's owner cancels. {day} is a day, such as January 31, 2027.",
                 message:
                   "Everything works until {day}. After that, nothing new starts, and you keep every course and certificate.",
-                values: { day: day(endsAt) },
+                values: { day: day(endsAt, "sentence") },
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

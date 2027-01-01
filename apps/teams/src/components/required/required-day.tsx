@@ -13,7 +13,7 @@ export function RequiredDay({ day, today }: { day: string; today: string }) {
   const away = daysBetween(new Date(today), new Date(day));
 
   return (
-    <time className="ms-auto shrink-0 font-mono" dateTime={day}>
+    <time className="shrink-0 font-mono" dateTime={day}>
       {away > DAYS_BY_DAY
         ? formatIsoDate({ isoDate: day, locale, role: "rowMonth", today, year: "always" })
         : words(new Date(day))}

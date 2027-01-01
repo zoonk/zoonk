@@ -32,6 +32,11 @@ export function AiCeiling({
     return (
       <ListGroup>
         <ValueRow
+          control={
+            <Button onClick={onClick} size="sm" variant="outline">
+              {label}
+            </Button>
+          }
           icon={GaugeIcon}
           name={t({
             description:
@@ -44,9 +49,6 @@ export function AiCeiling({
             message: "{used} of {ceiling}",
             values: { ceiling: money(ceilingCents), used: money(usedCents) },
           })}
-          <Button className="font-sans" onClick={onClick} size="sm" variant="outline">
-            {label}
-          </Button>
         </ValueRow>
       </ListGroup>
     );
@@ -60,7 +62,7 @@ export function AiCeiling({
               description:
                 "A company used all the AI we let it use before it pays its first bill. {day} is a day, such as January 8, 2027.",
               message: "AI is paused until your first bill is paid, on {day}.",
-              values: { day: day(until) },
+              values: { day: day(until, "sentence") },
             })
           : t("AI is paused until your first bill is paid.")
       }

@@ -936,6 +936,7 @@ msgctxt "2mLJuF"
 msgid "Uploads today"
 msgstr "Caricamenti di oggi"
 
+#. [plan-name] The free plan's name.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/components/pricing/pricing-words.ts
 msgctxt "tf1lIh"
