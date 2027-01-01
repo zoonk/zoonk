@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -8,6 +7,7 @@ import {
   localBranch,
   refuseLocalSpend,
 } from "../../../../packages/ai/src/local-spend/local-budget.ts";
+import { runForegroundCommand } from "../../../../scripts/dev/process.mts";
 import { readProduction } from "./read-production.ts";
 
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
@@ -69,22 +69,26 @@ async function readAgain({
     // Vitest keeps its own process, and every one it starts, off the live product.
     writeFileSync(productionFile, JSON.stringify(readProduction(examBlueprintId)));
 
-    const { status } = spawnSync(
-      "pnpm",
-      ["exec", "vitest", "run", "--config", "vitest.reread.config.mts", "scripts/exam-reread"],
-      {
-        cwd: API_FOLDER,
-        env: {
-          ...process.env,
-          EXAM_REREAD_OUT: out ? resolve(out) : "",
-          EXAM_REREAD_PRODUCTION: productionFile,
-          EXAM_REREAD_RUNS: String(runs),
-        },
-        stdio: "inherit",
+    const { code } = await runForegroundCommand({
+      args: [
+        "exec",
+        "vitest",
+        "run",
+        "--config",
+        "vitest.reread.config.mts",
+        "scripts/exam-reread",
+      ],
+      command: "pnpm",
+      currentDirectory: API_FOLDER,
+      environment: {
+        ...process.env,
+        EXAM_REREAD_OUT: out ? resolve(out) : "",
+        EXAM_REREAD_PRODUCTION: productionFile,
+        EXAM_REREAD_RUNS: String(runs),
       },
-    );
+    });
 
-    return status ?? 1;
+    return code ?? 1;
   } finally {
     rmSync(folder, { force: true, recursive: true });
   }
