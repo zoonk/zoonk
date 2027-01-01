@@ -80,7 +80,7 @@ export function ListChoices({
   choices: readonly { answers: Partial<ListAnswers>; label: string }[];
 }) {
   return (
-    <div className="mx-auto flex max-w-sm flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
       {choices.map(({ answers, label }) => (
         <Button key={label} onClick={() => onAnswer(answers)} size="lg" variant="outline">
           {label}
