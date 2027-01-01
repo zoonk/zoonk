@@ -15,9 +15,12 @@ import { type ResearchDocument, toDocumentParts } from "./research-documents";
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
-/** The cheapest model that knew the renamed job, which Luna, Haiku, Flash and Terra all refused. */
+/**
+ * The cheapest model that knew the renamed job, which Luna, Haiku, Flash and Terra all refused. Opus
+ * and Astra knew it too. Opus goes first: Astra costs four times as much while a learner waits.
+ */
 const confirmingModel = "anthropic/claude-sonnet-5.6";
-const confirmingFallbackModels = ["openai/gpt-6.3-astra"] as const;
+const confirmingFallbackModels = ["anthropic/claude-opus-5.6", "openai/gpt-6.3-astra"] as const;
 
 const defaultReasoning: Reasoning = "low";
 const TIMEOUT_MS = 120_000;
