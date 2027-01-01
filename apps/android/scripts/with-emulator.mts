@@ -1,6 +1,6 @@
 import { constants } from "node:os";
 import { applyCommandExit } from "../../../scripts/dev/process.mts";
-import { waitForTurn } from "../../../scripts/dev/queue.mts";
+import { waitForRelease, waitForTurn } from "../../../scripts/dev/queue.mts";
 import { type AndroidToolchain, getAndroidToolchain } from "./android-toolchain.mts";
 import { tuneInstalledAvdConfigs } from "./avd-config.mts";
 import { claimEmulatorBootSlot } from "./emulator-locks.mts";
@@ -176,12 +176,14 @@ async function runWithDisposableEmulator({
   let cleanup: ReturnType<typeof createEmulatorCleanup> | undefined;
 
   try {
+    await waitForRelease();
+
     bootSlot = await claimEmulatorBootSlot({
       adbPath: toolchain.adbPath,
       environment: toolchain.environment,
     });
 
-    turn = await waitForTurn();
+    turn = await waitForTurn({ holdsDevice: true });
     cleanup = createEmulatorCleanup({ testId, toolchain });
 
     const started = await bootDisposableTestEmulator({
