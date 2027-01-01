@@ -35,7 +35,7 @@ export async function getClassSetup({ classId }: { classId: string }) {
 
   const [others, titles] = await Promise.all([
     getSharedCurricula([...new Set(chosen)].filter((id) => !known.has(id)).toSorted()),
-    readCourseTitles(subjects.map(({ key }) => key)),
+    readCourseTitles({ languages: rest.languages, subjectKeys: subjects.map(({ key }) => key) }),
   ]);
 
   return {

@@ -106,16 +106,14 @@ export async function readSchoolCourse(id: string) {
     .then((row) => row ?? null);
 }
 
-/** Names of the courses a class has beside its place's subjects. */
-export async function getCourseTitles(ids: string[]): Promise<Record<string, string>> {
+/** The courses a class has beside its place's subjects: what each is called, and the language it teaches. */
+export async function getSubjectCourses(ids: string[]) {
   "use cache";
   cacheLife("catalog");
   cacheTag(COURSE_LIST_CACHE_TAG);
 
-  const courses = await db.query.courses.findMany({
-    columns: { id: true, title: true },
+  return db.query.courses.findMany({
+    columns: { id: true, targetLanguage: true, title: true },
     where: { id: { in: [...ids] } },
   });
-
-  return Object.fromEntries(courses.map(({ id, title }) => [id, title]));
 }
