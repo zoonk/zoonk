@@ -14,6 +14,7 @@ import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.toLessonSteps
 import com.zoonk.android.feature.player.model.withIdeas
 import com.zoonk.api.models.LessonClockInput
+import com.zoonk.api.models.LessonIcon
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -63,6 +64,7 @@ data class LessonAfter(
 data class NextLesson(
     val id: UUID,
     val title: String,
+    val picture: LessonIcon?,
 )
 
 /** What a school's lesson asks of the API. */
@@ -217,7 +219,7 @@ class LiveGivenLessonApi(
         return try {
             val next = api.ask(session) { learning.seeNextLesson(SeeNextLessonInput(given.classSubjectId, course)) }.data.lesson
             if (next != null) {
-                copy(next = NextLesson(next.id, next.title))
+                copy(next = NextLesson(next.id, next.title, next.picture))
             } else {
                 val sent = TakeCertificateInput(given.classSubjectId, course)
                 copy(certificate = api.ask(session) { learning.takeCertificate(sent, UUID.randomUUID()) }.data)

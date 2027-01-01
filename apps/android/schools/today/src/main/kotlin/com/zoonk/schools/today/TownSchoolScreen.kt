@@ -38,8 +38,8 @@ import com.zoonk.schools.navigation.SchoolPage
 import com.zoonk.schools.ui.DayRow
 import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
-import com.zoonk.schools.ui.Face
 import com.zoonk.schools.ui.PageColumn
+import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.readName
@@ -101,7 +101,7 @@ private fun Leaders(leaders: List<OpenTownSchoolOutputLeadersInner>) {
     DayRows(leaders) { leader ->
         ListRow(
             headline = { Text(leader.name) },
-            leading = { Face(initialsOf(leader.name)) },
+            leading = { PersonFace(leader.id, initialsOf(leader.name)) },
             supporting = {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.school_role_principal))
@@ -136,7 +136,7 @@ private fun Reach(
 }
 
 /** In the phone's own dialer or mail, which they still press. */
-private fun Context.reach(
+internal fun Context.reach(
     action: String,
     address: String,
 ) {

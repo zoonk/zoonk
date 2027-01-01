@@ -5,8 +5,27 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.ClassPage
+import com.zoonk.schools.navigation.ClassWorkPage
 import com.zoonk.schools.navigation.SchoolNavigator
+import com.zoonk.schools.navigation.SchoolPage
 import com.zoonk.schools.navigation.StudentPage
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object AllClassesPage : SchoolPage
+
+@Serializable
+internal data class StudentsPage(
+    val page: ClassPage,
+) : SchoolPage
+
+internal enum class DetailOf { Work, Days, Notes, Family }
+
+@Serializable
+internal data class StudentDetail(
+    val page: StudentPage,
+    val part: DetailOf,
+) : SchoolPage
 
 /** [onOpenTalk] opens a talk by one of its messages. */
 fun EntryProviderScope<NavKey>.classesEntries(
@@ -14,6 +33,11 @@ fun EntryProviderScope<NavKey>.classesEntries(
     navigator: SchoolNavigator,
     onOpenTalk: (deliveryId: String) -> Unit,
 ) {
+    entry<AllClassesPage> { ClassesScreen(app, navigator, root = false) }
+    entry<StudentsPage> { ClassScreen(it.page, app, navigator, students = true) }
+    entry<LanguageWeekPage> { LanguageWeek(it, app.classes, navigator) }
+    entry<ClassWorkPage> { ClassWork(it.page, app, navigator) }
     entry<ClassPage> { ClassScreen(it, app, navigator) }
+    entry<StudentDetail> { StudentScreen(it.page, app, viewModel { NoteViewModel(app.classes) }, navigator, onOpenTalk, it.part) }
     entry<StudentPage> { StudentScreen(it, app, viewModel { NoteViewModel(app.classes) }, navigator, onOpenTalk) }
 }

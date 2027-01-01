@@ -12,6 +12,18 @@ data class SubjectPage(
     val name: String,
 ) : SchoolPage
 
+@Serializable
+data class TopicPage(
+    val classSubjectId: String,
+    val topicId: String,
+    val title: String,
+) : SchoolPage
+
+@Serializable
+data class HandedInPage(
+    val classSubjectId: String,
+) : SchoolPage
+
 /** What their class did while they were away. */
 @Serializable
 data object CatchUpPage : SchoolPage

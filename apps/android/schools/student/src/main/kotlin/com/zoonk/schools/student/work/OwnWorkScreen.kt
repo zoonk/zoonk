@@ -14,7 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -47,6 +50,12 @@ import com.zoonk.schools.navigation.PracticePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.student.study.ReadPage
 import com.zoonk.schools.student.study.ToToday
+import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.SubjectPicture
+import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.showNearDay
+import kotlinx.datetime.toJavaLocalDate
 import com.zoonk.android.R as ZoonkR
 
 private const val MAX_TEXT = 20_000
@@ -72,7 +81,15 @@ internal fun OwnWorkScreen(
     ReadPage(
         page.title,
         work,
-        onBack = { navigator.back() },
+        navigator = navigator,
+        heading = { shown ->
+            ThingHead(page.title, art = { size ->
+                when (shown) {
+                    is OwnWork.ToHandIn -> SubjectPicture(shown.task.subjectKey, size, shown.task.languages)
+                    is OwnWork.Replied -> KindPicture(PictureKind.Message, size, picture = shown.reply.picture)
+                }
+            })
+        },
         bottomBar = { shown ->
             when (shown) {
                 is OwnWork.ToHandIn -> handInBar(model) { navigator.back() }
@@ -92,6 +109,14 @@ private fun handInBar(
     onLeave: () -> Unit,
 ): (@Composable ColumnScope.() -> Unit)? =
     when {
+        model.readingReply -> {
+            {
+                TaskActions { main ->
+                    Button(onClick = model::tryAgain, modifier = main) { Text(stringResource(R.string.school_today_try_again)) }
+                }
+            }
+        }
+
         model.isOpen -> {
             {
                 TaskActions { main ->
@@ -128,7 +153,7 @@ private fun replyBar(
     val again = if (reply.kind == SeeOwnReplyOutput.Kind.LESSON) LessonPage(assignmentId) else PracticePage(assignmentId)
     return {
         TaskActions { main ->
-            Button(onClick = { navigator.open(again) }, modifier = main) { Text(stringResource(R.string.school_study_start)) }
+            Button(onClick = { navigator.open(again) }, modifier = main) { Text(stringResource(R.string.school_today_try_again)) }
         }
     }
 }
@@ -142,19 +167,29 @@ private fun HandIn(
 ) {
     val isOpen = model.isOpen
     val reply = task.reply
-    // Once it's checked point by point, the reply already shows the text.
-    val isInReply = task.state == State.CHECKED && !reply?.points.isNullOrEmpty()
+    val marked = reply?.takeIf { task.state != State.HANDED_IN && it.points.isNotEmpty() }
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (reply != null && task.state != State.HANDED_IN) {
-            if (reply.words.isNotEmpty()) TeacherWords(reply.words)
-            if (reply.points.isNotEmpty()) TextReply(reply)
+            if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
         }
-        if (task.prompt.isNotEmpty()) Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
+        if (isOpen) {
+            task.dueOn?.let {
+                Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (marked != null) {
+            TextReply(marked, task.prompt, task.text, showText = !isOpen)
+        } else if (task.prompt.isNotEmpty()) {
+            Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
+        }
         if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
         if (isOpen) task.readFor?.takeIf { it.isNotEmpty() }?.let { ReadFor(it) }
-        if (task.state == State.HANDED_IN) WithTeacher()
-        if (SeeHandInOutput.Accepts.TEXT in task.accepts && !isInReply) {
+        var writing by rememberSaveable { mutableStateOf(false) }
+        val takesText = SeeHandInOutput.Accepts.TEXT in task.accepts && (marked == null || isOpen)
+        val offerWrite = isOpen && takesText && task.accepts.size > 1 && task.readFor == null && !writing && model.text.text.isEmpty()
+        WorkFiles(task, model, app, if (offerWrite) ({ writing = true }) else null)
+        if (takesText && !offerWrite) {
             if (isOpen) {
                 WrittenAnswer(model)
             } else if (task.text.isNotEmpty()) {
@@ -162,7 +197,7 @@ private fun HandIn(
             }
         }
         if (isOpen) PageNote(model)
-        WorkFiles(task, model, app)
+        if (task.state == State.HANDED_IN) WithTeacher()
     }
 }
 

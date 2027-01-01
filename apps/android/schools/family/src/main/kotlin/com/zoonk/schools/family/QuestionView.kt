@@ -1,14 +1,19 @@
 package com.zoonk.schools.family
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -28,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.data.MutationResult
@@ -46,7 +53,6 @@ import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
@@ -56,6 +62,10 @@ import com.zoonk.schools.api.models.SeeMessageOutput
 import com.zoonk.schools.data.FamilyMessages
 import com.zoonk.schools.files.AddFile
 import com.zoonk.schools.files.rememberFilePicker
+import com.zoonk.schools.ui.PersonFace
+import com.zoonk.schools.ui.SchoolCrest
+import com.zoonk.schools.ui.ShownSchool
+import com.zoonk.schools.ui.initialsOf
 import com.zoonk.schools.ui.showSchoolMoment
 import com.zoonk.schools.ui.writtenIn
 import java.util.UUID
@@ -89,19 +99,22 @@ internal fun QuestionView(
     model: AnswerViewModel,
     output: AudioOutput,
     onOpenReport: (childId: UUID) -> Unit,
+    underName: Boolean = false,
 ) {
     val isOver = !message.mayAnswer || (message.kind == SeeMessageOutput.Kind.ABSENCE && message.state == SeeMessageOutput.State.CLOSED)
     val isAlarm = message.state == SeeMessageOutput.State.ALARM
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-        Asked(message, messages, output, isOver)
-        if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
-        message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
-            Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
+        QuestionPanel(message.kind == SeeMessageOutput.Kind.ABSENCE && !isOver, isAlarm) {
+            Asked(message, messages, output, isOver, underName)
+            if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
+            message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
+                Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
+            }
+            if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
+            if (!isOver) Answers(message, messages, model)
         }
-        OriginalWords(message)
-        if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
-        if (!isOver) Answers(message, messages, model)
+        if (!isOver && message.kind in TAKES_WORDS) SayMore(message, model)
         model.problem?.let { InlineFailure(stringResource(it.words())) }
         if (model.unsent.isNotEmpty()) {
             OutlinedButton(
@@ -111,10 +124,11 @@ internal fun QuestionView(
             ) { Text(stringResource(ZoonkR.string.load_failed_try_again)) }
         }
         Text(
-            listOf(message.sender, showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone)).factsLine(),
+            showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
+        OriginalWords(message)
     }
 }
 
@@ -136,31 +150,66 @@ private fun Theirs(
 ) = Text(words, style = MaterialTheme.typography.titleSmall.writtenIn(message.language))
 
 @Composable
+internal fun QuestionPanel(
+    needed: Boolean,
+    alarm: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val ground =
+        when {
+            alarm -> MaterialTheme.zoonk.warning.copy(alpha = 0.36f)
+            needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
+            else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
+        }
+    Column(
+        Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp),
+        Arrangement.spacedBy(16.dp),
+        content = content,
+    )
+}
+
+@Composable
 private fun Asked(
     message: SeeMessageOutput,
     messages: FamilyMessages,
     output: AudioOutput,
     isOver: Boolean,
+    underName: Boolean,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(12.dp)) {
-            Text(
-                message.title,
-                Modifier.fillMaxWidth().semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium.writtenIn(message.language),
-            )
-            if (message.words.isNotEmpty() && message.kind != SeeMessageOutput.Kind.REPORT) {
-                Text(message.words, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
+    val words = message.words.takeUnless { message.kind == SeeMessageOutput.Kind.REPORT }.orEmpty()
+    val short = asksInWords(message.kind.value, words)
+    val title = if (short) words else message.title
+    val more = if (short) "" else words
+    val name = message.sender ?: message.school.name
+    val questionTitle: @Composable (Modifier) -> Unit = { modifier ->
+        Text(
+            title,
+            modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall.writtenIn(if (short) message.writtenIn else message.language),
+        )
+    }
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), if (underName) Alignment.Top else Alignment.CenterVertically) {
+        if (underName) {
+            questionTitle(Modifier.weight(1f))
+        } else {
+            val senderId = message.senderId
+            if (senderId != null) {
+                PersonFace(senderId, initialsOf(name))
+            } else {
+                SchoolCrest(ShownSchool(name, message.school.color, message.school.crestUrl), size = 40.dp)
             }
+            Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         }
+        val lines = listOfNotNull(name.takeUnless { underName }, title, more) + message.lines.map { it.words }
         ReadAloudButton(
             output,
             message.writtenIn,
-            listOf(message.title) + message.lines.map { it.words } + message.words +
-                if (isOver) emptyList() else message.choices.map { it.label },
+            lines + if (isOver) emptyList() else message.choices.map { it.label },
             fetchRecording = { (messages.voice(UUID.fromString(message.id)) as? MutationResult.Done)?.value },
         )
     }
+    if (!underName) questionTitle(Modifier.fillMaxWidth())
+    if (more.isNotEmpty()) Text(more, Modifier.fillMaxWidth(), style = MaterialTheme.zoonkType.lessonText.writtenIn(message.writtenIn))
 }
 
 /** The words as they were written, one tap from their translation. */
@@ -269,8 +318,9 @@ private fun Answers(
     }
     message.ours.sendPaper?.let { SendPapers(message, model, it) }
     if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
-    if (message.kind in TAKES_WORDS) SayMore(message, model)
 }
+
+private const val SHORT_ANSWER = 14
 
 /** One tap answers. Each says all of itself, and the one they gave stays marked. */
 @Composable
@@ -281,26 +331,30 @@ internal fun AnswerButtons(
     busy: String?,
     onChoose: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        choices.forEach { choice ->
-            val isChosen = choice.key == chosen
-            val modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            val words: @Composable () -> Unit = {
-                Text(choice.label, style = MaterialTheme.typography.titleMedium.writtenIn(language))
-            }
-            // One thing to say, such as "I agree and sign", is what the screen is for.
-            if (choices.size == 1 && !isChosen) {
-                Button(onClick = { onChoose(choice.key) }, modifier = modifier, busy = busy == choice.key) { words() }
-            } else {
-                OutlinedButton(
-                    onClick = { onChoose(choice.key) },
-                    modifier = modifier.semantics { selected = isChosen },
-                    enabled = busy == null || busy == choice.key,
-                    busy = busy == choice.key,
-                    focusableWhenDisabled = true,
-                    leadingIcon = if (isChosen) ({ ButtonIcon(ZoonkR.drawable.ic_check) }) else null,
-                ) { words() }
-            }
+    val fontScale = LocalDensity.current.fontScale
+    val pair = choices.size == 2 && choices.all { it.label.length * fontScale <= SHORT_ANSWER }
+    val answer: @Composable (AnswerChoice, Modifier) -> Unit = { choice, modifier ->
+        val isChosen = choice.key == chosen
+        OutlinedButton(
+            onClick = { onChoose(choice.key) },
+            modifier = modifier.heightIn(min = 64.dp).semantics { selected = isChosen },
+            colors = answerColors(),
+            border = if (isChosen) BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface) else ButtonDefaults.outlinedButtonBorder(true),
+            enabled = busy == null || busy == choice.key,
+            busy = busy == choice.key,
+            focusableWhenDisabled = true,
+            leadingIcon = if (isChosen) ({ ButtonIcon(ZoonkR.drawable.ic_check) }) else null,
+        ) {
+            Text(choice.label, style = MaterialTheme.typography.titleMedium.writtenIn(language), textAlign = TextAlign.Center)
+        }
+    }
+    if (pair) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            choices.forEach { answer(it, Modifier.weight(1f)) }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            choices.forEach { answer(it, Modifier.fillMaxWidth()) }
         }
     }
 }
@@ -399,3 +453,10 @@ private fun VoiceButton(
         ) { Icon(painterResource(ZoonkR.drawable.ic_mic), contentDescription = stringResource(R.string.school_family_voice)) }
     }
 }
+
+@Composable
+internal fun answerColors() =
+    ButtonDefaults.outlinedButtonColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )

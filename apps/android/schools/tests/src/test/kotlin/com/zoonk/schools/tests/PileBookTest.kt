@@ -32,7 +32,11 @@ private fun pile(rowsRead: Map<Int, List<Int>> = emptyMap()): SeePileOutput {
             """{"enrollmentId":$owner,"number":$number,"rowsRead":${rowsRead[number].orEmpty()},"variant":"A"}"""
         }
     val students =
-        NAMES.map { """{"enrollmentId":"${idOf(it)}","name":{"full":"$it Full","initials":"${it[0]}","kept":"$it","short":"$it"}}""" }
+        NAMES.map {
+            """{"enrollmentId":"${idOf(
+                it,
+            )}","personId":"${idOf("person-$it")}","name":{"full":"$it Full","initials":"${it[0]}","kept":"$it","short":"$it"}}"""
+        }
     return ApiJson.decodeFromString(
         """{"className":"6A","isFirst":false,"layouts":{"A":[$rows]},"number":1,"paper":"a4","schoolId":"${idOf("school")}",
         "seenBy":"${idOf("teacher")}","sheets":$sheets,"students":$students}""",
@@ -61,7 +65,7 @@ class PileBookTest {
     private fun PileBook.readAll(vararg pages: Settled): Pair<PileBook, List<String>> =
         pages.fold(this to emptyList()) { (book, saved), page -> book.take(page).let { it.book to saved + it.says() } }
 
-    private fun PileBook.missing() = listMissing().map { it.name.short to it.pages }
+    private fun PileBook.missing() = listMissing().map { it.student.name.short to it.pages }
 
     @Test
     fun `puts pages in any order with their student, and says which one never came`() {

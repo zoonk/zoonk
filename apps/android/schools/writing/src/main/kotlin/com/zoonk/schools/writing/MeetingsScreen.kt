@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
@@ -30,8 +31,8 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -44,11 +45,16 @@ import com.zoonk.schools.api.models.ListMyMeetingsOutputInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.MeetingsPage
 import com.zoonk.schools.ui.ColumnList
+import com.zoonk.schools.ui.CoverButton
+import com.zoonk.schools.ui.KindPicture
 import com.zoonk.schools.ui.LocalPeopleHere
 import com.zoonk.schools.ui.PAGE_WIDTH
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.ThingHead
 import com.zoonk.schools.ui.showSchoolDay
 import com.zoonk.schools.ui.showSchoolTime
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.toJavaInstant
 import com.zoonk.android.R as ZoonkR
@@ -70,6 +76,9 @@ internal fun MeetingsScreen(
     val scope = rememberCoroutineScope()
     val classList = remember(page) { app.classes.list(page.schoolId) }
     val classes by classList.collectShown()
+    val zone = ZoneId.of(school.timeZone)
+    var picked by rememberSaveable(page) { mutableStateOf(emptyList<LocalDateTime>()) }
+    var showing by rememberSaveable(page) { mutableStateOf(emptyList<String>()) }
     var isOffering by rememberSaveable { mutableStateOf(false) }
 
     VisitOf(model.visit)
@@ -77,15 +86,35 @@ internal fun MeetingsScreen(
 
     ResourceScaffold(state, onBack, onRetry = { scope.launch { app.writing.meetings.refresh() } }, onGoHome = onBack) { all ->
         val times = all.filter { it.schoolId == page.schoolId }
+        val open = times.filter { it.id in showing }
+        if (open.isNotEmpty()) {
+            TitledSheet(showSchoolDay(open.first().startsAt.toJavaInstant(), school.timeZone, DateStyle.WeekdayDay), onDismiss = {
+                showing =
+                    emptyList()
+            }) {
+                for (time in open) Time(time, school.timeZone, model.cancelling != null) { model.cancel(time.id) }
+            }
+        }
         PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
             ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
                 item("title", contentType = "title") {
                     Column(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(24.dp)) {
-                        PageTitleRow(stringResource(R.string.school_meetings))
-                        OfferButton(isFirst = times.isEmpty(), onOffer = { isOffering = true })
+                        ThingHead(stringResource(R.string.school_meetings_when), art = { KindPicture(PictureKind.Plan, it) })
+                        MeetingWeek(times, zone, picked, onPick = { picked = it }, onOpen = { slots -> showing = slots.map { it.id } })
+                        if (picked.isEmpty()) {
+                            OfferButton(isFirst = times.isEmpty(), onOffer = { isOffering = true })
+                        } else if (evenings(picked).size > MOST_EVENINGS) {
+                            Text(
+                                pluralStringResource(R.plurals.school_meetings_limit, MOST_EVENINGS, MOST_EVENINGS),
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        } else {
+                            CoverButton(
+                                pluralStringResource(R.plurals.school_meetings_hours, picked.size, picked.size),
+                            ) { isOffering = true }
+                        }
                     }
                 }
-                val zone = ZoneId.of(school.timeZone)
                 for ((day, own) in times.groupBy {
                     it.startsAt
                         .toJavaInstant()
@@ -118,8 +147,10 @@ internal fun MeetingsScreen(
                 .map { it.id to it.name },
             school.timeZone,
             model,
+            picked,
             onClose = { isOffering = false },
             onOffered = {
+                picked = emptyList()
                 isOffering = false
                 app.snackbars.show(R.string.school_meetings_offered)
             },

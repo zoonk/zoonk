@@ -26,6 +26,7 @@ import java.util.UUID
 @Serializable
 data class ChildPage(
     val childId: String,
+    val away: Boolean = false,
 ) : SchoolPage
 
 @Serializable
@@ -56,13 +57,13 @@ fun EntryProviderScope<NavKey>.familyEntries(
     val back: () -> Unit = { navigator.back() }
     entry<ChildPage> { page ->
         WithChild(app, page.childId, back) { child ->
-            ChildScreen(child, schoolOf(child), back) { AboutChild(app, child, asked = emptySet(), navigator, onOpenTalk) }
+            ChildScreen(child, schoolOf(child), back) { AboutChild(app, child, asked = emptySet(), navigator, onOpenTalk, page.away) }
         }
     }
     entry<ReportPage> { page ->
         WithChild(app, page.childId, back) { child ->
             ReportScreen(
-                app.family,
+                app,
                 UUID.fromString(child.id),
                 child,
                 schoolOf(child),
@@ -100,12 +101,14 @@ fun AboutChild(
     asked: Set<String>,
     navigator: SchoolNavigator,
     onOpenTalk: (deliveryId: String) -> Unit,
+    away: Boolean = false,
 ) {
     val id = UUID.fromString(child.id)
     ChildParts(
         app,
         child,
         timeZone = schoolOf(child)?.timeZone ?: "UTC",
+        away,
         asked,
         viewModel(key = child.id) { ChildViewModel(app.family, id, createSavedStateHandle()) },
         FromChild(
