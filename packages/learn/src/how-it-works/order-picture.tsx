@@ -102,7 +102,7 @@ export function WorthList({ worth }: { worth: ExamWorth }) {
   );
 }
 
-/** The exam's own subjects, as its notice lists them and then by what each is worth. */
+/** The exam's own subjects in a heap, then by what each is worth; only lines in both before that's known. */
 export function OrderPicture({
   subjects,
   turned,
@@ -115,7 +115,10 @@ export function OrderPicture({
 }) {
   return (
     <Stage becomes card={turned && <WorthList worth={worth} />}>
-      <SubjectPile sorted={turned ? worth.map(({ name }) => name) : []} subjects={subjects} />
+      <SubjectPile
+        sorted={turned ? worth.map(({ name }) => name) : []}
+        subjects={worth.length > 0 ? subjects : []}
+      />
     </Stage>
   );
 }

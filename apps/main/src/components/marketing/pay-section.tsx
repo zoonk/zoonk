@@ -2,6 +2,7 @@ import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene, placeStyle } from "@zoonk/ui/components/poster";
 import { type Tone, em } from "@zoonk/ui/components/poster-field";
+import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ComponentProps } from "react";
@@ -42,7 +43,7 @@ async function PaySheet({ exam, pay: { job, months, pay, price } }: PaySheetProp
       style={placeStyle({ at: [20, 90, 580, 0], phone: [20, 24, 350, 0] })}
     >
       <p className="st-pay-job">
-        <b>{job ?? exam}</b>
+        <b>{keepDashes(job ?? exam)}</b>
         <strong>{pay}</strong>
         <span>{aMonth}</span>
       </p>

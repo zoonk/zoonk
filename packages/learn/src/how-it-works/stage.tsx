@@ -30,7 +30,6 @@ export function Stage({
       aria-hidden="true"
       className="bg-muted dark:bg-card @container/stage relative grid h-[22em] w-full place-items-center overflow-hidden rounded-[1.25em] text-start"
       data-slot="stage"
-      data-turned={card ? true : undefined}
     >
       <div
         className={cn(
