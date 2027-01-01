@@ -232,6 +232,14 @@ test("before any script loads, somebody in Texas who handles food finds their la
   await expect(newYork).toBeVisible();
   await expect(food.filter({ visible: true })).toHaveCount(0);
 
+  const forklifts = page.getByText("Forklifts", { exact: true }).first();
+
+  await expect(forklifts).toBeHidden();
+
+  await page.getByText("More kinds").click();
+
+  await expect(forklifts).toBeVisible();
+
   await page.getByRole("combobox", { name: "Which state?" }).selectOption("Texas");
   await page.getByText("Food", { exact: true }).click();
 
