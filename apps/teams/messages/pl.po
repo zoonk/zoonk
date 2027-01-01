@@ -659,12 +659,12 @@ msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "Witamy"
 
-#. Leads to somebody's own company.
+#. Leads to the first page of somebody's own company, Home.
 #: src/app/[lang]/(app)/error.tsx
 #: src/components/app/nothing-here.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "Przejdź do „Dziś”"
+msgctxt "kfoc7z"
+msgid "Back to Home"
+msgstr ""
 
 #. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
 #: src/app/[lang]/(app)/i/[token]/page.tsx
@@ -9047,9 +9047,9 @@ msgid "Nobody leads your team here yet"
 msgstr "Nikt jeszcze nie kieruje tu twoim zespołem"
 
 #: src/components/practice/show-screen.tsx
-msgctxt "Y8E4t2"
-msgid "Only {name} reads it, for 30 days. You can take it back"
-msgstr "Przez 30 dni przeczyta to tylko {name}. Możesz to cofnąć"
+msgctxt "6B1G8C"
+msgid "Only {name} reads it, for 30 days. You can take it back."
+msgstr ""
 
 #. A practice a colleague showed the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
@@ -11783,12 +11783,6 @@ msgstr "Przygotujemy go dla twojego zespołu na podstawie twojego opisu, dokumen
 msgctxt "euPwGd"
 msgid "Each person starts at their own level, with calls to practice speaking"
 msgstr "Każda osoba zaczyna na swoim poziomie i ćwiczy mówienie podczas rozmów"
-
-#. Over an invented person's first message, which somebody answers to practice. {name} is a first name.
-#: src/components/try/tried-practice.tsx
-msgctxt "2PMDBL"
-msgid "{name} just wrote to you"
-msgstr "Nowa wiadomość od: {name}"
 
 #: src/components/try/tried-practice.tsx
 msgctxt "blSylV"

@@ -259,7 +259,7 @@ test("pressing one of the people to practice with opens that one", async ({ page
   await page.goto("/practice");
   await page.getByRole("link", { name: "Tom, a customer" }).click();
 
-  await expect(page.getByRole("heading", { name: "Tom just wrote to you" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Answer Tom" })).toBeVisible();
 });
 
 // copied-on-purpose: Playwright runs only the tests written in a file of the app.

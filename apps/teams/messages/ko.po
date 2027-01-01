@@ -659,12 +659,12 @@ msgctxt "PwaN2o"
 msgid "Welcome"
 msgstr "환영합니다"
 
-#. Leads to somebody's own company.
+#. Leads to the first page of somebody's own company, Home.
 #: src/app/[lang]/(app)/error.tsx
 #: src/components/app/nothing-here.tsx
-msgctxt "4IVFWL"
-msgid "Go to Today"
-msgstr "오늘로 이동"
+msgctxt "kfoc7z"
+msgid "Back to Home"
+msgstr ""
 
 #. Title for somebody who opens an invitation while logged in with another email. {email} is the one it was sent to.
 #: src/app/[lang]/(app)/i/[token]/page.tsx
@@ -9047,9 +9047,9 @@ msgid "Nobody leads your team here yet"
 msgstr "아직 여기에 팀을 이끄는 사람이 없어요"
 
 #: src/components/practice/show-screen.tsx
-msgctxt "Y8E4t2"
-msgid "Only {name} reads it, for 30 days. You can take it back"
-msgstr "{name}님만 30일 동안 볼 수 있어요. 언제든 취소할 수 있어요"
+msgctxt "6B1G8C"
+msgid "Only {name} reads it, for 30 days. You can take it back."
+msgstr ""
 
 #. A practice a colleague showed the reader. {name} is the colleague.
 #: src/components/practice/shown-rows.tsx
@@ -11783,12 +11783,6 @@ msgstr "입력한 내용이나 직접 준비한 문서, 공식 자료를 바탕�
 msgctxt "euPwGd"
 msgid "Each person starts at their own level, with calls to practice speaking"
 msgstr "각자 자기 레벨에서 시작하고, 대화로 말하기를 연습해요"
-
-#. Over an invented person's first message, which somebody answers to practice. {name} is a first name.
-#: src/components/try/tried-practice.tsx
-msgctxt "2PMDBL"
-msgid "{name} just wrote to you"
-msgstr "{name}님이 방금 메시지를 보냈어요"
 
 #: src/components/try/tried-practice.tsx
 msgctxt "blSylV"
