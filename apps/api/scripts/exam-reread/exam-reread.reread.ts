@@ -121,8 +121,13 @@ async function copySources(production: Production) {
 
 /** Each re-read starts from what production stores, as one there would. */
 async function resetBlueprint(production: Production) {
-  const { blueprint, words } = production;
+  const { blueprint, exam, words } = production;
   await copySources(production);
+
+  await db
+    .insert(tables.exams)
+    .values({ ...exam, mergedIntoId: null })
+    .onConflictDoNothing();
 
   await db
     .insert(tables.examBlueprints)
@@ -189,7 +194,7 @@ test(
       .custom<Production>()
       .parse(JSON.parse(await readFile(productionFile, "utf8")));
 
-    console.log(`Reading ${production.blueprint.name} again ${runs} times.`);
+    console.log(`Reading ${production.exam.name} again ${runs} times.`);
 
     const results: Awaited<ReturnType<typeof readAgain>>[] = [];
 

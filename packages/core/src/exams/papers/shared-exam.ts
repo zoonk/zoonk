@@ -42,11 +42,10 @@ export async function getSharedExam({
     columns: { id: true },
     orderBy: { updatedAt: "desc" },
     where: {
-      country: { in: [country, ANY_COUNTRY] },
+      exam: { country: { in: [country, ANY_COUNTRY] }, name: { in: [...names] } },
       language: spoken,
-      name: { in: [...names] },
       ownerId: { isNull: true },
-      role: { isNull: true },
+      roleKey: "",
       skillGraphs: { language: spoken },
       visibility: "public",
     },

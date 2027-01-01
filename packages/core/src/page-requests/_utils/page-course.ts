@@ -21,13 +21,13 @@ export type RequestedPage = {
 };
 
 function teachesEveryLevel(
-  course: Pick<Course, "examBlueprintId" | "instrument" | "model" | "userId" | "visibility">,
+  course: Pick<Course, "examId" | "instrument" | "model" | "userId" | "visibility">,
   written: readonly { level: string }[],
 ): boolean {
   const levels = new Set(written.map((chapter) => chapter.level));
 
   return (
-    course.examBlueprintId !== null ||
+    course.examId !== null ||
     isWholeCourse(course) ||
     MASTERY_LEVELS.every((level) => levels.has(level))
   );

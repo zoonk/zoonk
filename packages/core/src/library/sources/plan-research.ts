@@ -23,7 +23,7 @@ import { getResearchGoal, toLearnerWords, toResearchPlanInput } from "../exams/r
 import { type ResearchAnalytics, toPlanAnalytics } from "./research-analytics";
 
 export type ResearchGoal = {
-  /** The learner hasn't said yet which exam it is: whose country's, or for which job. */
+  /** The learner hasn't said yet which exam it is: whose country's, or which of its jobs, phases or papers. */
   awaitingIdentity: boolean;
   /** What onboarding asked about the learner's words, and their answers. */
   clarifications: GoalClarification[];
@@ -31,6 +31,8 @@ export type ResearchGoal = {
   details: string;
   /** The notice the goal reads now, such as the one onboarding found. */
   examBlueprintId: string | null;
+  /** The exam it's known to be for, such as its page's, even before a notice was read for its job. */
+  examId: string | null;
   id: string;
   /** The job the exam is looked for, in the learner's words. */
   job: string | null;

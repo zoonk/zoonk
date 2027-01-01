@@ -54,6 +54,11 @@ export function getLearnerModelCacheTag(userId: string): string {
   return `learner-model:${userId}`;
 }
 
+/** Which readings of its notices the exam has; what each says has its own tag. */
+export function getExamCacheTag(examId: string): string {
+  return `exam:${examId}`;
+}
+
 export function getExamBlueprintCacheTag(blueprintId: string): string {
   return `exam-blueprint:${blueprintId}`;
 }

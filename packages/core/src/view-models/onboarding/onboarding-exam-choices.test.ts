@@ -22,8 +22,8 @@ import {
 import { loadChoices } from "../../exams/choices/_test-utils/load-choices";
 import { linkGoalToExamBlueprint } from "../../library/exams/exam-learners";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
+import { readOnboarding } from "../_test-utils/read-onboarding";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
-import { getPathOnboarding } from "./get-onboarding";
 
 async function setup() {
   const user = await userFixture();
@@ -58,16 +58,6 @@ async function specialtyGoal(prompt: string, details: object = {}) {
   return { goal, plan };
 }
 
-async function loadOnboarding(goalId: string) {
-  const result = await getPathOnboarding({ goalId });
-
-  if (result.status !== "ready") {
-    throw new Error(`Onboarding isn't ready: ${result.status}`);
-  }
-
-  return result.onboarding;
-}
-
 async function publicStructure(goalId: string) {
   const goal = foundRow(
     await db.query.goals.findFirst({ where: { id: goalId }, with: { examBlueprint: true } }),
@@ -85,7 +75,7 @@ describe("onboarding an exam with a choice", () => {
       .set({ settings: { examSubjects: ["Física"] } })
       .where(eq(tables.plans.id, plan.id));
 
-    const before = await loadOnboarding(goal.id);
+    const before = await readOnboarding(goal.id);
 
     expect(before.examChoices).toMatchObject([
       { group: "Física", required: true, unavailable: ["Física"] },
@@ -100,7 +90,7 @@ describe("onboarding an exam with a choice", () => {
       }),
     ).resolves.toMatchObject({ status: "saved" });
 
-    const after = await loadOnboarding(goal.id);
+    const after = await readOnboarding(goal.id);
 
     expect(after.examSubjects.map((subject) => subject.name)).toStrictEqual([MATH]);
     expect(after.steps).not.toContain("examChoice");
@@ -108,7 +98,7 @@ describe("onboarding an exam with a choice", () => {
 
   it("asks which option the learner takes, and counts neither before they pick", async () => {
     const { goal } = await setup();
-    const onboarding = await loadOnboarding(goal.id);
+    const onboarding = await readOnboarding(goal.id);
 
     expect(onboarding.steps).toContain("examChoice");
     expect(onboarding.decidesWhatFollows).toContain("examChoice");
@@ -154,7 +144,7 @@ describe("onboarding an exam with a choice", () => {
       db.query.plans.findFirst({ where: { id: plan.id } }).then(foundRow),
     ).resolves.toMatchObject({ inputVersion: plan.inputVersion + 1 });
 
-    const onboarding = await loadOnboarding(goal.id);
+    const onboarding = await readOnboarding(goal.id);
 
     expect(onboarding.steps).not.toContain("examChoice");
     // Back reopens it, and a new pick changes the subjects that follow, so it still waits for its save.
@@ -178,14 +168,14 @@ describe("onboarding an exam with a choice", () => {
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
-    await expect(loadOnboarding(goal.id)).resolves.not.toMatchObject({
+    await expect(readOnboarding(goal.id)).resolves.not.toMatchObject({
       steps: expect.arrayContaining(["examChoice"]),
     });
   });
 
   it("asks again with the options of the notice the goal moved to while the screen was open", async () => {
     const { goal, plan } = await setup();
-    const shown = await loadOnboarding(goal.id);
+    const shown = await readOnboarding(goal.id);
 
     expect(shown.examChoices).toMatchObject([{ group: FOREIGN }]);
 
@@ -214,7 +204,7 @@ describe("onboarding an exam with a choice", () => {
     expect(answered).toMatchObject({ status: "saved" });
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
-    await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({
       examChoices: [{ group: "Idioma", options: [{ name: "Inglês" }, { name: "Espanhol" }] }],
       steps: expect.arrayContaining(["examChoice"]),
     });
@@ -226,7 +216,7 @@ describe("onboarding an exam with a choice", () => {
       targetPosition: "Auditor de TI, desenvolvimento de sistemas",
     });
 
-    const onboarding = await loadOnboarding(goal.id);
+    const onboarding = await readOnboarding(goal.id);
 
     expect(onboarding.steps).not.toContain("examChoice");
     expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [SOFTWARE] }]);
@@ -246,7 +236,7 @@ describe("onboarding an exam with a choice", () => {
   // The goal reading records no position for these, so only the goal's own words name an option.
   it("asks which specialty when the goal only mentions studying the notice's data", async () => {
     const { goal } = await specialtyGoal("Passar na CGU, preciso estudar os dados do edital");
-    const onboarding = await loadOnboarding(goal.id);
+    const onboarding = await readOnboarding(goal.id);
 
     expect(onboarding.steps).toContain("examChoice");
     expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
@@ -267,14 +257,12 @@ describe("onboarding an exam with a choice", () => {
       { group: SPECIALTY, subjects: [SOFTWARE] },
     ]);
 
-    await expect(loadOnboarding(goal.id)).resolves.not.toMatchObject({
+    await expect(readOnboarding(goal.id)).resolves.not.toMatchObject({
       steps: expect.arrayContaining(["examChoice"]),
     });
   });
 
   it.each<(string | null)[][]>([
-    [["Ainda não sei, mas não quero Auditoria"]],
-    [["Auditoria", "Ainda não sei, mas não quero Auditoria"]],
     [["Auditoria", "Auditor Federal de Finanças e Controle, Desenvolvimento de Sistemas"]],
     [["Auditoria", null]],
   ])("asks which specialty when the last job they gave names none (%j)", async (jobs) => {
@@ -292,8 +280,25 @@ describe("onboarding an exam with a choice", () => {
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
-    await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({
       steps: expect.arrayContaining(["examChoice"]),
+    });
+  });
+
+  it("looks for the notice again, with nothing picked, when what they said isn't a job of it", async () => {
+    const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
+      examTarget: "position",
+    });
+
+    await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { question: "target", target: "Ainda não sei, mas não quero Auditoria" },
+    });
+
+    await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
+
+    await expect(db.query.goals.findFirst({ where: { id: goal.id } })).resolves.toMatchObject({
+      examBlueprintId: null,
     });
   });
 
@@ -329,7 +334,7 @@ describe("onboarding an exam with a choice", () => {
 
     mockSession(user.id);
 
-    await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
+    await expect(readOnboarding(goal.id)).resolves.toMatchObject({
       examChoices: [
         { group: HISTORY, subjects: [] },
         { group: FOREIGN_LANGUAGE, subjects: [] },
@@ -348,7 +353,7 @@ describe("onboarding an exam with a choice", () => {
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual(picks);
 
-    const onboarding = await loadOnboarding(goal.id);
+    const onboarding = await readOnboarding(goal.id);
 
     expect(onboarding.examSubjects.map((subject) => subject.name)).toStrictEqual([
       "Lengua Castellana y Literatura II",

@@ -13,6 +13,35 @@ import { updatePathGoal } from "../../goals/update-path-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { getPathOnboarding } from "./get-onboarding";
 
+async function moveExamToAustralia({
+  details,
+  ...exam
+}: {
+  details?: Record<string, unknown>;
+  examBlueprintId?: string;
+  examId?: string;
+}) {
+  const user = await userFixture();
+
+  const goal = await goalFixture({
+    contentCountry: "CA",
+    details: { answered: ["contentCountry"], countryDependent: true, ...details },
+    kind: "exam",
+    planRevealedAt: null,
+    userId: user.id,
+    ...exam,
+  });
+
+  await saveAnswerInputs({ goal, input: { country: "AU", question: "contentCountry" } });
+
+  const [moved, owed] = await Promise.all([
+    db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
+    db.$count(tables.followUps, matching.followUps({ key: goal.id, kind: "researchGoal" })),
+  ]);
+
+  return { moved, owed };
+}
+
 describe("content country question", () => {
   it("refuses skipping an exam's country, which says which exam it is", async () => {
     const user = await signInLearner();
@@ -177,28 +206,27 @@ describe("content country question", () => {
     await expect(research()).resolves.toStrictEqual([{ revision: 1 }]);
   });
 
+  it.each([
+    { asks: "which of its jobs", examTarget: null, research: 1 },
+    { asks: "the learner's own job", examTarget: "position", research: 0 },
+  ])(
+    "lets go of another country's exam while it still asks $asks",
+    async ({ examTarget, research }) => {
+      const { examId } = await examBlueprintFixture({ country: "CA", role: "Auditor" });
+      await examBlueprintFixture({ examId, role: "Clerk" });
+      const { moved, owed } = await moveExamToAustralia({ details: { examTarget }, examId });
+
+      expect(moved).toMatchObject({ contentCountry: "AU", examId: null });
+      expect(owed).toBe(research);
+    },
+  );
+
   it("keeps an exam that fits any country when the country changes", async () => {
-    const user = await userFixture();
-    const international = await examBlueprintFixture({ country: "ZZ" });
+    const { id } = await examBlueprintFixture({ country: "ZZ" });
+    const { moved, owed } = await moveExamToAustralia({ examBlueprintId: id });
 
-    const exam = await goalFixture({
-      contentCountry: "CA",
-      details: { answered: ["contentCountry"], countryDependent: true },
-      examBlueprintId: international.id,
-      kind: "exam",
-      planRevealedAt: null,
-      userId: user.id,
-    });
-
-    await saveAnswerInputs({ goal: exam, input: { country: "AU", question: "contentCountry" } });
-
-    await expect(
-      db.query.goals.findFirst({ where: { id: exam.id } }).then(foundRow),
-    ).resolves.toMatchObject({ contentCountry: "AU", examBlueprintId: international.id });
-
-    await expect(
-      db.$count(tables.followUps, matching.followUps({ key: exam.id, kind: "researchGoal" })),
-    ).resolves.toBe(0);
+    expect(moved).toMatchObject({ contentCountry: "AU", examBlueprintId: id });
+    expect(owed).toBe(0);
   });
 
   it("owes one rebuild when another tab or the goal's settings change the country the first build read", async () => {

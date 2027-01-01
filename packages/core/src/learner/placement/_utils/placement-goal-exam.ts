@@ -3,6 +3,7 @@ import { type TransactionClient } from "@zoonk/db";
 import { readDatabaseFacts } from "../../../_utils/read-database-facts";
 import { toChosenStructure } from "../../../exams/choices/exam-choices";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
+import { WITH_EXAM } from "../../../library/exams/exam-reading";
 import { readNoticeFormats } from "../../../library/exams/notice-formats";
 import { getTrueFalseLabels } from "../../../library/exams/true-false-labels";
 import {
@@ -42,7 +43,7 @@ export async function loadGoalExam(goalId: string, tx: TransactionClient) {
     tx,
     () =>
       tx.query.goals
-        .findFirst({ where: { id: goalId }, with: { examBlueprint: true } })
+        .findFirst({ where: { id: goalId }, with: { examBlueprint: { with: WITH_EXAM } } })
         .then((row) => row ?? null),
     () =>
       tx.query.plans

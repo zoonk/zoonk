@@ -2,7 +2,7 @@ import { AdminJson } from "@/components/admin-json";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
 import { type AdminTableColumn, AdminTableColumns } from "@/components/admin-table-columns";
 import { AdminTableRow } from "@/components/admin-table-row";
-import { type AdminExam } from "@/data/exams/get-exam";
+import { type AdminExamJob } from "@/data/exams/get-exam-job";
 import { formatCount } from "@/lib/format";
 import {
   type ExamStructure,
@@ -123,7 +123,7 @@ function ExamTopicFrequency({ topics }: { topics: TopicFrequency }) {
   );
 }
 
-export function ExamBlueprint({ exam }: { exam: AdminExam }) {
+export function ExamBlueprint({ exam }: { exam: AdminExamJob }) {
   const structure = examStructureSchema.safeParse(exam.structure).data;
   const topics = topicFrequencySchema.safeParse(exam.topicFrequency).data ?? [];
 

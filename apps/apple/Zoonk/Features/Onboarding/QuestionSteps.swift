@@ -34,9 +34,15 @@ struct QuestionStep: View {
           language: view.goal.targetLanguage, region: view.goal.targetRegion),
         onAnswer: onAnswer, picked: reason.reason, words: reason.words)
     case .target:
-      TextQuestion(
-        kind: TextQuestion.Kind(examTarget: saved.examTarget), subject: subject,
-        onAnswer: onAnswer, text: givenTarget ?? saved.target)
+      if view.examJobs.isEmpty {
+        TextQuestion(
+          kind: TextQuestion.Kind(examTarget: saved.examTarget), subject: subject,
+          onAnswer: onAnswer, text: givenTarget ?? saved.target)
+      } else {
+        JobQuestion(
+          subject: subject, jobs: view.examJobs, saved: givenTarget ?? saved.target,
+          onAnswer: onAnswer)
+      }
     case .targetDate:
       let problem = DateProblem(view.dateProblem)
 
@@ -750,6 +756,74 @@ private func value(_ text: String) -> Any {
   trimmed(text).isEmpty ? NSNull() : trimmed(text)
 }
 
+/// Main's `JobStep`: the jobs of the learner's selection that are known here, and a box for any other.
+private struct JobQuestion: View {
+  /// No job is named so, since a name is never empty.
+  private static let another = ""
+
+  let subject: String
+  let jobs: [String]
+  let onAnswer: ([String: Any]) -> Void
+
+  @State private var picked: String?
+  @State private var typed: String
+
+  init(
+    subject: String, jobs: [String], saved: String, onAnswer: @escaping ([String: Any]) -> Void
+  ) {
+    self.subject = subject
+    self.jobs = jobs
+    self.onAnswer = onAnswer
+    let isListed = jobs.contains(saved)
+    _picked = State(initialValue: saved.isEmpty ? nil : isListed ? saved : Self.another)
+    _typed = State(initialValue: isListed ? "" : saved)
+  }
+
+  private var job: String? {
+    let job = picked == Self.another ? trimmed(typed) : picked
+    return job?.isEmpty == false ? job : nil
+  }
+
+  var body: some View {
+    let question = TextQuestion.Kind.position
+
+    QuestionForm {
+      StepHeader(subject: subject, title: question.title, says: question.reason)
+
+      ChoiceRows(
+        choices: jobs.map { .init(value: $0, label: $0) } + [
+          .init(
+            value: Self.another,
+            label: String(
+              localized: "Another position", table: "Onboarding",
+              comment:
+                "The last choice under “Which position are you applying for?”, after the positions of a public-service exam that are listed. It opens a field to type another one."
+            ))
+        ],
+        picked: picked
+      ) { picked = $0 }
+      .locksWhileSaving()
+
+      if picked == Self.another {
+        Section {
+          LabeledField(
+            label: question.title, prompt: nil, text: $typed, limit: onboardingAnswerLimit,
+            hideLabel: true, focusesOnAppear: true, onSubmit: submit)
+        }
+        .locksWhileSaving()
+      }
+    } buttons: {
+      StepButtons(canContinue: job != nil, onContinue: submit)
+    }
+  }
+
+  private func submit() {
+    if let job {
+      onAnswer(["question": "target", "target": job])
+    }
+  }
+}
+
 private struct TextQuestion: View {
   enum Kind {
     case admission, position, score
@@ -762,6 +836,37 @@ private struct TextQuestion: View {
         default: .admission
         }
     }
+
+    var reason: Text {
+      switch self {
+      case .admission, .score:
+        Text(
+          "This tells me what your plan should aim for.", tableName: "Onboarding",
+          comment: "The buddy, under the question of the learner's target, such as a score")
+      case .position:
+        Text(
+          "Each position has its own exam, so I need yours to build your plan.",
+          tableName: "Onboarding",
+          comment: "The buddy, under the question of which position a civil service exam is for")
+      }
+    }
+
+    var title: Text {
+      switch self {
+      case .admission:
+        Text(
+          "Which course and score are you aiming for?", tableName: "Onboarding",
+          comment: "Onboarding question for an admission exam")
+      case .position:
+        Text(
+          "Which position are you applying for?", tableName: "Onboarding",
+          comment: "Onboarding question for a civil service exam")
+      case .score:
+        Text(
+          "What score do you need?", tableName: "Onboarding",
+          comment: "Onboarding question for an exam goal")
+      }
+    }
   }
 
   let kind: Kind
@@ -772,11 +877,11 @@ private struct TextQuestion: View {
 
   var body: some View {
     QuestionForm {
-      StepHeader(subject: subject, title: title, says: reason)
+      StepHeader(subject: subject, title: kind.title, says: kind.reason)
 
       Section {
         LabeledField(
-          label: title, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
+          label: kind.title, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
           hideLabel: true, focusesOnAppear: true
         ) {
           if !trimmed(text).isEmpty {
@@ -804,39 +909,8 @@ private struct TextQuestion: View {
     }
   }
 
-  private var reason: Text {
-    switch kind {
-    case .admission, .score:
-      Text(
-        "This tells me what your plan should aim for.", tableName: "Onboarding",
-        comment: "The buddy, under the question of the learner's target, such as a score")
-    case .position:
-      Text(
-        "Each position has its own exam, so I need yours to build your plan.",
-        tableName: "Onboarding",
-        comment: "The buddy, under the question of which position a civil service exam is for")
-    }
-  }
-
   private func answer(_ value: String?) -> [String: Any] {
     ["question": "target", "target": value ?? NSNull()]
-  }
-
-  private var title: Text {
-    switch kind {
-    case .admission:
-      Text(
-        "Which course and score are you aiming for?", tableName: "Onboarding",
-        comment: "Onboarding question for an admission exam")
-    case .position:
-      Text(
-        "Which position are you applying for?", tableName: "Onboarding",
-        comment: "Onboarding question for a civil service exam")
-    case .score:
-      Text(
-        "What score do you need?", tableName: "Onboarding",
-        comment: "Onboarding question for an exam goal")
-    }
   }
 
   /// No example fits every exam's positions, so the position box has none.
@@ -1150,7 +1224,7 @@ func isoDay(_ date: Date) -> String {
 
 private struct ExamChoiceQuestion: View {
   let subject: String
-  let choices: [Components.Schemas.ExamChoice]
+  let offered: [Components.Schemas.ExamChoice]
   let onAnswer: ([String: Any]) -> Void
 
   @State private var picks: [String: [String]]
@@ -1160,16 +1234,33 @@ private struct ExamChoiceQuestion: View {
     onAnswer: @escaping ([String: Any]) -> Void
   ) {
     self.subject = subject
-    self.choices = choices
+    offered = choices
     self.onAnswer = onAnswer
     _picks = State(
       initialValue: Dictionary(
         choices.map { ($0.group, $0.subjects) }, uniquingKeysWith: { first, _ in first }))
   }
 
+  /// The choices still asked: once the learner picks another exam, the ones listed with the first go
+  /// with it.
+  private var choices: [Components.Schemas.ExamChoice] {
+    let replaced = offered.firstIndex {
+      $0.replacesOthers == true && picks[$0.group]?.first != $0.subjects.first
+    }
+
+    return replaced.map { Array(offered[...$0]) } ?? offered
+  }
+
+  /// Once their exam is settled, only the choices listed with it can be left for later.
+  private var left: [Components.Schemas.ExamChoice] {
+    choices.count > 1 ? choices.filter { $0.replacesOthers != true } : choices
+  }
+
   /// One choice that makes up the whole exam is the screen's question, with the buddy saying why.
   private var asked: Components.Schemas.ExamChoice? {
-    choices.count == 1 && choices.first?.required == true ? choices.first : nil
+    offered.first.flatMap {
+      $0.replacesOthers == true || (offered.count == 1 && $0.required) ? $0 : nil
+    }
   }
 
   var body: some View {
@@ -1191,7 +1282,7 @@ private struct ExamChoiceQuestion: View {
 
       ForEach(choices, id: \.group) { choice in
         let question =
-          asked == nil
+          choice.group != asked?.group
           ? Text.examChoiceQuestion(
             group: choice.group, take: choice.take, unavailable: choice.unavailable) : nil
         let options = choice.options.map {
@@ -1242,7 +1333,7 @@ private struct ExamChoiceQuestion: View {
           "Decide later", tableName: "Onboarding", comment: "Leaves an exam's choice for later"),
         skipIcon: .skip,
         onContinue: submit,
-        onSkip: choices.contains(where: \.required)
+        onSkip: left.contains(where: \.required)
           ? nil : { onAnswer(["choices": NSNull(), "question": "examChoice"]) })
     }
   }

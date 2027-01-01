@@ -39,6 +39,7 @@ export type {
   DataTable,
   Enrollment,
   EvaluationRun,
+  Exam,
   ExamBlueprint,
   Feedback,
   FollowUp,

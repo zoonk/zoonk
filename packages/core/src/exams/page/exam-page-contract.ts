@@ -49,24 +49,54 @@ const examPagePartSchema = z
   })
   .meta({ id: "ExamPagePart" });
 
+const noticeFields = {
+  board: z.string().nullable().meta({ description: "Who runs the exam" }),
+  examDate: z.iso
+    .date()
+    .nullable()
+    .meta({ description: "The next exam day an official document names; null when none is ahead" }),
+  examDateExpected: z
+    .boolean()
+    .meta({ description: "The document calls the day probable, so it can still move" }),
+  noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
+  parts: z
+    .array(examPagePartSchema)
+    .meta({ description: "What's on the test, as the notice splits it" }),
+};
+
+const examPageJobSchema = z
+  .object({
+    ...noticeFields,
+    id: z
+      .string()
+      .meta({
+        description: "The same in every language: a goal for this job has it as its `examJobId`",
+      }),
+    name: z
+      .string()
+      .meta({ description: "As its notice names it. Starting it sends this as the start's `job`" }),
+    questions: z
+      .int()
+      .positive()
+      .nullable()
+      .meta({ description: "How many questions its notice says it has in all" }),
+  })
+  .meta({ id: "ExamPageJob" });
+
+/** More than these would push the page's own words off the first screen, so one start asks which. */
+export const MAX_JOB_STARTS = 4;
+
 export const examPageSchema = z
   .object({
-    board: z.string().nullable().meta({ description: "Who runs the exam" }),
-    examDate: z.iso
-      .date()
-      .nullable()
+    ...noticeFields,
+    jobs: z
+      .array(examPageJobSchema)
       .meta({
-        description: "The next exam day an official document names; null when none is ahead",
+        description: `The jobs, phases or papers the exam is taken for, each with what its own notice says: up to ${MAX_JOB_STARTS} each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and \`parts\` lists every one's under its name. Empty when the exam is one`,
       }),
-    examDateExpected: z
-      .boolean()
-      .meta({ description: "The document calls the day probable, so it can still move" }),
-    noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
-    parts: z
-      .array(examPagePartSchema)
-      .meta({ description: "What's on the test, as the notice splits it" }),
   })
   .meta({ id: "ExamPage" });
 
 export type ExamPage = z.infer<typeof examPageSchema>;
+export type ExamPageJob = ExamPage["jobs"][number];
 export type ExamPageSubject = z.infer<typeof examPageSubjectSchema>;

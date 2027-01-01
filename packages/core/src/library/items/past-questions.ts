@@ -5,6 +5,7 @@ import { formatExamName } from "../../exams/exam-name";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { getExamChoiceFormat } from "../exams/exam-choice-format";
+import { WITH_EXAM, toExamReading } from "../exams/exam-reading";
 import { readLearnerExamContent, toLearnerBlueprint } from "../exams/words/learner-exam";
 import { getKnownReusePolicy } from "../sources/reuse-policy";
 import { reusePolicySchema } from "../sources/source-contract";
@@ -66,7 +67,10 @@ export async function listPastQuestionPapers({
 }): Promise<PastPaperTarget[]> {
   const goal = await db.query.goals.findFirst({
     where: { id: goalId },
-    with: { examBlueprint: { with: { source: true } }, plan: { columns: { graph: true } } },
+    with: {
+      examBlueprint: { with: { ...WITH_EXAM, source: true } },
+      plan: { columns: { graph: true } },
+    },
   });
 
   const official = goal?.examBlueprint;
@@ -76,7 +80,7 @@ export async function listPastQuestionPapers({
   }
 
   const blueprint = await toLearnerBlueprint({
-    blueprint: official,
+    blueprint: toExamReading(official),
     language: goal.language,
     wording: "store",
   });

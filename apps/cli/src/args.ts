@@ -83,6 +83,15 @@ const COMMANDS = new Map<string, CommandSpec>([
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
   ["staff repair-birth-year", repairOne("/staff/birth-year-repair", "userId")],
+  [
+    "staff repair-duplicate-exam",
+    {
+      arguments: 2,
+      build: ([copyId, keptId], { apply }) =>
+        post("/staff/duplicate-exam-repair", { apply: apply === true, copyId, keptId }),
+      options: ["apply"],
+    },
+  ],
   ["staff repair-exam-reading", repairOne("/staff/exam-reading-repair", "examBlueprintId")],
   [
     "staff write-sample-openings",

@@ -1,4 +1,5 @@
 import "server-only";
+import { NAMED_EXAM } from "@/data/exams/_utils/named-exam";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { type PlanItemStatus, count, db, matching, tables } from "@zoonk/db";
 
@@ -36,7 +37,7 @@ export async function listUserGoals(userId: string) {
     orderBy: { createdAt: "desc" },
     where: { userId },
     with: {
-      examBlueprint: { columns: { id: true, name: true } },
+      examBlueprint: NAMED_EXAM,
       plan: {
         columns: { graph: false, settings: false },
         with: { changes: { limit: RECENT_PLAN_CHANGES, orderBy: { createdAt: "desc" } } },

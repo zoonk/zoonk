@@ -4,6 +4,7 @@ import { Link } from "@/components/link";
 import { StateMark } from "@/components/state-mark";
 import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
+import { examName } from "@/lib/exam-name";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
 import { type DayMeterPart, DaySegment } from "@zoonk/learn/_components/day-segments";
@@ -86,7 +87,7 @@ function GoalProgress({ children, goal }: { children?: React.ReactNode; goal: Us
               facts={[
                 goalKind,
                 `Studying in ${languageName(goal.language)}`,
-                goal.examBlueprint?.name,
+                goal.examBlueprint && examName(goal.examBlueprint),
               ]}
             />
           </span>

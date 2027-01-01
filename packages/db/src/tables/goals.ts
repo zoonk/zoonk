@@ -35,7 +35,7 @@ import { chapters, lessons } from "./library";
 import { onboardingDrafts } from "./onboarding";
 import { productReleases, products } from "./products";
 import { skills } from "./skills";
-import { examBlueprints } from "./sources";
+import { examBlueprints, exams } from "./sources";
 
 export const goals = pgTable(
   "goals",
@@ -56,7 +56,10 @@ export const goals = pgTable(
     curriculumQuestions: text("curriculum_questions").array().notNull().default([]),
     details: jsonb().default({}).notNull(),
     displayName: text("display_name").notNull(),
+    /** The notice it studies, once the job, phase or paper is known. */
     examBlueprintId: uuid("exam_blueprint_id"),
+    /** The exam it's for, known before which of its jobs or parts. */
+    examId: uuid("exam_id"),
     generationRunId: text("generation_run_id"),
     id: uuid()
       .default(sql`uuidv7()`)
@@ -159,6 +162,9 @@ export const goals = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
+    foreignKey({ columns: [t.examId], foreignColumns: [exams.id], name: "goals_exam_id_fkey" })
+      .onUpdate("cascade")
+      .onDelete("set null"),
     foreignKey({
       columns: [t.onboardingDraftId],
       foreignColumns: [onboardingDrafts.id],
@@ -225,6 +231,7 @@ export const goals = pgTable(
       .on(t.brandProblemId)
       .where(sql`(brand_problem_id IS NOT NULL)`),
     index("goals_exam_blueprint_id_idx").on(t.examBlueprintId),
+    index("goals_exam_id_idx").on(t.examId),
     index("goals_onboarding_draft_id_onboarding_place_idx").on(
       t.onboardingDraftId,
       t.onboardingPlace,

@@ -7,8 +7,8 @@ import { toExamPage } from "./to-exam-page";
 export async function listExamPageSubjects(
   courseId: string,
 ): Promise<{ part: string | null; subject: ExamPageSubject }[]> {
-  const blueprint = await loadCourseExam(courseId);
-  const parts = blueprint ? toExamPage({ blueprint, now: new Date() }).parts : [];
+  const exam = await loadCourseExam(courseId);
+  const parts = exam ? toExamPage({ exam, now: new Date() }).parts : [];
 
   return parts.flatMap((part) =>
     [...part.subjects, ...part.choices.flatMap((choice) => choice.options)].map((subject) => ({

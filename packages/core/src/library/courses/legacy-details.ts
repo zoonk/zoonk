@@ -9,13 +9,17 @@ function isLegacy({ format, instrument, runId }: Pick<Course, "format" | "instru
   return runId === null && instrument === null && format !== "exam";
 }
 
+/**
+ * An exam's page is written again too, once another of its jobs, phases or papers was read: whatever
+ * adds or moves one leaves the page's words without a run.
+ */
 export function hasLegacyDetails({
   detailsRunId,
   format,
   instrument,
   runId,
 }: Pick<Course, "detailsRunId" | "format" | "instrument" | "runId">): boolean {
-  return isLegacy({ format, instrument, runId }) && detailsRunId === null;
+  return detailsRunId === null && (format === "exam" || isLegacy({ format, instrument, runId }));
 }
 
 export function hasLegacyIcon({

@@ -12,6 +12,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getAnswerTimeZone } from "../../../learner/_utils/owned-goal";
 import { type ExamStructure } from "../../../library/exams/blueprint-contract";
+import { WITH_EXAM, toExamReading } from "../../../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   toLearnerBlueprint,
@@ -97,7 +98,7 @@ export async function findPlanMock({
     }),
     db.query.goals.findFirst({
       where: { studySessions: { blocks: { id } }, userId },
-      with: { examBlueprint: true, plan: SAVED_PICKS },
+      with: { examBlueprint: { with: WITH_EXAM }, plan: SAVED_PICKS },
     }),
     db.query.mockExams.findFirst({ where: { blockId: id, userId }, with: { answers: true } }),
   ]);
@@ -111,7 +112,10 @@ export async function findPlanMock({
   const { session: studySession, ...row } = block;
 
   const blueprint = goal?.examBlueprint
-    ? await toLearnerBlueprint({ blueprint: goal.examBlueprint, language: goal.language })
+    ? await toLearnerBlueprint({
+        blueprint: toExamReading(goal.examBlueprint),
+        language: goal.language,
+      })
     : null;
 
   const picks = readExamPicks(goal?.plan?.settings);
@@ -140,7 +144,7 @@ async function findAnytimeMock({
   const [row, goal] = await Promise.all([
     db.query.mockExams.findFirst({
       where: { blockId: { isNull: true }, id, userId },
-      with: { answers: true, examBlueprint: true },
+      with: { answers: true, examBlueprint: { with: WITH_EXAM } },
     }),
     db.query.goals.findFirst({
       where: { mockExams: { blockId: { isNull: true }, id }, userId },
@@ -161,7 +165,10 @@ async function findAnytimeMock({
 
   const blueprint =
     examBlueprint && goal
-      ? await toLearnerBlueprint({ blueprint: examBlueprint, language: goal.language })
+      ? await toLearnerBlueprint({
+          blueprint: toExamReading(examBlueprint),
+          language: goal.language,
+        })
       : null;
 
   const itemIds = getAskedItemIds(mock.conditions).map((entry) => entry.itemId);

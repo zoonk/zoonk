@@ -77,6 +77,7 @@ export const MODEL_NAMES = {
   examCourseWeights: "ExamCourseWeights",
   examResults: "ExamResult",
   examSkillGraphs: "ExamSkillGraph",
+  exams: "Exam",
   feedback: "Feedback",
   followUps: "FollowUp",
   follows: "Follow",

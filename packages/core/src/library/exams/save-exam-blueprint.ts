@@ -2,11 +2,10 @@ import "server-only";
 import { type ExamBlueprint, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getExamBlueprintCacheTag } from "../../cache/tags";
+import { getExamBlueprintCacheTag, getExamCacheTag } from "../../cache/tags";
 import { refreshBlueprintWritingSkills } from "../../learner/writing-skills";
 import {
   type LibraryProvenance,
-  createOrFindByIdentity,
   toLibraryVisibility,
   toProvenanceData,
 } from "../_utils/library-rows";
@@ -22,7 +21,10 @@ import {
 import { type BlueprintChange, mergeBlueprintContent, movesExamDays } from "./blueprint-diff";
 import { prepareUpdatedBlueprint, toWrittenContent } from "./blueprint-update";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
-import { type ExamIdentity, buildExamIdentityKey, findExamBlueprintByKey } from "./exam-identity";
+import { type ExamIdentity, buildRoleKey, findExamReading } from "./exam-identity";
+import { type ExamReading, WITH_EXAM, toExamReading } from "./exam-reading";
+import { lockExam } from "./lock-exam";
+import { oweExamPageWords } from "./owe-exam-page-words";
 import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
 import { requireExamWording } from "./words/exam-publication";
@@ -48,7 +50,7 @@ export type SaveExamBlueprintInput = {
 };
 
 export type SavedExamBlueprint = {
-  blueprint: ExamBlueprint;
+  blueprint: ExamReading;
   changes: BlueprintChange[];
   created: boolean;
   movesExamDays: boolean;
@@ -105,10 +107,7 @@ export async function previewExamBlueprintChanges({
   content: BlueprintContent;
   identity: ExamIdentity;
 }): Promise<BlueprintChange[] | null> {
-  const current = await findExamBlueprintByKey({
-    identityKey: buildExamIdentityKey(identity),
-    language: identity.language,
-  });
+  const current = await findExamReading(identity);
 
   if (!current) {
     return null;
@@ -130,7 +129,7 @@ async function updateBlueprint({
   current,
   input,
 }: {
-  current: ExamBlueprint;
+  current: ExamReading;
   input: SaveExamBlueprintInput;
 }): Promise<SavedExamBlueprint> {
   const { board, changes, content, next, read, stored } = await prepareUpdatedBlueprint({
@@ -141,7 +140,9 @@ async function updateBlueprint({
   const { blueprint, noticeId } = await db.transaction(async (tx) => {
     await lockExamPlans(tx, { examBlueprintId: current.id });
 
-    const locked = await tx.query.examBlueprints.findFirst({ where: { id: current.id } });
+    const locked = await tx.query.examBlueprints
+      .findFirst({ where: { id: current.id }, with: WITH_EXAM })
+      .then((row) => row && toExamReading(row));
 
     const written = toWrittenContent({
       board,
@@ -152,18 +153,25 @@ async function updateBlueprint({
       read,
     });
 
-    const updated = foundRow(
-      await tx
-        .update(tables.examBlueprints)
-        .set({
-          ...toContentColumns(written),
-          board,
-          sourceId: input.sourceId,
-          ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
-        })
-        .where(eq(tables.examBlueprints.id, current.id))
-        .returning(),
-    );
+    const { country, identityKey, name } = locked ?? current;
+
+    const updated = {
+      ...foundRow(
+        await tx
+          .update(tables.examBlueprints)
+          .set({
+            ...toContentColumns(written),
+            board,
+            sourceId: input.sourceId,
+            ...(changes.length > 0 ? toProvenanceData(input.provenance) : {}),
+          })
+          .where(eq(tables.examBlueprints.id, current.id))
+          .returning(),
+      ),
+      country,
+      identityKey,
+      name,
+    };
 
     await requireExamWording(tx, current.id, {
       captions: input.notice ? [{ kind: "changeNotice", text: input.notice.message }] : [],
@@ -234,24 +242,34 @@ async function keepNoticeUntilExam({
     .where(matching.sources({ id: sourceId, kind: { ne: "upload" } }));
 }
 
-/** A notice read from an upload that was merged into a shared copy meanwhile is saved as that copy. */
-export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<SavedExamBlueprint> {
-  const [sourceId = sent.sourceId] = await followSourceRedirects([sent.sourceId]);
-  const input = { ...sent, sourceId };
-  const identityKey = buildExamIdentityKey(input.identity);
+/** The exam's reading for this job, phase or paper, stored now unless another run just did, or null. */
+function findOrCreateReading(
+  input: SaveExamBlueprintInput,
+  { creates }: { creates: boolean },
+): Promise<{ created: boolean; reading: ExamReading } | null> {
   const { identity } = input;
 
-  const { created, row } = await createOrFindByIdentity({
-    create: () =>
-      db
+  return db.transaction(async (tx) => {
+    const { country, id: examId, identityKey, name } = await lockExam(tx, identity.examId);
+    const stored = await findExamReading({ ...identity, examId }, tx);
+
+    if (stored) {
+      return { created: false, reading: stored };
+    }
+
+    if (!creates) {
+      return null;
+    }
+
+    const row = foundRow(
+      await tx
         .insert(tables.examBlueprints)
         .values({
           board: input.board ?? null,
-          country: identity.country,
-          identityKey,
+          examId,
           language: identity.language,
-          name: identity.name,
           role: identity.role,
+          roleKey: buildRoleKey(identity.role),
           sourceId: input.sourceId,
           ...toLibraryVisibility(identity.ownerId),
           ...toContentColumns({
@@ -260,18 +278,51 @@ export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<S
           }),
           ...toProvenanceData(input.provenance),
         })
-        .returning()
-        .then(foundRow),
-    findExisting: () => findExamBlueprintByKey({ identityKey, language: identity.language }),
+        .returning(),
+    );
+
+    await oweExamPageWords(tx, examId);
+
+    return { created: true, reading: { ...row, country, identityKey, name } };
   });
+}
+
+/** A notice read from an upload that was merged into a shared copy meanwhile is saved as that copy. */
+async function saveReading(
+  sent: SaveExamBlueprintInput,
+  options: { creates: boolean },
+): Promise<SavedExamBlueprint | null> {
+  const [sourceId = sent.sourceId] = await followSourceRedirects([sent.sourceId]);
+  const input = { ...sent, sourceId };
+  const found = await findOrCreateReading(input, options);
+
+  if (!found) {
+    return null;
+  }
+
+  const { created, reading } = found;
 
   const saved = created
-    ? { blueprint: row, changes: [], created: true, movesExamDays: false, noticeId: null }
-    : await updateBlueprint({ current: row, input });
+    ? { blueprint: reading, changes: [], created: true, movesExamDays: false, noticeId: null }
+    : await updateBlueprint({ current: reading, input });
 
   await keepNoticeUntilExam({ blueprint: saved.blueprint, sourceId: input.sourceId });
 
-  revalidateCourseContent([getExamBlueprintCacheTag(saved.blueprint.id)]);
+  revalidateCourseContent([
+    getExamBlueprintCacheTag(saved.blueprint.id),
+    ...(created ? [getExamCacheTag(saved.blueprint.examId)] : []),
+  ]);
 
   return saved;
+}
+
+export async function saveExamBlueprint(sent: SaveExamBlueprintInput): Promise<SavedExamBlueprint> {
+  return foundRow((await saveReading(sent, { creates: true })) ?? undefined);
+}
+
+/** A stored reading's notice, read again. Null when the reading was merged into another meanwhile. */
+export function updateExamBlueprint(
+  sent: SaveExamBlueprintInput,
+): Promise<SavedExamBlueprint | null> {
+  return saveReading(sent, { creates: false });
 }

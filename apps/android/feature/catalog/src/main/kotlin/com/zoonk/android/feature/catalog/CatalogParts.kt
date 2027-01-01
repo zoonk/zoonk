@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -54,11 +55,13 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.components.ForwardIcon
+import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.NumberKeys
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.PickKeyOptions
 import com.zoonk.android.ui.components.ReadingText
+import com.zoonk.android.ui.components.cardColor
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
@@ -73,6 +76,8 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CatalogFirstQuestion
 import com.zoonk.api.models.CatalogTryLesson
+import com.zoonk.api.models.ExamPage
+import com.zoonk.api.models.ExamPageJob
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -232,70 +237,132 @@ internal fun StartActions(
     courseId: String,
     modifier: Modifier = Modifier,
     chapterId: String? = null,
+    exam: ExamPage? = null,
     note: String? = null,
     showTryLesson: Boolean = false,
     secondary: Boolean = false,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
-    val goal = summary.value?.goalOnCourse(courseId)
+    val goals = summary.value?.goalsOnCourse(courseId).orEmpty()
+    val goal = goals.firstOrNull()
     val follows = goal != null
+    // Someone whose plan names none of these jobs has one that stands for them all.
+    val jobs =
+        exam?.jobStarts.orEmpty().let { starts ->
+            if (goals.isEmpty() || starts.any { job -> goals.any { it.examJobId == job.id } }) starts else emptyList()
+        }
     val visitorNote = if (isVisitor(app)) stringResource(R.string.catalog_start_free) else null
     val saving by app.goalSwitch.saving.collectAsStateWithLifecycle()
     val continuing = LocalCatalogContinuation.current
+    val continuePlan: (LearnerSummaryGoal) -> Unit = {
+        when (val next = courseContinue(it)) {
+            is CourseContinue.Setup -> navigator.open(AppRoute.GoalSetup(next.goalId))
+            CourseContinue.Learn -> navigator.showRoot(AppTab.Learn)
+            is CourseContinue.Switch -> continuing.switchTo(next.goalId)
+        }
+    }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val start: () -> Unit = {
-                when (val next = goal?.let(::courseContinue)) {
-                    null -> {
-                        navigator.open(
-                            AppRoute.CourseStart(courseId = courseId, chapterId = chapterId),
-                        )
+        if (jobs.isEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val start: () -> Unit = {
+                    if (goal == null) {
+                        navigator.open(AppRoute.CourseStart(courseId = courseId, chapterId = chapterId))
+                    } else {
+                        continuePlan(goal)
                     }
+                }
 
-                    is CourseContinue.Setup -> {
-                        navigator.open(AppRoute.GoalSetup(next.goalId))
-                    }
+                val target =
+                    Modifier.pageStart().layoutTarget(
+                        if (goal ==
+                            null
+                        ) {
+                            "course-start:$courseId:${chapterId.orEmpty()}"
+                        } else {
+                            "goal:${goal.id}"
+                        },
+                    )
+                val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
+                if (secondary) {
+                    OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
+                } else {
+                    Button(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
+                }
 
-                    CourseContinue.Learn -> {
-                        navigator.showRoot(AppTab.Learn)
-                    }
-
-                    is CourseContinue.Switch -> {
-                        continuing.switchTo(next.goalId)
+                if (showTryLesson) {
+                    val scope = rememberCoroutineScope()
+                    val showBlock = LocalShowBlock.current
+                    OutlinedButton(onClick = { scope.launch { showBlock("try") } }) {
+                        Text(stringResource(R.string.catalog_try_lesson))
                     }
                 }
             }
+        }
 
-            val target =
-                Modifier.pageStart().layoutTarget(
-                    if (goal ==
-                        null
-                    ) {
-                        "course-start:$courseId:${chapterId.orEmpty()}"
-                    } else {
-                        "goal:${goal.id}"
-                    },
-                )
-            val label = stringResource(if (follows) R.string.catalog_continue_plan else R.string.catalog_start_course)
-            if (secondary) {
-                OutlinedButton(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
-            } else {
-                Button(onClick = start, modifier = target, busy = saving, trailingIcon = ForwardIcon) { Text(label) }
-            }
-
-            if (showTryLesson) {
-                val scope = rememberCoroutineScope()
-                val showBlock = LocalShowBlock.current
-                OutlinedButton(onClick = { scope.launch { showBlock("try") } }) { Text(stringResource(R.string.catalog_try_lesson)) }
+        if (exam != null && jobs.isNotEmpty()) {
+            JobStarts(exam, jobs, goals, Modifier.pageStart()) { job ->
+                val started = goals.find { it.examJobId == job.id }
+                when {
+                    started == null -> navigator.open(AppRoute.CourseStart(courseId, job = job.name))
+                    !saving -> continuePlan(started)
+                }
             }
         }
 
         (note ?: visitorNote)?.let {
             ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/**
+ * An exam's jobs, phases or papers, each started from a card by its name, with its own day under it when they differ.
+ * The ones the learner has a plan for continue it.
+ */
+@Composable
+private fun JobStarts(
+    exam: ExamPage,
+    jobs: List<ExamPageJob>,
+    goals: List<LearnerSummaryGoal>,
+    modifier: Modifier = Modifier,
+    onOpen: (ExamPageJob) -> Unit,
+) {
+    Column(modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        jobs.forEach { job ->
+            val studied = goals.any { it.examJobId == job.id }
+            OutlinedCard(
+                onClick = { onOpen(job) },
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = if (studied) MaterialTheme.colorScheme.surfaceContainerHigh else cardColor,
+            ) {
+                Row(
+                    Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(job.name, style = MaterialTheme.typography.titleMedium)
+                        val note =
+                            when {
+                                studied -> stringResource(R.string.catalog_continue_plan)
+                                exam.examDate == null -> examDay(job.examDate, job.examDateExpected)
+                                else -> null
+                            }
+                        note?.let {
+                            Text(
+                                it,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                    ListRowChevron()
+                }
+            }
         }
     }
 }

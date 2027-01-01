@@ -57,10 +57,10 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
           course.isPublished ? "Published" : "Hidden from learners",
           course.visibility === "private" && "Private",
           course.isTraining && "Offered to teachers",
-          course.examBlueprint && {
+          course.exam && {
             content: (
-              <Link className={LINK_CLASS} href={`/exams/${course.examBlueprint.id}`}>
-                {course.examBlueprint.name}
+              <Link className={LINK_CLASS} href={`/exams/${course.exam.id}`}>
+                {course.exam.name}
               </Link>
             ),
             key: "exam",
@@ -71,7 +71,7 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
       />
 
       <AdminDetailBody>
-        {!course.examBlueprint && (
+        {!course.exam && (
           <Suspense fallback={<AdminSectionSkeleton description />}>
             <CourseCurriculum courseId={course.id} />
           </Suspense>

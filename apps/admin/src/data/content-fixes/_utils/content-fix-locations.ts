@@ -1,4 +1,5 @@
 import "server-only";
+import { examName } from "@/lib/exam-name";
 import { listItemNames } from "@zoonk/core/schools/library/shared-items";
 import { type ContentFixUnit, db } from "@zoonk/db";
 import { getMainPageUrl } from "@zoonk/utils/url";
@@ -166,8 +167,9 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
       where: { id: { in: idsOf(units, "source") } },
     }),
     db.query.examBlueprints.findMany({
-      columns: { id: true, language: true, name: true },
+      columns: { id: true, language: true, role: true },
       where: { id: { in: idsOf(units, "examBlueprint") } },
+      with: { exam: { columns: { name: true } } },
     }),
     db.query.mediaAssets.findMany({
       columns: { alt: true, id: true, language: true },
@@ -190,7 +192,7 @@ async function loadShared(units: readonly Unit[]): Promise<[string, ContentFixLo
   return [
     ...skills.map((row) => ({ ...row, title: row.name })),
     ...sources,
-    ...exams.map((row) => ({ ...row, title: row.name })),
+    ...exams.map((row) => ({ ...row, title: examName(row) })),
     ...assets.map((row) => ({ ...row, title: row.alt ?? "Media asset" })),
     ...sets.map((row) => ({ ...row, title: "Question set" })),
     ...maps.map((row) => ({ ...row, title: `Mind map “${row.title}”` })),

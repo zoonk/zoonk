@@ -54,6 +54,13 @@ Account repairs
                                            publishing their page ("preview"). With --apply, clear
                                            it, so they're asked again. Never prints the year.
 
+Exam repairs
+  staff repair-duplicate-exam <copyExamId> <keptExamId> [--apply]
+                                           One exam stored under two names: what each has, the
+                                           jobs both have and how many learners would move. With
+                                           --apply, merge the copy into the kept one, as Admin's
+                                           "Merge into another exam" does. It can't be undone.
+
 Release repairs
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.

@@ -16,7 +16,7 @@ export function isCourseContentTag(tag: string): boolean {
     tag === COURSE_LIST_CACHE_TAG ||
     tag === BRAND_LIST_CACHE_TAG ||
     tag === SCHOOL_LIBRARY_CACHE_TAG ||
-    /^(?:course|course-curriculum|site|exam-blueprint|library-chapter|library-lesson):[a-zA-Z0-9-]+$/u.test(
+    /^(?:course|course-curriculum|site|exam|exam-blueprint|library-chapter|library-lesson):[a-zA-Z0-9-]+$/u.test(
       tag,
     ) ||
     /^(?:site-host|course-route):[a-f0-9]{64}$/u.test(tag)

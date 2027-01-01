@@ -6,6 +6,7 @@ import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cl
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as loadCurricula } from "./curricula/route";
+import { POST as repairDuplicateExam } from "./duplicate-exam-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -34,6 +35,16 @@ const exampleMap = {
 
 const routes = [
   { call: () => getModels(), path: "/staff/models" },
+  {
+    call: () =>
+      repairDuplicateExam(
+        staffRequest({
+          body: { copyId: randomUUID(), keptId: randomUUID() },
+          path: "/staff/duplicate-exam-repair",
+        }),
+      ),
+    path: "/staff/duplicate-exam-repair",
+  },
   {
     call: () =>
       repairExamReading(

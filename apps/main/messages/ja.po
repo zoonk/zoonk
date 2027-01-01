@@ -2655,6 +2655,7 @@ msgid "Search courses"
 msgstr "コースを検索"
 
 #: src/components/catalog-site/course-bar.tsx
+#: src/components/catalog/course-progress.tsx
 msgctxt "qOX_mN"
 msgid "Start course"
 msgstr "コースを始める"
@@ -2852,16 +2853,16 @@ msgctxt "marketing.g7SO0E"
 msgid "Written for <em>where you are.</em>"
 msgstr "今の自分に合わせて<em>作られたレッスン。</em>"
 
+#. An exam's probable date, which its organizer can still move.
+#: src/components/catalog-site/exam-day.tsx
+msgctxt "marketing.ggLQ85"
+msgid "Expected {date}"
+msgstr "予定日：{date}"
+
 #: src/components/catalog-site/exam-facts.tsx
 msgctxt "marketing.xuAlmp"
 msgid "Exam date"
 msgstr "試験日"
-
-#. An exam's probable date, which its organizer can still move.
-#: src/components/catalog-site/exam-facts.tsx
-msgctxt "marketing.ggLQ85"
-msgid "Expected {date}"
-msgstr "予定日：{date}"
 
 #. Before the name of the organization that runs an exam.
 #: src/components/catalog-site/exam-facts.tsx
@@ -2896,16 +2897,16 @@ msgctxt "marketing.R9RxR-"
 msgid "{count, plural, one {Show # more} other {Show # more}}"
 msgstr "{count, plural, other {さらに#件表示}}"
 
-#: src/components/catalog-site/exam-syllabus.tsx
-msgctxt "marketing.4xVQux"
-msgid "What’s on the exam"
-msgstr "試験の出題科目"
-
 #. Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.
 #: src/components/catalog-site/exam-syllabus.tsx
 msgctxt "marketing.-8fX-k"
 msgid "Official guide"
 msgstr "試験要項"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.4xVQux"
+msgid "What’s on the exam"
+msgstr "試験の出題科目"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

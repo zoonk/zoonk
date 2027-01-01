@@ -196,6 +196,7 @@ async function moveOwnedRows({ guestUserId, transaction, userId }: GuestLinkCont
       .where(matching.mediaAssets(ownedByGuest)),
     transaction.update(tables.mindMaps).set(ownedByAccount).where(matching.mindMaps(ownedByGuest)),
     transaction.update(tables.sources).set(ownedByAccount).where(matching.sources(ownedByGuest)),
+    transaction.update(tables.exams).set(ownedByAccount).where(matching.exams(ownedByGuest)),
     transaction
       .update(tables.examBlueprints)
       .set(ownedByAccount)
