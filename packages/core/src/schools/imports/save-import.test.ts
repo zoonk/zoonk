@@ -1317,10 +1317,8 @@ describe("moving language classes from Duolingo", () => {
     });
 
     const reports = [{ names: ["Mia Wong", "Leo Park"], room: "Spanish 1" }];
-    const importIds = [
-      await bringReports(schoolId, reports),
-      await bringReports(schoolId, reports),
-    ];
+    const one = await bringReports(schoolId, reports);
+    const other = await bringReports(schoolId, reports);
 
     await Promise.all(
       [one, other].map((importId) =>
