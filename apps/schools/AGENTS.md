@@ -37,12 +37,11 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - **A full-screen task sits beside `(app)`,** with a layout that imports `utilities.css` and wraps `AppMessages` and `SchoolProviders`.
 - **The public site says only what the app does today.** A PR that changes what people in a school do updates these pages too, and each sentence on `/safety` is true of the code and tested. Nothing that starts switched off is sold there, and what a country doesn't have (cards to hold up, an official exam) is left out of its language's pages (`src/components/site/own-place.ts`).
 - **Prices are Stripe's** (`getPrices` in core), never typed in a page. The visitor's location picks the currency: the proxy serves a static copy of `/` and `/pricing` for each. No other public page names an amount or a discount.
-- **Say what a school gets,** never how it's made.
 - **The pages' pictures** are the studio's `school-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site schools --base http://127.0.0.1:5199`.
 - **Read the session inside a `Suspense`,** never in a layout or at a page's top. A page nobody signed in to shows `SignInGate` under its title. A cookie, header or parameter a page reads is named in the root layout's `instant` sample.
 - **Pages are made of `components/look`:** a class's circle, the cover, doors, faces to open (`StudentWall`) or tap (`FaceGrid`).
-- **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
-- **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
+- **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([offline](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
+- **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
 - **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show everyone the answer". That phone plays a lesson on it (`countBeats`).
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
@@ -60,7 +59,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
 - **A student's change goes to a route** (`api/student-work`), so a page left open through a release can still save.
 - **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. `getSchoolWords` names marks, terms and report cards. Its language is its own (`InLanguage`).
-- **A table somebody downloads is a spreadsheet** (`src/lib/workbook`), since a CSV's commas open as one column in many countries' Excel. A column is made with its heading, its kind and its meaning, which the file's first tab explains. Open a new one in LibreOffice: a file our tests read whole was refused there.
+- **Downloads are spreadsheets** ([workbook](src/lib/workbook/AGENTS.md)).
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Anything else asks for the code first.
 - **Everything a family reads can be heard** (`ReadAloudButton`, in the phone's own voice). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
