@@ -187,6 +187,12 @@ export function ClassCover({
     );
   }
 
+  const isToWrite =
+    !isKept &&
+    step !== "attendance" &&
+    meeting.plans.length === 0 &&
+    coming?.lesson?.isWritten === false;
+
   const startsClass = isKept ? null : (
     <StartClass
       coming={coming}
@@ -218,7 +224,7 @@ export function ClassCover({
           })}
         </Line>
       }
-      note={isUnsent && <SavedOnPhone />}
+      note={isUnsent ? <SavedOnPhone /> : isToWrite && t("Takes about 10 minutes")}
       picture={picture}
       title={title ?? name}
     />
@@ -238,6 +244,7 @@ export function NextClassCover({
   nameClass: NameClass;
   school: School | null;
 }) {
+  const t = useExtracted();
   const locale = useAppLocale();
   const showWhen = useWhen();
   const { languages, lesson, subjectName, time } = coming;
@@ -256,6 +263,7 @@ export function NextClassCover({
           })}
         </Line>
       }
+      note={lesson && !lesson.isWritten && t("Takes about 10 minutes")}
       picture={lesson?.picture ?? getSubjectPicture(coming)}
       title={lesson?.title ?? name}
     />
