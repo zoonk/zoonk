@@ -3,6 +3,7 @@ import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { type MarkdownTable, readMarkdownTables } from "@zoonk/utils/markdown-table";
 import { findLanguage } from "../../library/activities/programs/program-languages";
 import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
+import { toLineRuns } from "../material/line-runs";
 import { type CodeBlock, type ScreenOf } from "./draft-contract";
 
 type CodeParts = Pick<ScreenOf<"code">, "blocks" | "fixes" | "text" | "why">;
@@ -25,22 +26,25 @@ const OUTPUT = "text";
 const COMMANDS = "bash";
 const SHORTEST_FENCE = 3;
 
+const dropBlankEnd = (code: string) => code.replace(/\n+$/u, "");
+
 /** Longer than any run of backticks inside, so code that has a fence of its own stays whole. */
 function fence(info: string, code: string): string {
   const longest = Math.max(0, ...[...code.matchAll(/`+/gu)].map(([run]) => run.length));
   const marks = "`".repeat(Math.max(SHORTEST_FENCE, longest + 1));
-  return `${marks}${info}\n${code.replace(/\n+$/u, "")}\n${marks}`;
+  return `${marks}${info}\n${dropBlankEnd(code)}\n${marks}`;
 }
 
 const toRange = ({ from, to }: LineRange) => (from === to ? String(from) : `${from}-${to}`);
 
 function writeFile({ code, language, marked, name }: Extract<CodeBlock, { type: "file" }>): string {
   const title = name.replaceAll('"', "").trim();
+  const runs = toLineRuns(marked, dropBlankEnd(code).split("\n").length);
 
   const info = [
     language.trim(),
     title && `title="${title}"`,
-    marked.length > 0 && `{${marked.map((range) => toRange(range)).join(",")}}`,
+    runs.length > 0 && `{${runs.map((run) => toRange(run)).join(",")}}`,
   ];
 
   return fence(info.filter(Boolean).join(" "), code);

@@ -14,12 +14,12 @@ const REQUEST = `curl -X POST http://localhost:3000/api/feedback \\
 const PARTS: Parts = {
   blocks: [
     {
-      code: "export async function GET() {\n  return Response.json({ ok: true });\n}",
+      code: "export async function GET() {\n  return Response.json({ ok: true });\n}\n\nexport const runtime = 'edge';\nexport const maxDuration = 30;",
       id: "0",
       language: "ts",
       marked: [
         { from: 2, to: 2 },
-        { from: 4, to: 6 },
+        { from: 5, to: 6 },
       ],
       name: "app/api/route.ts",
       type: "file",
@@ -67,6 +67,23 @@ describe("a screen of code as the text it plays", () => {
 
     expect(readCodeText(text)).toStrictEqual(PARTS);
     expect(hasOnlyCodeParts(text)).toBe(true);
+  });
+
+  it("marks only lines the file has, in its order, so no screen folds one away", () => {
+    const file = {
+      code: "1\n2\n3\n4\n5\n6\n",
+      id: "0",
+      language: "ts",
+      marked: [
+        { from: 5, to: 40 },
+        { from: 3, to: 1 },
+        { from: 2, to: 3 },
+      ],
+      name: "",
+      type: "file" as const,
+    };
+
+    expect(writeCodeText({ ...PARTS, blocks: [file] }, "en")).toContain("```ts {2-3,5-6}\n1\n");
   });
 
   it("is nothing for words alone", () => {

@@ -3,6 +3,7 @@ import { type LineRange } from "@zoonk/utils/code-fence";
 import { type CodeBlock } from "../lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "../lessons/page-lesson-limits";
 import { type SaidIn, saysCode } from "./check-made-up";
+import { toLineRuns } from "./line-runs";
 import { markNewLines } from "./mark-new-lines";
 import { GAP, type MaterialBlock } from "./material-contract";
 
@@ -18,34 +19,18 @@ export type KnownBlocks = {
 const RANGE = /(?<from>\d+)(?:\s*-\s*(?<to>\d+))?/gu;
 
 function readRanges(written: string, lineCount: number): LineRange[] {
-  return [...written.matchAll(RANGE)]
-    .map(({ groups }) => {
-      const from = Math.max(1, Number(groups?.from));
-      return { from, to: Math.min(lineCount, Number(groups?.to ?? from)) };
-    })
-    .filter(({ from, to }) => from <= to)
-    .toSorted((one, other) => one.from - other.from);
-}
+  const ranges = [...written.matchAll(RANGE)].map(({ groups }) => ({
+    from: Number(groups?.from),
+    to: Number(groups?.to ?? groups?.from),
+  }));
 
-/** `4-6,7` is one run, so nothing says that lines were left out between them. */
-function joinRanges(ranges: readonly LineRange[]): LineRange[] {
-  return ranges.reduce<LineRange[]>((joined, range) => {
-    const last = joined.at(-1);
-
-    if (last && range.from <= last.to + 1) {
-      last.to = Math.max(last.to, range.to);
-    } else {
-      joined.push({ ...range });
-    }
-
-    return joined;
-  }, []);
+  return toLineRuns(ranges, lineCount);
 }
 
 /** The lines named, copied from the block, and where each now is. */
 function copyLines(code: string, written: string): { code: string; moveTo: Map<number, number> } {
   const lines = code.split("\n");
-  const asked = joinRanges(readRanges(written, lines.length));
+  const asked = readRanges(written, lines.length);
   const ranges = asked.length > 0 ? asked : [{ from: 1, to: lines.length }];
   const copied: string[] = [];
   const moveTo = new Map<number, number>();
@@ -71,7 +56,7 @@ function moveRanges(
   ranges: readonly LineRange[],
   moveTo: ReadonlyMap<number, number>,
 ): LineRange[] {
-  return joinRanges(
+  return toLineRuns(
     ranges
       .flatMap((range) => listLines(range))
       .flatMap((line) => moveTo.get(line) ?? [])
@@ -94,12 +79,12 @@ function toFile(shows: Shows, block: MaterialBlock, { earlier, said }: KnownBloc
   const name = block.name || (file && saysCode(said, file) ? file : "");
   const shared = { id: "", language: block.language, name, type: "file" } as const;
   const count = block.code.split("\n").length;
-  const part = joinRanges(readRanges(shows.lines, count));
+  const part = readRanges(shows.lines, count);
   const isPart = part.length > 0 && part.flatMap((range) => listLines(range)).length < count;
   const marked = readRanges(shows.marked, count);
 
   if (shows.isPart && count <= PAGE_LESSON_LIMITS.codeLines) {
-    return { ...shared, ...markAround(block.code, isPart ? part : joinRanges(marked)) };
+    return { ...shared, ...markAround(block.code, isPart ? part : marked) };
   }
 
   if (isPart && count <= PAGE_LESSON_LIMITS.codeLines) {
@@ -120,7 +105,7 @@ function toFile(shows: Shows, block: MaterialBlock, { earlier, said }: KnownBloc
     marked:
       before && before.number !== block.number
         ? markNewLines({ after: block.code, before: before.code })
-        : joinRanges(marked),
+        : marked,
   };
 }
 
