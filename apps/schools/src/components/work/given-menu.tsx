@@ -1,7 +1,7 @@
 "use client";
 
 import { getClassWorkPath, getShowLessonPath } from "@/lib/school-paths";
-import { takeBackWork } from "@/lib/work/take-back-work";
+import { takeBackWork } from "@/lib/undo";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";

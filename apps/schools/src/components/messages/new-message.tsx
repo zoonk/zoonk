@@ -2,11 +2,8 @@
 
 import { Choices } from "@/components/app/choices";
 import { getSentMessagePath, getTalkPath } from "@/lib/family-paths";
-import {
-  sendMessageAction,
-  sendToSchoolAction,
-  takeBackMessageAction,
-} from "@/lib/message-actions";
+import { sendMessageAction, sendToSchoolAction } from "@/lib/message-actions";
+import { undo } from "@/lib/undo";
 import { useChange } from "@/lib/use-change";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS } from "@zoonk/core/schools/messages/message-asks";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -17,7 +14,6 @@ import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { safeAsync } from "@zoonk/utils/error";
 import {
   CameraIcon,
   CheckIcon,
@@ -251,9 +247,9 @@ export function NewMessage({
   };
 
   const takeBack = async (deliveryId: string) => {
-    const { data } = await safeAsync(() => takeBackMessageAction({ deliveryId }));
+    const answer = await undo("takeBackMessage", { deliveryId });
 
-    if (data?.status === "ready") {
+    if (answer?.status === "ready") {
       router.push("/messages");
       router.refresh();
     } else {

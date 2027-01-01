@@ -1,8 +1,8 @@
 "use client";
 
 import { getClassPath } from "@/lib/school-paths";
+import { takeBackWork } from "@/lib/undo";
 import { useSentKey } from "@/lib/use-sent-key";
-import { takeBackWork } from "@/lib/work/take-back-work";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
