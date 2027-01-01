@@ -33,6 +33,7 @@ internal object CompanyLessonFixtures {
             kind = CompanyCourse.Kind.HOW_TO,
             language = "en",
             line = "A small program that sends every invoice, reminds late customers and tells you who paid.",
+            needs = "You need Node.js and a free Marlowick account.",
             product = BrandCourseProduct(id("Marlowick"), "Marlowick", "marlowick"),
             slug = "send-invoices",
             title = "Send invoices from your own code",

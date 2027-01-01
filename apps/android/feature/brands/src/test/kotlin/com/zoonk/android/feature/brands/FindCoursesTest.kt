@@ -167,6 +167,7 @@ class FindCoursesTest {
         kind = CompanyCourse.Kind.HOW_TO,
         language = "en",
         line = null,
+        needs = null,
         product = lumen,
         slug = title,
         title = title,

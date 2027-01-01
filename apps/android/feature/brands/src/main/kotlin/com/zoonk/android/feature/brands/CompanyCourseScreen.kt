@@ -144,6 +144,13 @@ private fun CourseHeader(
 ) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     PageTitleRow(course.title)
     course.line?.let { ReadingText(it, Modifier.widthIn(max = BRAND_COLUMN_WIDTH), style = MaterialTheme.typography.bodyLarge) }
+    course.needs?.let {
+        ReadingText(
+            it,
+            Modifier.widthIn(max = BRAND_COLUMN_WIDTH),
+            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+        )
+    }
     CourseMeter(progress, Modifier.padding(top = 4.dp))
 }
 
