@@ -111,15 +111,12 @@ function Booked({
 
 function DayTimes({
   id: groupId,
-  isPlaceShown,
   onPick,
   picked,
   timeZone,
   times,
 }: {
   id: string;
-  /** Said here where the teacher's other times are somewhere else. */
-  isPlaceShown: boolean;
   onPick: (id: string) => void;
   picked: string | null;
   timeZone: string;
@@ -131,10 +128,9 @@ function DayTimes({
 
   return (
     <div aria-labelledby={groupId} className="flex flex-col gap-3" role="group">
-      <div className="flex flex-col gap-1" id={groupId}>
-        <span className="text-base font-medium">{first && show(first.startsAt).day}</span>
-        {isPlaceShown && first && <MeetingPlace how={first.how} place={first.place} />}
-      </div>
+      <span className="text-base font-medium" id={groupId}>
+        {first && show(first.startsAt).day}
+      </span>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {times.map(({ id, startsAt }) => (
           <Button
@@ -153,7 +149,27 @@ function DayTimes({
   );
 }
 
-/** How and where, then the times still free by day. One tap picks and one books. */
+/** Everything a teacher offered in one place, or one way: that first, then its hours by day. */
+function PlaceTimes({ id, timeZone, times, ...picking }: React.ComponentProps<typeof DayTimes>) {
+  const [first] = times;
+
+  const days = Map.groupBy(times, ({ startsAt }) =>
+    getIsoDay({ now: new Date(startsAt), timeZone }),
+  );
+
+  return (
+    <div aria-labelledby={id} className="flex flex-col gap-5" role="group">
+      <div id={id}>
+        {first && <MeetingPlace className="text-lg" how={first.how} place={first.place} />}
+      </div>
+      {[...days].map(([day, own]) => (
+        <DayTimes id={`${id}-${day}`} key={day} timeZone={timeZone} times={own} {...picking} />
+      ))}
+    </div>
+  );
+}
+
+/** The times still free, by how and where they happen. One tap picks and one books. */
 export function OfferedTimes({
   busy,
   onBook,
@@ -171,29 +187,18 @@ export function OfferedTimes({
 }) {
   const t = useExtracted();
 
-  const toPlace = ({ how, place }: Times["times"][number]) => JSON.stringify([how, place]);
-  const [first] = times;
-  const isOnePlace = new Set(times.map((time) => toPlace(time))).size === 1;
-
-  const days = Map.groupBy(
-    times,
-    (time) => `${getIsoDay({ now: new Date(time.startsAt), timeZone })} ${toPlace(time)}`,
-  );
+  const places = Map.groupBy(times, ({ how, place }) => JSON.stringify([how, place]));
 
   return (
-    <div className="flex flex-col gap-6">
-      {isOnePlace && first && (
-        <MeetingPlace className="text-lg" how={first.how} place={first.place} />
-      )}
-      {[...days].map(([day, own], index) => (
-        <DayTimes
-          id={`times-${index}`}
-          isPlaceShown={!isOnePlace}
-          key={day}
+    <div className="flex flex-col gap-8">
+      {[...places].map(([where, there], index) => (
+        <PlaceTimes
+          id={`place-${index}`}
+          key={where}
           onPick={onPick}
           picked={picked}
           timeZone={timeZone}
-          times={own}
+          times={there}
         />
       ))}
       {/* oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button: it books the time picked right over it. */}
