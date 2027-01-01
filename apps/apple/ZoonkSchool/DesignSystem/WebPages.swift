@@ -16,7 +16,7 @@ enum WebAddress {
   }
 }
 
-private struct OutsideMark: View {
+struct OutsideMark: View {
   var body: some View { Image(systemName: "arrow.up.right.square") }
 }
 

@@ -38,8 +38,8 @@ struct ZoonkSchoolUITests {
     look("town-1-schools")
 
     try pick("Alder Elementary")
-    try #require(app.staticTexts["Dana Whitlock"].waitForExistence(timeout: 10))
-    #expect(app.staticTexts["here, in the 9 classes counted so far"].exists)
+    try #require(app.buttons["Call Dana Whitlock"].waitForExistence(timeout: 10))
+    #expect(app.staticTexts["201 of 212 here"].exists)
     #expect(app.buttons["Email Dana Whitlock"].exists)
     look("town-2-school")
   }

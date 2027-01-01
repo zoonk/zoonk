@@ -73,8 +73,10 @@ private struct TalkView: View {
               } ?? title,
               art: talk.other.map { .faces([FacePerson(id: $0.id, initials: $0.initials)]) })
           } about: {
+            let schools = sessions.current?.who.schools ?? []
             About(
-              talk: talk, school: sessions.current?.who.schools.first { $0.id == talk.schoolId })
+              talk: talk,
+              school: schools.count > 1 ? schools.first { $0.id == talk.schoolId } : nil)
           }
 
           if let question {
@@ -147,6 +149,7 @@ private struct About: View {
         }
         .buttonStyle(.plain)
       }
+      // For whoever has more than one.
       if let school { SchoolLine(school: school) }
     }
   }

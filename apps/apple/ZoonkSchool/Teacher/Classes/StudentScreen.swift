@@ -294,32 +294,28 @@ private struct StudentPartScreen: View {
         ) { family in
           if let person = person.value {
             Family(family: family, person: person)
-            Talks(person: person)
           }
         }
       case .notes:
         StudentPartList(read: store.notes[page.personID], title: page.part.title, others: [person])
         {
           Notes(read: $0)
-        }
-        .toolbar {
-          if person.value?.student.may.writeNotes == true,
-            let read = store.notes[page.personID].value
-          {
-            ToolbarItem(placement: .topBarTrailing) {
-              Button {
-                notes.start(
-                  .init(
-                    personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init),
-                    hasFamilies: read.hasFamilies))
-              } label: {
-                Label {
-                  Text("Add a note", tableName: "Teacher")
-                } icon: {
-                  Image(systemName: "plus")
-                }
+        } action: { read in
+          if person.value?.student.may.writeNotes == true {
+            Button {
+              notes.start(
+                .init(
+                  personID: page.personID, name: page.name, kinds: read.kinds.map(NoteKind.init),
+                  hasFamilies: read.hasFamilies))
+            } label: {
+              Label {
+                Text("Add a note", tableName: "Teacher")
+              } icon: {
+                Image(systemName: "plus")
               }
             }
+            .buttonStyle(.outline)
+            .besideTitle()
           }
         }
       case .work:
@@ -343,18 +339,20 @@ private struct StudentPartScreen: View {
 }
 
 /// One read under its name. What else the page needs never holds it back.
-private struct StudentPartList<Value: Equatable & Sendable, Content: View>: View {
+private struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>: View {
   let read: Resource<Value>
   let title: LocalizedStringResource
   var others: [any CachedResource] = []
   @ViewBuilder let content: (Value) -> Content
+  /// At the end of the title.
+  @ViewBuilder let action: (Value) -> Action
 
   var body: some View {
     Group {
       switch read.state {
       case .loaded(let value):
         ZoonkList {
-          Section { PageHeader(title) }
+          Section { PageHeader(title) { action(value) } }
           content(value)
         }
       case .failed, .empty: PageNotRead(read)
@@ -362,6 +360,15 @@ private struct StudentPartList<Value: Equatable & Sendable, Content: View>: View
       }
     }
     .loads([read] + others)
+  }
+}
+
+extension StudentPartList where Action == EmptyView {
+  init(
+    read: Resource<Value>, title: LocalizedStringResource, others: [any CachedResource] = [],
+    @ViewBuilder content: @escaping (Value) -> Content
+  ) {
+    self.init(read: read, title: title, others: others, content: content) { _ in EmptyView() }
   }
 }
 
@@ -413,63 +420,53 @@ private struct Knows: View {
     ForEach(learning.subjects, id: \.key) { subject in
       Section {
         ForEach(subject.toLearn, id: \.id) { skill in
-          ListRow(Text(withSigns: skill.name), titleStyle: .body, valuePart: .declared) {
-            RowSymbol("circle.dashed")
-          } trailing: {
-            if let seen, seen.may.giveWork {
-              Link(
-                destination: seen.practice(skill.id, in: subject.key, for: personID)
-              ) {
-                Text("Give practice", tableName: "Teacher").typeStyle(.smallButton)
-              }
-              .buttonStyle(.borderless)
+          if let seen, seen.may.giveWork {
+            Link(destination: seen.practice(skill.id, in: subject.key, for: personID)) {
+              row(skill.name, isGiven: true)
             }
+            .foregroundStyle(.primary)
+          } else {
+            row(skill.name, isGiven: false)
           }
-          .accessibilityElement(children: seen?.may.giveWork == true ? .contain : .ignore)
-          .accessibilityLabel(
-            Text(
-              "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill.name))"
-            ))
         }
       } header: {
-        SectionTitle(
-          Text(
-            verbatim: SchoolSubject.name(
-              subject.name.additionalProperties, in: learning.languages))
-        ) {
-          HStack(spacing: 6) {
-            if subject.known == subject.met { DoneMark() }
+        HStack(spacing: 12) {
+          ArtView(art: .subject(subject.key, languages: learning.languages), side: 36)
+          SectionTitle(
             Text(
-              "Knows \(subject.known) of \(subject.met) skills", tableName: "Teacher",
-              comment: "How many of the skills a student met in one subject they know now.")
+              verbatim: SchoolSubject.name(
+                subject.name.additionalProperties, in: learning.languages))
+          ) {
+            HStack(spacing: 6) {
+              if subject.known == subject.met { DoneMark() }
+              Text(
+                "Knows \(subject.known) of \(subject.met) skills", tableName: "Teacher",
+                comment: "How many of the skills a student met in one subject they know now.")
+            }
+            .typeStyle(.meta)
           }
-          .typeStyle(.meta)
         }
       }
     }
   }
-}
 
-/// What whoever is reading already wrote with this student's family.
-private struct Talks: View {
-  @Environment(SchoolDependencies.self) private var dependencies
-  @Environment(SchoolSessions.self) private var sessions
-
-  let person: SeenPerson
-
-  var body: some View {
-    let own = (dependencies.talks.talks.value ?? []).filter { $0.childIds.contains(person.id) }
-    let school = sessions.current?.who.schools.first { $0.id == person.schoolId }
-
-    if !own.isEmpty {
-      Section {
-        ForEach(own, id: \.id) { talk in
-          TalkLink(talk: talk, about: talk.children, school: school)
+  private func row(_ skill: String, isGiven: Bool) -> some View {
+    ListRow(Text(withSigns: skill), titleStyle: .body, valuePart: .declared) {
+      RowSymbol("circle.dashed")
+    } trailing: {
+      if isGiven {
+        HStack(spacing: 8) {
+          Text("Give practice", tableName: "Teacher").typeStyle(.meta)
+          OutsideMark()
         }
-      } header: {
-        SectionTitle(Text("Messages", tableName: "Teacher"))
+        .foregroundStyle(.mutedForeground)
       }
     }
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(
+      Text(
+        "\(Text("Still learning:", tableName: "Teacher", comment: "Before the name of a skill a student doesn't know yet.")) \(Text(withSigns: skill))"
+      ))
   }
 }
 
@@ -515,22 +512,49 @@ private struct Notes: View {
   }
 }
 
-/// Who takes care of them, and who may pick them up.
+/// Who takes care of them, and who may pick them up. Somebody whoever is reading wrote with opens what
+/// they said.
 private struct Family: View {
+  @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
+  @Environment(SchoolRouter.self) private var router
+
   let family: StudentFamily
   let person: SeenPerson
 
   var body: some View {
+    let talks = (dependencies.talks.talks.value ?? []).filter { $0.childIds.contains(person.id) }
+    let adults = Set(family.map(\.adultId))
+    // What went to a whole class, or is with somebody who isn't on a card.
+    let others = talks.filter { $0.audience != nil || !adults.contains($0.withId ?? "") }
+
     Section {
       if person.student.hears?.isEmpty == true {
         NobodyInFamily(schoolID: person.schoolId).listBlock()
       }
 
-      ForEach(family, id: \.id) { one in
-        ListRow(one.name.full, description: Text(verbatim: words(one))) {
-          PersonFace(
-            person: FacePerson(id: one.adultId, initials: one.name.initials), size: 40)
+      Doors {
+        ForEach(family, id: \.id) { one in
+          let talk = talks.first { $0.audience == nil && $0.withId == one.adultId }
+
+          Door(
+            one.name.full, art: .faces([FacePerson(id: one.adultId, initials: one.name.initials)]),
+            line: words(one),
+            open: talk.map { talk in { router.open(TalkPage(deliveryID: talk.id)) } })
         }
+      }
+      .listBlock()
+    }
+
+    if !others.isEmpty {
+      Section {
+        ForEach(others, id: \.id) { talk in
+          TalkLink(
+            talk: talk, about: talk.children,
+            school: sessions.current?.who.schools.first { $0.id == person.schoolId })
+        }
+      } header: {
+        SectionTitle(Text("Messages", tableName: "Teacher"))
       }
     }
   }
@@ -541,7 +565,7 @@ private struct Family: View {
       one.mayPickUp
         ? String(
           localized: "can pick up", table: "Teacher",
-          comment: "After who somebody is to a student, such as “Mother, can pick up”.") : nil,
-    ].compactMap(\.self).joined(separator: ", ")
+          comment: "After who somebody is to a student, such as “Mother · can pick up”.") : nil,
+    ].compactMap(\.self).joinedFacts()
   }
 }

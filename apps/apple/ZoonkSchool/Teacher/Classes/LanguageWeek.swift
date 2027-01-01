@@ -79,8 +79,6 @@ struct LanguageWeekSection: View {
           .kind(.minutes), title: String(localized: "How many minutes a week?", table: "Teacher"),
           ground: .language, failure: failure
         ) {
-          EmptyView()
-        } fields: {
           AmountTiles(saving: change.running.flatMap { Int($0) }, pick: save)
         } note: {
           Button(action: openMinutes) {

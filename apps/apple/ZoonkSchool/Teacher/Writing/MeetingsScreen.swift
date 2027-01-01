@@ -21,8 +21,8 @@ private struct MeetingsScreen: View {
   let schoolID: String
 
   private let title = LocalizedStringResource(
-    "Meetings", table: "Teacher",
-    comment: "[families] When a teacher meets students' families, one after another.")
+    "When can you meet?", table: "Teacher",
+    comment: "Asks a teacher which hours they can talk with families in.")
 
   private var zone: String {
     sessions.current?.who.schools.first { $0.id == schoolID }?.timeZone ?? TimeZone.gmt.identifier
@@ -151,7 +151,7 @@ private struct MeetingWeek: View {
 
       Grid(horizontalSpacing: 6, verticalSpacing: 6) {
         GridRow {
-          Color.clear.frame(width: 44, height: 1)
+          Color.clear.frame(width: 52, height: 1)
           ForEach(days, id: \.self) { day in
             Text(verbatim: dayWords(day))
               .typeStyle(.meta.weight(.medium))
@@ -165,7 +165,9 @@ private struct MeetingWeek: View {
               .typeStyle(.data)
               .dynamicTypeSize(...DynamicTypeSize.large)
               .foregroundStyle(.mutedForeground)
-              .frame(width: 44, alignment: .leading)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
+              .frame(width: 52, alignment: .leading)
               .padding(.top, 4)
             ForEach(days, id: \.self) { day in
               let one = WeekHour(day: day, hour: hour)
