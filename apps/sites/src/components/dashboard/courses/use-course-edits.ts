@@ -75,9 +75,13 @@ export function useCourseEdits(saved: BrandCourseDetail) {
     });
   }
 
-  /** Whoever opens a published course by its address finds one there. */
-  function isTooFew(leaving: number): boolean {
-    const isThin = Boolean(course.onPage?.isLive) && lessons.length - leaving < MIN_LESSONS;
+  /** Whoever opens a published course by its address finds one there, not a lesson by itself. */
+  function isTooFew(leaving: readonly string[]): boolean {
+    const left = lessons.filter(
+      ({ id, state }) => state.status === "live" && !leaving.includes(id),
+    );
+
+    const isThin = Boolean(course.onPage?.isLive) && left.length < MIN_LESSONS;
 
     if (isThin) {
       showErrorToast(t("A course on your page has two lessons or more. Hide it instead."));
@@ -87,7 +91,7 @@ export function useCourseEdits(saved: BrandCourseDetail) {
   }
 
   function removeChapter(id: string) {
-    const leaving = chapters.find((row) => row.id === id)?.lessons.length ?? 0;
+    const leaving = (chapters.find((row) => row.id === id)?.lessons ?? []).map((row) => row.id);
 
     if (isTooFew(leaving)) {
       return;
@@ -124,7 +128,7 @@ export function useCourseEdits(saved: BrandCourseDetail) {
   function removeLesson({ chapterId, id }: { chapterId: string; id: string }) {
     const isLast = chapters.find((row) => row.id === chapterId)?.lessons.length === 1;
 
-    if (isTooFew(1)) {
+    if (isTooFew([id])) {
       return;
     }
 

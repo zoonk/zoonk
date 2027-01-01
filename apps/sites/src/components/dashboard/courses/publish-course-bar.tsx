@@ -62,7 +62,7 @@ function PublishBar({
     publish({
       message: t("It’s on your page"),
       save: async (keyOf): Promise<PublishAnswer> => {
-        const sends = { courseId, drafts };
+        const sends = { courseId, drafts, lessonIds: lessons.map(({ id }) => id) };
         const answer = await publishCourseAction({ ...sends, requestKey: keyOf(sends) });
 
         // A colleague changed one meanwhile, which this page is drawn with again.

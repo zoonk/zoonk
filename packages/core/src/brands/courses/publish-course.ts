@@ -19,6 +19,8 @@ const inputSchema = z.strictObject({
   courseId: uuidSchema(),
   /** When each draft was saved, as whoever pressed saw it, so nothing goes live that they haven't. */
   drafts: z.record(uuidSchema(), z.iso.datetime()),
+  /** The lessons they saw, in order. */
+  lessonIds: z.array(uuidSchema()),
   requestKey: z.string().min(1).max(MAX_REQUEST_KEY),
 });
 
@@ -32,30 +34,33 @@ export type PublishCourseAnswer =
 type Place = { courseId: string; organizationId: string };
 
 /** The first lesson nobody can publish yet, in the course's order. */
-async function findUnready(place: Place): Promise<{ lessonId: string } | null> {
-  const lessons = await listOutlineLessons(place);
+async function findUnready({
+  lessonIds,
+  organizationId,
+}: {
+  lessonIds: readonly string[];
+  organizationId: string;
+}): Promise<{ lessonId: string } | null> {
+  const states = await readLessonStates({ lessonIds, organizationId });
 
-  const states = await readLessonStates({
-    lessonIds: lessons.map(({ id }) => id),
-    organizationId: place.organizationId,
-  });
-
-  const unready = lessons.find(({ id }) => {
+  const lessonId = lessonIds.find((id) => {
     const state = states.get(id);
     return !state || !isReadyLesson(state);
   });
 
-  return unready ? { lessonId: unready.id } : null;
+  return lessonId ? { lessonId } : null;
 }
 
 /** Each draft of a lesson nobody opens yet goes into its lesson, which nobody finds until the course is there. */
 async function writeDrafts({
   drafts,
-  ...place
-}: Place & { drafts: Record<string, string> }): Promise<PublishAnswer | null> {
-  const { organizationId } = place;
-  const lessons = await listOutlineLessons(place);
-  const lessonIds = lessons.map(({ id }) => id);
+  lessonIds,
+  organizationId,
+}: {
+  drafts: Record<string, string>;
+  lessonIds: readonly string[];
+  organizationId: string;
+}): Promise<PublishAnswer | null> {
   const states = await readLessonStates({ lessonIds, organizationId });
 
   for (const id of lessonIds) {
@@ -128,7 +133,8 @@ export async function publishCourse({
     return read;
   }
 
-  const { drafts, requestKey, ...place } = read.press;
+  const { drafts, lessonIds: seen, requestKey, ...place } = read.press;
+  const { organizationId } = place;
   const course = await findCourse(place);
 
   if (!course) {
@@ -140,13 +146,19 @@ export async function publishCourse({
     return { status: "published" };
   }
 
-  const unready = await findUnready(place);
+  const lessonIds = (await listOutlineLessons(place)).map(({ id }) => id);
+  const unready = await findUnready({ lessonIds, organizationId });
 
   if (unready) {
     return { ...unready, status: "notReady" };
   }
 
-  const stopped = await writeDrafts({ ...place, drafts });
+  // One a colleague added can be a lesson the page hides, which nobody pressed to show.
+  if (lessonIds.join(",") !== seen.join(",")) {
+    return { status: "changed" };
+  }
+
+  const stopped = await writeDrafts({ drafts, lessonIds, organizationId });
 
   if (stopped) {
     return stopped;

@@ -170,7 +170,7 @@ const LESSONS = {
           columns: { lessonId: true },
           with: {
             lesson: {
-              columns: {},
+              columns: { contentStatus: true },
               with: {
                 translations: {
                   columns: { language: true },
@@ -282,9 +282,12 @@ export async function leaveProblem(
   });
 
   const isThin = places.some(({ course: { courseChapters } }) => {
+    // Nobody finds one that isn't written yet.
     const left = courseChapters.flatMap(({ chapter, chapterId }) =>
       chapter.lessons.filter(
-        ({ lessonId }) => !(chapterIds.includes(chapterId) && lessonIds.includes(lessonId)),
+        ({ lesson, lessonId }) =>
+          lesson.contentStatus === "completed" &&
+          !(chapterIds.includes(chapterId) && lessonIds.includes(lessonId)),
       ),
     );
 
