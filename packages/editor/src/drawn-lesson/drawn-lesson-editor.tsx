@@ -153,7 +153,7 @@ function Editor({
   const top = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
   const written = useDrawnDraft({ detail, lessonId: lesson.id, started });
-  const { clear, isChanged, problems, update } = written;
+  const { clear, isChanged, lost, problems, update } = written;
 
   const { publish, publishing, tooLong } = useDrawnPublish({
     detail,
@@ -190,6 +190,17 @@ function Editor({
   return (
     <>
       <div className="flex scroll-mt-28 flex-col gap-8" ref={top}>
+        {lost > 0 && !publishing && (
+          <p className="text-destructive-text text-sm" role="status">
+            {t({
+              description:
+                "Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.",
+              message:
+                "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}",
+              values: { count: lost },
+            })}
+          </p>
+        )}
         <DrawnStrip current={places.indexOf(place)} detail={detail} onPick={go} places={places} />
         <section aria-label={place.name} className="flex flex-col gap-8" key={screen?.id ?? "map"}>
           <div inert={isDropped} className={isDropped ? "opacity-40" : undefined}>
