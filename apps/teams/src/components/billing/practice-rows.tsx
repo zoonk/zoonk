@@ -1,12 +1,11 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/confirm-dialog";
 import { switchUseAction } from "@/lib/billing-actions";
 import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { TEAM_PRICES, toBillCents } from "@zoonk/company-prices/team-amounts";
-import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { Switch } from "@zoonk/ui/components/switch";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import {
   BookOpenIcon,
@@ -17,7 +16,7 @@ import {
   PhoneIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useOptimistic, useState, useTransition } from "react";
+import { useId, useOptimistic, useTransition } from "react";
 import { ValueRow } from "../settings/value-row";
 import { useKindNames } from "./kind-names";
 import { useSave } from "./use-action-press";
@@ -25,11 +24,11 @@ import { useMoney } from "./use-money";
 
 const CALL_MINUTES = 4;
 
-/** A switch. What it costs is said as somebody turns it on. `on` never waits for the server to move. */
+/** What one costs, on or off, beside its switch. `on` never waits for the server to move. */
 function UseRow({
   canTurnOn,
   company,
-  icon: Icon,
+  icon,
   name,
   on,
   price,
@@ -45,23 +44,13 @@ function UseRow({
   what: "calls" | "chats" | "help";
 }) {
   const t = useExtracted();
+  const switchId = useId();
   const [shown, setShown] = useOptimistic(on);
-  const [isAsking, setIsAsking] = useState(false);
   const [, startTransition] = useTransition();
   const { save } = useSave();
 
-  const turn = (next: boolean) =>
-    startTransition(() => {
-      setShown(next);
-      save(() => switchUseAction({ company, on: next, what }));
-    });
-
   const press = (next: boolean) => {
-    if (!next) {
-      turn(false);
-    } else if (canTurnOn) {
-      setIsAsking(true);
-    } else {
+    if (next && !canTurnOn) {
       showErrorToast(
         t({
           description:
@@ -69,35 +58,29 @@ function UseRow({
           message: "Only an owner can turn it on",
         }),
       );
+
+      return;
     }
+
+    startTransition(() => {
+      setShown(next);
+      save(() => switchUseAction({ company, on: next, what }));
+    });
   };
 
   return (
-    <>
-      <SwitchSettingRow
-        checked={shown}
-        label={name}
-        leading={<Icon aria-hidden="true" />}
-        onCheckedChange={press}
-      />
-      {isAsking && (
-        <ConfirmDialog
-          action={t({
-            description: "A button. Turns on practice by phone, by chat or help in a lesson.",
-            message: "Turn it on",
-          })}
-          busy={false}
-          description={price}
-          onClose={() => setIsAsking(false)}
-          onConfirm={() => {
-            setIsAsking(false);
-            turn(true);
-          }}
-          title={name}
-          variant="default"
-        />
-      )}
-    </>
+    <ValueRow
+      className="font-sans"
+      icon={icon}
+      name={
+        <label className="cursor-pointer" htmlFor={switchId}>
+          {name}
+        </label>
+      }
+    >
+      {price}
+      <Switch checked={shown} id={switchId} onCheckedChange={press} />
+    </ValueRow>
   );
 }
 

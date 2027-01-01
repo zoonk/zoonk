@@ -1,5 +1,12 @@
 import "server-only";
-import { type PracticeLine, type PracticeRun, db, eq, tables } from "@zoonk/db";
+import {
+  type PracticeLine,
+  type PracticeRun,
+  type TransactionClient,
+  db,
+  eq,
+  tables,
+} from "@zoonk/db";
 import { MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
 import { everyCompanyDb, systemDb } from "../teams/access/system-db";
 import { FEWEST_PEOPLE, type PersonScores, findHardest } from "../teams/work/same-without-anyone";
@@ -43,16 +50,20 @@ function scorePerson(runs: readonly EndedRun[]): PersonScores {
   );
 }
 
-async function writeForGroup({
-  groupId,
-  now,
-  organizationId,
-}: {
-  groupId: string;
-  now: Date;
-  organizationId: string;
-}): Promise<number> {
-  const client = systemDb(db, organizationId);
+type OneGroup = { groupId: string; now: Date; organizationId: string };
+
+async function writeForGroup(
+  tx: TransactionClient,
+  { groupId, now, organizationId }: OneGroup,
+): Promise<number> {
+  // Every team was found before this. One deleted since, alone or with its company, has nobody here.
+  await tx
+    .select({ id: tables.teamsGroups.id })
+    .from(tables.teamsGroups)
+    .where(eq(tables.teamsGroups.id, groupId))
+    .for("key share");
+
+  const client = systemDb(tx, organizationId);
 
   const members = await client.query.teamsGroupPeople.findMany({
     where: { groupId, person: { leftOn: { isNull: true } } },
@@ -120,7 +131,8 @@ export async function writeTeamTopics({ now }: { now: Date }): Promise<number> {
 
   const written = await groups.reduce<Promise<number>>(
     async (earlier, { id: groupId, organizationId }) =>
-      (await earlier) + (await writeForGroup({ groupId, now, organizationId })),
+      (await earlier) +
+      (await db.transaction((tx) => writeForGroup(tx, { groupId, now, organizationId }))),
     Promise.resolve(0),
   );
 

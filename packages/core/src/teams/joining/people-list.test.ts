@@ -6,6 +6,7 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { describe, expect, it } from "vitest";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { actWhileDeciding } from "../_test-utils/act-while";
 import { get } from "../_test-utils/ask-teams";
 import { WORKBOOK_TYPE, makeWorkbook } from "../_test-utils/make-workbook";
 import { readPeopleText } from "../_test-utils/read-people-text";
@@ -407,6 +408,32 @@ describe("bringing people from a list", () => {
         2,
       );
     });
+  });
+
+  it("invites everybody else when a company is deleted meanwhile", async () => {
+    const [world, deleted] = await Promise.all([makeTeamsWorld(), makeTeamsWorld()]);
+
+    await Promise.all(
+      [world, deleted].map(({ db: client, people }) =>
+        client
+          .update(tables.teamsPeople)
+          .set({ userId: null })
+          .where(eq(tables.teamsPeople.id, people.noah.id)),
+      ),
+    );
+
+    await actWhileDeciding({
+      act: () => oweFirstInvitations(new Date()),
+      decide: ({ db: client }) => client.delete(tables.teamsCompanies),
+      organizationId: deleted.organizationId,
+    });
+
+    await expect(
+      world.db.$count(
+        tables.teamsMessages,
+        matching.teamsMessages({ kind: "invite", personId: world.people.noah.id }),
+      ),
+    ).resolves.toBe(1);
   });
 
   it("writes again to whoever was invited at an email a list puts right, and to nobody who came", async () => {

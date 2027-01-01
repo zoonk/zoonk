@@ -1479,12 +1479,6 @@ msgctxt "7WCdnc"
 msgid "Only an owner can turn it on"
 msgstr "Nur Inhaber des Kontos können das einschalten"
 
-#. A button. Turns on practice by phone, by chat or help in a lesson.
-#: src/components/billing/practice-rows.tsx
-msgctxt "2Oo53q"
-msgid "Turn it on"
-msgstr ""
-
 #. What practicing by phone costs. {price} already says it's an estimate, such as About $0.45.
 #: src/components/billing/practice-rows.tsx
 msgctxt "KtBsUY"

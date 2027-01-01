@@ -127,51 +127,40 @@ test("an owner finds the bill their card didn't pay, and what each part of it ca
   await expect(page.getByText("$18.40", { exact: true }).first()).toBeVisible();
 });
 
-test("what costs money says so as somebody turns it on, and turning it off takes one press", async ({
+test("an owner reads what practice costs beside its switch, and opening subjects to everyone says its price first", async ({
   baseURL,
   context,
   page,
 }) => {
   const company = await openOwnCompany({ baseURL, context });
   const calls = page.getByRole("switch", { name: "Practice by phone" });
-  const asked = page.getByRole("alertdialog", { name: "Practice by phone" });
+  const price = page.getByText(/^About \$0\.\d\d for 4 minutes$/u);
+
+  const expectSaved = (callsOn: boolean) =>
+    expect
+      .poll(() =>
+        db.query.teamsCompanies.findFirst({
+          columns: { callsOn: true },
+          where: { address: company },
+        }),
+      )
+      .toStrictEqual({ callsOn });
 
   await page.goto(`/c/${company}/settings/ai`);
+
+  await expect(price).toBeVisible();
+
   await calls.click();
 
   await expect(calls).not.toBeChecked();
-  await expect(asked).toHaveCount(0);
+  await expect(price).toBeVisible();
 
-  await expect
-    .poll(() =>
-      db.query.teamsCompanies.findFirst({
-        columns: { callsOn: true },
-        where: { address: company },
-      }),
-    )
-    .toStrictEqual({ callsOn: false });
-
+  await expectSaved(false);
   await calls.click();
-
-  await expect(asked.getByText(/^About \$0\.\d\d for 4 minutes$/u)).toBeVisible();
-
-  await asked.getByRole("button", { name: "Cancel" }).click();
-
-  await expect(calls).not.toBeChecked();
-
-  await calls.click();
-  await asked.getByRole("button", { name: "Turn it on" }).click();
 
   await expect(calls).toBeChecked();
 
-  await expect
-    .poll(() =>
-      db.query.teamsCompanies.findFirst({
-        columns: { callsOn: true },
-        where: { address: company },
-      }),
-    )
-    .toStrictEqual({ callsOn: true });
+  await expectSaved(true);
 
   const everyone = page.getByRole("radio", { name: "Everyone" });
 
