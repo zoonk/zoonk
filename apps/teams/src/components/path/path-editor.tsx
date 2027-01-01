@@ -130,7 +130,7 @@ export function PathEditor({
               <h2 className="before:bg-foreground relative flex flex-col gap-4 text-base font-semibold before:size-3 before:rounded-full">
                 <span
                   aria-hidden="true"
-                  className="bg-surface-3 absolute inset-s-4 -inset-e-4 top-[5px] h-0.5 rounded-full forced-color-adjust-none [section:last-child_&]:inset-e-0"
+                  className="bg-surface-3 absolute inset-s-4 inset-e-0 top-[5px] h-0.5 rounded-full forced-color-adjust-none xl:-inset-e-4 xl:[section:last-child_&]:inset-e-0"
                 />
                 {nameOf[part]}
               </h2>
