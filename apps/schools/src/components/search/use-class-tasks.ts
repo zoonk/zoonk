@@ -1,4 +1,4 @@
-import { getClassKeysPath } from "@/lib/class-paths";
+import { getClassKeysPath, getClassReportPath } from "@/lib/class-paths";
 import { getNewMessagePath } from "@/lib/family-paths";
 import {
   getAskPath,
@@ -15,9 +15,11 @@ import {
   getRollPath,
 } from "@/lib/school-paths";
 import { type SearchClass } from "@zoonk/core/schools/ask/open-search";
+import { type Words } from "@zoonk/core/schools/places/place-words-schema";
 import {
   CalendarDaysIcon,
   CalendarOffIcon,
+  ChartColumnIcon,
   ClipboardCheckIcon,
   ClipboardListIcon,
   HandIcon,
@@ -82,50 +84,17 @@ function useWorkNames(hasLessons: boolean): { ask: string; give: string; work: s
     : { ask, give: t("New test"), work: t("Tests") };
 }
 
-/**
- * What's done in one class, by the words people use for it. Each opens its own page with what the sentence
- * said filled in: nothing here changes, sends or prints by itself.
- */
-export function useClassTasks({
-  hasLessons,
-  keepsRecords,
-  staff,
+/** What a class's grades are seen, written and printed on, by what the school's place calls each. */
+function useMarksTasks({
+  said,
+  words,
 }: {
-  hasLessons: boolean;
-  /** Whether it has families to write to and hear from. */
-  keepsRecords: boolean;
-  staff: Known["staff"];
-}): ClassTask[] {
+  said: ReturnType<typeof useClassWords>;
+  words: Words | null;
+}): (ClassTask | null)[] {
   const t = useExtracted();
-  const words = staff?.words ?? null;
-  const said = useClassWords(words);
-  const named = useWorkNames(hasLessons);
 
-  const tasks: (ClassTask | false | null)[] = [
-    {
-      canIn: ({ areas }) => areas.attendance !== undefined,
-      fills: ["day"],
-      icon: ClipboardCheckIcon,
-      id: "attendance",
-      label: t("Attendance"),
-      toPath: ({ id }, { day }) =>
-        day ? getRollPath({ classId: id, day }) : getAttendancePath(id),
-      words: said.attendance,
-    },
-    keepsRecords &&
-      staff?.tellsAbsences === true && {
-        canIn: ({ areas }) => areas.attendance === "change",
-        fills: ["personId"],
-        icon: CalendarOffIcon,
-        id: "away",
-        label: t({
-          description: "[button] Says ahead that a child won't come to school, or comes later.",
-          message: "Away or late",
-        }),
-        // Nobody named: their page is a tap from their class.
-        toPath: ({ id }, { personId }) => (personId ? getAwayPath(personId) : getClassPath(id)),
-        words: said.away,
-      },
+  return [
     words && {
       canIn: seesMarks,
       fills: ["subjectId"],
@@ -162,6 +131,55 @@ export function useClassTasks({
       toPath: ({ id }, { subjectId }) => getReportsPath({ classId: id, subjectId }),
       words: said.comments,
     },
+  ];
+}
+
+/**
+ * What's done in one class, by the words people use for it. Each opens its own page with what the sentence
+ * said filled in: nothing here changes, sends or prints by itself.
+ */
+export function useClassTasks({
+  hasLessons,
+  keepsRecords,
+  staff,
+}: {
+  hasLessons: boolean;
+  /** Whether it has families to write to and hear from. */
+  keepsRecords: boolean;
+  staff: Known["staff"];
+}): ClassTask[] {
+  const t = useExtracted();
+  const words = staff?.words ?? null;
+  const said = useClassWords(words);
+  const named = useWorkNames(hasLessons);
+  const marks = useMarksTasks({ said, words });
+
+  const tasks: (ClassTask | false | null)[] = [
+    {
+      canIn: ({ areas }) => areas.attendance !== undefined,
+      fills: ["day"],
+      icon: ClipboardCheckIcon,
+      id: "attendance",
+      label: t("Attendance"),
+      toPath: ({ id }, { day }) =>
+        day ? getRollPath({ classId: id, day }) : getAttendancePath(id),
+      words: said.attendance,
+    },
+    keepsRecords &&
+      staff?.tellsAbsences === true && {
+        canIn: ({ areas }) => areas.attendance === "change",
+        fills: ["personId"],
+        icon: CalendarOffIcon,
+        id: "away",
+        label: t({
+          description: "[button] Says ahead that a child won't come to school, or comes later.",
+          message: "Away or late",
+        }),
+        // Nobody named: their page is a tap from their class.
+        toPath: ({ id }, { personId }) => (personId ? getAwayPath(personId) : getClassPath(id)),
+        words: said.away,
+      },
+    ...marks,
     {
       canIn: ({ areas }) => areas.teaching === "change",
       icon: CalendarDaysIcon,
@@ -186,6 +204,18 @@ export function useClassTasks({
       label: named.work,
       toPath: ({ id }) => getClassWorkPath(id),
       words: said.work,
+    },
+    {
+      canIn: ({ areas }) => areas.work !== undefined,
+      fills: ["subjectId"],
+      icon: ChartColumnIcon,
+      id: "report",
+      label: t({
+        description: "[noun] One page about what a class did in a term and what it knows.",
+        message: "Report",
+      }),
+      toPath: ({ id }, { subjectId }) => getClassReportPath(id, { subjectId }),
+      words: said.report,
     },
     hasLessons && {
       canIn: ({ areas }) => areas.teaching === "change",

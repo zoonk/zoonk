@@ -41,7 +41,7 @@ export function usePageWords(): Partial<Record<string, string>> {
       description:
         "[search-words] What principals type to find how the whole school is doing. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",
       message:
-        "results, performance, school average, statistics, charts, reports, compare grades, marks",
+        "results, performance, school average, statistics, charts, reports, compare grades, marks, participation, usage, who uses it",
     }),
     "/settings": t({
       description:

@@ -75,6 +75,12 @@ export function useClassWords(words: Words | null) {
       message:
         "lesson plan, class plan, plan class, next class, already taught, covered topics, syllabus",
     }),
+    report: t({
+      description:
+        "[search-words] What people at a school type to find one page about what a class did in a term and what it knows. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
+      message:
+        "class report, who did the work, participation, what they know, skills, progress, class results, download results",
+    }),
     setup: t({
       description:
         "[search-words] What people at a school type to find the page that sets up one class: its subjects, its teachers and when it meets. Not shown: list the words teachers really use in this language, with commas between them, and leave out small words such as “the”.",
