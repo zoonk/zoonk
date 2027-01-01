@@ -138,7 +138,7 @@ export function DayCards({
   const isCut = !showsAll && cards.length > MOST + 1;
 
   return (
-    <Doors>
+    <Doors count={isCut ? MOST + 1 : cards.length}>
       {isCut ? cards.slice(0, MOST) : cards}
       {isCut && (
         <Door
