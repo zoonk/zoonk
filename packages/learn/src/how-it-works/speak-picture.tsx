@@ -22,13 +22,7 @@ function Voice({ bars, className }: { bars: readonly number[]; className?: strin
 }
 
 /** Tapping the right word, and saying it to someone who answers. */
-export function SpeakPicture({
-  className,
-  turned = true,
-}: {
-  className?: string;
-  turned?: boolean;
-}) {
+export function SpeakPicture({ turned }: { turned: boolean }) {
   return (
     <PaperDesk
       card={
@@ -46,7 +40,6 @@ export function SpeakPicture({
           </div>
         )
       }
-      className={className}
     >
       <TilesPaper />
     </PaperDesk>

@@ -43,39 +43,6 @@ export function NoticePaper({ subjects = NO_SUBJECTS }: { subjects?: readonly st
   );
 }
 
-/** Left and top in `em`, then the tilt: open tabs piled as they come. */
-const TABS = [
-  { left: 0, tilt: -5, top: 0.2 },
-  { left: 5.4, tilt: 4, top: 1.1 },
-  { left: 1.3, tilt: 2, top: 3.4 },
-  { left: 6.6, tilt: -3, top: 5 },
-  { left: 0.4, tilt: -2, top: 7.2 },
-  { left: 5.2, tilt: 5, top: 8.9 },
-] as const;
-
-export function TabPaper() {
-  return (
-    <div className="relative">
-      {TABS.map(({ left, tilt, top }) => (
-        <div
-          className="bg-(--school-sheet) absolute w-[10.5em] rounded-[0.5em] border-[0.12em] border-current"
-          key={`${left}-${top}`}
-          style={{ left: `${left}em`, rotate: `${tilt}deg`, top: `${top}em` }}
-        >
-          <div className="flex items-center gap-[0.35em] border-b-[0.12em] border-current px-[0.6em] py-[0.4em]">
-            <span className="size-[0.55em] rounded-full border-[0.12em] border-current" />
-            <Scribble width={56} />
-          </div>
-          <div className="flex flex-col gap-[0.5em] p-[0.65em]">
-            <Scribble width={88} />
-            <Scribble width={62} />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** A language course's first words, in the learner's own language. */
 export function WordListPaper() {
   const t = useExtracted();
@@ -101,25 +68,6 @@ export function WordListPaper() {
   );
 }
 
-export function VideoPaper() {
-  return (
-    <div className="bg-(--school-sheet) w-[14.5em] max-w-full rounded-[0.7em] border-[0.14em] border-current">
-      <div className="grid h-[7.6em] place-items-center">
-        <svg className="size-[3em]" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" fill="none" r="10.6" stroke="currentColor" strokeWidth="1.1" />
-          <path d="M9.8 7.9v8.2l6.5-4.1z" fill="currentColor" />
-        </svg>
-      </div>
-      <div className="flex items-center gap-[0.6em] px-[0.8em] pb-[0.7em]">
-        <span className="relative h-[0.14em] flex-1 bg-current">
-          <span className="absolute start-0 top-1/2 size-[0.6em] -translate-y-1/2 rounded-full bg-(--school-pen)" />
-        </span>
-        <span className="font-mono text-[0.8em] leading-none">52:10</span>
-      </div>
-    </div>
-  );
-}
-
 const WORD_TILES = [58, 72, 46, 64] as const;
 const PICKED = 1;
 
@@ -129,15 +77,15 @@ export function TilesPaper() {
       {WORD_TILES.map((width, index) => (
         <div
           className={cn(
-            "bg-(--school-sheet) relative grid h-[4.6em] place-items-center rounded-[0.7em] border-[0.13em] border-current px-[1em]",
-            index === PICKED && "border-(--school-pen) border-[0.2em]",
+            "relative grid h-[4.6em] place-items-center rounded-[0.7em] border-[0.13em] border-current bg-(--school-sheet) px-[1em]",
+            index === PICKED && "border-[0.2em] border-(--school-pen)",
           )}
           key={width}
         >
           <Scribble width={width} />
           {index === PICKED && (
             <svg
-              className="absolute end-[-0.5em] top-[-0.7em] size-[1.9em] text-(--school-pen)"
+              className="absolute inset-e-[-0.5em] top-[-0.7em] size-[1.9em] text-(--school-pen)"
               viewBox="0 0 24 24"
             >
               <path
@@ -170,7 +118,7 @@ export function MissedPaper() {
             <Scribble width={width} />
             {index === MISSED && (
               <svg
-                className="absolute start-[-0.45em] size-[2em] text-(--school-pen)"
+                className="absolute inset-s-[-0.45em] size-[2em] text-(--school-pen)"
                 viewBox="0 0 24 24"
               >
                 <path
@@ -183,7 +131,7 @@ export function MissedPaper() {
               </svg>
             )}
             {index === RIGHT && (
-              <span className="absolute start-[-0.5em] h-[1.9em] w-[72%] rounded-[50%] border-[0.16em] border-(--school-pen)" />
+              <span className="absolute inset-s-[-0.5em] h-[1.9em] w-[72%] rounded-[50%] border-[0.16em] border-(--school-pen)" />
             )}
           </div>
         ))}
@@ -200,11 +148,7 @@ export function FadingPaper() {
   return (
     <div>
       {LIST.map((width, index) => (
-        <span
-          className="flex h-[1.75em] items-center"
-          key={width}
-          style={{ opacity: LEFT[index] }}
-        >
+        <span className="flex h-[1.75em] items-center" key={width} style={{ opacity: LEFT[index] }}>
           <Scribble className="opacity-90" width={width} />
         </span>
       ))}
@@ -253,7 +197,7 @@ export function NightPaper() {
           message: "11:07 pm",
         })}
       </p>
-      <p className="bg-(--school-sheet) mt-[0.9em] w-fit rounded-[0.5em] border-[0.12em] border-current px-[0.8em] py-[0.5em] leading-[1.3em]">
+      <p className="mt-[0.9em] w-fit rounded-[0.5em] border-[0.12em] border-current bg-(--school-sheet) px-[0.8em] py-[0.5em] leading-[1.3em]">
         {t({
           description:
             "On a drawing of a question somebody posted in a course's forum, hours ago, with no answer yet.",
@@ -286,7 +230,6 @@ export function DaysPaper({ count }: { count: number }) {
         {Array.from({ length: DAYS.columns * DAYS.rows }, (_, day) => (
           <span
             className="grid aspect-square place-items-center rounded-[0.3em] border-[0.1em] border-current"
-            // oxlint-disable-next-line react/no-array-index-key -- A wall's days are positions.
             key={day}
           >
             <svg className="size-[78%]" viewBox="0 0 24 24">
@@ -302,47 +245,6 @@ export function DaysPaper({ count }: { count: number }) {
           </span>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** How far somebody got in each course they started. */
-const STARTED = [
-  { share: 34, width: 74 },
-  { share: 12, width: 58 },
-  { share: 7, width: 82 },
-  { share: 3, width: 50 },
-  { share: 0, width: 66 },
-] as const;
-
-/** A shelf of courses begun and left. */
-export function CoursesPaper() {
-  return (
-    <div className="flex flex-col gap-[0.85em]">
-      {STARTED.map(({ share, width }) => (
-        <div
-          className="bg-(--school-sheet) flex items-center gap-[0.9em] rounded-[0.6em] border-[0.12em] border-current p-[0.7em]"
-          key={share}
-        >
-          <span className="grid h-[2.6em] w-[3.9em] shrink-0 place-items-center rounded-[0.35em] border-[0.12em] border-current">
-            <svg className="size-[1.2em]" viewBox="0 0 24 24">
-              <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
-            </svg>
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-[0.6em]">
-            <Scribble width={width} />
-            <span className="h-[0.4em] overflow-hidden rounded-full border-[0.08em] border-current">
-              <span
-                className="block h-full bg-(--school-pen)"
-                style={{ width: `${share}%` }}
-              />
-            </span>
-          </span>
-          <span className="w-[2.4em] text-end text-[0.9em] font-semibold tabular-nums">
-            {share}%
-          </span>
-        </div>
-      ))}
     </div>
   );
 }

@@ -1,8 +1,8 @@
+import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { useExtracted } from "next-intl";
 import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
 import { LINE_WIDTHS, NoticePaper } from "./papers";
-
-export type OrderedSubject = { name: string; questions: number | null };
 
 const SHOWN = 5;
 const PERCENT = 100;
@@ -10,11 +10,17 @@ const PERCENT = 100;
 /** What an unread notice still shows: a long list, and some of it worth more than the rest. */
 const UNREAD = [34, 22, 15, 11, 8];
 
-function byWorth(subjects: readonly OrderedSubject[]): OrderedSubject[] {
-  return subjects.toSorted((first, second) => (second.questions ?? 0) - (first.questions ?? 0));
-}
+function WorthRow({
+  most,
+  next,
+  row: { name, questions, share, width },
+}: {
+  most: number;
+  next: boolean;
+  row: WorthRowView;
+}) {
+  const t = useExtracted();
 
-function WorthRow({ most, next, subject }: { most: number; next: boolean; subject: WorthSubject }) {
   return (
     <li
       className={cn(
@@ -23,16 +29,20 @@ function WorthRow({ most, next, subject }: { most: number; next: boolean; subjec
       )}
     >
       <PlaceDot next={next} />
-      {subject.name ? (
+      {name ? (
         <span className={cn("truncate leading-[1.4em]", next ? "font-semibold" : "font-medium")}>
-          {subject.name}
+          {name}
         </span>
       ) : (
-        <TextLine className="my-[0.45em]" width={subject.width} />
+        <TextLine className="my-[0.45em]" width={width} />
       )}
-      {subject.name && (
-        <span className="text-muted-foreground font-mono text-[0.85em] tabular-nums">
-          {subject.questions}
+      {questions && (
+        <span className="text-muted-foreground text-[0.85em] tabular-nums">
+          {t({
+            description: "[assessment-count] How many questions a part or subject has on the exam.",
+            message: "{count, plural, one {# question} other {# questions}}",
+            values: { count: questions },
+          })}
         </span>
       )}
       <span className="bg-foreground/8 col-span-2 col-start-2 mt-[0.28em] h-[0.3em] overflow-hidden rounded-full">
@@ -41,55 +51,52 @@ function WorthRow({ most, next, subject }: { most: number; next: boolean; subjec
             "animate-fill block h-full origin-left rounded-full",
             next ? "bg-foreground" : "bg-foreground/35",
           )}
-          style={{ width: `${(subject.questions / most) * PERCENT}%` }}
+          style={{ width: `${(share / most) * PERCENT}%` }}
         />
       </span>
     </li>
   );
 }
 
-type WorthSubject = { name: string | null; questions: number; width: number };
+type WorthRowView = { name: string | null; questions: number | null; share: number; width: number };
+
+/** An exam's heaviest subjects, the first one where a plan starts; only lines while it isn't known. */
+export function WorthList({ worth }: { worth: ExamWorth }) {
+  const rows: WorthRowView[] =
+    worth.length > 0
+      ? worth.slice(0, SHOWN).map((subject) => ({ ...subject, width: 0 }))
+      : UNREAD.map((share, index) => ({
+          name: null,
+          questions: null,
+          share,
+          width: LINE_WIDTHS[index] ?? 0,
+        }));
+
+  const most = Math.max(...rows.map(({ share }) => share));
+
+  return (
+    <ol className="flex flex-col gap-[0.15em] p-[0.6em]">
+      {rows.map((row, index) => (
+        <WorthRow key={row.name ?? row.width} most={most} next={index === 0} row={row} />
+      ))}
+    </ol>
+  );
+}
 
 /** The exam's own subjects, as its notice lists them and then by what each is worth. */
 export function OrderPicture({
-  className,
   subjects,
-  turned = true,
+  turned,
+  worth,
 }: {
-  className?: string;
-  /** In the notice's order; empty before it's read, or when it doesn't count its questions. */
-  subjects: readonly OrderedSubject[];
-  turned?: boolean;
+  /** Their names in the notice's order; empty before it's read. */
+  subjects: readonly string[];
+  turned: boolean;
+  worth: ExamWorth;
 }) {
-  const counted = subjects.length > 1 && subjects.every(({ questions }) => questions !== null);
-
-  const rows: WorthSubject[] = counted
-    ? byWorth(subjects)
-        .slice(0, SHOWN)
-        .map(({ name, questions }) => ({ name, questions: questions ?? 0, width: 0 }))
-    : UNREAD.map((questions, index) => ({
-        name: null,
-        questions,
-        width: LINE_WIDTHS[index] ?? 0,
-      }));
-
-  const most = Math.max(...rows.map(({ questions }) => questions));
-
   return (
-    <PaperDesk
-      card={
-        turned && (
-          <ol className="flex flex-col gap-[0.15em] p-[0.6em]">
-            {rows.map((row, index) => (
-              <WorthRow key={row.name ?? row.width} most={most} next={index === 0} subject={row} />
-            ))}
-          </ol>
-        )
-      }
-      className={className}
-      size="lg"
-    >
-      <NoticePaper subjects={counted ? subjects.map(({ name }) => name) : []} />
+    <PaperDesk card={turned && <WorthList worth={worth} />} size="lg">
+      <NoticePaper subjects={worth.length > 0 ? subjects : []} />
     </PaperDesk>
   );
 }

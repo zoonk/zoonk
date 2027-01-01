@@ -10,7 +10,12 @@
   --school-sheet: #f3e9cf;
   background-color: #e6d7b3;
   background-image:
-    linear-gradient(to right, transparent 1.15em, var(--school-margin) 1.15em 1.23em, transparent 1.23em),
+    linear-gradient(
+      to right,
+      transparent 1.15em,
+      var(--school-margin) 1.15em 1.23em,
+      transparent 1.23em
+    ),
     repeating-linear-gradient(transparent 0 1.68em, var(--school-line) 1.68em 1.75em);
   color: #1f1a12;
 

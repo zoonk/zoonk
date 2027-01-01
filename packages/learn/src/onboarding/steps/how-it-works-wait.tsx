@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -103,9 +102,7 @@ export function HowItWorksWait({
             {lesson ? (
               <>
                 {!isOver && (
-                  <Button onClick={press} size="lg" variant="outline">
-                    {onward}
-                  </Button>
+                  <OnboardingSecondaryButton onClick={press}>{onward}</OnboardingSecondaryButton>
                 )}
                 <EnterLink href={lesson.href} lessonWritten>
                   {t("Start lesson 1")}
@@ -129,12 +126,7 @@ export function HowItWorksWait({
       className="gap-5"
     >
       <div className="flex items-center gap-4">
-        <LessonLine
-          lesson={lesson?.title ?? null}
-          minutes={minutes}
-          share={share}
-          title={title}
-        />
+        <LessonLine lesson={lesson?.title ?? null} minutes={minutes} share={share} title={title} />
         <StepDots className="w-16 shrink-0" current={story.index} total={story.count} />
       </div>
 
@@ -147,14 +139,7 @@ export function HowItWorksWait({
       >
         <BeatPicture
           beat={beat.key}
-          buddy={({ expression, view }) => (
-            <BuddyArt
-              buddy={buddy}
-              className="h-auto w-full"
-              expression={expression}
-              view={view === "face" ? "face" : undefined}
-            />
-          )}
+          buddy={<BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />}
           facts={facts}
           key={beat.key}
           turned={turned}

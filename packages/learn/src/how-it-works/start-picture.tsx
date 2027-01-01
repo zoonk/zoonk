@@ -1,19 +1,17 @@
 import { cn } from "@zoonk/ui/lib/utils";
+import { TabPaper } from "./course-papers";
 import { PaperDesk, PlaceDot, TextLine } from "./paper-desk";
-import { TabPaper } from "./papers";
 
 const AHEAD = [64, 52, 70] as const;
 
 /** Many places to begin, and the one to start with. */
 export function StartPicture({
-  className,
   first,
-  turned = true,
+  turned,
 }: {
-  className?: string;
   /** What the first lesson is called; a plain line while it has no name. */
   first: string | null;
-  turned?: boolean;
+  turned: boolean;
 }) {
   return (
     <PaperDesk
@@ -31,10 +29,7 @@ export function StartPicture({
               )}
             </li>
             {AHEAD.map((width) => (
-              <li
-                className={cn("flex items-center gap-[0.8em] px-[0.8em] py-[0.8em]")}
-                key={width}
-              >
+              <li className={cn("flex items-center gap-[0.8em] px-[0.8em] py-[0.8em]")} key={width}>
                 <PlaceDot />
                 <TextLine width={width} />
               </li>
@@ -42,7 +37,6 @@ export function StartPicture({
           </ol>
         )
       }
-      className={className}
     >
       <TabPaper />
     </PaperDesk>

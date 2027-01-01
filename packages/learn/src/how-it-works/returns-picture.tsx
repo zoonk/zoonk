@@ -5,13 +5,7 @@ import { PaperDesk, TextLine } from "./paper-desk";
 import { ANSWERS, MissedPaper, RIGHT } from "./papers";
 
 /** A miss seen once and left behind, and the same one back on another day, now right. */
-export function ReturnsPicture({
-  className,
-  turned = true,
-}: {
-  className?: string;
-  turned?: boolean;
-}) {
+export function ReturnsPicture({ turned }: { turned: boolean }) {
   const t = useExtracted();
 
   return (
@@ -37,17 +31,15 @@ export function ReturnsPicture({
                 )}
                 key={width}
               >
-                <TextLine
-                  className={index === RIGHT ? "bg-success/60" : undefined}
-                  width={width}
-                />
-                {index === RIGHT && <CheckIcon className="text-success size-[1.2em]" strokeWidth={2.75} />}
+                <TextLine className={index === RIGHT ? "bg-success/60" : undefined} width={width} />
+                {index === RIGHT && (
+                  <CheckIcon className="text-success size-[1.2em]" strokeWidth={2.75} />
+                )}
               </span>
             ))}
           </div>
         )
       }
-      className={className}
     >
       <MissedPaper />
     </PaperDesk>

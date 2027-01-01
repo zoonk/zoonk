@@ -5,7 +5,6 @@ import { useExtracted } from "next-intl";
 export type Beat = { action: string; here: string; key: BeatKey; usual: string };
 
 export type BeatKey =
-  | "ask"
   | "do"
   | "order"
   | "place"
@@ -28,22 +27,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
   const t = useExtracted();
 
   return {
-    ask: {
-      action: t({
-        description: "[how-it-works] A button on a drawing of a question: asks the tutor about it.",
-        message: "Ask",
-      }),
-      here: t({
-        description:
-          "[how-it-works] The answer to “Stuck late at night?”: in Zoonk, the learner asks the tutor about the question they're on, right there.",
-        message: "Ask right on the question.",
-      }),
-      usual: t({
-        description:
-          "[how-it-works] A moment a learner knows: a question they don't understand at night, with nobody around to ask. “Ask right on the question.” answers it.",
-        message: "Stuck late at night?",
-      }),
-    },
     do: {
       action: t({
         description:
@@ -53,11 +36,11 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       here: t({
         description:
           "[how-it-works] Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.",
-        message: "In a lesson, you do.",
+        message: "Here, you do.",
       }),
       usual: t({
         description:
-          "[how-it-works] How studying with video lessons goes. “In a lesson, you do.” answers it, in the same rhythm.",
+          "[how-it-works] How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.",
         message: "In a video, you watch.",
       }),
     },
@@ -104,11 +87,11 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       here: t({
         description:
           "[how-it-works] Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.",
-        message: "Here, it comes back until you get it.",
+        message: "Here, it comes back.",
       }),
       usual: t({
         description:
-          "[how-it-works] What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back until you get it.” answers it.",
+          "[how-it-works] What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.",
         message: "You miss one and move on.",
       }),
     },
@@ -137,13 +120,13 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
       here: t({
         description:
-          "[how-it-works] Follows “Tapping the right word is easy.” and answers it: in Zoonk the learner speaks.",
-        message: "Here, you say it out loud.",
+          "[how-it-works] Follows “Tapping a word is easy.” and answers it: in Zoonk the learner speaks, out loud.",
+        message: "Here, you say it.",
       }),
       usual: t({
         description:
-          "[how-it-works] How many language exercises work: picking a word on the screen. “Here, you say it out loud.” answers it.",
-        message: "Tapping the right word is easy.",
+          "[how-it-works] How many language exercises work: picking a word on the screen. “Here, you say it.” answers it.",
+        message: "Tapping a word is easy.",
       }),
     },
     start: {
@@ -154,13 +137,13 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
       here: t({
         description:
-          "[how-it-works] Follows “Ten tabs open. Which one first?” and answers it: the first lesson of the learner's plan.",
+          "[how-it-works] Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.",
         message: "Start here.",
       }),
       usual: t({
         description:
           "[how-it-works] Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.",
-        message: "Ten tabs open. Which one first?",
+        message: "Ten tabs open?",
       }),
     },
     words: {
@@ -171,13 +154,13 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
       here: t({
         description:
-          "[how-it-works] Follows “You learn ten words. Most are gone by Friday.” and answers it: in Zoonk each word returns on later days, before the learner forgets it.",
-        message: "Here, each one comes back in time.",
+          "[how-it-works] Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.",
+        message: "Here, they come back.",
       }),
       usual: t({
         description:
-          "[how-it-works] How words learned from a list are forgotten within days. “Here, each one comes back in time.” answers it.",
-        message: "You learn ten words. Most are gone by Friday.",
+          "[how-it-works] How words learned from a list are forgotten within days. “Here, they come back.” answers it.",
+        message: "Ten words today, gone by Friday?",
       }),
     },
   };

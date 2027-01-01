@@ -1,6 +1,6 @@
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { VideoPaper } from "./course-papers";
 import { PaperDesk } from "./paper-desk";
-import { VideoPaper } from "./papers";
 
 const BLOCK = { gap: 4, height: 11, width: 46 };
 const STEP = BLOCK.height + BLOCK.gap;
@@ -96,15 +96,9 @@ function PilesDrawing() {
 }
 
 /** Watching someone explain, and moving it yourself. */
-export function DoPicture({
-  className,
-  turned = true,
-}: {
-  className?: string;
-  turned?: boolean;
-}) {
+export function DoPicture({ turned }: { turned: boolean }) {
   return (
-    <PaperDesk card={turned && <PilesDrawing />} className={className}>
+    <PaperDesk card={turned && <PilesDrawing />}>
       <VideoPaper />
     </PaperDesk>
   );

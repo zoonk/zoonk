@@ -4,13 +4,7 @@ import { PaperDesk, PlaceDot } from "./paper-desk";
 import { WordListPaper } from "./papers";
 
 /** A language course's first chapters, each something to do, in place of a word list. */
-export function SituationsPicture({
-  className,
-  turned = true,
-}: {
-  className?: string;
-  turned?: boolean;
-}) {
+export function SituationsPicture({ turned }: { turned: boolean }) {
   const t = useExtracted();
 
   const first = [
@@ -59,7 +53,6 @@ export function SituationsPicture({
           </ol>
         )
       }
-      className={className}
     >
       <WordListPaper />
     </PaperDesk>

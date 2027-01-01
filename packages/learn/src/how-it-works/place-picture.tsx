@@ -26,13 +26,11 @@ function RoadDot({ state }: { state: "ahead" | "done" | "here" }) {
 /** A plan left for a week: nothing piled up, and the learner's place is where it was. */
 export function PlacePicture({
   buddy,
-  className,
-  turned = true,
+  turned,
 }: {
   /** Who stands on the learner's place, sized by it. */
   buddy?: React.ReactNode;
-  className?: string;
-  turned?: boolean;
+  turned: boolean;
 }) {
   return (
     <PaperDesk
@@ -58,7 +56,6 @@ export function PlacePicture({
           </div>
         )
       }
-      className={className}
     >
       <BacklogPaper />
     </PaperDesk>
