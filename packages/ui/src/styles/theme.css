@@ -744,6 +744,13 @@
   overflow-wrap: break-word;
 }
 
+/* Words beside a number in the mono font. Its space is a digit wide, which reads as a double space between Korean words. */
+@utility mono-words {
+  &.font-mono:lang(ko) {
+    word-spacing: -0.3em;
+  }
+}
+
 @utility long-words {
   hyphens: auto;
   -webkit-hyphenate-limit-before: 7;

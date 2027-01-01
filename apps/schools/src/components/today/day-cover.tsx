@@ -109,6 +109,7 @@ function useUnder() {
 export function FinishCover({
   meeting,
   name,
+  onAdding,
   onSaid,
   picture,
   school,
@@ -117,6 +118,7 @@ export function FinishCover({
 }: {
   meeting: TodayMeeting;
   name: string;
+  onAdding: (isAdding: boolean) => void;
   onSaid: () => void;
   picture: LessonIcon;
   school: School | null;
@@ -131,7 +133,14 @@ export function FinishCover({
     <SchoolCover
       actions={<FinishAnswers finish={finish} isPlanned={isPlanned} />}
       line={<Line school={school}>{[name, topic].filter(Boolean).join(", ")}</Line>}
-      note={<FinishRest finish={finish} isPlanned={isPlanned} takesPhotos={takesPhotos} />}
+      note={
+        <FinishRest
+          finish={finish}
+          isPlanned={isPlanned}
+          onAdding={onAdding}
+          takesPhotos={takesPhotos}
+        />
+      }
       picture={picture}
       title={askFinish({ className: meeting.className, isPlanned })}
     />
@@ -162,6 +171,7 @@ export function ClassCover({
   isUnsent,
   meeting,
   nameClass,
+  onAdding,
   onSaid,
   school,
   step,
@@ -178,6 +188,7 @@ export function ClassCover({
   isUnsent: boolean;
   meeting: TodayMeeting;
   nameClass: NameClass;
+  onAdding: (isAdding: boolean) => void;
   onSaid: () => void;
   school: School | null;
   step: DayStep;
@@ -195,6 +206,7 @@ export function ClassCover({
       <FinishCover
         meeting={meeting}
         name={name}
+        onAdding={onAdding}
         onSaid={onSaid}
         picture={picture}
         school={school}

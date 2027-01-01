@@ -80,7 +80,7 @@ function useDayParts({
   const now = useNow(today.asOf);
   const own = useOwnDay({ coming, now, today });
   const roundTests = useRoundTestLines(today);
-  const [asked, setAsked] = useState<TodayMeeting | null>(null);
+  const [asked, setAsked] = useState<{ isOpen: boolean; meeting: TodayMeeting } | null>(null);
 
   // A child who can't be found comes before any test.
   const lines = [...useWaitingLines({ counts, now, schools }), ...(isKept ? [] : roundTests)];
@@ -88,7 +88,9 @@ function useDayParts({
   const [line] = lines;
 
   const cover: Cover | null =
-    line && (!own.next || CANT_WAIT.has(line.kind)) ? { is: "line", line } : own.next;
+    line && (!own.next || (CANT_WAIT.has(line.kind) && !own.isAdding))
+      ? { is: "line", line }
+      : own.next;
 
   const shown = cover?.is === "class" ? cover.meeting : null;
 
@@ -99,7 +101,7 @@ function useDayParts({
     // A class that's on and isn't the cover is still theirs to open.
     meetings: current.filter((meeting) => meeting !== shown && hasBegun(meeting, now)),
     news,
-    onFinish: setAsked,
+    onFinish: (meeting) => setAsked({ isOpen: true, meeting }),
     owed: [
       ...untaken
         .filter((meeting) => meeting !== shown)
@@ -108,7 +110,7 @@ function useDayParts({
     ],
     stuck: useStuck(stuck),
     today,
-    unsaid,
+    unsaid: unsaid.filter((meeting) => meeting !== shown),
   });
 
   const takesPhotos = ({ schoolId }: { schoolId: string }) =>
@@ -116,14 +118,15 @@ function useDayParts({
 
   const sheet = asked && (
     <FinishSheet
-      key={getMeetingKey(asked)}
-      meeting={asked}
-      onClose={() => setAsked(null)}
+      isOpen={asked.isOpen}
+      key={getMeetingKey(asked.meeting)}
+      meeting={asked.meeting}
+      onClose={() => setAsked({ ...asked, isOpen: false })}
       onSaid={() => {
-        own.onSaid(asked);
+        own.onSaid(asked.meeting);
         setAsked(null);
       }}
-      takesPhotos={takesPhotos(asked)}
+      takesPhotos={takesPhotos(asked.meeting)}
     />
   );
 
@@ -132,7 +135,7 @@ function useDayParts({
 
 function CoverNow({
   cover,
-  day: { crestOf, dayAt, findComing, isUnsent, onSaid, takesPhotos },
+  day: { crestOf, dayAt, findComing, isUnsent, onAdding, onSaid, takesPhotos },
   isKept,
   now,
   today: { classes, schools },
@@ -140,7 +143,7 @@ function CoverNow({
   cover: Cover;
   day: Pick<
     ReturnType<typeof useDayParts>,
-    "crestOf" | "dayAt" | "findComing" | "isUnsent" | "onSaid" | "takesPhotos"
+    "crestOf" | "dayAt" | "findComing" | "isUnsent" | "onAdding" | "onSaid" | "takesPhotos"
   >;
   isKept: boolean;
   now: number;
@@ -186,6 +189,7 @@ function CoverNow({
       key={getMeetingKey(meeting)}
       meeting={meeting}
       nameClass={nameClass}
+      onAdding={(isAdding) => onAdding(meeting, isAdding)}
       onSaid={() => onSaid(meeting)}
       school={crestOf(meeting)}
       step={getStep({ meeting, now })}
