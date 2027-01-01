@@ -23,6 +23,22 @@ type Gone = PeopleList["missing"][number];
 
 const FACE_SIZE = 48;
 
+/** Each a child of the card, which lays its answers out. */
+function YesOrNo({ onAnswer }: { onAnswer: (isYes: boolean) => void }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      <Button onClick={() => onAnswer(false)} size="lg" variant="outline">
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
+      </Button>
+      <Button onClick={() => onAnswer(true)} size="lg">
+        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
+      </Button>
+    </>
+  );
+}
+
 /** A team on a list that's almost another, which can be a slip. */
 export function SameTeamCard({
   doubt: { people, sameAs, team },
@@ -43,12 +59,7 @@ export function SameTeamCard({
         values: { other: sameAs, team },
       })}
     >
-      <Button onClick={() => onAnswer(false)} size="lg" variant="outline">
-        {t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
-      </Button>
-      <Button onClick={() => onAnswer(true)} size="lg">
-        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
-      </Button>
+      <YesOrNo onAnswer={onAnswer} />
     </SettleCard>
   );
 }
@@ -79,12 +90,7 @@ export function SamePersonCard({
         values: { name: person.name },
       })}
     >
-      <Button onClick={() => onAnswer(false)} size="lg" variant="outline">
-        {t({ description: "[pass-option] Answers a question with yes or no.", message: "No" })}
-      </Button>
-      <Button onClick={() => onAnswer(true)} size="lg">
-        {t({ description: "[pass-option] Answers a question with yes or no.", message: "Yes" })}
-      </Button>
+      <YesOrNo onAnswer={onAnswer} />
     </SettleCard>
   );
 }
