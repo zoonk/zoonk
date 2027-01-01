@@ -99,14 +99,11 @@ final class ShownFailuresTests: XCTestCase {
   }
 
   func testARefusedPasskeyAlwaysSaysWhyInWordsWeKnow() {
-    func reason(
-      _ userInfo: [String: Any], inGuidedAccess: Bool = false, hasPasscode: Bool = true
-    ) -> String {
+    func reason(_ userInfo: [String: Any], state: [String] = []) -> String {
       PasskeyRefusal.reason(
         for: NSError(
           domain: "com.apple.AuthenticationServices.AuthorizationError", code: 1004,
-          userInfo: userInfo),
-        inGuidedAccess: inGuidedAccess, hasPasscode: hasPasscode)
+          userInfo: userInfo), state: state)
     }
     let unknown = "ana@example.com has no passkey"
 
@@ -122,8 +119,8 @@ final class ShownFailuresTests: XCTestCase {
         [
           NSUnderlyingErrorKey: NSError(
             domain: "AuthorizationError", code: 17, userInfo: [NSLocalizedDescriptionKey: unknown])
-        ], inGuidedAccess: true, hasPasscode: false),
-      "no reason given, AuthorizationError 17, in Guided Access, no passcode")
+        ], state: ["in Guided Access"]),
+      "no reason given, AuthorizationError 17, in Guided Access")
   }
 
   private func answer(

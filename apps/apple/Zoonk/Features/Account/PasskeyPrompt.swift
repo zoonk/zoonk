@@ -92,6 +92,7 @@ final class PasskeyPrompt: PasskeyPrompting {
       throw .failed
     }
 
+    let wasActive = window.windowScene?.activationState == .foregroundActive
     let authorization = PasskeyAuthorization(request, over: window)
     await withTaskCancellationHandler {
       await authorization.perform(options)
@@ -113,7 +114,10 @@ final class PasskeyPrompt: PasskeyPrompting {
       default:
         // The page's own offer fails in silence, and a later failure would take its cause for its own.
         if !options.contains(.preferImmediatelyAvailableCredentials) {
-          FailedRequests.shared.heard(.passkey, error, reason: PasskeyRefusal.reason(for: error))
+          FailedRequests.shared.heard(
+            .passkey, error,
+            reason: PasskeyRefusal.reason(
+              for: error, state: PasskeyRefusal.state(wasActive: wasActive)))
         }
         throw .failed
       }
@@ -149,29 +153,30 @@ enum PasskeyRefusal {
     "Request already in progress",
   ]
 
+  /// What can keep iOS from opening its own sheet, a refusal it gives no words for.
   @MainActor
-  static func reason(for error: any Error) -> String {
-    reason(
-      for: error, inGuidedAccess: UIAccessibility.isGuidedAccessEnabled,
-      hasPasscode: LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil))
+  static func state(wasActive: Bool) -> [String] {
+    var passcode: NSError?
+    _ = LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &passcode)
+
+    return [
+      wasActive ? nil : "app not active",
+      UIAccessibility.isGuidedAccessEnabled ? "in Guided Access" : nil,
+      (passcode as? LAError)?.code == .passcodeNotSet ? "no passcode" : nil,
+    ].compactMap(\.self)
   }
 
-  static func reason(for error: any Error, inGuidedAccess: Bool, hasPasscode: Bool) -> String {
+  static func reason(for error: any Error, state: [String]) -> String {
     let error = error as NSError
-    // iOS gives no words when it can't open its own sheet, which comes after it checks the address.
     let words = error.localizedFailureReason.map { words in
       known.first(where: words.contains) ?? "unrecognized"
     }
-    var parts = [words ?? "no reason given"]
-
-    for case let underlying as NSError in error.underlyingErrors {
-      parts.append("\(underlying.domain) \(underlying.code)")
+    let underlying = error.underlyingErrors.map { error in
+      let error = error as NSError
+      return "\(error.domain) \(error.code)"
     }
 
-    if inGuidedAccess { parts.append("in Guided Access") }
-    if !hasPasscode { parts.append("no passcode") }
-
-    return parts.joined(separator: ", ")
+    return ([words ?? "no reason given"] + underlying + state).joined(separator: ", ")
   }
 }
 
