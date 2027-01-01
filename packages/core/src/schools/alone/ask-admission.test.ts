@@ -95,7 +95,7 @@ describe("a teacher alone who asks to let their students in", { timeout: 60_000 
     await expect(see()).resolves.toBe("approved");
 
     await expect(askSchool(seeFirstDay, { schoolId })).resolves.toMatchObject({
-      data: { studentLogins: "cards" },
+      data: { loginClassId: classId("8A"), studentLogins: "cards" },
     });
 
     const { comeBack } = await enterWithCard(alone);

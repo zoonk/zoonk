@@ -104,7 +104,7 @@ async function listTeamJobs({
 
 /** What a teacher alone does so their students log in: ask for it, and then print their cards. */
 async function getLoginJob({
-  facts: { onlyClassId, studentLogins, students },
+  facts: { loginClassId, studentLogins, students },
   schoolId,
 }: {
   facts: FirstDayFacts;
@@ -120,7 +120,7 @@ async function getLoginJob({
   return studentLogins === "cards"
     ? {
         action,
-        href: onlyClassId ? getClassKeysPath(onlyClassId) : "/classes",
+        href: loginClassId ? getClassKeysPath(loginClassId) : "/classes",
         kind: "loginCard",
         label: t("Print their login cards"),
       }
