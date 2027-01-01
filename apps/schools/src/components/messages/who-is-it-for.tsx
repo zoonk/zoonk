@@ -9,6 +9,7 @@ import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Input } from "@zoonk/ui/components/input";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
 import { ClassCircle } from "../look/class-circle";
@@ -33,7 +34,10 @@ const CIRCLE_LINK_CLASS =
   "press focus-visible:ring-ring/50 rounded-full outline-none focus-visible:ring-[3px]";
 
 /** Students by what's typed, their own name or an adult's of theirs. Null before anybody was looked for. */
-function usePeople(schoolId: string, typed: string): FoundPerson[] | null {
+function usePeople(
+  schoolId: string,
+  typed: string,
+): { isLooking: boolean; people: FoundPerson[] | null } {
   const [found, setFound] = useState<{ people: FoundPerson[]; typed: string } | null>(null);
   const words = typed.trim();
 
@@ -51,8 +55,13 @@ function usePeople(schoolId: string, typed: string): FoundPerson[] | null {
     return () => clearTimeout(timer);
   }, [words]);
 
+  const isLong = words.length >= LEAST_TYPED;
+
   // What came back late is for letters that aren't there anymore, and stays until the next answer.
-  return words.length < LEAST_TYPED ? null : (found?.people ?? null);
+  return {
+    isLooking: isLong && found?.typed !== words,
+    people: isLong ? (found?.people ?? null) : null,
+  };
 }
 
 function FoundStudents({ people }: { people: readonly FoundPerson[] }) {
@@ -106,7 +115,7 @@ export function WhoIsItFor({
   const t = useExtracted();
   const nameTalk = useTalkName();
   const [typed, setTyped] = useState("");
-  const people = usePeople(school.id, typed);
+  const { isLooking, people } = usePeople(school.id, typed);
 
   const label = t({
     description: "The field where a teacher types whose family a message is for.",
@@ -115,15 +124,22 @@ export function WhoIsItFor({
 
   return (
     <>
-      <Input
-        aria-label={label}
-        autoComplete="off"
-        className="h-14 rounded-xl px-4 text-lg"
-        onChange={(event) => setTyped(event.target.value)}
-        placeholder={label}
-        type="search"
-        value={typed}
-      />
+      <div className="relative">
+        <Input
+          aria-label={label}
+          autoComplete="off"
+          className="h-14 rounded-xl ps-4 pe-12 text-lg"
+          onChange={(event) => setTyped(event.target.value)}
+          placeholder={label}
+          value={typed}
+        />
+        {isLooking && (
+          <Spinner
+            aria-label={t("Looking")}
+            className="text-muted-foreground absolute inset-e-4 top-1/2 -translate-y-1/2"
+          />
+        )}
+      </div>
       {people && <FoundStudents people={people} />}
       {!people && (
         <>

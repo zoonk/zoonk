@@ -135,7 +135,8 @@ function TalkHead({
       line={line}
       title={
         <TalkName
-          aboutChildren={children.map(({ name }) => name)}
+          // Whoever works at the school is no relation, and the line under the name says which child.
+          aboutChildren={other.relation ? children.map(({ name }) => name) : []}
           name={other.name}
           relation={other.relation}
         />
