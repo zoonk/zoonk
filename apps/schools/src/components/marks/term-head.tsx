@@ -158,6 +158,7 @@ export function TermHead({
         <MarksHead
           className={cn(
             "text-muted-foreground w-28 px-2 text-end text-sm font-medium",
+            onMissing && "portrait:max-md:w-1/2",
             active && "portrait:max-md:hidden",
           )}
         >
@@ -165,7 +166,7 @@ export function TermHead({
             <>
               <span className="portrait:max-md:sr-only">{overall}</span>
               <Button
-                className="text-warning-text hidden h-auto min-h-11 max-w-40 whitespace-normal portrait:max-md:inline-flex"
+                className="text-warning-text hidden h-auto min-h-11 max-w-40 px-1 whitespace-normal portrait:max-md:inline-flex"
                 variant="ghost"
                 onClick={onMissing}
               >
