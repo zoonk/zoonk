@@ -100,6 +100,7 @@ internal fun QuestionView(
     output: AudioOutput,
     onOpenReport: (childId: UUID) -> Unit,
     underName: Boolean = false,
+    onNext: (() -> Unit)? = null,
 ) {
     val isOver = !message.mayAnswer || (message.kind == SeeMessageOutput.Kind.ABSENCE && message.state == SeeMessageOutput.State.CLOSED)
     val isAlarm = message.state == SeeMessageOutput.State.ALARM
@@ -111,8 +112,11 @@ internal fun QuestionView(
             message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
                 Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
             }
-            if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
-            if (!isOver) Answers(message, messages, model)
+            if (message.kind != SeeMessageOutput.Kind.MEETING && (message.answer != null || isAlarm)) {
+                AfterAnswer(message, isAlarm)
+                if (message.answer != null) NextQuestion(onNext)
+            }
+            if (!isOver) Answers(message, messages, model, onNext)
         }
         if (!isOver && message.kind in TAKES_WORDS) SayMore(message, model)
         model.problem?.let { InlineFailure(stringResource(it.words())) }
@@ -123,11 +127,13 @@ internal fun QuestionView(
                 leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_refresh) },
             ) { Text(stringResource(ZoonkR.string.load_failed_try_again)) }
         }
-        Text(
-            showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (!underName) {
+            Text(
+                showSchoolMoment(message.sentAt.toJavaInstant(), message.timeZone),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         OriginalWords(message)
     }
 }
@@ -308,16 +314,22 @@ private fun AfterAnswer(
 }
 
 @Composable
+internal fun NextQuestion(onNext: (() -> Unit)?) {
+    if (onNext != null) Button(onClick = onNext) { Text(stringResource(R.string.school_room_next)) }
+}
+
+@Composable
 private fun Answers(
     message: SeeMessageOutput,
     messages: FamilyMessages,
     model: AnswerViewModel,
+    onNext: (() -> Unit)?,
 ) {
     if (message.choices.isNotEmpty()) {
         AnswerButtons(message.choices, message.answer?.choice, message.writtenIn, model.busy, model::choose)
     }
     message.ours.sendPaper?.let { SendPapers(message, model, it) }
-    if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model)
+    if (message.kind == SeeMessageOutput.Kind.MEETING) MeetingTimes(messages, UUID.fromString(message.id), model, onNext)
 }
 
 private const val SHORT_ANSWER = 14

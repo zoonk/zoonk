@@ -84,7 +84,7 @@ private const val RECENT_MESSAGES = 6
 class AskedInTalk(
     val asks: (SeeThreadOutputMessagesInner) -> Boolean,
     val hasOwnField: (SeeThreadOutputMessagesInner) -> Boolean,
-    val content: @Composable (SeeThreadOutputMessagesInner) -> Unit,
+    val content: @Composable (SeeThreadOutputMessagesInner, onNext: (() -> Unit)?) -> Unit,
 )
 
 /** A talk between a family and one of the staff, by any message of it. Reading it here is what marks it as read. */
@@ -131,13 +131,15 @@ private fun Talk(
         } else {
             emptyMap()
         }
+    val next = waiting.keys.firstOrNull { id -> said.any { it.deliveryId == id } }
     val initial = firstShown(said, waiting.keys)
     var first by rememberSaveable(deliveryId) { mutableIntStateOf(initial) }
     LaunchedEffect(initial) { first = minOf(first, initial) }
     // A question has its own place to write, under its answers.
     val canWrite = talk.canWrite && (question == null || !asked.hasOwnField(question))
     val name = talk.other?.name ?: schoolName
-    val title = talkName(name, talk.children.firstOrNull()?.name, talk.other?.relation)
+    val relation = talk.other?.relation
+    val title = if (relation == null) name else talkName(name, talk.children.firstOrNull()?.name, relation)
     val list = rememberLazyListState()
 
     // The newest is at the end, where they write.
@@ -163,7 +165,11 @@ private fun Talk(
                     art = talk.other?.let { other -> { size -> PersonFace(other.id, other.initials, size = size) } },
                 )
             }
-            if (question != null) item(key = question.id, contentType = "question") { asked.content(question) }
+            if (question != null) {
+                item(key = question.id, contentType = "question") {
+                    asked.content(question, next?.let { id -> { onOpen(id) } })
+                }
+            }
             if (first > 0) {
                 item(contentType = "earlier") {
                     TextButton(onClick = { first = 0 }, edge = ButtonEdge.Start) {
@@ -237,7 +243,7 @@ private fun Said(
         // What came back is on the other side of what was asked.
         if (answer != null && (picked != null || answer.papers.isNotEmpty())) {
             Side(isMine = !said.isMine) {
-                picked?.let { SaidBubble(it, said.language, isMine = !said.isMine) }
+                picked?.let { SaidBubble(it, said.language, isMine = !said.isMine, picked = true) }
                 if (answer.papers.isNotEmpty()) TheirFiles(app, said.deliveryId, answer.papers, mayOpen = answer.mayOpenPapers)
                 said.answeredAt?.let { Detail(showSchoolMoment(it.toJavaInstant(), timeZone)) }
             }
@@ -261,6 +267,7 @@ private fun SaidBubble(
     words: String,
     language: String,
     isMine: Boolean,
+    picked: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -275,11 +282,14 @@ private fun SaidBubble(
         color = if (isMine) colors.primary else colors.surfaceContainerHigh,
         contentColor = if (isMine) colors.onPrimary else colors.onSurface,
     ) {
-        Text(
-            words,
+        Row(
             Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.bodyLarge.writtenIn(language),
-        )
+            Arrangement.spacedBy(6.dp),
+            Alignment.CenterVertically,
+        ) {
+            if (picked) Icon(painterResource(ZoonkR.drawable.ic_check), contentDescription = null, Modifier.size(16.dp))
+            Text(words, style = MaterialTheme.typography.bodyLarge.writtenIn(language))
+        }
     }
 }
 

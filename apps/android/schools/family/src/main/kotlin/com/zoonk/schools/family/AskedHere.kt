@@ -103,6 +103,7 @@ fun AskedQuestion(
     app: SchoolsContainer,
     deliveryId: String,
     onOpenReport: (childId: UUID) -> Unit,
+    onNext: (() -> Unit)?,
 ) {
     val resource = app.familyMessages.message(UUID.fromString(deliveryId))
     val state by resource.collectShown()
@@ -111,7 +112,7 @@ fun AskedQuestion(
     VisitOf(model.visit)
     when (val shown = state) {
         is LoadState.Loaded -> {
-            QuestionView(shown.value, app.familyMessages, model, app.sound, onOpenReport, underName = true)
+            QuestionView(shown.value, app.familyMessages, model, app.sound, onOpenReport, underName = true, onNext = onNext)
         }
 
         is LoadState.Failed -> {
@@ -214,8 +215,8 @@ private fun QuestionCard(
             }
 
             else -> {
-                val read by app.family.child(UUID.fromString(child.id)).collectShown()
-                val teacher = (read as? LoadState.Loaded)?.value?.teachers?.any { it.id == from.id } == true
+                val read by app.family.teachers(UUID.fromString(child.id)).collectShown()
+                val teacher = (read as? LoadState.Loaded)?.value?.any { it.id == from.id } == true
                 stringResource(if (teacher) R.string.school_family_teacher else R.string.school_family_asker, from.name, child.name)
             }
         }

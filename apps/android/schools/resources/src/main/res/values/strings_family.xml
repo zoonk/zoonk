@@ -19,6 +19,7 @@
     <string name="school_family_answered">You said: %1$s</string>
     <string name="school_family_change_answer">Change</string>
     <string name="school_family_asker">%1$s, about %2$s</string>
+    <string name="school_family_about">Who is it about?</string>
     <string name="school_family_teacher">%1$s, %2$s’s teacher</string>
     <string name="school_family_write_name">Write to %1$s</string>
     <string name="school_family_write_school">Write to school</string>

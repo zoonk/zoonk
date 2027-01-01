@@ -61,6 +61,7 @@ internal fun MeetingTimes(
     messages: FamilyMessages,
     deliveryId: UUID,
     model: AnswerViewModel,
+    onNext: (() -> Unit)?,
 ) {
     val resource = messages.times(deliveryId)
     val state by resource.collectShown()
@@ -73,6 +74,7 @@ internal fun MeetingTimes(
             when {
                 taken != null && !isPicking -> {
                     Booked(taken, shown.value.timeZone, model, onChange = { isPicking = true })
+                    NextQuestion(onNext)
                 }
 
                 shown.value.times.isEmpty() -> {

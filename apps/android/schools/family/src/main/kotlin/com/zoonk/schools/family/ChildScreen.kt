@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -32,10 +34,12 @@ import com.zoonk.android.feature.audio.AudioOutput
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Skeleton
@@ -82,6 +86,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
 import java.util.UUID
+import com.zoonk.android.R as ZoonkR
 
 private const val MAX_WORDS = 2000
 
@@ -126,27 +131,15 @@ internal fun ChildParts(
     model: ChildViewModel,
     from: FromChild,
 ) {
-    val resource = app.family.child(UUID.fromString(child.id))
-    val state by resource.collectShown()
-    val scope = rememberCoroutineScope()
-    val details = (state as? LoadState.Loaded)?.value
     var isSayingAway by rememberSaveable { mutableStateOf(away) }
     var writing by rememberSaveable { mutableStateOf(false) }
     var coming by rememberSaveable { mutableStateOf(false) }
-    var writingTo by rememberSaveable { mutableStateOf<String?>(null) }
 
     VisitOf(model.visit)
     ActOn(model.saidAway) {
         isSayingAway = false
         from.onSaidAway(it)
     }
-    ActOn(model.written) {
-        writingTo = null
-        writing = false
-        model.words.clearText()
-        from.onOpenTalk(it.toString())
-    }
-
     // Once the school year has no class left, there's no day to be away from.
     val nextClassDay = child.nextClassDay?.toJavaLocalDate()
     val today = child.today.day.toJavaLocalDate()
@@ -175,28 +168,8 @@ internal fun ChildParts(
         chevron = true,
     )
     if (coming) ReadSheet(nextDay, { coming = false }) { ComingDays(child) }
-    if (writing && writingTo == null) {
-        ReadSheet(stringResource(R.string.school_family_who_write), { writing = false }) {
-            when {
-                details != null -> {
-                    WhoToWrite(app.talks, details.teachers, child, timeZone, asked, {
-                        writing = false
-                        from.onOpenTalk(it)
-                    }) {
-                        model.forgetProblem()
-                        writingTo = it.id
-                    }
-                }
-
-                state is LoadState.Failed -> {
-                    DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
-                }
-
-                else -> {
-                    Skeleton(Modifier.fillMaxWidth().height(120.dp))
-                }
-            }
-        }
+    if (writing) {
+        WriteToSchool(app, child, timeZone, asked, model, from.onOpenTalk) { writing = false }
     }
     if (isSayingAway && nextClassDay != null) {
         SayAwaySheet(
@@ -208,8 +181,87 @@ internal fun ChildParts(
             onClose = { isSayingAway = false },
         )
     }
-    val teacher = details?.teachers?.firstOrNull { it.id == writingTo }
-    if (teacher != null) WriteSheet(model, teacher, onClose = { writingTo = null })
+}
+
+@Composable
+fun FamilyWrite(
+    app: SchoolsContainer,
+    children: List<ListChildrenOutputInner>,
+    onOpenTalk: (String) -> Unit,
+) {
+    if (children.isEmpty()) return
+    var writing by rememberSaveable { mutableStateOf(false) }
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    OutlinedButton(
+        onClick = {
+            picked = children.singleOrNull()?.id
+            writing = true
+        },
+        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_edit) },
+    ) { Text(stringResource(R.string.school_writing_write)) }
+    if (!writing) return
+    val child = children.firstOrNull { it.id == picked }
+    if (child == null) {
+        ReadSheet(stringResource(R.string.school_family_about), { writing = false }) {
+            Doors {
+                children.forEach { one ->
+                    Door(one.name, art = { PersonFace(one.id, one.initials, size = it) }) { picked = one.id }
+                }
+            }
+        }
+        return
+    }
+    val model = viewModel(key = child.id) { ChildViewModel(app.family, UUID.fromString(child.id), createSavedStateHandle()) }
+    VisitOf(model.visit)
+    WriteToSchool(app, child, schoolOf(child)?.timeZone ?: "UTC", emptySet(), model, onOpenTalk) { writing = false }
+}
+
+@Composable
+private fun WriteToSchool(
+    app: SchoolsContainer,
+    child: ListChildrenOutputInner,
+    timeZone: String,
+    asked: Set<String>,
+    model: ChildViewModel,
+    onOpenTalk: (String) -> Unit,
+    close: () -> Unit,
+) {
+    val resource = app.family.teachers(UUID.fromString(child.id))
+    val state by resource.collectShown()
+    val scope = rememberCoroutineScope()
+    var writingTo by rememberSaveable(child.id) { mutableStateOf<String?>(null) }
+    ActOn(model.written) {
+        model.words.clearText()
+        close()
+        onOpenTalk(it.toString())
+    }
+    val teachers = state.value.orEmpty()
+    val teacher = teachers.firstOrNull { it.id == writingTo }
+    if (teacher != null) {
+        WriteSheet(model, teacher, onClose = { writingTo = null })
+        return
+    }
+    ReadSheet(stringResource(R.string.school_family_who_write), close) {
+        when (state) {
+            is LoadState.Failed -> {
+                DidNotLoad(onRetry = { scope.launch { resource.refresh() } })
+            }
+
+            LoadState.Idle, LoadState.Loading -> {
+                Skeleton(Modifier.fillMaxWidth().height(120.dp))
+            }
+
+            else -> {
+                WhoToWrite(app.talks, teachers, child, timeZone, asked, {
+                    close()
+                    onOpenTalk(it)
+                }) {
+                    model.forgetProblem()
+                    writingTo = it.id
+                }
+            }
+        }
+    }
 }
 
 @Composable
