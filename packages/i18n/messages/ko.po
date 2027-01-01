@@ -645,6 +645,10 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "{arg1}에 들어가요"
 
+msgctxt "AU3eBP"
+msgid "The school knows"
+msgstr "학교에 전달되었습니다"
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "어떤 상황부터 연습할지 정하는 데 필요한 내용이에요."

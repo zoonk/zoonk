@@ -2,7 +2,7 @@ import { type ListedPeople } from "@/components/people/listed-people";
 import { getExtracted } from "next-intl/server";
 import { ClassCircle } from "../look/class-circle";
 import { Door, Doors } from "../look/doors";
-import { PeopleStack } from "../look/student-stack";
+import { PeopleStack, WideArt } from "../look/student-stack";
 import { type Classes } from "./class-row";
 
 /** Everybody a school has, behind four pictures of who they are. */
@@ -25,7 +25,7 @@ export async function SchoolDoors({
       {classes && classes.classes.length > 0 && (
         <Door
           art={
-            <span className="flex w-full justify-center gap-[6cqw]">
+            <WideArt>
               {classes.classes.slice(0, 2).map(({ id, name }) => (
                 <ClassCircle
                   className="**:data-[slot=class-circle-face]:bg-background"
@@ -35,7 +35,7 @@ export async function SchoolDoors({
                   size="72cqw"
                 />
               ))}
-            </span>
+            </WideArt>
           }
           open={{ href: "/classes" }}
           title={t({ description: "The groups of students a school teaches.", message: "Classes" })}

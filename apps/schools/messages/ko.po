@@ -5856,11 +5856,6 @@ msgctxt "yS5T5w"
 msgid "Won’t be at school"
 msgstr "학교에 못 갑니다"
 
-#: src/components/family/said-away.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "학교에 전달되었습니다"
-
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/ways-to-hand-in.tsx

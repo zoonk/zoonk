@@ -645,6 +645,10 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "{arg1}に分類されます"
 
+msgctxt "AU3eBP"
+msgid "The school knows"
+msgstr "学校に伝わりました"
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "どんな場面を先に練習すればよいかがわかります。"

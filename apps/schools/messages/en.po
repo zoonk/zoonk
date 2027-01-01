@@ -5856,11 +5856,6 @@ msgctxt "yS5T5w"
 msgid "Won’t be at school"
 msgstr "Won’t be at school"
 
-#: src/components/family/said-away.tsx
-msgctxt "DnYDk5"
-msgid "The school knows"
-msgstr "The school knows"
-
 #: src/components/family/say-more.tsx
 #: src/components/reading/read-aloud.tsx
 #: src/components/work/ways-to-hand-in.tsx

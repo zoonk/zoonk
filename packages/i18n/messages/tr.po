@@ -645,6 +645,10 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "{arg1} grubuna ait"
 
+msgctxt "AU3eBP"
+msgid "The school knows"
+msgstr "Okulun haberi var"
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "Bu, önce hangi durumlarda pratik yapmam gerektiğini gösteriyor."

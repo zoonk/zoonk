@@ -645,6 +645,10 @@ msgctxt "AOulzn"
 msgid "belongs in {arg1}"
 msgstr "belongs in {arg1}"
 
+msgctxt "AU3eBP"
+msgid "The school knows"
+msgstr "The school knows"
+
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "This tells me which situations to practice first."
