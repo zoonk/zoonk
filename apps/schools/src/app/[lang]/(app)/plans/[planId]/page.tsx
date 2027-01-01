@@ -44,7 +44,10 @@ async function Plan({ params }: Props) {
 
   const back = seen.may.read
     ? { href: "/plans/to-read", label: t("Plans to read") }
-    : { href: getClassPlanPath(classId), label: className };
+    : {
+        href: getClassPlanPath(classId, { gradeKey: seen.gradeKey, subjectId: classSubjectId }),
+        label: className,
+      };
 
   return (
     <PlanScreen

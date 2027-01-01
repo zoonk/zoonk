@@ -13,9 +13,7 @@ struct ClassCodeStep: View {
 
       WayRows {
         CardWay(flow: flow)
-        WayRow(
-          symbol: "envelope", title: LocalizedStringResource("Use my email", table: "Enter")
-        ) { flow.go(.studentEmail) }
+        EmailWay(flow: flow)
         AdultWay(flow: flow)
       }
     }
@@ -70,6 +68,16 @@ private struct CardWay: View {
   }
 }
 
+private struct EmailWay: View {
+  let flow: EnterFlow
+
+  var body: some View {
+    WayRow(
+      symbol: "envelope", title: LocalizedStringResource("Use my email", table: "Enter")
+    ) { flow.go(.studentEmail) }
+  }
+}
+
 private struct AdultWay: View {
   let flow: EnterFlow
 
@@ -110,6 +118,7 @@ struct NumberStep: View {
 
         WayRows {
           CardWay(flow: flow)
+          if shown.hasEmails { EmailWay(flow: flow) }
           WayRow(
             symbol: "plus", title: LocalizedStringResource("Another class", table: "Enter")
           ) { flow.go(.classCode) }

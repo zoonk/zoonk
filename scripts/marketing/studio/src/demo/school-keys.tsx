@@ -21,6 +21,7 @@ export function ClassKeys() {
         <ClassKeysScreen
           classId={CLASS_ID}
           keys={{
+            addsEmails: false,
             className: CLASS_NAME,
             code: CODE,
             missing: null,

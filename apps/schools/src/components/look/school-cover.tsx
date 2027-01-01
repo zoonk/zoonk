@@ -88,7 +88,7 @@ export function SchoolCover({
         className={cn(isAlarm && "bg-warning")}
         subject={toSubject("art" in art ? { art: art.art } : { picture: art.picture }, ground)}
       />
-      {tag && <CoverTag>{tag}</CoverTag>}
+      {tag && <CoverTag className="z-10">{tag}</CoverTag>}
       <CoverBody>
         <CoverTitle
           aria-level={isPageTitle ? 1 : undefined}

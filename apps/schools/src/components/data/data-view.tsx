@@ -22,9 +22,11 @@ import { TakeRecordsRow } from "./take-records-row";
 
 /** Where the records are, how long each kind stays, and how to take them any day. */
 export async function DataView({
+  hasFamilies,
   keepsRecords,
   schoolId,
 }: {
+  hasFamilies: boolean;
   /** False in a practice space, whose students have no records to give a family. */
   keepsRecords: boolean;
   schoolId: string;
@@ -45,7 +47,7 @@ export async function DataView({
           <TakeRecordsRow title={t("Download everything")} whose={{ schoolId }}>
             {t("A page for each student, their files, and spreadsheets.")}
           </TakeRecordsRow>
-          {keepsRecords && <OneStudentRow schoolId={schoolId} />}
+          {keepsRecords && <OneStudentRow hasFamilies={hasFamilies} schoolId={schoolId} />}
         </ListGroup>
       </PageSection>
       <QuietDisclosure label={t("How long we keep records and why")}>

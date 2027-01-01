@@ -14,7 +14,7 @@ import { nameCoursesOf } from "../classes/name-courses";
 import { classMeetsSchema, listMeetings } from "../day/class-meets";
 import { MOST_AHEAD } from "../day/most-ahead";
 import { getMainGrade, makeCalendars } from "../day/read-class";
-import { toInstant } from "../day/school-time";
+import { isClassOver } from "../day/school-time";
 import { type TaughtSubject, listTaughtSubjects, sortTaught } from "../day/taught-subjects";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
@@ -172,23 +172,6 @@ function toGradeTracks({ gradeKeys, rules, subject }: TaughtSubject) {
   });
 }
 
-/** A class nobody gave a time is over with its day. */
-function isOver({
-  day,
-  ends,
-  now,
-  timeZone,
-}: {
-  day: string;
-  ends: string | null;
-  now: Date;
-  timeZone: string;
-}): boolean {
-  return ends === null
-    ? day < toIsoDay(getSchoolDay({ now, timeZone }))
-    : toInstant({ day, time: ends, timeZone }) <= now;
-}
-
 async function readSessions({
   reach,
   taught,
@@ -299,7 +282,7 @@ export const listTeaching = defineSchoolList({
             listMeetings({ calendar, date, meets: subject.meets, rules }).map((time, index) => ({
               ...time,
               day: date,
-              isOver: isOver({ day: date, ends: time.ends, now, timeZone: school.timeZone }),
+              isOver: isClassOver({ day: date, ends: time.ends, now, timeZone: school.timeZone }),
               slot: index + 1,
             })),
           );

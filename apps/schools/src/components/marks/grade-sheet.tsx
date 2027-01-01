@@ -149,6 +149,7 @@ export function GradeSheet({
       />
       <GradesBar
         columns={columns}
+        enterLabel={words.enterMarks}
         grades={grades}
         onAdd={mayAddFirst ? () => setSheet({ is: "add" }) : null}
         students={students}

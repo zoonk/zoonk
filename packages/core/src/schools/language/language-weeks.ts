@@ -12,7 +12,17 @@ import { readClassDays } from "../day/read-class";
 import { shownNameSchema } from "../day/see-class";
 import { getWeekStart } from "../goal/goal-rules";
 import { type SelfInClass, findSelfInClass } from "../work/student-in-class";
-import { afterWeek, askedMinutes, beginsOn, classDates, practiceDays, weeklyRule } from "./week";
+import {
+  addRule,
+  afterWeek,
+  askedMinutes,
+  beginsOn,
+  classDates,
+  findClassRule,
+  listOwnAmounts,
+  practiceDays,
+  weeklyRule,
+} from "./week";
 
 async function readWeek({
   classId,
@@ -97,10 +107,7 @@ export const setWeeklyMinutes = defineSchoolChange({
 
     const start = beginsOn({ calendar, from, rules: weekly, today });
 
-    const rules = [
-      ...weekly.filter((one) => one.from < start),
-      { enrollmentIds, from: start, minutes },
-    ];
+    const rules = addRule(weekly, { enrollmentIds, from: start, minutes });
 
     await db
       .update(tables.classSubjects)
@@ -143,9 +150,11 @@ export const seeLanguageWeeks = defineSchoolRead({
     classId: uuidSchema(),
     courseId: uuidSchema(),
     language: z.string(),
+    /** Who has an amount of their own, which goes over the class's. */
+    own: z.array(weeklyRule.pick({ enrollmentIds: true, minutes: true })),
+    /** The class's own amount. */
     rule: weeklyRule.nullable(),
     starts: z.iso.date(),
-    suggest: z.int().optional(),
     weeks: z.array(languageWeek),
   }),
   run: async ({ db, now, school, target, may }, { classSubjectId }) => {
@@ -244,8 +253,8 @@ export const seeLanguageWeeks = defineSchoolRead({
         ];
       });
 
-      const minutes =
-        dates.length > 0 ? (weekly.findLast((rule) => rule.from <= start)?.minutes ?? 0) : 0;
+      const rule = findClassRule(weekly.filter((one) => one.from <= start));
+      const minutes = dates.length > 0 ? (rule?.minutes ?? 0) : 0;
 
       return { from: start, minutes, students };
     });
@@ -256,9 +265,9 @@ export const seeLanguageWeeks = defineSchoolRead({
       classId,
       courseId,
       language: language.to,
-      rule: weekly.at(-1) ?? null,
+      own: listOwnAmounts(weekly),
+      rule: findClassRule(weekly),
       starts: beginsOn({ calendar, from, rules: weekly, today }),
-      suggest: language.suggest,
       weeks,
     };
   },

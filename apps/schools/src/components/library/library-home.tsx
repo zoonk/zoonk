@@ -40,6 +40,7 @@ function NextCards({
             key={item.id}
             open={{
               href: getItemPath({
+                gradeKey: same.length === 1 && track.isOneOfSeveral ? track.gradeKey : null,
                 itemId: item.id,
                 subjectId: same.length === 1 ? track.classSubjectId : null,
               }),

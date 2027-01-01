@@ -25,7 +25,7 @@ struct LiveWaysIn: WaysIn {
     }
 
     return ClassNumbers(
-      code: found.code, name: found.name,
+      code: found.code, name: found.name, hasEmails: found.hasEmails,
       students: found.numbers.map {
         .init(number: $0.number, way: $0.way == .pictures ? .pictures : .card)
       },

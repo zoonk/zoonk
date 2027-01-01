@@ -34,7 +34,7 @@ export function LanguageCover({
   const format = useFormatIsoDate();
   const router = useRouter();
   const { change, pending } = useChange();
-  const { canTeach, rule, starts, suggest } = report;
+  const { canTeach, rule, starts } = report;
   const asked = rule?.minutes ?? 0;
   const [isOpen, setIsOpen] = useState(false);
 
@@ -52,7 +52,7 @@ export function LanguageCover({
       onClose={() => setIsOpen(false)}
       onSave={save}
       report={report}
-      startsWith={asked || (suggest ?? DEFAULT_MINUTES)}
+      startsWith={asked || DEFAULT_MINUTES}
       week={week}
     />
   );

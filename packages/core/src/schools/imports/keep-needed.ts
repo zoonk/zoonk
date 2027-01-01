@@ -1,11 +1,12 @@
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
+import { type DuolingoRow, isName } from "./duolingo";
 import { type TableColumn, findTables } from "./find-tables";
 import { type HeadingMeaning } from "./heading-words";
 import { type ListAnswers } from "./list-contract";
 import { readEmails } from "./read-contacts";
 import { type ListSheet } from "./read-list";
-import { readPersonName } from "./read-person-name";
+import { findFirstName, readPersonName } from "./read-person-name";
 import { saysTheyLeft } from "./role-words";
 import { type SettledTable, settleColumns } from "./settle-columns";
 import {
@@ -177,6 +178,30 @@ export function keepNeeded({
       }),
     })),
   };
+}
+
+/** The same of Duolingo's reports, whose only word about anybody is a name. What isn't one keeps its first word, to ask about. */
+export function keepLines({
+  keepsRecords,
+  lines,
+  place,
+}: {
+  keepsRecords: boolean;
+  lines: readonly DuolingoRow[];
+  place: Place;
+}): DuolingoRow[] {
+  const language = getListLanguage(place);
+  const firstNames = new Set(lines.flatMap(({ name }) => findFirstName(name) ?? []));
+
+  return lines.map((line) => {
+    const [first = ""] = line.name.split(/\s/u);
+
+    const short = isName(line)
+      ? shorten({ firstNames, isFamilyFirst: false, language, text: line.name })
+      : first;
+
+    return keepsRecords ? line : { ...line, name: short };
+  });
 }
 
 /** Someone's own words on a doubt, held to what a practice space may keep. */

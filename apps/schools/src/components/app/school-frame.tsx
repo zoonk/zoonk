@@ -144,9 +144,7 @@ async function Alarms() {
   );
 
   return answers.map(({ answer, id }) =>
-    answer.status === "ready" ? (
-      <AlarmBar first={answer.data.alarms} key={id} schoolId={id} />
-    ) : null,
+    answer.status === "ready" ? <AlarmBar first={answer.data} key={id} schoolId={id} /> : null,
   );
 }
 

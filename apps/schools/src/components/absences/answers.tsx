@@ -1,36 +1,21 @@
 "use client";
 
 import { getKindPicture } from "@/components/look/kind-stickers";
-import {
-  sayNoAnswerAction,
-  sayWhatTheySaidAction,
-  sayWhereTheyAreAction,
-} from "@/lib/message-actions";
+import { sayNoAnswerAction, sayWhatTheySaidAction } from "@/lib/message-actions";
 import { useChange } from "@/lib/use-change";
-import { type WaitingAbsence } from "@zoonk/core/schools/absences/list-absences";
+import { type WaitingAbsence, type seeAbsences } from "@zoonk/core/schools/absences/list-absences";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { type z } from "zod";
 import { Doors } from "../look/doors";
 import { findNextPhone } from "./next-phone";
-import { OwnWords } from "./say-where";
-
-export function useCaseReasons() {
-  const t = useExtracted();
-
-  return {
-    isAlarm: t({
-      description:
-        "Somebody pressed that a child is sick or on the way, and meanwhile the family said they don't know where the child is.",
-      message: "Nobody knows where they are now. Look again.",
-    }),
-    notFound: t("Somebody already closed this one"),
-    wrongDays: t("That day is over."),
-  };
-}
+import { SomethingElse } from "./something-else";
+import { useCaseReasons } from "./use-case-reasons";
 
 type Said = "later" | "sick" | "unknown";
 
@@ -39,21 +24,41 @@ export function Answers({
   absence,
   isPast,
   onClosed,
+  onMissed,
+  seen,
 }: {
   absence: WaitingAbsence;
   /** Its day is over, so it's only about why. */
   isPast: boolean;
   onClosed: () => void;
+  /** The family said something since the page was read, from this step on. */
+  onMissed: (step: number) => void;
+  seen: Pick<z.output<typeof seeAbsences.output>, "mayOpenFiles" | "timeZone" | "today">;
 }) {
   const t = useExtracted();
-  const { change, pending } = useChange(useCaseReasons());
-  const [isWriting, setIsWriting] = useState(false);
-  const { absenceId, calling, firstName, personId, phones, state } = absence;
-  const isAlarm = state === "alarm";
+  const router = useRouter();
+  const { absenceId, calls, firstName, personId, phones, state, steps } = absence;
+  const onNews = () => onMissed(steps);
 
-  const mine = calling?.isYou
-    ? phones.find(({ adultId }) => adultId === calling.adultId)
-    : undefined;
+  const { change, pending } = useChange(useCaseReasons(), {
+    onRefused: {
+      isAlarm: () => {
+        onNews();
+        router.refresh();
+      },
+      news: onNews,
+    },
+  });
+
+  const [writing, setWriting] = useState<{
+    adultId: string | null;
+    from: number;
+    title: string;
+  } | null>(null);
+
+  const isAlarm = state === "alarm";
+  const own = calls.find(({ isYou }) => isYou);
+  const mine = phones.find(({ adultId }) => adultId === own?.adultId);
   // Somebody with a desk phone dials without pressing the number, and it was the one the page said.
   const asked = mine ?? findNextPhone(absence);
 
@@ -62,14 +67,20 @@ export function Answers({
       if (!pending) {
         change(
           () =>
-            sayWhatTheySaidAction({ absenceId, adultId: mine?.adultId ?? null, personId, said }),
+            sayWhatTheySaidAction({
+              absenceId,
+              adultId: mine?.adultId ?? null,
+              personId,
+              said,
+              seen: steps,
+            }),
           { onDone: isOver ? onClosed : undefined },
         );
       }
     },
   });
 
-  const title = mine
+  const question = mine
     ? t({
         description: "Over the answers to press after a call to one of a child's adults.",
         message: "What did {name} say?",
@@ -86,14 +97,26 @@ export function Answers({
     values: { name: firstName },
   });
 
+  const title = isPast && !mine ? why : question;
+
+  const sheet = writing && (
+    <SomethingElse
+      absence={absence}
+      onClose={() => setWriting(null)}
+      onClosed={onClosed}
+      seen={seen}
+      {...writing}
+    />
+  );
+
   // In an alarm a call either rings out or adds nothing. Where the child is has a button of its own.
   if (isAlarm && !mine) {
-    return null;
+    return sheet;
   }
 
   return (
     <PageSection>
-      <PageSectionTitle>{isPast && !mine ? why : title}</PageSectionTitle>
+      <PageSectionTitle>{title}</PageSectionTitle>
       <Doors aria-busy={pending} data-slot="answers">
         {asked && (
           <PictureCard
@@ -125,7 +148,7 @@ export function Answers({
             title={t({ description: "A child is coming to school now.", message: "On the way" })}
           />
         )}
-        {!isPast && (
+        {(isAlarm || !isPast) && (
           <PictureCard
             chevron={false}
             ground="attention"
@@ -141,7 +164,9 @@ export function Answers({
       {!isAlarm && (
         <ListGroup>
           <PictureRow
-            open={{ onClick: () => setIsWriting(true) }}
+            open={{
+              onClick: () => setWriting({ adultId: mine?.adultId ?? null, from: steps, title }),
+            }}
             picture={getKindPicture("somethingElse")}
             title={t({
               description: "None of the answers above. Opens a field.",
@@ -150,19 +175,7 @@ export function Answers({
           />
         </ListGroup>
       )}
-      {isWriting && (
-        <OwnWords
-          busy={pending}
-          onClose={() => setIsWriting(false)}
-          onSay={(words) =>
-            change(
-              () => sayWhereTheyAreAction({ absenceId, adultId: mine?.adultId, personId, words }),
-              { onDone: onClosed },
-            )
-          }
-          title={isPast ? why : title}
-        />
-      )}
+      {sheet}
     </PageSection>
   );
 }

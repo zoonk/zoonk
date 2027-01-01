@@ -82,18 +82,18 @@ export function useOfficePages({
         message: "new student, add student, enroll, add parent, add guardian, new employee",
       }),
     },
-    areas.people === "change" &&
-      canKeepClasses(areas) && {
-        href: "/classes/duolingo",
-        icon: FileSpreadsheetIcon,
-        id: "bring-language-classes",
-        label: t("Classes from Duolingo"),
-        words: t({
-          description:
-            "[search-words] What teachers type to move their language classes from Duolingo for Schools. Not shown. Separate terms with commas.",
-          message: "Duolingo, import classes, language classes, class report",
-        }),
-      },
+    // A teacher who can't bring them reads there who can.
+    (areas.teaching === "change" || (areas.people === "change" && canKeepClasses(areas))) && {
+      href: "/classes/duolingo",
+      icon: FileSpreadsheetIcon,
+      id: "bring-language-classes",
+      label: t("Classes from Duolingo"),
+      words: t({
+        description:
+          "[search-words] What teachers type to move their language classes from Duolingo for Schools. Not shown. Separate terms with commas.",
+        message: "Duolingo, import classes, language classes, class report",
+      }),
+    },
     areas.people === "change" && {
       href: getSetupPath(schoolId, "people"),
       icon: FileSpreadsheetIcon,

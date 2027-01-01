@@ -1,6 +1,6 @@
 import { type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { describe, expect, it } from "vitest";
-import { getStep, pickNow } from "./pick-now";
+import { getStep, pickNext, pickNow } from "./pick-now";
 
 const DAY = "2027-01-14";
 const at = (time: string) => Date.parse(`${DAY}T${time}:00Z`);
@@ -61,6 +61,35 @@ describe(pickNow, () => {
     ];
 
     expect(names(pickNow({ meetings, now: at("09:02") }).current)).toStrictEqual(["8A"]);
+  });
+});
+
+describe(pickNext, () => {
+  it("leaves an ended class waiting for its outcome without showing it as next", () => {
+    const taken = meeting("7B", ["09:00", "09:50"], { isTaken: true });
+    const coming = [
+      {
+        ...taken,
+        classSubjectId: "7B-math",
+        gradeKey: "7",
+        isOneOfSeveral: false,
+        lesson: null,
+        subjectKey: "math",
+        subjectName: { en: "Math" },
+        time: { day: DAY, ends: "09:50", isOver: false, slot: 1, starts: "09:00" },
+      },
+    ];
+    const schools = [{ id: "school", timeZone: "UTC" }];
+    const pick = (now: number, meetings: TodayMeeting[]) =>
+      pickNext({ coming, day: pickNow({ meetings, now }), meetings, now, schools });
+
+    expect(pick(at("09:15"), [taken])).toMatchObject({ is: "class", meeting: taken });
+    expect(pick(at("09:51"), [taken])).toBeNull();
+    expect(pick(at("09:51"), [])).toBeNull();
+    expect(pick(at("09:15"), [{ ...taken, state: "taught" }])).toBeNull();
+    expect(pick(at("09:51"), [{ ...taken, roll: { slot: 1, taken: null } }])).toMatchObject({
+      isOwed: true,
+    });
   });
 });
 

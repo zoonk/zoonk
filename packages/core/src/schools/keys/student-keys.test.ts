@@ -120,9 +120,14 @@ describe("how a student gets in", () => {
     const code = await openCode(classId);
     const address = `${randomUUID()}@student.test`;
 
-    await workInSchool(schoolId, ({ db: client }) =>
-      client.insert(tables.studentEmails).values({ address, personId }),
-    );
+    // On a second record, which somebody found out is theirs too.
+    const second = { givenName: "Ava", mergedIntoId: personId, searchName: "ava" };
+
+    await workInSchool(schoolId, async ({ db: client }) => {
+      const { id } = foundRow(await client.insert(tables.schoolPeople).values(second).returning());
+
+      await client.insert(tables.studentEmails).values({ address, personId: id });
+    });
 
     signOutOfSchool();
     const found = await findSignInClass(code);

@@ -6,14 +6,13 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { type z } from "zod";
 import { getKindPicture } from "../look/kind-stickers";
 import { SchoolCover } from "../look/school-cover";
 import { AudienceField } from "./audience-field";
 import { DueField } from "./due-field";
+import { useGiveDraft } from "./give-draft";
 import { LookFirst } from "./look-first";
-import { type Audience, useAudienceWords } from "./use-audience";
 import { useGiveWork } from "./use-give-work";
 
 type Work = z.input<typeof giveWork.input>["work"];
@@ -63,18 +62,6 @@ function useHow() {
   };
 }
 
-/** Whom the teacher came here for, by enrollment. Null when it's nobody in particular. */
-export function toThese({
-  forIds,
-  students,
-}: Pick<ToGive, "students"> & { forIds: readonly string[] }): Audience {
-  const ids = students
-    .filter(({ personId }) => forIds.includes(personId))
-    .map(({ enrollmentId }) => enrollmentId);
-
-  return ids.length > 0 ? ids : null;
-}
-
 /** One thing about to be given: whom it's for and by when are answered the usual way, so it takes one press. */
 export function GiveCover({
   chip,
@@ -97,12 +84,19 @@ export function GiveCover({
   what: What;
 }) {
   const { give, isGiving, problem } = useGiveWork({ classId });
-  const { nameGiving } = useAudienceWords(given);
+  const t = useExtracted();
   const sayHow = useHow();
-  const these = toThese({ forIds, students: given.students });
-  const [audience, setAudience] = useState(these);
-  const giving = nameGiving(audience);
-  const [dueOn, setDueOn] = useState<string | null>(given.dueDays[0] ?? null);
+  const { audience, dueOn, edited, giving, setAudience, setDueOn, these, to } = useGiveDraft({
+    forIds,
+    given,
+    work: {
+      classId,
+      subjectId: classSubjectId,
+      lessonId: what.kind === "lesson" ? what.lessonId : undefined,
+      skillId: what.kind === "practice" ? what.skillId : undefined,
+      textId: what.kind === "readAloud" ? what.id : undefined,
+    },
+  });
   const how = sayHow(what);
 
   return (
@@ -111,7 +105,9 @@ export function GiveCover({
         actions={
           <EnterButton
             busy={isGiving}
+            disabled={!giving}
             onClick={() =>
+              giving &&
               give(
                 { classSubjectId, dueOn, enrollmentIds: audience ?? [], work: toWork(what) },
                 giving.said,
@@ -119,10 +115,10 @@ export function GiveCover({
             }
             size="lg"
           >
-            {giving.button}
+            {giving?.button ?? t("Give work")}
           </EnterButton>
         }
-        chip={chip}
+        chip={edited ? null : chip}
         fields={
           <>
             <AudienceField audience={audience} given={given} onPick={setAudience} these={these} />
@@ -136,7 +132,7 @@ export function GiveCover({
           (what.kind === "readAloud" ? null : what.picture) ??
           getKindPicture(what.kind === "practice" ? "practice" : what.kind)
         }
-        tag={<LookFirst classId={classId} classSubjectId={classSubjectId} what={what} />}
+        tag={<LookFirst to={to} classId={classId} classSubjectId={classSubjectId} what={what} />}
         title={isNamed ? how : what.title}
       />
     </CoverShelf>

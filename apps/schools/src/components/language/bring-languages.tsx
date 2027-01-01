@@ -3,6 +3,7 @@
 import { StepPage, type StepSchool } from "@/components/setup/step-page";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { QuietDisclosure } from "@zoonk/learn/_components/quiet-disclosure";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Input } from "@zoonk/ui/components/input";
@@ -11,7 +12,7 @@ import { useExtracted } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 import { bringLanguagesAction } from "./bring-action";
 
-function ReportSteps() {
+function ReportSteps({ isForSomeone = false }: { isForSomeone?: boolean }) {
   const t = useExtracted();
 
   return (
@@ -19,9 +20,42 @@ function ReportSteps() {
       <ol className="flex list-decimal flex-col gap-3 ps-5">
         <li>{t("Open a class in Duolingo for Schools and go to Students.")}</li>
         <li>{t("Choose a date range and press Export Activity.")}</li>
-        <li>{t("Repeat for each class. Choose all the reports here at once.")}</li>
+        <li>
+          {isForSomeone
+            ? t("Repeat for each class.")
+            : t("Repeat for each class. Choose all the reports here at once.")}
+        </li>
       </ol>
     </QuietDisclosure>
+  );
+}
+
+/** For a teacher who has the files and may not bring classes: whom to hand them to. */
+export function AskToBring({ names, school }: { names: readonly string[]; school: StepSchool }) {
+  const t = useExtracted();
+  const who = new Intl.ListFormat(useAppLocale(), { type: "disjunction" }).format(names);
+
+  return (
+    <StepPage
+      back={{ href: "/classes", label: t("Classes") }}
+      line={
+        names.length > 0
+          ? t({
+              description:
+                "Under “Bring your classes from Duolingo”, for a teacher who can't add classes. {names} is one to three colleagues who can, such as “Rita Alves or Dana Cole”.",
+              message: "Ask {names} to bring them here. Give them each class’s report.",
+              values: { names: who },
+            })
+          : t("Ask whoever runs your school to bring them here. Give them each class’s report.")
+      }
+      picture="worksheet"
+      school={school}
+      title={t("Bring your classes from Duolingo")}
+    >
+      <div className="flex flex-col items-center">
+        <ReportSteps isForSomeone />
+      </div>
+    </StepPage>
   );
 }
 

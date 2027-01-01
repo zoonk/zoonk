@@ -119,18 +119,16 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
  * they teach its subject to.
  */
 function pickTrack({
-  classSubjectId,
+  asked,
   item,
   tracks,
 }: {
-  classSubjectId: string | undefined;
+  asked: TeachingTrack | undefined;
   item: LibraryItem;
   tracks: readonly TeachingTrack[];
 }): { others: TeachingTrack[]; track: TeachingTrack | null } {
   const inYear = tracks.filter(
-    (track) =>
-      followsItem(item, track) ||
-      (track.classSubjectId === classSubjectId && canHaveItem(item, track)),
+    (track) => followsItem(item, track) || (track === asked && canHaveItem(item, track)),
   );
 
   const fits = inYear.length > 0 ? inYear : tracks.filter((track) => canHaveItem(item, track));
@@ -139,7 +137,7 @@ function pickTrack({
     (findFreeTime(a)?.day ?? "9999").localeCompare(findFreeTime(b)?.day ?? "9999"),
   );
 
-  const track = fits.find((one) => one.classSubjectId === classSubjectId) ?? soonest[0] ?? null;
+  const track = asked ? (fits.includes(asked) ? asked : null) : (soonest[0] ?? null);
   return { others: fits.filter((one) => one !== track), track };
 }
 
@@ -250,10 +248,12 @@ async function readTeachingFor(
 /** One official item: what it says, what's ready to teach it, and the class it would go to. */
 export async function getLibraryPage({
   classSubjectId,
+  gradeKey,
   itemId,
   schoolId: openedIn,
 }: {
   classSubjectId?: string;
+  gradeKey?: string;
   itemId: string;
   /** The school on screen, for whoever didn't come from a class. */
   schoolId: string;
@@ -268,7 +268,13 @@ export async function getLibraryPage({
 
   // Somebody with classes in two schools may come from the other one's.
   const { schools, tracks: all } = teaching.data;
-  const asked = all.find((track) => track.classSubjectId === classSubjectId);
+  const forSubject = all.filter((track) => track.classSubjectId === classSubjectId);
+  const asked =
+    gradeKey === undefined ? forSubject[0] : forSubject.find((one) => one.gradeKey === gradeKey);
+  if (classSubjectId && gradeKey !== undefined && !asked) {
+    return { status: "notFound" };
+  }
+
   const schoolId = asked?.schoolId ?? openedIn;
   const tracks = all.filter((track) => track.schoolId === schoolId);
 
@@ -294,7 +300,12 @@ export async function getLibraryPage({
     return getExamPage(item);
   }
 
-  const { others, track } = pickTrack({ classSubjectId, item, tracks });
+  const { others, track } = pickTrack({
+    asked:
+      gradeKey === undefined ? (forSubject.find((one) => followsItem(item, one)) ?? asked) : asked,
+    item,
+    tracks,
+  });
   const school = schools.find(({ id }) => id === track?.schoolId);
 
   const language = getTeachingLanguage(school?.languages ?? [item.language]);

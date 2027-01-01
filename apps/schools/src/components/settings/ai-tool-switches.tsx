@@ -105,21 +105,20 @@ export function AiToolSwitches({
       }),
       tool: "questions",
     },
-    { icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" },
   ];
 
-  const groups = settings.hasLessons
-    ? [
-        { note: offIn, rows: ofStudents, title: t("For students") },
-        { note: null, rows: ofTeachers, title: t("For teachers") },
-      ]
-    : [
-        {
-          note: null,
-          rows: ofTeachers.filter(({ tool }) => tool === "messages"),
-          title: t("For teachers"),
-        },
-      ];
+  const ofFamilies: ToolRow[] = settings.hasFamilies
+    ? [{ icon: <LanguagesIcon />, label: t("Translates messages with families"), tool: "messages" }]
+    : [];
+
+  const groups = (
+    settings.hasLessons
+      ? [
+          { note: offIn, rows: ofStudents, title: t("For students") },
+          { note: null, rows: [...ofTeachers, ...ofFamilies], title: t("For teachers") },
+        ]
+      : [{ note: null, rows: ofFamilies, title: t("For teachers") }]
+  ).filter(({ rows }) => rows.length > 0);
 
   return (
     <>
@@ -135,7 +134,9 @@ export function AiToolSwitches({
                 label={label}
                 leading={icon}
                 onCheckedChange={(isOn) =>
-                  isOn && tool === "readAloud" ? setIsTelling(true) : onSave({ isOn, tool })
+                  isOn && tool === "readAloud" && settings.hasFamilies
+                    ? setIsTelling(true)
+                    : onSave({ isOn, tool })
                 }
               />
             ))}

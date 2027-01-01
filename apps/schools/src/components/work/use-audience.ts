@@ -9,11 +9,6 @@ export type Audience = string[] | null;
 /** As many as are said by name before the rest is a number. */
 const NAMED = 2;
 
-/** Everybody picked one by one is the class. */
-export function toAudience({ ids, students }: { ids: string[] } & Pick<GivenTo, "students">) {
-  return ids.length === students.length ? null : ids;
-}
-
 /** Whom it's for, on its field and on the button that gives it. */
 export function useAudienceWords({ className, isForAll, students }: GivenTo) {
   const t = useExtracted();
@@ -34,6 +29,10 @@ export function useAudienceWords({ className, isForAll, students }: GivenTo) {
   const nameField = (audience: Audience): string => {
     if (audience === null) {
       return everybody;
+    }
+
+    if (audience.length === 0) {
+      return t("Who is it for?");
     }
 
     const names = students

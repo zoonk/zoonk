@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type SchoolArea } from "../access/areas";
 import { defineSchoolChange, defineSchoolRead } from "../access/define-school-capability";
 import { checkPlan, hasLessons } from "../plans/school-plan";
+import { hasFamilies } from "../schools/has-families";
 import { changeSettings } from "./change-settings";
 import { type SchoolTool, isToolOn } from "./tools";
 
@@ -19,11 +20,12 @@ export const seeSchoolTools = defineSchoolRead({
   input: z.strictObject({ schoolId: uuidSchema() }),
   name: "seeSchoolTools",
   output: toolsSchema,
-  run: async ({ school: { kind, plan, settings } }) => {
-    // A teacher alone writes to no family.
+  run: async ({ school }) => {
+    const { kind, plan, settings } = school;
+
     const has = (area: SchoolArea) =>
       checkPlan(plan, { action: "see", area }) === "open" &&
-      (area !== "messages" || kind !== "solo");
+      (area !== "messages" || hasFamilies(school));
 
     return {
       tools: [

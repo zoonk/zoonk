@@ -2,6 +2,7 @@ import "server-only";
 import { type SchoolPerson, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { unseal } from "../access/seal";
+import { COURSE_SUBJECT } from "../classes/class-shape";
 import { toNameFields, toNumberFields } from "../people/person-fields";
 import { type OfficialNumber, openNumbers } from "./existing-people";
 import { type Filled } from "./import-content";
@@ -242,6 +243,22 @@ export async function undoList({
         results: false,
         schoolClass: { rolls: false },
         works: false,
+      }),
+    );
+
+  // A language it gave to a class that was here before, where nothing was done in it yet.
+  await db
+    .delete(tables.classSubjects)
+    .where(
+      matching.classSubjects({
+        ...untouched,
+        assignments: false,
+        classId: { notIn: [...made.classes] },
+        columns: false,
+        id: { in: [...made.subjects] },
+        roles: false,
+        sessions: false,
+        subjectKey: { like: `${COURSE_SUBJECT}%` },
       }),
     );
 

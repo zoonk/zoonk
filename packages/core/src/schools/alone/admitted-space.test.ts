@@ -182,11 +182,21 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
       data: { missing: "age" },
     });
 
+    const saveIris = (emails: string) =>
+      changeSchool(saveStudentEmails, { emails, personId: personId("Iris") });
+
+    await ready(saveIris("iris@gmail.com"));
+
     const { classCode, comeBack, link } = await enterWithCard(alone);
     await alone.signIn();
 
     // An 8th grade that turns out to be a class of both.
     await ready(changeSchool(changeClass, { classId: classId("8A"), gradeKeys: ["7", "8"] }));
+
+    // The email they logged in with can go, and no other takes its place.
+    await expect(saveIris("iris@uni.example")).resolves.toMatchObject({ reason: "tooYoung" });
+
+    await ready(saveIris(""));
 
     comeBack();
 

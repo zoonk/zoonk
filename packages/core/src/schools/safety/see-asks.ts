@@ -11,8 +11,8 @@ import { listNoteKinds } from "../notes/note-kinds";
 import { getClassNameNow, withClassesNow } from "../people/class-now";
 import { ASKED, HURT, WHY, WROTE } from "./ask-reasons";
 import { listHelpers } from "./helpers";
-import { findGoing, openAsks, seenNotesSchema, seenWordsSchema, whoKnows } from "./open-asks";
-import { readTold } from "./plan-telling";
+import { openAsks, seenNotesSchema, seenWordsSchema, whoKnows } from "./open-asks";
+import { findGoing, readTold } from "./plan-telling";
 
 const inSchool = z.strictObject({ schoolId: uuidSchema() });
 
@@ -109,6 +109,7 @@ export const seeAsks = defineSchoolRead({
   }),
   run: async ({ actor, db, may, now, school }) => {
     const helpers = await listHelpers({ db, now, school });
+    const helperIds = helpers.map(({ personId }) => personId);
     const concerns = await openAsks(db);
 
     const people = await db.query.schoolPeople.findMany({
@@ -120,7 +121,7 @@ export const seeAsks = defineSchoolRead({
 
     for (const { createdAt, id, personId, seen, told, why } of concerns) {
       const person = people.find((one) => one.id === personId);
-      const going = findGoing(readTold(told));
+      const going = findGoing({ helperIds, told: readTold(told) });
 
       if (person) {
         asks.push({

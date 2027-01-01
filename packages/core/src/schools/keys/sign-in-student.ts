@@ -93,9 +93,12 @@ export async function findSignInClass(code: string): Promise<SignInClass | "scho
       return null;
     }
 
+    const ids = students.map(({ personId }) => personId);
+
+    // Written on a record that turned out to be somebody's second one, it lets in the one they're kept under.
     const emails = await db.query.studentEmails.findFirst({
       columns: { id: true },
-      where: { personId: { in: students.map(({ personId }) => personId) } },
+      where: { person: { OR: [{ id: { in: ids } }, { mergedIntoId: { in: ids } }] } },
     });
 
     return {

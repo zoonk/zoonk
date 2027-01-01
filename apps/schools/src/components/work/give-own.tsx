@@ -24,10 +24,9 @@ import { Door, Doors } from "../look/doors";
 import { TextsFirstFields } from "../writing/texts-first-fields";
 import { AudienceField } from "./audience-field";
 import { DueField } from "./due-field";
-import { toThese } from "./give-cover";
+import { useGiveDraft } from "./give-draft";
 import { nameOwnWork } from "./name-own-work";
 import { type OwnWork, OwnWorkSheet } from "./own-work-fields";
-import { useAudienceWords } from "./use-audience";
 import { useGiveWork } from "./use-give-work";
 
 type Work = z.input<typeof giveWork.input>["work"];
@@ -90,7 +89,9 @@ export function GiveOwn({
   make,
   rubrics,
   task,
+  taskId,
 }: {
+  taskId?: string;
   back: { href: string; label: string };
   classId: string;
   classSubjectId: string;
@@ -108,11 +109,8 @@ export function GiveOwn({
   const t = useExtracted();
   const locale = useAppLocale();
   const { give, isGiving, problem } = useGiveWork({ classId });
-  const { nameGiving } = useAudienceWords(given);
-  const these = toThese({ forIds, students: given.students });
-  const [audience, setAudience] = useState(these);
-  const giving = nameGiving(audience);
-  const [dueOn, setDueOn] = useState<string | null>(given.dueDays[0] ?? null);
+  const { audience, dueOn, giving, hasDestination, setAudience, setDueOn, these, to } =
+    useGiveDraft({ forIds, given, work: { classId, make, subjectId: classSubjectId, taskId } });
   const [own, setOwn] = useState(() => startOwn({ make, rubrics, task }));
   const [isChanging, setIsChanging] = useState(false);
   const change = (next: Partial<OwnWork>) => setOwn((now) => ({ ...now, ...next }));
@@ -133,7 +131,14 @@ export function GiveOwn({
 
   return (
     <PlaceChildPage
-      back={back}
+      back={
+        task && !hasDestination
+          ? back
+          : {
+              href: getGivePath({ ...to, classId, subjectId: classSubjectId }),
+              label: t("Give work"),
+            }
+      }
       bar={
         <BottomBar note={problem && <ChangeSaveError>{problem.words}</ChangeSaveError>}>
           <BottomBarActions>
@@ -142,13 +147,14 @@ export function GiveOwn({
             </Button>
             <EnterButton
               busy={isGiving}
-              disabled={work === null}
+              disabled={!giving || work === null}
               onClick={() =>
+                giving &&
                 work &&
                 give({ classSubjectId, dueOn, enrollmentIds: audience ?? [], work }, giving.said)
               }
             >
-              {giving.button}
+              {giving?.button ?? t("Give work")}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
@@ -203,12 +209,7 @@ export function GiveOwn({
                 <Door
                   key={id}
                   open={{
-                    href: getGivePath({
-                      classId,
-                      personIds: forIds,
-                      subjectId: classSubjectId,
-                      taskId: id,
-                    }),
+                    href: getGivePath({ classId, ...to, subjectId: classSubjectId, taskId: id }),
                   }}
                   title={name}
                   {...(picture ? { picture } : { kind: "writing" })}

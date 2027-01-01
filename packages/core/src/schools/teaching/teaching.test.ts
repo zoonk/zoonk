@@ -15,7 +15,7 @@ import { getLibraryPage } from "../library/get-library";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
-import { getPlanList } from "./get-plan-list";
+import { getPlanList, listComingLessons } from "./get-plan-list";
 import { getWeek } from "./get-week";
 import { getNextClass } from "./next-class";
 import { planOwnVersion } from "./own-versions";
@@ -79,6 +79,7 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
   const school = await makeOneSchool({
     classes: [{ grade: "6", name: "7B", students: [["Ivy", "Sato"]], subjects: ["math"] }],
     name: "Harbor School",
+    timeZone: "America/New_York",
     staff: [{ email, name: ["Grace", "Lin"], place, role: "teacher" }],
   });
 
@@ -87,7 +88,10 @@ async function makeOtherSchool({ curriculum, email }: { curriculum: string; emai
   await school.within((db) =>
     db
       .update(tables.classSubjects)
-      .set({ grades: [{ curriculum, grade: "6" }], meets: [classAt(3)] })
+      .set({
+        grades: [{ curriculum, grade: "6" }],
+        meets: [{ day: 3, ends: "10:20", starts: "09:30" }],
+      })
       .where(eq(tables.classSubjects.id, classSubjectId))
       .returning()
       .then(foundRow),
@@ -162,6 +166,16 @@ describe("a teacher's plans", () => {
     ]);
   });
 
+  it("puts Wednesday 9:30 in New York before 9 in Chicago on Tuesday off", async () => {
+    const { items, signInTeacher, teacher } = await makeMathTeacher();
+    await makeOtherSchool({ curriculum: items.curriculum, email: teacher.email });
+    await signInTeacher();
+    vi.setSystemTime(new Date("2026-09-15T12:00:00Z"));
+
+    const coming = await listComingLessons();
+    expect(coming.map(({ className }) => className)).toStrictEqual(["7B", "6A"]);
+  });
+
   it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {
     const { classSubjectId, items, planOne, school, signInTeacher, teacher } =
       await makeMathTeacher();
@@ -171,6 +185,9 @@ describe("a teacher's plans", () => {
     const at = { classSubjectId: other.classSubjectId, gradeKey: null, itemId };
 
     await signInTeacher();
+    const classId = school.classId("6A");
+    const coming = await listComingLessons({ classId });
+    expect(new Set(coming.map((lesson) => lesson.classId))).toStrictEqual(new Set([classId]));
     const versionId = await planOne();
     await changeWords(versionId, { goal: "Fold it in three", revision: 0 });
 
@@ -188,11 +205,18 @@ describe("a teacher's plans", () => {
       seen: { day: WEDNESDAY },
     });
 
-    const place = { ...at, day: WEDNESDAY, slot: 1, versionId };
-    const saved = await planOwnVersion(place);
-    const [sessionId = ""] = saved.status === "ready" ? saved.data.sessionIds : [];
+    const place = { itemId, revision: 0, sessionId: plannedId, versionId };
+    await ready(changeWords(plannedId, { goal: "Keep these words", revision: 0 }));
+    await expect(planOwnVersion(place)).resolves.toMatchObject({ reason: "changedElsewhere" });
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
+      content: { plan: { goal: "Keep these words" } },
+    });
+    const { revision } = await ready(
+      changeSchool(undoPlanChange, { revision: 1, sessionId: plannedId }),
+    );
+    await ready(planOwnVersion({ ...place, revision }));
 
-    await expect(readPlan(sessionId)).resolves.toMatchObject({
+    await expect(readPlan(plannedId)).resolves.toMatchObject({
       content: { plan: { goal: "Fold it in three" } },
       own: null,
       seen: { said: null, undoes: true },
@@ -399,6 +423,18 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("refuses a promised time another plan took and skips elapsed classes for automatic placement", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    vi.setSystemTime(new Date("2026-09-14T20:00:00Z"));
+    await planOne(WEDNESDAY);
+    const wanted = { classSubjectId, gradeKey: null, itemId: items.second };
+    await expect(planItem({ ...wanted, day: WEDNESDAY, slot: 1 })).resolves.toMatchObject({
+      reason: "taken",
+    });
+    const { sessionId } = await ready(planItem(wanted));
+    await expect(readPlan(sessionId)).resolves.toMatchObject({ seen: { day: FRIDAY } });
+  });
+
   it("puts a topic on the next empty time, with the newest version, and once when it's pressed twice", async () => {
     const { classSubjectId, items, planOne } = await makeMathTeacher();
     await planOne(MONDAY);
@@ -460,6 +496,14 @@ describe("a teacher's plans", () => {
         .update(tables.enrollments)
         .set({ gradeKey: "5" })
         .where(eq(tables.enrollments.classId, id));
+    });
+
+    const topic = { classSubjectId, itemId: items.first, schoolId: school.schoolId };
+    await expect(getLibraryPage({ ...topic, gradeKey: "6" })).resolves.toMatchObject({
+      data: { track: { classSubjectId, gradeKey: "6" } },
+    });
+    await expect(getLibraryPage({ ...topic, gradeKey: "7" })).resolves.toMatchObject({
+      status: "notFound",
     });
 
     const countFor = async (gradeKey: string | null) => {

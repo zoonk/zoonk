@@ -33,7 +33,10 @@ function getHref({ shown, track }: { shown: WeekClass; track: Track }): string {
         slot: shown.time.slot,
         subjectId: track.classSubjectId,
       })
-    : getClassPlanPath(track.classId);
+    : getClassPlanPath(track.classId, {
+        gradeKey: track.isOneOfSeveral ? track.gradeKey : null,
+        subjectId: track.classSubjectId,
+      });
 }
 
 function useClassWords({
