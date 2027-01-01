@@ -29,6 +29,7 @@ function readCue(block: string): Said[] {
 
   const start = toSeconds(times.startHours, times.startMinutes, times.startSeconds);
   const end = toSeconds(times.endHours, times.endMinutes, times.endSeconds);
+
   const words = lines
     .slice(at + 1)
     .join(" ")

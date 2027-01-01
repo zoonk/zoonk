@@ -40,6 +40,7 @@ describe(readCaptions, () => {
 
   it("looks at no more than half an hour of a file made to be costly", () => {
     const endless = "00:00.000 --> 99999999:00:00.000\nOn and on.";
+
     const many = Array.from(
       { length: 2000 },
       (_, index) => `00:${String(index % 60).padStart(2, "0")}.${index} --> 00:59.999\nAgain.`,
