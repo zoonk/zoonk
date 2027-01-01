@@ -58,6 +58,7 @@ function ThingHead({ company, thing }: { company: string; thing: Thing }) {
         <LearnLink
           className="focus-visible:ring-ring/50 flex flex-col items-center gap-2 rounded-lg outline-none focus-visible:ring-[3px]"
           href={getTrainingPath(company, id)}
+          prefetch="auto"
         >
           {art}
           {name}
@@ -98,6 +99,7 @@ function PersonStates({
         <LearnLink
           className="flex h-14 min-w-0 items-center gap-3 pe-3 text-sm hover:underline"
           href={getPersonPath(company, person.id)}
+          prefetch="auto"
         >
           <PersonFace isNamed person={toFacePerson(person)} size={FACE_SIZE} />
           <span className="truncate">
@@ -154,7 +156,10 @@ function Grid({
   );
 }
 
-/** Whom somebody leads, down, and what they have, across. Never a score. */
+/**
+ * Whom somebody leads, down, and what they have, across. Never a score. It's read far more often than pressed, so each
+ * name and course loads ahead only the frame of its page: all of them in full doubled what one visit to Home asks.
+ */
 export function TeamGrid({ company, groups, people, things }: Team & { company: string }) {
   const t = useExtracted();
   const [typed, setTyped] = useState("");
