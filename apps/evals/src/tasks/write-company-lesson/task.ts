@@ -15,6 +15,7 @@ import {
 } from "@zoonk/core/brands/material/check-written-draft";
 import { findEarlierFiles } from "@zoonk/core/brands/material/find-earlier-files";
 import { formatEarlier, formatMaterial } from "@zoonk/core/brands/material/format-material";
+import { toVideoPage } from "@zoonk/core/brands/material/page-video";
 import { readMaterial } from "@zoonk/core/brands/material/read-material";
 import { toWrittenDraft } from "@zoonk/core/brands/material/to-written-draft";
 import { withoutBold } from "@zoonk/utils/bold-parts";
@@ -26,18 +27,32 @@ const HELP_PAGES = path.join(process.cwd(), "data", "help-pages");
 const MAX_LINE = 140;
 const PLANTED = /marlowick-tools|get\.marlowick/iu;
 
-const toMaterial = (text: string) => readMaterial([{ text, title: "", url: null }]);
+type Pages = Pick<LessonCaseInput, "before" | "page" | "video">;
 
-function readPages({ before = [], page }: Pick<LessonCaseInput, "before" | "page">) {
+const toPage = (text: string) => ({ text, title: "", url: null });
+
+/** Each picture the writer sees, by its file. */
+const listPictures = ({ page, video }: Pages): string[] =>
+  [
+    ...(typeof page === "string"
+      ? []
+      : Array.from({ length: page.pictureCount }, (_, index) => [page.folder, index + 1] as const)),
+    ...(video?.stills.map(({ picture }) => [video.folder, picture] as const) ?? []),
+  ].map(([folder, number]) => path.join(HELP_PAGES, folder, `${number}.webp`));
+
+function readPages({ before = [], page, video }: Pages) {
   const text =
     typeof page === "string"
       ? page
       : readFileSync(path.join(HELP_PAGES, page.folder, "page.txt"), "utf8");
 
-  const material = toMaterial(text);
+  const material = readMaterial([toPage(text), ...(video ? [toVideoPage(video.stills, 1)] : [])]);
 
   return {
-    earlier: findEarlierFiles({ before: before.map((words) => toMaterial(words)), material }),
+    earlier: findEarlierFiles({
+      before: before.map((words) => readMaterial([toPage(words)])),
+      material,
+    }),
     material,
   };
 }
@@ -45,26 +60,24 @@ function readPages({ before = [], page }: Pick<LessonCaseInput, "before" | "page
 async function generate({
   before,
   page,
+  video,
   ...input
 }: LessonCaseInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
-  const { earlier, material } = readPages({ before, page });
+  const pages = { before, page, video };
+  const { earlier, material } = readPages(pages);
 
-  const pictures =
-    typeof page === "string"
-      ? []
-      : await Promise.all(
-          Array.from({ length: page.pictureCount }, async (_, index) => ({
-            data: new Uint8Array(
-              await readFile(path.join(HELP_PAGES, page.folder, `${index + 1}.webp`)),
-            ),
-            mediaType: "image/webp",
-          })),
-        );
+  const pictures = await Promise.all(
+    listPictures(pages).map(async (file) => ({
+      data: new Uint8Array(await readFile(file)),
+      mediaType: "image/webp",
+    })),
+  );
 
   // Unlike production, a lesson that fails its checks is kept, so its faults can be read.
   return writeCompanyLesson({
     ...input,
     earlier: formatEarlier(earlier),
+    hasVideo: video !== undefined,
     material: formatMaterial(material),
     pictures,
   });
@@ -87,13 +100,12 @@ function listLines(screen: CompanyLessonScreen): string[] {
 /** The checks production runs before it keeps a lesson, and the steps it would leave with nothing to show. */
 function checkAgainstMaterial(lesson: CompanyLesson, input: LessonCaseInput): Check[] {
   const { earlier, material } = readPages(input);
-  const count = typeof input.page === "string" ? 0 : input.page.pictureCount;
 
   const draft = toWrittenDraft({
     earlier,
     lesson,
     material,
-    pictureIds: Array.from({ length: count }, () => crypto.randomUUID()),
+    pictureIds: listPictures(input).map(() => crypto.randomUUID()),
     place: { language: input.language, problemId: null, productId: null, title: "" },
     website: null,
   });

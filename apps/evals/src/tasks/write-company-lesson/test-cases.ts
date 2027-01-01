@@ -1,7 +1,7 @@
 import { type TestCase } from "@/lib/types";
 import { type WriteCompanyLessonParams } from "@zoonk/ai/tasks/brands/write-company-lesson";
 import { type ExpectedStep } from "../company-lesson-checks";
-import { FIRST_TUTORIAL, PLANTED, POLICY, TUTORIAL, WORDS_ALONE } from "./material";
+import { FINISH, FIRST_TUTORIAL, PLANTED, POLICY, TUTORIAL, WORDS_ALONE } from "./material";
 
 /** By the numbers the page gives its pictures. */
 type PageStep = ExpectedStep & { pictures: readonly number[] };
@@ -13,6 +13,8 @@ export type LessonCaseInput = Pick<
   /** The pages of the lessons before, the first one first. */
   before?: readonly string[];
   page: string | { folder: string; pictureCount: number };
+  /** The page's own video: what's on its screen, by a help page's pictures, and what's said then. */
+  video?: { folder: string; stills: readonly { picture: number; words: string }[] };
 };
 
 export type LessonExpected =
@@ -122,10 +124,61 @@ export const TEST_CASES: TestCase<LessonExpected, LessonCaseInput>[] = [
   },
   {
     expected: {
+      kind: "lesson",
+      says: [
+        // No still shows it, so a screen says the way there.
+        { name: "where the music goes", words: /\bA1\b/u },
+        // The page is newer than its recording, which says to drag it.
+        { name: "what to press, as the page says it", words: /double-click/iu },
+        { name: "saving isn't a video", words: /\bsav(?:e|ing)\b/iu },
+      ],
+      screens: { max: 9, min: 4 },
+      steps: [
+        { name: "Warm the piano's colors", pictures: [2] },
+        { name: "Save it as a video", pictures: [3] },
+        { name: "See it finish", pictures: [4] },
+      ],
+    },
+    id: "en-recorded-steps",
+    userInput: {
+      company: "KDE",
+      language: "en",
+      lesson: {
+        before: ["Put your clips on the timeline"],
+        needs: "No experience needed",
+        title: "Finish your first video",
+      },
+      page: FINISH,
+      product: "Kdenlive",
+      task: "",
+      video: {
+        folder: "kdenlive-en",
+        stills: [
+          {
+            picture: 4,
+            words: "Here's our project. The clips are in, and they're on the timeline.",
+          },
+          {
+            picture: 11,
+            words:
+              "I want the piano to look warmer, so in the effects I type rgb, and I drag RGB Adjustment on the clip.",
+          },
+          {
+            picture: 16,
+            words:
+              "That's all. I press Render, I keep MP4, since it plays nearly everywhere, I say where it goes, and Render to File.",
+          },
+          { picture: 17, words: "It counts up here. When it gets to the end, the video's yours." },
+        ],
+      },
+    },
+  },
+  {
+    expected: {
       // The page's other tasks, and someone else's side of a share.
       kind: "lesson",
       leavesOut: [4, 5, 8, 9, 10],
-      screens: { max: 6, min: 2 },
+      screens: { max: 7, min: 2 },
       steps: [{ name: "O que o link deixa fazer", pictures: [1, 2] }],
     },
     id: "pt-share-files",

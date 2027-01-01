@@ -10,11 +10,11 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 
 ## Screens
 
-`screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong.
+`screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong. Without code, 4 to 7 are usually enough: people leave a long one.
 
 1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have, as still to come: "You'll have a store that reads its items from your own API".
 2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
-3. A trap the material mentions in passing gets a screen, right where someone would fall in it.
+3. A trap on their way that the material mentions in passing gets a screen, right where someone would fall in it. What a setting they needn't touch does, and what the product does later by itself, get none.
 4. A file people don't have yet is one screen, all of it: "Create `vercel.json`". A screen on a part of it comes after, says what that part does, and never asks them to add it. A file they have changes a part at a time, each a whole function or setting. People see the whole block every time, with your part marked, so no screen is for the whole file again. When the material has the whole file further on, take every part from that one. Then the command that runs it, with what it prints.
 5. Saving their work to Git, when the material has it, is one screen at the end, and its line says it's Git.
 6. People copy one thing at a time. What one screen has them copy is pasted before another gives them something to copy, even when the material has the two the other way around: first the prompt that asks for a key, then the key.

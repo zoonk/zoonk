@@ -69,8 +69,8 @@ function tidyCourse({
     })),
     icon,
     leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),
-    line: tidyLine(line),
-    needs: tidyLine(needs),
+    line: tidyHeading(line),
+    needs: tidyHeading(needs),
     pictures,
     title: tidyHeading(title),
   };

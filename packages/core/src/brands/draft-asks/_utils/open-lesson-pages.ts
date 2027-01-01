@@ -1,7 +1,7 @@
 import "server-only";
 import { storeAttachment } from "../../attachments/_utils/store-attachment";
 import { type MaterialVideo } from "../../material/material-contract";
-import { takeVideo } from "../../material/page-video";
+import { takeVideo, toVideoPage } from "../../material/page-video";
 import { MATERIAL_LIMITS } from "../contract";
 import { openPagePictures } from "./open-page-pictures";
 import { type OpenedVideo, openPageVideo } from "./open-page-video";
@@ -14,9 +14,6 @@ export type OpenedPages = {
   /** The pages' own, when one has a video that opens. */
   video: MaterialVideo | null;
 };
-
-/** As the writer's instructions call it. */
-const VIDEO_TITLE = "The video on this page";
 
 /** Pictures the person sent themselves, after the pages' own, where no page says what they show. */
 function withOwnPictures(
@@ -46,11 +43,10 @@ function withVideo(
   }
 
   const { posterId, stills, url } = video;
-  const first = opened.pictureIds.length + 1;
-  const text = stills.map(({ words }, index) => `[picture ${first + index}] ${words}`).join("\n\n");
+  const said = stills.length > 0 ? [toVideoPage(stills, opened.pictureIds.length + 1)] : [];
 
   return {
-    pages: [...opened.pages, ...(text ? [{ text, title: VIDEO_TITLE, url: null }] : [])],
+    pages: [...opened.pages, ...said],
     pictureIds: [...opened.pictureIds, ...stills.map(({ pictureId }) => pictureId)],
     video: {
       moments: Object.fromEntries(

@@ -7,6 +7,16 @@ const LINE = /^\[Video\]\((?<address>https:\/\/[^\s)]{1,2000})\)$/mu;
 export const writeVideo = (text: string, address: string | null): string =>
   address ? `[Video](${address})\n\n${text}` : text;
 
+/** As the writer's instructions call it. */
+const TITLE = "The video on this page";
+
+/** A video as one more page: each still, from `first` on, over what's said while it's on the screen. */
+export const toVideoPage = (stills: readonly { words: string }[], first: number) => ({
+  text: stills.map(({ words }, index) => `[picture ${first + index}] ${words}`).join("\n\n"),
+  title: TITLE,
+  url: null,
+});
+
 /** The video on a page, and its words without it. */
 export function takeVideo(text: string): { address: string | null; text: string } {
   const address = LINE.exec(text)?.groups?.address ?? null;

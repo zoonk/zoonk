@@ -190,6 +190,7 @@
     "./brands/material/find-earlier-files": "./src/brands/material/find-earlier-files.ts",
     "./brands/material/format-material": "./src/brands/material/format-material.ts",
     "./brands/material/map-pages": "./src/brands/material/map-pages.ts",
+    "./brands/material/page-video": "./src/brands/material/page-video.ts",
     "./brands/material/read-material": "./src/brands/material/read-material.ts",
     "./brands/material/to-written-draft": "./src/brands/material/to-written-draft.ts",
     "./brands/numbers/get-brand-home": "./src/brands/numbers/get-brand-home.ts",

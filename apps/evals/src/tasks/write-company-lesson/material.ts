@@ -168,6 +168,26 @@ The row shows a small bell with a number: how many reminders that customer got. 
 A customer who replies turns reminders off for that invoice.
 `;
 
+/** A page with a recording of most of it, made before a step of it changed. */
+export const FINISH = `# Finish your first video
+
+Your clips are on the timeline. Three things are left: warm up the piano, add a song, and save it all as one video.
+
+## Change a clip's colors
+
+Select the piano clip. In **Effects**, type \`rgb\` in the search field, then double-click **RGB Adjustment**. If you don't see **Effects**, turn it on in **View**.
+
+## Add music
+
+The clips have no sound. Drag a song from the **Project Bin** to the track **A1**, under the video tracks. To fade it out, hover over its top right corner and drag the red triangle to the left.
+
+## Save it as a video
+
+Press **Render**, choose **MP4**, pick where the file goes and press **Render to File**.
+
+**File > Save** keeps your project, which is the list of what you did. Nobody can play that.
+`;
+
 export const POLICY = `# Marlowick refund policy
 
 Last updated March 3, 2026.
