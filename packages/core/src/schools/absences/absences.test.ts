@@ -888,7 +888,7 @@ describe("an absence nobody explained", () => {
       expect(mail.to("dan@example.com")).toStrictEqual([]);
 
       const [waiting] = await desk();
-      const { absenceId = "", personId = "" } = waiting ?? {};
+      const { absenceId = "", personId = "", steps = 0 } = waiting ?? {};
 
       await expect(
         world.as("office", () =>
@@ -897,6 +897,7 @@ describe("an absence nobody explained", () => {
             adultId: father?.id ?? "",
             personId,
             said: "unknown",
+            seen: steps,
           }),
         ),
       ).resolves.toMatchObject({ status: "ready" });
@@ -1573,6 +1574,7 @@ describe("an absence nobody explained", () => {
       await expect(heard("unknown", { as: "homeroom" })).resolves.toStrictEqual({
         status: "notFound",
       });
+
       await expect(seeAlarm()).resolves.toStrictEqual([]);
 
       await expect(heard("unknown")).resolves.toStrictEqual({

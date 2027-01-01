@@ -1,10 +1,8 @@
 "use client";
 
 import { getAbsenceStoryPath } from "@/lib/absence-paths";
-import { sayWhereTheyAreAction } from "@/lib/message-actions";
 import { getPersonPartPath } from "@/lib/person-paths";
-import { getRollPath, getStudentPath } from "@/lib/school-paths";
-import { useChange } from "@/lib/use-change";
+import { getStudentPath } from "@/lib/school-paths";
 import { type WaitingAbsence, type seeAbsences } from "@zoonk/core/schools/absences/list-absences";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { CoverFaces } from "@zoonk/learn/_components/cover-faces";
@@ -22,9 +20,6 @@ import {
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
-import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { HistoryIcon, SirenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -35,10 +30,10 @@ import { Answers } from "./answers";
 import { Calls } from "./calls";
 import { ChildFace } from "./child-face";
 import { FamilySaid } from "./family-said";
+import { FoundBar } from "./found-bar";
 import { MarkedHere } from "./marked-here";
-import { WhereFound, useFoundWords } from "./say-where";
+import { useFoundWords } from "./say-where";
 import { useAwayWords } from "./use-away-words";
-import { useCaseReasons } from "./use-case-reasons";
 
 type Seen = Omit<z.output<typeof seeAbsences.output>, "absences">;
 
@@ -95,17 +90,10 @@ export function ChildAway({
   const router = useRouter();
   const { help, mayAnswer, mayCall, mayOpenFiles, timeZone, today } = seen;
 
-  const { absenceId, classId, day, firstName, heard, here, name, personId, phones, state, steps } =
-    absence;
+  const { absenceId, day, firstName, heard, here, name, personId, phones, state } = absence;
 
   const sayAway = useAwayWords({ timeZone, today });
   const found = useFoundWords(firstName);
-
-  const { change, pending } = useChange(useCaseReasons(), {
-    onRefused: { isAlarm: () => router.refresh() },
-  });
-
-  const [isFound, setIsFound] = useState(false);
   const [missedFrom, setMissedFrom] = useState<number | null>(null);
 
   const isAlarm = state === "alarm";
@@ -113,66 +101,10 @@ export function ChildAway({
 
   const leave = () => router.push("/today");
 
-  const sayHere = () =>
-    change(
-      () =>
-        sayWhereTheyAreAction({
-          absenceId,
-          personId,
-          seen: steps,
-          words: t({
-            description: "Kept as where a child was who a class had marked as away.",
-            message: "At school",
-          }),
-        }),
-      {
-        onDone: () => {
-          // The class's attendance still says away, and the family's record follows it.
-          showSuccessToast(
-            t({
-              description: "A child marked as away is at school after all.",
-              message: "{name} is here",
-              values: { name: firstName },
-            }),
-            classId
-              ? {
-                  label: t("Change attendance"),
-                  onClick: () => router.push(getRollPath({ classId, day })),
-                }
-              : undefined,
-          );
-
-          leave();
-        },
-      },
-    );
-
-  const bar = mayAnswer && (isAlarm || !isPast) && (
-    <BottomBar>
-      <BottomBarActions>
-        <Button
-          busy={pending && !isFound}
-          onClick={() => (isAlarm ? setIsFound(true) : sayHere())}
-          size="xl"
-          type="button"
-          variant="outline"
-        >
-          {isAlarm
-            ? found.action
-            : t({
-                description: "[button] A child marked as away is at school after all.",
-                message: "{name}’s here",
-                values: { name: firstName },
-              })}
-        </Button>
-      </BottomBarActions>
-    </BottomBar>
-  );
-
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
-      bar={bar}
+      bar={mayAnswer && (isAlarm || !isPast) && <FoundBar absence={absence} onClosed={leave} />}
       className="gap-8"
       header={
         isAlarm ? (
@@ -233,18 +165,6 @@ export function ChildAway({
         />
         {isAlarm && <Help help={help} />}
       </ListGroup>
-      {isFound && (
-        <WhereFound
-          busy={pending}
-          firstName={firstName}
-          onClose={() => setIsFound(false)}
-          onSay={(words) =>
-            change(() => sayWhereTheyAreAction({ absenceId, personId, seen: steps, words }), {
-              onDone: leave,
-            })
-          }
-        />
-      )}
     </PlaceChildPage>
   );
 }

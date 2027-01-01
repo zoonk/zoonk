@@ -35,6 +35,7 @@ export function findGoing({
   const last = told.findLast(
     ({ personId, step }) => step === "goes" && helperIds.includes(personId),
   );
+
   return last?.personId ?? null;
 }
 
