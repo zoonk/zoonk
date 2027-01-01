@@ -19,7 +19,7 @@ Your AI uses your product the way a customer would, takes a picture at each step
 
 **A lesson** is one thing, in a few minutes. There are two kinds. **Why** is for people deciding: a problem they know, and what it's like with your product. **How to** is for people who have it: one thing, done step by step.
 
-**A course** is lessons in order, in chapters, for people who want to get good at something. They see all of it, open any lesson, and come back another day to where they stopped, with no account. The same lesson can be in a course and on your page by itself.
+**A course** is lessons in order, in chapters, for people who want to get good at something. They see all of it and what they need before it, open any lesson, and come back another day to where they stopped, with no account. The same lesson can be in a course and on your page by itself.
 
 A course goes on your page whole, once every lesson in it is ready, so nobody finds half of one. After that, a new lesson shows as soon as you approve it.
 
@@ -34,7 +34,7 @@ They're always of your real product. A person who follows a lesson looks for wha
 
 ## When your product is code
 
-A screen can show a whole file under its name with the lines that matter marked, a command with what it prints, and what to do when it says something else. People copy each with one press.
+A screen can show a whole file under its name with the lines that matter marked, a command with what it prints, and what to do when it says something else. People copy each with one press, or only the lines a screen is about. An icon at the top shows the whole lesson on one page, to find a command again.
 
 Tell your AI where the code is, such as your docs or your repository. It copies the lines as they are and never writes its own.
 
