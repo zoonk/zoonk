@@ -1,8 +1,9 @@
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { findClipUrls } from "../../audio/shared-speech-clips";
+import { loadStartChapters } from "../../language/aims/course-start";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { findBankRow, readBank } from "../../language/level-test/_utils/level-test-bank";
-import { getLevelTestPlanningStart } from "../../language/level-test/_utils/level-test-planning-start";
+import { getLevelTestPlanning } from "../../language/level-test/_utils/level-test-planning";
 import {
   showLevelTestOptions,
   toBankAnswer,
@@ -24,6 +25,9 @@ import {
 } from "../../language/level-test/level-test-rules";
 import { type LanguagePath, loadLanguagePath } from "../../library/courses/load-language-path";
 
+/** Whoever takes this check said they know some, which the app's own test hears as holding a simple conversation. */
+const SAID = "conversational";
+
 export async function loadSchoolCheck({ courseId }: { courseId: string }) {
   const path = await loadLanguagePath(courseId);
 
@@ -32,7 +36,13 @@ export async function loadSchoolCheck({ courseId }: { courseId: string }) {
   }
 
   const { language, targetLanguage } = path;
-  const bank = readBank(await findBankRow({ language, targetLanguage }));
+
+  const [row, chapters] = await Promise.all([
+    findBankRow({ language, targetLanguage }),
+    loadStartChapters({ courseId }),
+  ]);
+
+  const bank = readBank(row);
 
   if (!bank) {
     return null;
@@ -58,12 +68,13 @@ export async function loadSchoolCheck({ courseId }: { courseId: string }) {
     },
     clips,
     path,
+    pastBasicsId: chapters.find(({ passed }) => !passed)?.chapterId ?? null,
   };
 }
 
 export function readCheck(check: unknown, id: string): LevelTestProgress {
   const saved = levelTestProgressSchema.parse(check ?? {});
-  return { ...getLevelTestStart(null), ...saved, attemptId: id, sortsOptions: true };
+  return { ...getLevelTestStart(SAID), ...saved, attemptId: id, sortsOptions: true };
 }
 
 type Check = { bank: LevelTestBank; path: LanguagePath; progress: LevelTestProgress };
@@ -109,8 +120,14 @@ export function takeCheckAnswer(check: Check, input: LevelTestAnswerInput) {
   };
 }
 
-export function showCheck(check: Check & { clips: Map<string, string> }) {
-  const { bank, clips, path, progress } = check;
+export function showCheck(
+  check: Check & {
+    clips: Map<string, string>;
+    /** The chapter somebody past the first set phrases starts on. Null while the course has too few to say. */
+    pastBasicsId: string | null;
+  },
+) {
+  const { bank, clips, pastBasicsId, path, progress } = check;
   const input = { bank, progress, start: progress.start };
   const step = getNextLevelTestStep(input);
 
@@ -133,13 +150,19 @@ export function showCheck(check: Check & { clips: Map<string, string> }) {
 
   const { through } = getLevelTestConfirmation(input);
 
-  const { planningStart } = getLevelTestPlanningStart({
+  const { planningStart } = getLevelTestPlanning({
     input,
+    level: SAID,
     skipped: through ?? undefined,
-    stated: null,
   });
 
   const level = CEFR_LEVELS[planningStart ?? 0] ?? "A1";
-  const chapter = path.lessons.find((lesson) => lesson.level === AIM_BANDS[level]);
-  return { chapterId: chapter?.chapterId ?? null, kind: "done" as const, level };
+
+  if (level === "A1") {
+    return { chapterId: null, kind: "done" as const, level };
+  }
+
+  const band = level === "A2" ? null : AIM_BANDS[level];
+  const first = path.lessons.find((lesson) => lesson.level === band);
+  return { chapterId: first?.chapterId ?? pastBasicsId, kind: "done" as const, level };
 }

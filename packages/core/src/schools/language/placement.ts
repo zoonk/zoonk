@@ -3,6 +3,7 @@ import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { hasBank } from "../../language/level-test/_utils/level-test-bank";
 import { levelTestAnswerInputSchema } from "../../language/level-test/level-test-contract";
 import { type LanguagePath, loadLanguagePath } from "../../library/courses/load-language-path";
 import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
@@ -245,7 +246,10 @@ export const seeMyLanguage = defineSchoolRead({
   audiences: ["student"],
   input: subject,
   isOnPhone: true,
-  load,
+  load: async ({ courseId }) => {
+    const path = await loadLanguagePath(courseId);
+    return { hasCheck: path ? await hasBank(path) : false, path };
+  },
   name: "seeMyLanguage",
   needsLessons: true,
   output: z.object({
@@ -266,7 +270,7 @@ export const seeMyLanguage = defineSchoolRead({
     const {
       actor: { personId },
       db,
-      loaded,
+      loaded: { hasCheck, path: loaded },
     } = given;
 
     const row = await db.query.classSubjects.findFirst({
@@ -305,7 +309,8 @@ export const seeMyLanguage = defineSchoolRead({
     });
 
     const entry = place?.check || grade.language.check ? ("start" as const) : ("offer" as const);
-    const check = place?.level || place?.movedById || review.length > 0 ? ("none" as const) : entry;
+    const isPlaced = place?.level || place?.movedById || review.length > 0;
+    const check = isPlaced || !hasCheck ? ("none" as const) : entry;
 
     return {
       check,
