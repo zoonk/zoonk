@@ -78,7 +78,11 @@ function OptionRows({
               value={String(place)}
             />
             <Input
-              aria-label={t("Answer {letter}", { letter: LETTERS[place] ?? "" })}
+              aria-label={t({
+                description: "[answer-option] One of the answers of a teacher's own question.",
+                message: "Answer {letter}",
+                values: { letter: LETTERS[place] ?? "" },
+              })}
               autoComplete="off"
               maxLength={MAX_WORDS}
               onChange={({ target }) =>

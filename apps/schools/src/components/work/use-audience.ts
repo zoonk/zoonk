@@ -32,7 +32,11 @@ export function useAudienceWords({ className, isForAll, students }: GivenTo) {
     }
 
     if (audience.length === 0) {
-      return t("Who is it for?");
+      return t({
+        description: "[who-gets-it] Which students of a class get some work.",
+        id: "whoGetsWork",
+        message: "Who is it for?",
+      });
     }
 
     const names = students

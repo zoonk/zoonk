@@ -18,7 +18,12 @@ import { Suspense } from "react";
 
 async function getTitle() {
   const t = await getExtracted();
-  return t({ description: "What a teacher planned or made.", message: "Yours" });
+
+  return t({
+    description: "[teacher-made] What a teacher planned or made.",
+    id: "teacherMade",
+    message: "Yours",
+  });
 }
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -72,7 +72,10 @@ export function ClassCheckSheet({
       {to !== null && (
         <LanguageField
           hasNone
-          label={t({ description: "Over the box with what a class learns.", message: "Language" })}
+          label={t({
+            description: "[language-label] Over the box with what a class learns.",
+            message: "Language",
+          })}
           languages={languages}
           onChange={setLanguage}
           value={language}

@@ -86,7 +86,11 @@ function useTeachingPages({
       href: "/library/yours",
       icon: FolderIcon,
       id: "own-library",
-      label: t({ description: "What a teacher planned or made.", message: "Yours" }),
+      label: t({
+        description: "[teacher-made] What a teacher planned or made.",
+        id: "teacherMade",
+        message: "Yours",
+      }),
       words: t({
         description:
           "[search-words] What teachers type to find the plans, tests and lessons they made themselves. Not shown: list the words they really use in this language, with commas between them, and leave out small words such as “the”.",

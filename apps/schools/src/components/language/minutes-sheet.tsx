@@ -175,7 +175,7 @@ export function MinutesSheet({
       {rule?.enrollmentIds.length === 0 && <OwnAmounts own={own} students={students} />}
       {starts > from && (
         <p className="text-muted-foreground text-sm">
-          {t("From {date}", { date: format(starts) })}
+          {t("Starts {date}", { date: format(starts) })}
         </p>
       )}
     </FormSheet>

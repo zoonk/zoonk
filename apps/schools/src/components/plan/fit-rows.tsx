@@ -152,7 +152,8 @@ export function FitRows({ skills, ...fit }: Props) {
 
   const title = isFew
     ? t({
-        description: "Opens what's different in a class for these students. {names} is one or two.",
+        description:
+          "[students] Opens what's different in a class for these students. {names} is one or two.",
         message: "For {names}",
         values: {
           names: new Intl.ListFormat(locale).format(students.map(({ name }) => name.short)),

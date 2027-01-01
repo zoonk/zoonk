@@ -48,7 +48,11 @@ async function Own({ schoolId, subjectId }: { schoolId: string; subjectId: strin
     own.length > 0 && (
       <PageSection>
         <PageSectionTitle>
-          {t({ description: "What a teacher planned or made.", message: "Yours" })}
+          {t({
+            description: "[teacher-made] What a teacher planned or made.",
+            id: "teacherMade",
+            message: "Yours",
+          })}
         </PageSectionTitle>
         <OwnLessons lessons={own} />
       </PageSection>

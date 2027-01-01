@@ -19,7 +19,12 @@ export function useSoundName(spell: (pitch: number) => string) {
       return chordName(chord.root, chord.quality);
     }
 
-    return pitches.length > 0 ? listNotes(pitches) : t("No notes yet");
+    return pitches.length > 0
+      ? listNotes(pitches)
+      : t({
+          description: "[music] No key or fret of an instrument is pressed yet.",
+          message: "No notes yet",
+        });
   }
 
   return { listNotes, nameOf };

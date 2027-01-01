@@ -64,7 +64,15 @@ function LessonMark({ isNext, lesson }: { isNext: boolean; lesson: ListedLesson 
     return <StatusMark label={t("Up next")} status="next" />;
   }
 
-  return <StatusMark label={t("Coming up")} status="todo" />;
+  return (
+    <StatusMark
+      label={t({
+        description: "[lesson-status] Read aloud for a lesson that comes later.",
+        message: "Coming up",
+      })}
+      status="todo"
+    />
+  );
 }
 
 function LessonRow({

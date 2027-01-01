@@ -159,11 +159,6 @@ msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "L’étape incorrecte"
 
-#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
-msgctxt "24okiA"
-msgid "Notes"
-msgstr "Notes"
-
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
 msgstr "Des appels pour t’entraîner à l’oral, moins nombreux qu’avec Plus"
@@ -414,6 +409,11 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "D’après tes {arg1} derniers examens blancs plus courts"
 
+#. A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps".
+msgctxt "6TK1_7"
+msgid "Yours"
+msgstr "Les tiennes"
+
 #. The points have decimals, like 2.5
 msgctxt "6UeZTE"
 msgid "Leaving the ones you weren’t sure of blank would have added {arg1} points."
@@ -635,6 +635,10 @@ msgstr "Activation de Plus…"
 msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Accéder à l’examen blanc du jour"
+
+msgctxt "ADLnsR"
+msgid "Answer {arg1}"
+msgstr "Réponse {arg1}"
 
 #. A goal whose target date is today
 msgctxt "AOl4BN"
@@ -930,6 +934,10 @@ msgctxt "Hhrxal"
 msgid "Terms of Service"
 msgstr "Conditions d’utilisation"
 
+msgctxt "Hki-Fm"
+msgid "Who is it for?"
+msgstr "Pour qui ?"
+
 #. The system asks for the microphone with this reason. Calls are the speaking practice with a character.
 msgctxt "HogktL"
 msgid "Zoonk hears you in speaking exercises, calls and music lessons. What you play or sing is never recorded."
@@ -1157,12 +1165,6 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "En continuant, tu acceptes nos {arg1} et notre {arg2}."
 
-#. A few of a unit's words, then how many more it teaches
-#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
-msgctxt "MFGexb"
-msgid "{arg1} and {arg2} more"
-msgstr "{arg1} et {arg2} de plus"
-
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
 msgid "{arg1} and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
@@ -1318,6 +1320,10 @@ msgstr "Connecter un domaine"
 msgctxt "Oewufd"
 msgid "Are these your exam dates?"
 msgstr "Ce sont les dates de tes examens ?"
+
+msgctxt "OoEddc"
+msgid "No notes yet"
+msgstr "Pas encore de notes"
 
 #. Recovery guidance after an App Store purchase fails
 msgctxt "OtwWlh"
@@ -1697,11 +1703,6 @@ msgctxt "WTIBy7"
 msgid "Ask us"
 msgstr "Pose-nous ta question"
 
-#. A likely mistake, before the hint for it, like "Matches extra digits:".
-msgctxt "WTizLm"
-msgid "{arg1}:"
-msgstr "{arg1} :"
-
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
 msgid "This content may have moved or is no longer available."
@@ -1789,11 +1790,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, many {# caractères restants} one {# caractère restant} other {# caractères restants}}"
 
-#. VoiceOver action moving a calendar's picked day a week earlier
-msgctxt "Z3bV8z"
-msgid "Previous week"
-msgstr "Semaine précédente"
-
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "Poser une question à {arg1} sur cet examen blanc"
@@ -1843,12 +1839,6 @@ msgstr "Appels pour t’entraîner à l’expression orale"
 msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Cette musique n’a pas pu être affichée."
-
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "Certificat"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
@@ -2135,11 +2125,6 @@ msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} Voici ce qui est dit :"
 
-#. VoiceOver action moving a calendar's picked day a week later
-msgctxt "dHH8cn"
-msgid "Next week"
-msgstr "Semaine suivante"
-
 #. Follows "Your last renewal payment failed." for a subscription bought on the website, which the app can't update.
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
@@ -2203,6 +2188,11 @@ msgstr "Réessaie plus tard."
 msgctxt "eW1muz"
 msgid "Your result has no rows"
 msgstr "Ton résultat ne contient aucune ligne"
+
+#. Spoken state of a later lesson
+msgctxt "eWLpG0"
+msgid "Coming up"
+msgstr "À venir"
 
 msgctxt "eZahV9"
 msgid "Memory updated: {arg1}"
@@ -2417,6 +2407,10 @@ msgctxt "j9Srr1"
 msgid "Touch and hold a step to move it."
 msgstr "Appuie longuement sur une étape pour la déplacer."
 
+msgctxt "jCqvg4"
+msgid "For {arg1}"
+msgstr "Pour {arg1}"
+
 #. [system-settings] Opens the system's notification settings for the app
 #. [system-settings] Opens the app’s page in iOS Settings to manage microphone access.
 #. [system-settings] Opens Android's app settings so the learner can allow microphone access.
@@ -2434,6 +2428,10 @@ msgstr "{arg1} pour ajouter un PDF, une photo de tes notes ou n’importe quel t
 msgctxt "jf0uvm"
 msgid "Topics shared with {arg1} count for both exams, so you study them once."
 msgstr "Les sujets aussi au programme de {arg1} comptent pour les deux examens : tu ne les étudies qu’une fois."
+
+msgctxt "jfxGPW"
+msgid "Plan"
+msgstr "Plan"
 
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
@@ -2684,6 +2682,10 @@ msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Gérer sur le site web"
 
+msgctxt "rLV3IM"
+msgid "Next question"
+msgstr "Question suivante"
+
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
 msgid "right"
@@ -2704,6 +2706,10 @@ msgstr "Noire {arg1}"
 msgctxt "rv25w3"
 msgid "Orange {arg1}"
 msgstr "Orange {arg1}"
+
+msgctxt "rybOHK"
+msgid "See the questions"
+msgstr "Voir les questions"
 
 #. Remove the picture from a project.
 msgctxt "s9qSyk"
@@ -2803,11 +2809,6 @@ msgstr "Pas encore de cartes de leçons"
 msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Appuie sur Enregistrer et autorise l’accès au micro."
-
-#. To a student who asked for a person: the one adult at school who knows now.
-msgctxt "tvhGvE"
-msgid "{arg1} knows"
-msgstr "{arg1} est au courant"
 
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"

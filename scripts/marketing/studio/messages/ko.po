@@ -2532,6 +2532,7 @@ msgstr "날짜와 누락 구간"
 #: src/demo/school-family.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-town.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
@@ -2554,19 +2555,45 @@ msgid "Which one is the same as 6/8?"
 msgstr "6/8과 크기가 같은 것은?"
 
 #: src/demo/school-camera.tsx
-#: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
 msgstr "비와 비율 시험"
 
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr "자료실"
+
+#: src/demo/school-code.tsx
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
 msgstr "비가 같은 표"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-give.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "똑같은 색 물감"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bv6fnw"
+msgid "Fractions of the same size"
+msgstr "크기가 같은 분수"
+
+#: src/demo/school-code.tsx
+msgctxt "schoolDemo.EGyqZU"
+msgid "Same slice, another name"
+msgstr "같은 조각, 다른 이름"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
@@ -2581,6 +2608,12 @@ msgstr "가격과 빠르기"
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
 msgstr "어떤 수의 백분율"
+
+#: src/demo/school-family-letter.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.nZsKcI"
+msgid "Room 12"
+msgstr "12번 교실"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
@@ -2608,16 +2641,27 @@ msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
 msgstr "Sara 학생이 금요일에 박물관에 가도 될까요?"
 
-#: src/demo/school-family.tsx
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.4JfkmJ"
-msgid "Ten questions on ratios"
-msgstr "비와 비율 문제 10개"
+#. Over what a teacher may give a class. {name} is the class, such as 6A.
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.LEWPj-"
+msgid "What should {name} do?"
+msgstr "{name}에 무엇을 낼까요?"
 
-#: src/demo/school-family.tsx
-msgctxt "schoolDemo.BCokWE"
-msgid "My street, drawn"
-msgstr "우리 동네 그리기"
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.qm_eL5"
+msgid "Something else"
+msgstr "기타"
+
+#: src/demo/school-keys.tsx
+msgctxt "schoolDemo.Z0sD8D"
+msgid "How students log in"
+msgstr "학생 로그인 방법"
+
+#. The title of a lesson in a language: what you say while you have lunch.
+#: src/demo/school-language.tsx
+msgctxt "schoolDemo.E6vp3z"
+msgid "At lunch"
+msgstr "점심시간에"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
@@ -2645,11 +2689,6 @@ msgid "One more"
 msgstr "하나 더"
 
 #: src/demo/school-library.tsx
-msgctxt "schoolDemo.bv6fnw"
-msgid "Fractions of the same size"
-msgstr "크기가 같은 분수"
-
-#: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
 msgstr "수직선 위의 분수와 소수"
@@ -2668,24 +2707,6 @@ msgstr "분수의 덧셈과 뺄셈"
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
 msgstr "단위 바꾸기"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.StcK67"
-msgid "Library"
-msgstr "자료실"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "똑같은 색 물감"
-
-#: src/demo/school-library.tsx
-msgctxt "schoolDemo.EGyqZU"
-msgid "Same slice, another name"
-msgstr "같은 조각, 다른 이름"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
@@ -2765,52 +2786,27 @@ msgid "A plant in the dark"
 msgstr "어둠 속의 식물"
 
 #: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr "비와 비율 문제 10개"
+
+#: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
 msgstr "우리 동네를 150단어로"
 
 #: src/demo/school-student.tsx
-msgctxt "schoolDemo.xI7xvP"
-msgid "Need to talk?"
-msgstr "이야기하고 싶나요?"
-
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.nZsKcI"
-msgid "Room 12"
-msgstr "12번 교실"
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr "완료"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
 msgstr "학생 24명 중 18명이 걸어서 학교에 와요. 몇 퍼센트일까요?"
 
+#. Something a teacher may give a class.
 #: src/demo/school-tests.tsx
-msgctxt "schoolDemo.2KSXxU"
-msgid "Give work"
-msgstr "과제 내기"
-
-#. [button] Starts giving a class something to write.
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.PR2IV_"
-msgid "Give it to {name}"
-msgstr "{name}에게 내기"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.Im3Sir"
-msgid "One long recess or two?"
-msgstr "쉬는 시간, 길게 한 번일까요, 두 번일까요?"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.nYV8FK"
-msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr "학교에 긴 쉬는 시간이 한 번 있을 수도, 짧은 쉬는 시간이 두 번 있을 수도 있어요. 교장 선생님께 글을 써서 어느 쪽이 좋은지, 왜 그런지 말해 보세요."
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.iuaBDC"
-msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr "12번 교실은 점심 뒤에 한 번 쉬었고, 놀이를 끝까지 할 만큼 길었어요. 하지만 두 시쯤에는 반 아이들 절반이 문을 바라보고 있었어요."
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.tjb6fJ"
-msgid "What two classes tried"
-msgstr "두 반이 해 본 것"
+msgctxt "schoolDemo.C9TCI5"
+msgid "A test"
+msgstr "시험"

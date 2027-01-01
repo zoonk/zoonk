@@ -45,8 +45,7 @@ export function useOfficeThings() {
       draw({
         action: isOne
           ? t({
-              description:
-                "On a button. Opens who says they work at a school, to let them in or not.",
+              description: "[button] Opens who says they work at a school, to let them in or not.",
               message: "Answer {name}",
               values: { name: first.name },
             })
@@ -175,7 +174,7 @@ export function useFamilyThings() {
         .map((request) =>
           draw({
             action: t({
-              description: "On a button. Opens what a family asked the school to change.",
+              description: "[button] Opens what a family asked the school to change.",
               message: "Answer {name}",
               values: { name: request.by },
             }),

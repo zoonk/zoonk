@@ -2680,6 +2680,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title}은(는) 이미 자료에 있어요."
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"

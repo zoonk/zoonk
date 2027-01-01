@@ -46,18 +46,25 @@ function OptionFields({
 }) {
   const t = useExtracted();
 
+  const nameOption = (index: number) =>
+    t({
+      description: "[answer-option] One of the answers families choose from.",
+      message: "Answer {number, number}",
+      values: { number: index + 1 },
+    });
+
   return (
     <div className="flex max-w-md flex-col gap-2">
       {options.map((option, index) => (
         <Input
-          aria-label={t("Answer {number, number}", { number: index + 1 })}
+          aria-label={nameOption(index)}
           // oxlint-disable-next-line react/no-array-index-key -- An answer is its place, and none moves.
           key={index}
           maxLength={MAX_OPTION}
           onChange={(event) =>
             onChange(options.map((one, at) => (at === index ? event.target.value : one)))
           }
-          placeholder={t("Answer {number, number}", { number: index + 1 })}
+          placeholder={nameOption(index)}
           value={option}
         />
       ))}

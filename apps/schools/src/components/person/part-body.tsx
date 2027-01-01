@@ -138,7 +138,7 @@ async function NotesPart({ read: { person } }: PartProps) {
             ground="unwritten"
             picture={getKindPicture("notes")}
             title={t({
-              description: "Nobody wrote a note about a student yet.",
+              description: "[about-student] Nobody wrote a note about a student yet.",
               id: "noTeacherNotes",
               message: "No notes yet",
             })}
