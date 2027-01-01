@@ -69,9 +69,10 @@ final class SetupLessonStartTests: XCTestCase {
         .environment(AppRouter())
         .zoonkStyles())
 
-    try await waitForTestCondition("The plan is not awaited") { await plans.calls.plan > 1 }
+    try await waitForTestCondition("The plan is not awaited") { await plans.calls.changed > 0 }
     await server.askCountry()
     await plans.setPlan(try goalPlanFixture())
+    await plans.setChanged(true)
 
     let question = String(
       localized: "Which country should your lessons be about?", table: "Onboarding")
