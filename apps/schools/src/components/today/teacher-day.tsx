@@ -18,7 +18,7 @@ import { SchoolCover } from "../look/school-cover";
 import { WaitingCards, WaitingList } from "../look/waiting-cards";
 import { ClassCover, LineCover, type NameClass, NextClassCover } from "./day-cover";
 import { FinishSheet } from "./finish-sheet";
-import { getMeetingKey, getStep, hasBegun } from "./pick-now";
+import { type NextClass, getMeetingKey, getStep, hasBegun } from "./pick-now";
 import { useNow } from "./use-now";
 import { useOwnDay } from "./use-own-day";
 import { useRoad } from "./use-road";
@@ -45,46 +45,7 @@ export type OwnDay = {
   today: Today;
 };
 
-type Cover =
-  | { is: "class"; isOwed: boolean; meeting: TodayMeeting }
-  | { is: "line"; line: WaitingLine }
-  | { is: "next"; coming: ComingLesson };
-
-/** The one thing the page is about, by the clock and never by a guess. */
-function pickCover({
-  coming,
-  current: [current],
-  lines: [line],
-  now,
-  owed: [owed],
-}: {
-  coming: readonly ComingLesson[];
-  current: readonly TodayMeeting[];
-  lines: readonly WaitingLine[];
-  now: number;
-  /** Over today, with nobody's word on who was there. */
-  owed: readonly TodayMeeting[];
-}): Cover | null {
-  if (line && CANT_WAIT.has(line.kind)) {
-    return { is: "line", line };
-  }
-
-  if (owed && !(current && hasBegun(current, now))) {
-    return { is: "class", isOwed: true, meeting: owed };
-  }
-
-  if (current) {
-    return { is: "class", isOwed: false, meeting: current };
-  }
-
-  const next = coming.find(({ time }) => time);
-
-  if (next) {
-    return { coming: next, is: "next" };
-  }
-
-  return line ? { is: "line", line } : null;
-}
+type Cover = NextClass | { is: "line"; line: WaitingLine };
 
 /** Who's stuck joins the end of what waits once it's read, and nothing over it moves. */
 function useStuck(stuck: Promise<StuckToday[]> | null): readonly StuckToday[] {
@@ -124,7 +85,9 @@ function useDayParts({
   // A child who can't be found comes before any test.
   const lines = [...useWaitingLines({ counts, now, schools }), ...(isKept ? [] : roundTests)];
   const { current, unsaid, untaken } = own.day;
-  const cover = pickCover({ coming, current, lines, now, owed: untaken });
+  const [line] = lines;
+  const cover: Cover | null =
+    line && (!own.next || CANT_WAIT.has(line.kind)) ? { is: "line", line } : own.next;
   const shown = cover?.is === "class" ? cover.meeting : null;
 
   const things = useWaitingThings({

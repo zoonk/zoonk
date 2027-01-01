@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
+import { tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
 import { signInTeacher } from "./teacher";
@@ -97,9 +99,16 @@ test("practice nobody has questions for opens what else a teacher can give those
   context,
   page,
 }) => {
-  const { classId, classSubjectId, enrollments } = await signInTeacher({ baseURL, context });
+  const { classId, classSubjectId, enrollments, schoolId } = await signInTeacher({
+    baseURL,
+    context,
+  });
+  await asSchool(schoolId, async (client) => {
+    await client.insert(tables.classSubjects).values({ classId, subjectKey: "art" });
+  });
 
   const query = new URLSearchParams({
+    day: "any",
     for: enrollments
       .slice(0, 2)
       .map(({ personId }) => personId)
@@ -109,7 +118,9 @@ test("practice nobody has questions for opens what else a teacher can give those
   });
 
   await page.goto(`/classes/${classId}/give?${query.toString()}`);
+  await page.getByRole("link", { name: "Art", exact: true }).click();
   await page.getByRole("link", { name: "Something to hand in" }).click();
+  await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Student 1 and Student 2" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Give it to 2 students" })).toBeVisible();

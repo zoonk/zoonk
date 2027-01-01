@@ -65,10 +65,8 @@ test("a teacher can inspect both kinds of work before sending", async ({
   context,
   page,
 }) => {
-  const { classId, enrollments, lessonId, skillId, schoolId } = await signInWithQuestions({
-    baseURL,
-    context,
-  });
+  const { classId, classSubjectId, enrollments, lessonId, skillId, schoolId } =
+    await signInWithQuestions({ baseURL, context });
   await page.setViewportSize({ height: 900, width: 1440 });
   await page.goto(`/classes/${classId}/give?skill=${skillId}`);
   await page.getByRole("button", { name: "See it first" }).click();
@@ -82,7 +80,11 @@ test("a teacher can inspect both kinds of work before sending", async ({
   await page.getByRole("link", { name: "Leave" }).click();
   await expect(page.getByRole("button", { name: "Any day" })).toBeVisible();
   await page.getByRole("button", { name: "Give it to Student 1" }).click();
-  await expect(page).toHaveURL(new RegExp(`/classes/${classId}$`, "u"));
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname.endsWith(`/classes/${classId}`) &&
+      url.searchParams.get("subject") === classSubjectId,
+  );
   await expect
     .poll(() =>
       asSchool(schoolId, (client) =>

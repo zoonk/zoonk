@@ -62,17 +62,19 @@ function WorkSubjects({
 
 async function Work({ params, searchParams }: Props) {
   const [t, { classId }, query] = await Promise.all([getExtracted(), params, searchParams]);
+  const gradeKey = typeof query.grade === "string" ? query.grade : null;
+  const asked = readId(query.subject);
   const answer = await getClassWork({ classId });
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getClassWorkPath(classId)} />;
+    return <SignInGate next={getClassWorkPath(classId, asked, gradeKey)} />;
   }
 
   const given = readyOrMissing(answer);
   const { className, hasLessons, mayGive, subjects, today, work } = given;
   const isLong = work.length > MANY && subjects.length > 1;
-  const asked = isLong ? readId(query.subject) : undefined;
-  const current = subjects.find(({ id }) => id === asked)?.id ?? null;
+  const subjectId = subjects.find(({ id }) => id === asked)?.id;
+  const current = isLong ? (subjectId ?? null) : null;
 
   return (
     <PlaceChildPage
@@ -81,7 +83,7 @@ async function Work({ params, searchParams }: Props) {
         work.length > 0 && (
           <LearnLink
             className={buttonVariants({ size: "lg" })}
-            href={getGivePath({ classId, subjectId: current ?? undefined })}
+            href={getGivePath({ classId, subjectId })}
           >
             <PlusIcon aria-hidden="true" data-icon="inline-start" />
             {hasLessons
@@ -93,7 +95,7 @@ async function Work({ params, searchParams }: Props) {
           </LearnLink>
         )
       }
-      back={{ href: getClassPath(classId), label: className }}
+      back={{ href: getClassPath(classId, subjectId, gradeKey), label: className }}
       title={
         hasLessons
           ? t({ description: "Everything a class was given to do.", message: "Their work" })

@@ -207,10 +207,11 @@ async function Class({ params, searchParams }: Props) {
     searchParams,
   ]);
 
+  const gradeKey = typeof query.grade === "string" ? query.grade : null;
   const answer = isUuid(classId) ? await getClass({ classId }) : notFound();
 
   if (answer.status === "signedOut") {
-    return <SignInGate next={getClassPath(classId)} />;
+    return <SignInGate next={getClassPath(classId, readId(query.subject), gradeKey)} />;
   }
 
   if (answer.status !== "ready") {
@@ -257,6 +258,7 @@ async function Class({ params, searchParams }: Props) {
       {day && subject && subjects.length > 1 && <Subjects current={subject.id} seen={seen} />}
       <TopCover day={day} missing={missing} seen={seen} subject={subject} />
       <ClassDoors
+        gradeKey={gradeKey}
         isLearningToWrite={stages.status === "ready" && stages.data !== null}
         marks={words?.marks ?? null}
         seen={seen}

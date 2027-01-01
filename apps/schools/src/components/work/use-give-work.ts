@@ -66,7 +66,7 @@ export function useGiveWork({ classId }: { classId: string }): {
 
       showSuccessToast(said, { label: t("Undo"), onClick: () => void takeBack(assignmentId) });
 
-      router.push(getClassPath(classId));
+      router.push(getClassPath(classId, input.classSubjectId));
     });
   };
 

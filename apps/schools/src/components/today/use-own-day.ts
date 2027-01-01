@@ -6,8 +6,9 @@ import { isSameRoll } from "@/offline/waiting-rolls";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import { useState } from "react";
-import { getMeetingKey, pickNow } from "./pick-now";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { getMeetingKey, pickNext, pickNow } from "./pick-now";
 
 /** Today's classes with what this phone took since the page was read, sent or not, and how the clock sorts them. */
 export function useOwnDay({
@@ -38,12 +39,30 @@ export function useOwnDay({
   );
 
   const unsent = rolls.waiting.filter(({ tried }) => tried);
+  const day = pickNow({ meetings, now });
+  const next = pickNext({ coming, day, meetings, now, schools: today.schools });
+  const router = useRouter();
+  const refreshed = useRef<string | null>(null);
+  const exhausted = next
+    ? ""
+    : coming
+        .flatMap(({ classSubjectId, time }) =>
+          time ? [`${classSubjectId}:${time.day}:${time.slot}`] : [],
+        )
+        .join(",");
+
+  useEffect(() => {
+    if (exhausted && refreshed.current !== exhausted) {
+      refreshed.current = exhausted;
+      router.refresh();
+    }
+  }, [exhausted, router]);
 
   return {
     /** The school's crest, for whoever works at more than one. */
     crestOf: ({ schoolId }: { schoolId: string }) =>
       today.schools.length > 1 ? (today.schools.find(({ id }) => id === schoolId) ?? null) : null,
-    day: pickNow({ meetings, now }),
+    day,
     /** What day it is at a school, by its own clock. */
     dayAt: (schoolId: string) =>
       getIsoDay({
@@ -62,6 +81,7 @@ export function useOwnDay({
       roll !== null &&
       unsent.some(({ input }) => isSameRoll(input, { classId, day: on, slot: roll.slot })),
     meetings,
+    next,
     onSaid: (meeting: TodayMeeting) => setSaid((earlier) => [...earlier, getMeetingKey(meeting)]),
     unsent: unsent.length,
   };

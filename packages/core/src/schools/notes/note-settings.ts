@@ -50,7 +50,7 @@ function toStored({ isSerious, key }: Pick<NoteKind, "isSerious" | "key">) {
   return isReadyNoteKind(key) ? { isSerious, key } : { isSerious, key, name: key };
 }
 
-function toHistory(settings: Pick<SchoolSettings, "noteKinds">) {
+function toHistory(settings: Pick<SchoolSettings, "noteKinds" | "place">) {
   const kinds = listNoteKinds(settings);
 
   return {
@@ -87,7 +87,11 @@ export const changeNoteKinds = defineSchoolChange({
       toNext: () => ({ noteKinds: kinds.map((kind) => toStored(kind)) }),
     });
 
-    return { after: toHistory({ noteKinds: kinds }), before: toHistory(before), output: {} };
+    return {
+      after: toHistory({ ...before, noteKinds: kinds }),
+      before: toHistory(before),
+      output: {},
+    };
   },
   target: ({ schoolId }) => ({ school: schoolId }),
 });

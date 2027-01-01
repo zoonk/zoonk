@@ -1,6 +1,7 @@
 "use client";
 
 import { readSheetAction } from "@/lib/read-sheet-action";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
@@ -51,23 +52,29 @@ export function PickSheet({
   }
 
   return (
-    <div className="flex flex-col items-start gap-4">
+    <>
       <p className="text-muted-foreground max-w-prose text-sm">
         {t(
           "A spreadsheet with one row for each thing students learn, and its grade. Only your school sees it.",
         )}
       </p>
-      <FileButton
-        accept={ACCEPT}
-        disabled={pending}
-        onChange={(event) => {
-          read(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      >
-        {pending ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
-        {t("Choose a file")}
-      </FileButton>
-    </div>
+      <BottomBar>
+        <BottomBarActions>
+          <FileButton
+            accept={ACCEPT}
+            disabled={pending}
+            onChange={(event) => {
+              read(event.target.files?.[0]);
+              event.target.value = "";
+            }}
+            size="xl"
+            variant="default"
+          >
+            {pending ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
+            {t("Choose a file")}
+          </FileButton>
+        </BottomBarActions>
+      </BottomBar>
+    </>
   );
 }

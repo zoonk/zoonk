@@ -218,7 +218,12 @@ export const sayWhatTheySaid = defineSchoolChange({
       return refuse("wrongDays");
     }
 
-    if (said !== "unknown" && readStory(absence.story).slice(seen).some(isSaid)) {
+    if (
+      said !== "unknown" &&
+      readStory(absence.story)
+        .slice(seen)
+        .some((step) => isSaid(step))
+    ) {
       return refuse("news");
     }
 

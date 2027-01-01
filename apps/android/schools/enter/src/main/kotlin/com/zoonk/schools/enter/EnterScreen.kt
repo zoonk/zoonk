@@ -387,6 +387,10 @@ private fun NumberStep(
         Ways {
             WayRow(R.drawable.ic_qr_code_scanner, stringResource(R.string.school_enter_use_card)) { model.go(EnterStep.Camera) }
             ListDivider()
+            if (group.hasEmails) {
+                WayRow(ZoonkR.drawable.ic_mail, stringResource(R.string.school_enter_use_email)) { model.go(EnterStep.StudentAddress) }
+                ListDivider()
+            }
             WayRow(ZoonkR.drawable.ic_add, stringResource(R.string.school_enter_another_class)) { model.go(EnterStep.ClassCode) }
             ListDivider()
             WayRow(ZoonkR.drawable.ic_login, stringResource(R.string.school_enter_not_student)) { model.go(EnterStep.Email) }
