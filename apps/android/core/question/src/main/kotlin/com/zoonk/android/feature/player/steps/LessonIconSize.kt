@@ -66,7 +66,6 @@ private object Halved : Transformation() {
     ) = input.scale(input.width / 2, input.height / 2)
 }
 
-// Filtering the small file, or filtering at draw time, loses the thin lines mixed into their neighbors.
 private class Outline(
     private val ink: Color,
     private val pixels: Int,
@@ -76,36 +75,45 @@ private class Outline(
     override suspend fun transform(
         input: Bitmap,
         size: Size,
-    ): Bitmap {
-        val matrix =
-            ColorMatrix(
-                floatArrayOf(
-                    0f,
-                    0f,
-                    0f,
-                    0f,
-                    ink.red * 255,
-                    0f,
-                    0f,
-                    0f,
-                    0f,
-                    ink.green * 255,
-                    0f,
-                    0f,
-                    0f,
-                    0f,
-                    ink.blue * 255,
-                    -5f,
-                    -5f,
-                    -5f,
-                    2f,
-                    0f,
-                ),
-            )
-        val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(matrix).asAndroidColorFilter() }
-        var result = createBitmap(input.width, input.height)
-        Canvas(result).drawBitmap(input, 0f, 0f, paint)
-        while (result.width / 2 >= pixels) result = result.scale(result.width / 2, result.height / 2)
-        return result
-    }
+    ): Bitmap = input.outlined(ink, pixels)
+}
+
+/**
+ * A picture's own dark lines in [ink], for what isn't there yet. They're taken from the whole file, and only then made as small
+ * as [pixels]: filtering a small file, or at draw time, loses the thin lines mixed into their neighbors.
+ */
+fun Bitmap.outlined(
+    ink: Color,
+    pixels: Int,
+): Bitmap {
+    val matrix =
+        ColorMatrix(
+            floatArrayOf(
+                0f,
+                0f,
+                0f,
+                0f,
+                ink.red * 255,
+                0f,
+                0f,
+                0f,
+                0f,
+                ink.green * 255,
+                0f,
+                0f,
+                0f,
+                0f,
+                ink.blue * 255,
+                -5f,
+                -5f,
+                -5f,
+                2f,
+                0f,
+            ),
+        )
+    val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(matrix).asAndroidColorFilter() }
+    var result = createBitmap(width, height)
+    Canvas(result).drawBitmap(this, 0f, 0f, paint)
+    while (result.width / 2 >= pixels) result = result.scale(result.width / 2, result.height / 2)
+    return result
 }

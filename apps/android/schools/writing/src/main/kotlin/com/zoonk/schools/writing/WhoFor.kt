@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,7 +83,9 @@ internal fun WhoFor(
         headline = { Text(pluralStringResource(R.plurals.school_writing_count, count, count)) },
         supporting = { Text(names, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         modifier = Modifier.well(ZoonkRadius.xl),
-        leading = { ClassCircle(recipients.className, size = 44.dp, isNamed = true) },
+        leading = {
+            ClassCircle(recipients.className, size = 44.dp, isNamed = true, plainColor = MaterialTheme.colorScheme.surface)
+        },
         trailing = { FaceStack(people.take(3).map { SchoolPerson(it.personId, it.fullName) }, size = 64.dp) },
         onClick = { isPicking = true },
     )

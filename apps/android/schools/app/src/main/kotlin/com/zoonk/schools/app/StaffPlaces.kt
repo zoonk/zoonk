@@ -264,7 +264,9 @@ internal fun SchoolIndex(
                         } else {
                             { size ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    for (one in classes.take(2)) ClassCircle(one.name, size = size * 0.46f)
+                                    for (one in classes.take(2)) {
+                                        ClassCircle(one.name, size = size * 0.46f, plainColor = MaterialTheme.colorScheme.surface)
+                                    }
                                 }
                             }
                         },

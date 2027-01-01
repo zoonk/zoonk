@@ -48,6 +48,7 @@ import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.WaitingCards
 import com.zoonk.schools.ui.WaitingList
 import com.zoonk.schools.ui.WaitingThing
+import com.zoonk.schools.ui.pictureKind
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -253,12 +254,14 @@ internal fun TeacherDay(
                     )
                 }
                 for (work in today.toCheck) {
+                    val many = stringResource(R.string.school_today_check_count, work.count)
+                    val one = work.work
                     add(
                         WaitingThing(
-                            work.work?.title ?: work.className,
-                            PictureKind.TheirWork,
-                            stringResource(R.string.school_today_check_count, work.count),
-                            work.work?.picture,
+                            one?.title?.ifBlank { null } ?: many,
+                            one?.kind?.pictureKind() ?: PictureKind.TheirWork,
+                            if (one == null) work.className else "$many, ${work.className}",
+                            one?.picture,
                         ) {
                             val assignment = work.assignmentId
                             if (assignment == null) {

@@ -38,6 +38,7 @@ import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.SubjectRow
 import com.zoonk.schools.ui.ThingHead
+import com.zoonk.schools.ui.pictureKind
 import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showNearDay
@@ -193,15 +194,3 @@ private fun SeeClassWorkOutputWorkInner.day(today: LocalDate): String {
 
 private val SeeClassWorkOutputWorkInner.allIn: Boolean
     get() = (kind == AssignmentKind.QUICK_CHECK && done == 0L) || (of > 0 && done >= of && toCheck == 0L)
-
-private fun AssignmentKind.pictureKind() =
-    when (this) {
-        AssignmentKind.LESSON -> PictureKind.Lesson
-        AssignmentKind.PRACTICE -> PictureKind.Practice
-        AssignmentKind.TEST -> PictureKind.Test
-        AssignmentKind.WRITING -> PictureKind.Writing
-        AssignmentKind.READ_ALOUD -> PictureKind.ReadAloud
-        AssignmentKind.QUICK_CHECK -> PictureKind.QuickCheck
-        AssignmentKind.FILE -> PictureKind.File
-        AssignmentKind.UNKNOWN_DEFAULT_OPEN_API -> PictureKind.Unknown
-    }

@@ -12,8 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
@@ -247,7 +249,7 @@ private fun Hear(
 ) {
     val voice = rememberDeviceVoice()
     val locale = currentLocale()
-    IconButton({ voice.say(words, locale) }, modifier) {
+    OutlinedIconButton({ voice.say(words, locale) }, modifier.size(56.dp), shape = CircleShape) {
         Icon(painterResource(ZoonkR.drawable.ic_volume_up), stringResource(R.string.school_read_hear, words))
     }
 }

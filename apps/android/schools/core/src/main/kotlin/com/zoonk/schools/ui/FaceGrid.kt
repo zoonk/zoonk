@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,11 +38,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -245,14 +252,39 @@ fun FaceTile(
                 line?.let { Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
                 for (alert in alerts) {
                     val tint = if (tone == FaceTone.Solid) MaterialTheme.zoonk.inverseWarningText else MaterialTheme.zoonk.warningText
-                    Icon(painterResource(ZoonkR.drawable.ic_warning), null, Modifier.size(14.dp), tint = tint)
-                    Text(alert, color = tint, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                    Alert(alert, tint)
                 }
             }
             mark?.let { Corner(it, content, Modifier.align(Alignment.TopEnd)) }
         }
     }
 }
+
+/** What whoever is with them has to know, such as an allergy. */
+@Composable
+private fun Alert(
+    words: String,
+    tint: Color,
+) = Text(
+    buildAnnotatedString {
+        appendInlineContent(MARK)
+        append(" $words")
+    },
+    color = tint,
+    style = MaterialTheme.typography.labelSmall,
+    textAlign = TextAlign.Center,
+    maxLines = 4,
+    overflow = TextOverflow.Ellipsis,
+    inlineContent =
+        mapOf(
+            MARK to
+                InlineTextContent(Placeholder(12.sp, 12.sp, PlaceholderVerticalAlign.TextCenter)) {
+                    Icon(painterResource(ZoonkR.drawable.ic_warning), null, Modifier.fillMaxSize(), tint = tint)
+                },
+        ),
+)
+
+private const val MARK = "alert"
 
 @Composable
 private fun Corner(
@@ -311,17 +343,6 @@ fun FaceResult(
                 textAlign = TextAlign.Center,
             )
         }
-        if (alerts.isNotEmpty()) {
-            val tint = MaterialTheme.zoonk.warningText
-            Icon(painterResource(ZoonkR.drawable.ic_warning), null, Modifier.size(14.dp), tint = tint)
-            Text(
-                alerts.joinToString(),
-                color = tint,
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        for (alert in alerts) Alert(alert, MaterialTheme.zoonk.warningText)
     }
 }

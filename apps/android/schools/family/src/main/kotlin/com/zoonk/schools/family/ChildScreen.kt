@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
@@ -162,6 +163,7 @@ internal fun ChildParts(
     }
     ListRow(
         headline = { Text(stringResource(R.string.school_family_yours)) },
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = from.onOpenFamily,
         leading = { KindPicture(PictureKind.Home, 48.dp) },
         chevron = true,

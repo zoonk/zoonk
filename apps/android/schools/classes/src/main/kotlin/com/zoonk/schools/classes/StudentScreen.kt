@@ -164,8 +164,9 @@ internal fun StudentScreen(
                         DetailOf.Family -> R.string.school_student_family
                     }
                 var writing by rememberSaveable(id) { mutableStateOf(false) }
+                val mayAdd = may.writeNotes && detail == DetailOf.Notes
                 ThingHead(stringResource(heading), readout = {
-                    if (may.writeNotes) {
+                    if (mayAdd) {
                         OutlinedButton(
                             onClick = {
                                 notes.open()
@@ -175,7 +176,7 @@ internal fun StudentScreen(
                         ) { Text(stringResource(R.string.school_student_add_note)) }
                     }
                 })
-                if (may.writeNotes) {
+                if (mayAdd) {
                     SaysNotes(notes, app.snackbars, onSaved = { writing = false })
                     if (writing) {
                         val said = app.classes.notes(id)
