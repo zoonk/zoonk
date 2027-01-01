@@ -23,7 +23,7 @@ import { detectResearchTopic } from "./research-topic";
 import { findSharedExamSources, getSharedExamToken, lookUpSharedExamFacts } from "./shared-exam";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { ensureExamWords } from "./steps/exam-words-steps";
-import { findExamBlueprintStep, findExamOfNoticeStep } from "./steps/find-exam-blueprint-step";
+import { type ExamLookup, findExamOfNoticeStep, findExamStep } from "./steps/find-exam-step";
 import {
   linkGoalToBlueprintStep,
   refreshFollowerSummariesStep,
@@ -133,8 +133,6 @@ async function finishExam({
   return { examBlueprintId, sourceIds: [], status: "ready" };
 }
 
-type ExamLookup = Awaited<ReturnType<typeof findExamBlueprintStep>>;
-
 /**
  * Waits for the run already researching this exam. Its answer is about its own goal, which may have
  * changed or gone after the exam was stored, so the exam is looked up again before `result` takes
@@ -197,29 +195,22 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
   const isPrivate = plan.classTest || uploads.length > 0;
 
   const findExam = () =>
-    findExamBlueprintStep({
+    findExamStep({
       contentCountry: goal.contentCountry,
-      identity: {
-        board: plan.board,
-        country: plan.country,
-        language: plan.language,
-        name: plan.name,
-        ownerId: isPrivate ? goal.userId : null,
-        role: plan.role,
-      },
       linkedBlueprintId: goal.examBlueprintId,
-      searchTerms: plan.searchTerms,
+      ownerId: isPrivate ? goal.userId : null,
+      plan,
     });
 
   const lookup = await findExam();
-  const { blueprintId, identity, identityKey, isCurrent } = lookup;
+  const { blueprintId, identity, isCurrent } = lookup;
 
   if (blueprintId && isCurrent && uploads.length === 0) {
     const isShared = !identity.ownerId;
     return finishExam({ analytics, examBlueprintId: blueprintId, goal, isShared });
   }
 
-  using claim = await claimRunToken(getSharedExamToken({ identity, identityKey }));
+  using claim = await claimRunToken(getSharedExamToken(identity));
 
   if (!claim.conflict) {
     return await readExam({ context, lookup });
@@ -243,11 +234,7 @@ async function readExam({
     identity: lookup.identity,
   });
 
-  const { blueprintId, identity } = await findExamOfNoticeStep({
-    contentCountry: goal.contentCountry,
-    lookup,
-    sourceId: sourceIds[0],
-  });
+  const { blueprintId, identity } = await findExamOfNoticeStep({ lookup, sourceId: sourceIds[0] });
 
   // A reading of the learner's uploads is theirs, even when the exam is shared, so its calls never
   // reach providers that train on prompts.

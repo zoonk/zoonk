@@ -6,10 +6,10 @@ import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshne
 import { prepareExamAhead } from "../goals/exam-graph";
 import { readRequestedExam } from "../research/read-requested-exam";
 import { lookUpSharedExamFacts } from "../research/shared-exam";
-import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { getExamPageToken } from "./exam-page-workflow";
 import { type PageRunContext, writePageDetails } from "./page-details";
 import { findOrCreateExamPageStep, publishPageStep } from "./steps/page-request-steps";
+import { wordExamReadings } from "./word-exam-readings";
 
 export async function makeExamPage({
   context: { workflowRunId },
@@ -21,41 +21,48 @@ export async function makeExamPage({
   const { language } = request;
   const analytics: ResearchAnalytics = { contentScope: "shared", traceId: workflowRunId };
 
-  const examBlueprintId =
-    request.examBlueprintId ?? (await readRequestedExam({ analytics, request }));
+  const read = request.examId ? null : await readRequestedExam({ analytics, request });
+  const examId = request.examId ?? read?.examId;
 
-  if (!examBlueprintId) {
+  if (!examId) {
     return null;
   }
 
+  const exam = { examId, language };
+
   // Staff can ask for one exam by two names at once, or while a learner's plan makes its page: the
   // second finds everything the first wrote.
-  using claim = await claimRunToken(getExamPageToken({ examBlueprintId, language }));
+  using claim = await claimRunToken(getExamPageToken(exam));
 
   if (claim.conflict) {
     await waitForRun(claim.conflict.runId);
   }
 
-  if (!request.examBlueprintId) {
+  if (read) {
+    const { examBlueprintId } = read;
     await settle("requestedExamFacts", lookUpSharedExamFacts({ analytics, examBlueprintId }));
   }
 
-  await ensureExamWords({ analytics, examBlueprintId, language, wait: "learner" });
-
-  const courseId = await findOrCreateExamPageStep({ examBlueprintId, language });
+  const readingIds = await wordExamReadings({ ...exam, analytics, wait: "learner" });
+  const courseId = await findOrCreateExamPageStep(exam);
 
   await Promise.all([
     writePageDetails(courseId),
-    prepareExamAhead({
-      context: { analytics: {}, workflowRunId },
-      courseId,
-      examBlueprintId,
-      language,
-    }),
+    ...readingIds.map((examBlueprintId) =>
+      prepareExamAhead({
+        context: { analytics: {}, workflowRunId },
+        courseId,
+        examBlueprintId,
+        language,
+      }),
+    ),
   ]);
 
   await publishPageStep(courseId);
-  await scheduleFreshnessChecksStep([{ examBlueprintId, kind: "exam" }]);
+
+  await scheduleFreshnessChecksStep(
+    readingIds.map((examBlueprintId) => ({ examBlueprintId, kind: "exam" })),
+  );
 
   return courseId;
 }

@@ -1,122 +1,68 @@
 import {
   AdminDetailBody,
-  AdminDetailColumns,
   AdminDetailHeader,
+  AdminDetailHeaderSkeleton,
   AdminDetailPage,
-  RecordStatsSkeleton,
 } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
-import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { WrittenBySection } from "@/components/provenance";
 import { getExam } from "@/data/exams/get-exam";
 import { countryName } from "@/lib/country-name";
-import { languageName } from "@/lib/language-filter";
 import { readRecord } from "@/lib/read-record";
 import { type Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { ExamPageAction } from "../exam-page-action";
-import { ExamActions } from "./exam-actions";
-import { ExamBlueprint } from "./exam-blueprint";
-import { ExamDaysLookup } from "./exam-days-lookup";
-import { ExamEditionHistory } from "./exam-edition-history";
-import {
-  ExamChecking,
-  ExamDetails,
-  ExamEditionDates,
-  ExamPages,
-  ExamTotals,
-} from "./exam-overview";
-import { ExamSkillGraph } from "./exam-skill-graph";
+import { ExamPages } from "../exam-pages";
+import { ExamJobs } from "./exam-jobs";
+import { ExamMenu } from "./exam-menu";
 
 export const metadata: Metadata = { title: "Exam" };
 
 const EXAM_PARENTS = [{ href: "/exams", label: "Exams" }];
 
-const EXAM_TABS = [
-  { label: "Overview", value: "overview" },
-  { label: "Blueprint", value: "blueprint" },
-  { label: "Skill graph", value: "graph" },
-  { label: "Details", value: "details" },
-] as const;
-
-export default function ExamDetailPage({ params, searchParams }: PageProps<"/exams/[id]">) {
+export default function ExamDetailPage({ params }: PageProps<"/exams/[id]">) {
   return (
-    <AdminDetailPage fallback={<RecordStatsSkeleton parents={EXAM_PARENTS} />}>
-      <ExamDetailContent params={params} searchParams={searchParams} />
+    <AdminDetailPage fallback={<ExamDetailSkeleton />}>
+      <ExamDetailContent params={params} />
     </AdminDetailPage>
   );
 }
 
-async function ExamDetailContent({ params, searchParams }: PageProps<"/exams/[id]">) {
-  const [{ id }, query] = await Promise.all([params, searchParams]);
-
+/** An exam with one notice has nothing to choose between, so it opens there. */
+async function ExamDetailContent({ params }: Pick<PageProps<"/exams/[id]">, "params">) {
+  const { id } = await params;
   const exam = await readRecord({ id, load: getExam });
+  const [only, ...others] = exam.readings;
 
-  const tab = readAdminTab({ tabs: EXAM_TABS, value: query.tab });
+  if (only && others.length === 0) {
+    redirect(`/exams/jobs/${only.id}`);
+  }
 
   return (
     <>
       <AdminDetailHeader
-        actions={
-          <>
-            <ExamPageAction exam={exam} size="bar" />
-            <ExamActions
-              examId={exam.id}
-              examName={exam.name}
-              hasNotice={Boolean(exam.source)}
-              hasSkillGraph={Boolean(exam.skillGraph)}
-            />
-          </>
-        }
-        facts={[exam.board, exam.role, countryName(exam.country), languageName(exam.language)]}
+        actions={<ExamPageAction exam={exam} size="bar" />}
+        facts={[countryName(exam.country)]}
+        menu={exam.ownerId ? null : <ExamMenu examId={exam.id} examName={exam.name} />}
         parents={EXAM_PARENTS}
         title={exam.name}
       />
 
       <AdminDetailBody>
-        <AdminRecordTabs current={tab} label="Exam" path={`/exams/${exam.id}`} tabs={EXAM_TABS} />
+        <ExamJobs exam={exam} />
+        <ExamPages pages={exam.pages} />
+      </AdminDetailBody>
+    </>
+  );
+}
 
-        {tab === "overview" ? (
-          <>
-            <ExamTotals exam={exam} />
+function ExamDetailSkeleton() {
+  return (
+    <>
+      <AdminDetailHeaderSkeleton actions="buttons" parents={EXAM_PARENTS} />
 
-            <AdminDetailColumns
-              aside={
-                <>
-                  <ExamPages exam={exam} />
-
-                  <ExamChecking exam={exam} />
-
-                  <ExamDaysLookup examBlueprintId={exam.id} />
-                </>
-              }
-            >
-              <ExamEditionDates exam={exam} />
-
-              <Suspense fallback={<AdminSectionSkeleton />}>
-                <ExamEditionHistory examBlueprintId={exam.id} />
-              </Suspense>
-            </AdminDetailColumns>
-          </>
-        ) : null}
-
-        {tab === "blueprint" ? <ExamBlueprint exam={exam} /> : null}
-        {tab === "graph" ? <ExamSkillGraph exam={exam} showAll={query.all === "1"} /> : null}
-
-        {tab === "details" ? (
-          <AdminDetailColumns
-            aside={
-              <>
-                <WrittenBySection provenance={exam} title="Blueprint written by" />
-                {exam.skillGraph ? (
-                  <WrittenBySection provenance={exam.skillGraph} title="Skill graph written by" />
-                ) : null}
-              </>
-            }
-          >
-            <ExamDetails exam={exam} />
-          </AdminDetailColumns>
-        ) : null}
+      <AdminDetailBody>
+        <AdminSectionSkeleton rows={3} />
+        <AdminSectionSkeleton rows={1} />
       </AdminDetailBody>
     </>
   );

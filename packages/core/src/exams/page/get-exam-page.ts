@@ -5,48 +5,59 @@ import {
   getCourseCacheTag,
   getCourseCurriculumCacheTag,
   getExamBlueprintCacheTag,
+  getExamCacheTag,
 } from "../../cache/tags";
 import { loadCourseExam } from "../../goals/_utils/course-exam";
+import { listExamReadings } from "../../library/exams/find-exam-job";
 import { type ExamPageLesson, listSubjectCourseIds, listSubjectLessons } from "./exam-lessons";
 import { type ExamPage } from "./exam-page-contract";
 import { toExamPage } from "./to-exam-page";
 
-type PageCourse = Pick<Course, "examBlueprintId" | "id" | "language">;
+type PageCourse = Pick<Course, "examId" | "id" | "language">;
 
-/** The exam a course page is for, for anyone: only what its official notice says. */
-async function readExamPage(courseId: string, examBlueprintId: string): Promise<ExamPage | null> {
+/** The exam a course page is for, for anyone: only what its official notices say. */
+async function readExamPage(courseId: string, examId: string): Promise<ExamPage | null> {
   "use cache";
   // Its next exam day passes without any write to say so.
   cacheLife("days");
-  cacheTag(getCourseCacheTag(courseId), getExamBlueprintCacheTag(examBlueprintId));
+  cacheTag(getCourseCacheTag(courseId), getExamCacheTag(examId));
 
-  const blueprint = await loadCourseExam(courseId);
-  return blueprint && toExamPage({ blueprint, now: new Date() });
+  const exam = await loadCourseExam(courseId);
+
+  if (!exam) {
+    return null;
+  }
+
+  cacheTag(...exam.readings.map(({ id }) => getExamBlueprintCacheTag(id)));
+
+  return toExamPage({ now: new Date(), readings: exam.readings });
 }
 
-export async function getExamPage({ examBlueprintId, id }: PageCourse): Promise<ExamPage | null> {
-  return examBlueprintId ? readExamPage(id, examBlueprintId) : null;
+export async function getExamPage({ examId, id }: PageCourse): Promise<ExamPage | null> {
+  return examId ? readExamPage(id, examId) : null;
 }
 
-async function readExamLessons(
-  examBlueprintId: string,
-  language: string,
-): Promise<ExamPageLesson[]> {
+async function readExamLessons(examId: string, language: string): Promise<ExamPageLesson[]> {
   "use cache";
   cacheLife("catalog");
-  cacheTag(getExamBlueprintCacheTag(examBlueprintId));
+  cacheTag(getExamCacheTag(examId));
 
-  const courseIds = await listSubjectCourseIds({ examBlueprintId, language });
+  const readings = await listExamReadings({ examId, languages: [language] });
+  const readingIds = readings.map(({ id }) => id);
+  const courseIds = await listSubjectCourseIds({ language, readingIds });
 
-  cacheTag(...courseIds.flatMap((id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]));
+  cacheTag(
+    ...readingIds.map((id) => getExamBlueprintCacheTag(id)),
+    ...courseIds.flatMap((id) => [getCourseCacheTag(id), getCourseCurriculumCacheTag(id)]),
+  );
 
   return listSubjectLessons(courseIds);
 }
 
 /** How the exam's subjects open, a lesson from each, at the address its own course has. */
 export async function listExamPageLessons({
-  examBlueprintId,
+  examId,
   language,
 }: PageCourse): Promise<ExamPageLesson[]> {
-  return examBlueprintId ? readExamLessons(examBlueprintId, language) : [];
+  return examId ? readExamLessons(examId, language) : [];
 }

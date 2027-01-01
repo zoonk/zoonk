@@ -31,7 +31,7 @@ async function examCourse(attrs: Parameters<typeof examBlueprintFixture>[0] = {}
 
   const [course] = await Promise.all([
     courseFixture({
-      examBlueprintId: blueprint.id,
+      examId: blueprint.examId,
       format: "exam",
       isPublished: true,
       visibility: "public",

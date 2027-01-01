@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { type ExamBlueprint } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { EMPTY_BLUEPRINT_CONTENT } from "../../library/exams/empty-blueprint-content";
+import { type ExamReading } from "../../library/exams/exam-reading";
 import { getExamFormat } from "../view/_utils/exam-format";
 import { getExamCalendar, getGoalDateKind } from "./exam-calendar";
 
@@ -16,7 +16,7 @@ function examBlueprint({
   days: string[];
   ownerId?: string | null;
   year: number;
-}): ExamBlueprint {
+}): ExamReading {
   const generatedAt = new Date("2026-09-01T00:00:00Z");
 
   return {
@@ -37,6 +37,7 @@ function examBlueprint({
       year,
     },
     examDate: null,
+    examId: randomUUID(),
     generatedAt,
     id: randomUUID(),
     identityKey: `test-exam-${randomUUID()}`,
@@ -48,6 +49,7 @@ function examBlueprint({
     promptVersion: "test",
     registrationEndsAt: null,
     role: null,
+    roleKey: "",
     runId: "test",
     sourceId: null,
     structure: {},
@@ -62,11 +64,7 @@ function toBasisDays(days: string[]) {
   return days.map((date) => ({ citation, date, kind: "exam", label: "Physics", startTime: null }));
 }
 
-function withBasis(
-  blueprint: ExamBlueprint,
-  days: string[],
-  earlier: string[] = [],
-): ExamBlueprint {
+function withBasis(blueprint: ExamReading, days: string[], earlier: string[] = []): ExamReading {
   const edition = blueprint.edition as Record<string, unknown>;
 
   return {

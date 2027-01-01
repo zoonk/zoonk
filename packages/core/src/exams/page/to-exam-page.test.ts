@@ -24,7 +24,7 @@ describe(toExamPage, () => {
       wording: "store",
     });
 
-    const [part] = blueprint ? toExamPage({ blueprint, now: new Date() }).parts : [];
+    const [part] = blueprint ? toExamPage({ now: new Date(), readings: [blueprint] }).parts : [];
 
     expect(part?.subjects.map(({ name }) => name)).toStrictEqual(["Languages"]);
 

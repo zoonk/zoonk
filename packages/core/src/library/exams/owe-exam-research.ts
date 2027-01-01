@@ -1,19 +1,14 @@
 import "server-only";
 import { type Goal, type Plan, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { namesMatchAcrossSpellings } from "@zoonk/utils/name-words";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { oweGoalCurriculumRebuild } from "../../goals/goal-rebuild-follow-up";
 import { refreshTestSummary } from "../../learner/placement/_utils/test-sitting";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { isExamIdentityOwed } from "../../view-models/onboarding/onboarding-steps";
 import { isOtherCountryExam } from "./exam-country";
-import { readExamJob } from "./exam-job";
-import {
-  type LearnerExamBlueprint,
-  loadLearnerBlueprint,
-  readLearnerExamStructure,
-} from "./words/learner-exam";
+import { isReadForJob, readExamJob } from "./exam-job";
+import { type LearnerExamBlueprint, loadLearnerBlueprint } from "./words/learner-exam";
 
 function isIdentityOwed({
   details,
@@ -27,24 +22,9 @@ function isIdentityOwed({
   });
 }
 
-/** A shared notice is the learner's when it names their job: as its own, or as an option in it. */
-function namesJob({ exam, job }: { exam: LearnerExamBlueprint; job: string }): boolean {
-  const options = (readLearnerExamStructure(exam)?.subjects ?? []).flatMap((subject) =>
-    subject.choiceGroup ? [subject.name] : [],
-  );
-
-  return [exam.role ?? "", exam.officialRole ?? "", ...options].some((name) =>
-    namesMatchAcrossSpellings(job, name),
-  );
-}
-
-function isLearnersExam({ exam, goal }: { exam: LearnerExamBlueprint; goal: Goal }): boolean {
-  if (isOtherCountryExam({ blueprint: exam, goal })) {
-    return false;
-  }
-
+function isForLearnersJob({ exam, goal }: { exam: LearnerExamBlueprint; goal: Goal }): boolean {
   const job = readExamJob(goal);
-  return !job || exam.ownerId !== null || namesJob({ exam, job });
+  return !job || exam.ownerId !== null || isReadForJob({ job, reading: exam });
 }
 
 /**
@@ -72,8 +52,9 @@ export async function oweExamIdentityResearch(
   }
 
   const exam = await loadLearnerBlueprint(after, tx);
+  const isOtherExam = exam !== null && isOtherCountryExam({ blueprint: exam, goal: after });
 
-  if (exam && isLearnersExam({ exam, goal: after })) {
+  if (exam && !isOtherExam && isForLearnersJob({ exam, goal: after })) {
     return;
   }
 
@@ -81,7 +62,7 @@ export async function oweExamIdentityResearch(
     foundRow(
       await tx
         .update(tables.goals)
-        .set({ examBlueprintId: null })
+        .set({ examBlueprintId: null, ...(isOtherExam && { examId: null }) })
         .where(eq(tables.goals.id, after.id))
         .returning({ id: tables.goals.id }),
     );

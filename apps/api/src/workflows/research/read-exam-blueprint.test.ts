@@ -19,6 +19,7 @@ import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { db, foundRow } from "@zoonk/db";
+import { examIdentityFixture } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { servePage } from "../../../../../packages/core/src/_test-utils/served-pages";
@@ -163,14 +164,11 @@ async function storedExam({ extraction = reading("Discipline"), notice = NOTICE 
 
   const content = { ...read, edition: { ...read.edition, annexHashes: {} } };
 
-  const identity = {
-    board: null,
+  const identity = await examIdentityFixture({
     country: "US",
     language: "en",
     name: `FE exam ${randomUUID()}`,
-    ownerId: null,
-    role: null,
-  };
+  });
 
   const saved = await saveExamBlueprint({
     content: {

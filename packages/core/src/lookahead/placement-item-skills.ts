@@ -23,6 +23,7 @@ import {
 import { getWritingSkillIds } from "../learner/writing-skills";
 import { type ContentOwner } from "../library/_utils/content-organization";
 import { fitsExamChoice, fitsExamOptions } from "../library/exams/exam-choice-format";
+import { WITH_EXAM } from "../library/exams/exam-reading";
 import {
   type LearnerExamBlueprint,
   readLearnerExamContent,
@@ -197,7 +198,10 @@ async function loadPickingGoal(goalId: string, client: TransactionClient = db) {
       userId: true,
     },
     where: { id: goalId },
-    with: { examBlueprint: true, plan: { columns: { graph: true, settings: true } } },
+    with: {
+      examBlueprint: { with: WITH_EXAM },
+      plan: { columns: { graph: true, settings: true } },
+    },
   });
 
   return stored ? toLearnerExamGoal(stored, client, "store") : null;

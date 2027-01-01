@@ -11,7 +11,6 @@ import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
 import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { findWrittenTaskSubjects } from "@zoonk/ai/tasks/research/find-written-task-subjects";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
-import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
 import { db, foundRow } from "@zoonk/db";
 import { examBlueprintFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -102,11 +101,8 @@ describe("blueprint extraction durability", () => {
     vi.mocked(findDomainShares).mockResolvedValue(taskResult([]));
     vi.mocked(findPartNumbers).mockResolvedValue(taskResult([]));
 
-    const identity = { country: "BR", name: `TCDF ${source.id}`, ownerId: null, role: null };
-
     const blueprint = await examBlueprintFixture({
-      ...identity,
-      identityKey: buildExamIdentityKey(identity),
+      name: `TCDF ${source.id}`,
       sourceId: source.id,
     });
 

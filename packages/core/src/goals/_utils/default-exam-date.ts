@@ -5,13 +5,14 @@ import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getExamCalendarDay, getPlanExamDays } from "../../exams/_utils/plan-exam-days";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { getTargetDateBounds } from "../../plans/target-date-bounds";
 import { type CoursePathStartInput } from "../course-start-contract";
 import { type GoalView } from "../goal-contract";
-import { type CourseExam } from "./course-exam";
+import { type CourseExam, findOnlyReading } from "./course-exam";
 
-function findDefaultExamDay(blueprint: CourseExam): string | null {
+function findDefaultExamDay(blueprint: LearnerExamBlueprint): string | null {
   const { today } = getExamCalendarDay({ edition: blueprint.edition, now: new Date() });
 
   return getPlanExamDays({ blueprint, details: {}, goalDate: null, today }).days[0]?.date ?? null;
@@ -29,7 +30,8 @@ export async function setDefaultExamDate({
   input: CoursePathStartInput;
   userId: string;
 }): Promise<GoalView> {
-  const day = input.targetDate === undefined ? findDefaultExamDay(exam) : null;
+  const reading = input.targetDate === undefined ? findOnlyReading(exam) : null;
+  const day = reading && findDefaultExamDay(reading);
 
   const timeZone = getAnswerTimeZone({ goal: null, timeZone: input.timeZone });
   const today = toIsoDate(getDateInTimeZone({ date: new Date(), timeZone }));

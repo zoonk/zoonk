@@ -2,56 +2,69 @@ import "server-only";
 import { redactSourceTitle } from "@/data/sources/_utils/source-title";
 import { trackedAnalyticsUserRelationWhere } from "@/data/stats/_utils/analytics-user-filter";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { db, eq, matching, tables } from "@zoonk/db";
-import { getBaseLanguage } from "@zoonk/utils/languages";
+import { asc, count, db, matching, tables } from "@zoonk/db";
 
-export async function getExam(examBlueprintId: string) {
+async function countGoals(examId: string) {
+  const rows = await db
+    .select({ examBlueprintId: tables.goals.examBlueprintId, total: count() })
+    .from(tables.goals)
+    .where(matching.goals({ examId, ...trackedAnalyticsUserRelationWhere }))
+    .groupBy(tables.goals.examBlueprintId);
+
+  return new Map(rows.map((row) => [row.examBlueprintId, row.total]));
+}
+
+/** An exam with the jobs, phases or papers its notices were read for. Another name for one opens that one. */
+export async function getExam(examId: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  const [exam, goals, items] = await Promise.all([
-    db.query.examBlueprints.findFirst({
-      where: { id: examBlueprintId },
+  const found = await db.query.exams.findFirst({
+    columns: { id: true, mergedIntoId: true },
+    where: { id: examId },
+  });
+
+  const id = found?.mergedIntoId ?? found?.id;
+
+  if (!id) {
+    return null;
+  }
+
+  const [exam, goals] = await Promise.all([
+    db.query.exams.findFirst({
+      where: { id },
       with: {
         pages: {
           columns: { id: true, isPublished: true, language: true, slug: true, title: true },
         },
-        skillGraphs: {
+        readings: {
           columns: {
-            generatedAt: true,
-            graph: true,
+            board: true,
+            examDate: true,
+            id: true,
             language: true,
-            model: true,
-            promptVersion: true,
+            nextCheckAt: true,
+            role: true,
           },
+          orderBy: (row) => [asc(row.role), asc(row.id)],
+          with: { source: { columns: { id: true, title: true, visibility: true } } },
         },
-        source: { columns: { id: true, title: true, visibility: true } },
       },
     }),
-    db.$count(
-      tables.goals,
-      matching.goals({ examBlueprintId, ...trackedAnalyticsUserRelationWhere }),
-    ),
-    db.$count(tables.items, eq(tables.items.examBlueprintId, examBlueprintId)),
+    countGoals(id),
   ]);
 
   if (!exam) {
     return null;
   }
 
-  const { skillGraphs, ...row } = exam;
-
-  // An exam has a graph per language its learners read; staff see the one in the notice's own.
-  const noticeLanguage = getBaseLanguage(exam.language);
-
-  const skillGraph =
-    skillGraphs.find((graph) => graph.language === noticeLanguage) ?? skillGraphs[0] ?? null;
-
   return {
-    ...row,
-    skillGraph,
-    source: exam.source ? redactSourceTitle(exam.source) : null,
-    totals: { goals, items },
+    ...exam,
+    readings: exam.readings.map((reading) => ({
+      ...reading,
+      goals: goals.get(reading.id) ?? 0,
+      source: reading.source ? redactSourceTitle(reading.source) : null,
+    })),
   };
 }
 

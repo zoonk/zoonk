@@ -1,13 +1,14 @@
 import "server-only";
 import { type TransactionClient, matching, sameAs, tables } from "@zoonk/db";
 import { type CardPlace } from "./card-goal";
+import { type ExamPageOrigin } from "./create-goal-records";
 import { getCourseGoalIds } from "./find-course-goal";
 
 type GoalStart = {
   card?: CardPlace;
   courseStart?: { courseId: string };
-  /** The exam's page it starts from: the goal itself is the one a typed exam makes. */
-  examPageId?: string;
+  /** The goal itself is the one a typed exam makes. */
+  examPage?: ExamPageOrigin;
   organizationId?: string | null;
   select: boolean;
   sourcePlanId?: string;
@@ -20,7 +21,7 @@ type GoalStart = {
  */
 export async function findStartedGoal(
   tx: TransactionClient,
-  { card, courseStart, examPageId, organizationId = null, select, sourcePlanId, userId }: GoalStart,
+  { card, courseStart, examPage, organizationId = null, select, sourcePlanId, userId }: GoalStart,
 ): Promise<{ goalId: string; opens: boolean } | null> {
   if (sourcePlanId) {
     const copy = await tx.query.goals.findFirst({
@@ -33,7 +34,7 @@ export async function findStartedGoal(
     }
   }
 
-  const courseId = courseStart?.courseId ?? examPageId;
+  const courseId = courseStart?.courseId ?? examPage?.courseId;
   const goals = courseId ? await getCourseGoalIds(tx, { organizationId, userId }) : null;
   const goalId = courseId && goals?.get(courseId);
   return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;

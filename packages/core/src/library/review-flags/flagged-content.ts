@@ -50,7 +50,7 @@ export type FlaggedContent = {
 };
 
 type FlaggedItem = {
-  examBlueprint: { country: string | null } | null;
+  examBlueprint: { exam: { country: string } } | null;
   format: ItemFormat;
   id: string;
   language: string;
@@ -99,7 +99,7 @@ function toDrillGroup({
   return {
     article,
     citation: first.sourceCitation,
-    country: first.examBlueprint?.country ?? null,
+    country: first.examBlueprint?.exam.country ?? null,
     format: first.format,
     itemIds: items.map((item) => item.id),
     language: first.language,
@@ -142,7 +142,7 @@ async function toDrillGroups({
       item.format,
       item.skill.audience,
       item.language,
-      item.examBlueprint?.country,
+      item.examBlueprint?.exam.country,
     ]),
   );
 
@@ -238,7 +238,7 @@ export async function prepareFlaggedContent({
             })),
           },
           with: {
-            examBlueprint: { columns: { country: true } },
+            examBlueprint: { columns: {}, with: { exam: { columns: { country: true } } } },
             skill: { columns: { audience: true } },
             source: { columns: { id: true, title: true, url: true } },
           },

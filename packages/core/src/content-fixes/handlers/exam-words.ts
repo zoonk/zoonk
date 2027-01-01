@@ -1,5 +1,6 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
+import { WITH_EXAM, toExamReading } from "../../library/exams/exam-reading";
 import { changedExamNames } from "../../library/exams/words/changed-exam-names";
 import { changedWordingProblems } from "../../library/exams/words/exam-word-problems";
 import { type ExamWords, toExamWords } from "../../library/exams/words/exam-words";
@@ -13,7 +14,7 @@ const wordsSchema = z.record(z.string().min(1), z.string().trim().min(1));
 
 function loadWordsRow(db: TransactionClient, id: string) {
   return db.query.examBlueprintWords
-    .findFirst({ where: { id }, with: { examBlueprint: true } })
+    .findFirst({ where: { id }, with: { examBlueprint: { with: WITH_EXAM } } })
     .then(foundRow);
 }
 
@@ -24,7 +25,7 @@ function wordingProblem(row: WordsRow, words: ExamWords): string | null {
   const problems = changedWordingProblems({
     after: words,
     before: toExamWords(row.words),
-    exam: toExamText(row.examBlueprint),
+    exam: toExamText(toExamReading(row.examBlueprint)),
     language: row.language,
   });
 
@@ -83,7 +84,7 @@ export const examWordsSet = sharedRowHandler({
     await renameExamNames(tx, {
       after: words,
       before: toExamWords(current.words),
-      exam: toExamText(current.examBlueprint),
+      exam: toExamText(toExamReading(current.examBlueprint)),
       examBlueprintId: current.examBlueprintId,
       language: current.language,
     });
@@ -100,7 +101,7 @@ export async function lockExamWordCorrections(
 ) {
   const rows = await tx.query.examBlueprintWords.findMany({
     where: { examBlueprintId, id: { in: changes.map((change) => change.id) } },
-    with: { examBlueprint: true },
+    with: { examBlueprint: { with: WITH_EXAM } },
   });
 
   const byId = new Map(rows.map((row) => [row.id, row]));
@@ -112,7 +113,7 @@ export async function lockExamWordCorrections(
     return row &&
       field &&
       changedExamNames(
-        toExamText(row.examBlueprint),
+        toExamText(toExamReading(row.examBlueprint)),
         toExamWords(field.before),
         toExamWords(field.after),
       ).plans

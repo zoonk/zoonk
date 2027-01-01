@@ -6,6 +6,7 @@ import { getExamBlueprintCacheTag } from "../../cache/tags";
 import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { type ExamStructure, examStructureSchema } from "./blueprint-contract";
+import { WITH_EXAM, toExamReading } from "./exam-reading";
 
 const RETRY_AFTER_DAYS = 30;
 
@@ -35,14 +36,17 @@ export async function findChoiceOptionsLookup({
   examBlueprintId: string;
   now?: Date;
 }): Promise<ChoiceOptionsLookup | null> {
-  const blueprint = await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } });
+  const blueprint = await db.query.examBlueprints.findFirst({
+    where: { id: examBlueprintId },
+    with: WITH_EXAM,
+  });
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
 
   if (!blueprint || blueprint.ownerId || !structure || !needsPastOptions({ now, structure })) {
     return null;
   }
 
-  return { board: blueprint.board, exam: formatExamName(blueprint) };
+  return { board: blueprint.board, exam: formatExamName(toExamReading(blueprint)) };
 }
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */

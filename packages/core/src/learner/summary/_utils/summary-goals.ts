@@ -12,6 +12,7 @@ import {
   type ReadingScripts,
   getReaderScriptView,
 } from "../../../language/reading-script/_utils/reader-script";
+import { WITH_EXAM, toExamReading } from "../../../library/exams/exam-reading";
 import { toLearnerBlueprint } from "../../../library/exams/words/learner-exam";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { isPlanRevealOwed } from "../../../view-models/onboarding/onboarding-steps";
@@ -66,7 +67,10 @@ export async function toSummaryGoals({
 
   const blueprints =
     blueprintIds.length > 0
-      ? await db.query.examBlueprints.findMany({ where: { id: { in: [...blueprintIds] } } })
+      ? await db.query.examBlueprints.findMany({
+          where: { id: { in: [...blueprintIds] } },
+          with: WITH_EXAM,
+        })
       : [];
 
   const byId = new Map(blueprints.map((blueprint) => [blueprint.id, blueprint]));
@@ -84,7 +88,7 @@ export async function toSummaryGoals({
         const row = goal.examBlueprintId ? byId.get(goal.examBlueprintId) : null;
 
         const blueprint = row
-          ? await toLearnerBlueprint({ blueprint: row, language: goal.language })
+          ? await toLearnerBlueprint({ blueprint: toExamReading(row), language: goal.language })
           : null;
 
         const dateKind = await loadGoalDateKind(goal, blueprint);

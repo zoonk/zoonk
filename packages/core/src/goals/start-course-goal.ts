@@ -10,7 +10,7 @@ import { getLearnerSession } from "../users/get-session";
 import { type CourseExam, loadCourseExam } from "./_utils/course-exam";
 import { type ResolvedStart, toCourseGoalDraft, toExamGoalDraft } from "./_utils/course-goal-draft";
 import { loadCourseOutline } from "./_utils/course-outline";
-import { type CourseGoalOrigin } from "./_utils/create-goal-records";
+import { type CourseGoalOrigin, type ExamPageOrigin } from "./_utils/create-goal-records";
 import { setDefaultExamDate } from "./_utils/default-exam-date";
 import { getCourseGoalIds } from "./_utils/find-course-goal";
 import { findStartableCourse } from "./_utils/startable-course";
@@ -213,7 +213,7 @@ async function createStartedGoal({
 }: {
   draft: GoalDraft;
   input: CoursePathStartInput;
-  origin: { courseStart: CourseGoalOrigin } | { examPageId: string };
+  origin: { courseStart: CourseGoalOrigin } | { examPage: ExamPageOrigin };
 }): Promise<CoursePathStartResult> {
   const { createPathGoals } = await import("./create-goals");
   const created = await createPathGoals({ goals: [draft], timeZone: input.timeZone }, origin);
@@ -248,7 +248,11 @@ async function startExam({
   userId: string;
 }): Promise<CoursePathStartResult> {
   const draft = toExamGoalDraft({ ...start, exam, input });
-  const started = await createStartedGoal({ draft, input, origin: { examPageId: courseId } });
+  const started = await createStartedGoal({
+    draft,
+    input,
+    origin: { examPage: { courseId, examId: exam.id } },
+  });
 
   return started.status === "created"
     ? { ...started, goal: await setDefaultExamDate({ exam, goal: started.goal, input, userId }) }

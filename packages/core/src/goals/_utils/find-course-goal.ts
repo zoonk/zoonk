@@ -24,35 +24,30 @@ type Learner = { organizationId: string | null; userId: string };
 
 function findActiveGoals(db: TransactionClient, { organizationId, userId }: Learner) {
   return db.query.goals.findMany({
-    columns: { details: true, id: true, kind: true, productId: true },
+    columns: { details: true, examId: true, id: true, kind: true, productId: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: {
       OR: [
         { primaryCourseId: { isNotNull: true } },
         { sourceCourseId: { isNotNull: true } },
-        { examBlueprintId: { isNotNull: true } },
+        { examId: { isNotNull: true } },
       ],
       kind: { ne: "explain" },
       organizationId: sameAs(organizationId),
       status: "active",
       userId,
     },
-    with: {
-      examBlueprint: { columns: { identityKey: true } },
-      primaryCourse: membership,
-      sourceCourse: membership,
-    },
+    with: { primaryCourse: membership, sourceCourse: membership },
   });
 }
 
-/** An exam's pages, whichever language's reading of its notice each was made from. */
-async function listExamPages(db: TransactionClient, identityKeys: readonly string[]) {
-  return identityKeys.length === 0
+/** An exam's pages, one a language. */
+async function listExamPages(db: TransactionClient, examIds: readonly string[]) {
+  return examIds.length === 0
     ? []
     : db.query.courses.findMany({
-        columns: { id: true },
-        where: { examBlueprint: { identityKey: { in: [...identityKeys] } }, format: "exam" },
-        with: { examBlueprint: { columns: { identityKey: true } } },
+        columns: { examId: true, id: true },
+        where: { examId: { in: [...examIds] } },
       });
 }
 
@@ -88,13 +83,11 @@ export async function getCourseGoalIds(db: TransactionClient, learner: Learner) 
 
   const pages = await listExamPages(
     db,
-    goals.flatMap((goal) => goal.examBlueprint?.identityKey ?? []),
+    goals.flatMap((goal) => goal.examId ?? []),
   );
 
   const exams = goals.flatMap((goal) =>
-    pages
-      .filter((page) => page.examBlueprint?.identityKey === goal.examBlueprint?.identityKey)
-      .map((page) => [page.id, goal.id] as const),
+    pages.filter((page) => page.examId === goal.examId).map((page) => [page.id, goal.id] as const),
   );
 
   return new Map([

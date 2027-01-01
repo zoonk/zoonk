@@ -1,0 +1,99 @@
+import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
+import { isCurrentEdition } from "@zoonk/core/library/exams/blueprint-reading";
+import { type ExamIdentity, toReadingIdentity } from "@zoonk/core/library/exams/exam-identity";
+import { type ExamReading } from "@zoonk/core/library/exams/exam-reading";
+import { findOrCreateExam } from "@zoonk/core/library/exams/find-exam";
+import { findExamJob } from "@zoonk/core/library/exams/find-exam-job";
+import { joinExamOfNotice } from "@zoonk/core/library/exams/join-exam-of-notice";
+import { type Exam } from "@zoonk/db";
+
+export type ExamLookup = {
+  /** The stored reading; null while nobody read a notice for this job, phase or paper. */
+  blueprintId: string | null;
+  identity: ExamIdentity;
+  isCurrent: boolean;
+};
+
+type ExamPlan = Pick<ExamResearchPlan, "country" | "language" | "name" | "role" | "searchTerms">;
+
+function toLookup({
+  exam,
+  plan,
+  reading,
+}: {
+  exam: Exam;
+  plan: Pick<ExamPlan, "language" | "role">;
+  reading: ExamReading | null;
+}): ExamLookup {
+  if (reading) {
+    return {
+      blueprintId: reading.id,
+      identity: toReadingIdentity(reading),
+      isCurrent: isCurrentEdition({ blueprint: reading, now: new Date() }),
+    };
+  }
+
+  const { country, id: examId, name, ownerId } = exam;
+  const { language, role } = plan;
+
+  return {
+    blueprintId: null,
+    // A learner's plan can name any board, and whoever reads the notice next would search with it.
+    identity: { board: null, country, examId, language, name, ownerId, role },
+    isCurrent: false,
+  };
+}
+
+/** The exam first, by its name alone, then the job, phase or paper the plan wants of it. */
+export async function findExamStep({
+  contentCountry,
+  linkedBlueprintId = null,
+  ownerId,
+  plan,
+}: {
+  contentCountry: string | null;
+  linkedBlueprintId?: string | null;
+  ownerId: string | null;
+  plan: ExamPlan;
+}): Promise<ExamLookup> {
+  "use step";
+
+  const { country, language, name, role, searchTerms } = plan;
+
+  const exam = await findOrCreateExam({
+    contentCountry,
+    country,
+    language,
+    name,
+    ownerId,
+    searchTerms,
+  });
+
+  const reading = await findExamJob({ exam, languages: [language], linkedBlueprintId, role });
+
+  return toLookup({ exam, plan, reading });
+}
+
+/** The lookup of an exam nothing was read for, once its notice is known. */
+export async function findExamOfNoticeStep({
+  lookup,
+  sourceId,
+}: {
+  lookup: ExamLookup;
+  sourceId: string | undefined;
+}): Promise<ExamLookup> {
+  "use step";
+
+  const { examId, language, role } = lookup.identity;
+
+  const exam =
+    lookup.blueprintId || !sourceId ? null : await joinExamOfNotice({ examId, sourceId });
+
+  return exam
+    ? toLookup({
+        exam,
+        plan: { language, role },
+        reading: await findExamJob({ exam, languages: [language], role }),
+      })
+    : lookup;
+}

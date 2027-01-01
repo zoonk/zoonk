@@ -1,4 +1,5 @@
 import { findOrCreateLanguageCourse } from "@zoonk/core/library/curriculum/find-or-create-goal-course";
+import { listExamReadings } from "@zoonk/core/library/exams/find-exam-job";
 import { publishInstrumentCourse } from "@zoonk/core/library/instruments/publish-instrument-course";
 import { findNamedInstrument } from "@zoonk/core/page-requests/_utils/named-instrument";
 import { findNamedLanguage } from "@zoonk/core/page-requests/_utils/named-language";
@@ -7,7 +8,10 @@ import {
   readRequestedPage,
 } from "@zoonk/core/page-requests/_utils/page-course";
 import { findOrCreateExamPage } from "@zoonk/core/page-requests/exam-page-row";
-import { listExamsWithoutPage } from "@zoonk/core/page-requests/exams-without-page";
+import {
+  type ExamInLanguage,
+  listExamsWithoutPage,
+} from "@zoonk/core/page-requests/exams-without-page";
 import { type PageOpening, readPageOpenings } from "@zoonk/core/page-requests/page-openings";
 import {
   type StartedPageRequest,
@@ -99,6 +103,16 @@ export async function findOrCreateExamPageStep(
 ): Promise<string> {
   "use step";
   return findOrCreateExamPage(input);
+}
+
+export async function listExamReadingIdsStep({
+  examId,
+  language,
+}: ExamInLanguage): Promise<string[]> {
+  "use step";
+
+  const readings = await listExamReadings({ examId, languages: [language] });
+  return readings.map(({ id }) => id);
 }
 
 export async function publishPageStep(courseId: string): Promise<void> {

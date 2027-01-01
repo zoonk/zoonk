@@ -136,13 +136,7 @@ function findNamedDay({
     : { examDate: date, examDateExpected: estimated };
 }
 
-export function toExamPage({
-  blueprint,
-  now,
-}: {
-  blueprint: LearnerExamBlueprint;
-  now: Date;
-}): ExamPage {
+function readReading({ blueprint, now }: { blueprint: LearnerExamBlueprint; now: Date }): ExamPage {
   const { edition, structure } = readLearnerExamContent(blueprint);
   const own = listOwnSubjects(structure);
   const label = subjectLabels({ areas: [], subjects: structure.subjects });
@@ -169,5 +163,47 @@ export function toExamPage({
       only && listed.length === 1
         ? [{ ...only, questions: only.questions ?? (edition.questionCount || null) }]
         : listed,
+  };
+}
+
+function getShared<T>(values: readonly T[]): T | null {
+  const [first, ...others] = new Set(values);
+  return others.length === 0 ? (first ?? null) : null;
+}
+
+function joinNames(names: readonly (string | null)[]): string | null {
+  return names.filter(Boolean).join(" · ") || null;
+}
+
+/** An exam read for several jobs, phases or papers: what they share, and each one's own parts under its name. */
+export function toExamPage({
+  now,
+  readings,
+}: {
+  now: Date;
+  readings: readonly LearnerExamBlueprint[];
+}): ExamPage {
+  const pages = readings.map((blueprint) => ({
+    page: readReading({ blueprint, now }),
+    role: blueprint.role,
+  }));
+
+  const [only] = pages;
+
+  if (only && pages.length === 1) {
+    return only.page;
+  }
+
+  const examDate = getShared(pages.map(({ page }) => page.examDate));
+
+  return {
+    board: getShared(pages.map(({ page }) => page.board)),
+    examDate,
+    // One notice still calls the day they share probable, so it can move.
+    examDateExpected: examDate !== null && pages.some(({ page }) => page.examDateExpected),
+    noticeUrl: getShared(pages.map(({ page }) => page.noticeUrl)),
+    parts: pages.flatMap(({ page, role }) =>
+      page.parts.map((part) => ({ ...part, name: joinNames([role, part.name]) })),
+    ),
   };
 }

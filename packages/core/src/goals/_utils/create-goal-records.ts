@@ -39,6 +39,9 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
+/** The exam's page the goal starts from. */
+export type ExamPageOrigin = { courseId: string; examId: string };
+
 /** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
 function toOriginColumns({
   card,
@@ -67,8 +70,7 @@ type GoalRecord = {
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
-  /** The exam's page the goal starts from. */
-  examPageId?: string;
+  examPage?: ExamPageOrigin;
   id: string;
   input: Pick<GoalCreateInput, "timeZone">;
   keptReading?: GoalReading;
@@ -118,6 +120,7 @@ export async function insertGoalRecords(
     courseStart,
     draft,
     examName,
+    examPage,
     hasMaterial = false,
     id,
     input,
@@ -178,28 +181,28 @@ export async function insertGoalRecords(
     ? null
     : await resolveReadyOpening(tx, { ...start, hasMaterial, organizationId, productId: null });
 
-  await tx
-    .insert(tables.goals)
-    .values({
-      ...start,
-      ...opening,
-      audienceChoice,
-      displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
-      examBlueprintId,
-      id,
-      organizationId,
-      ...toOriginColumns({ card, companyRequest, replacesGoal }),
-      planRevealedAt: planShown ? new Date() : null,
-      prompt: draft.prompt,
-      replacesGoalId,
-      researchUploadReason,
-      sourceCourseId: courseStart?.sourceCourseId,
-      sourcePlanId,
-      subjectIsDiscipline,
-      targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
-      targetRegion: draft.targetRegion ?? null,
-      timezone: input.timeZone ?? null,
-    });
+  await tx.insert(tables.goals).values({
+    ...start,
+    ...opening,
+    audienceChoice,
+    displayName: draft.displayName ?? defaultDisplayName({ ...draft, details: start.details }),
+    examBlueprintId,
+    // A notice's own exam, once the goal has one.
+    examId: examPage?.examId,
+    id,
+    organizationId,
+    ...toOriginColumns({ card, companyRequest, replacesGoal }),
+    planRevealedAt: planShown ? new Date() : null,
+    prompt: draft.prompt,
+    replacesGoalId,
+    researchUploadReason,
+    sourceCourseId: courseStart?.sourceCourseId,
+    sourcePlanId,
+    subjectIsDiscipline,
+    targetDate: draft.kind === "exam" && draft.targetDate ? fromIsoDate(draft.targetDate) : null,
+    targetRegion: draft.targetRegion ?? null,
+    timezone: input.timeZone ?? null,
+  });
 
   await saveDraftReadingScript(tx, { draft, userId });
 

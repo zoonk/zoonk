@@ -31,6 +31,7 @@ import {
   examStructureSchema,
 } from "@zoonk/core/library/exams/blueprint-contract";
 import { buildExamIdentityKey } from "@zoonk/core/library/exams/exam-identity";
+import { WITH_EXAM, toExamReading } from "@zoonk/core/library/exams/exam-reading";
 import {
   listExamWords,
   missingExamWords,
@@ -88,10 +89,10 @@ function otherRun(status: "completed" | "failed" | "running") {
   return { cancel };
 }
 
-type SharedExam = Pick<Parameters<typeof buildExamIdentityKey>[0], "country" | "name" | "role">;
+type SharedExam = Pick<Parameters<typeof buildExamIdentityKey>[0], "country" | "name">;
 
-function sharedExamKey({ country, name, role }: SharedExam) {
-  return buildExamIdentityKey({ country, name, ownerId: null, role });
+function sharedExamKey({ country, name }: SharedExam) {
+  return buildExamIdentityKey({ country, name, ownerId: null });
 }
 
 async function privateNotice(userId: string) {
@@ -407,7 +408,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -507,7 +508,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
       }),
     );
 
@@ -538,8 +539,8 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
-        with: { words: true },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
+        with: { ...WITH_EXAM, words: true },
       }),
     );
 
@@ -553,9 +554,9 @@ describe(researchWorkflow, () => {
     expect(linkedAtCall[0]).toBeNull();
     expect(words[plan.name]).toBe(`EN: ${plan.name}`);
 
-    expect(missingExamWords({ list: listExamWords(toExamText(blueprint)), words })).toStrictEqual(
-      [],
-    );
+    expect(
+      missingExamWords({ list: listExamWords(toExamText(toExamReading(blueprint))), words }),
+    ).toStrictEqual([]);
 
     await expect(
       db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
@@ -783,7 +784,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -937,7 +938,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         with: { source: true },
       }),
     );
@@ -1091,7 +1092,7 @@ describe(researchWorkflow, () => {
     const identityKey = sharedExamKey(plan);
 
     const stored = foundRow(
-      await db.query.examBlueprints.findFirst({ where: { identityKey, language: "pt" } }),
+      await db.query.examBlueprints.findFirst({ where: { exam: { identityKey }, language: "pt" } }),
     );
 
     expect(examEditionSchema.parse(stored.edition).check).toMatchObject({
@@ -1369,7 +1370,7 @@ describe(researchWorkflow, () => {
     expect(findOfficialSources).not.toHaveBeenCalled();
 
     await expect(
-      db.query.examBlueprints.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
+      db.query.exams.findFirst({ where: { goals: { id: goal.id } } }).then(foundRow),
     ).resolves.toMatchObject({ identityKey });
   });
 
@@ -1627,7 +1628,7 @@ describe(researchWorkflow, () => {
 
     const blueprint = foundRow(
       await db.query.examBlueprints.findFirst({
-        where: { identityKey: sharedExamKey(plan), language: "pt" },
+        where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
       }),
     );
 
@@ -1805,7 +1806,7 @@ describe(researchWorkflow, () => {
     await expect(
       Promise.all([
         db.query.examBlueprints.findFirst({
-          where: { identityKey: sharedExamKey(plan), language: "pt" },
+          where: { exam: { identityKey: sharedExamKey(plan) }, language: "pt" },
         }),
         db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow),
       ]),
@@ -1939,12 +1940,7 @@ describe(researchWorkflow, () => {
     await expect(
       db.query.examBlueprints.findFirst({
         where: {
-          identityKey: buildExamIdentityKey({
-            country: plan.country,
-            name: plan.name,
-            ownerId: user.id,
-            role: plan.role,
-          }),
+          exam: { identityKey: buildExamIdentityKey({ ...plan, ownerId: user.id }) },
           language: "pt",
         },
       }),

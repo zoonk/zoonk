@@ -4,7 +4,16 @@ import { writeFile } from "node:fs/promises";
 import { type get as getBlob } from "@vercel/blob";
 import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
-import { type ExamBlueprint, type Source, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import {
+  type Exam,
+  type ExamBlueprint,
+  type Source,
+  db,
+  eq,
+  foundRow,
+  matching,
+  tables,
+} from "@zoonk/db";
 import { expect, test, vi } from "vitest";
 import { start } from "workflow/api";
 import { z } from "zod";
@@ -129,6 +138,11 @@ function readProduction() {
     throw new Error("Only a shared exam's notice is read again.");
   }
 
+  const { record: exam } = staff({
+    args: ["staff", "get", "Exam", blueprint.examId],
+    schema: z.object({ record: z.custom<Exam>() }),
+  });
+
   const content = readBlueprintContent(blueprint);
 
   const ids = [...new Set([blueprint.sourceId, ...(content.edition.sourceIds ?? [])])].filter(
@@ -163,6 +177,7 @@ function readProduction() {
   return {
     blueprint,
     content,
+    exam,
     graphs: readProductionGraphs({ examBlueprintId, staff }),
     sources,
     words,
@@ -201,8 +216,13 @@ async function copySources(production: Production) {
 
 /** Each re-read starts from what production stores, as one there would. */
 async function resetBlueprint(production: Production) {
-  const { blueprint, words } = production;
+  const { blueprint, exam, words } = production;
   await copySources(production);
+
+  await db
+    .insert(tables.exams)
+    .values({ ...exam, mergedIntoId: null })
+    .onConflictDoNothing();
 
   await db
     .insert(tables.examBlueprints)
@@ -265,7 +285,7 @@ test(
   "reads the exam's notice again with this checkout and lists what it would change",
   async () => {
     const production = readProduction();
-    console.log(`Reading ${production.blueprint.name} again ${runs} times.`);
+    console.log(`Reading ${production.exam.name} again ${runs} times.`);
 
     const results: Awaited<ReturnType<typeof readAgain>>[] = [];
 
