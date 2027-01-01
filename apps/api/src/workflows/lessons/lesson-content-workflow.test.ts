@@ -329,7 +329,10 @@ describe(lessonContentWorkflow, () => {
     ).resolves.toMatchObject({ contentStatus: "completed" });
 
     // It's open, and its review isn't in yet.
-    await expect(readPaid(organizationId)).resolves.toStrictEqual({ lines: [], reserved: 800_000 });
+    await expect(readPaid(organizationId)).resolves.toStrictEqual({
+      lines: [],
+      reserved: 1_200_000,
+    });
 
     // What the first run planned is kept, so only what the good one wrote and had reviewed is paid, once.
     await settleStarted((holdId) => spendOn(holdId, 30_000));
