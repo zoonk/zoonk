@@ -134,6 +134,11 @@ export const MONTH_READS: Partial<Record<string, readonly FullRead[]>> = {
   seePath: [inOwnWorld(async (world) => ({ pathId: await startMonth(world) }), "writer")],
   seeToday: [
     inOwnWorld(none, "nina"),
+    /** What her lead gave her, outside any month. */
+    inOwnWorld(async ({ db: client, people }) => {
+      await client.update(tables.teamsAssignments).set({ givenById: people.leo.id });
+      return {};
+    }, "nina"),
     inOwnWorld(async (world) => {
       await startMonth(world);
       await pickFaces(world, ["marcus"]);

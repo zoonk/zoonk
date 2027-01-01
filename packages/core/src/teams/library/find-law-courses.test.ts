@@ -131,6 +131,8 @@ describe("a course on a law, for whoever types what they need in their own words
     const world = await makeBakery();
     await world.db.delete(tables.teamsWorks);
     await world.db.delete(tables.teamsAssignments);
+    await world.db.update(tables.teamsSituations).set({ state: "retired" });
+    await world.db.update(tables.teamsTrainings).set({ state: "retired" });
 
     await world.db
       .insert(tables.teamsHistories)
