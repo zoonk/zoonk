@@ -3,6 +3,7 @@
 import { type ChangeAnswer, runChange } from "@/lib/run-change";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { heardInPerson } from "@zoonk/core/schools/reading/heard-in-person";
+import { changeDueDay } from "@zoonk/core/schools/work/change-due-day";
 import { checkAnswer, checkWork } from "@zoonk/core/schools/work/check-work";
 import { giveWork } from "@zoonk/core/schools/work/give-work";
 import { handInFor } from "@zoonk/core/schools/work/hand-in-for";
@@ -29,6 +30,12 @@ export async function giveWorkAction(
   return answer.status === "ready"
     ? { assignmentId: answer.data.assignmentId, status: "ready" }
     : { reason: answer.status === "refused" ? answer.reason : null, status: "failed" };
+}
+
+export async function changeDueDayAction(
+  input: Unchecked<z.input<typeof changeDueDay.input>>,
+): Promise<ChangeAnswer<unknown>> {
+  return runChange(changeDueDay, input);
 }
 
 export async function checkAnswerAction(

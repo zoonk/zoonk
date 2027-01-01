@@ -1636,6 +1636,7 @@
     "./schools/town/town-start": "./src/schools/town/town-start.ts",
     "./schools/training/get-training": "./src/schools/training/get-training.ts",
     "./schools/training/play-training": "./src/schools/training/play-training.ts",
+    "./schools/work/change-due-day": "./src/schools/work/change-due-day.ts",
     "./schools/work/check-work": "./src/schools/work/check-work.ts",
     "./schools/work/file-answers": "./src/schools/work/file-answers.ts",
     "./schools/work/finish-lesson": "./src/schools/work/finish-lesson.ts",
