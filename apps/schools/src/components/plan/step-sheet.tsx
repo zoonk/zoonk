@@ -4,7 +4,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EditOwnLinks, StepOwnLinks } from "./own-links";
-import { type PlanView, STEP_PICTURES, findRoomChange } from "./plan-parts";
+import { type PlanView, STEP_PICTURES } from "./plan-parts";
 import { PlanSheet } from "./plan-sheet";
 import { StepLinks } from "./step-links";
 import { StepWords } from "./step-words";
@@ -35,7 +35,6 @@ export function StepSheet({
   }
 
   const { plan } = content;
-  const { room, students } = seen.class;
 
   return (
     <PlanSheet
@@ -70,13 +69,7 @@ export function StepSheet({
       onClose={onClose}
       title={<span lang={language}>{step.title}</span>}
     >
-      <StepWords
-        activity={plan.activity}
-        change={findRoomChange({ index: at, plan, room })}
-        language={language}
-        step={step}
-        students={students}
-      />
+      <StepWords at={at} content={content} language={language} seen={seen} />
       <StepLinks kind={step.kind} page={page} seen={seen} />
       {linkChanges ? (
         <EditOwnLinks changes={linkChanges} links={content.links} step={at} />

@@ -4,7 +4,7 @@ import { useChange } from "@/lib/use-change";
 import { Button } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
-import { AlarmClockIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { FormSheet } from "../app/form-sheet";
@@ -14,7 +14,7 @@ import { comeBackToAction } from "./talk-actions";
 const MAX_STEP = 120;
 
 /** "Find Ava at lunch", on the day it's for: it waits on Today from then on, for whoever wrote it. */
-function ComeBackSheet({
+export function ComeBackSheet({
   onClose,
   student,
   today,
@@ -66,14 +66,11 @@ function ComeBackSheet({
   );
 }
 
-/** Leaves a day to come back to a student, from a conversation about them or from their page. */
+/** Leaves a day to come back to a student, from their page. */
 export function ComeBackButton({
-  isInBar = false,
   student,
   today,
 }: {
-  /** At the end of a page's top bar. */
-  isInBar?: boolean;
   student: { id: string; name: string };
   today: string;
 }) {
@@ -84,11 +81,11 @@ export function ComeBackButton({
     <>
       <Button
         aria-haspopup="dialog"
-        icon={isInBar ? <AlarmClockIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
+        edge="end"
+        icon={<PlusIcon aria-hidden="true" />}
         onClick={() => setIsOpen(true)}
-        {...(isInBar
-          ? { size: "bar", variant: "outline" }
-          : { edge: "end", size: "sm", variant: "ghost" })}
+        size="sm"
+        variant="ghost"
       >
         {t({
           description: "[button] Writes something to do about a student on a later day.",

@@ -14,6 +14,7 @@ import {
   seededSubjectId,
 } from "../seed/seeded-ids";
 import { writeSchool } from "../seed/write-school";
+import { setSettings } from "./set-settings";
 import { signInToSchool } from "./sign-in";
 import { withinSchool } from "./within-school";
 
@@ -51,7 +52,7 @@ export async function makeTeacherAlone({
   place = "US",
 }: { classes?: readonly SeededClass[]; isUniversity?: boolean; place?: string } = {}) {
   const key = randomUUID();
-  const domain = `${key.slice(0, 8)}.k12.example`;
+  const domain = `${key}.k12.example`;
   const account = await userFixture({ name: TEACHER.join(" ") });
 
   const schoolId = await writeSchool({
@@ -139,17 +140,12 @@ export async function admitTeacherAlone(
       .returning({ id: tables.schoolAdmissions.id }),
   );
 
-  const { settings } = foundRow(
-    await db.query.schools.findFirst({ columns: { settings: true }, where: { id: schoolId } }),
-  );
-
   await db
     .update(tables.schools)
-    .set({
-      admitsStudentsAt: now,
-      settings: { ...Object(settings), helperMinutes: 0, helpers: [teacherId, colleagueId] },
-    })
+    .set({ admitsStudentsAt: now })
     .where(eq(tables.schools.id, schoolId));
+
+  await setSettings(schoolId, { helperMinutes: 0, helpers: [teacherId, colleagueId] });
 
   return { admissionId, colleague, colleagueId };
 }

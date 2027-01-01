@@ -45,7 +45,6 @@ export function TrainingView({
         <CoverShelf>
           <SchoolCover
             actions={
-              // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
               <EnterLink href={toNext(begun)} size="lg">
                 {t({ description: "Goes on with work already begun.", message: "Continue" })}
               </EnterLink>

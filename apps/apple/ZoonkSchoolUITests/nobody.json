@@ -44,7 +44,8 @@
             { "number": 24, "way": "pictures" },
             { "number": 25, "way": "card" },
             { "number": 26, "way": "pictures" }
-          ]
+          ],
+          "hasEmails": false
         }
       }
     },

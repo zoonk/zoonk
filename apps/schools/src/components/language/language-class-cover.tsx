@@ -36,7 +36,7 @@ export async function LanguageClassCover({ classSubjectId }: { classSubjectId: s
       art={<CoverFaces people={people} />}
       fields={<WeeklyAmount classSubjectId={classSubjectId} report={report} />}
       actions={
-        Boolean(count || report.next || !report.canTeach) && (
+        Boolean(count || report.rule || !report.canTeach) && (
           <LearnLink className={buttonVariants()} href={`/classes/language/${classSubjectId}`}>
             {t("See who")}
           </LearnLink>

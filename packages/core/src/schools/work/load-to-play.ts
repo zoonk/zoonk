@@ -1,8 +1,7 @@
 import "server-only";
 import {
-  languageCourseId,
   loadLanguagePath,
-  readAdultLanguages,
+  readSchoolLanguageLesson,
 } from "../../library/courses/load-language-path";
 import { readLessonStage } from "../../library/lessons/read-lesson-stage";
 import { loadPlayedVersion } from "./given-lesson";
@@ -20,18 +19,8 @@ export async function loadToPlay({ lessonId, version }: { lessonId: string; vers
 
   const { lesson } = played;
 
-  const path =
-    (stage === "youngTeens" || stage === null) && lesson.targetLanguage
-      ? await loadLanguagePath(
-          languageCourseId(
-            lesson.language,
-            lesson.targetLanguage,
-            stage === null
-              ? await readAdultLanguages({ targetLanguage: lesson.targetLanguage })
-              : null,
-          ),
-        )
-      : null;
+  const course = lesson.targetLanguage ? await readSchoolLanguageLesson(lessonId) : null;
+  const path = course ? await loadLanguagePath(course.courseId) : null;
 
   return {
     lesson,

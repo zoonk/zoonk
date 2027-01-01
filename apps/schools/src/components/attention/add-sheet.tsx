@@ -2,9 +2,11 @@
 
 import { useChange } from "@/lib/use-change";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
+import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { FormSheet } from "../app/form-sheet";
@@ -14,7 +16,7 @@ import { useFoundStudents } from "./use-found-students";
 const MAX_WORDS = 500;
 
 /** Somebody a person noticed and no rule did. */
-export function AddSheet({
+function AddSheet({
   onAdded,
   onClose,
   schoolId,
@@ -72,5 +74,30 @@ export function AddSheet({
         />
       </Field>
     </FormSheet>
+  );
+}
+
+/** Puts one more student on the list, for whoever may change it. */
+export function AddTalk({ onAdded, schoolId }: { onAdded: () => void; schoolId: string }) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button aria-haspopup="dialog" onClick={() => setIsOpen(true)} size="lg" variant="outline">
+        <PlusIcon aria-hidden="true" data-icon="inline-start" />
+        {t({ description: "Puts a student on the week's list.", message: "Student" })}
+      </Button>
+      {isOpen && (
+        <AddSheet
+          onAdded={() => {
+            setIsOpen(false);
+            onAdded();
+          }}
+          onClose={() => setIsOpen(false)}
+          schoolId={schoolId}
+        />
+      )}
+    </>
   );
 }

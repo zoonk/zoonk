@@ -1,5 +1,3 @@
-"use client";
-
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 
 /** A name in the reader's language when the place wrote it there, else as the place says it. */

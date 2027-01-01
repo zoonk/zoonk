@@ -94,10 +94,7 @@ export function PickTime({
       <DrawerPopup>
         <SheetHeader>
           <DrawerTitle>
-            {t({
-              description: "[title] Which day and hour a class has a topic.",
-              message: "When?",
-            })}
+            {t({ description: "Which day and hour a class has a topic.", message: "When?" })}
           </DrawerTitle>
         </SheetHeader>
         <DrawerContent className="pt-1 pb-4">

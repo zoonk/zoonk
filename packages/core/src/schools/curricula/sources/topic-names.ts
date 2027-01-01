@@ -9,7 +9,7 @@ const KEY_LENGTH = 10;
 export const topicNamesSchema = z.record(z.string(), z.tuple([z.string().nullable(), z.string()]));
 export type TopicNames = z.output<typeof topicNamesSchema>;
 
-/** States copy each other's words, so a name belongs to the words and not to one state's item. */
+/** States copy each other's words, so a name belongs to the words and not to one state's item. @internal */
 export function toTopicKey({ subjects, text }: Pick<CurriculumItem, "subjects" | "text">): string {
   const words = normalizeString(text).match(/[\p{L}\p{N}]+/gu) ?? [];
 

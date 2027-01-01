@@ -27,13 +27,15 @@ function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
           <SchoolCover
             actions={
               !isKept && (
-                // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
                 <EnterLink
                   href={getClassPlanPath(classId, { subjectId: classSubjectId })}
                   link={SchoolLink}
                   size="lg"
                 >
-                  {t("Open the plan")}
+                  {t({
+                    description: "[button] Opens what a class is going to be taught.",
+                    message: "Open the plan",
+                  })}
                 </EnterLink>
               )
             }

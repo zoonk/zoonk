@@ -143,11 +143,11 @@ export function AwayDays({
           <Button edge="start" onClick={() => setIsTyping(true)} variant="ghost">
             {isOne
               ? t({
-                  description: "[button] Picks a day that isn't among the next five.",
+                  description: "Picks a day that isn't among the next five.",
                   message: "Another day",
                 })
               : t({
-                  description: "[button] Picks days that aren't among the next five.",
+                  description: "Picks days that aren't among the next five.",
                   message: "Other days",
                 })}
           </Button>

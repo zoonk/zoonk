@@ -3,29 +3,10 @@ import { generateCourseOutline } from "@zoonk/ai/tasks/curriculum/course-outline
 import { type CourseLevel, db, eq, tables } from "@zoonk/db";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { languageCourseId, readAdultLanguages } from "../courses/load-language-path";
 import { toContentAnalytics } from "../generation/content-analytics";
 import { readKept, saveWriting } from "../official-units/writing-rows";
 import { findOrCreateLanguageCourse } from "./find-or-create-goal-course";
 import { type CourseOutline, saveOutlineChapter } from "./save-outline-chapter";
-
-export async function readSchoolLanguageLesson(id: string) {
-  const lesson = await db.query.lessons.findFirst({
-    columns: { language: true, stage: true, targetLanguage: true },
-    where: { id, targetLanguage: { isNotNull: true }, visibility: "public" },
-  });
-
-  if (!lesson?.targetLanguage || (lesson.stage !== null && lesson.stage !== "youngTeens")) {
-    return null;
-  }
-
-  const adult =
-    lesson.stage === null
-      ? await readAdultLanguages({ targetLanguage: lesson.targetLanguage })
-      : null;
-
-  return { courseId: languageCourseId(lesson.language, lesson.targetLanguage, adult) };
-}
 
 export type LanguageBand = {
   language: string;

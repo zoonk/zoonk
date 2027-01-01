@@ -194,6 +194,7 @@ export function ReportCards({
 
   const name = (one: Term) => readName({ language, languages, name: one.name });
   const line = [className, readName({ language, languages, name: grades.subjectName })].join(" · ");
+
   return (
     <PlaceChildPage
       back={{ href: getPapersPath(classId), label: t("Papers") }}

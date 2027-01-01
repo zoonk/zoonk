@@ -24,7 +24,6 @@ export function NothingFound({ typed }: { typed: string }) {
     <CoverShelf>
       <SchoolCover
         actions={
-          // oxlint-disable-next-line zoonk/main-action-in-bar -- On the page's cover.
           <EnterButton onClick={make} size="lg">
             {t({
               description: "[button] Has a topic's plan and lessons written.",

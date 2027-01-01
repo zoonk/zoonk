@@ -67,6 +67,18 @@ export function findFollowedCourse(asked: Asked): FollowedCourse {
     : { courseId: null, official: getOfficialCourse(asked) };
 }
 
+/** What a grade learns to speak in a subject, when its course is a language. */
+export function findOwnLanguage({
+  gradeKey,
+  subject,
+}: {
+  gradeKey: string;
+  subject: { grades: unknown };
+}): string | null {
+  const own = subjectGradesSchema.parse(subject.grades).find(({ grade }) => grade === gradeKey);
+  return own?.course && own.language ? own.language.to : null;
+}
+
 /** Whether this course, whose place in its curriculum was read before, is the one a grade follows. */
 export function isCourseOf({
   course: { id, official },

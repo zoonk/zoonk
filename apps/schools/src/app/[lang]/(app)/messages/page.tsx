@@ -47,7 +47,10 @@ async function StaffActions() {
       >
         <CalendarClockIcon aria-hidden="true" />
       </LearnLink>
-      <LearnLink className={buttonVariants({ size: "lg" })} href="/messages/new">
+      <LearnLink
+        className={buttonVariants({ size: "lg", variant: "outline" })}
+        href="/messages/new"
+      >
         <PencilIcon aria-hidden="true" data-icon="inline-start" />
         {write}
       </LearnLink>

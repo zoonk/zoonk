@@ -1,14 +1,13 @@
-import { OTHER_SUBJECTS_PATH, OWN_LIBRARY_PATH, getSubjectShelfPath } from "@/lib/library-paths";
+import { OTHER_SUBJECTS_PATH, OWN_LIBRARY_PATH } from "@/lib/library-paths";
 import { getItemPath, getQuestionShelfPath } from "@/lib/school-paths";
 import { type NextForClass } from "@zoonk/core/schools/library/get-library";
 import { type LibrarySubject } from "@zoonk/core/schools/library/get-subject-shelf";
-import { readName } from "@zoonk/core/schools/places/read-name";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
 import { getSubjectPicture } from "../look/kind-stickers";
+import { SubjectDoors } from "./subject-doors";
 
 /** One row on a computer. Every class's next is on its own Plan. */
 const MOST_NEXT = 4;
@@ -79,7 +78,6 @@ export function LibraryHome({
   subjects: readonly LibrarySubject[];
 }) {
   const t = useExtracted();
-  const locale = useAppLocale();
   const mine = subjects.filter(({ isMine }) => isMine);
   const shown = mine.length > 0 ? mine : subjects.slice(0, FIRST_SUBJECTS);
 
@@ -96,14 +94,7 @@ export function LibraryHome({
           </PageSectionTitle>
         )}
         <Doors>
-          {shown.map(({ key, name }) => (
-            <Door
-              key={key}
-              open={{ href: getSubjectShelfPath({ subjectKey: key }) }}
-              picture={getSubjectPicture({ languages, subjectKey: key })}
-              title={readName({ language: locale, languages: [...languages], name })}
-            />
-          ))}
+          <SubjectDoors languages={languages} subjects={shown} />
           {subjects.length > shown.length && (
             <Door kind="library" open={{ href: OTHER_SUBJECTS_PATH }} title={t("Other subjects")} />
           )}

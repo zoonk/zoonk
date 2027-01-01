@@ -1,9 +1,10 @@
 "use client";
 
-import { getFamiliesWaitingPath, getNotTakenPath, getRollPath } from "@/lib/school-paths";
+import { getFamiliesWaitingPath } from "@/lib/school-paths";
 import { getOwnTownPath } from "@/lib/town-paths";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useExtracted } from "next-intl";
+import { findNotTaken } from "../find-not-taken";
 import { nameSome } from "../name-some";
 import { type WaitingSchool } from "../use-waiting-lines";
 import { type Drawn, draw } from "./draw-thing";
@@ -105,20 +106,15 @@ export function useOfficeThings() {
           }),
         ];
 
-  const notTaken = ({ id, notTaken: { today, untaken } }: WaitingSchool, now: number): Drawn[] => {
-    const overdue = untaken.filter(({ lateAt }) => Date.parse(lateAt) <= now);
-    const names = [...new Set(overdue.map(({ className }) => className))];
-    const [first] = overdue;
+  const notTaken = (school: WaitingSchool, now: number): Drawn[] => {
+    const found = findNotTaken({ now, school });
 
-    return first
+    return found
       ? [
           draw({
             action: open,
-            href:
-              names.length === 1
-                ? getRollPath({ classId: first.classId, day: today, slot: first.slot })
-                : getNotTakenPath(id),
-            line: nameSome(names),
+            href: found.href,
+            line: nameSome(found.names),
             picture: "classRecord",
             title: t({
               description: "Classes whose attendance nobody took yet.",
