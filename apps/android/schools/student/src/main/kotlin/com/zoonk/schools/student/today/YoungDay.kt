@@ -119,7 +119,11 @@ internal fun YoungDay(
             }
             choice?.item?.takeIf { it.isOpen }?.let { item ->
                 FilledIconButton({ opener.open(item) }, Modifier.size(96.dp).clip(CircleShape), busy = opener.isOpening(item)) {
-                    Icon(painterResource(ZoonkR.drawable.ic_play_arrow_filled), stringResource(R.string.school_study_start), Modifier.size(48.dp))
+                    Icon(
+                        painterResource(ZoonkR.drawable.ic_play_arrow_filled),
+                        stringResource(R.string.school_study_start),
+                        Modifier.size(48.dp),
+                    )
                 }
             }
         }
