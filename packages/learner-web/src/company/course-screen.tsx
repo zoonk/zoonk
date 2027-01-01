@@ -107,7 +107,7 @@ export function CourseScreen({
         <div className="course-lead">
           <PageTitle>{title}</PageTitle>
           {line && <p className="course-line text-reading text-pretty">{line}</p>}
-          <div className="flex flex-col gap-1.5 text-base">
+          <div className="text-reading flex flex-col gap-1.5">
             {needs && <p className="text-pretty">{needs}</p>}
             <p className="text-muted-foreground font-mono text-xs leading-6 tabular-nums">
               {facts}
