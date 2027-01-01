@@ -69,7 +69,7 @@ struct LearnGoalView: View {
       ZoonkList {
         if !isBeside {
           main(isBeside: false)
-        } else if !isPicking {
+        } else {
           if let energy { Section { LearnEnergyRow(energy: energy) } }
           missions(isBeside: true)
           WeekSection(week: view.week) { open(.week) }
