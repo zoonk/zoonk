@@ -9,7 +9,7 @@ import { type Place } from "@zoonk/core/requirements/where";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MONTHS_PER_YEAR, addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { formatIsoDate } from "@zoonk/utils/date-format";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { useTold } from "./use-told";
 
 const MINUTES_PER_HOUR = 60;
@@ -242,6 +242,7 @@ function pickSaid<Claim extends readonly { kind: string }[]>(claim: Claim): Said
  */
 export function useShortClaims() {
   const t = useExtracted();
+  const format = useFormatter();
   const locale = useAppLocale();
   const firstOf = useFirst();
   const againOf = useAgain();
@@ -251,9 +252,16 @@ export function useShortClaims() {
     counted || (words && toFirstSentence(readWords(words, locale), locale));
 
   return {
+    /** Each of a law's schedules has its own, and until a company says which is theirs it may be any. */
     again: (claim: LawGroup["again"]) => {
-      const [clause] = pickSaid(claim);
-      return clause && toShort(againOf(clause), clause.words);
+      const [first, ...others] = pickSaid(claim);
+      const bySchedule = others.filter((clause) => clause.for?.schedules ?? first?.for?.schedules);
+
+      const often = [first, ...bySchedule].flatMap(
+        (clause) => (clause && toShort(againOf(clause), clause.words)) ?? [],
+      );
+
+      return often.length > 0 ? format.list(new Set(often), { type: "disjunction" }) : undefined;
     },
     first: (claim: LawGroup["first"]) => {
       const [clause] = pickSaid(claim);

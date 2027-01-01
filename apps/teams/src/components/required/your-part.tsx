@@ -1,5 +1,6 @@
 "use client";
 
+import { TickCircle } from "@/components/tick-circle";
 import { readWords } from "@/lib/read-words";
 import { getRequirementPath } from "@/lib/required-paths";
 import { getCoursePath } from "@/lib/training-paths";
@@ -185,6 +186,12 @@ export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
   const next = waits ? null : open[0];
   const rest = next ? open.slice(1) : open;
 
+  const title = t({
+    description:
+      "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
+    message: "Your part",
+  });
+
   if (open.length + done.length === 0) {
     return null;
   }
@@ -195,29 +202,23 @@ export function YourPart({ waits, ...part }: Part & { waits: boolean }) {
       {rest.length + done.length > 0 && (
         <Drawer>
           <DrawerTrigger render={<Button className="self-start" variant="outline" />}>
-            {rest.length > 0
-              ? t({
-                  description:
-                    "A button under what a company does next for a training. Opens the other things it still has to do.",
-                  message: "{count, plural, one {# more to do} other {# more to do}}",
-                  values: { count: rest.length },
-                })
-              : t({
-                  description:
-                    "Under what a company still has to do for a training: opens the things that are done.",
-                  message: "{count, number} done",
-                  values: { count: done.length },
-                })}
+            {rest.length > 0 ? (
+              t({
+                description:
+                  "A button under what a company does next for a training. Opens the other things it still has to do.",
+                message: "{count, plural, one {# more to do} other {# more to do}}",
+                values: { count: rest.length },
+              })
+            ) : (
+              <>
+                <TickCircle isDone />
+                {title}
+              </>
+            )}
           </DrawerTrigger>
           <DrawerPopup>
             <SheetHeader>
-              <DrawerTitle>
-                {t({
-                  description:
-                    "On the page of a training a law asks for, over what the company itself has to do, such as a poster to hang.",
-                  message: "Your part",
-                })}
-              </DrawerTitle>
+              <DrawerTitle>{title}</DrawerTitle>
             </SheetHeader>
             <DrawerContent className="pt-2 pb-6">
               <ListGroup>

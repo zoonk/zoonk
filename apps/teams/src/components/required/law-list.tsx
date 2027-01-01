@@ -9,7 +9,7 @@ import { CourseCover, CourseShelf } from "@zoonk/learn/_components/course-cover"
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { CheckIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { type z } from "zod";
 import { AskState, LawsPlace, WorkKinds } from "./law-picks";
 import { useNoCourseLabel } from "./no-course";
@@ -32,6 +32,7 @@ type Where = {
 /** One thing about it: how often, or why nobody takes it here. */
 function useLawLabel(): (law: Law) => React.ReactNode {
   const t = useExtracted();
+  const format = useFormatter();
   const every = useEvery();
   const noCourse = useNoCourseLabel();
 
@@ -48,8 +49,11 @@ function useLawLabel(): (law: Law) => React.ReactNode {
       return <InPerson />;
     }
 
-    const [months, ...others] = new Set(rounds.map(({ everyMonths }) => everyMonths));
-    const often = months && others.length === 0 ? every(months) : null;
+    const often = format.list(
+      new Set(rounds.flatMap(({ everyMonths }) => (everyMonths ? every(everyMonths) : []))),
+      { type: "disjunction" },
+    );
+
     return noCourse(taught) ?? (often && <span className="first-letter:uppercase">{often}</span>);
   };
 

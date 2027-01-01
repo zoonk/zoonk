@@ -1,8 +1,14 @@
+import { type StickerName } from "@zoonk/learn/stickers/stickers";
 import { useExtracted } from "next-intl";
 import { type PartRow } from "./part-words";
 
 export function isPerson({ id }: Pick<PartRow, "id">): boolean {
   return id === "answerer" || id === "otherAnswerer";
+}
+
+/** Of what the question is about. */
+export function getTaskPicture(row: Pick<PartRow, "id">): StickerName {
+  return isPerson(row) ? "speech bubble" : "scroll";
 }
 
 /** What the button says that opens a question only the company can answer. */

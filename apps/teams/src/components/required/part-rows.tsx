@@ -15,7 +15,7 @@ import { useState } from "react";
 import { PartSheet } from "./part-sheet";
 import { type Part, type PartRow } from "./part-words";
 import { TaskRow } from "./task-row";
-import { isPerson, useAddWords } from "./use-add-words";
+import { getTaskPicture, useAddWords } from "./use-add-words";
 
 type OfPart = { company: string; part: Part; trainingId: string };
 
@@ -29,7 +29,7 @@ export function PartToWrite({ row, ...ofPart }: OfPart & { row: PartRow }) {
       <TaskRow
         action={addWords(row)}
         open={{ onClick: () => setIsOpen(true) }}
-        picture={isPerson(row) ? "speech bubble" : "scroll"}
+        picture={getTaskPicture(row)}
         title={row.label}
       />
       {isOpen && <PartSheet onClose={() => setIsOpen(false)} row={row} {...ofPart} />}

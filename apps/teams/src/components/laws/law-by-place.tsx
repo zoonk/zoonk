@@ -12,7 +12,30 @@ import { LawPlace, LawPlacePicks, LawPlaces } from "./law-places";
 import { type OfLaw, useLawQuestions } from "./law-questions";
 import { useLawPlaceName } from "./law-words";
 
-function LawSources({ card, texts }: { card: LawCard; texts: readonly string[] }) {
+function LawTexts({ card, texts }: { card: LawCard; texts: readonly string[] }) {
+  const t = useExtracted();
+  const shown = listLawTexts(card).filter(({ id }) => texts.includes(id));
+
+  return (
+    <details className="teams-law-texts">
+      <summary>
+        {t({
+          description:
+            "Row that opens the official pages, on government sites, that a law's card is from.",
+          message: "{count, plural, one {# official page} other {# official pages}}",
+          values: { count: shown.length },
+        })}
+      </summary>
+      {shown.map(({ id, title, url }) => (
+        <a href={url} key={id}>
+          {title}
+        </a>
+      ))}
+    </details>
+  );
+}
+
+function LawSources({ card }: { card: LawCard }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const isoDate = card.texts[0]?.readOn ?? "";
@@ -37,15 +60,6 @@ function LawSources({ card, texts }: { card: LawCard; texts: readonly string[] }
               "We read the official texts on {date} and show what they say. This isn’t legal advice.",
             values: words,
           })}
-      <span className="teams-law-texts">
-        {listLawTexts(card)
-          .filter(({ id }) => texts.includes(id))
-          .map(({ id, title, url }) => (
-            <a href={url} key={id}>
-              {title}
-            </a>
-          ))}
-      </span>
     </p>
   );
 }
@@ -149,7 +163,8 @@ export function LawQuestions({ card }: Pick<OfLaw, "card">) {
             )}
             {views.map(({ id, rules }) => (
               <LawPlace id={id} key={id}>
-                <LawSources card={card} texts={rules.texts} />
+                <LawSources card={card} />
+                <LawTexts card={card} texts={rules.texts} />
               </LawPlace>
             ))}
           </div>

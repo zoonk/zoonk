@@ -17,7 +17,8 @@ import { AskState } from "./law-picks";
 import { ScheduleCard } from "./law-schedule";
 import { OtherPlace } from "./other-place";
 import { type PartRow, type Requirement } from "./part-words";
-import { isPerson, useAddWords } from "./use-add-words";
+import { TaskPicture } from "./task-row";
+import { getTaskPicture, isPerson, useAddWords } from "./use-add-words";
 import { useAskParts } from "./use-ask-parts";
 import { useOtherLanguageWords } from "./use-other-language-words";
 import { useWhyAsked } from "./use-why-asked";
@@ -43,6 +44,7 @@ function MissingPart({
   return (
     <>
       <SettleCard
+        picture={<TaskPicture name={getTaskPicture(first)} />}
         line={
           isPerson(first)
             ? t({

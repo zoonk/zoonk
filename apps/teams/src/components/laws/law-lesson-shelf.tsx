@@ -49,7 +49,9 @@ export function LawLessonShelf({
   const t = useExtracted();
   const values = { count: lessons.length, em };
 
-  const title = lessons.some(({ id }) => id !== null)
+  const isOpen = lessons.some(({ id }) => id !== null);
+
+  const title = isOpen
     ? t.rich({
         description:
           "Over the lessons of a course on a law, on its public page, each a picture that opens the lesson. <em> marks the part on its own line.",
@@ -64,11 +66,12 @@ export function LawLessonShelf({
       });
 
   return (
-    <Field tone="paper">
+    <Field tone="sky">
       <div className="st-wrap st-room teams-shelves teams-law-lessons">
         <section>
           <Headline size="small">{title}</Headline>
-          <ul>
+          {/* Scrolled sideways on a phone, also by keyboard while none of them opens. */}
+          <ul tabIndex={isOpen ? undefined : 0}>
             {lessons.map((lesson) => (
               <LessonCover key={lesson.title} lawPicture={lawPicture} lesson={lesson} need={need} />
             ))}

@@ -5,6 +5,7 @@ import { getClock } from "@zoonk/core/requirements/clocks";
 import { type LawCard } from "@zoonk/core/requirements/requirement-contract";
 import { type LawRules } from "@zoonk/core/requirements/rules";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { normalizeString } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type WayTaught, useNoCourseLabel } from "./no-course";
 import { useEvery } from "./use-rule-words";
@@ -31,7 +32,8 @@ function useLawLine({ card, rules: { place }, taught, title }: OfLaw): string {
   const where = nameOf(place);
 
   const line = [
-    !title.includes(where) && where,
+    // A name keeps its place on one line with a space that never breaks.
+    !normalizeString(title).includes(normalizeString(where)) && where,
     noCourse(taught),
     everyMonths !== null && every(everyMonths),
   ]

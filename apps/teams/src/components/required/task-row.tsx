@@ -42,21 +42,17 @@ type Next = { action: string; picture: StickerName };
 
 const PICTURE_SIZE = 56;
 
+export function TaskPicture({ name }: { name: StickerName }) {
+  return (
+    <LessonPicture className="size-14 shrink-0" picture={getSticker(name)} size={PICTURE_SIZE} />
+  );
+}
+
 function TaskCard({ action, chip, open, picture, title, trailing }: Task & Next & { open: Open }) {
   const look = { size: "lg", variant: "outline" } as const;
 
   return (
-    <SettleCard
-      line={chip ?? trailing}
-      picture={
-        <LessonPicture
-          className="size-14 shrink-0"
-          picture={getSticker(picture)}
-          size={PICTURE_SIZE}
-        />
-      }
-      title={title}
-    >
+    <SettleCard line={chip ?? trailing} picture={<TaskPicture name={picture} />} title={title}>
       {"href" in open ? (
         <LearnLink className={buttonVariants(look)} data-slot="button" href={open.href}>
           {action}
