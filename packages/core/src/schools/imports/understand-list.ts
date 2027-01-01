@@ -1,4 +1,3 @@
-import { normalizeString } from "@zoonk/utils/string";
 import { type Place } from "../places/find-place";
 import { listGradeNames } from "../places/read-grades";
 import { makeClassBook } from "./class-book";

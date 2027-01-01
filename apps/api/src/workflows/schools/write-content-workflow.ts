@@ -42,6 +42,7 @@ import {
 } from "./steps/school-unit-steps";
 import { storeWritingTaskStep } from "./steps/writing-task-steps";
 import { writeLanguageOutline } from "./write-language-outline";
+import { writeLevelTest } from "./write-level-test";
 import { writeSchoolClass } from "./write-school-class";
 import { writeWritingTask } from "./write-writing-task";
 
@@ -297,14 +298,7 @@ async function writeOwnLesson({
   }
 }
 
-async function writeLanguage({
-  language,
-  lessonId,
-  schoolId,
-  stage,
-  targetLanguage,
-  writingId,
-}: LanguageRun) {
+async function writeLanguage({ lessonId, schoolId, writingId, ...course }: LanguageRun) {
   const ids = [writingId];
 
   if (lessonId) {
@@ -320,7 +314,7 @@ async function writeLanguage({
     return;
   }
 
-  await writeLanguageOutline({ language, schoolId, stage, targetLanguage, writingId });
+  await writeLanguageOutline({ ...course, schoolId, writingId });
   await endWritingStep({ ids, state: "written" });
 }
 
@@ -360,6 +354,11 @@ export async function writeContentWorkflow(key: WritingKey): Promise<void> {
 
   if (begun.kind === "language") {
     await touchUntil({ ids: [begun.writingId], work: writeLanguage(begun) });
+    return;
+  }
+
+  if (begun.kind === "levelTest") {
+    await touchUntil({ ids: [begun.writingId], work: writeLevelTest(begun) });
     return;
   }
 

@@ -17,6 +17,7 @@ import { saveHomeAddress } from "../people/home-address";
 import { seePerson } from "../people/see-person";
 import { openSchool } from "../schools/open-school";
 import { bring } from "./_test-utils/bring";
+import { type DuolingoReport, writeDuolingoReport } from "./_test-utils/duolingo-report";
 import { listStudentEmails } from "./_test-utils/list-student-emails";
 import { BRAZIL, ENGLAND, MEXICO, TURKEY, UNITED_STATES } from "./_test-utils/ugly-files";
 import { bringList } from "./bring-list";
@@ -955,24 +956,14 @@ describe("a list, later", () => {
   });
 });
 
-type Report = { language?: string; names: readonly string[]; room: string };
-
 /** What a teacher picks for a class on the check page. */
 type Picked = NonNullable<z.input<typeof saveImport.input>["languages"]>[string];
 
 const SPANISH: Picked = { to: "es" };
 
-async function bringReports(schoolId: string, reports: readonly Report[]): Promise<string> {
-  const files = reports.map(({ language = "Spanish", names, room }) => ({
-    bytes: new TextEncoder().encode(
-      [
-        "Full name,Classroom,Username,Language,Time Spent Learning,Total XP,Email",
-        ...names.map(
-          (name) =>
-            `${name},${room},discardme ${name},${language},1h 00m,5352,discardme@example.test`,
-        ),
-      ].join("\n"),
-    ),
+async function bringReports(schoolId: string, reports: readonly DuolingoReport[]): Promise<string> {
+  const files = reports.map((report) => ({
+    bytes: new TextEncoder().encode(writeDuolingoReport(report)),
     name: "class.csv",
     type: "text/csv",
   }));
@@ -995,12 +986,13 @@ async function addReports({
 }: {
   grades?: Record<string, string[]>;
   languages: Record<string, Picked>;
-  reports: readonly Report[];
+  reports: readonly DuolingoReport[];
   schoolId: string;
 }) {
   const importId = await bringReports(schoolId, reports);
   await changeSchool(answerImport, { answers: { classes: grades }, importId, schoolId });
   const seen = await look(schoolId, importId);
+
   return {
     importId,
     saved: await changeSchool(saveImport, { importId, languages, schoolId }),
@@ -1163,6 +1155,7 @@ describe("moving language classes from Duolingo", () => {
     ]);
 
     expect(saved).toMatchObject({ data: { classes: 0, people: 1 }, status: "ready" });
+
     const spanish = { languages: ["en es"], name: "Spanish 1" };
 
     await expect(readLanguageClasses(schoolId)).resolves.toMatchObject([
@@ -1180,6 +1173,7 @@ describe("moving language classes from Duolingo", () => {
 
   it("lets the office finish what it brought", async () => {
     const { schoolId } = await open("US");
+
     await workInSchool(schoolId, ({ db: client }) =>
       client
         .update(tables.schoolRoles)

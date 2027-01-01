@@ -1,5 +1,6 @@
 import { type LanguagePath } from "../../library/courses/load-language-path";
 import { type SchoolsDb } from "../access/in-schools";
+import { readDoneLessons } from "../work/done-lessons";
 import { findLanguagePlace } from "./find-language-place";
 
 export async function readLanguagePlace({
@@ -13,19 +14,10 @@ export async function readLanguagePlace({
 }) {
   const { courseId, lessons } = path;
 
-  const [place, works] = await Promise.all([
+  const [place, done] = await Promise.all([
     db.query.studentCourses.findFirst({ where: { courseId, personId } }),
-    db.query.works.findMany({
-      columns: {},
-      where: {
-        assignment: { kind: "lesson", lessonId: { in: lessons.map(({ id }) => id) } },
-        personId,
-        state: { ne: "started" },
-      },
-      with: { assignment: { columns: { lessonId: true } } },
-    }),
+    readDoneLessons({ db, lessons, personId }),
   ]);
 
-  const done = new Set(works.flatMap(({ assignment }) => assignment.lessonId ?? []));
   return { ...findLanguagePlace({ chapterId: place?.chapterId ?? null, done, lessons }), place };
 }

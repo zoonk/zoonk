@@ -84,11 +84,6 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
     canElsewhere: ["coordinator", "principal"],
     input: ({ classId }) => ({ classId, targetLanguage: "es" }),
   },
-  seeLanguageChoice: {
-    can: TEACHING,
-    canElsewhere: ["coordinator", "principal"],
-    input: ({ classId }) => ({ classId }),
-  },
   listClassNames: everywhere([...SCHOOL_READERS, ...CLASS_TEACHERS, "helper"], ({ schoolId }) => ({
     schoolId,
   })),
@@ -140,6 +135,11 @@ export const YEAR_CASES: Partial<Record<string, CapabilityCase>> = {
   },
   seeCurricula: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
   seeGrading: everywhere(SETTINGS_READERS, ({ yearId }) => ({ yearId })),
+  seeLanguageChoice: {
+    can: TEACHING,
+    canElsewhere: ["coordinator", "principal"],
+    input: ({ classId }) => ({ classId }),
+  },
   seeNewClass: everywhere(SCHOOL_READERS, ({ schoolId }) => ({ schoolId })),
   seeNextYear: everywhere(SCHOOL_READERS, ({ yearId }) => ({ yearId })),
   seeSchoolData: everywhere(SETTINGS_READERS, ({ schoolId }) => ({ schoolId })),

@@ -11,7 +11,7 @@ import { readClassName } from "./read-class-name";
 export type OfficialNumber = { label: string; value: string };
 
 /** A class's name as a list would say it, so "6A" here and "6º A" there are one. */
-export function toClassKey(
+function toClassKey(
   grades: GradeName[],
   { gradeKeys, name }: { gradeKeys: string[]; name: string },
 ): string {

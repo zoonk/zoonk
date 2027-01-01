@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { isBatchPending, takeCallTurn } from "@zoonk/ai/batched-call";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { writtenPart } from "@zoonk/ai/tasks/language/_test-utils/level-test-bank";
+import { generateLevelTestBankPart } from "@zoonk/ai/tasks/language/level-test-bank";
 import { planSchoolUnit } from "@zoonk/ai/tasks/schools/plan-school-unit";
 import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
@@ -10,7 +12,7 @@ import { reviewWritingTask } from "@zoonk/ai/tasks/schools/review-writing-task";
 import { writeClassQuestions } from "@zoonk/ai/tasks/schools/write-class-questions";
 import { writeSchoolClass } from "@zoonk/ai/tasks/schools/write-school-class";
 import { writeWritingTask } from "@zoonk/ai/tasks/schools/write-writing-task";
-import { claimWriting } from "@zoonk/core/library/official-units/claim-writing";
+import { claimWriting, readCosts } from "@zoonk/core/library/official-units/claim-writing";
 import { type TeachingPlan } from "@zoonk/core/library/official-units/school-unit-contract";
 import { getSharedItem, listItemPlans } from "@zoonk/core/schools/library/shared-items";
 import { listItemTasks } from "@zoonk/core/schools/library/shared-tasks";
@@ -34,6 +36,22 @@ import { writeContentWorkflow } from "./write-content-workflow";
 vi.mock("@zoonk/ai/batched-call", () => ({ isBatchPending: vi.fn(), takeCallTurn: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/items/solve-items", () => ({ solveItems: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/language/check-level-test-questions", async (importOriginal) => {
+  const { checkLikeTheKeys } = await import("@zoonk/ai/tasks/language/_test-utils/level-test-bank");
+  return { ...(await importOriginal<object>()), checkLevelTestQuestions: vi.fn(checkLikeTheKeys) };
+});
+
+vi.mock("@zoonk/ai/tasks/language/level-test-bank", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  generateLevelTestBankPart: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  voiceClipWithModel: vi.fn(async () => ({ reason: "No voice in this test", status: "rejected" })),
+}));
+
 vi.mock("@zoonk/ai/tasks/schools/plan-school-unit", () => ({ planSchoolUnit: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/read-as-student", () => ({ readAsStudent: vi.fn() }));
 vi.mock("@zoonk/ai/tasks/schools/review-school-class", () => ({ reviewSchoolClass: vi.fn() }));
@@ -444,5 +462,50 @@ describe("writing what a school asked for", () => {
       { piece: "classPlan", state: "writing" },
       { piece: "lessons", state: "written" },
     ]);
+  });
+
+  it("writes the questions of a language's check with the app's own writer, on the bill of the school that asked", async () => {
+    const pair = { language: `x${randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
+    const organizationId = randomUUID();
+
+    vi.mocked(generateLevelTestBankPart).mockImplementation(async ({ analytics, level, part }) => {
+      await paid({ analytics }, null);
+      return writtenPart({ level, part, passage: pair.language });
+    });
+
+    const claim = await claimWriting({
+      canWait: false,
+      items: [
+        {
+          gradeKey: "7",
+          itemId: randomUUID(),
+          language: pair.language,
+          minutes: 0,
+          pieces: ["levelTest"],
+          stage: null,
+          subjectKey: pair.targetLanguage,
+        },
+      ],
+      payment: { limits: [], organizationId, payer: "contract", subscriptionId: randomUUID() },
+    });
+
+    const key = claim.status === "claimed" ? claim.runs[0] : undefined;
+
+    if (!key) {
+      throw new Error("Expected a claim");
+    }
+
+    const started = await start(writeContentWorkflow, [key]);
+    await wakeUntilEnded(started);
+
+    const rows = await db.query.contentWritings.findMany({ where: { itemId: key.itemId } });
+    const bank = await db.query.languageLevelTests.findFirst({ where: pair });
+    const costs = await readCosts(rows);
+    const calls = vi.mocked(generateLevelTestBankPart).mock.calls.length;
+
+    expect(rows).toMatchObject([{ organizationId, state: "written" }]);
+    expect(bank?.content).toMatchObject({ questions: expect.any(Array) });
+    expect(calls).toBe(42);
+    expect(costs.get(rows[0]?.id ?? "")).toBeCloseTo(calls * COST);
   });
 });
