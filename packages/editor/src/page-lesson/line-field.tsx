@@ -10,6 +10,11 @@ import { TheirWords, type Theirs } from "./their-words";
 
 const NEAR_LIMIT = 25;
 
+export type LineProps = Pick<
+  React.ComponentProps<typeof LineField>,
+  "onEnter" | "theirs" | "tools"
+>;
+
 export function LineField({
   example,
   label,

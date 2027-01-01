@@ -72,11 +72,7 @@ export function useDepositLesson(): CompanyLessonStory {
 
   return {
     screens: [
-      {
-        kind: "place",
-        place: { ...place, kind: "see" },
-        text: t("What you’ll have: people who book and **show up**."),
-      },
+      { kind: "words", text: t("What you’ll have: people who book and **show up**.") },
       {
         kind: "place",
         place: { ...place, kind: "turnOn" },

@@ -55,6 +55,10 @@ function writeScreen(
   { language, write }: { language: string; write: Write },
 ): DraftScreen {
   switch (screen.type) {
+    case "words": {
+      const text = write("line", screen.text);
+      return { ...screen, link: writeLink(screen.link, write), text };
+    }
     case "picture": {
       const text = write("line", screen.text);
 

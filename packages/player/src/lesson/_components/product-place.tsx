@@ -2,18 +2,27 @@ import { type ProductPlace as Place } from "@zoonk/core/library/steps/contract/p
 import { CopyCode } from "@zoonk/learn/code/copy-code";
 import { Kbd } from "@zoonk/ui/components/kbd";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CheckIcon, ChevronRightIcon, FileIcon, GlobeIcon, PointerIcon } from "lucide-react";
+import {
+  ArrowUpRightIcon,
+  CheckIcon,
+  ChevronRightIcon,
+  FileIcon,
+  GlobeIcon,
+  PointerIcon,
+} from "lucide-react";
 import { Fragment } from "react";
 import { type Opened, readKeys, toOpened } from "../_utils/product-place";
 
 const BOX_CLASS =
-  "bg-background flex min-h-12 w-full items-center gap-3 rounded-lg border-2 px-4 py-2 text-base font-medium wrap-anywhere";
+  "bg-background flex min-h-12 w-full min-w-0 items-center gap-3 rounded-lg border-2 px-4 py-2 text-base font-medium wrap-anywhere";
 
 const KEY_CLASS = "text-foreground pointer-events-auto h-12 min-w-12 rounded-lg px-3.5 text-base";
 
 type DrawingProps = {
-  /** Copies what someone types there. */
+  /** Copies what someone types there, or opens. */
   copy?: React.ReactNode;
+  /** An address people can open from here. */
+  href?: string;
   kind: Place["kind"];
   label: React.ReactNode;
   opens: Opened;
@@ -21,11 +30,58 @@ type DrawingProps = {
   value: React.ReactNode;
 };
 
-function Control({ copy, kind, label, opens, value }: DrawingProps) {
+function Opens({ copy, href, label, opens }: Omit<DrawingProps, "kind" | "value">) {
+  if (opens === "page") {
+    return (
+      <div className={BOX_CLASS}>
+        <div className="min-w-0 grow">{label}</div>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="text-muted-foreground size-5 shrink-0 rtl:-scale-x-100"
+        />
+      </div>
+    );
+  }
+
+  const Icon = opens === "file" ? FileIcon : GlobeIcon;
+  const className = cn(BOX_CLASS, "relative", opens === "address" && "rounded-full");
+
+  const inside = (
+    <>
+      <Icon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
+      <div className="font-code min-w-0 grow text-sm">{label}</div>
+    </>
+  );
+
+  return href ? (
+    <a
+      className={cn(
+        className,
+        "press hover:bg-muted focus-visible:ring-ring/50 outline-none focus-visible:ring-3",
+      )}
+      dir="ltr"
+      href={href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {inside}
+      <ArrowUpRightIcon aria-hidden="true" className="size-4 shrink-0" />
+    </a>
+  ) : (
+    <div className={cn(className, copy && "pe-12")} dir="ltr">
+      {inside}
+      {copy && <div className="absolute inset-e-2 top-2">{copy}</div>}
+    </div>
+  );
+}
+
+function Control({ kind, label, value, ...opening }: DrawingProps) {
+  const { copy } = opening;
+
   switch (kind) {
     case "press":
       return (
-        <div className="relative max-w-full">
+        <div className="relative me-3 mb-4 max-w-full">
           <div className={cn(BOX_CLASS, "justify-center px-7 text-center")}>{label}</div>
           <PointerIcon
             aria-hidden="true"
@@ -34,25 +90,9 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
         </div>
       );
     case "keys":
-      return <div className="flex flex-wrap justify-center gap-2">{label}</div>;
-    case "open": {
-      const Icon = opens === "file" ? FileIcon : GlobeIcon;
-
-      return opens === "page" ? (
-        <div className={BOX_CLASS}>
-          <div className="min-w-0 grow">{label}</div>
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="text-muted-foreground size-5 shrink-0 rtl:-scale-x-100"
-          />
-        </div>
-      ) : (
-        <div className={cn(BOX_CLASS, opens === "address" && "rounded-full")} dir="ltr">
-          <Icon aria-hidden="true" className="text-muted-foreground size-4 shrink-0" />
-          <div className="font-code min-w-0 grow text-sm">{label}</div>
-        </div>
-      );
-    }
+      return <div className="flex flex-wrap gap-2">{label}</div>;
+    case "open":
+      return <Opens {...opening} label={label} />;
     case "choose":
       return (
         <div className={BOX_CLASS}>
@@ -88,78 +128,32 @@ function Control({ copy, kind, label, opens, value }: DrawingProps) {
           </div>
         </div>
       );
-    case "see":
-      return null;
     default:
       return kind satisfies never;
   }
 }
 
-const DOTS = ["close", "hide", "grow"];
-
-/** Words come up on a screen, so they're drawn on one, with where it is along the top. */
-function Window({
-  label,
-  opens,
-  path,
-}: Pick<DrawingProps, "label" | "opens"> & { path: React.ReactNode }) {
-  return (
-    <div className="bg-background flex w-full max-w-xl grow flex-col rounded-t-xl border-2 border-b-0">
-      <div className="text-muted-foreground flex min-h-10 items-center gap-3 border-b px-3.5 py-2 text-sm">
-        <div aria-hidden="true" className="flex shrink-0 gap-1.5">
-          {DOTS.map((dot) => (
-            <div className="bg-muted-foreground/30 size-2 rounded-full" key={dot} />
-          ))}
-        </div>
-        {path}
-      </div>
-      <div
-        className={cn(
-          "flex grow items-center justify-center px-5 py-8 text-center text-balance wrap-anywhere",
-          opens === "page" ? "text-xl font-semibold" : "font-code text-base",
-        )}
-      >
-        {label}
-      </div>
-    </div>
-  );
-}
-
-const PATH_CLASS =
-  "text-muted-foreground flex flex-wrap items-center gap-x-1 gap-y-0.5 text-sm wrap-anywhere";
-
-/** The ground a place is drawn on, for someone to read it, or to write it there. */
+/** What's drawn on its own ground, which says it's a drawing: nothing there is pressed. */
 export function PlaceDrawing({
   className,
   path,
   ...control
 }: DrawingProps & { className?: string; path: React.ReactNode }) {
-  const isWindow = control.kind === "see";
-
   return (
     <div
       className={cn(
-        "bg-muted/40 flex min-h-[max(13rem,34dvh)] w-full flex-col items-center rounded-xl border px-5 sm:min-h-[max(16rem,42dvh)]",
-        isWindow ? "overflow-hidden pt-7" : "justify-center py-9",
+        "bg-muted/50 flex w-fit max-w-full min-w-[min(100%,20rem)] flex-col items-start gap-3.5 rounded-xl border p-5",
         className,
       )}
       data-slot="product-place"
       translate="no"
     >
-      {isWindow ? (
-        <Window
-          label={control.label}
-          opens={control.opens}
-          path={path && <div className={PATH_CLASS}>{path}</div>}
-        />
-      ) : (
-        <div className="flex w-full max-w-88 flex-col items-center gap-4">
-          {path && (
-            <div className={cn(PATH_CLASS, "w-full justify-center text-center")}>{path}</div>
-          )}
-          <Control {...control} />
+      {path && (
+        <div className="text-muted-foreground flex max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 text-sm wrap-anywhere">
+          {path}
         </div>
       )}
+      <Control {...control} />
     </div>
   );
 }
@@ -168,9 +162,12 @@ export function PlaceKey({ children }: { children: React.ReactNode }) {
   return <Kbd className={KEY_CLASS}>{children}</Kbd>;
 }
 
+const WEB_ADDRESS = /^https?:\/\/\S+$/iu;
+
 /**
  * The one thing people look for on a screen of the product nobody has a picture of: where it is, and
- * the button, the setting, the field or the words themselves. A drawing, so nothing on it is pressed.
+ * the button, the setting or the field. A drawing, except that an address opens and what people need
+ * somewhere else can be copied.
  */
 export function ProductPlace({
   canCopy = false,
@@ -179,14 +176,18 @@ export function ProductPlace({
   canCopy?: boolean;
   place: Place;
 }) {
+  const opens = toOpened(label);
+  const needed = kind === "open" && opens !== "page" ? label : value;
+
   return (
     <PlaceDrawing
-      copy={canCopy && kind === "type" && value && <CopyCode code={value} />}
+      copy={canCopy && needed && <CopyCode code={needed} />}
+      href={canCopy && kind === "open" && WEB_ADDRESS.test(label) ? label : undefined}
       kind={kind}
       label={
         kind === "keys" ? readKeys(label).map((key) => <PlaceKey key={key}>{key}</PlaceKey>) : label
       }
-      opens={toOpened(label)}
+      opens={opens}
       path={
         path.length > 0 &&
         path.map((name, index) => (

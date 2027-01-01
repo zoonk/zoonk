@@ -156,6 +156,14 @@ const sortScreenSchema = z.strictObject({
   type: z.literal("sort"),
 });
 
+/** Something nobody has a picture of and nothing prints, which the line says by itself. */
+const wordsScreenSchema = z.strictObject({
+  id: uuidSchema(),
+  link: linkField,
+  text,
+  type: z.literal("words"),
+});
+
 const draftScreenSchema = z.discriminatedUnion("type", [
   pictureScreenSchema,
   codeScreenSchema,
@@ -164,6 +172,7 @@ const draftScreenSchema = z.discriminatedUnion("type", [
   tryScreenSchema,
   whichScreenSchema,
   sortScreenSchema,
+  wordsScreenSchema,
 ]);
 
 export const lessonDraftSchema = z.strictObject({
@@ -204,6 +213,7 @@ export function listPictureIds({ screens }: Pick<LessonDraft, "screens">): strin
       case "compare":
       case "sort":
       case "try":
+      case "words":
         return [];
       default:
         return screen satisfies never;

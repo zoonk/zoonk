@@ -35,6 +35,10 @@ function toContent(screen: LessonScreen, id: string): PlayableLibraryStep {
     return contentStep("explanation", { content: { place: screen.place, text: screen.text }, id });
   }
 
+  if (screen.kind === "words") {
+    return contentStep("explanation", { content: { text: screen.text }, id });
+  }
+
   const { alt, picture } = screen;
   const image = { ...picture, alt, id: `${id}-picture` };
   const asked = { alt, prompt: alt };

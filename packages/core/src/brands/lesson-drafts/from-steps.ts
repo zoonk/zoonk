@@ -106,21 +106,25 @@ function readExplanation(step: LiveStep, id: string, language: string): DraftScr
 
   const code = image ? null : readCodeText(text);
 
-  return code
-    ? { ...code, id, link, type: "code" }
-    : {
-        alt: readAlt(image?.alt, text),
-        frame: frame ?? null,
-        id,
-        link,
-        pictureId: step.mediaAssetId,
-        place: place
-          ? { ...place, path: writePlacePath(place.path), value: place.value ?? "" }
-          : null,
-        ring: ring ?? null,
-        text,
-        type: "picture",
-      };
+  if (code) {
+    return { ...code, id, link, type: "code" };
+  }
+
+  if (!image && !place) {
+    return { id, link, text, type: "words" };
+  }
+
+  return {
+    alt: readAlt(image?.alt, text),
+    frame: frame ?? null,
+    id,
+    link,
+    pictureId: step.mediaAssetId,
+    place: place ? { ...place, path: writePlacePath(place.path), value: place.value ?? "" } : null,
+    ring: ring ?? null,
+    text,
+    type: "picture",
+  };
 }
 
 /** One nobody described says what its line does, so it changes with the line. */

@@ -4,13 +4,11 @@ import { type DraftPlace } from "@zoonk/core/brands/lesson-drafts/draft-contract
 import { PlaceDrawing, PlaceKey } from "@zoonk/player/lesson/_components/product-place";
 import { toOpened } from "@zoonk/player/lesson/_utils/product-place";
 import { FieldError } from "@zoonk/ui/components/field";
-import { FileButton } from "@zoonk/ui/components/file-button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ImagePlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { fileInputProps, useTakeFiles } from "./pick-picture";
 import { TheirWords, type Theirs } from "./their-words";
+import { UsePicture } from "./use-picture";
 import { type Tell } from "./use-problems";
 
 type Kind = DraftPlace["kind"];
@@ -32,7 +30,6 @@ function useKindNames(): Record<Kind, string> {
       message: "A page or a file",
     }),
     press: t({ description: "What a step of a lesson draws: a button.", message: "A button" }),
-    see: t({ description: "What a step of a lesson draws: words that come up.", message: "Words" }),
     turnOn: t({ description: "What a step of a lesson draws: a switch.", message: "A switch" }),
     type: t({
       description: "What a step of a lesson draws: a field to type in.",
@@ -55,7 +52,6 @@ export function PlaceField({
   theirsAt: (field: string) => Theirs;
 }) {
   const t = useExtracted();
-  const take = useTakeFiles(onFiles);
   const names = useKindNames();
   const { kind, label, path, value } = place;
   const problem = tell("place.label") ?? tell("place.path") ?? tell("place.value");
@@ -68,7 +64,7 @@ export function PlaceField({
         description: "The name of the button, setting or field a step of a lesson is about.",
         message: "Its name",
       })}
-      className={cn(FIELD_CLASS, (kind === "press" || kind === "see") && "text-center")}
+      className={cn(FIELD_CLASS, kind === "press" && "text-center")}
       onChange={(event) => onChange({ ...place, label: event.target.value })}
       placeholder={t({
         description: "Example of the name of a button in an invoicing product.",
@@ -93,7 +89,7 @@ export function PlaceField({
               description: "Where in the product a button or a setting is.",
               message: "Where it is",
             })}
-            className={cn(FIELD_CLASS, kind !== "see" && "text-center")}
+            className={FIELD_CLASS}
             onChange={(event) => onChange({ ...place, path: event.target.value })}
             placeholder={t({
               description: "Example of where something is in an invoicing product.",
@@ -140,13 +136,7 @@ export function PlaceField({
             </NativeSelectOption>
           ))}
         </NativeSelect>
-        <FileButton {...fileInputProps(take)} size="lg">
-          <ImagePlusIcon aria-hidden="true" data-icon="inline-start" />
-          {t({
-            description: "Puts a real picture where a step of a lesson has a drawing.",
-            message: "Use a picture",
-          })}
-        </FileButton>
+        <UsePicture onFiles={onFiles} />
       </div>
       {problem && <FieldError>{problem}</FieldError>}
       {(["label", "path", "value"] as const).map((field) => (

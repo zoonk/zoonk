@@ -21,6 +21,7 @@ export const PAGE_LESSON_LIMITS = {
   title: 70,
   whichPictures: 2,
   why: 160,
+  words: 3,
 } as const;
 
 export const countCharacters = (text: string) => withoutBold(text).trim().length;

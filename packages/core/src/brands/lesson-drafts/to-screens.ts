@@ -78,6 +78,11 @@ function writeCode(screen: ScreenOf<"code">, last: Action, language: string): Ex
   };
 }
 
+function writeWords({ link, text }: ScreenOf<"words">, last: Action): Explanation {
+  const action = last ?? (link ? toAction(link) : undefined);
+  return { content: { ...(action && { action }), text: toLine(text) }, kind: "explanation" };
+}
+
 function writeBars({ bars, source, text }: ScreenOf<"bars">, language: string): Explanation {
   const values = bars.map(({ value }) => readBarValue({ language, value }));
 
@@ -172,6 +177,8 @@ function writeScreen(
     case "try":
     case "which":
       return writeGuess(screen);
+    case "words":
+      return writeWords(screen, action);
     default:
       return screen satisfies never;
   }

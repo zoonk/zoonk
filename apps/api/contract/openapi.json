@@ -59366,11 +59366,10 @@
                           "keys",
                           "open",
                           "press",
-                          "see",
                           "turnOn",
                           "type"
                         ],
-                        "description": "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `see` words that come up; `turnOn` a setting; `type` something in a field"
+                        "description": "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `turnOn` a setting; `type` something in a field"
                       },
                       "label": {
                         "type": "string",

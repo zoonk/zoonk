@@ -76,6 +76,7 @@ function listLines(screen: CompanyLessonScreen): string[] {
       return [screen.line, screen.why, ...screen.fixes.flatMap(({ fix, says }) => [says, fix])];
     case "picture":
     case "place":
+    case "words":
       return [screen.line];
     case "guess":
       return [screen.question, screen.reveal];

@@ -5,6 +5,7 @@ import { isRunOf, toCodeLines } from "./_utils/code-lines";
 import { type BlockKind, type Material, type MaterialBlock } from "./material-contract";
 
 const LINK = /\[(?<label>[^\]]*)\]\([^)]*\)/gu;
+const ADDRESS = /https?:\/\/[^\s<>"'`)\]]+/gu;
 const ESCAPED = /\\(?=[!-/:-@[-`{-~])/gu;
 
 function toPlain(text: string): string {
@@ -20,10 +21,20 @@ function toPlain(text: string): string {
 }
 
 /**
- * Everything the material says, to look a name or a piece of code up in. `code` is each command and
- * all it puts in backticks.
+ * Everything the material says, to look a name or a piece of code up in. `addresses` are where it
+ * leads, behind a link's words too, and `code` is each command and all it puts in backticks.
  */
-export type SaidIn = { code: ReadonlySet<string>; exact: string; loose: string };
+export type SaidIn = {
+  addresses: ReadonlySet<string>;
+  code: ReadonlySet<string>;
+  exact: string;
+  loose: string;
+};
+
+/** The same one with and without what a sentence or a folder ends in. */
+const toAddress = (url: string) => url.trim().replace(/[.,;:!?/]+$/u, "");
+
+export const saysAddress = ({ addresses }: SaidIn, url: string) => addresses.has(toAddress(url));
 
 export function toSaid({ blocks, pages }: Material): SaidIn {
   const words = pages.flatMap(({ pieces, title }) => [
@@ -35,6 +46,11 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
   const commands = blocks.filter(({ kind }) => kind === "commands");
 
   return {
+    addresses: new Set(
+      [...words, ...blocks.map(({ code }) => code)]
+        .flatMap((text) => text.match(ADDRESS) ?? [])
+        .map((url) => toAddress(url)),
+    ),
     code: new Set([
       ...commands.flatMap(({ code }) => toCodeLines(code)),
       ...words.flatMap((text) => listCode(text)),
@@ -101,6 +117,7 @@ function listWords(screen: DraftScreen): string[] {
     case "picture":
     case "bars":
     case "compare":
+    case "words":
       return [screen.text];
     case "try":
     case "which":

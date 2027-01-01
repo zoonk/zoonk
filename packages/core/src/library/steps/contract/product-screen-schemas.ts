@@ -44,7 +44,7 @@ export const productActionSchema = z
 
 export type ProductAction = z.infer<typeof productActionSchema>;
 
-export const PLACE_KINDS = ["choose", "keys", "open", "press", "see", "turnOn", "type"] as const;
+export const PLACE_KINDS = ["choose", "keys", "open", "press", "turnOn", "type"] as const;
 
 const MAX_PATH = 4;
 
@@ -54,7 +54,7 @@ export const productPlaceSchema = z
       .enum(PLACE_KINDS)
       .meta({
         description:
-          "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `see` words that come up; `turnOn` a setting; `type` something in a field",
+          "What someone does there: `choose` an option of a setting; press `keys`, such as `Ctrl+Enter`; `open` a page, a menu, a file or an address; `press` a button; `turnOn` a setting; `type` something in a field",
       }),
     label: labelSchema.meta({ description: "Its own name, as the product writes it" }),
     path: z

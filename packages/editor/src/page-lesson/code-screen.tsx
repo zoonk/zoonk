@@ -7,7 +7,7 @@ import { FieldError } from "@zoonk/ui/components/field";
 import { CodeXmlIcon, PlusIcon, SquareTerminalIcon, Table2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { CodeBlockField } from "./code-block-field";
-import { LineField } from "./line-field";
+import { LineField, type LineProps } from "./line-field";
 import { newFile, newFix, newTable, newTerminal } from "./new-screen";
 import { ShortField } from "./short-field";
 import { type Theirs } from "./their-words";
@@ -168,7 +168,7 @@ export function CodeScreen({
 }: {
   isFirst: boolean;
   language: string;
-  line: Pick<React.ComponentProps<typeof LineField>, "onEnter" | "theirs" | "tools">;
+  line: LineProps;
   onChange: (change: Change) => void;
   screen: CodeScreenOf;
   tell: Tell;

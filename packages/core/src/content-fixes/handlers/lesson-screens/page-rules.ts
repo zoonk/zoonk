@@ -74,7 +74,7 @@ function visualForms(
       `${path}: a picture, a place, code, bars and a comparison don't share a screen. Give each its own.`,
     action !== undefined &&
       Boolean(visual ?? compare) &&
-      `${path}.action: only a screen with a picture or code has a button.`,
+      `${path}.action: a screen with bars or a comparison has no button.`,
   ];
 }
 
@@ -233,6 +233,7 @@ const WORDS: Record<
   tooLong: tooLongWords,
   tooManyGuesses: `${String(guesses)} guesses at most, or one sort.`,
   tooManyScreens: `a lesson on your page has ${String(MAX_COMPANY_SCREENS)} at most. Keep one task, and put another in a lesson of its own.`,
+  tooManyWords: `${String(PAGE_LESSON_LIMITS.words)} screens of words at most. ${SHOW_IT}`,
   twoButtons: "a screen has one button.",
 };
 

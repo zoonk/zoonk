@@ -99,6 +99,7 @@ describe(pageScreenProblems, () => {
       "middle",
     ],
     ["cases to sort", { content: sort, kind: "activity" }, "middle"],
+    ["words alone, for what nothing shows", { content: { text } }, "middle"],
     ["an end in a terminal", { content: { text: `Run it.\n\n${RUN}` } }, "last"],
   ] as const)("takes %s", (_name, screen, place) => {
     expect(problemsOf(screen, place)).toStrictEqual([]);
@@ -111,7 +112,12 @@ describe(pageScreenProblems, () => {
       "middle",
       "never tests anyone",
     ],
-    ["words alone", { content: { text } }, "middle", "attachment: { id, alt }"],
+    [
+      "words alone that go on",
+      { content: { text: `${text}\n\nThen wait.` } },
+      "middle",
+      "one line",
+    ],
     [
       "a title",
       { content: { image, text, title: "Send it" } },

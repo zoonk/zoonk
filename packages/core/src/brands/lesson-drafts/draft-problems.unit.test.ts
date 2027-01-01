@@ -19,6 +19,8 @@ function picture(text = "Press **Send**."): DraftScreen {
   };
 }
 
+const words = (): DraftScreen => ({ id: id(), link: null, text: "It’s live.", type: "words" });
+
 const ready: LessonDraft = {
   action: { label: "Open Invoices", url: "example.com/invoices" },
   cover: "receipt",
@@ -210,6 +212,18 @@ describe("what keeps a lesson from its page", () => {
     ]);
 
     expect(codes({ ...ready, screens: [sort, picture()] })).toStrictEqual(["screen: openOnResult"]);
+  });
+
+  it("is a fourth screen of words alone, which may open and end a lesson", () => {
+    expect(codes({ ...ready, screens: [words(), picture(), words()] })).toStrictEqual([]);
+
+    expect(codes({ ...ready, screens: [words(), { ...words(), text: " " }] })).toStrictEqual([
+      "text: fillIn",
+    ]);
+
+    expect(
+      codes({ ...ready, screens: [words(), words(), words(), words(), picture()] }),
+    ).toStrictEqual(["screens: tooManyWords"]);
   });
 
   it("is a guess with no answer after it, or a third one", () => {

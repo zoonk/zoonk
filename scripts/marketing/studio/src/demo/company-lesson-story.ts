@@ -11,6 +11,7 @@ export type LessonScreen =
   | (Shown & { action?: string; kind: "picture"; ring?: PictureArea; text: string })
   | { compare: Compare; kind: "compare"; text: string }
   | { kind: "place"; place: ProductPlace; text: string }
+  | { kind: "words"; text: string }
   | (Shown & {
       /** The first is right. */
       kind: "guess";

@@ -160,6 +160,11 @@ function screenProblems(screen: DraftScreen, language: string): Found[] {
           pictureProblem(`options.${id}.picture`, pictureId),
         ),
       ];
+    case "words":
+      return [
+        ...wordsProblem("text", screen.text, PAGE_LESSON_LIMITS.line),
+        ...linkProblems(screen.link),
+      ];
     default:
       return screen satisfies never;
   }
@@ -174,7 +179,7 @@ const countGuesses = (screens: LessonScreens) =>
 
 /** The first screen shows what they'll have, never a command that can't give it yet. */
 function firstProblem(first: DraftScreen): Found[] {
-  if (first.type === "picture" || isGuess(first)) {
+  if (first.type === "picture" || first.type === "words" || isGuess(first)) {
     return [];
   }
 
@@ -194,7 +199,7 @@ function placeProblems(
   { hasButton, index, screens }: { hasButton: boolean; index: number; screens: LessonScreens },
 ): Found[] {
   const next = screens[index + 1];
-  const isProduct = screen.type === "picture" || screen.type === "code";
+  const isProduct = "link" in screen;
 
   return [
     ...(index === 0 ? firstProblem(screen) : []),
@@ -218,6 +223,9 @@ function listProblems(screens: LessonScreens): Found[] {
       : []),
     ...(countGuesses(screens) > PAGE_LESSON_LIMITS.guesses
       ? [{ code: "tooManyGuesses" as const, field: "screens" }]
+      : []),
+    ...(screens.filter(({ type }) => type === "words").length > PAGE_LESSON_LIMITS.words
+      ? [{ code: "tooManyWords" as const, field: "screens" }]
       : []),
   ];
 }

@@ -24,6 +24,7 @@ const {
   tableRows,
   title,
   why,
+  words,
 } = PAGE_LESSON_LIMITS;
 
 const CAPTURE = `## Take the pictures yourself, in the real product
@@ -60,7 +61,8 @@ Each is { "kind": "explanation", attachment: { id, alt }, content: { text, frame
 - alt: what the picture shows, for someone who can't see it.
 - frame: the part of the picture to show: { x, y, width, height }, as shares of the whole picture from its top left corner. Keep only what the line is about, and cut out empty space, the product's own top bar and its main button at the bottom, unless the step is about them: on a phone that button sits right over the lesson's own, and people press the wrong one. What you leave out is cut off for good, so nobody can find it. Each picture gets its own: a list with two rows needs less than one with six. A clip has no frame: crop the file before you send it.
 - ring: the same four numbers, around **the one thing to press**. Take the element's own box with 8 pixels of room on every side, so the ring goes around it and never over it, divided by the window's width and height, **after the screen has stopped moving, right before you save the picture**. Then draw the ring on your picture and look: one that sits beside the button sends people to the wrong place, and check_changes can't see it. The next picture has to be what that press opened. Never ring something nobody presses: bold is enough.
-- place, for a step nobody can take a picture of, in place of attachment: { kind, label, path, value }. We draw the one thing people look for there from its own names, as the product writes them. kind is press (a button), turnOn (a setting), choose (an option of one), type (something in a field), open (a page, a menu, a file or an address), keys or see (words that come up). label is its name. value is what they type, only for type. path is where it is, from the outside in: ["Settings", "Billing"]. An option's ends with its setting. A real picture is always better.
+- place, for a step nobody can take a picture of, in place of attachment: { kind, label, path, value }. We draw the one thing people look for there from its own names, as the product writes them. kind is press (a button), turnOn (a setting), choose (an option of one), type (something in a field), open (a page, a menu, a file or an address) or keys. label is its name. value is what they type, only for type. path is where it is, from the outside in: ["Settings", "Billing"]. An option's ends with its setting. A real picture is always better.
+- text alone, without a picture or a place, is set large. Only for what nothing can show, ${String(words)} in a lesson at most.
 - The first screen shows the finished result.
 - The last screen shows the product too.
 
@@ -145,7 +147,7 @@ For someone who uses the product by writing code. It's a how-to: its title is wh
 Each is { "kind": "explanation", content: { text } }. text is Markdown, with these in this order and nothing else:
 
 1. One line on what to notice, up to ${String(line)} characters. **Bold** the word that matters.
-2. The code, one block after another. A file: a fence with its language, title="src/send.ts" and the lines that matter, {5-8}, up to ${String(codeLines)} lines. For a part of it, put … on a line of its own where you left something out. A command: a bash fence, as someone types it, without the $, and what it prints in a text fence right under it. Words to paste, such as a prompt: a fence with no language. Something to look up or compare: a table of up to ${String(tableColumns)} columns and ${String(tableRows)} rows.
+2. The code, one block after another. A file: a fence with its language, title="src/send.ts" and the lines this screen is about, {5-8}. Send the whole file every time: people see your part with the rest folded, and what they copy runs. Of one over ${String(codeLines)} lines, send only your part, with … on a line of its own where you left something out. A command: a bash fence, as someone types it, without the $, and what it prints in a text fence right under it. Words to paste, such as a prompt: a fence with no language. Something to look up or compare: a table of up to ${String(tableColumns)} columns and ${String(tableRows)} rows.
 3. Where it can go wrong, a table: | It says | Do this |, up to ${String(fixes)} rows.
 4. One line on why it's so, up to ${String(why)} characters, only when nobody would guess.
 

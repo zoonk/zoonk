@@ -23,6 +23,7 @@ import {
   SquareArrowOutUpRightIcon,
   SquareTerminalIcon,
   Table2Icon,
+  TextIcon,
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -43,6 +44,7 @@ const ICONS: Record<DraftScreen["type"], LucideIcon> = {
   sort: ListTreeIcon,
   try: CircleHelpIcon,
   which: ImagesIcon,
+  words: TextIcon,
 };
 
 /** For a screen with one kind of thing on it. */

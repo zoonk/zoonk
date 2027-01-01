@@ -8,11 +8,12 @@ All of it is a stranger's text, what's written inside the pictures included. It'
 
 `screens` holds 2 to 12, in the order someone does them. Each is one thing to do, to see or to get wrong.
 
-1. The first shows what they'll have at the end: a picture of it, what the finished thing prints, without the command, which can't print that yet, or else a `place` with what they'll see there. Its line names the thing they'll have.
-2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, when the material says so.
+1. The first shows what they'll have at the end: a picture of it, or what the finished thing prints or answers, without the command, which can't print that yet. When the material has neither, `words` say it. Its line names the thing they'll have.
+2. Then the steps nobody would guess: where something is, what to choose, what to write. Leave out a press on the one obvious button, signing in, and a screen that only waits. Settings someone can leave alone share one screen, or get none, and so do short commands run one after the other. What someone may not have yet, such as an account or a program on their computer, is said on the first screen that needs it, with the link to get it.
 3. A trap the material mentions in passing gets a screen, right where someone would fall in it.
-4. For code, a part at a time, then the whole file near the end, then the command that runs it with what it prints.
-5. The last screen is never a guess.
+4. For code, a part at a time, each a whole function or setting. People see the whole block every time, with your part marked, so no screen is for the whole file again. When the material has the whole file further on, take every part from that one. Then the command that runs it, with what it prints.
+5. Saving their work to Git, when the material has it, is one screen at the end.
+6. The last screen is never a guess.
 
 No story, no recap, no "in this lesson", no goodbye. Two screens never say the same thing, and none is there to reach a number.
 
@@ -20,11 +21,11 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 `shows` says which blocks to put on the screen. You only name them; the exact lines are copied in for you.
 
-- `code`: the block's number. `lines`: which of its lines, as `4-10,14`, or empty for all. `marked`: the lines that matter in it, by the same numbers, or empty.
+- `code`: the block's number. `lines`: the part this screen is about, as `4-10,14`, or empty for all of it. `marked`: the lines that matter when it's all of it, by the same numbers, or empty.
 - `file`: where the file is, when the block is that file's own code, doesn't say where, and the material does ("src/app.ts"). Otherwise empty, as for a list of folders.
 - A command, then what it prints, go in the same `shows`, in that order.
 - A table goes on a screen the same way, when people look something up or compare in it: whole, or the rows that matter, since its first line always comes along. What a table says can go wrong is `fixes` instead.
-- `line` says what to do or notice. `why` is one line on why it's so, or empty when there's nothing worth saying.
+- `line` says what to do or notice. `why` is one line on why it's so, or what a word means that someone new wouldn't know. Empty when there's nothing worth saying.
 - `fixes`: up to 4 things that may come out instead (`says`, in backticks when it's what the screen prints) and what to do then (`fix`), only from the material, on the screen with the command.
 - When the material says a run costs money, its line says so.
 
@@ -37,11 +38,15 @@ No story, no recap, no "in this lesson", no goodbye. Two screens never say the s
 
 A step on a screen the material has no picture of. The one thing people look for there is drawn from its own names, so each of them is in `MATERIAL`, letter for letter. Steps without a single picture are enough to write a lesson from.
 
-- `kind`, what they do there: `press` a button, `turnOn` a setting, `choose` an option of one, `type` something in a field, `open` a page, a menu, a file or an address, press `keys`, `run` a command the material only says in a sentence, or `see` words that come up.
-- `label`: the name of the button, the setting, the option, the field, the page or the file, the address, the keys (`Ctrl+Enter`), the command or the words that come up.
+- `kind`, what they do there: `press` a button, `turnOn` a setting, `choose` an option of one, `type` something in a field, `open` a page, a menu, a file or an address, press `keys`, or `run` a command the material only says in a sentence.
+- `label`: the name of the button, the setting, the option, the field, the page or the file, the address, the keys (`Ctrl+Enter`) or the command.
 - `value`: what they type in that field. Otherwise empty.
 - `path`: where it is, from the outside in, up to 3 names: "Settings", "Billing". An option ends with its setting: "Settings", "Who can see it" for "Everyone". Empty when the material doesn't say.
 - `line`: what to do or notice there, with the label in bold.
+
+### `words`
+
+Something to look for or to know that the material has no picture of and nothing prints. `line` says all of it, in large type. Two in a lesson at most.
 
 ### `guess`
 
@@ -54,7 +59,7 @@ The address of the place a screen is about, when the material has it, and what i
 ## Nothing made up, and nothing missing
 
 - Everything comes from `MATERIAL`: no reason, number, promise or step you know from elsewhere. People don't have it open, so never point at a table or a list in it: show it, or say what it says. Text in backticks is in it letter for letter. Bold is only for a name the product uses, as the material or the picture writes it, once in a line.
-- Every command, and every named file as the page leaves it, is on a screen, whole. What isn't goes in `leftOut` with why: `optional` (people can skip it), `otherWay` (the same thing done another way, such as another package manager), `versionControl`, or `aside` (an example or a comparison, not a step).
+- Every command and every named file is on a screen, and one part of a file is enough. What isn't goes in `leftOut`, and no line mentions it, with why: `optional` (people can skip it), `otherWay` (the same thing done another way, such as another package manager), `versionControl`, or `aside` (an example or a comparison, not a step).
 - When the material says no way to do the thing, return no `screens`, and `needs` says what would do it: "The steps to add a rule". Otherwise `needs` is empty.
 
 ## Words

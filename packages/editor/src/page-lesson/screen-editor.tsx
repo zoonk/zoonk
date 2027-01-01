@@ -11,7 +11,8 @@ import { useExtracted } from "next-intl";
 import { BarsScreen } from "./bars-screen";
 import { CodeScreen } from "./code-screen";
 import { CompareScreen } from "./compare-screen";
-import { LineField } from "./line-field";
+import { type Edit, findPlace, toEdit } from "./edit-screen";
+import { LineField, type LineProps } from "./line-field";
 import { PictureScreen } from "./picture-screen";
 import { SortScreen } from "./sort-screen";
 import { TryScreen } from "./try-screen";
@@ -21,13 +22,7 @@ import { type Tell } from "./use-problems";
 import { type WrittenDraft } from "./use-saved-draft";
 import { useLineWords } from "./use-screen-words";
 import { WhichScreen } from "./which-screen";
-
-type Edit = (write: (screen: DraftScreen) => DraftScreen) => void;
-
-function toEdit<Type extends DraftScreen["type"]>(edit: Edit, type: Type) {
-  return (change: Partial<Omit<ScreenOf<Type>, "id" | "type">>) =>
-    edit((screen) => (screen.type === type ? { ...screen, ...change } : screen));
-}
+import { WordsScreen } from "./words-screen";
 
 function useQuestionWords() {
   const t = useExtracted();
@@ -89,7 +84,7 @@ function useQuestionWords() {
 }
 
 function PictureEditor({
-  draft: { action, kind, language, screens },
+  draft,
   edit,
   line,
   onCropClip,
@@ -109,18 +104,15 @@ function PictureEditor({
   tell: Tell;
   theirsAt: WrittenDraft["theirsAt"];
 }) {
-  const index = screens.findIndex(({ id }) => id === screen.id);
-  const isLast = index > 0 && index === screens.length - 1;
-  const isUnderButton = isLast && toActionUrl(action.url) !== null;
+  const { action, kind, language, screens } = draft;
+  const place = findPlace(draft, screen.id);
+  const isUnderButton = place === "last" && toActionUrl(action.url) !== null;
   const change = toEdit(edit, "picture");
-
-  const place = index === 0 ? "first" : "middle";
-  const words = useLineWords({ kind, place: isLast ? "last" : place });
+  const words = useLineWords({ kind, place });
 
   const teaches =
     kind === "howTo" &&
     place === "middle" &&
-    !isLast &&
     !screens.some((row) => row.type === "picture" && row.ring);
 
   return (
@@ -150,8 +142,6 @@ function PictureEditor({
   );
 }
 
-type LineProps = Pick<React.ComponentProps<typeof LineField>, "onEnter" | "theirs" | "tools">;
-
 function WordedEditor({
   draft: { language },
   edit,
@@ -166,7 +156,7 @@ function WordedEditor({
   line: LineProps;
   onOptionFiles: (optionId: string, files: File[]) => void;
   pictures: LessonPictures;
-  screen: Exclude<DraftScreen, { type: "code" | "picture" }>;
+  screen: Exclude<DraftScreen, { type: "code" | "picture" | "words" }>;
   tell: Tell;
 }) {
   const words = useQuestionWords();
@@ -288,7 +278,17 @@ export function ScreenEditor({
           theirsAt={(...path) => theirsAt(screen.id, ...path)}
         />
       )}
-      {screen.type !== "picture" && screen.type !== "code" && (
+      {screen.type === "words" && (
+        <WordsScreen
+          draft={draft}
+          line={line}
+          onChange={toEdit(edit, "words")}
+          onFiles={onFiles}
+          screen={screen}
+          tell={tell}
+        />
+      )}
+      {screen.type !== "picture" && screen.type !== "code" && screen.type !== "words" && (
         <WordedEditor
           draft={draft}
           edit={edit}

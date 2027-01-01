@@ -36,12 +36,21 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   );
 }
 
+/** A company's line says what to do, so it's read first and largest. */
+const LINE_CLASS = "text-foreground text-xl leading-snug";
+
+const SAID_CLASS =
+  "text-foreground text-[1.625rem] leading-tight tracking-tight text-balance sm:text-4xl sm:leading-tight";
+
 function ExplanationWords({
   isBeside,
+  isSaid,
   step: { content, marks },
   words,
 }: {
   isBeside: boolean;
+  /** Nothing stands beside the line but a small drawing. */
+  isSaid: boolean;
   step: StepOf<"explanation">;
   /** Its text up to its code and tables, where those stand beside it. */
   words: string | undefined;
@@ -69,11 +78,11 @@ function ExplanationWords({
       {title && <LessonStepHeading>{title}</LessonStepHeading>}
       <MarkedText
         className={cn(
-          LESSON_BODY_CLASS,
+          isPageLesson ? LINE_CLASS : [LESSON_BODY_CLASS, highlighter],
+          isSaid && SAID_CLASS,
           // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-          isPageLesson && !words && "sm:text-center",
+          isPageLesson && !words && !isSaid && "sm:text-center",
           isBeside && "lg:pointer-fine:text-start",
-          !isPageLesson && highlighter,
         )}
         marks={marks}
         text={words ?? text}
@@ -93,7 +102,10 @@ const WORDS_BESIDE =
 const BESIDE_WORDS = "lg:pointer-fine:order-none lg:pointer-fine:row-span-3";
 
 /** A phone's screen leaves a computer's column room to spare; a computer's own needs all of it. */
-function isWidePicture({ content, image }: StepOf<"explanation">): boolean {
+function isWidePicture({
+  content,
+  image,
+}: Pick<StepOf<"explanation">, "content" | "image">): boolean {
   if (!image) {
     return false;
   }
@@ -102,22 +114,31 @@ function isWidePicture({ content, image }: StepOf<"explanation">): boolean {
   return width > height;
 }
 
-/** Its code or tables, where its words stand beside them, and whether they do. */
-function useBeside(step: StepOf<"explanation">) {
+/**
+ * How a company's screen is laid out: its words beside its code, its tables or a wide picture, or by
+ * themselves in the middle, with at most the drawing of what to press under them.
+ */
+function usePageLayout({ content, image }: Pick<StepOf<"explanation">, "content" | "image">) {
   const { isPageLesson } = useLessonPlayerConfig();
-  const split = isPageLesson ? splitAtFigures(step.content.text) : null;
-  const isWide = Boolean(step.content.place) || isWidePicture(step);
-  return { isBeside: split !== null || (isPageLesson && isWide), split };
+  const { compare, explore, text, visual } = content;
+  const split = isPageLesson ? splitAtFigures(text) : null;
+  const isBeside = split !== null || (isPageLesson && isWidePicture({ content, image }));
+  const isSaid = isPageLesson && ![compare, explore, image, split, visual].some(Boolean);
+
+  return {
+    className: cn(
+      "gap-5 sm:gap-6",
+      isBeside && WORDS_BESIDE,
+      isSaid && "flex-1 justify-center gap-7 sm:gap-9",
+    ),
+    isBeside,
+    isSaid,
+    split,
+  };
 }
 
 function DrawnPlace({ place }: Pick<StepOf<"explanation">["content"], "place">) {
-  return (
-    place && (
-      <div className={cn("order-first w-full", BESIDE_WORDS)}>
-        <ProductPlace canCopy place={place} />
-      </div>
-    )
-  );
+  return place && <ProductPlace canCopy place={place} />;
 }
 
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
@@ -130,21 +151,21 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
-  const { isBeside, split } = useBeside(step);
+  const { className, isBeside, isSaid, split } = usePageLayout(step);
 
   return (
-    <PlayerReadScene
-      className={cn("gap-5 sm:gap-6", isBeside && WORDS_BESIDE)}
-      data-beside={isBeside || undefined}
-    >
+    <PlayerReadScene className={className} data-beside={isBeside || undefined}>
       <QuestionPages
-        fillsPage={
-          hasPicture || [applied, content.place, content.visual, explored, split].some(Boolean)
-        }
+        fillsPage={hasPicture || [applied, content.visual, explored, split].some(Boolean)}
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            <ExplanationWords isBeside={isBeside} step={step} words={split?.words} />
+            <ExplanationWords
+              isBeside={isBeside}
+              isSaid={isSaid}
+              step={step}
+              words={split?.words}
+            />
           </div>
         }
       >
@@ -155,7 +176,12 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             text={split.figures}
           />
         )}
-        {split?.after && <RichTextBlocks className={LESSON_BODY_CLASS} text={split.after} />}
+        {split?.after && (
+          <RichTextBlocks
+            className="text-muted-foreground text-base leading-relaxed"
+            text={split.after}
+          />
+        )}
         {applied ? (
           <div className="order-first">
             <span hidden id={ideaId}>

@@ -80,8 +80,11 @@ const newCode = (block: CodeBlock): ScreenOf<"code"> => ({
   why: "",
 });
 
-/** A screen of code starts with a file, a terminal or a table, and can hold more of each. */
-export type AddedKind = Exclude<DraftScreen["type"], "picture"> | "table" | "terminal";
+/**
+ * A screen of code starts with a file, a terminal or a table, and can hold more of each. One of words
+ * alone comes only from a draft: a person shows something.
+ */
+export type AddedKind = Exclude<DraftScreen["type"], "picture" | "words"> | "table" | "terminal";
 
 export function newScreen(type: AddedKind): DraftScreen {
   const id = newId();
