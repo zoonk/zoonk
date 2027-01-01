@@ -11,17 +11,7 @@ import {
 import { SKILL_COLUMNS } from "./taken-skills";
 
 /** What's in a column, in kinds somebody who never saw a database knows. */
-export const COLUMN_TYPES = [
-  "day",
-  "id",
-  "list",
-  "moment",
-  "number",
-  "parts",
-  "text",
-  "yesNo",
-] as const;
-export type ColumnType = (typeof COLUMN_TYPES)[number];
+export type ColumnType = "day" | "id" | "list" | "moment" | "number" | "parts" | "text" | "yesNo";
 
 export type FileGuide = {
   columns: {

@@ -13,7 +13,7 @@ type Search = Record<string, string[] | string | undefined>;
 const pick = (value: Search[string]) => (typeof value === "string" && value ? value : null);
 
 /** Results has two pages: what students learn, and how much they do. */
-export const USE = "use";
+const USE = "use";
 
 export const isUse = ({ show }: Search) => show === USE;
 
