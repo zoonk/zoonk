@@ -19,6 +19,7 @@ type PageCourse = {
   id: string;
   kind: AcademyCourseKind;
   language: string;
+  needs?: string;
   organizationId: string;
   originalId?: string;
   problemId?: string;
@@ -194,6 +195,7 @@ export async function placeOnPage(
     id: courseId,
     kind,
     language,
+    needs,
     organizationId,
     originalId,
     problemId,
@@ -216,7 +218,7 @@ export async function placeOnPage(
 
   const position = waits ? null : (await findLastPlace(tx, organizationId)) + 1;
   const place = originalId ? { originalId } : { icon: toIcon(cover), kind, productId };
-  await tx.insert(tables.academyCourses).values({ ...place, courseId, language, position });
+  await tx.insert(tables.academyCourses).values({ ...place, courseId, language, needs, position });
 
   if (problemId) {
     foundRow(

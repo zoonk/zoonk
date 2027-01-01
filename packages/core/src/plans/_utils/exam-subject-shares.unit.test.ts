@@ -10,6 +10,7 @@ import { type PlanGraph } from "../path/plan-state";
 import {
   getAreaShares,
   getExamSubjectShares,
+  getLessonShares,
   getScoredAreas,
   getSkillAreaShares,
 } from "./exam-subject-shares";
@@ -188,6 +189,68 @@ describe(getAreaShares, () => {
         structure: unstated,
       }),
     ).toBeNull();
+  });
+});
+
+function task(points: number, subjects?: string[]) {
+  return {
+    count: 1,
+    description: `Question worth ${points}`,
+    lines: 30,
+    points,
+    ...(subjects && { subjects }),
+  };
+}
+
+/** The written test is half of the score, and lessons on what it asks about win a fifth of it. */
+function withWriting(tasks: ReturnType<typeof task>[]) {
+  return exam({
+    finalShares: [
+      { parts: ["Objective"], share: 0.5 },
+      { parts: ["Prova discursiva"], share: 0.5 },
+    ],
+    sections: [
+      {
+        day: null,
+        kind: "written",
+        minutes: 120,
+        name: "Prova discursiva",
+        questions: null,
+        tasks,
+      },
+    ],
+    subjects: [
+      subject("Law", { group: "Objective", questions: 10 }),
+      subject("Auditing", { group: "Objective", questions: 10 }),
+      subject("Prova discursiva", { group: "Prova discursiva" }),
+    ],
+  });
+}
+
+describe(getLessonShares, () => {
+  const taught = graphOf(["Law", "Auditing"]);
+
+  it("gives what a written test asks about part of its points, by what each question is worth", () => {
+    const shares = getLessonShares({
+      structure: withWriting([task(30, ["Law"]), task(70, ["Auditing"])]),
+      taught,
+    });
+
+    expect([...(shares ?? [])].map(([area, share]) => [area, share.toFixed(2)])).toStrictEqual([
+      ["Law", "0.28"],
+      ["Auditing", "0.32"],
+    ]);
+  });
+
+  it("gives none of them to a subject when the test asks for a text on any theme", () => {
+    const shares = getLessonShares({ structure: withWriting([task(100)]), taught });
+
+    expect(shares).toStrictEqual(
+      new Map([
+        ["Law", 0.25],
+        ["Auditing", 0.25],
+      ]),
+    );
   });
 });
 

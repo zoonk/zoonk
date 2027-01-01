@@ -27,7 +27,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SectionLabel
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
@@ -45,8 +45,7 @@ internal fun ExamMapSection(map: ExamMap) {
     if (map.subjects.isEmpty()) return
     val showFrequency = setsApart(map.subjects.map { it.frequency == ExamMapSubjectsInner.Frequency.HIGH })
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(stringResource(R.string.exam_map_title))
+    PageSection(stringResource(R.string.exam_map_title), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         groupMap(map.subjects).forEach { (name, subjects) ->
             if (name != null) SectionLabel(name, Modifier.padding(top = 8.dp))
             Column(Modifier.bleed(LIST_ITEM_INSET)) {

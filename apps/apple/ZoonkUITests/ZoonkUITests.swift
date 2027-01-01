@@ -132,6 +132,48 @@ struct ZoonkUITests {
       "Expected authentication loss to sign the learner out, with the way to log in again")
   }
 
+  /// On iOS 26 SwiftUI draws part of what a touch animates off the main thread, where code that
+  /// expects the main one closes the app. Only a real touch on the real app gets there.
+  @Test func aLessonStaysOpenAsItsAnswersAreTapped() async throws {
+    let folder = URL.temporaryDirectory
+    let audio = folder.appending(path: "word.wav")
+    try silentUITestAudio().write(to: audio)
+    let lesson = folder.appending(path: "lesson.json")
+    try Data(lessonUITestJSON(audio: audio).utf8).write(to: lesson)
+
+    let app = XCUIApplication()
+    app.launchArguments = ["-ZOONK_DEBUG_LESSON", lesson.path]
+    defer { app.terminate() }
+    app.launch()
+
+    func tap(_ button: String) throws {
+      try #require(
+        app.buttons[button].firstMatch.waitForExistence(timeout: 10),
+        "Expected the lesson to offer \(button)")
+      app.buttons[button].firstMatch.tap()
+    }
+
+    for word in ["door", "key", "gate"] {
+      try tap(word)
+      // The word starts playing while its mark still fades in.
+      try await Task.sleep(for: .seconds(1))
+      try #require(app.state == .runningForeground, "Tapping \(word) closed the app")
+    }
+    try tap("Check")
+    try tap("Continue")
+
+    try tap("Platform two")
+    try tap("Check")
+    try tap("Continue")
+
+    for word in ["A", "ticket", "please"] { try tap(word) }
+    try tap("Send")
+    try tap("Continue")
+    try #require(
+      app.staticTexts["Lesson complete"].firstMatch.waitForExistence(timeout: 10),
+      "Expected the lesson to finish")
+  }
+
   private func statRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
     app.buttons.matching(
       NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, "\(name),")

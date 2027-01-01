@@ -6,13 +6,17 @@ import { formatExamName } from "../../exams/exam-name";
 import { lockSourceBlueprint } from "../../plans/_utils/plan-source-publication";
 import { examStructureSchema, topicFrequencySchema } from "./blueprint-contract";
 import { type PastTopicFrequency } from "./blueprint-past-contract";
-import { listUnratedSubjects, needsTopicFrequency } from "./topic-frequency";
+import { listSubjectsToLookUp } from "./topic-frequency";
 import { requireExamWording } from "./words/exam-publication";
+
+type LookupSubject = { name: string; topics: string[] };
 
 export type TopicFrequencyLookup = {
   board: string | null;
+  /** The ones to look up in `board`'s other exams, which nothing ranks yet. */
+  boardSubjects: LookupSubject[];
   exam: string;
-  subjects: { name: string; topics: string[] }[];
+  subjects: LookupSubject[];
 };
 
 /** Internal workflow bridge: the blueprint must come from the research run that linked it. */
@@ -25,23 +29,29 @@ export async function findTopicFrequencyLookup({
   const structure = examStructureSchema.safeParse(blueprint?.structure).data;
   const topicFrequency = topicFrequencySchema.safeParse(blueprint?.topicFrequency).data ?? [];
 
-  if (
-    !blueprint ||
-    blueprint.ownerId ||
-    !structure ||
-    !needsTopicFrequency({ now: new Date(), structure, topicFrequency })
-  ) {
+  if (!blueprint || blueprint.ownerId || !structure) {
     return null;
   }
 
-  return {
-    board: blueprint.board,
-    exam: formatExamName(blueprint),
-    subjects: listUnratedSubjects({ structure, topicFrequency }).map((subject) => ({
-      name: subject.name,
-      topics: subject.topics,
-    })),
-  };
+  const due = listSubjectsToLookUp({ now: new Date(), structure, topicFrequency });
+  const boardSubjects = blueprint.board ? due.board : [];
+
+  return boardSubjects.length + due.own.length > 0
+    ? {
+        board: blueprint.board,
+        boardSubjects: boardSubjects.map(({ name, topics }) => ({ name, topics })),
+        exam: formatExamName(blueprint),
+        subjects: due.own.map(({ name, topics }) => ({ name, topics })),
+      }
+    : null;
+}
+
+/** A subject keeps its own papers' ranking beside its board's, since each rates some of its topics. */
+function toSubjectKey({
+  name,
+  scope,
+}: Pick<PastTopicFrequency["subjects"][number], "name" | "scope">) {
+  return `${scope ?? "exam"}:${name}`;
 }
 
 /** Internal workflow bridge: the blueprint must come from the research run that requested the lookup. */
@@ -65,13 +75,15 @@ export async function recordTopicFrequency({
     });
 
     const earlier = examStructureSchema.safeParse(blueprint?.structure).data?.pastTopicFrequency;
-    const found = new Set(subjects.map((subject) => subject.name));
+    const found = new Set(subjects.map((subject) => toSubjectKey(subject)));
     const now = new Date();
+    const checkedAt = complete ? now.toISOString() : null;
 
     const pastTopicFrequency: PastTopicFrequency = {
-      checkedAt: complete ? now.toISOString() : null,
+      boardCheckedAt: checkedAt,
+      checkedAt,
       subjects: [
-        ...(earlier?.subjects ?? []).filter((subject) => !found.has(subject.name)),
+        ...(earlier?.subjects ?? []).filter((subject) => !found.has(toSubjectKey(subject))),
         ...subjects,
       ],
     };

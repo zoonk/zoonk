@@ -33,6 +33,8 @@
     <string name="learn_next_lessons">Your next lessons</string>
     <!-- Beside Start on a mock exam, an essay or a long test: goes on without it. -->
     <string name="learn_skip">Skip</string>
+    <!-- Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan. -->
+    <string name="learn_skip_topic">Skip topic</string>
     <string name="learn_get_lessons">Get lessons</string>
     <string name="learn_open_failed">We couldn’t open the next step. Try again.</string>
     <string name="learn_step_open_failed">We couldn’t open this step. Try again.</string>
@@ -91,4 +93,6 @@
     <!-- Under a question about the learner: what the answer is used for, picking the examples in lessons. -->
     <!-- A short notice after the learner skipped a lesson, beside an Undo button. -->
     <string name="learn_lesson_skipped">Lesson skipped</string>
+    <!-- A short notice after the learner skipped all the lessons on a topic they already know, beside an Undo button. -->
+    <string name="learn_topic_skipped">Topic skipped</string>
 </resources>

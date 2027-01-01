@@ -137,8 +137,8 @@
         <item quantity="one">Practiced every %d lesson in your plan, each draft graded.</item>
         <item quantity="other">Practiced every %d lessons in your plan, each draft graded.</item>
     </plurals>
-    <!-- Describes when essay practice comes in the learner's plan. -->
-    <string name="tutor_offer_essay_final_weeks">Practiced in the final weeks before the exam, each draft graded.</string>
+    <!-- On a card that opens an exam's written test: the learner can write an answer to it whenever they want. -->
+    <string name="tutor_offer_essay_any_time">Write one any time, each draft graded.</string>
     <string name="tutor_offer_mistakes">Mistakes notebook</string>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Say %d word again</item>

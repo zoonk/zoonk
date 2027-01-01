@@ -10,6 +10,7 @@ import {
   getPreparationValue,
   sumImportance,
 } from "./preparation-math";
+import { type WrittenTest, getWrittenPreparation } from "./written-preparation";
 
 type PreparationInput = {
   answers: readonly UnseenAnswer[];
@@ -18,6 +19,8 @@ type PreparationInput = {
   sectionWeights?: ReadonlyMap<string, number> | null;
   skills: readonly PreparationSkill[];
   testKind?: PreparationTestKind;
+  /** The exam's written tests, which count apart from what lessons teach. */
+  writtenTests?: readonly WrittenTest[];
 };
 
 type MasteryEvidence = { answered: number; correct: number };
@@ -39,15 +42,22 @@ type MeasuredPreparation = {
 function getSectionWeights({
   groups,
   sectionWeights,
+  writtenTests,
 }: {
   groups: ReadonlyMap<string | null, readonly PreparationSkill[]>;
   sectionWeights: PreparationInput["sectionWeights"];
+  writtenTests: readonly WrittenTest[];
 }): Map<string | null, number> {
   const hasShares = Boolean(sectionWeights?.size);
 
-  const parts = [...groups].map(([section, skills]) => {
+  const sizes = [
+    ...[...groups].map(([section, skills]) => ({ importance: sumImportance(skills), section })),
+    ...writtenTests,
+  ];
+
+  const parts = sizes.map(({ importance, section }) => {
     const share = section === null ? 0 : (sectionWeights?.get(section) ?? 0);
-    return { section, weight: hasShares ? share : sumImportance(skills) };
+    return { section, weight: hasShares ? share : importance };
   });
 
   const total = parts.reduce((sum, part) => sum + part.weight, 0);
@@ -61,8 +71,22 @@ function getSectionWeights({
 }
 
 export function measurePreparation(input: PreparationInput): MeasuredPreparation {
+  const { writtenTests = [] } = input;
   const grouped = Map.groupBy(input.skills, (skill) => skill.section ?? null);
-  const weights = getSectionWeights({ groups: grouped, sectionWeights: input.sectionWeights });
+
+  const weights = getSectionWeights({
+    groups: grouped,
+    sectionWeights: input.sectionWeights,
+    writtenTests,
+  });
+
+  const written = writtenTests.map(({ section, tasks }) => ({
+    mastery: null,
+    preparation: getWrittenPreparation({ asOf: input.asOf, tasks }),
+    section,
+    weight: weights.get(section) ?? 0,
+  }));
+
   const groups = [...grouped];
 
   const parts = groups.map(([section, skills]) => {
@@ -86,25 +110,31 @@ export function measurePreparation(input: PreparationInput): MeasuredPreparation
     answers: counted.flatMap((part) => part.answers),
   });
 
-  const value = parts.reduce((sum, part) => sum + part.preparation * part.weight, 0);
+  const value = [...parts, ...written].reduce(
+    (sum, part) => sum + part.preparation * part.weight,
+    0,
+  );
 
   return {
     components,
-    sections: parts.flatMap(({ components: { mastery }, preparation, section, weight }) =>
-      section === null
-        ? []
-        : [
-            {
-              mastery:
-                mastery.value === null
-                  ? null
-                  : { answered: mastery.answered, correct: mastery.correct },
-              preparation,
-              section,
-              weight,
-            },
-          ],
-    ),
+    sections: [
+      ...parts.flatMap(({ components: { mastery }, preparation, section, weight }) =>
+        section === null
+          ? []
+          : [
+              {
+                mastery:
+                  mastery.value === null
+                    ? null
+                    : { answered: mastery.answered, correct: mastery.correct },
+                preparation,
+                section,
+                weight,
+              },
+            ],
+      ),
+      ...written,
+    ],
     stage: getPreparationStage({ components, value }),
     value,
   };

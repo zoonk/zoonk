@@ -43,14 +43,14 @@ const write = (...screens: CompanyLessonScreen[]) =>
     website: null,
   }).screens;
 
-function showPart(code: string, lines: string): CompanyLessonScreen {
+function showPart(code: string, lines: string, isPart = false): CompanyLessonScreen {
   const block = material.blocks.find((each) => each.code === code);
 
   return {
     fixes: [],
     line: "This sends it.",
     link: null,
-    shows: [{ code: block?.number ?? 0, file: "", lines, marked: "" }],
+    shows: [{ code: block?.number ?? 0, file: "", isPart, lines, marked: "" }],
     type: "code",
     why: "",
   };
@@ -70,6 +70,12 @@ describe("a lesson written from a company's pages", () => {
 
     expect(write(showPart(LONG, "1,9"))).toMatchObject([
       { blocks: [{ code: `line(1);\n${GAP}\nline(9);`, marked: [] }] },
+    ]);
+  });
+
+  it("says there's more of a file the page shows only some of", () => {
+    expect(write(showPart(SEND, "4-5", true))).toMatchObject([
+      { blocks: [{ code: `${GAP}\n${SEND}\n${GAP}`, marked: [{ from: 5, to: 6 }] }] },
     ]);
   });
 

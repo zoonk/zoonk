@@ -27,7 +27,7 @@ export function Phrases({
   const titleId = useId();
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {titled && <PageSectionTitle id={titleId}>{title}</PageSectionTitle>}
       <ListGroup as="ul" aria-labelledby={titled ? titleId : undefined}>
         {conversation.hints.map((hint, index) => (

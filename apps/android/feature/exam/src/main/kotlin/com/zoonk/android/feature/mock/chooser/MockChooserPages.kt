@@ -35,8 +35,8 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.PageTitleRow
-import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.isMainKey
@@ -138,8 +138,7 @@ internal fun PracticeChooser(
     val lastMock: (@Composable ColumnScope.() -> Unit)? =
         view.lastMock?.let { last ->
             {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(stringResource(R.string.mock_chooser_last_mock))
+                PageSection(stringResource(R.string.mock_chooser_last_mock)) {
                     MockSummaryRow(
                         last,
                         onOpen = last.blockId?.let { { navigator.open(AppRoute.Mock(it.toString())) } },
@@ -197,13 +196,11 @@ internal fun PracticeChooser(
         // One pick across both lists, as on main: the subjects are a titled group of the same choice.
         item(key = "choices", contentType = "choices") {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (subjectTiles.isNotEmpty() || tests > 1) SectionHeader(examTitle)
+                PageSection(examTitle.takeIf { subjectTiles.isNotEmpty() || tests > 1 }) {
                     MockTiles(examTiles, picked, onEnter = mainAction, spanLast = true) { if (!busy) picked = it }
                 }
                 if (subjectTiles.isNotEmpty()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SectionHeader(restTitle)
+                    PageSection(restTitle) {
                         MockTiles(subjectTiles, picked, onEnter = mainAction) { if (!busy) picked = it }
                     }
                 }

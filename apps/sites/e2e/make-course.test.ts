@@ -36,7 +36,8 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   const publish = page.getByRole("button", { name: "Publish" });
   const add = page.getByRole("button", { exact: true, name: "Add a lesson" });
 
-  await expect(publish).toBeDisabled();
+  await expect(add).toBeVisible();
+  await expect(publish).toHaveCount(0);
 
   await add.click();
   await page.getByRole("dialog").getByRole("button", { name: HAD }).click();
@@ -44,6 +45,7 @@ test("makes a course, which waits for its last lesson and then is there for a vi
   await expect(page.getByRole("link", { name: new RegExp(HAD, "u") })).toBeVisible();
 
   await add.click();
+  await page.getByRole("dialog").getByRole("button", { name: "New lesson" }).click();
   const sheet = page.getByRole("dialog", { name: "New lesson" });
   await sheet.getByRole("textbox").fill(NEW);
   await sheet.getByRole("button", { exact: true, name: "Add" }).click();

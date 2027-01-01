@@ -5,7 +5,7 @@ import { chapterKey } from "../path/chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "../path/lesson-subject";
 import { type PathItem, isCloser } from "../path/path-item";
 import { CLOSER_STATES, findNextItem, isPathLesson } from "../path/path-stages";
-import { type PlanGraph } from "../path/plan-state";
+import { type PlanGraph, type PlanSettings } from "../path/plan-state";
 import {
   type NumberedStage,
   type Stage,
@@ -47,6 +47,7 @@ function toStageCloser({
 }
 
 export type StageCards = {
+  askedOften: ReadonlySet<string>;
   covers: ReadonlyMap<string, LessonCover>;
   oneStage: ReadonlySet<string>;
   subjects: ReadonlyMap<string, LessonSubject>;
@@ -58,11 +59,14 @@ export type StageCards = {
 export async function loadStageCards({
   client,
   graph,
+  settings,
   shown,
   stages,
 }: {
   client?: TransactionClient;
   graph: PlanGraph;
+  /** Only where a stage says how often the exam asks it. */
+  settings?: Pick<PlanSettings, "askedOften">;
   shown: readonly Stage<PathItem>[];
   stages: readonly Stage<PathItem>[];
 }): Promise<StageCards> {
@@ -74,6 +78,7 @@ export async function loadStageCards({
   ]);
 
   return {
+    askedOften: new Set(settings?.askedOften),
     covers,
     oneStage: listOneStageChapters(stages),
     subjects: subjectsBySkill(graph),
@@ -119,6 +124,15 @@ function getItemSubject({
   return (item?.facts?.subject ?? subjects.get(item?.skillId ?? ""))?.area || null;
 }
 
+/** Over without a lesson studied, so a drawing can tell it from one the learner learned. */
+function isKnown({
+  lessonsKnown,
+  lessonsTotal,
+  state,
+}: Pick<Stage<PathItem>, "lessonsKnown" | "lessonsTotal" | "state">): boolean {
+  return state === "done" && lessonsTotal > 0 && lessonsKnown === lessonsTotal;
+}
+
 export function toStageView({
   cards,
   isExam,
@@ -133,8 +147,10 @@ export function toStageView({
   const [first] = stage.lessons;
 
   return {
+    ...(cards.askedOften.has(first?.skillId ?? "") && { askedOften: true }),
     closer: toStageCloser({ closer: stage.closer, next }),
     id: stage.id,
+    ...(isKnown(stage) && { known: true }),
     lessonsDone: stage.lessonsDone,
     lessonsTotal: stage.lessonsTotal,
     number: stage.number,
@@ -194,12 +210,13 @@ export function toRoad({
     ? null
     : {
         current: current ? { id: current.id, number: current.number } : null,
-        stages: shown.map(({ closer, id, lessons, number, state }) => ({
-          closer: toStageCloser({ closer, next }),
-          id,
-          number,
-          state,
-          title: getStageTitle({ cards, lessons }),
+        stages: shown.map((stage) => ({
+          closer: toStageCloser({ closer: stage.closer, next }),
+          id: stage.id,
+          ...(isKnown(stage) && { known: true }),
+          number: stage.number,
+          state: stage.state,
+          title: getStageTitle({ cards, lessons: stage.lessons }),
         })),
         total: stages.length,
       };
@@ -227,6 +244,8 @@ function isSameRun(last: ListedStage, stage: ListedStage): boolean {
     stage.isSettled &&
     last.row.state === stage.row.state &&
     last.row.closer === null &&
+    last.row.askedOften === stage.row.askedOften &&
+    last.row.known === stage.row.known &&
     last.row.subject === stage.row.subject &&
     last.row.title === stage.row.title
   );

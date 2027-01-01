@@ -388,9 +388,9 @@ enum MockEssayCount {
     var text = ""
     if case .text(let typed) = run.answerBinding(for: question).wrappedValue { text = typed }
 
-    if let writing = question.writing { return WritingLabels.lineCount(text, writing: writing) }
+    if let writing = question.writing { return WritingLabels.lengthCount(text, writing: writing) }
 
-    let count = WritingLabels.lineCount(text, writing: nil)
+    let count = WritingLabels.lengthCount(text, writing: nil)
     return WordCount.count(text) > 0 ? count : nil
   }
 }

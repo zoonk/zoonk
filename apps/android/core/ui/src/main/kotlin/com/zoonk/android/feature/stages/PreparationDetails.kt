@@ -110,7 +110,6 @@ private fun NextStopRow(
             modifier = Modifier.bleed(LIST_ITEM_INSET),
             onClick = onOpen,
             leading = { StopPicture(stop.kind.learnKind, stop.picture, NEXT_PICTURE_SIZE, outline = false) },
-            leadingIsGlyph = false,
         )
     }
 }

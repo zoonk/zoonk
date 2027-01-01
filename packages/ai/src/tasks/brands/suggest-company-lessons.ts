@@ -25,6 +25,7 @@ const toSchema = (icons: readonly string[]) =>
     icon: z.enum([...icons]),
     leftOut: z.array(z.object({ page: z.int(), why: z.string() })),
     line: z.string(),
+    needs: z.string(),
     title: z.string(),
   });
 
@@ -49,7 +50,14 @@ export type SuggestCompanyLessonsParams = {
   useFallback?: boolean;
 };
 
-function tidyCourse({ chapters, icon, leftOut, line, title }: SuggestedCourse): SuggestedCourse {
+function tidyCourse({
+  chapters,
+  icon,
+  leftOut,
+  line,
+  needs,
+  title,
+}: SuggestedCourse): SuggestedCourse {
   return {
     chapters: chapters.map((chapter) => ({
       lessons: chapter.lessons.map((lesson) => ({ ...lesson, title: tidyHeading(lesson.title) })),
@@ -58,6 +66,7 @@ function tidyCourse({ chapters, icon, leftOut, line, title }: SuggestedCourse): 
     icon,
     leftOut: leftOut.map(({ page, why }) => ({ page, why: tidyLine(why) })),
     line: tidyLine(line),
+    needs: tidyLine(needs),
     title: tidyHeading(title),
   };
 }

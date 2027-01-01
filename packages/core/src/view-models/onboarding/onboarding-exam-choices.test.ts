@@ -252,15 +252,16 @@ describe("onboarding an exam with a choice", () => {
     expect(onboarding.examChoices).toMatchObject([{ group: SPECIALTY, subjects: [] }]);
   });
 
-  it("takes the specialty when the position the learner types is its name", async () => {
+  it("takes the specialty when the position the learner types is its name, and the new one when they correct it", async () => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
       examTarget: "position",
     });
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { question: "target", target: "Desenvolvimento de Sistemas" },
-    });
+    const answer = (target: string) =>
+      answerPathOnboardingQuestion({ goalId: goal.id, input: { question: "target", target } });
+
+    await answer("Auditoria");
+    await answer("Desenvolvimento de Sistemas");
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([
       { group: SPECIALTY, subjects: [SOFTWARE] },
@@ -271,15 +272,23 @@ describe("onboarding an exam with a choice", () => {
     });
   });
 
-  it("asks which specialty when the learner types one they don't want as their position", async () => {
+  it.each<(string | null)[][]>([
+    [["Ainda não sei, mas não quero Auditoria"]],
+    [["Auditoria", "Ainda não sei, mas não quero Auditoria"]],
+    [["Auditoria", "Auditor Federal de Finanças e Controle, Desenvolvimento de Sistemas"]],
+    [["Auditoria", null]],
+  ])("asks which specialty when the last job they gave names none (%j)", async (jobs) => {
     const { goal, plan } = await specialtyGoal("passar no concurso da CGU", {
       examTarget: "position",
     });
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { question: "target", target: "Ainda não sei, mas não quero Auditoria" },
-    });
+    for (const target of jobs) {
+      // oxlint-disable-next-line no-await-in-loop -- Each answer corrects the one before it.
+      await answerPathOnboardingQuestion({
+        goalId: goal.id,
+        input: { question: "target", target },
+      });
+    }
 
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 

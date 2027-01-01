@@ -376,6 +376,12 @@ describe("a course on the page, made by hand", () => {
 
   it("is in another language once all of it is, and follows the first one's order", async () => {
     const { lessons, organizationId, place } = await published();
+    const needs = "You need a free account.";
+
+    await publishEdits({
+      edits: [{ id: place.courseId, model: "AcademyCourse", set: { needs }, was: { needs: null } }],
+      organizationId,
+    });
 
     const started = await translateCourse({
       input: { courseId: place.courseId, language: "pt", requestKey: key() },
@@ -399,8 +405,8 @@ describe("a course on the page, made by hand", () => {
         {
           id: courseId,
           model: "AcademyCourse",
-          set: { title: "Receba em dia" },
-          was: { title: "Get paid on time" },
+          set: { needs: "Você precisa de uma conta grátis.", title: "Receba em dia" },
+          was: { needs, title: "Get paid on time" },
         },
       ],
       organizationId,
@@ -421,7 +427,17 @@ describe("a course on the page, made by hand", () => {
     await write(place, { id: said[0]?.id ?? "", says: "Diz **Enviado**." });
 
     await expect(press(inPortuguese)).resolves.toMatchObject({ status: "published" });
-    await expect(listTitles(organizationId, "pt")).resolves.toContain("Receba em dia");
+
+    await expect(listCompanyCourses({ language: "pt", organizationId })).resolves.toContainEqual(
+      expect.objectContaining({
+        needs: "Você precisa de uma conta grátis.",
+        title: "Receba em dia",
+      }),
+    );
+
+    await expect(listCompanyCourses({ language: "en", organizationId })).resolves.toContainEqual(
+      expect.objectContaining({ needs, title: "Get paid on time" }),
+    );
 
     const { chapters } = await read(place);
 

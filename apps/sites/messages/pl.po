@@ -1442,7 +1442,7 @@ msgstr "Przenieś do"
 #: src/components/dashboard/courses/lesson-items.tsx
 msgctxt "azKGU0"
 msgid "Take out of this course"
-msgstr "Usuń z tego kursu"
+msgstr "Usuń z tego kursu"
 
 #: src/components/dashboard/courses/lesson-items.tsx
 #: src/components/dashboard/courses/page-course-menu.tsx
@@ -1479,9 +1479,9 @@ msgctxt "wnrcyP"
 msgid "Not written yet"
 msgstr "Jeszcze nieprzygotowana"
 
-#. Read by screen readers: a lesson of a course that still lacks something, such as a picture.
+#. [draft-status] Read by screen readers: a lesson of a course that still lacks something, such as a picture.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "5CkyMG"
+msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "Jeszcze niegotowa"
 
@@ -1525,19 +1525,6 @@ msgstr "Nie udało się zaplanować tych lekcji."
 msgctxt "Tf2yMT"
 msgid "Another language"
 msgstr "Inny język"
-
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "CnDIiX"
-msgid "See it on your page"
-msgstr "Zobacz na swojej stronie"
-
-#. Opens a lesson's link to copy and its QR code, to hand to people.
-#: src/components/dashboard/courses/page-course-menu.tsx
-#: src/components/dashboard/lessons/lesson-menu.tsx
-msgctxt "xam7iw"
-msgid "Link and QR code"
-msgstr "Link i kod QR"
 
 #: src/components/dashboard/courses/page-course-menu.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -1614,7 +1601,7 @@ msgstr "Nauka"
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "c3DVm9"
 msgid "{count, plural, one {# of its lessons is still on your page.} other {# of its lessons are still on your page.}}"
-msgstr "{count, plural, one {# z jego lekcji nadal jest widoczna na twojej stronie.} few {# z jego lekcji nadal są widoczne na twojej stronie.} many {# z jego lekcji nadal jest widocznych na twojej stronie.} other {# z jego lekcji nadal jest widocznych na twojej stronie.}}"
+msgstr "{count, plural, one {# z jego lekcji nadal jest widoczna na twojej stronie.} few {# z jego lekcji nadal są widoczne na twojej stronie.} many {# z jego lekcji nadal jest widocznych na twojej stronie.} other {# z jego lekcji nadal jest widocznych na twojej stronie.}}"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
@@ -1640,7 +1627,7 @@ msgstr "Kurs musi zawierać lekcję. Zamiast tego usuń kurs."
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Mhg7DH"
 msgid "Taken out of this course"
-msgstr "Usunięto z tego kursu"
+msgstr "Usunięto z tego kursu"
 
 #: src/components/dashboard/courses/use-course-edits.ts
 #: src/components/dashboard/order/use-page-order.ts
@@ -2301,7 +2288,7 @@ msgstr "Wykorzystaj to, co masz"
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "_2HPAc"
 msgid "Links, files and pictures become a draft · {price}"
-msgstr "Linki, pliki i ilustracje staną się szkicem · {price}"
+msgstr "Linki, pliki i ilustracje staną się szkicem · {price}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "pU_VB2"
@@ -2324,7 +2311,7 @@ msgstr "To wszystko na dziś. Spróbuj ponownie jutro."
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "ROYGvs"
 msgid "The draft said something your material doesn’t: {named}. We didn’t keep it, and it cost nothing."
-msgstr "W szkicu znalazło się coś, czego nie ma w twoich materiałach: {named}. Nie zachowaliśmy tego i nic cię to nie kosztowało."
+msgstr "W szkicu znalazło się coś, czego nie ma w twoich materiałach: {named}. Nie zachowaliśmy tego i nic cię to nie kosztowało."
 
 #. What the company gave can't become a lesson. {named} is the one thing that would do it, such as “A picture of the Rules page with one rule on it”.
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
@@ -2345,7 +2332,7 @@ msgstr "Nie udało nam się zobaczyć, jak coś się robi. Nagraj swój produkt 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "VEstD8"
 msgid "This is taking a while. Your draft will be in Courses."
-msgstr "To trwa dłużej. Szkic znajdziesz w kursach."
+msgstr "To trwa dłużej. Szkic znajdziesz w kursach."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2378,7 +2365,7 @@ msgstr "Nie udało się otworzyć {named}. Jeśli wymaga logowania, wyślij zami
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "3JdK_0"
 msgid "one of them"
-msgstr "jeden z nich"
+msgstr "jeden z nich"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "GBDBSJ"
@@ -2481,13 +2468,13 @@ msgstr "Sprawdź, czy to się przyda"
 #: src/components/dashboard/lessons/drafted/left-out.tsx
 msgctxt "lZe7kD"
 msgid "Saving to Git"
-msgstr "Zapisywanie w Git"
+msgstr "Zapisywanie w Git"
 
 #. Opens what our AI left out of the company's pages when it wrote a lesson. {count} is how many commands and files.
 #: src/components/dashboard/lessons/drafted/left-out.tsx
 msgctxt "Wc_rgi"
 msgid "Left out of this lesson: {count, number}"
-msgstr "Pominięto w tej lekcji: {count, number}"
+msgstr "Pominięto w tej lekcji: {count, number}"
 
 #. Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.
 #: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
@@ -2577,7 +2564,7 @@ msgstr "{opened} otwarć, {finished} ukończeń, {wentOn} przejść do twojego p
 #: src/components/dashboard/lessons/lesson-row.tsx
 msgctxt "AxaFy3"
 msgid "{count} of them on your website"
-msgstr "{count} z nich na twojej witrynie"
+msgstr "{count} z nich na twojej witrynie"
 
 #. A lesson nobody named yet.
 #: src/components/dashboard/lessons/lesson-row.tsx
@@ -2652,7 +2639,7 @@ msgstr "Kurs: lekcje, które uczą jednej rzeczy"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "yS-LTX"
 msgid "Get good at it"
-msgstr "Naucz się z tego korzystać"
+msgstr "Naucz się z tego korzystać"
 
 #. Example of the name of a lesson that sells an invoicing product: a problem its customers know.
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2696,6 +2683,17 @@ msgstr "Co się u nich poprawi?"
 msgctxt "Tz8HU1"
 msgid "Show your product doing something. Five screenshots make a lesson."
 msgstr "Pokaż, jak działa twój produkt. Pięć zrzutów ekranu wystarczy na lekcję."
+
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "CnDIiX"
+msgid "See it on your page"
+msgstr "Zobacz na swojej stronie"
+
+#. Opens a lesson's link to copy and its QR code, to hand to people.
+#: src/components/dashboard/lessons/on-page-items.tsx
+msgctxt "xam7iw"
+msgid "Link and QR code"
+msgstr "Link i kod QR"
 
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "tljL2L"
@@ -2776,7 +2774,7 @@ msgstr "„{name}” jest za mały, żeby go wyświetlić."
 #: src/components/dashboard/material/use-material.ts
 msgctxt "3IOTEE"
 msgid "“{name}” didn’t open. Try another picture."
-msgstr "Nie udało się otworzyć „{name}”. Spróbuj z inną ilustracją."
+msgstr "Nie udało się otworzyć „{name}”. Spróbuj z inną ilustracją."
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
@@ -3943,12 +3941,12 @@ msgstr "Kolor przycisku"
 #: src/components/dashboard/your-page/look-colors.tsx
 msgctxt "HVJIRk"
 msgid "Dark mode colors"
-msgstr "Kolory w trybie ciemnym"
+msgstr "Kolory w trybie ciemnym"
 
 #: src/components/dashboard/your-page/look-field.tsx
 msgctxt "9_ZxYr"
 msgid "Your colors and typeface"
-msgstr "Twoje kolory i krój pisma"
+msgstr "Twoje kolory i krój pisma"
 
 #. Over the typeface of a company's page's titles.
 #: src/components/dashboard/your-page/look-field.tsx

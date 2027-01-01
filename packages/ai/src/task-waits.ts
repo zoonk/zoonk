@@ -45,6 +45,8 @@ export const TASK_WAITS = {
   "explain-wrong-answer": "learner",
   "extract-exam-blueprint": "learner",
   "extract-question-formats": "learner",
+  // One more lookup of every subject the exam's own papers leave out, at the same time as theirs.
+  "find-board-topic-frequency": "soon",
   "find-changed-lessons": "later",
   "find-choice-options": "soon",
   "find-course-weights": "soon",

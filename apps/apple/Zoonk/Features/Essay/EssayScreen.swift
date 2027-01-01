@@ -543,6 +543,7 @@ struct WritingEditorPage: View {
   let essay: EssayView
   let onSend: () -> Void
   @State private var isFocused = false
+  @Environment(\.keyboardFillsWindow) private var keyboardFillsWindow
   @Environment(\.scenePhase) private var scenePhase
 
   private var label: Text {
@@ -552,7 +553,7 @@ struct WritingEditorPage: View {
   }
 
   var body: some View {
-    let count = WritingLabels.lineCount(writer.text, writing: essay.writing)
+    let count = WritingLabels.lengthCount(writer.text, writing: essay.writing)
 
     VStack(alignment: .leading, spacing: 8) {
       FittedTextInput(
@@ -568,8 +569,9 @@ struct WritingEditorPage: View {
       .fieldBorder(isFocused: isFocused, holdsFocus: true)
       .frame(maxHeight: .infinity)
     }
-    .padding(.top, 8)
-    .padding(.bottom, 4)
+    // Over a keyboard that fills the window, this room is one more line to write on.
+    .padding(.top, keyboardFillsWindow ? 0 : 8)
+    .padding(.bottom, keyboardFillsWindow ? 0 : 4)
     .taskWidth()
     .taskProgressBar(WritingLineCount(count: count).accessibilityHidden(true))
     .bottomBar(note: note, inTaskColumn: true) {
@@ -637,8 +639,8 @@ struct WritingEditorPage: View {
   }
 }
 
-/// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, warning once
-/// it's past the limit; the words alone without a limit. `meter: false` leaves the meter to a
+/// Main's `WritingLineCount`: the count under a meter that fills as the answer grows, with a tick at
+/// the exam's minimum, warning once it's past the most the exam takes; the words alone without a maximum. `meter: false` leaves the meter to a
 /// header that already draws the task's own.
 struct WritingLineCount: View {
   let count: WritingCount
@@ -648,6 +650,9 @@ struct WritingLineCount: View {
     VStack(alignment: .leading, spacing: 6) {
       if meter, let share = count.share {
         Meter(value: share, fill: count.isOver ? .warning : .success, height: 4)
+          .overlay {
+            if let minimum = count.minimumShare { MeterTick(share: minimum) }
+          }
           .accessibilityHidden(true)
       }
 

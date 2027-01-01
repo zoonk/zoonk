@@ -4,7 +4,7 @@ import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockAdaptView } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { CircleCheckIcon, MinusIcon } from "lucide-react";
+import { ArrowUpIcon, CircleCheckIcon, MinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import {
@@ -16,6 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "../_components/list-group";
+import { PageSection, PageSectionTitle } from "../_components/page";
 import { PendingMeter, PendingReadout } from "../_components/pending-readout";
 import { useChangeSaveErrorMessage } from "../_components/save-error";
 import { StepCard, StepHeader, StepTitle } from "../_components/step-card";
@@ -122,15 +123,27 @@ function useOfferCopy(adapt: MockAdaptView) {
 
 type OpenPlanChange = PlanChange & { adapt: MockAdaptView };
 
-function SkipRows({ topics }: { topics: readonly string[] }) {
+/** What the mock does to each topic's lessons: they leave the plan, or already come sooner. */
+const TOPIC_MARKS = {
+  skip: { className: "text-warning", icon: <MinusIcon /> },
+  sooner: { className: "text-success-text", icon: <ArrowUpIcon /> },
+} as const;
+
+function TopicRows({
+  mark,
+  topics,
+}: {
+  mark: keyof typeof TOPIC_MARKS;
+  topics: readonly string[];
+}) {
+  const { className, icon } = TOPIC_MARKS[mark];
+
   return (
     <ListGroup className="w-full" role="list">
       {topics.map((topic) => (
         <ListRow key={topic} role="listitem">
           <ListRowLeading>
-            <ListRowIcon className="text-warning">
-              <MinusIcon />
-            </ListRowIcon>
+            <ListRowIcon className={className}>{icon}</ListRowIcon>
           </ListRowLeading>
           <ListRowBody>
             <ListRowContent>
@@ -175,7 +188,7 @@ export function MockPlanChange({
               {copy.title}
             </p>
           )}
-          <SkipRows topics={change.adapt.skip.topics} />
+          <TopicRows mark="skip" topics={change.adapt.skip.topics} />
 
           {answers && (
             <div className="flex flex-wrap gap-2">
@@ -249,7 +262,7 @@ function OfferTitle({ adapt }: { adapt: MockAdaptView }) {
 
 type MovedTopics = MockResult["movedTopics"];
 
-function useMovedTitle() {
+export function useMovedTopicsTitle() {
   const t = useExtracted();
 
   return () =>
@@ -261,25 +274,8 @@ function useMovedTitle() {
 }
 
 /** The plan already moved these earlier when the mock finished: there's nothing to answer. */
-export function MockMovedTopics({
-  showTitle = true,
-  topics,
-}: {
-  showTitle?: boolean;
-  topics: NonNullable<MovedTopics>;
-}) {
-  const movedTitle = useMovedTitle();
-
-  return (
-    <div className="flex flex-col gap-1" data-slot="mock-moved-topics">
-      {showTitle && <p className="text-sm">{movedTitle()}</p>}
-      <ul className="text-muted-foreground flex flex-col gap-1 text-sm">
-        {topics.slice(0, TOPICS_NAMED).map((topic) => (
-          <li key={topic}>{topic}</li>
-        ))}
-      </ul>
-    </div>
-  );
+export function MockMovedTopics({ topics }: { topics: NonNullable<MovedTopics> }) {
+  return <TopicRows mark="sooner" topics={topics.slice(0, TOPICS_NAMED)} />;
 }
 
 /** `pending` keeps the preparation's place while the settlement measures it, so nothing moves. */
@@ -295,7 +291,7 @@ export function MockPlanStep({
   preparation: MockResult["preparation"];
 }) {
   const t = useExtracted();
-  const movedTitle = useMovedTitle();
+  const movedTitle = useMovedTopicsTitle();
   const measured = pending || preparation !== null;
   const movedIsTitle = !measured && Boolean(movedTopics);
 
@@ -315,7 +311,12 @@ export function MockPlanStep({
         {preparation && !pending && <PreparationMeter change={preparation} />}
       </StepHeader>
 
-      {movedTopics && <MockMovedTopics showTitle={!movedIsTitle} topics={movedTopics} />}
+      {movedTopics && (
+        <PageSection className="w-full items-start">
+          {!movedIsTitle && <PageSectionTitle>{movedTitle()}</PageSectionTitle>}
+          <MockMovedTopics topics={movedTopics} />
+        </PageSection>
+      )}
       {hasPlanChange(change) && (
         <MockPlanChange
           answers={false}

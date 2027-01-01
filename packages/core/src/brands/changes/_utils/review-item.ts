@@ -34,6 +34,7 @@ export const FIELD_PARTS = [
   "lesson",
   "line",
   "name",
+  "needs",
   "origin",
   "original",
   "pay",

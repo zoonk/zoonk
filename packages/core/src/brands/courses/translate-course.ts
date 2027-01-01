@@ -83,6 +83,7 @@ export async function translateCourse({
                   kind: original.kind,
                   language,
                   ...(line && { line }),
+                  ...(original.needs && { needs: original.needs }),
                   originalId: courseId,
                   title,
                 },

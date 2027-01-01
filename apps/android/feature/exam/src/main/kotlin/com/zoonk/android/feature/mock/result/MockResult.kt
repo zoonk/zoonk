@@ -52,7 +52,7 @@ import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.MeterSkeleton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.StepsTitle
 import com.zoonk.android.ui.components.TaskActionBar
@@ -340,18 +340,18 @@ internal fun MockResult(
                                         preparation,
                                         measuring = measuring,
                                     ) {
-                                        if (planChanged) {
+                                        movedTopics?.let {
+                                            AsideSection(stringResource(R.string.mock_result_plan_moved)) { MovedTopics(it) }
+                                        }
+                                        view.adapt?.let { adapt ->
                                             AsideSection(stringResource(R.string.mock_result_your_plan)) {
-                                                movedTopics?.let { MovedTopics(it) }
-                                                view.adapt?.let { adapt ->
-                                                    PlanChange(adapt, offers, true) {
-                                                        InlinePlanAnswers(
-                                                            offers,
-                                                            view.settling,
-                                                            offersViewModel::accept,
-                                                            offersViewModel::decline,
-                                                        )
-                                                    }
+                                                PlanChange(adapt, offers, true) {
+                                                    InlinePlanAnswers(
+                                                        offers,
+                                                        view.settling,
+                                                        offersViewModel::accept,
+                                                        offersViewModel::decline,
+                                                    )
                                                 }
                                             }
                                         }
@@ -432,7 +432,7 @@ private fun ResultAside(
         summary?.invoke()
         if (preparation != null) {
             AsideSection(stringResource(R.string.mock_result_your_preparation)) {
-                PreparationReadout(preparation)
+                PreparationReadout(preparation, isNamed = true)
                 PreparationMeter(preparation)
             }
         } else if (measuring) {
@@ -454,8 +454,7 @@ private fun AsideSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader(title)
+    PageSection(title, modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         content()
     }
 }

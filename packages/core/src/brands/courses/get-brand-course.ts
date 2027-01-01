@@ -72,6 +72,8 @@ export type BrandCourseDetail = {
   language: string;
   /** What someone has by the end of a course on the page. */
   line: string | null;
+  /** What people need before it, in a sentence. */
+  needs: string | null;
   /** Null for a course only the team opens. */
   onPage: {
     address: string;
@@ -351,6 +353,7 @@ export async function getBrandCourse({
       id: course.id,
       language: course.language,
       line: toCourseLine(course),
+      needs: course.academyCourse?.needs ?? null,
       onPage,
       outline: toOutline(course.outlineStatus),
       teamOnly: course.visibility === "private",

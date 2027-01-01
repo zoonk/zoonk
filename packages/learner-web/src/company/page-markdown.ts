@@ -149,6 +149,7 @@ export function writeCourseMarkdown(course: CompanyCourse, toUrl: ToUrl): string
   return `${toText([
     `# ${course.title}`,
     course.line,
+    course.needs,
     ...course.chapters.flatMap((chapter) => [
       course.chapters.length > 1 && `## ${chapter.title}`,
       chapter.lessons

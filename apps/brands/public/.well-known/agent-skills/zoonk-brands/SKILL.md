@@ -48,7 +48,7 @@ A company without a plan has one lesson, which you can make and change for free,
 
 A course is lessons in order that add up to one bigger thing, in chapters that each add an ability to it. Lessons about one subject in no order are a topic instead (`BrandTopic`).
 
-1. Agree on it with the person before you write any lesson: its title, one line on what people have by the end, its chapters and each lesson's title. Start from what's there: the lessons the page has, and the order of a course or a guide the company already teaches from.
+1. Agree on it with the person before you write any lesson: its title, one line on what people have by the end, what they need before it, its chapters and each lesson's title. Start from what's there: the lessons the page has, and the order of a course or a guide the company already teaches from.
 2. Make each lesson as above. Someone does it with only this one and the ones before it open, so every command, file and step they need is in one of them.
 3. Send all of it in one `Course.create` with `chapters`. `{ id }` puts in a lesson the page has, which stays on the page too.
 4. Too long for one request? Send the lessons that aren't ready with a title and no screens, fill each with `Lesson.setScreens`, then `AcademyCourse.publish`. It goes on the page whole, never half of it.

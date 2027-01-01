@@ -36,7 +36,7 @@ import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.SettingValue
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.readOnlyFieldState
@@ -159,8 +159,7 @@ private fun AllBasesChoice(
     enabled: Boolean,
     onChoose: (PathBase.Choice) -> Unit,
 ) {
-    Column(Modifier.padding(top = 8.dp)) {
-        SectionHeader(stringResource(R.string.plan_all_prerequisites))
+    PageSection(stringResource(R.string.plan_all_prerequisites), Modifier.padding(top = 8.dp)) {
         ChoiceRows(openChoices(items), selected = { it == value }) { choice ->
             val count = lessonsOf(items) { it.chooseFor(choice) }.toInt()
             ChoiceRow(

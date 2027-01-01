@@ -1,11 +1,16 @@
 import { type Goal, type GoalKind } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
 import { type ExamChoiceView } from "../../../exams/choices/exam-choice-contract";
 import { type LessonOneHeld } from "../../../sessions/next-hold-contract";
 import { guideQuestionGroup } from "../guide-questions";
 import { type OnboardingStep, type OnboardingView } from "../onboarding-contract";
 import { type OnboardingGuide, toOnboardingGuide } from "../onboarding-guide-contract";
-import { hasPersonalized, isPlanRevealOwed } from "../onboarding-steps";
+import {
+  getAnsweredQuestions,
+  hasPersonalized,
+  isJobExam,
+  isPlanRevealOwed,
+} from "../onboarding-steps";
 
 /**
  * From confirming a goal to starting a first lesson nobody has written. A language's takes 70 to 95
@@ -60,12 +65,24 @@ export function countGuideQuestions({
   };
 }
 
-/** The required questions' answers, by the names the learner saw: the exam's country, its version. */
+/** A job the learner's own words already said is in the goal's name or on its card. */
+function readAnsweredJob({ details: stored, kind }: Pick<Goal, "details" | "kind">): string[] {
+  const details = isJsonObject(stored) ? stored : {};
+  const job = getString(details, "targetPosition");
+
+  return job && isJobExam({ details, kind }) && getAnsweredQuestions(details).includes("target")
+    ? [job]
+    : [];
+}
+
+/** The required questions' answers, by the names the learner saw: an exam's country, job, version. */
 function readGoalAnswers({
   choices,
+  goal,
   pickedCountry,
 }: {
   choices: readonly ExamChoiceView[];
+  goal: Pick<Goal, "details" | "kind">;
   pickedCountry: string | null;
 }): string[] {
   const versions = choices
@@ -77,7 +94,7 @@ function readGoalAnswers({
       }),
     );
 
-  return pickedCountry ? [pickedCountry, ...versions] : versions;
+  return [...(pickedCountry ? [pickedCountry] : []), ...readAnsweredJob(goal), ...versions];
 }
 
 /**
@@ -92,7 +109,7 @@ function isPersonalized({
   profile: OnboardingView["profile"];
 }): boolean {
   return (
-    hasPersonalized(isJsonObject(details) ? details : {}) ||
+    hasPersonalized({ details: isJsonObject(details) ? details : {}, kind }) ||
     (kind !== "language" && profile.questions.some((question) => question.status !== null))
   );
 }
@@ -132,6 +149,7 @@ export function readGuide({
     firstGoal: earlierGoals === 0,
     goalAnswers: readGoalAnswers({
       choices,
+      goal,
       pickedCountry: goal.kind === "exam" ? (pickedCountry?.name ?? null) : null,
     }),
     lesson: {

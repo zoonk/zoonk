@@ -106,7 +106,7 @@ const isSaying = (line: string, title: string) => normalizeString(line) !== norm
  */
 export async function saveAskedCourse({
   askId,
-  outline: { chapters, icon, leftOut, line, title: suggested },
+  outline: { chapters, icon, leftOut, line, needs, title: suggested },
 }: {
   askId: string;
   outline: Outline;
@@ -181,7 +181,15 @@ export async function saveAskedCourse({
 
     await tx
       .insert(tables.academyCourses)
-      .values({ courseId: askId, icon, kind: "howTo", language, position: null, productId });
+      .values({
+        courseId: askId,
+        icon,
+        kind: "howTo",
+        language,
+        needs: needs || null,
+        position: null,
+        productId,
+      });
 
     const placed = rows.flatMap((chapter) => chapter.lessons);
 

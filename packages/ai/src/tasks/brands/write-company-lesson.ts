@@ -22,7 +22,13 @@ const codeSchema = z.object({
   line: z.string(),
   link: linkSchema,
   shows: z.array(
-    z.object({ code: z.int(), file: z.string(), lines: z.string(), marked: z.string() }),
+    z.object({
+      code: z.int(),
+      file: z.string(),
+      isPart: z.boolean(),
+      lines: z.string(),
+      marked: z.string(),
+    }),
   ),
   type: z.literal("code"),
   why: z.string(),

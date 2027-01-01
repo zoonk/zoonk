@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, createContext, use } from "react";
-import { PageSectionTitle } from "../_components/page";
+import { PageSection, PageSectionTitle } from "../_components/page";
 
 export const OnboardingRailContext = createContext<ReactNode>(null);
 
@@ -19,9 +19,9 @@ export function OnboardingRailSection({
   title: string;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
+    <PageSection aria-labelledby={id}>
       <PageSectionTitle id={id}>{title}</PageSectionTitle>
       {children}
-    </section>
+    </PageSection>
   );
 }

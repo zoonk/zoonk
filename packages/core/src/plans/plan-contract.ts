@@ -193,7 +193,7 @@ export const contentOperationSchemas = [
         .enum(WRITTEN_CADENCES)
         .meta({
           description:
-            "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: weekly (the default), biweekly (half as often) or finalWeeks (once a week in the final weeks before the exam, which needs a date). `WrittenPractice.lessonsBetween` has the counts",
+            "When an exam's written tests (an essay, a discursive test) come up between blocks of lessons: finalWeeks (the default, about once a week close to the exam, so not while it has no date), weekly (all along) or biweekly (half as often). `WrittenPractice.lessonsBetween` has the counts",
         }),
       kind: z.literal("setWrittenCadence"),
     })

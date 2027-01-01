@@ -1455,12 +1455,6 @@ msgctxt "IEAYDq"
 msgid "A button"
 msgstr "Düğme"
 
-#. What a step of a lesson draws: words that come up.
-#: src/page-lesson/place-field.tsx
-msgctxt "a014eD"
-msgid "Words"
-msgstr "Kelime bilgisi"
-
 #. What a step of a lesson draws: a switch.
 #: src/page-lesson/place-field.tsx
 msgctxt "sVBMTg"
@@ -1502,12 +1496,6 @@ msgstr "Faturalar > Yeni"
 msgctxt "Ag7O5B"
 msgid "What to draw"
 msgstr "Ne çizilecek?"
-
-#. Puts a real picture where a step of a lesson has a drawing.
-#: src/page-lesson/place-field.tsx
-msgctxt "WXbhHB"
-msgid "Use a picture"
-msgstr "Görsel kullan"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -2423,6 +2411,12 @@ msgctxt "-EzTFR"
 msgid "Taken out"
 msgstr "Dersin içinden çıkarıldı"
 
+#. Puts a real picture where a step of a lesson has a drawing or only words.
+#: src/page-lesson/use-picture.tsx
+msgctxt "WXbhHB"
+msgid "Use a picture"
+msgstr "Görsel kullan"
+
 #. [numbered-label] A screen of a lesson. {place} is its number and {words} the line on it.
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZwuEL8"
@@ -2578,6 +2572,11 @@ msgstr "Birini çıkar. Bir derste en fazla {count} tahmin ya da bir sıralama o
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
 msgstr "Bazı ekranları kaldır: bir derste en fazla {count} ekran olabilir."
+
+#: src/page-lesson/use-screen-words.ts
+msgctxt "do0llK"
+msgid "Show something on one of these. At most {count} screens are words alone."
+msgstr "Bunlardan birinde bir şey göster. En fazla {count} ekran yalnızca kelimelerden oluşabilir."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "R1sWgJ"

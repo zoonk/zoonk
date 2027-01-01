@@ -78,7 +78,14 @@ async function readVersions({
   which: Filter<"academyCourses">;
 }) {
   const rows = await db.query.academyCourses.findMany({
-    columns: { courseId: true, icon: true, kind: true, language: true, position: true },
+    columns: {
+      courseId: true,
+      icon: true,
+      kind: true,
+      language: true,
+      needs: true,
+      position: true,
+    },
     where: { AND: [which, { course: { organizationId }, originalId: { isNull: true } }] },
     with: {
       course: {
@@ -101,7 +108,7 @@ async function readVersions({
       },
       product: { columns: { id: true, name: true, slug: true } },
       translations: {
-        columns: { language: true },
+        columns: { language: true, needs: true },
         orderBy: { language: "asc" },
         where: { course: { archivedAt: { isNull: true } }, position: { isNotNull: true } },
         with: { course: { columns: COURSE_WORDS } },
@@ -110,15 +117,15 @@ async function readVersions({
   });
 
   return rows.flatMap(({ course: original, courseId, icon, kind, language: main, ...place }) => {
-    const { position, product, translations } = place;
+    const { needs: asks, position, product, translations } = place;
     const line = getIconLine(icon);
 
     if (!kind || position === null || !product) {
       return [];
     }
 
-    return [{ course: original, language: main }, ...translations].flatMap(
-      ({ course, language }) => {
+    return [{ course: original, language: main, needs: asks }, ...translations].flatMap(
+      ({ course, language, needs }) => {
         const isOriginal = course.id === courseId;
 
         const chapters = original.courseChapters
@@ -170,6 +177,7 @@ async function readVersions({
                   kind,
                   language,
                   line: lessons.length > 1 ? toCourseLine(course) : null,
+                  needs: lessons.length > 1 ? needs : null,
                   product,
                   slug: course.slug,
                   title: course.title,

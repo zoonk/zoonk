@@ -24,13 +24,21 @@ struct LearnActions: View {
       HeldCoverActions(limit: limit)
         .disabled(busy != nil)
     } else {
-      if busy == .skip || (stop.canSkip && (stop.isLongTask || stop.kind == .review || failed)) {
+      if busy == .skip || (stop.canSkip && (offersSkip(stop) || failed)) {
         button(.skip) {
-          Text(
-            "Skip", tableName: "Home",
-            comment:
-              "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
-          )
+          if stop.canSkipTopic == true {
+            Text(
+              "Skip topic", tableName: "Home",
+              comment:
+                "Button beside Start on a lesson whose whole topic the learner has already shown they know: it takes all the topic's lessons off their plan."
+            )
+          } else {
+            Text(
+              "Skip", tableName: "Home",
+              comment:
+                "Leaves out a long task, such as a mock exam, and goes on to the next lessons."
+            )
+          }
         }
         .buttonStyle(.outline)
       }
@@ -48,6 +56,11 @@ struct LearnActions: View {
       .buttonStyle(.mainAction)
       .keyboardShortcut(.defaultAction)
     }
+  }
+
+  /// What takes a while, what the learner may not want now, and a topic they've shown they know.
+  private func offersSkip(_ stop: GoalStop) -> Bool {
+    stop.isLongTask || stop.kind == .review || stop.canSkipTopic == true
   }
 
   @ViewBuilder
