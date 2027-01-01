@@ -12,7 +12,7 @@ import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { ChevronLeftIcon, RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { CheckFrame, type CheckProps, WordsBack } from "../work/check-frame";
+import { CheckEnd, CheckFrame, type CheckProps, WordsBack } from "../work/check-frame";
 import { HandedIn } from "../work/check-hand-in";
 import { PointStep } from "./point-step";
 import { PointsSoFar } from "./points-so-far";
@@ -151,19 +151,14 @@ export function CheckText({
             </EnterButton>
           )}
           {!point && !isAgain && (
-            <>
-              <Button onClick={() => queue.say(true)} size="xl" variant="outline">
-                {t("Another try")}
-              </Button>
-              <EnterButton onClick={() => queue.say(false)}>
-                {t({
-                  description:
-                    "[button] Sends a teacher's words about a text to the student who wrote it.",
-                  message: "Send to {name}",
-                  values: { name: item.name.short },
-                })}
-              </EnterButton>
-            </>
+            <CheckEnd queue={queue}>
+              {t({
+                description:
+                  "[button] Sends a teacher's words about a text to the student who wrote it.",
+                message: "Send to {name}",
+                values: { name: item.name.short },
+              })}
+            </CheckEnd>
           )}
         </TaskActions>
       }

@@ -21,7 +21,10 @@ const onDelivery = z.strictObject({ deliveryId: uuidSchema() });
 const target = ({ deliveryId }: { deliveryId: string }) => ({ delivery: deliveryId });
 
 /** How and where a talk is, which a family knows before it picks an hour. */
-const wayShape = { how: z.enum(MEETING_WAYS), place: z.string().nullable() };
+const wayShape = {
+  how: z.enum(MEETING_WAYS).meta({ id: "MeetingWay" }),
+  place: z.string().nullable(),
+};
 
 const timeSchema = z.object({ id: z.string(), startsAt: z.iso.datetime(), ...wayShape });
 
