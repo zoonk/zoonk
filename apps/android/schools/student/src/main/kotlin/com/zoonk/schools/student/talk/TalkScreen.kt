@@ -67,7 +67,6 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.audio.rememberDeviceVoice
 import com.zoonk.schools.data.StudentStore
 import com.zoonk.schools.navigation.SchoolNavigator
-import com.zoonk.schools.student.buddy.look
 import com.zoonk.schools.student.buddy.named
 import com.zoonk.schools.student.buddy.ownBuddy
 import com.zoonk.schools.ui.DayRows
@@ -78,6 +77,7 @@ import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.look
 import com.zoonk.schools.ui.well
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

@@ -203,12 +203,11 @@ private fun PersonApp(
         val hasBuddy = isStudent && signedIn.here.hasLessons && (age != null && age < 18)
         val bar =
             remember(app, signedIn, leaving, navigator) {
-                TabRootBar(
-                    title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
-                    actions = {
-                        if (isStudent) {
-                            TalkButton(navigator)
-                            AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                if (isStudent) {
+                    TabRootBar(
+                        // They know whose school it is, so their own face starts the bar and the hand has its other end.
+                        title = {
+                            AccountMenu(signedIn.person, leaving::sendThenLeave, startsBar = true) { close ->
                                 if (isYoung && signedIn.here.hasLessons) {
                                     val destination = if (navigator.place == Place.Today) Place.Subjects else Place.Today
                                     DropdownMenuItem(
@@ -224,18 +223,24 @@ private fun PersonApp(
                                     onPickBuddy = { isPickingBuddy = true }.takeIf { hasBuddy },
                                 )
                             }
-                        } else {
+                        },
+                        actions = { TalkButton(navigator) },
+                    )
+                } else {
+                    TabRootBar(
+                        title = { SchoolMenu(signedIn.here, onOpen = app.sessions::switchTo) },
+                        actions = {
                             val school = signedIn.here.school
                             if (school != null && school.areas.isNotEmpty() && !school.onlyPays) {
                                 StaffActions(app, school, navigator)
                             }
-                            AccountMenu(signedIn.person, onLogOut = leaving::sendThenLeave) { close ->
+                            AccountMenu(signedIn.person, leaving::sendThenLeave, startsBar = false) { close ->
                                 if (school != null) StaffMenu(school, close)
                                 if (signedIn.person.who.email != null) HelpItem(close) { isHelpOpen = true }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         LaunchedEffect(childToOpen) {
             if (childToOpen == null) return@LaunchedEffect

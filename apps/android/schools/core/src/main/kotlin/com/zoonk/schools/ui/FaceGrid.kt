@@ -267,7 +267,7 @@ private fun Alert(
     tint: Color,
 ) = Text(
     buildAnnotatedString {
-        appendInlineContent(MARK)
+        appendInlineContent(MARK, " ")
         append(" $words")
     },
     color = tint,

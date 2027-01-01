@@ -10,14 +10,11 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyKind
-import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.schools.api.models.StudentBuddy
 import com.zoonk.schools.ui.LocalPeopleHere
-import com.zoonk.schools.ui.schoolLook
-
-internal val StudentBuddy.look: BuddyLook get() = schoolLook(BuddyKind.of(kind.value))
+import com.zoonk.schools.ui.look
 
 /** The signed-in student's, or null until they pick one. */
 @Composable

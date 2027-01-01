@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -32,7 +33,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.characters.Buddy
+import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
@@ -47,6 +51,7 @@ import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.initialsOf
+import com.zoonk.schools.ui.look
 import com.zoonk.android.R as ZoonkR
 
 private val WhoAmIOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)
@@ -156,17 +161,19 @@ private fun roleName(role: String): Int? =
 internal fun AccountMenu(
     person: PersonHere,
     onLogOut: () -> Unit,
+    /** It starts the bar, where a student's own face is, or ends it. */
+    startsBar: Boolean,
     /** What's a student's own or an adult's, above the way out. Each line closes the menu it's in. */
     ownItems: @Composable (close: () -> Unit) -> Unit = {},
 ) {
     val name = person.who.name.orEmpty()
-    val personId = LocalPeopleHere.current.school?.personId ?: person.who.accountId.toString()
     val email = person.who.email
     val label = stringResource(ZoonkR.string.navigation_user_menu)
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    Box {
+    // The face's own edge is on the page's margin. At its end the bar leaves the room of a smaller glyph's button.
+    Box(Modifier.offset(x = if (startsBar) (-8).dp else (-4).dp)) {
         IconButton(onClick = { isOpen = true }, modifier = Modifier.semantics { contentDescription = "$label, $name" }) {
-            PersonFace(personId, initialsOf(name), size = 32.dp)
+            AccountFace(person, size = 32.dp)
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }, modifier = Modifier.widthIn(min = 240.dp)) {
             Row(
@@ -174,7 +181,7 @@ internal fun AccountMenu(
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
-                PersonFace(personId, initialsOf(name), size = 32.dp * glyphScale())
+                AccountFace(person, size = 32.dp * glyphScale())
                 Column {
                     Text(name, style = MaterialTheme.typography.titleSmall)
                     if (email != null && email != name) {
@@ -193,6 +200,21 @@ internal fun AccountMenu(
                 leadingIcon = { Icon(painterResource(ZoonkR.drawable.ic_logout), contentDescription = null) },
             )
         }
+    }
+}
+
+/** A student's is the buddy they picked. */
+@Composable
+private fun AccountFace(
+    person: PersonHere,
+    size: Dp,
+) {
+    val buddy = person.who.buddy
+    if (buddy == null) {
+        val personId = LocalPeopleHere.current.school?.personId ?: person.who.accountId.toString()
+        PersonFace(personId, initialsOf(person.who.name.orEmpty()), size = size)
+    } else {
+        Buddy(buddy.look, Modifier.size(size), crop = BuddyCrop.Face)
     }
 }
 
