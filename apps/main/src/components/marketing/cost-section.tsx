@@ -144,11 +144,14 @@ function OneApp({ apps }: { apps: readonly StudyApp[] }) {
         {PLAN}
       </p>
       <MonthlyPrice />
-      <span aria-hidden="true" className="st-one-jobs">
+      <ul className="st-one-jobs">
         {apps.map(({ icon: Icon, name }) => (
-          <Icon key={name} />
+          <li key={name}>
+            <Icon aria-hidden="true" />
+            <span className="sr-only">{name}</span>
+          </li>
         ))}
-      </span>
+      </ul>
     </div>
   );
 }
