@@ -23,7 +23,8 @@ const MONDAY = new Date("2026-06-08T08:12:00Z");
 const MONDAY_AT_TEN = new Date("2026-06-08T14:00:00Z");
 const NEXT_YEAR = new Date("2027-05-20T08:12:00Z");
 
-async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?: number }) {
+/** Asked of Nina, and nothing has reached her yet. */
+async function askByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?: number }) {
   const training = foundRow(
     await world.db
       .insert(tables.teamsTrainings)
@@ -42,6 +43,12 @@ async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?:
     .insert(tables.teamsAssignmentTargets)
     .values({ assignmentId: assignment.id, personId: world.people.nina.id });
 
+  return training.id;
+}
+
+async function giveByDay(world: TeamsWorld, attrs: Parameters<typeof askByDay>[1]) {
+  const trainingId = await askByDay(world, attrs);
+
   await db.transaction((tx) =>
     giveMissing(tx, {
       now: new Date(),
@@ -50,7 +57,7 @@ async function giveByDay(world: TeamsWorld, attrs: { dueOn?: Date; everyMonths?:
     }),
   );
 
-  return training.id;
+  return trainingId;
 }
 
 /** Something of it is theirs to do, on their own screen. */
@@ -160,6 +167,20 @@ describe("a company's morning", () => {
     const { open } = await get(world, { as: "nina", capability: seeToday });
 
     expect(open.filter((item) => item.trainingId === trainingId)).toStrictEqual([]);
+  });
+
+  it("gives somebody what stopped halfway before it reached them", async () => {
+    const world = await makeTeamsWorld();
+    const { organizationId } = world;
+    const trainingId = await askByDay(world, { dueOn: new Date("2026-06-10") });
+    const now = new Date("2026-06-04T08:12:00Z");
+
+    const lots = await listRenewalLots({ now, organizationId });
+    await Promise.all(lots.map((personIds) => renew({ now, organizationId, personIds })));
+
+    await expect(worksOfNina(world, trainingId)).resolves.toMatchObject([
+      { dueOn: new Date("2026-06-10") },
+    ]);
   });
 
   it("brings back who was away, with their days added, and starts next year's round clean", async () => {

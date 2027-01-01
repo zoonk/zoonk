@@ -37,12 +37,26 @@ export async function sendTeamMessagesStep(ids: string[]): Promise<number> {
   return sent.reduce((total, one) => total + one, 0);
 }
 
+/** One that can't open never keeps the others, or anybody's messages, waiting: a later run tries it again. */
+async function openOne(organizationId: string): Promise<number> {
+  const { data: opened, error } = await safeAsync(() => letWaitingIn(organizationId));
+
+  if (error) {
+    reportFailure("A company's new people could not be let in", {
+      error,
+      tags: { organizationId },
+    });
+  }
+
+  return opened ?? 0;
+}
+
 export async function letPeopleInStep(): Promise<number> {
   "use step";
 
   const now = new Date();
   const companies = await listCompaniesToOpen(now);
-  const opened = await Promise.all(companies.map((company) => letWaitingIn(company)));
+  const opened = await Promise.all(companies.map((company) => openOne(company)));
   await oweFirstInvitations(now);
   return opened.reduce((total, one) => total + one, 0);
 }

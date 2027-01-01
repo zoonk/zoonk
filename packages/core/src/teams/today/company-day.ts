@@ -80,10 +80,18 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
   }, Promise.resolve());
 }
 
+/** Giving to many people can stop halfway, so what was given or changed lately is looked at again too. */
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const client = systemDb(db, organizationId);
 
-  const [again, ends, isLate, people] = await Promise.all([
+  const [lately, again, ends, isLate, people] = await Promise.all([
+    client.$count(
+      tables.teamsAssignments,
+      matching.teamsAssignments({
+        stoppedAt: { isNull: true },
+        updatedAt: { gte: new Date(now.getTime() - TWO_DAYS * MS_PER_DAY) },
+      }),
+    ),
     client.$count(
       tables.teamsAssignments,
       matching.teamsAssignments({ everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } }),
@@ -102,7 +110,7 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
     }),
   ]);
 
-  if (again + ends === 0 && !isLate) {
+  if (lately + again + ends === 0 && !isLate) {
     return [];
   }
 
