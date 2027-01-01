@@ -508,11 +508,6 @@ msgctxt "84NeOV"
 msgid "pass my linear algebra exam"
 msgstr "lineer cebir sınavımı geçmek"
 
-#. Only the schools that need something from their town's office.
-msgctxt "854aay"
-msgid "To look at"
-msgstr "İncelenecekler"
-
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"
 msgstr "%%{arg1}"
@@ -617,6 +612,11 @@ msgctxt "9v2fg3"
 msgid "Step {arg1}"
 msgstr "{arg1}. adım"
 
+#. Several children aren't at school and their families didn't know. Nobody knows where they are.
+msgctxt "9vX_ss"
+msgid "Where are {arg1}?"
+msgstr "{arg1} nerede?"
+
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 msgctxt "9wjfnU"
 msgid "{arg1} fights won"
@@ -676,6 +676,7 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Yardım al"
 
+#. VoiceOver: a circle a student left clean on a paper test.
 #. Read by a screen reader: a circle a student left clean on a paper test.
 msgctxt "BHHBCx"
 msgid "Not marked"
@@ -746,11 +747,6 @@ msgstr "Teste planından girebilirsin."
 msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Dersler planına geri döndü."
-
-#. [button] Opens what the school asked a family.
-msgctxt "CcZE6M"
-msgid "Answer the school"
-msgstr "Okula cevap ver"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -893,11 +889,6 @@ msgstr "Bu bağlantının süresi doldu. Tekrar giriş yap."
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "İnternet bağlantın yok"
-
-#. How many minutes a student practiced in an earlier week.
-msgctxt "Gh_ouG"
-msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
-msgstr "{count, plural, one {{arg1} haftası: # dakika} other {{arg1} haftası: # dakika}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1056,6 +1047,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Store’da yönet"
 
+#. On a school of a town, while only some of its classes took attendance: how many of its students they have.
+msgctxt "JpG8lq"
+msgid "{arg1} of {count, plural, one {{arg2} student} other {{arg2} students}} counted so far"
+msgstr "{count, plural, other {{arg2} öğrenciden}} {arg1} kişi sayıldı"
+
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "Kamera burada kapalı. Aç ya da sınıfının kodunu kullan."
@@ -1118,11 +1114,6 @@ msgstr "Sonra: {arg1}"
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "{arg1} için zihin haritası oluşturmayı tekrar dene"
-
-#. [town-schools-filter] Every school of a town, beside only those that need its office.
-msgctxt "Kue84P"
-msgid "All"
-msgstr "Tümü"
 
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
@@ -1533,6 +1524,7 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNS kayıtları bekleniyor"
 
+#. VoiceOver: a circle with a faint mark on a paper test, perhaps erased.
 #. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
 msgctxt "TM4lgN"
 msgid "Lightly marked"
@@ -1752,6 +1744,11 @@ msgstr "Bugünkü görevler: {arg1} / {arg2}"
 msgctxt "XHDGmU"
 msgid "You opened a lot of lessons quickly. This one opens on its own in {arg1}."
 msgstr "Kısa sürede çok sayıda ders açtın. Bu ders {arg1} sonra kendiliğinden açılacak."
+
+#. VoiceOver: what pressing “1 of 3” does.
+msgctxt "XiXwXg"
+msgid "Shows the next one"
+msgstr "Sonrakini gösterir"
 
 #. Header of what a course makes someone able to do
 msgctxt "XnLvL0"
@@ -2554,10 +2551,6 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
-msgctxt "n4zVWa"
-msgid "The language we write to you in"
-msgstr "Size yazdığımız dil"
-
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2582,11 +2575,6 @@ msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "Son deneme sınavına göre"
 
-#. To a student who asked for a person: the adults at school who know now.
-msgctxt "nmDg64"
-msgid "{arg1} know"
-msgstr "{arg1} haberdar"
-
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
@@ -2595,6 +2583,11 @@ msgstr "Planını oluşturduğunda, zaten bildiklerinden başlayarak bu kursun d
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Henüz çalışmadıysan Zoonk günde bir hatırlatma gönderir."
+
+#. [button] Closes the camera and shows which students no card was seen of.
+msgctxt "oFOkPK"
+msgid "See who’s missing"
+msgstr "Kimlerin eksik olduğunu gör"
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
@@ -2788,6 +2781,7 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Sen: {arg1}"
 
+#. VoiceOver: a circle a student filled in on a paper test.
 #. Read by a screen reader: a circle a student filled in on a paper test.
 msgctxt "tCwjtZ"
 msgid "Marked"
@@ -2809,6 +2803,7 @@ msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "{arg1} kullanmaya başlamak"
 
+#. Said by a screen reader after a class's name: children who are away and whom nobody explained.
 msgctxt "tjPNos"
 msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
 msgstr "{count, plural, one {Nedensiz gelmeyen # çocuk} other {Nedensiz gelmeyen # çocuk}}"
@@ -2904,11 +2899,6 @@ msgstr "Soru kalmadı"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Genişletilmiş"
-
-#. How many minutes a student practiced this week.
-msgctxt "vJe40u"
-msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
-msgstr "{count, plural, one {Bu hafta # dakika} other {Bu hafta # dakika}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

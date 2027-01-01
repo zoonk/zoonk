@@ -508,11 +508,6 @@ msgctxt "84NeOV"
 msgid "pass my linear algebra exam"
 msgstr "die Klausur in linearer Algebra bestehen"
 
-#. Only the schools that need something from their town's office.
-msgctxt "854aay"
-msgid "To look at"
-msgstr "Zu prüfen"
-
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"
 msgstr "{arg1} %%"
@@ -617,6 +612,11 @@ msgctxt "9v2fg3"
 msgid "Step {arg1}"
 msgstr "Schritt {arg1}"
 
+#. Several children aren't at school and their families didn't know. Nobody knows where they are.
+msgctxt "9vX_ss"
+msgid "Where are {arg1}?"
+msgstr "Wo sind {arg1}?"
+
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 msgctxt "9wjfnU"
 msgid "{arg1} fights won"
@@ -676,6 +676,7 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "Hilfe erhalten"
 
+#. VoiceOver: a circle a student left clean on a paper test.
 #. Read by a screen reader: a circle a student left clean on a paper test.
 msgctxt "BHHBCx"
 msgid "Not marked"
@@ -746,11 +747,6 @@ msgstr "Du kannst den Test über deinen Plan starten."
 msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Die Lektionen sind wieder in deinem Plan."
-
-#. [button] Opens what the school asked a family.
-msgctxt "CcZE6M"
-msgid "Answer the school"
-msgstr "Der Schule antworten"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -893,11 +889,6 @@ msgstr "Der Link ist abgelaufen. Meld dich noch einmal an."
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "Du bist offline"
-
-#. How many minutes a student practiced in an earlier week.
-msgctxt "Gh_ouG"
-msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
-msgstr "{count, plural, one {# Minute in der Woche ab {arg1}} other {# Minuten in der Woche ab {arg1}}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1056,6 +1047,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "Im App Store verwalten"
 
+#. On a school of a town, while only some of its classes took attendance: how many of its students they have.
+msgctxt "JpG8lq"
+msgid "{arg1} of {count, plural, one {{arg2} student} other {{arg2} students}} counted so far"
+msgstr "{arg1} von {count, plural, one {{arg2} Lernenden} other {{arg2} Lernenden}} bisher gezählt"
+
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "Die Kamera ist hier ausgeschaltet. Schalte sie ein oder nimm den Code deiner Klasse."
@@ -1118,11 +1114,6 @@ msgstr "Danach: {arg1}"
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "Versuch die Mindmap zu {arg1} noch einmal"
-
-#. [town-schools-filter] Every school of a town, beside only those that need its office.
-msgctxt "Kue84P"
-msgid "All"
-msgstr "Alle"
 
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
@@ -1533,6 +1524,7 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "Warten auf deine DNS-Einträge"
 
+#. VoiceOver: a circle with a faint mark on a paper test, perhaps erased.
 #. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
 msgctxt "TM4lgN"
 msgid "Lightly marked"
@@ -1752,6 +1744,11 @@ msgstr "Heutige Missionen: {arg1} von {arg2}"
 msgctxt "XHDGmU"
 msgid "You opened a lot of lessons quickly. This one opens on its own in {arg1}."
 msgstr "Du hast in kurzer Zeit viele Lektionen geöffnet. Diese öffnet sich automatisch in {arg1}"
+
+#. VoiceOver: what pressing “1 of 3” does.
+msgctxt "XiXwXg"
+msgid "Shows the next one"
+msgstr "Zeigt das Nächste"
 
 #. Header of what a course makes someone able to do
 msgctxt "XnLvL0"
@@ -2554,10 +2551,6 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
-msgctxt "n4zVWa"
-msgid "The language we write to you in"
-msgstr "Sprache unserer Nachrichten an Sie"
-
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2582,11 +2575,6 @@ msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "Basierend auf deiner letzten Probeprüfung"
 
-#. To a student who asked for a person: the adults at school who know now.
-msgctxt "nmDg64"
-msgid "{arg1} know"
-msgstr "{arg1} wissen Bescheid"
-
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
@@ -2595,6 +2583,11 @@ msgstr "Sobald du deinen Plan zusammengestellt hast, erstellen wir die Lektionen
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "Zoonk schickt dir eine Erinnerung pro Tag, wenn du noch nicht gelernt hast."
+
+#. [button] Closes the camera and shows which students no card was seen of.
+msgctxt "oFOkPK"
+msgid "See who’s missing"
+msgstr "Zeigen, wer fehlt"
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
@@ -2788,6 +2781,7 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "Du: {arg1}"
 
+#. VoiceOver: a circle a student filled in on a paper test.
 #. Read by a screen reader: a circle a student filled in on a paper test.
 msgctxt "tCwjtZ"
 msgid "Marked"
@@ -2809,6 +2803,7 @@ msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "mit {arg1} loslegen"
 
+#. Said by a screen reader after a class's name: children who are away and whom nobody explained.
 msgctxt "tjPNos"
 msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
 msgstr "{count, plural, one {# Kind fehlt ohne Grund} other {# Kinder fehlen ohne Grund}}"
@@ -2904,11 +2899,6 @@ msgstr "Keine Fragen mehr"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "Ausgeklappt"
-
-#. How many minutes a student practiced this week.
-msgctxt "vJe40u"
-msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
-msgstr "{count, plural, one {# Minute diese Woche} other {# Minuten diese Woche}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"

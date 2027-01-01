@@ -82,7 +82,7 @@
     "The week after" : {},
     "The week before" : {},
     "waitingMore" : {
-      "comment" : "[button] Opens the list of everything that waits for somebody, past the first ones.",
+      "comment" : "[waiting] Opens the list of everything that waits for somebody, past the first ones.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

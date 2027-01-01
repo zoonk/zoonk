@@ -508,11 +508,6 @@ msgctxt "84NeOV"
 msgid "pass my linear algebra exam"
 msgstr "線形代数の期末試験に合格する"
 
-#. Only the schools that need something from their town's office.
-msgctxt "854aay"
-msgid "To look at"
-msgstr "要確認"
-
 msgctxt "8Gl2z6"
 msgid "{arg1}%%"
 msgstr "{arg1}%%"
@@ -617,6 +612,11 @@ msgctxt "9v2fg3"
 msgid "Step {arg1}"
 msgstr "手順{arg1}"
 
+#. Several children aren't at school and their families didn't know. Nobody knows where they are.
+msgctxt "9vX_ss"
+msgid "Where are {arg1}?"
+msgstr "{arg1}さんはどこにいますか？"
+
 #. How many fights against the Trickster the learner has won, read out on the collection's button.
 msgctxt "9wjfnU"
 msgid "{arg1} fights won"
@@ -676,6 +676,7 @@ msgctxt "BBOxWU"
 msgid "Get help"
 msgstr "問い合わせる"
 
+#. VoiceOver: a circle a student left clean on a paper test.
 #. Read by a screen reader: a circle a student left clean on a paper test.
 msgctxt "BHHBCx"
 msgid "Not marked"
@@ -746,11 +747,6 @@ msgstr "学習計画から重点診断を受けられます。"
 msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "レッスンが学習計画に戻ります。"
-
-#. [button] Opens what the school asked a family.
-msgctxt "CcZE6M"
-msgid "Answer the school"
-msgstr "学校に返事する"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -893,11 +889,6 @@ msgstr "リンクの有効期限が切れました。もう一度ログインし
 msgctxt "GglBUU"
 msgid "You’re offline"
 msgstr "オフラインです"
-
-#. How many minutes a student practiced in an earlier week.
-msgctxt "Gh_ouG"
-msgid "{count, plural, one {# minute the week of {arg1}} other {# minutes the week of {arg1}}}"
-msgstr "{count, plural, other {{arg1}の週は#分}}"
 
 #. Title shown when Zoonk cannot accept a verified App Store purchase
 msgctxt "GqGldX"
@@ -1056,6 +1047,11 @@ msgctxt "Jjcds_"
 msgid "Manage in App Store"
 msgstr "App Storeで管理する"
 
+#. On a school of a town, while only some of its classes took attendance: how many of its students they have.
+msgctxt "JpG8lq"
+msgid "{arg1} of {count, plural, one {{arg2} student} other {{arg2} students}} counted so far"
+msgstr "{count, plural, other {生徒{arg2}人のうち}}{arg1}人を集計済み"
+
 msgctxt "JvGJEz"
 msgid "The camera is off here. Turn it on, or use your class’s code."
 msgstr "カメラがオフです。オンにするか、クラスのコードを使ってね。"
@@ -1118,11 +1114,6 @@ msgstr "次は：{arg1}"
 msgctxt "KmaECb"
 msgid "Try the mind map of {arg1} again"
 msgstr "{arg1}のマインドマップをもう一度作成する"
-
-#. [town-schools-filter] Every school of a town, beside only those that need its office.
-msgctxt "Kue84P"
-msgid "All"
-msgstr "すべて"
 
 #. The material saved on Start couldn't be loaded
 msgctxt "KxlpwC"
@@ -1533,6 +1524,7 @@ msgctxt "T2wAD3"
 msgid "Waiting for your records"
 msgstr "DNSレコードの設定を待っています"
 
+#. VoiceOver: a circle with a faint mark on a paper test, perhaps erased.
 #. Read by a screen reader: a circle with a faint mark on a paper test, perhaps erased.
 msgctxt "TM4lgN"
 msgid "Lightly marked"
@@ -1752,6 +1744,11 @@ msgstr "今日のミッション：{arg1}/{arg2}"
 msgctxt "XHDGmU"
 msgid "You opened a lot of lessons quickly. This one opens on its own in {arg1}."
 msgstr "短時間にたくさんのレッスンを開きました。このレッスンは{arg1}後に自動で開きます。"
+
+#. VoiceOver: what pressing “1 of 3” does.
+msgctxt "XiXwXg"
+msgid "Shows the next one"
+msgstr "次を表示します"
 
 #. Header of what a course makes someone able to do
 msgctxt "XnLvL0"
@@ -2554,10 +2551,6 @@ msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
 
-msgctxt "n4zVWa"
-msgid "The language we write to you in"
-msgstr "メッセージをお送りする言語"
-
 #. Under a course page's last call
 msgctxt "nMbkXV"
 msgid "A few quick questions, then your plan and your first lesson."
@@ -2582,11 +2575,6 @@ msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "前回の模試をもとに算出"
 
-#. To a student who asked for a person: the adults at school who know now.
-msgctxt "nmDg64"
-msgid "{arg1} know"
-msgstr "{arg1}先生につたわりました"
-
 #. A course outline before its chapters are written
 msgctxt "nmoygU"
 msgid "Once you build your plan, we prepare this course’s lessons, starting from what you already know."
@@ -2595,6 +2583,11 @@ msgstr "学習計画を作成すると、すでに知っていることから始
 msgctxt "o2LXDU"
 msgid "Zoonk sends one reminder a day, if you haven’t studied yet."
 msgstr "まだ学習していない場合、Zoonkから1日1回リマインダーが届きます。"
+
+#. [button] Closes the camera and shows which students no card was seen of.
+msgctxt "oFOkPK"
+msgid "See who’s missing"
+msgstr "いない生徒を見る"
 
 msgctxt "oNl3kE"
 msgid "Ask {arg1} about this speaking mock"
@@ -2788,6 +2781,7 @@ msgctxt "t0iDNo"
 msgid "You: {arg1}"
 msgstr "自分：{arg1}"
 
+#. VoiceOver: a circle a student filled in on a paper test.
 #. Read by a screen reader: a circle a student filled in on a paper test.
 msgctxt "tCwjtZ"
 msgid "Marked"
@@ -2809,6 +2803,7 @@ msgctxt "tZGaqw"
 msgid "get started with {arg1}"
 msgstr "{arg1}を使い始める"
 
+#. Said by a screen reader after a class's name: children who are away and whom nobody explained.
 msgctxt "tjPNos"
 msgid "{count, plural, one {# child away with no reason} other {# children away with no reason}}"
 msgstr "{count, plural, other {理由のわからない欠席#人}}"
@@ -2904,11 +2899,6 @@ msgstr "残りの問題はありません"
 msgctxt "vF-_2F"
 msgid "Expanded"
 msgstr "展開されています"
-
-#. How many minutes a student practiced this week.
-msgctxt "vJe40u"
-msgid "{count, plural, one {# minute this week} other {# minutes this week}}"
-msgstr "{count, plural, other {今週は#分}}"
 
 #. What tapping a map's picture in the reader does
 msgctxt "vKof0J"
