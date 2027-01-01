@@ -1,3 +1,4 @@
+import { type TeamBar } from "@/components/look/team-bars";
 import { type Requirement } from "./part-words";
 
 type Covered = Requirement["covered"][number] & { kind: "covered" };
@@ -18,9 +19,6 @@ export function listPeople({ covered, missing }: Requirement): TrainingPerson[] 
   ];
 }
 
-/** What a team's bar counts. Whoever is excused isn't in it, as they aren't in the number over it. */
-export type TeamCount = { all: number; done: number; id: string | null; name: string | null };
-
 /** Each person in the first of their teams alone, so the bars add up to the number over them. */
 export function getTeamOf({ groups }: Requirement): (person: TrainingPerson) => string | null {
   const known = groups.map(({ id }) => id);
@@ -31,8 +29,11 @@ export function getTeamOf({ groups }: Requirement): (person: TrainingPerson) => 
   return teamOf;
 }
 
-/** Those with most left come first, and whoever is in no team last. */
-export function countTeams(required: Requirement): TeamCount[] {
+/**
+ * Those with most left come first, and whoever is in no team last. Whoever is excused isn't in it, as they aren't in
+ * the number over it.
+ */
+export function countTeams(required: Requirement): TeamBar[] {
   const teamOf = getTeamOf(required);
 
   const counted = listPeople(required).filter(
@@ -43,12 +44,13 @@ export function countTeams(required: Requirement): TeamCount[] {
 
   return [...byTeam]
     .map(([id, people]) => ({
-      all: people.length,
       done: people.filter(({ kind }) => kind === "covered").length,
       id,
       name: required.groups.find((group) => group.id === id)?.name ?? null,
+      people: people.length,
     }))
     .toSorted(
-      (a, b) => Number(a.id === null) - Number(b.id === null) || b.all - b.done - (a.all - a.done),
+      (a, b) =>
+        Number(a.id === null) - Number(b.id === null) || b.people - b.done - (a.people - a.done),
     );
 }
