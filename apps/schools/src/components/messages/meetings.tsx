@@ -1,5 +1,6 @@
 "use client";
 
+import { Choices } from "@/components/app/choices";
 import { FormSheet } from "@/components/app/form-sheet";
 import { TextField } from "@/components/app/text-field";
 import { useMeetingWays } from "@/components/family/meeting-times";
@@ -12,8 +13,8 @@ import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { Toggle } from "@zoonk/ui/components/toggle";
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -94,43 +95,145 @@ function MeetingSheet({
   );
 }
 
-/**
- * A teacher's week with families: an hour pressed is one they offer, and a face is who comes. What's pressed goes to
- * the class named on the button.
- */
-export function Meetings({
+/** Whom the hours are for, how long each talk is and where, all filled in already. */
+function OfferSheet({
   classes,
-  times,
-  timeZone,
-  tomorrow,
+  hours,
+  onClose,
+  onOffered,
 }: {
   classes: readonly { id: string; name: string }[];
-  times: Seen;
-  timeZone: string;
-  tomorrow: string;
+  hours: readonly WeekHour[];
+  onClose: () => void;
+  onOffered: () => void;
 }) {
   const t = useExtracted();
   const ways = useMeetingWays();
-  const [weeksAhead, setWeeksAhead] = useState(0);
-  const [picked, setPicked] = useState<readonly WeekHour[]>([]);
-  const [opened, setOpened] = useState<WeekHour | null>(null);
   const [classId, setClassId] = useState(classes[0]?.id ?? "");
   const [minutes, setMinutes] = useState<number>(LENGTHS[0]);
   const [how, setHow] = useState<Way>("inPerson");
   const [place, setPlace] = useState("");
+  const className = classes.find(({ id }) => id === classId)?.name ?? "";
 
   const { change, pending } = useChange({
     needsLink: t("Paste the video’s link"),
     noTimes: t("No time fits there. Look at the hours again."),
   });
 
+  const offer = () =>
+    change(
+      () =>
+        offerMeetingsAction({
+          classId,
+          evenings: toEvenings(hours),
+          how,
+          minutes,
+          personIds: null,
+          place: how === "phone" ? null : place || null,
+        }),
+      {
+        onDone: () => {
+          onOffered();
+          showSuccessToast(t("Families can pick a time now"));
+        },
+      },
+    );
+
+  return (
+    <FormSheet
+      action={t({
+        description: "[button] A teacher sends the hours they can meet to a class, such as 7B.",
+        message: "Send to {className}",
+        values: { className },
+      })}
+      busy={pending}
+      canSave={classId !== "" && (how !== "video" || place !== "")}
+      onClose={onClose}
+      onSubmit={offer}
+      title={t({
+        description: "How many hours a teacher can meet families in.",
+        message: "{count, plural, one {# hour} other {# hours}}",
+        values: { count: hours.length },
+      })}
+    >
+      {classes.length > 1 && (
+        <Choices label={t("Class")}>
+          {classes.map(({ id, name }) => (
+            <Toggle
+              key={id}
+              onPressedChange={() => setClassId(id)}
+              pressed={id === classId}
+              size="lg"
+              variant="outline"
+            >
+              {name}
+            </Toggle>
+          ))}
+        </Choices>
+      )}
+      <Choices label={t("Each talk")}>
+        {LENGTHS.map((length) => (
+          <Toggle
+            key={length}
+            onPressedChange={() => setMinutes(length)}
+            pressed={length === minutes}
+            size="lg"
+            variant="outline"
+          >
+            {t("{minutes, number} min", { minutes: length })}
+          </Toggle>
+        ))}
+      </Choices>
+      <Choices label={t("How")}>
+        {WAYS.map((way) => (
+          <Toggle
+            key={way}
+            onPressedChange={() => setHow(way)}
+            pressed={way === how}
+            size="lg"
+            variant="outline"
+          >
+            {ways[way]}
+          </Toggle>
+        ))}
+      </Choices>
+      {how !== "phone" && (
+        <TextField
+          inputMode={how === "video" ? "url" : "text"}
+          label={how === "video" ? t("Video link") : t("Room")}
+          onChange={setPlace}
+          value={place}
+        />
+      )}
+    </FormSheet>
+  );
+}
+
+/** When a teacher can meet families: an hour pressed is one they offer, and a face is who comes. */
+export function Meetings({
+  classes,
+  firstHour,
+  times,
+  timeZone,
+  tomorrow,
+}: {
+  classes: readonly { id: string; name: string }[];
+  /** The one their classes are over by. */
+  firstHour: number;
+  times: Seen;
+  timeZone: string;
+  tomorrow: string;
+}) {
+  const t = useExtracted();
+  const [weeksAhead, setWeeksAhead] = useState(0);
+  const [picked, setPicked] = useState<readonly WeekHour[]>([]);
+  const [opened, setOpened] = useState<WeekHour | null>(null);
+  const [isOffering, setIsOffering] = useState(false);
+
   const toHour = ({ startsAt }: Meeting): WeekHour => ({
     day: getIsoDay({ now: new Date(startsAt), timeZone }),
     hour: Number(getTimeOfDay(startsAt, timeZone).slice(0, 2)),
   });
-
-  const from = addIsoDays({ day: tomorrow, days: weeksAhead * WEEK });
-  const className = classes.find(({ id }) => id === classId)?.name ?? "";
 
   const press = (hour: WeekHour) =>
     setPicked((earlier) =>
@@ -139,76 +242,11 @@ export function Meetings({
         : [...earlier, hour],
     );
 
-  const offer = () =>
-    change(
-      () =>
-        offerMeetingsAction({
-          classId,
-          evenings: toEvenings(picked),
-          how,
-          minutes,
-          personIds: null,
-          place: place || null,
-        }),
-      {
-        onDone: () => {
-          setPicked([]);
-          showSuccessToast(t("Families can pick a time now"));
-        },
-      },
-    );
-
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2">
-        {classes.length > 1 && (
-          <NativeSelect
-            aria-label={t("Class")}
-            onChange={(event) => setClassId(event.target.value)}
-            value={classId}
-          >
-            {classes.map(({ id, name }) => (
-              <NativeSelectOption key={id} value={id}>
-                {name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        )}
-        <NativeSelect
-          aria-label={t("Each talk")}
-          onChange={(event) => setMinutes(Number(event.target.value))}
-          value={minutes}
-        >
-          {LENGTHS.map((length) => (
-            <NativeSelectOption key={length} value={length}>
-              {t("{minutes, number} min", { minutes: length })}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        <NativeSelect
-          aria-label={t("How")}
-          onChange={(event) => setHow(WAYS.find((way) => way === event.target.value) ?? "inPerson")}
-          value={how}
-        >
-          {WAYS.map((way) => (
-            <NativeSelectOption key={way} value={way}>
-              {ways[way]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      {how !== "phone" && (
-        <div className="max-w-sm">
-          <TextField
-            inputMode={how === "video" ? "url" : "text"}
-            label={how === "video" ? t("Video link") : t("Room")}
-            onChange={setPlace}
-            value={place}
-          />
-        </div>
-      )}
       <MeetingWeek
-        from={from}
+        firstHour={firstHour}
+        from={addIsoDays({ day: tomorrow, days: weeksAhead * WEEK })}
         meetings={times.map((meeting) => ({ ...meeting, ...toHour(meeting) }))}
         onNext={() => setWeeksAhead(weeksAhead + 1)}
         onOpen={setOpened}
@@ -219,21 +257,27 @@ export function Meetings({
       {picked.length > 0 && (
         <BottomBar>
           <BottomBarActions>
-            <EnterButton
-              busy={pending}
-              disabled={!classId || (how === "video" && place === "")}
-              enter="off"
-              onClick={offer}
-            >
+            <EnterButton onClick={() => setIsOffering(true)}>
               {t({
                 description:
-                  "[button] A teacher offers hours to meet to every family of a class, such as 7B.",
-                message: "Offer {count, plural, one {# hour} other {# hours}} to {className}",
-                values: { className, count: picked.length },
+                  "[button] A teacher goes on with the hours they can meet families, to send them.",
+                message: "Offer {count, plural, one {# hour} other {# hours}}",
+                values: { count: picked.length },
               })}
             </EnterButton>
           </BottomBarActions>
         </BottomBar>
+      )}
+      {isOffering && (
+        <OfferSheet
+          classes={classes}
+          hours={picked}
+          onClose={() => setIsOffering(false)}
+          onOffered={() => {
+            setIsOffering(false);
+            setPicked([]);
+          }}
+        />
       )}
       {opened && (
         <MeetingSheet

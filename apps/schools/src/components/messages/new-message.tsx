@@ -2,11 +2,8 @@
 
 import { Choices } from "@/components/app/choices";
 import { getSentMessagePath, getTalkPath } from "@/lib/family-paths";
-import {
-  sendMessageAction,
-  sendToSchoolAction,
-  takeBackMessageAction,
-} from "@/lib/message-actions";
+import { sendMessageAction, sendToSchoolAction } from "@/lib/message-actions";
+import { undo } from "@/lib/undo";
 import { useChange } from "@/lib/use-change";
 import { MAX_OPTION, MAX_WORDS, MOST_OPTIONS } from "@zoonk/core/schools/messages/message-asks";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
@@ -17,7 +14,6 @@ import { Input } from "@zoonk/ui/components/input";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
-import { safeAsync } from "@zoonk/utils/error";
 import {
   CameraIcon,
   CheckIcon,
@@ -38,6 +34,8 @@ import { ALL, type Recipients, SOME, WhoFor, listChosen } from "./who-for";
 type Asks = "choice" | "file" | "nothing" | "signature" | "yesNo";
 
 const FEWEST_OPTIONS = 2;
+/** Past these, how many more is enough: a teacher can't read a class of names under a box. */
+const MOST_NAMES = 4;
 
 function OptionFields({
   onChange,
@@ -157,11 +155,18 @@ function DeliveryDetails({ people }: { people: Recipients["students"] }) {
       {silent.length > 0 && (
         <p className="flex items-center gap-2 text-sm">
           <TriangleAlertIcon aria-hidden="true" className="text-warning size-4 shrink-0" />
-          {t({
-            description: "Names of students with no adult who gets messages.",
-            message: "Nobody gets messages for {names}",
-            values: { names: format.list(silent.map(({ name }) => name)) },
-          })}
+          {silent.length > MOST_NAMES
+            ? t({
+                description:
+                  "How many of a class's students have no adult who gets messages, before one is sent.",
+                message: "Nobody gets messages for {count, number} students",
+                values: { count: silent.length },
+              })
+            : t({
+                description: "Names of students with no adult who gets messages.",
+                message: "Nobody gets messages for {names}",
+                values: { names: format.list(silent.map(({ name }) => name)) },
+              })}
         </p>
       )}
     </div>
@@ -242,9 +247,9 @@ export function NewMessage({
   };
 
   const takeBack = async (deliveryId: string) => {
-    const { data } = await safeAsync(() => takeBackMessageAction({ deliveryId }));
+    const answer = await undo("takeBackMessage", { deliveryId });
 
-    if (data?.status === "ready") {
+    if (answer?.status === "ready") {
       router.push("/messages");
       router.refresh();
     } else {

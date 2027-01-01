@@ -417,6 +417,34 @@ describe("a teacher's plans", () => {
     });
   });
 
+  it("goes back to an earlier grade's topic of its subject, and never to another subject's", async () => {
+    const { classSubjectId, items, school } = await makeMathTeacher();
+    const itemId = items.second;
+
+    const moveTo = (subject: string) =>
+      changeSharedLibrary((db) =>
+        db
+          .update(tables.curriculumItems)
+          .set({ gradeKeys: ["4"], subjectKeys: [subject] })
+          .where(eq(tables.curriculumItems.id, itemId))
+          .returning()
+          .then(foundRow),
+      );
+
+    const use = () => planItem({ classSubjectId, gradeKey: null, itemId });
+    await moveTo("history");
+
+    await expect(use()).resolves.toMatchObject({ reason: "notThere" });
+
+    await moveTo("math");
+
+    await expect(getLibraryPage({ itemId, schoolId: school.schoolId })).resolves.toMatchObject({
+      data: { track: { classSubjectId } },
+    });
+
+    await expect(use()).resolves.toMatchObject({ status: "ready" });
+  });
+
   it("counts who a plan is given to: the class, or one grade of it", async () => {
     const { classSubjectId, items, school } = await makeMathTeacher();
 

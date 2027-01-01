@@ -1,8 +1,8 @@
 "use client";
 
 import { getClassPath } from "@/lib/school-paths";
+import { takeBackWork } from "@/lib/undo";
 import { useSentKey } from "@/lib/use-sent-key";
-import { takeBackWork } from "@/lib/work/take-back-work";
 import { type giveWork } from "@zoonk/core/schools/work/give-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -16,8 +16,9 @@ import { giveWorkAction } from "./work-actions";
 type Input = z.input<typeof giveWork.input>;
 
 /** Gives it once however often it's pressed, and offers to undo it. */
-export function useGiveWork({ classId, className }: { classId: string; className: string }): {
-  give: (input: Input) => void;
+export function useGiveWork({ classId }: { classId: string }): {
+  /** `said` is what to say once they have it. */
+  give: (input: Input, said: string) => void;
   isGiving: boolean;
   /** What to say when it wasn't given. Undefined for the usual words. */
   problem: { words: string | undefined } | null;
@@ -49,7 +50,7 @@ export function useGiveWork({ classId, className }: { classId: string; className
     }
   };
 
-  const give = (input: Input) => {
+  const give = (input: Input, said: string) => {
     const key = keyOf(input);
 
     startGiving(async () => {
@@ -63,14 +64,7 @@ export function useGiveWork({ classId, className }: { classId: string; className
 
       const { assignmentId } = data;
 
-      const words = t({
-        description:
-          "Said once after a teacher gave a class or some of it something to do. {name} is the class, such as 6A.",
-        message: "{name} has it",
-        values: { name: className },
-      });
-
-      showSuccessToast(words, { label: t("Undo"), onClick: () => void takeBack(assignmentId) });
+      showSuccessToast(said, { label: t("Undo"), onClick: () => void takeBack(assignmentId) });
 
       router.push(getClassPath(classId));
     });

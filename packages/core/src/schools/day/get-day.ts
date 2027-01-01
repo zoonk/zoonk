@@ -28,10 +28,17 @@ export async function getToday({ bringsTomorrow = false }: { bringsTomorrow?: bo
   return answer;
 }
 
+/** A class also shows who's here today. */
 export async function getClass({ classId }: { classId: string }) {
   "use cache: private";
 
-  return askSchool(seeClass, { classId });
+  const answer = await askSchool(seeClass, { classId });
+
+  if (answer.status === "ready") {
+    cacheTag(getSchoolTag({ area: "attendance", schoolId: answer.data.schoolId }));
+  }
+
+  return answer;
 }
 
 export async function getStudentLearning({ personId }: { personId: string }) {

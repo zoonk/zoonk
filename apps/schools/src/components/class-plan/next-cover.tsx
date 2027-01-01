@@ -10,7 +10,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { getKindPicture, getSubjectPicture } from "../look/kind-stickers";
 import { ON_COVER_CLASS, SchoolCover } from "../look/school-cover";
-import { useTimeName } from "../plan/pick-time";
+import { useForTime } from "../plan/for-time";
 import { PlanItButton } from "../plan/plan-it-button";
 import { type PlanTrack } from "./pick-subject";
 
@@ -34,19 +34,13 @@ export function NextCover({
   track: PlanTrack;
 }) {
   const t = useExtracted();
-  const nameTime = useTimeName(today);
+  const sayFor = useForTime(today);
   const { classId, classSubjectId, isOneOfSeveral, subjectKey } = track;
   const gradeKey = isOneOfSeveral ? track.gradeKey : null;
   const at = time ? { day: time.day, slot: time.slot } : {};
   const another = getAnotherTopicPath({ classId, gradeKey, subjectId: classSubjectId, ...at });
 
-  const when =
-    time &&
-    t({
-      description: "When a class would have a topic. {when} is a day and time: Friday at 9:00.",
-      message: "For {when}",
-      values: { when: nameTime(time) },
-    });
+  const when = time && sayFor(time);
 
   if (!next) {
     return (

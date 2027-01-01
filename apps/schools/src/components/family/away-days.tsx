@@ -114,7 +114,11 @@ export function AwayDays({
         }),
       {
         onDone: ({ next }) => {
-          showSuccessToast(next === "sent" ? t("Sent") : t("The school knows"));
+          // Otherwise the child's page says what the school knows, and takes it back.
+          if (next === "sent") {
+            showSuccessToast(t("Sent"));
+          }
+
           router.push(getChildPath(personId));
         },
       },

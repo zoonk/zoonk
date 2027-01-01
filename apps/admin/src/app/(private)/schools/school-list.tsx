@@ -11,6 +11,7 @@ import { payHowLabel, planLabel } from "@/components/contracts/contract-words";
 import { AdminPagination } from "@/components/pagination";
 import { listSchools } from "@/data/schools/schools";
 import { buildAdminHref } from "@/lib/admin-href";
+import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay } from "@/lib/format";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
@@ -85,7 +86,7 @@ function describeWhere({ kind, place, schoolCount, town }: SchoolCustomer): stri
     .join(", ");
 }
 
-function SchoolRow({ customer }: { customer: SchoolCustomer }) {
+function SchoolRow({ customer, timeZone }: { customer: SchoolCustomer; timeZone: string }) {
   const { color, crestUrl, endsOn, id, name, needs, payHow, plan, stage, students } = customer;
 
   return (
@@ -107,14 +108,14 @@ function SchoolRow({ customer }: { customer: SchoolCustomer }) {
       <TableCell>{payHowLabel(payHow)}</TableCell>
       <TableCell>{endsOn && formatDay(endsOn)}</TableCell>
       <TableCell>
-        <SchoolState needs={needs} stage={stage} />
+        <SchoolState needs={needs} stage={stage} timeZone={timeZone} />
       </TableCell>
     </AdminTableRow>
   );
 }
 
 export async function SchoolList({ searchParams }: { searchParams: SearchParams }) {
-  const params = await searchParams;
+  const [timeZone, params] = await Promise.all([getAdminTimeZone(), searchParams]);
   const { limit, page, search } = parseSearchParams(params);
   const view = readView(params);
 
@@ -136,7 +137,7 @@ export async function SchoolList({ searchParams }: { searchParams: SearchParams 
         isEmpty={customers.length === 0}
       >
         {customers.map((customer) => (
-          <SchoolRow customer={customer} key={customer.id} />
+          <SchoolRow customer={customer} key={customer.id} timeZone={timeZone} />
         ))}
       </AdminTableColumns>
 

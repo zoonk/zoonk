@@ -150,9 +150,9 @@ export function FitRows({ skills, ...fit }: Props) {
     <>
       <PictureRow
         art={
-          students.length > 0 && (
+          students.length > 0 ? (
             <FaceStack isNamed most={2} people={toPeople(students)} size="60cqw" />
-          )
+          ) : undefined
         }
         open={{ onClick: () => setOpen("fit") }}
         picture={getKindPicture("helpers")}

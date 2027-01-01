@@ -9,7 +9,7 @@ import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { formatClockTime } from "@zoonk/utils/date-format";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { type WeekHour } from "./to-evenings";
 
 export { type WeekHour } from "./to-evenings";
@@ -18,7 +18,7 @@ type Taken = WeekHour & { child: string | null; childId: string | null; id: stri
 
 const DAYS = 5;
 /** When schools meet families. Whatever they have outside of it widens the week. */
-const FIRST_HOUR = 7;
+const EARLIEST_HOUR = 7;
 const LAST_HOUR = 20;
 const SATURDAY = 6;
 
@@ -33,6 +33,7 @@ function listWorkDays(from: string): string[] {
 
 /** Five days by the hour. An empty hour is pressed to offer it, and one with somebody in it opens. */
 export function MeetingWeek({
+  firstHour,
   from,
   meetings,
   onNext,
@@ -41,6 +42,8 @@ export function MeetingWeek({
   onPrevious,
   picked,
 }: {
+  /** When their classes are over. The hours before it are a press away. */
+  firstHour: number;
   from: string;
   meetings: readonly Taken[];
   onNext: () => void;
@@ -55,7 +58,8 @@ export function MeetingWeek({
   const formatDate = useFormatIsoDate();
   const days = listWorkDays(from);
   const shown = meetings.filter(({ day }) => days.includes(day));
-  const first = Math.min(FIRST_HOUR, ...shown.map(({ hour }) => hour));
+  const [showsAll, setShowsAll] = useState(false);
+  const first = Math.min(showsAll ? EARLIEST_HOUR : firstHour, ...shown.map(({ hour }) => hour));
   const last = Math.max(LAST_HOUR, ...shown.map(({ hour }) => hour));
   const hours = Array.from({ length: last - first + 1 }, (_, index) => first + index);
 
@@ -125,6 +129,20 @@ export function MeetingWeek({
           </Fragment>
         ))}
       </div>
+      {first > EARLIEST_HOUR && (
+        <Button
+          className="self-start"
+          edge="start"
+          onClick={() => setShowsAll(true)}
+          size="lg"
+          variant="ghost"
+        >
+          {t({
+            description: "[button] Shows the hours of a day before the ones a teacher can pick.",
+            message: "Other hours",
+          })}
+        </Button>
+      )}
     </div>
   );
 }

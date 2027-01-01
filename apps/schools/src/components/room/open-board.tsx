@@ -51,6 +51,7 @@ export function OpenBoard({
       <Button
         aria-label={t("Show on a big screen")}
         aria-pressed={code !== null}
+        edge={code ? undefined : "end"}
         onClick={() => void open()}
         size="icon-bar"
         variant={code ? "secondary" : "ghost"}

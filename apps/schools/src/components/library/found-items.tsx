@@ -6,10 +6,13 @@ import { getKindPicture } from "../look/kind-stickers";
 /** Topics that were found, each with the classes it can go to, or its grade where they're of several. */
 export function FoundItems({
   gradeNames,
+  hrefOf = (itemId) => getItemPath({ itemId }),
   items,
 }: {
   /** By grade key, for results of more than one. */
   gradeNames: Record<string, string>;
+  /** Where each one opens. */
+  hrefOf?: (itemId: string) => string;
   items: readonly FoundItem[];
 }) {
   return (
@@ -20,7 +23,7 @@ export function FoundItems({
         return (
           <PictureCard
             key={id}
-            open={{ href: getItemPath({ itemId: id }) }}
+            open={{ href: hrefOf(id) }}
             picture={picture ?? getKindPicture("lesson")}
             state={isWritten ? "ready" : "waiting"}
             title={title}

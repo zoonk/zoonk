@@ -28,7 +28,7 @@ export async function ContractRow({
 
   return (
     <SettingLink isFirst={isFirst} setting="contract">
-      <KindPicture kind="bill" className="size-8" />
+      <KindPicture kind="bill" className="size-8 self-center" />
       <ListRowContent>
         <ListRowTitle>
           {t({ description: "The plan a school pays for.", message: "Plan" })}

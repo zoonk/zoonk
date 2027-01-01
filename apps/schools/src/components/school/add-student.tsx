@@ -79,9 +79,11 @@ function PickClass({ classes, pick }: { classes: readonly ClassChoice[]; pick: P
 export function AddStudent({
   classes,
   school,
+  startsIn,
 }: {
   classes: readonly ClassChoice[];
   school: Pick<MySchool, "id" | "keepsRecords" | "timeZone">;
+  startsIn?: string;
 }) {
   const t = useExtracted();
   const router = useRouter();
@@ -91,7 +93,7 @@ export function AddStudent({
   const [familyName, setFamilyName] = useState("");
   const [isNamed, setIsNamed] = useState(false);
   const [startsOn, setStartsOn] = useState(today);
-  const pick = useClassPick({ classes });
+  const pick = useClassPick({ classes, startsIn });
   const name = givenName.trim();
 
   const add = () =>

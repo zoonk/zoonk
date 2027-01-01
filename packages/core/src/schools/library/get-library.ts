@@ -35,6 +35,7 @@ import { readOwnLessons } from "./own-library-lessons";
 import { listItemPlans, listWrittenItems, pickPlan } from "./shared-items";
 import { listItemTasks } from "./shared-tasks";
 import {
+  canHaveItem,
   followsItem,
   listTrackItems,
   readLibraryItem,
@@ -113,7 +114,10 @@ export async function getLibraryHome({ schoolId }: { schoolId: string }) {
   };
 }
 
-/** The class a teacher came from, or theirs that meets first. */
+/**
+ * The class a teacher came from, or theirs that meets first. A topic of a grade they don't teach goes to any class
+ * they teach its subject to.
+ */
 function pickTrack({
   classSubjectId,
   item,
@@ -123,7 +127,13 @@ function pickTrack({
   item: LibraryItem;
   tracks: readonly TeachingTrack[];
 }): { others: TeachingTrack[]; track: TeachingTrack | null } {
-  const fits = tracks.filter((track) => followsItem(item, track));
+  const inYear = tracks.filter(
+    (track) =>
+      followsItem(item, track) ||
+      (track.classSubjectId === classSubjectId && canHaveItem(item, track)),
+  );
+
+  const fits = inYear.length > 0 ? inYear : tracks.filter((track) => canHaveItem(item, track));
 
   const soonest = fits.toSorted((a, b) =>
     (findFreeTime(a)?.day ?? "9999").localeCompare(findFreeTime(b)?.day ?? "9999"),
