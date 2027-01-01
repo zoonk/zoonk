@@ -7,7 +7,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { Face } from "../class/face";
 import { NobodyToWrite } from "../messages/nobody-to-write";
@@ -21,7 +21,6 @@ function Adults({ family, isReached }: { family: Family; isReached: boolean }) {
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Family")}</PageSectionTitle>
       {!isReached && <NobodyToWrite canAdd={false} />}
       <ListGroup>
         {family.map(({ id, mayPickUp, name, relation }) => (

@@ -1,26 +1,29 @@
 import { canAddSchools } from "@/lib/can-open";
 import { type CurrentSchool } from "@/lib/current-school";
-import { ADD_SCHOOLS_PATH, getInviteLeadersPath } from "@/lib/town-paths";
+import { ADD_SCHOOLS_PATH } from "@/lib/town-paths";
 import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import {
   type TownSchools as Town,
-  getTownChoices,
+  getTownSchool,
   getTownSchools,
   getTownStart,
 } from "@zoonk/core/schools/town/get-town";
 import { type TownStart } from "@zoonk/core/schools/town/town-start";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { CardFrame } from "../today/card-frame";
-import { TownTests } from "../today/town-tests";
-import { AskedSchools } from "./asked-schools";
-import { PickSchools } from "./pick-schools";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { SaidYesSchools } from "./said-yes";
+import { SchoolCards } from "./school-cards";
+import { type LeaderToCall, TownCovers } from "./town-covers";
 import { TownFirstStep } from "./town-first-step";
-import { TownSchools } from "./town-schools";
+
+const NO_SCHOOLS: Town["schools"] = [];
+const NO_IDS: readonly string[] = [];
 
 /** Its schools as they are today, with the ones that have no plan of any kind since nobody came in to them yet. */
 function withWaiting(town: Town | null, start: TownStart | null): Town | null {
@@ -76,42 +79,46 @@ export async function readTown(current: CurrentSchool | null) {
     : null;
 }
 
-/** How many of its schools nobody was invited to run yet, and the way to invite them all. */
-async function ToInvite({ count }: { count: number }) {
+/** Before the first school: which ones are the town's. */
+async function FirstSchools() {
   const t = await getExtracted();
 
   return (
-    <CardFrame>
-      <h2 className="text-2xl font-semibold tracking-tight text-balance">
-        {t(
-          "{count, plural, one {Who runs your new school?} other {Who runs each of your # new schools?}}",
-          { count },
-        )}
-      </h2>
-      {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the page. */}
-      <LearnLink className={buttonVariants({ size: "xl" })} href={getInviteLeadersPath()}>
-        {t({ description: "Emails an invitation to one person.", message: "Invite" })}
-      </LearnLink>
-    </CardFrame>
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          <EnterLink href={ADD_SCHOOLS_PATH} size="lg">
+            {t("Add schools")}
+          </EnterLink>
+        }
+        picture={getKindPicture("school")}
+        title={t("Which schools are yours?")}
+      />
+    </CoverShelf>
   );
 }
 
-/** An empty town picks its schools right here. */
-async function FirstSchools({ townId }: { townId: string }) {
-  const [t, choices] = await Promise.all([getExtracted(), getTownChoices(townId)]);
+/** Who runs the first school that owes its attendance, so its town calls from the day itself. */
+async function readLeaderToCall(
+  schools: Town | null,
+): Promise<Partial<Record<string, LeaderToCall>>> {
+  const asOf = Date.parse(schools?.asOf ?? "");
 
-  return (
-    choices.status === "ready" && (
-      <PageSection className="gap-5">
-        <PageSectionTitle>{t("Which schools are yours?")}</PageSectionTitle>
-        <PickSchools first={choices.data} townId={townId} />
-      </PageSection>
-    )
+  const late = schools?.schools.find(
+    ({ lateAt, start }) => start === "ready" && lateAt !== null && Date.parse(lateAt) <= asOf,
   );
+
+  const answer = late ? await getTownSchool(late.id) : null;
+  const leaders = answer?.status === "ready" ? (answer.data.school.leaders ?? []) : [];
+  const leader = leaders.find(({ phone }) => phone !== null);
+
+  return late && leader?.phone
+    ? { [late.id]: { name: leader.name, phone: leader.phone, phoneShown: leader.phoneShown } }
+    : {};
 }
 
 /** What a town's office opens every morning, from the day it has no school. */
-export function TownDay({
+export async function TownDay({
   schools,
   start,
   tests,
@@ -121,19 +128,31 @@ export function TownDay({
     return <TownFirstStep confirmed={start.confirmed} />;
   }
 
+  if (start?.confirmed === "yes" && !start.hasSchools) {
+    return (
+      <>
+        <FirstSchools />
+        <SchoolCards schools={NO_SCHOOLS} />
+      </>
+    );
+  }
+
+  const isConfirmed = start?.confirmed === "yes";
   const uninvited = (start?.waiting ?? []).filter(({ invited, isAsked }) => !invited && !isAsked);
-
   const saidYes = (start?.asks ?? []).flatMap(({ by, ...ask }) => (by ? [{ ...ask, by }] : []));
-  const asks = (start?.asks ?? []).filter(({ by }) => !by);
 
+  // Somebody said they run a school, and only this office knows: nobody there sees a thing until it answers.
   return (
     <>
       {saidYes.length > 0 && <SaidYesSchools schools={saidYes} townId={townId} />}
-      {start?.confirmed === "yes" && uninvited.length > 0 && <ToInvite count={uninvited.length} />}
-      {tests && <TownTests {...tests} />}
-      {schools && <TownSchools town={schools} uninvitedIds={uninvited.map(({ id }) => id)} />}
-      {asks.length > 0 && <AskedSchools asks={asks} />}
-      {start?.confirmed === "yes" && !start.hasSchools && <FirstSchools townId={townId} />}
+      <TownCovers
+        asOf={schools?.asOf ?? new Date().toISOString()}
+        leaderOf={await readLeaderToCall(schools)}
+        schools={schools?.schools ?? NO_SCHOOLS}
+        tests={tests}
+        uninvitedIds={isConfirmed ? uninvited.map(({ id }) => id) : NO_IDS}
+      />
+      <SchoolCards schools={schools?.schools ?? NO_SCHOOLS} />
     </>
   );
 }

@@ -68,7 +68,7 @@ export function OwnWorkSheet({
       canSave={make === "writing" || accepts.length > 0}
       onClose={onClose}
       onSubmit={onClose}
-      title={t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+      title={t({ description: "Opens what can be changed.", message: "Change it" })}
     >
       <TextField
         autoComplete="off"

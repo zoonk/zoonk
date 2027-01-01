@@ -1,17 +1,21 @@
 "use client";
 
 import { getSchoolSubject } from "@/lib/school-subject";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { CommandItem } from "@zoonk/ui/components/command";
-import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
-import { BookOpenIcon, CalendarPlusIcon, ChevronRightIcon, PresentationIcon } from "lucide-react";
+import { BookOpenIcon, CalendarPlusIcon, ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ItemCode } from "../library/item-code";
+import { ClassCircle } from "../look/class-circle";
 import { useRoleName } from "../people/role-name";
 import { type SearchRow } from "./build-groups";
+
+/** Who, a person or a class, is a circle. What is an icon. */
+const WHO = 28;
 
 /** A phone has no room for a row's detail beside its name, so it goes under it there. */
 function RowText({ children, detail }: { children: React.ReactNode; detail?: string }) {
@@ -30,7 +34,7 @@ function RowText({ children, detail }: { children: React.ReactNode; detail?: str
 function PersonText({ person }: { person: Extract<SearchRow, { kind: "person" }>["person"] }) {
   const t = useExtracted();
   const nameRole = useRoleName();
-  const { children, classes, family, hasLeft, name, roles } = person;
+  const { children, classes, family, hasLeft, id, name, roles } = person;
 
   const detail = [
     family,
@@ -43,8 +47,8 @@ function PersonText({ person }: { person: Extract<SearchRow, { kind: "person" }>
   return (
     <>
       {/* From `sm`, an icon's room, so names line up with every other row's. */}
-      <span className="flex shrink-0 sm:-mx-1">
-        <PersonAvatar person={{ name }} />
+      <span className="flex shrink-0 sm:-mx-1.5">
+        <PersonFace isNamed person={{ id, name }} size={WHO} />
       </span>
       <RowText detail={detail.filter(Boolean).join(", ")}>{name}</RowText>
     </>
@@ -98,7 +102,9 @@ function RowContent({ row }: { row: SearchRow }) {
   if (row.kind === "class") {
     return (
       <>
-        <PresentationIcon aria-hidden="true" />
+        <span className="flex shrink-0 sm:-mx-1.5">
+          <ClassCircle isNamed name={row.name} size={WHO} />
+        </span>
         <RowText>{row.name}</RowText>
       </>
     );

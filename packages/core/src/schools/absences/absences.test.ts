@@ -32,7 +32,7 @@ import { toJson } from "../work/to-json";
 import { readStory } from "./absence-story";
 import { announceAbsence, takeBackAbsence } from "./announce-absence";
 import { seeAbsences } from "./list-absences";
-import { callFamily, sayWhereTheyAre, sayWhoAnswered } from "./look-for-child";
+import { callFamily, sayNoAnswer, sayWhatTheySaid, sayWhereTheyAre } from "./look-for-child";
 import { seeSaidAway } from "./said-away";
 import { seeAlarms } from "./see-alarms";
 import { noteFamilyWords } from "./settle-absence";
@@ -596,10 +596,21 @@ describe("an absence nobody explained", () => {
 
     const [waiting] = await desk();
     const { absenceId = "", personId = "" } = waiting ?? {};
-    await world.as("office", () => changeSchool(callFamily, { absenceId, personId }));
+
+    await world.as("office", () =>
+      changeSchool(callFamily, { absenceId, adultId: motherId, personId }),
+    );
 
     await expect(look(mail.sent[0])).resolves.toMatchObject({
       data: { calledBy: "Olga Rossi", state: "alarm" },
+    });
+
+    await world.as("office", () =>
+      changeSchool(sayNoAnswer, { absenceId, adultId: motherId, personId }),
+    );
+
+    await expect(look(mail.sent[0])).resolves.toMatchObject({
+      data: { calledBy: null, state: "alarm" },
     });
   });
 
@@ -872,7 +883,12 @@ describe("an absence nobody explained", () => {
 
       await expect(
         world.as("office", () =>
-          changeSchool(sayWhoAnswered, { absenceId, adultId: father?.id ?? "", personId }),
+          changeSchool(sayWhatTheySaid, {
+            absenceId,
+            adultId: father?.id ?? "",
+            personId,
+            said: "unknown",
+          }),
         ),
       ).resolves.toMatchObject({ status: "ready" });
 
@@ -1464,6 +1480,158 @@ describe("an absence nobody explained", () => {
     const { students } = await see();
     return students.find(({ personId }) => personId === world.home.personId);
   };
+
+  const findCase = async () => {
+    const [waiting] = await desk();
+    return { absenceId: waiting?.absenceId ?? "", personId: waiting?.personId ?? "" };
+  };
+
+  const seeAlarm = async () => {
+    const seen = await world.as("principal", () =>
+      askSchool(seeAlarms, { schoolId: world.home.schoolId }),
+    );
+
+    return seen.status === "ready" ? seen.data.alarms : [];
+  };
+
+  const readAs = (who: "counselor" | "office") =>
+    world.as(who, () => askSchool(seeAbsences, { schoolId: world.home.schoolId }));
+
+  const call = async (adultId = motherId) => {
+    const absence = await findCase();
+    return world.as("office", () => changeSchool(callFamily, { ...absence, adultId }));
+  };
+
+  const rangOut = async () => {
+    const absence = await findCase();
+
+    return world.as("office", () => changeSchool(sayNoAnswer, { ...absence, adultId: motherId }));
+  };
+
+  type Said = "later" | "sick" | "unknown";
+
+  const heard = async (said: Said, as: "homeroom" | "office" = "office") => {
+    const absence = await findCase();
+
+    return world.as(as, () =>
+      changeSchool(sayWhatTheySaid, { ...absence, adultId: motherId, said }),
+    );
+  };
+
+  describe("when the school calls the family", () => {
+    it("never raises an alarm for a phone that rang out, and says who tried", async () => {
+      await addPhone();
+      await sayAway("unexcused");
+      await call();
+
+      await expect(desk()).resolves.toMatchObject([
+        { calling: { adultId: motherId, isYou: true, name: "Olga Rossi" } },
+      ]);
+
+      await expect(rangOut()).resolves.toMatchObject({ status: "ready" });
+
+      await expect(desk()).resolves.toMatchObject([
+        {
+          calling: null,
+          phones: [{ last: { at: DONE.toISOString(), by: "Olga Rossi", how: "noAnswer" } }],
+          state: "waiting",
+        },
+      ]);
+
+      await expect(seeAlarm()).resolves.toStrictEqual([]);
+    });
+
+    it("raises the alarm when they don't know, for everyone who answers for the school", async () => {
+      await sayAway("unexcused");
+      await call();
+
+      await expect(heard("unknown", "homeroom")).resolves.toStrictEqual({ status: "notFound" });
+      await expect(seeAlarm()).resolves.toStrictEqual([]);
+
+      await expect(heard("unknown")).resolves.toStrictEqual({
+        data: { isAlarm: true },
+        status: "ready",
+      });
+
+      await expect(seeAlarm()).resolves.toMatchObject([{ isTaken: false }]);
+
+      const { alarmed } = await lookAgain();
+
+      expect(alarmed).toStrictEqual([world.staffId("office")]);
+
+      // The father doesn't know either: it's the same alarm, and no other answer ends it.
+      await expect(heard("unknown")).resolves.toMatchObject({ status: "ready" });
+      await expect(heard("sick")).resolves.toMatchObject({ reason: "isAlarm" });
+
+      const { absences } = await readAll();
+      const steps = readStory(absences[0]?.story).map(({ step }) => step);
+
+      expect(absences).toMatchObject([{ state: "alarm" }]);
+      expect(steps.filter((step) => step === "alarm")).toHaveLength(1);
+    });
+
+    it("rings for everyone again five minutes after a call nobody answered", async () => {
+      await sayAway("unexcused");
+      await heard("unknown");
+      await work();
+      await call();
+      await rangOut();
+
+      await expect(seeAlarm()).resolves.toMatchObject([{ isTaken: false }]);
+
+      wait(5 * MINUTE);
+      const { alarmed } = await lookAgain();
+
+      expect(alarmed).toHaveLength(4);
+    });
+
+    it("excuses the day of a child who's sick, also after words nobody had read yet", async () => {
+      await send();
+      await answer(mail.sent[0], null, "She has a fever");
+
+      await expect(desk()).resolves.toMatchObject([{ state: "toRead" }]);
+
+      await expect(heard("sick")).resolves.toMatchObject({ data: { isAlarm: false } });
+
+      await expect(desk()).resolves.toStrictEqual([]);
+
+      await expect(readAll()).resolves.toMatchObject({
+        absences: [{ reason: "sick", state: "announced" }],
+        marks: [{ code: "excused" }],
+      });
+    });
+
+    it("goes on waiting for a child who's on the way", async () => {
+      await sayAway("unexcused");
+      await heard("later");
+
+      await expect(desk()).resolves.toMatchObject([{ state: "later" }]);
+      await expect(readAll()).resolves.toMatchObject({ marks: [{ code: "unexcused" }] });
+    });
+
+    it("settles a day that's over by why, and never looks for a child because of it", async () => {
+      await sayAway("unexcused");
+      wait(DAY);
+
+      await expect(heard("unknown")).resolves.toMatchObject({ reason: "wrongDays" });
+      await expect(heard("later")).resolves.toMatchObject({ reason: "wrongDays" });
+      await expect(heard("sick")).resolves.toMatchObject({ status: "ready" });
+      await expect(desk()).resolves.toStrictEqual([]);
+    });
+
+    it("writes down nobody who doesn't hear about this child", async () => {
+      await sayAway("unexcused");
+
+      await expect(call(world.staffId("office"))).resolves.toMatchObject({ reason: "notFound" });
+    });
+
+    it("offers no answer to whoever may only read who's away", async () => {
+      await sayAway("unexcused");
+
+      await expect(readAs("office")).resolves.toMatchObject({ data: { mayAnswer: true } });
+      await expect(readAs("counselor")).resolves.toMatchObject({ data: { mayAnswer: false } });
+    });
+  });
 
   describe("when a family phones the office", () => {
     it("starts the attendance with what it wrote, and asks no family where their child is", async () => {

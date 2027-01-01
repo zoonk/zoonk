@@ -4,7 +4,7 @@ import { MARKS_KINDS } from "../messages/message-asks";
 import { satElsewhere } from "../rounds/sat-elsewhere";
 import { ASKED, WROTE } from "../safety/ask-reasons";
 import { type SchoolArea } from "./areas";
-import { type Grant } from "./grants";
+import { type Grant, isOfSchool } from "./grants";
 import { openOn } from "./school-day";
 import { type SchoolFacts } from "./school-facts";
 
@@ -20,7 +20,9 @@ type Scope = {
   /** The students they may see one by one: their own children, themselves, or one they help. */
   personIds: string[];
   recipients: Extract<Grant, { audience: "recipient" }>[];
+  /** The ones where they have the whole school. */
   schoolIds: string[];
+  /** The ones where anything gives them this area, for what's shown to everybody who has it there. */
   schools: readonly SchoolFacts[];
   /** Who they are on the staff. */
   staffIds: string[];
@@ -65,7 +67,7 @@ export function toScope({
     ],
     recipients: grants.filter((grant) => grant.audience === "recipient"),
     schoolIds: staff.flatMap((reach) => (reach.kind === "school" ? reach.schoolIds : [])),
-    schools,
+    schools: schools.filter(({ id }) => grants.some((grant) => isOfSchool(grant, id))),
     staffIds: grants.flatMap((grant) => (grant.audience === "staff" ? [grant.personId] : [])),
     studentIds: grants.flatMap((grant) => (grant.audience === "student" ? [grant.personId] : [])),
     subjects: staff.flatMap((reach) =>

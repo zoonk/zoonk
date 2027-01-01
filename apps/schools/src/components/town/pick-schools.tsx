@@ -1,7 +1,7 @@
 "use client";
 
 import { addTownSchoolsAction } from "@/lib/town-actions";
-import { getInviteLeadersPath } from "@/lib/town-paths";
+import { SCHOOLS_PATH, getInviteLeadersPath } from "@/lib/town-paths";
 import { useChange } from "@/lib/use-change";
 import { type TownChoices } from "@zoonk/core/schools/town/find-schools";
 import {
@@ -126,7 +126,7 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
             );
           }
 
-          router.push(added > 0 ? getInviteLeadersPath() : "/today");
+          router.push(added > 0 ? getInviteLeadersPath() : SCHOOLS_PATH);
         },
       },
     );

@@ -129,6 +129,30 @@ describe("the people of a school", () => {
     expect(seen).toMatchObject({ data: { counts: { students: 2 } } });
   });
 
+  it("lists one class at a time, with the adults of its students and nobody else's", async () => {
+    const { classId, schoolId } = world.home;
+
+    const ofClass = (kind: "families" | "students", inClass = classId) =>
+      world.as("office", () => askSchool(listPeople, { classId: inClass, kind, schoolId }));
+
+    await expect(ofClass("students")).resolves.toMatchObject({
+      data: {
+        counts: { families: 2, students: 2 },
+        people: [{ name: "Ben Ito" }, { name: "Ava Moss" }],
+      },
+    });
+
+    await expect(ofClass("families")).resolves.toMatchObject({
+      data: { people: [{ name: "Frank Moss" }, { name: "Maya Moss" }] },
+    });
+
+    const { classId: other } = world.homeElsewhere;
+
+    await expect(ofClass("students", other)).resolves.toMatchObject({
+      data: { counts: { families: 0 }, people: [{ name: "Noah Reyes" }] },
+    });
+  });
+
   it("lets one child leave on a Wednesday and another arrive, and loses nothing", async () => {
     const { classId, personId, schoolId } = world.home;
     const [first] = await readEnrollments(world, personId);

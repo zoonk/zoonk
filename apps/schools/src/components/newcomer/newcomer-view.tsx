@@ -85,7 +85,6 @@ export function NewcomerView({
         <CoverShelf>
           <SchoolCover
             actions={
-              // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
               <EnterButton onClick={() => setIsSeating(true)} size="lg">
                 {t({
                   description: "[button] Opens the class, to pick one student.",

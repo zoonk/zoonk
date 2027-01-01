@@ -68,6 +68,8 @@ export const listPeople = defineSchoolList({
   area: "people",
   from: ({ schoolId }) => ({ school: schoolId }),
   input: z.strictObject({
+    /** Only this class's students, or the adults of its students. */
+    classId: uuidSchema().optional(),
     kind: z.enum(["families", "staff", "students"]),
     query: z.string().trim().max(MAX_QUERY).default(""),
     schoolId: uuidSchema(),
@@ -79,11 +81,12 @@ export const listPeople = defineSchoolList({
     hasMore: z.boolean(),
     people: z.array(personSchema),
   }),
-  run: async ({ now, reach, schools }, { kind, query, skip }) => {
+  run: async ({ now, reach, schools }, { classId, kind, query, skip }) => {
     const [{ timeZone } = { timeZone: "UTC" }] = schools;
 
     // From the day they're put in a class, which for next year is before its first day.
     const enrolled = {
+      ...(classId && { classId }),
       OR: [{ endsOn: { isNull: true } }, { endsOn: { gte: getSchoolDay({ now, timeZone }) } }],
     } satisfies Filter<"enrollments">;
 
@@ -91,10 +94,15 @@ export const listPeople = defineSchoolList({
     const found = { ...matches(query), ...isOne };
 
     // Who left is found by name, and isn't in the list.
-    const students = { ...found, enrollments: query ? true : enrolled };
+    const students = { ...found, enrollments: query && !classId ? true : enrolled };
 
     const staff = { ...found, roles: liveRole(now) };
-    const parents = { adult: { ...hasWords(query), ...isOne }, child: isOne };
+
+    const parents = {
+      adult: { ...hasWords(query), ...isOne },
+      child: { ...isOne, ...(classId && { enrollments: enrolled }) },
+    };
+
     const { guardians, schoolPeople } = tables;
     const [school] = schools;
 

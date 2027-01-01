@@ -123,10 +123,9 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
         {draft ? (
           <SchoolCover
             actions={
-              // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
               <EnterLink href={getTestPath(draft.id)} size="lg">
                 {t({
-                  description: "[button] Goes back to a test its teacher is still making.",
+                  description: "Goes back to a test its teacher is still making.",
                   message: "Go on",
                 })}
               </EnterLink>
@@ -138,7 +137,6 @@ export function GiveTest({ classSubjectId, menu }: { classSubjectId: string; men
         ) : (
           <SchoolCover
             actions={
-              // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
               <EnterButton
                 busy={pending}
                 onClick={() => (hasLessons ? make({ title }) : makeOwn())}

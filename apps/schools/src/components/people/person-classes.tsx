@@ -18,7 +18,7 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate, useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
@@ -207,17 +207,20 @@ function PlaceGrade({
 export function PersonClasses({
   classes,
   person,
+  startsWith,
   timeZone,
 }: {
   classes: ClassChoice[];
   person: SeenPerson;
+  /** The question they came to answer. */
+  startsWith: "leave" | "move" | null;
   /** The school's. */
   timeZone: string;
 }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const today = useTodayInZone(timeZone);
-  const [open, setOpen] = useState<"leave" | "move" | null>(null);
+  const [open, setOpen] = useState<"leave" | "move" | null>(startsWith);
   const now = findPlace(person.enrollments, today);
 
   const toSpan = ({ endsOn, startsOn }: Place) => {
@@ -232,7 +235,6 @@ export function PersonClasses({
 
   return (
     <PageSection>
-      <PageSectionTitle>{t("Class")}</PageSectionTitle>
       {person.enrollments.length > 0 && (
         <ListGroup>
           {person.enrollments.map((row) => (

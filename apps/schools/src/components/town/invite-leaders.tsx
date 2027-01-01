@@ -1,6 +1,7 @@
 "use client";
 
 import { addTownSchoolsAction, inviteTownLeadersAction } from "@/lib/town-actions";
+import { SCHOOLS_PATH } from "@/lib/town-paths";
 import { useChange } from "@/lib/use-change";
 import { showCode } from "@zoonk/core/schools/keys/key-code";
 import { type TownInvited } from "@zoonk/core/schools/town/invite-leaders";
@@ -16,7 +17,9 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { CardsToPrint } from "../invite/invitation-cards";
 import { EMAIL } from "../invite/invite-staff";
-import { LeaderRow, type WaitingSchool } from "./leader-row";
+import { Pager } from "../look/pager";
+import { ThingHead } from "../look/thing-head";
+import { LeaderForm, LeaderRow, type WaitingSchool } from "./leader-row";
 import { type TypedLeader, readPastedLeaders } from "./pasted-leaders";
 
 /** As many as the server takes in a few seconds, so a town of hundreds sees them go. */
@@ -115,8 +118,11 @@ function useSayUnplaced() {
   };
 }
 
+/** Nobody was invited to it, nor is anybody deciding if it's the town's. */
+const isOpen = ({ invited, isAsked }: WaitingSchool) => !invited && !isAsked;
+
 /**
- * Who runs each school nobody is in yet, filled in one by one or pasted from a spreadsheet, and invited all at once.
+ * Who runs each school nobody is in yet, asked of one school at a time or pasted from a spreadsheet into all of them.
  * The rest of each school is its principal's to bring.
  */
 export function InviteLeaders({
@@ -135,6 +141,12 @@ export function InviteLeaders({
   const router = useRouter();
   const sayUnplaced = useSayUnplaced();
   const [typed, setTyped] = useState<ReadonlyMap<string, TypedLeader>>(new Map());
+  const [isTable, setIsTable] = useState(false);
+
+  const [atId, setAtId] = useState(
+    only ?? schools.find((school) => isOpen(school))?.id ?? schools[0]?.id,
+  );
+
   const [sentSoFar, setSentSoFar] = useState(0);
   const [printing, setPrinting] = useState<readonly TownInvited[] | null>(null);
 
@@ -143,6 +155,13 @@ export function InviteLeaders({
   });
 
   const shown = only ? schools.filter(({ id }) => id === only) : schools;
+  const at = Math.max(
+    0,
+    shown.findIndex(({ id }) => id === atId),
+  );
+
+  const asked = shown[at];
+  const after = [...shown.slice(at + 1), ...shown.slice(0, at)];
   const leaderOf = (school: WaitingSchool) => typed.get(school.id) ?? toKnown(school);
   const onPaper = shown.flatMap((school) => toPrint(school));
 
@@ -179,8 +198,17 @@ export function InviteLeaders({
           );
         }
 
-        if (only && emailed > 0) {
-          router.push("/today");
+        if (failed.length > 0 || skipped.length > 0) {
+          return;
+        }
+
+        const sentIds = new Set(ready.map(({ schoolId }) => schoolId));
+        const next = after.find((school) => isOpen(school) && !sentIds.has(school.id));
+
+        if (next && !isTable) {
+          setAtId(next.id);
+        } else if (emailed > 0) {
+          router.push(SCHOOLS_PATH);
         }
       },
     });
@@ -207,21 +235,62 @@ export function InviteLeaders({
     return true;
   }
 
+  const write = (school: WaitingSchool) => (leader: TypedLeader) =>
+    setTyped(new Map([...typed, [school.id, leader]]));
+
   return (
     <>
-      <ListGroup>
-        {shown.map((school) => (
-          <LeaderRow
-            key={school.id}
-            leader={leaderOf(school)}
-            onAsk={ask}
-            onChange={(leader) => setTyped(new Map([...typed, [school.id, leader]]))}
-            onPaste={(text) => paste(school.id, text)}
-            pending={pending}
-            school={school}
-          />
-        ))}
-      </ListGroup>
+      {isTable ? (
+        <div className="flex flex-col gap-6">
+          <ThingHead title={t("Who runs each school?")} />
+          <ListGroup>
+            {shown.map((school) => (
+              <LeaderRow
+                key={school.id}
+                leader={leaderOf(school)}
+                onAsk={ask}
+                onChange={write(school)}
+                onPaste={(text) => paste(school.id, text)}
+                pending={pending}
+                school={school}
+              />
+            ))}
+          </ListGroup>
+        </div>
+      ) : (
+        asked && (
+          <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+            <Pager
+              className="-mb-3 self-end"
+              current={at + 1}
+              of={shown.length}
+              open={{ onClick: () => setAtId(after[0]?.id) }}
+            />
+            <LeaderForm
+              key={asked.id}
+              leader={leaderOf(asked)}
+              onAsk={ask}
+              onChange={write(asked)}
+              pending={pending}
+              school={asked}
+            />
+            {shown.length > 1 && (
+              <Button
+                className="-ms-3 self-start"
+                onClick={() => setIsTable(true)}
+                type="button"
+                variant="ghost"
+              >
+                {t({
+                  description:
+                    "[button] Opens a table of a town's schools, where the office pastes every principal from a spreadsheet.",
+                  message: "Paste everybody at once",
+                })}
+              </Button>
+            )}
+          </div>
+        )
+      )}
       <BottomBar>
         <BottomBarActions
           secondary={
@@ -252,7 +321,8 @@ export function InviteLeaders({
             {pending && ready.length > AT_ONCE
               ? t("{sent, number} of {all, number}", { all: ready.length, sent: sentSoFar })
               : t("{count, plural, =0 {Invite} one {Invite # person} other {Invite # people}}", {
-                  count: ready.length,
+                  // One school on the page says whom by itself.
+                  count: isTable || ready.length > 1 ? ready.length : 0,
                 })}
           </Button>
         </BottomBarActions>

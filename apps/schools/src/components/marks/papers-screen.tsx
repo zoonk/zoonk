@@ -60,8 +60,8 @@ export function PapersScreen({
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
-  const { classId, closedTerms, facts } = papers;
-  const { className, languages, students, terms } = facts;
+  const { classId, facts } = papers;
+  const { className, languages, students } = facts;
 
   const { withGrades, isYearly, termKey: first } = paperTerm({ firstTerm, papers });
   const [picked, setPicked] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export function PapersScreen({
   const [isPrinting, setIsPrinting] = useState(false);
   const student = students[index];
   const back = { href: getReportsPath({ classId, termKey: firstTerm }), label: t("Report cards") };
-  const isWholeYear = closedTerms.length === terms.length;
+  const isWholeYear = termKey === WHOLE_YEAR;
 
   if (!student) {
     return (
@@ -117,7 +117,7 @@ export function PapersScreen({
         </Button>
       }
       back={back}
-      bar={<YearBar isWholeYear={isWholeYear} papers={papers} />}
+      bar={<YearBar onReview={isWholeYear ? null : () => setPicked(WHOLE_YEAR)} papers={papers} />}
       action={
         !isYearly && (
           <NativeSelect
@@ -138,7 +138,7 @@ export function PapersScreen({
       title={words.reportCard}
     >
       <YearLeft papers={papers} words={words} />
-      {papers.year.mayClose && papers.year.isClosed && (
+      {isWholeYear && papers.year.mayClose && papers.year.isClosed && (
         <TalkFirst
           onPick={(id) => setIndex(students.findIndex((one) => one.enrollmentId === id))}
           students={students.filter(({ enrollmentId }) =>

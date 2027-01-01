@@ -3,16 +3,14 @@ import { SignInGate } from "@/components/app/sign-in-gate";
 import { readSource } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { TownView } from "@/components/results/town-view";
-import { TestRows } from "@/components/today/town-tests";
 import { LetGoButton } from "@/components/town/let-go-button";
-import { SchoolClasses } from "@/components/town/school-classes";
-import { SchoolLeaders } from "@/components/town/school-leaders";
+import { SchoolClasses, SchoolHead, SchoolTests } from "@/components/town/school-page-parts";
 import { UnopenedSchool } from "@/components/town/unopened-school";
 import { TrainingHours } from "@/components/training/training-hours";
 import { canAddSchools } from "@/lib/can-open";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { getTownSchoolPath } from "@/lib/town-paths";
+import { SCHOOLS_PATH, getTownSchoolPath } from "@/lib/town-paths";
 import { getTownResults } from "@zoonk/core/schools/results/get-results";
 import { getTownSchoolTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getMyAreas } from "@zoonk/core/schools/schools/my-schools";
@@ -41,7 +39,7 @@ async function Tests({ insideId, townId }: Of) {
     tests.length > 0 && (
       <PageSection>
         <PageSectionTitle>{t("Tests")}</PageSectionTitle>
-        <TestRows tests={tests} />
+        <SchoolTests tests={tests} />
       </PageSection>
     )
   );
@@ -91,7 +89,10 @@ async function School({ params, searchParams }: Props) {
 
   if (unopened) {
     return (
-      <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={unopened.school.name}>
+      <PlaceChildPage
+        back={{ href: SCHOOLS_PATH, label: t("Schools") }}
+        title={unopened.school.name}
+      >
         <div className="flex flex-col gap-10">
           <UnopenedSchool school={unopened.school} />
           <LetGoButton isEmpty {...unopened} />
@@ -109,12 +110,12 @@ async function School({ params, searchParams }: Props) {
   const of = { insideId, townId };
 
   return (
-    <PlaceChildPage back={{ href: "/today", label: t("Today") }} title={school.name}>
-      <div className="flex flex-col gap-12">
-        <div className="flex flex-col gap-8">
-          {school.leaders && <SchoolLeaders leaders={school.leaders} />}
-          <SchoolClasses school={school} />
-        </div>
+    <PlaceChildPage
+      back={{ href: SCHOOLS_PATH, label: t("Schools") }}
+      header={<SchoolHead crest={school} leaders={school.leaders} name={school.name} />}
+    >
+      <div className="flex flex-col gap-10">
+        <SchoolClasses school={school} />
         <Suspense fallback={null}>
           <Tests {...of} />
         </Suspense>
@@ -122,7 +123,7 @@ async function School({ params, searchParams }: Props) {
           <Results {...of} searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={null}>
-          <TrainingHours schoolId={insideId} />
+          <TrainingHours isPart schoolId={insideId} />
         </Suspense>
         {canAddSchools(areas) && <LetGoButton isEmpty={false} school={school} townId={townId} />}
       </div>
@@ -134,7 +135,7 @@ export default async function TownSchoolPage(props: Props) {
   const t = await getExtracted();
 
   return (
-    <ListPage back={{ href: "/today", label: t("Today") }}>
+    <ListPage back={{ href: SCHOOLS_PATH, label: t("Schools") }}>
       <School {...props} />
     </ListPage>
   );

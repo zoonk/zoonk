@@ -136,9 +136,9 @@ export async function besideSchools<T>(
   run: (tx: TransactionClient) => Promise<T>,
 ): Promise<T> {
   const [named] = (
-    await client.execute<{ admits: string; id: string; ids: string; keeps: string }>(sql`
+    await client.execute<{ admits: string | null; id: string; ids: string; keeps: string }>(sql`
     SELECT current_setting('app.school_id') AS id, current_setting('app.school_ids') AS ids,
-      current_setting('app.keeps_records') AS keeps, current_setting('app.admits_students') AS admits,
+      current_setting('app.keeps_records') AS keeps, current_setting('app.admits_students', true) AS admits,
       set_config('role', 'none', true)`)
   ).rows;
 

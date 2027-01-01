@@ -2,6 +2,8 @@ import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { listSkillPictures } from "../../library/skills/list-skill-pictures";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { byClassAndName } from "../classes/class-order";
@@ -27,14 +29,15 @@ const MOST_SKILLS = 40;
 export const seeResultSkills = defineSchoolRead({
   area: "results",
   complete: async ({ skills, ...seen }) => {
-    const rows = await getSkillNameRows(toIdKey(skills.map(({ skillId }) => skillId)));
+    const ids = toIdKey(skills.map(({ skillId }) => skillId));
+    const [rows, pictures] = await Promise.all([getSkillNameRows(ids), listSkillPictures(ids)]);
     const names = new Map(rows.map(({ id, name }) => [id, name]));
 
     return {
       ...seen,
       skills: skills.flatMap((skill) => {
         const name = names.get(skill.skillId);
-        return name ? [{ ...skill, name }] : [];
+        return name ? [{ ...skill, name, picture: pictures.get(skill.skillId) ?? null }] : [];
       }),
     };
   },
@@ -48,7 +51,14 @@ export const seeResultSkills = defineSchoolRead({
     /** How they write, point by point. */
     points: z.array(pointSchema),
     skills: z.array(
-      z.object({ name: z.string(), share: z.number(), skillId: z.string(), students: z.int() }),
+      z.object({
+        name: z.string(),
+        /** Of a lesson that teaches it. */
+        picture: lessonIconSchema,
+        share: z.number(),
+        skillId: z.string(),
+        students: z.int(),
+      }),
     ),
   }),
   run: async ({ db, may, now, school }, { gradeKey, subjectKey, termKey }) => {
@@ -98,6 +108,7 @@ export const seeResultSkills = defineSchoolRead({
         .filter(({ students }) => students >= FEWEST_STUDENTS)
         .map(({ count, right, skillId, students }) => ({
           name: "",
+          picture: null,
           share: right / count,
           skillId,
           students,
@@ -121,7 +132,7 @@ export const seeStuckStudents = defineSchoolRead({
   input: square.extend({ skillId: uuidSchema() }),
   name: "seeStuckStudents",
   needsLessons: true,
-  output: z.object({ students: z.array(studentRowSchema) }),
+  output: z.object({ students: z.array(studentRowSchema.extend({ classId: z.string() })) }),
   run: async ({ db, may, now, school }, { gradeKey, skillId, subjectKey, termKey }) => {
     const year = await readResultsYear({ db, now, school });
     const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
@@ -157,7 +168,7 @@ export const seeStuckStudents = defineSchoolRead({
         kind: "main",
         personId: { in: stuck.map(({ personId }) => personId) },
       },
-      with: { person: true, schoolClass: { columns: { name: true } } },
+      with: { person: true, schoolClass: { columns: { id: true, name: true } } },
     });
 
     const day = getSchoolDay({ now, timeZone: school.timeZone });
@@ -165,6 +176,7 @@ export const seeStuckStudents = defineSchoolRead({
     return {
       students: pickPlacesNow(enrollments, day)
         .map(({ person, personId, schoolClass }) => ({
+          classId: schoolClass.id,
           className: schoolClass.name,
           initials: getInitials(person),
           name: getFullName(person),

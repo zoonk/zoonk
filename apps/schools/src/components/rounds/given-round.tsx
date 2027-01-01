@@ -1,18 +1,23 @@
 "use client";
 
+import { KindPicture } from "@/components/look/picture";
+import { ThingHead } from "@/components/look/thing-head";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { BottomBar } from "@zoonk/ui/components/bottom-bar";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { useTestDays } from "../tests/use-test-days";
-import { ClassesDone, ClassesLeft } from "./round-classes";
+import { RoundClasses } from "./round-classes";
+import { useTookIt } from "./round-covers";
 import { GivenRoundMenu } from "./round-menu";
-import { useClassesDone } from "./use-classes-done";
+import { RoundTestsSheet } from "./round-tests-sheet";
 import { WrongKeys } from "./wrong-keys";
 
 type Progress = NonNullable<RoundPage["progress"]>;
 
-/** How many classes gave it, then the ones that still have to and who teaches them. Never how anyone did. */
+/** How many classes took it, which ones, and what it asked. */
 export function GivenRound({
   back,
   page,
@@ -20,11 +25,13 @@ export function GivenRound({
   back: { href: string; label: string };
   page: RoundPage & { progress: Progress };
 }) {
+  const t = useExtracted();
   const showDays = useTestDays();
-  const sayDone = useClassesDone();
+  const sayTook = useTookIt();
+  const [isOpen, setIsOpen] = useState(false);
 
   const {
-    progress: { done, of },
+    progress,
     round: { firstDay, isOver, lastDay, title, today },
   } = page;
 
@@ -32,18 +39,32 @@ export function GivenRound({
     <PlaceChildPage
       actions={<GivenRoundMenu page={page} />}
       back={back}
-      subtitle={!isOver && lastDay && showDays({ day: lastDay, opensOn: firstDay, today })}
-      title={title}
+      bar={
+        <BottomBar>
+          <EnterButton onClick={() => setIsOpen(true)} type="button">
+            {t({
+              description: "[button] Opens the questions of a test classes are taking.",
+              message: "See the questions",
+            })}
+          </EnterButton>
+        </BottomBar>
+      }
+      header={
+        <ThingHead
+          art={<KindPicture className="size-full" kind="test" />}
+          line={[
+            sayTook(progress),
+            !isOver && lastDay && showDays({ day: lastDay, opensOn: firstDay, today }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          title={title}
+        />
+      }
     >
-      <div className="flex flex-col gap-3">
-        <BigQuantity>{sayDone({ done, of })}</BigQuantity>
-        <Meter>
-          <MeterFill className="bg-success" share={of > 0 ? done / of : 0} />
-        </Meter>
-      </div>
       <WrongKeys keys={page.keysToCheck} />
-      <ClassesLeft page={page} />
-      <ClassesDone page={page} />
+      <RoundClasses page={page} />
+      {isOpen && <RoundTestsSheet onClose={() => setIsOpen(false)} page={page} />}
     </PlaceChildPage>
   );
 }

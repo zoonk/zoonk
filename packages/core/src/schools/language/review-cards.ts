@@ -55,7 +55,10 @@ export function reviewCards({
         (row) => row.key !== line.key && row.translation !== line.translation,
       );
 
-      const choices = options(line.sentence, others.map((row) => row.sentence));
+      const choices = options(
+        line.sentence,
+        others.map((row) => row.sentence),
+      );
 
       if (choices.length > 1) {
         used.add(line.key);

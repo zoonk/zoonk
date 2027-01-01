@@ -53,7 +53,6 @@ export function MostMissed({ assignmentId, test }: { assignmentId: string; test:
             {words}
           </SchoolLink>
         ) : (
-          // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
           <EnterLink {...teach}>{words}</EnterLink>
         ))
       }

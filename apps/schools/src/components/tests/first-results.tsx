@@ -66,7 +66,6 @@ export function FirstResults({ test }: { test: TestPage }) {
         <CoverShelf>
           <SchoolCover
             actions={
-              // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
               <EnterLink
                 href={getTeachAgainPath({ classId, classSubjectId, ...needs })}
                 link={SchoolLink}

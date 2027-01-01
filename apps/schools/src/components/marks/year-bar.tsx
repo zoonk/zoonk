@@ -2,12 +2,18 @@
 
 import { getCouncilPath } from "@/lib/school-paths";
 import { type ClassPapers } from "@zoonk/core/schools/marks/get-marks";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { ResultDecision } from "./result-decision";
 
-export function YearBar({ isWholeYear, papers }: { isWholeYear: boolean; papers: ClassPapers }) {
+export function YearBar({
+  onReview,
+  papers,
+}: {
+  onReview: (() => void) | null;
+  papers: ClassPapers;
+}) {
   const t = useExtracted();
 
   const {
@@ -17,8 +23,18 @@ export function YearBar({ isWholeYear, papers }: { isWholeYear: boolean; papers:
     nextSharing,
   } = papers;
 
-  if (!mayClose || (!isClosed && (!isWholeYear || (toDecide === 0 && waiting > 0)))) {
+  const allClosed = papers.closedTerms.length === papers.facts.terms.length;
+
+  if (!mayClose || (!isClosed && (!allClosed || (toDecide === 0 && waiting > 0)))) {
     return null;
+  }
+
+  if (onReview) {
+    return (
+      <BottomBar>
+        <EnterButton onClick={onReview}>{t("Review the year")}</EnterButton>
+      </BottomBar>
+    );
   }
 
   if (!isClosed && toDecide > 0) {

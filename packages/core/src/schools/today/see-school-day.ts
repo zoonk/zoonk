@@ -20,6 +20,9 @@ import { liveRole } from "../roles/role-rules";
 /** How late a class may be with its attendance before anybody else hears about it. */
 const MINUTES_TO_TAKE = 10;
 
+/** An absence somebody at school still has to find out about. */
+const UNEXPLAINED = ["alarm", "asked", "toRead"] as const;
+
 const cameSchema = z.object({ here: z.int(), of: z.int() });
 
 const missingSchema = z.object({ id: z.string(), name: z.string() });
@@ -36,6 +39,8 @@ const classDaySchema = z.object({
   id: z.string(),
   missing: z.array(missingSchema),
   name: z.string(),
+  /** How many of those away nobody has explained yet: whoever runs the school still has to find out about them. */
+  unexplained: z.int(),
   /** Every time of the day nobody took, with the moment it's late and whose it is. */
   untaken: z.array(untakenSchema),
 });
@@ -173,6 +178,12 @@ export const seeSchoolDay = defineSchoolRead({
       where: { id: { in: seen.flatMap(({ isAway, personId }) => (isAway ? personId : [])) } },
     });
 
+    const absences = await db.query.absences.findMany({
+      columns: { personId: true },
+      where: { day: { eq: parseIsoDay(day) }, state: { in: [...UNEXPLAINED] } },
+    });
+
+    const unexplained = new Set(absences.map(({ personId }) => personId));
     const nameOf = new Map(people.map((person) => [person.id, getFullName(person)]));
     const taken = new Set(rolls.map(({ classId, slot }) => `${classId}:${slot}`));
     const withRoll = new Set(rolls.map(({ classId }) => classId));
@@ -201,6 +212,9 @@ export const seeSchoolDay = defineSchoolRead({
                     )
                     .toSorted((a, b) => a.name.localeCompare(b.name)),
                   name,
+                  unexplained: own.filter(
+                    ({ isAway, personId }) => isAway && unexplained.has(personId),
+                  ).length,
                   untaken: untaken.toSorted((a, b) => a.slot - b.slot),
                 },
               ]

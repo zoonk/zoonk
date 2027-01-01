@@ -136,6 +136,7 @@ async function ClassPlan({ params, searchParams }: Props) {
       )}
       {track && isTheirs && (next ?? free) && (
         <NextCover
+          hasLessons={hasLessons}
           languages={languages}
           next={next}
           time={next?.time ?? free?.time ?? null}

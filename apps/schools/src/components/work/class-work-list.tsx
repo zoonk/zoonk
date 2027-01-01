@@ -55,7 +55,6 @@ export function NothingGiven({ classId, mayGive }: { classId: string; mayGive: b
       <SchoolCover
         actions={
           mayGive && (
-            // oxlint-disable-next-line zoonk/main-action-in-bar -- A cover holds its own button.
             <EnterLink href={getGivePath({ classId })} size="lg">
               {t({
                 description: "[button] A teacher gives a class something to do.",

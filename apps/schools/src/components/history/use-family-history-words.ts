@@ -26,6 +26,8 @@ export function useFamilyHistoryWords(): Partial<Record<string, string>> {
     recordAiChoice: t("A family’s word on AI"),
     removeOwnContact: t("Family removed a phone or email"),
     sayAiChoice: t("A family’s word on AI"),
+    sayNoAnswer: t("Called the family, no answer"),
+    sayWhatTheySaid: t("Wrote what a family said"),
     sayWhereTheyAre: t("Wrote where a student is"),
     sendMessage: t("Message sent"),
     sendToSchool: t("Message to the whole school"),
