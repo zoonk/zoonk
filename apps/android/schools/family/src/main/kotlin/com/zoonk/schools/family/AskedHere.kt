@@ -132,7 +132,10 @@ private class FamilyReplies : ViewModel() {
     private val answered = mutableStateMapOf<String, Pair<Int, ListQuestionsOutputInner>>()
     val visit = Visit { answered.clear() }
 
-    fun keep(index: Int, question: ListQuestionsOutputInner) {
+    fun keep(
+        index: Int,
+        question: ListQuestionsOutputInner,
+    ) {
         answered[question.deliveryId] = index to question
     }
 
@@ -148,9 +151,17 @@ private class FamilyReplies : ViewModel() {
 }
 
 @Composable
-fun FamilyQuestions(app: SchoolsContainer, day: FamilyDay, onOpenTalk: (String) -> Unit) {
+fun FamilyQuestions(
+    app: SchoolsContainer,
+    day: FamilyDay,
+    onOpenTalk: (String) -> Unit,
+) {
     var at by rememberSaveable { mutableStateOf(0) }
-    val groups = day.together.groupBy { it.schoolId }.values.toList()
+    val groups =
+        day.together
+            .groupBy { it.schoolId }
+            .values
+            .toList()
     val replies = viewModel { FamilyReplies() }
     VisitOf(replies.visit)
     val questions = replies.pages(day.asked)
@@ -171,8 +182,10 @@ fun FamilyQuestions(app: SchoolsContainer, day: FamilyDay, onOpenTalk: (String) 
     }
 }
 
-internal fun asksInWords(kind: String, words: String) =
-    kind in setOf("choice", "file", "signature", "tells", "yesNo") && words.length in 1..110
+internal fun asksInWords(
+    kind: String,
+    words: String,
+) = kind in setOf("choice", "file", "signature", "tells", "yesNo") && words.length in 1..110
 
 @Composable
 private fun QuestionCard(
@@ -186,18 +199,29 @@ private fun QuestionCard(
     VisitOf(model.visit)
     ActOn(model.looking) { onOpenTalk(question.deliveryId) }
     val here = question.choices.size in 1..MOST_HERE && question.words.length <= MOST_WORDS_HERE
-    val school = LocalPeopleHere.current.current?.who?.schools?.find { it.id == question.schoolId }
+    val school =
+        LocalPeopleHere.current.current
+            ?.who
+            ?.schools
+            ?.find { it.id == question.schoolId }
     val from = question.from
     val child = question.children.singleOrNull()
-    val who = when {
-        from == null -> school?.name.orEmpty()
-        child == null -> from.name
-        else -> {
-            val read by app.family.child(UUID.fromString(child.id)).collectShown()
-            val teacher = (read as? LoadState.Loaded)?.value?.teachers?.any { it.id == from.id } == true
-            stringResource(if (teacher) R.string.school_family_teacher else R.string.school_family_asker, from.name, child.name)
+    val who =
+        when {
+            from == null -> {
+                school?.name.orEmpty()
+            }
+
+            child == null -> {
+                from.name
+            }
+
+            else -> {
+                val read by app.family.child(UUID.fromString(child.id)).collectShown()
+                val teacher = (read as? LoadState.Loaded)?.value?.teachers?.any { it.id == from.id } == true
+                stringResource(if (teacher) R.string.school_family_teacher else R.string.school_family_asker, from.name, child.name)
+            }
         }
-    }
     val words = asksInWords(question.kind, question.words)
     val title = if (words) question.words else question.title
     val more = if (words) "" else question.words
@@ -205,15 +229,27 @@ private fun QuestionCard(
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             if (from != null) PersonFace(from.id, from.initials)
             Text(who, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            ReadAloudButton(app.sound, question.language, listOf(title, more) + if (here) question.choices.map { it.label } else emptyList())
+            ReadAloudButton(
+                app.sound,
+                question.language,
+                listOf(title, more) + if (here) question.choices.map { it.label } else emptyList(),
+            )
         }
         Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.writtenIn(question.language))
         if (more.isNotEmpty()) Text(more, style = MaterialTheme.zoonkType.lessonText.writtenIn(question.language))
         val said = question.choices.find { it.key == model.chosen }
         if (said != null) {
-            Row(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                Arrangement.spacedBy(8.dp),
+                Alignment.CenterVertically,
+            ) {
                 DoneMark()
-                Text(stringResource(R.string.school_family_answered, said.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.school_family_answered, said.label),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 TextButton(onClick = model::changeAnswer) { Text(stringResource(R.string.school_family_change_answer)) }
             }
         } else if (here) {
@@ -232,7 +268,9 @@ private fun QuestionCard(
                 TextButton({ onOpenTalk(question.deliveryId) }, Modifier.weight(1f, fill = false)) {
                     Text(stringResource(R.string.school_family_write_name, from.name.substringBefore(' ')))
                 }
-            } else Spacer(Modifier.weight(1f))
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
             pager()
         }
     }

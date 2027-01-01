@@ -111,7 +111,16 @@ fun LinkedMessageScreen(
     }
     val message = state.value
     Box(Modifier.fillMaxSize()) {
-        StepPage(title = null, onBack = onClose, width = FAMILY_WIDTH, gap = 16.dp, school = message?.school?.let { ShownSchool(it.name, it.color, it.crestUrl) }) {
+        StepPage(
+            title = null,
+            onBack = onClose,
+            width = FAMILY_WIDTH,
+            gap = 16.dp,
+            school =
+                message?.school?.let {
+                    ShownSchool(it.name, it.color, it.crestUrl)
+                },
+        ) {
             when {
                 message != null -> OpenedMessage(app, model, message, onSeeMore = { onSeeMore(message, it) })
                 state is LoadState.Failed -> DidNotLoad(onRetry = { scope.launch { linked.message.refresh() } })

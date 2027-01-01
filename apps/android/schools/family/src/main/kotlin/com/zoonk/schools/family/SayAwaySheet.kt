@@ -110,8 +110,14 @@ internal fun SayAwaySheet(
                     onClick = {
                         val picked = day.toEpochDay()
                         when {
-                            !dates && !isLater && day > ends && picked - startsDay <= MOST_DAYS -> endsDay = picked
-                            !dates && !isLater && day < starts && endsDay - picked <= MOST_DAYS -> startsDay = picked
+                            !dates && !isLater && day > ends && picked - startsDay <= MOST_DAYS -> {
+                                endsDay = picked
+                            }
+
+                            !dates && !isLater && day < starts && endsDay - picked <= MOST_DAYS -> {
+                                startsDay = picked
+                            }
+
                             else -> {
                                 startsDay = picked
                                 endsDay = picked

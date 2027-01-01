@@ -72,17 +72,34 @@ internal fun SubjectScreen(
                             val item = lesson.item
                             if (item == null) {
                                 val ahead = stringResource(R.string.school_study_not_there_yet)
-                                Column(Modifier.padding(12.dp).semantics(mergeDescendants = true) { stateDescription = ahead }, Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
+                                Column(
+                                    Modifier.padding(12.dp).semantics(mergeDescendants = true) {
+                                        stateDescription = ahead
+                                    },
+                                    Arrangement.spacedBy(12.dp),
+                                    Alignment.CenterHorizontally,
+                                ) {
                                     SubjectPicture(subject.subject.key, 56.dp, subject.languages, lesson.picture)
-                                    Text(lesson.title, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                                        style = MaterialTheme.typography.titleSmall)
+                                    Text(
+                                        lesson.title,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center,
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
                                 }
                             } else {
                                 ItemDoor(
                                     item.copy(title = lesson.title, picture = lesson.picture ?: item.picture),
                                     subject.languages,
                                     opener,
-                                    line = if (lesson.state == OpenMySubjectOutputUnitsInnerLessonsInner.State.NEXT) stringResource(R.string.school_study_next) else null,
+                                    line =
+                                        if (lesson.state ==
+                                            OpenMySubjectOutputUnitsInnerLessonsInner.State.NEXT
+                                        ) {
+                                            stringResource(R.string.school_study_next)
+                                        } else {
+                                            null
+                                        },
                                     done = lesson.state == OpenMySubjectOutputUnitsInnerLessonsInner.State.DONE,
                                 )
                             }
@@ -96,9 +113,13 @@ internal fun SubjectScreen(
             Doors {
                 subject.others.forEach { other ->
                     val item = remember(other) { other.recode<OpenMySubjectOutputOthersInner, DayItem>() }
-                    ItemDoor(item, subject.languages, opener,
+                    ItemDoor(
+                        item,
+                        subject.languages,
+                        opener,
                         line = if (other.isAgain) stringResource(R.string.school_today_try_again) else null,
-                        done = other.isDone && !other.isAgain)
+                        done = other.isDone && !other.isAgain,
+                    )
                 }
             }
         }

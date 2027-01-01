@@ -37,9 +37,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -203,9 +203,10 @@ class HandInViewModelTest {
     fun `a returned page waits for another try before it can go back to the teacher`() =
         phone { open ->
             val model = open(OLD)
-            val reply = api.task(OLD).copy(
-                reply = ApiJson.decodeFromString("""{"again":true,"from":null,"points":[],"text":"Rain","words":"Which day?"}"""),
-            )
+            val reply =
+                api.task(OLD).copy(
+                    reply = ApiJson.decodeFromString("""{"again":true,"from":null,"points":[],"text":"Rain","words":"Which day?"}"""),
+                )
             model.take(reply)
             assertTrue(model.readingReply)
             assertFalse(model.mayHandIn)

@@ -44,8 +44,11 @@ internal fun ItemDoor(
         item.title,
         line = line,
         art = {
-            if (opener.isOpening(item)) CircularProgressIndicator(Modifier.size(it / 2))
-            else item.Picture(it, languages, letter)
+            if (opener.isOpening(item)) {
+                CircularProgressIndicator(Modifier.size(it / 2))
+            } else {
+                item.Picture(it, languages, letter)
+            }
         },
         done = done,
         onClick = if (item.isOpen) ({ opener.open(item) }) else null,

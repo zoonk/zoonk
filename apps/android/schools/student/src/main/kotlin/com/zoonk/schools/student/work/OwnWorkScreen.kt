@@ -175,8 +175,10 @@ private fun HandIn(
             if (reply.words.isNotEmpty()) TeacherWords(reply.words, reply.from)
             if (reply.points.isNotEmpty()) TextReply(reply)
         }
-        if (isOpen) task.dueOn?.let {
-            Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (isOpen) {
+            task.dueOn?.let {
+                Text(showNearDay(it.toJavaLocalDate(), task.today.toJavaLocalDate()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if (task.prompt.isNotEmpty()) Text(task.prompt, style = MaterialTheme.typography.bodyLarge)
         if (task.texts.isNotEmpty()) TextsFirst(task.texts, startsOpen = isOpen && task.text.isEmpty())
@@ -186,8 +188,11 @@ private fun HandIn(
         val offerWrite = isOpen && takesText && task.accepts.size > 1 && task.readFor == null && !writing && model.text.text.isEmpty()
         WorkFiles(task, model, app, if (offerWrite) ({ writing = true }) else null)
         if (takesText && !offerWrite) {
-            if (isOpen) WrittenAnswer(model)
-            else if (task.text.isNotEmpty()) Text(task.text, style = MaterialTheme.typography.bodyLarge)
+            if (isOpen) {
+                WrittenAnswer(model)
+            } else if (task.text.isNotEmpty()) {
+                Text(task.text, style = MaterialTheme.typography.bodyLarge)
+            }
         }
         if (isOpen) PageNote(model)
         if (task.state == State.HANDED_IN) WithTeacher()

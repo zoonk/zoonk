@@ -99,13 +99,13 @@ internal fun QuestionView(
 
     Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
         QuestionPanel(message.kind == SeeMessageOutput.Kind.ABSENCE && !isOver, isAlarm) {
-        Asked(message, messages, output, isOver)
-        if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
-        message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
-            Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
-        }
-        if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
-        if (!isOver) Answers(message, messages, model)
+            Asked(message, messages, output, isOver)
+            if (message.lines.isNotEmpty()) message.lines.forEach { SubjectLine(it.words, message.writtenIn, it.subject, it.subjectKey) }
+            message.reportOf?.takeIf { message.kind in OPENS_THEIR_PAGE }?.let { childId ->
+                Button(onClick = { onOpenReport(UUID.fromString(childId)) }) { Theirs(message.ours.open, message) }
+            }
+            if (message.answer != null || isAlarm) AfterAnswer(message, isAlarm)
+            if (!isOver) Answers(message, messages, model)
         }
         if (!isOver && message.kind in TAKES_WORDS) SayMore(message, model)
         model.problem?.let { InlineFailure(stringResource(it.words())) }
@@ -143,13 +143,22 @@ private fun Theirs(
 ) = Text(words, style = MaterialTheme.typography.titleSmall.writtenIn(message.language))
 
 @Composable
-internal fun QuestionPanel(needed: Boolean, alarm: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val ground = when {
-        alarm -> MaterialTheme.zoonk.warning.copy(alpha = 0.36f)
-        needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    Column(Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp), Arrangement.spacedBy(16.dp), content = content)
+internal fun QuestionPanel(
+    needed: Boolean,
+    alarm: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val ground =
+        when {
+            alarm -> MaterialTheme.zoonk.warning.copy(alpha = 0.36f)
+            needed -> MaterialTheme.zoonk.warning.copy(alpha = 0.16f)
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+    Column(
+        Modifier.fillMaxWidth().background(ground, RoundedCornerShape(24.dp)).padding(20.dp),
+        Arrangement.spacedBy(16.dp),
+        content = content,
+    )
 }
 
 @Composable
