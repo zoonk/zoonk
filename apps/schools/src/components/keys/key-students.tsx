@@ -9,7 +9,10 @@ import { KeyPictureArt, usePictureNames } from "./key-picture";
 
 type Student = z.output<typeof seeClassKeys.output>["students"][number];
 
-/** A class by its faces, whoever can't get in first and in amber. Each opens that student's own ways in. */
+/**
+ * A class by its faces, whoever can't get in first and in amber. Each has the number the login page asks that student
+ * for, and opens their own ways in.
+ */
 export function KeyStudents({
   onOpen,
   picturesOf,
@@ -25,7 +28,7 @@ export function KeyStudents({
 
   return (
     <ul aria-label={t("Students")} className={TILES_CLASS}>
-      {students.map(({ enrollmentId, hasEmail, isLockedOut, name, personId }) => {
+      {students.map(({ enrollmentId, hasEmail, isLockedOut, name, number, personId }) => {
         const pictures = picturesOf(enrollmentId);
 
         const alerts = isLockedOut
@@ -37,6 +40,7 @@ export function KeyStudents({
             <button
               aria-haspopup="dialog"
               aria-label={[
+                number,
                 name,
                 ...alerts,
                 hasEmail && t("Has their own email"),
@@ -55,6 +59,7 @@ export function KeyStudents({
                 alerts={alerts}
                 mark={hasEmail && <MailIcon aria-hidden="true" className="text-muted-foreground" />}
                 name={{ full: name, short: name }}
+                number={number}
                 personId={personId}
                 tone="plain"
               />
