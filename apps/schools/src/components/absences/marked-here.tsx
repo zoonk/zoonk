@@ -21,7 +21,7 @@ export function MarkedHere({
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col items-start gap-3">
+    <div className="bg-kind-review/15 flex flex-col items-start gap-3 rounded-xl p-5">
       <p className="flex gap-2.5">
         <TriangleAlertIcon aria-hidden="true" className="text-warning-text size-5 shrink-0" />
         {t({

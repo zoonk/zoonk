@@ -3,14 +3,10 @@
 import { getDays } from "@/lib/school-clock";
 import { keepApp, startWorker } from "@/offline/keep-app";
 import { keepDay } from "@/offline/kept-day";
-import {
-  keepRooms,
-  listWaitingRooms,
-  loadPhoneRooms,
-  sendWaitingRooms,
-} from "@/offline/phone-rooms";
-import { listWaitingClasses, loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
-import { listSheetClasses, loadWaitingSheets, sendWaitingSheets } from "@/offline/waiting-sheets";
+import { loadUnsent } from "@/offline/load-unsent";
+import { keepRooms, listWaitingRooms, sendWaitingRooms } from "@/offline/phone-rooms";
+import { listWaitingClasses, sendWaitingRolls } from "@/offline/waiting-rolls";
+import { listSheetClasses, sendWaitingSheets } from "@/offline/waiting-sheets";
 import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
@@ -49,9 +45,7 @@ export function KeepTheDay({ offlinePath }: { offlinePath: string }) {
   useEffect(() => {
     const start = async () => {
       const day = await keepDay();
-      await loadWaitingRolls(day?.personIds ?? []);
-      await loadPhoneRooms(day?.personIds ?? []);
-      await loadWaitingSheets(day?.personIds ?? []);
+      await loadUnsent(day);
       await send();
       await startWorker();
       await keepApp(offlinePath);

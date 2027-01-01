@@ -6,6 +6,7 @@ import {
   PlaceSideAccountSkeleton,
 } from "@zoonk/learn/shell/place-account";
 import { Suspense } from "react";
+import { isAdult, isYoung } from "../student-app/student-ages";
 import { AccountMenu } from "./account-menu";
 
 async function Account({ at }: { at: "bar" | "side" }) {
@@ -19,13 +20,17 @@ async function Account({ at }: { at: "bar" | "side" }) {
     canUseLibrary(onBar.areas, onBar.school) &&
     runsSchool(onBar.areas, onBar.school);
 
+  const hasLessons = current?.school.hasLessons ?? false;
+  const age = person?.age ?? null;
+
   return (
     person && (
       <AccountMenu
         at={at}
-        hasLessons={current?.school.hasLessons ?? false}
+        hasBuddy={hasLessons && !isAdult(age)}
         hasLibrary={hasLibrary}
         hasSettings={hasSettings}
+        hasSubjects={hasLessons && isYoung(age)}
         kind={person.kind}
         person={person}
       />

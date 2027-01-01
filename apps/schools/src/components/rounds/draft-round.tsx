@@ -5,12 +5,12 @@ import { useChange } from "@/lib/use-change";
 import { type RoundPage } from "@zoonk/core/schools/rounds/get-round";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { PictureCardAdd } from "@zoonk/learn/_components/picture-card";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDateRange } from "@zoonk/utils/date-format";
-import { CalendarDaysIcon, PlusIcon, SchoolIcon } from "lucide-react";
+import { CalendarDaysIcon, SchoolIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AddRoundTests, listOpenGrades } from "./add-round-tests";
@@ -95,20 +95,13 @@ export function DraftRound({
             </Button>
           )}
         </div>
-        <div className="flex flex-col gap-2">
-          {tests.length > 0 && <RoundTestsList page={page} />}
+        <RoundTestsList page={page}>
           {listOpenGrades(page).size > 0 && (
-            <Button
-              className={cn("self-start", tests.length > 0 && "-ms-(--control-pad)")}
-              onClick={() => setOpen("add")}
-              size="lg"
-              variant={tests.length > 0 ? "ghost" : "default"}
-            >
-              <PlusIcon aria-hidden="true" data-icon="inline-start" />
+            <PictureCardAdd open={{ onClick: () => setOpen("add") }}>
               {t("Add a test")}
-            </Button>
+            </PictureCardAdd>
           )}
-        </div>
+        </RoundTestsList>
       </div>
       {open === "days" && <RoundDays onClose={close} round={round} />}
       {open === "schools" && <RoundSchools onClose={close} page={page} />}

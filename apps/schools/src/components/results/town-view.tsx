@@ -7,6 +7,7 @@ import { EVERY_DAY } from "@zoonk/core/schools/results/town-source";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
+import { NoResults } from "./no-results";
 import { ResultsGrid } from "./results-grid";
 import { getTownPath, getTownSquarePath } from "./results-path";
 import { useResultText, useShareWords } from "./use-change-text";
@@ -51,22 +52,22 @@ export function TownView({
         </PageTabs>
       )}
       {students !== null && (
-        <p className="text-muted-foreground text-sm">
+        <h2 className="text-base font-semibold">
           {insideId
             ? t({
                 description:
                   "Over a school's results by grade and subject: what the numbers are, and of how many students.",
-                message: "Questions right, {count, plural, one {# student} other {# students}}",
+                message: "Right answers, {count, plural, one {# student} other {# students}}",
                 values: { count: students },
               })
             : t({
                 description:
                   "Over a town's results by grade and subject: what the numbers are, and of how many students in how many schools.",
                 message:
-                  "Questions right, {count, plural, one {# student} other {# students}} in {schools, plural, one {# school} other {# schools}}",
+                  "Right answers, {count, plural, one {# student} other {# students}} in {schools, plural, one {# school} other {# schools}}",
                 values: { count: students, schools },
               })}
-        </p>
+        </h2>
       )}
       {cells.length > 0 ? (
         <ResultsGrid
@@ -80,11 +81,12 @@ export function TownView({
             value,
           }))}
           grades={grades}
+          languages={languages}
           say={(name) => readName({ language: locale, languages, name })}
           subjects={subjects}
         />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
+        <NoResults />
       )}
     </div>
   );

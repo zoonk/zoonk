@@ -1,10 +1,15 @@
 import { StudentChildPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { getKindPicture, getSubjectPicture } from "@/components/look/kind-stickers";
+import { ThingHead } from "@/components/look/thing-head";
+import { WithOwnStudent } from "@/components/student-app/with-own-student";
+import { TestDays } from "@/components/tests/use-test-days";
 import { HandIn } from "@/components/work/hand-in";
 import { TeacherReply } from "@/components/work/teacher-reply";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getOwnWorkPath } from "@/lib/school-paths";
 import { getOwnWork } from "@zoonk/core/schools/work/get-own-work";
+import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { PendingTitle } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
@@ -26,6 +31,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const PICTURE_SIZE = 96;
+
+type Work = Extract<Awaited<ReturnType<typeof getOwnWork>>, { status: "ready" }>["data"];
+
+/** The one it has on Today: a lesson's own, a text's pencil, and the subject's for anything else. */
+function getWorkPicture(work: Work) {
+  if (work.is === "reply") {
+    return work.picture ?? getKindPicture(work.kind);
+  }
+
+  const { languages, readFor, subjectKey } = work;
+  return readFor ? getKindPicture("writing") : getSubjectPicture({ languages, subjectKey });
+}
+
 async function OwnWork({ back, params }: Props & { back: Back }) {
   const { assignmentId } = await params;
   const answer = await getOwnWork({ assignmentId });
@@ -37,12 +56,32 @@ async function OwnWork({ back, params }: Props & { back: Back }) {
   const work = readyOrMissing(answer);
 
   return (
-    <StudentChildPage back={back} title={work.title}>
-      {work.is === "handIn" ? (
-        <HandIn assignmentId={assignmentId} key={assignmentId} task={work} />
-      ) : (
-        <TeacherReply assignmentId={assignmentId} reply={work} />
-      )}
+    <StudentChildPage
+      back={back}
+      header={
+        <ThingHead
+          art={
+            <LessonPicture
+              className="size-full"
+              picture={getWorkPicture(work)}
+              size={PICTURE_SIZE}
+            />
+          }
+          line={
+            work.is === "handIn" &&
+            work.dueOn && <TestDays day={work.dueOn} opensOn={null} today={work.today} />
+          }
+          title={work.title}
+        />
+      }
+    >
+      <WithOwnStudent>
+        {work.is === "handIn" ? (
+          <HandIn assignmentId={assignmentId} key={assignmentId} task={work} />
+        ) : (
+          <TeacherReply assignmentId={assignmentId} reply={work} />
+        )}
+      </WithOwnStudent>
     </StudentChildPage>
   );
 }

@@ -13,7 +13,7 @@ import { useTestReasons } from "./use-test-reasons";
 
 const PICTURE = 64;
 
-export function useWayNames(): Record<TestWay, string> {
+function useWayNames(): Record<TestWay, string> {
   const t = useExtracted();
 
   return {

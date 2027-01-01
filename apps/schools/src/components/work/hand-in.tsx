@@ -9,22 +9,46 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
+import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { type Ref, useState, useTransition } from "react";
-import { AddPage } from "../writing/add-page";
+import { flushSync } from "react-dom";
+import { HearWords } from "../safety/hear-words";
+import { useOwnStudent } from "../student-app/own-student";
+import { isYoung } from "../student-app/student-ages";
 import { PageNote } from "../writing/page-note";
 import { ReadFor } from "../writing/read-for";
 import { TextsFirst } from "../writing/text-first";
 import { TextReply } from "../writing/text-reply";
 import { usePhotoText } from "../writing/use-photo-text";
-import { AddWorkFile } from "./add-work-file";
+import { SendingFiles } from "./sending-files";
 import { TeacherWords } from "./teacher-words";
 import { useDraft } from "./use-draft";
-import { type WorkUploads, useWorkFiles } from "./use-work-files";
+import { useWorkFiles } from "./use-work-files";
+import { WaysToHandIn } from "./ways-to-hand-in";
 import { WorkFiles, WorkTiles } from "./work-files";
 
 const MAX_TEXT = 20_000;
+
+/** What the teacher asked for, quiet once it's in. */
+function Asked({ isOpen, prompt }: { isOpen: boolean; prompt: string }) {
+  const isHeard = isYoung(useOwnStudent()?.age ?? null);
+
+  return (
+    <div className="max-w-column flex items-start gap-4">
+      <p
+        className={cn(
+          "min-w-0 flex-1 wrap-anywhere whitespace-pre-line",
+          isOpen ? "text-base leading-7" : "text-muted-foreground text-sm leading-6",
+        )}
+      >
+        {prompt}
+      </p>
+      {isHeard && <HearWords words={[prompt]} />}
+    </div>
+  );
+}
 
 function WithTeacher() {
   const t = useExtracted();
@@ -83,59 +107,19 @@ function Reply({ reply }: { reply: NonNullable<Task["reply"]> }) {
 
   return (
     <>
-      {reply.words && <TeacherWords label={t("Your teacher wrote")}>{reply.words}</TeacherWords>}
+      {reply.words && (
+        <TeacherWords from={reply.from} label={t("Your teacher wrote")}>
+          {reply.words}
+        </TeacherWords>
+      )}
       {reply.points.length > 0 && <TextReply reply={reply} />}
     </>
   );
 }
 
-/** Once it's checked point by point, the reply already shows the text. */
+/** Read point by point, the reply already shows the text. */
 function isShownInReply({ reply, state }: Task): boolean {
-  return state === "checked" && reply !== null && reply.points.length > 0;
-}
-
-function Files({
-  files,
-  isOpen,
-  onRemove,
-  uploads,
-  task: { accepts, readFor },
-  workId,
-}: {
-  files: Task["files"];
-  isOpen: boolean;
-  onRemove: (name: string) => void;
-  uploads: WorkUploads;
-  task: Task;
-  workId: string | null;
-}) {
-  const t = useExtracted();
-  const canAdd = isOpen && accepts.some((way) => way !== "text");
-
-  // For a text a photo is the other way to write it, so it stays small until there is one.
-  if (canAdd && readFor && files.length === 0 && uploads.unsent.length === 0) {
-    return (
-      <AddPage
-        isBusy={uploads.pending > 0}
-        label={t({
-          description: "[button] A student wrote on paper and takes a photo of the page.",
-          message: "Photo of my page",
-        })}
-        onPick={uploads.add}
-      />
-    );
-  }
-
-  return (
-    (files.length > 0 || canAdd) && (
-      <WorkTiles>
-        {workId && (
-          <WorkFiles files={files} onRemove={isOpen ? onRemove : undefined} workId={workId} />
-        )}
-        {canAdd && <AddWorkFile accepts={accepts} uploads={uploads} />}
-      </WorkTiles>
-    )
-  );
+  return state !== "handedIn" && reply !== null && reply.points.length > 0;
 }
 
 function HandedInBar({ isSending, onTakeBack }: { isSending: boolean; onTakeBack: () => void }) {
@@ -162,14 +146,19 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
   const failed = useChangeSaveFailed();
   const [task, setTask] = useState(opened);
   const [isSending, startSending] = useTransition();
-  const { files, state, workId } = task;
-  const asksText = task.accepts.includes("text");
+  const { accepts, files, reply, state, workId } = task;
+  const asksText = accepts.includes("text");
   // A page of writing becomes words they can correct. Any other photo is only a photo.
   const isText = task.readFor !== null;
   const change = (now: Partial<Task>) => setTask((before) => ({ ...before, ...now }));
-  const isOpen = state === "open" && task.isYearOpen;
+  // What the teacher wrote is read first, and another go is a press of its own.
+  const [isReading, setIsReading] = useState(opened.reply?.again === true);
+  const mayChange = state === "open" && task.isYearOpen;
+  const isOpen = mayChange && !isReading;
   const draft = useDraft({ assignmentId, onHandedIn: setTask, opened: opened.text });
-  const { isEnough, isReading, readPage, wasRead } = usePhotoText(draft.add);
+  const [isWriting, setIsWriting] = useState(isText || accepts.length === 1 || opened.text !== "");
+  const photoText = usePhotoText(draft.add);
+  const hasBox = isWriting || draft.text !== "";
 
   const uploads = useWorkFiles({
     assignmentId,
@@ -177,7 +166,7 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
       change({ files: added.files, workId: added.workId });
 
       if (isText) {
-        void readPage({ files: added.files, workId: added.workId });
+        void photoText.readPage({ files: added.files, workId: added.workId });
       }
     },
   });
@@ -213,6 +202,7 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
       );
 
       if (answer?.status === "ready") {
+        setIsReading(false);
         change({ state: "open" });
         // Words typed here that never got there, since another device handed it in first.
         void draft.save();
@@ -223,21 +213,22 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
       }
     });
 
+  const write = () => {
+    // Before the press ends, or a phone keeps its keyboard closed.
+    flushSync(() => setIsWriting(true));
+    draft.box.current?.focus();
+  };
+
   const isEmpty = !draft.text.trim() && files.length === 0;
+  const isArriving = uploads.pending > 0 || uploads.unsent.length > 0;
 
   return (
     <>
-      {task.reply && state !== "handedIn" && <Reply reply={task.reply} />}
-      {task.prompt && (
-        <p className="max-w-column text-base leading-7 wrap-anywhere whitespace-pre-line">
-          {task.prompt}
-        </p>
-      )}
+      {reply && state !== "handedIn" && <Reply reply={reply} />}
+      {task.prompt && <Asked isOpen={isOpen} prompt={task.prompt} />}
       <TextsFirst isOpen={isOpen && opened.text === ""} texts={task.texts} />
       {isOpen && <ReadFor points={task.readFor ?? []} />}
-      {state === "handedIn" && <WithTeacher />}
-
-      {asksText && !isShownInReply(task) && (
+      {asksText && !(isOpen ? !hasBox : isShownInReply(task)) && (
         <WrittenAnswer
           box={draft.box}
           isOpen={isOpen}
@@ -246,25 +237,37 @@ export function HandIn({ assignmentId, task: opened }: { assignmentId: string; t
           text={isOpen ? draft.text : task.text}
         />
       )}
-      {isOpen && <PageNote isEnough={isEnough} isReading={isReading} wasRead={wasRead} />}
-
-      <Files
-        files={files}
-        isOpen={isOpen}
-        onRemove={remove}
-        uploads={uploads}
-        task={task}
-        workId={workId}
-      />
+      {isOpen && <PageNote {...photoText} />}
+      {(files.length > 0 || isArriving) && (
+        <WorkTiles>
+          {workId && (
+            <WorkFiles files={files} onRemove={isOpen ? remove : undefined} workId={workId} />
+          )}
+          <SendingFiles uploads={uploads} />
+        </WorkTiles>
+      )}
+      {isOpen && (accepts.length > 1 || !asksText) && (
+        <WaysToHandIn
+          accepts={accepts}
+          onPick={uploads.add}
+          onWrite={asksText && !hasBox ? write : undefined}
+        />
+      )}
+      {state === "handedIn" && <WithTeacher />}
       {isOpen && (
         <BottomBar>
           <EnterButton
             busy={isSending}
-            disabled={isEmpty || uploads.pending > 0 || uploads.unsent.length > 0 || isReading}
+            disabled={isEmpty || isArriving || photoText.isReading}
             onClick={handIn}
           >
             {t("Hand it in")}
           </EnterButton>
+        </BottomBar>
+      )}
+      {mayChange && isReading && (
+        <BottomBar>
+          <EnterButton onClick={() => setIsReading(false)}>{t("Try again")}</EnterButton>
         </BottomBar>
       )}
       {state === "handedIn" && workId && (

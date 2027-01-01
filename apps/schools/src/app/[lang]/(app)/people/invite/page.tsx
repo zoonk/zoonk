@@ -165,7 +165,13 @@ export default async function InvitePage({ searchParams }: Props) {
 
   return (
     <PlaceChildPage
-      back={{ href: "/people", label: t({ id: "schoolPeople", message: "People" }) }}
+      back={{
+        href: "/people",
+        label: t({
+          description: "[school] Everybody at a school: its classes, students, families and staff.",
+          message: "School",
+        }),
+      }}
       measure="column"
       title={
         <Suspense fallback={<PendingTitle />}>

@@ -12,6 +12,7 @@ import {
   ListRowDescription,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type CardSchool, type CardToPrint } from "@zoonk/print/print-cards";
@@ -74,14 +75,17 @@ function StaffRow({
 
   return (
     <ListRow className="flex-col items-stretch gap-y-1 pb-3 sm:flex-row sm:items-center sm:pb-0">
-      <ListRowContent className="py-2.5">
-        <ListRowTitle>{name}</ListRowTitle>
-        <ListRowDescription>
-          {[...nameJobs(jobs), until && t("Invited until {day}", { day: formatDay(until) })]
-            .filter(Boolean)
-            .join(" · ")}
-        </ListRowDescription>
-      </ListRowContent>
+      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+        <PersonFace isNamed person={{ id: personId, name }} />
+        <ListRowContent className="py-2.5">
+          <ListRowTitle>{name}</ListRowTitle>
+          <ListRowDescription>
+            {[...nameJobs(jobs), until && t("Invited until {day}", { day: formatDay(until) })]
+              .filter(Boolean)
+              .join(" · ")}
+          </ListRowDescription>
+        </ListRowContent>
+      </div>
       {until && !isAgain ? (
         <Button
           className="self-start sm:self-center"

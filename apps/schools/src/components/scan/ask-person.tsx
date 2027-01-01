@@ -75,7 +75,7 @@ export function AskRow({
       footer={
         <Button onClick={onForget} size="xl" variant="outline">
           {t({
-            description: "[button] Puts a paper test back in front of the camera.",
+            description: "Puts a paper test back in front of the camera.",
             message: "Read it again",
           })}
         </Button>

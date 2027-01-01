@@ -1,173 +1,167 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { FaceHeader } from "@/components/class/face-header";
-import { AdultParts } from "@/components/people/adult-parts";
-import { OfficeFamily, OfficeFile } from "@/components/people/office-parts";
-import { PersonHealth } from "@/components/people/person-health";
-import { StudentAway } from "@/components/student/student-away";
-import { TeacherParts, hasSideColumn } from "@/components/student/teacher-parts";
-import { getNewMessagePath } from "@/lib/family-paths";
-import { readyOrMissing } from "@/lib/ready-or-missing";
+import { ThingHead } from "@/components/look/thing-head";
+import { AdultDoors, AdultLine, Leaving, NotInYet } from "@/components/person/adult-page";
+import { Alerts } from "@/components/person/alerts";
+import { listParts } from "@/components/person/list-parts";
+import { PersonCover } from "@/components/person/person-cover";
+import { StudentMenu } from "@/components/person/person-menu";
+import { type StudentDoor, StudentDoors } from "@/components/person/student-doors";
+import { type ReadPerson, readPerson } from "@/lib/read-person";
 import { getClassPath, getStudentPath } from "@/lib/school-paths";
-import { getPerson } from "@zoonk/core/schools/people/get-people";
-import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
-import { type SchoolAreas, getMyAreas } from "@zoonk/core/schools/schools/my-schools";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { getStudentDays } from "@zoonk/core/schools/attendance/get-attendance";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { isUuid } from "@zoonk/utils/uuid";
-import { MessageCircleIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type Props = PageProps<"/[lang]/people/[personId]">;
+
+/** A teacher's own doors, and then what the office keeps. */
+const DOORS = [
+  "work",
+  "days",
+  "notes",
+  "family",
+  "health",
+  "class",
+] as const satisfies readonly StudentDoor[];
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { title: t({ description: "A page about one person at a school.", message: "Person" }) };
 }
 
-/** Only where somebody gets it. Without that, the family's part of the page says what's missing. */
-async function WriteToFamily({
-  classId,
-  hears,
-  personId,
-}: {
-  classId: string;
-  hears: readonly string[] | null;
-  personId: string;
-}) {
-  const t = await getExtracted();
+/** How many days of this term they were away, for whoever sees them. */
+async function countDaysAway(personId: string): Promise<number> {
+  const answer = await getStudentDays({ personId });
 
-  return hears === null || hears.length === 0 ? null : (
-    <LearnLink
-      className={buttonVariants({ size: "bar", variant: "outline" })}
-      href={getNewMessagePath({ classId, personId })}
-    >
-      <MessageCircleIcon aria-hidden="true" data-icon="inline-start" />
-      {t({
-        description: "[button] Writes a message to one student's family.",
-        message: "Write to their family",
-      })}
-    </LearnLink>
+  return answer.status === "ready"
+    ? answer.data.days.filter(({ state }) => state === "away").length
+    : 0;
+}
+
+async function Student({ read }: { read: ReadPerson }) {
+  const { areas, person } = read;
+  const { id: personId, student } = person;
+  const [schoolClass] = student.classes;
+  const parts = listParts(read);
+
+  return (
+    <>
+      <Alerts alerts={student.alerts} />
+      <Suspense fallback={<Skeleton className="h-44 rounded-xl" />}>
+        <PersonCover areas={areas} person={person} />
+      </Suspense>
+      <StudentDoors
+        classId={schoolClass?.id}
+        className={schoolClass?.name}
+        daysAway={student.may.seeAttendance ? await countDaysAway(personId) : 0}
+        doors={DOORS.filter((part) => parts.has(part))}
+        personId={personId}
+        seesGrades={areas.marks !== undefined}
+      />
+    </>
   );
 }
 
-/** What's written down of a student, for whoever may open any of it. */
-function getFile({ areas, person }: { areas: SchoolAreas; person: SeenPerson }): React.ReactNode {
-  const hasHealth = areas.health !== undefined && person.keepsRecords;
-  const keepsPeople = areas.people === "change";
-
-  return hasHealth || keepsPeople ? (
+function Adult({ read: { areas, person }, read }: { read: ReadPerson }) {
+  return (
     <>
-      {hasHealth && <PersonHealth canChange={areas.health === "change"} personId={person.id} />}
-      {keepsPeople && <OfficeFile areas={areas} person={person} />}
+      {person.jobs.length > 0 && areas.roles === "change" && (
+        <Suspense fallback={null}>
+          <NotInYet person={person} />
+        </Suspense>
+      )}
+      <AdultDoors parts={listParts(read)} person={person} />
+      <Leaving areas={areas} person={person} />
     </>
-  ) : null;
+  );
 }
 
-async function Person({ params, searchParams }: Props) {
-  const [t, { personId }, { away }] = await Promise.all([getExtracted(), params, searchParams]);
+/** Where they came from: the office from everybody, and a teacher from the class. */
+async function getBack({ areas, isStudent, person }: ReadPerson) {
+  const t = await getExtracted();
+  const [schoolClass] = person.student.classes;
 
-  if (!isUuid(personId)) {
-    notFound();
+  if (schoolClass && areas.people !== "change") {
+    return { href: getClassPath(schoolClass.id), label: schoolClass.name };
   }
 
-  const answer = await getPerson({ personId });
+  if (isStudent) {
+    return {
+      href: schoolClass ? `/people/students?class=${schoolClass.id}` : "/people/students",
+      label: t("Students"),
+    };
+  }
 
-  if (answer.status === "signedOut") {
+  return person.jobs.length > 0
+    ? { href: "/people/staff", label: t("Staff") }
+    : { href: "/people/families", label: t("Families") };
+}
+
+async function Person({ params }: Pick<Props, "params">) {
+  const { personId } = await params;
+  const read = await readPerson(personId);
+
+  if (!read) {
     return <SignInGate next={getStudentPath(personId)} />;
   }
 
-  const { student, ...person } = readyOrMissing(answer);
-
-  const [areas, wide] = await Promise.all([
-    getMyAreas({ schoolId: person.schoolId }),
-    getMyAreas({ isWide: true, schoolId: person.schoolId }),
-  ]);
-
-  const keepsPeople = areas.people === "change";
-  const [schoolClass] = student.classes;
-  const isStudent = person.enrollments.length > 0;
-  const hasFamily = !keepsPeople;
-  const file = getFile({ areas, person });
-
-  // The office came from everyone's list, and a teacher from the class.
-  const back =
-    schoolClass && !keepsPeople
-      ? { href: getClassPath(schoolClass.id), label: schoolClass.name }
-      : { href: "/people", label: t({ id: "schoolPeople", message: "People" }) };
+  const { areas, isStudent, person } = read;
+  const { hears } = person.student;
+  const [schoolClass] = person.student.classes;
 
   return (
     <PlaceChildPage
       actions={
-        schoolClass && (
-          <WriteToFamily classId={schoolClass.id} hears={student.hears} personId={personId} />
+        isStudent && (
+          <StudentMenu
+            classId={schoolClass?.id}
+            isPlaced={schoolClass !== undefined}
+            keepsPeople={areas.people === "change"}
+            parts={listParts(read)}
+            personId={person.id}
+            writes={hears !== null && hears.length > 0}
+          />
         )
       }
-      back={back}
-      className="gap-10"
+      back={await getBack(read)}
+      className="gap-6"
       header={
-        <FaceHeader initials={student.name.initials} name={person.name}>
-          {isStudent && student.classes.map(({ name }) => name).join(", ")}
-        </FaceHeader>
-      }
-      measure={
-        isStudent && hasSideColumn({ hasFamily, hasFile: file !== null, student })
-          ? undefined
-          : "column"
-      }
-    >
-      {isStudent ? (
-        <TeacherParts
-          away={
-            schoolClass &&
-            wide.attendance === "change" &&
-            person.keepsRecords &&
-            person.hasFamilies && (
-              <StudentAway
-                name={student.name.full}
-                personId={personId}
-                startsOpen={away !== undefined}
-              />
+        <ThingHead
+          art={<PersonFace isNamed person={{ id: person.id, name: person.name }} size="100%" />}
+          line={
+            isStudent ? (
+              person.student.classes.map(({ name }) => name).join(", ")
+            ) : (
+              <AdultLine person={person} />
             )
           }
-          file={file}
-          hasFamily={hasFamily}
-          personId={personId}
-          student={student}
-        >
-          {keepsPeople && (
-            <OfficeFamily areas={areas} isReached={student.hears?.length !== 0} person={person} />
-          )}
-        </TeacherParts>
-      ) : (
-        <AdultParts areas={areas} person={person} />
-      )}
+          title={person.name}
+        />
+      }
+    >
+      {isStudent ? <Student read={read} /> : <Adult read={read} />}
     </PlaceChildPage>
   );
 }
 
 function PersonSkeleton({ back }: { back: { href: string; label: string } }) {
   return (
-    <PlaceChildPage back={back} className="gap-10" title={<PendingTitle />}>
-      <div aria-hidden="true" className="flex max-w-xl flex-col gap-4">
-        <Skeleton className="h-4 w-24 rounded-sm" />
-        <Skeleton className="h-4 rounded-sm" />
-        <Skeleton className="h-4 rounded-sm" />
-      </div>
+    <PlaceChildPage back={back} title={<PendingTitle />}>
+      <Skeleton aria-hidden="true" className="h-44 rounded-xl" />
     </PlaceChildPage>
   );
 }
 
-export default async function PersonPage({ params, searchParams }: Props) {
+export default async function PersonPage({ params }: Props) {
   const t = await getExtracted();
 
   return (
     <Suspense fallback={<PersonSkeleton back={{ href: "/today", label: t("Today") }} />}>
-      <Person params={params} searchParams={searchParams} />
+      <Person params={params} />
     </Suspense>
   );
 }

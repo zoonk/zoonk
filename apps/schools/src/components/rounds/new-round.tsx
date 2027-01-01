@@ -44,16 +44,13 @@ export function NewRound({ schoolId, timeZone }: { schoolId: string; timeZone: s
 
   return (
     <Button
-      aria-label={t({
-        description: "[button] Starts a test for many classes at once.",
-        message: "New test",
-      })}
       busy={pending}
+      icon={<PlusIcon aria-hidden="true" />}
       onClick={start}
-      size="icon-lg"
+      size="lg"
       variant="outline"
     >
-      <PlusIcon aria-hidden="true" />
+      {t({ description: "[button] Starts a test for many classes at once.", message: "New test" })}
     </Button>
   );
 }

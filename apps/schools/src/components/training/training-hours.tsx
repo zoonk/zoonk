@@ -1,5 +1,8 @@
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
 import { getCertificateUrl } from "@/lib/training/certificate-url";
 import { getTrainingHours } from "@zoonk/core/schools/training/get-training";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import {
   ListGroup,
   ListRow,
@@ -38,7 +41,14 @@ function SchoolRow({ hours, name }: { hours: string; name: string }) {
  * How long a school's teachers learned in the last year, or each school's of a town. Of one teacher it says
  * what they finished and nothing else.
  */
-export async function TrainingHours({ schoolId }: { schoolId: string }) {
+export async function TrainingHours({
+  isPart = false,
+  schoolId,
+}: {
+  /** Under a school's other things, where none goes unsaid. */
+  isPart?: boolean;
+  schoolId: string;
+}) {
   const [t, locale, answer] = await Promise.all([
     getExtracted(),
     getAppLocale(),
@@ -58,7 +68,18 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
     formatDuration({ locale, totalSeconds: count * SECONDS_PER_MINUTE });
 
   if (minutes === 0) {
-    return null;
+    return isPart ? null : (
+      <CoverShelf>
+        <SchoolCover
+          ground="unwritten"
+          picture={getKindPicture("training")}
+          title={t({
+            description: "No teacher of a school took a course in the last year.",
+            message: "Nobody took a course yet",
+          })}
+        />
+      </CoverShelf>
+    );
   }
 
   return (
@@ -67,7 +88,7 @@ export async function TrainingHours({ schoolId }: { schoolId: string }) {
         <PageSectionTitle>
           {t({
             description: "The courses a school's teachers took, and for how long.",
-            message: "Teacher training, last 12 months",
+            message: "Last 12 months",
           })}
         </PageSectionTitle>
         <PageSectionDetail>{say(minutes)}</PageSectionDetail>

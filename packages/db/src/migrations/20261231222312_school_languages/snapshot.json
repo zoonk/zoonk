@@ -3,31 +3,17 @@
   "version": "10",
   "dialect": "postgres",
   "id": "31905db5-158d-4be0-9404-0d2f97b71e95",
-  "prevIds": [
-    "e754eee3-5fc4-4676-9370-b21ff0a14f23"
-  ],
+  "prevIds": ["e754eee3-5fc4-4676-9370-b21ff0a14f23"],
   "footprints": [
     {
       "statementType": "alter_enum",
-      "statementTarget": [
-        "enum",
-        "public",
-        "ContentPiece"
-      ],
-      "writes": [
-        "s|enum|public.ContentPiece"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "statementTarget": ["enum", "public", "ContentPiece"],
+      "writes": ["s|enum|public.ContentPiece"],
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "student_courses"
-      ],
+      "statementTarget": ["table", "public", "student_courses"],
       "writes": [
         "s|tbl|public.student_courses",
         "n|tbl|public.student_courses",
@@ -36,18 +22,11 @@
         "n|type|public.student_courses",
         "n|rel|public.student_courses_pkey"
       ],
-      "reads": [
-        "n|sch|public",
-        "n|enum|public.CefrLevel"
-      ]
+      "reads": ["n|sch|public", "n|enum|public.CefrLevel"]
     },
     {
       "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "student_words"
-      ],
+      "statementTarget": ["table", "public", "student_words"],
       "writes": [
         "s|tbl|public.student_words",
         "n|tbl|public.student_words",
@@ -56,27 +35,17 @@
         "n|type|public.student_words",
         "n|rel|public.student_words_pkey"
       ],
-      "reads": [
-        "n|sch|public"
-      ]
+      "reads": ["n|sch|public"]
     },
     {
       "statementType": "add_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "class_subjects",
-        "weekly"
-      ],
+      "statementTarget": ["column", "public", "class_subjects", "weekly"],
       "writes": [
         "s|col|public.class_subjects.weekly",
         "n|col|public.class_subjects.weekly",
         "e|col|public.class_subjects.weekly"
       ],
-      "reads": [
-        "n|tbl|public.class_subjects",
-        "n|sch|public"
-      ]
+      "reads": ["n|tbl|public.class_subjects", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -144,11 +113,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "student_courses"
-      ],
+      "statementTarget": ["table", "public", "student_courses"],
       "writes": [
         "s|fk|public.student_courses.student_courses_school_id_person_id_fkey",
         "n|fk|public.student_courses.student_courses_school_id_person_id_fkey",
@@ -169,11 +134,7 @@
     },
     {
       "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "student_words"
-      ],
+      "statementTarget": ["table", "public", "student_words"],
       "writes": [
         "s|fk|public.student_words.student_words_school_id_person_id_fkey",
         "n|fk|public.student_words.student_words_school_id_person_id_fkey",
@@ -684,16 +645,10 @@
         "table": "student_courses",
         "name": "student_courses_school_id_person_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "school_id",
-          "person_id"
-        ],
+        "columns": ["school_id", "person_id"],
         "schemaTo": "public",
         "tableTo": "school_people",
-        "columnsTo": [
-          "school_id",
-          "id"
-        ],
+        "columnsTo": ["school_id", "id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -706,16 +661,10 @@
         "table": "student_words",
         "name": "student_words_school_id_person_id_fkey",
         "nameExplicit": true,
-        "columns": [
-          "school_id",
-          "person_id"
-        ],
+        "columns": ["school_id", "person_id"],
         "schemaTo": "public",
         "tableTo": "school_people",
-        "columnsTo": [
-          "school_id",
-          "id"
-        ],
+        "columnsTo": ["school_id", "id"],
         "onUpdate": "CASCADE",
         "onDelete": "CASCADE",
         "entityType": "fks"
@@ -727,9 +676,7 @@
         "schema": "public",
         "table": "student_courses",
         "name": "student_courses_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }
@@ -740,9 +687,7 @@
         "schema": "public",
         "table": "student_words",
         "name": "student_words_pkey",
-        "columns": [
-          "id"
-        ],
+        "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"
       }

@@ -297,6 +297,7 @@ const NOTHING: StudentDay = {
   isInClass: false,
   next: [],
   replies: [],
+  speaking: [],
   tests: [],
   top: null,
 };
@@ -318,9 +319,20 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
   const missed = listMissed({ library, mine });
   const isMissed = new Set(missed.flatMap(({ items }) => items.map(({ key }) => key)));
 
+  const speaking = mine.subjects.flatMap((subject) =>
+    subject.language && subject.courseId ? [{ courseId: subject.courseId, subject }] : [],
+  );
+
+  // A lesson they opened in a language goes on from the language itself.
+  const isOwnPace = new Set(speaking.map(({ subject }) => subject.id));
+
   const open = mine.work.filter(
-    ({ id, isDone, isGiven, isOpen, isStarted, kind }) =>
-      isOpen && !isDone && DONE_HERE.has(kind) && (isGiven || isStarted) && !isMissed.has(id),
+    ({ classSubjectId, id, isDone, isGiven, isOpen, isStarted, kind }) =>
+      isOpen &&
+      !isDone &&
+      DONE_HERE.has(kind) &&
+      (isGiven || (isStarted && !isOwnPace.has(classSubjectId))) &&
+      !isMissed.has(id),
   );
 
   const top = findTop({ mine, open });
@@ -330,7 +342,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
     open.length > 0 || isMissed.size > 0
       ? []
       : mine.subjects.flatMap((subject) => {
-          const opened = openCourse({ library, mine, subject });
+          const opened = subject.language ? null : openCourse({ library, mine, subject });
 
           return opened?.next
             ? [
@@ -361,6 +373,7 @@ export function planDay({ library, mine }: { library: Library; mine: MyWork }): 
         ? { ...item, isAgain: false, isOpen: true, opens: { resultsOf: item.key } }
         : item,
     ),
+    speaking,
     tests: listTests({ mine, show }),
     top: show(top ? [top] : [])[0] ?? null,
   };

@@ -1326,6 +1326,7 @@
     "./schools/families/family-people": "./src/schools/families/family-people.ts",
     "./schools/families/get-family": "./src/schools/families/get-family.ts",
     "./schools/families/list-children": "./src/schools/families/list-children.ts",
+    "./schools/families/list-questions": "./src/schools/families/list-questions.ts",
     "./schools/families/open-family-page": "./src/schools/families/open-family-page.ts",
     "./schools/families/own-contacts": "./src/schools/families/own-contacts.ts",
     "./schools/families/sign-in-tasks": "./src/schools/families/sign-in-tasks.ts",

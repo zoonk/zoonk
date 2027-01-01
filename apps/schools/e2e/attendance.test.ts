@@ -1,3 +1,4 @@
+import { setTimeout as wait } from "node:timers/promises";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
@@ -147,6 +148,41 @@ test("attendance that isn't sent outlives its teacher logging out, and goes once
   await page.goto("/today");
 
   await expect.poll(listMarks).toMatchObject([{ code: "unexcused" }]);
+});
+
+test("another teacher logging out of a shared device neither sees nor sends what the last one left", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, listMarks } = await signInToTakeAttendance({ baseURL, context });
+  const sent: string[] = [];
+
+  await page.route("**/api/attendance", (route) => route.abort());
+  await page.goto(`/classes/${classId}/attendance`);
+  await page.getByRole("checkbox", { name: "Student 2" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
+
+  // The device has the first teacher's day until the app says somebody else is signed in.
+  await signInTeacher({ baseURL, context });
+  await page.unroute("**/api/attendance");
+  page.on("request", (request) => sent.push(new URL(request.url()).pathname));
+
+  await page.route("**/api/day", async (route) => {
+    await wait(1000);
+    await route.continue();
+  });
+
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Grace Lin" }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+
+  await expect(page).not.toHaveURL(/\/today$/u);
+
+  expect(sent).not.toContain("/api/attendance");
+  await expect(listMarks()).resolves.toStrictEqual([]);
 });
 
 test("a class holds up its cards, and only whoever has none up is away", async ({

@@ -7,6 +7,7 @@ import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useExtracted } from "next-intl";
 import { TermSelect } from "../marks/term-select";
+import { NoResults } from "./no-results";
 import { ResultsGrid } from "./results-grid";
 import { getResultsPath, getSquarePath } from "./results-path";
 import { useComparedText, useShareWords } from "./use-change-text";
@@ -20,13 +21,13 @@ function ResultsKey({ before, measure }: { before: string | null; measure: Resul
       ? t({
           description:
             "Over a school's results by grade and subject, each a share with an older one in gray beside it. {term} is an earlier term, such as “2nd quarter”.",
-          message: "Questions right. In gray, {term}.",
+          message: "Right answers. In gray, {term}.",
           values: { term: before },
         })
       : t({
           description:
             "What a school's results are counted by: the questions its students got right.",
-          message: "Questions right",
+          message: "Right answers",
         }),
     marks: before
       ? t({
@@ -41,7 +42,7 @@ function ResultsKey({ before, measure }: { before: string | null; measure: Resul
         }),
   };
 
-  return <p className="text-muted-foreground text-sm">{words[measure]}</p>;
+  return <h2 className="text-base font-semibold">{words[measure]}</h2>;
 }
 
 /** The whole school in one picture, and what it's looked at by. */
@@ -85,7 +86,7 @@ export function ResultsView({
   const names = {
     answers: t({
       description: "What a school's results are counted by: the questions its students got right.",
-      message: "Questions right",
+      message: "Right answers",
     }),
     marks,
   };
@@ -134,11 +135,12 @@ export function ResultsView({
             was: said.was,
           }))}
           grades={grades}
+          languages={languages}
           say={say}
           subjects={subjects}
         />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
+        <NoResults />
       )}
     </div>
   );

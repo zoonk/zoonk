@@ -27,7 +27,7 @@ import { safeAsync } from "@zoonk/utils/error";
 import { MergeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
-import { type ListedPeople } from "./people-list";
+import { type ListedPeople } from "./listed-people";
 import { usePersonReasons } from "./use-person-reasons";
 
 const PAUSE_MS = 200;

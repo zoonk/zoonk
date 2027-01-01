@@ -1,14 +1,14 @@
 import { SchoolRootPage } from "@/components/app/school-page";
 import { SignInGate } from "@/components/app/sign-in-gate";
-import { ExportResults, ExportTown } from "@/components/results/export-results";
+import { NoResults } from "@/components/results/no-results";
+import { ResultsMenu } from "@/components/results/results-menu";
 import { readMeasure, readSource, readTerm } from "@/components/results/results-path";
 import { getResultsTitle } from "@/components/results/results-title";
 import { ResultsView } from "@/components/results/results-view";
 import { TownView } from "@/components/results/town-view";
 import { NewRound } from "@/components/rounds/new-round";
+import { RoundCovers } from "@/components/rounds/round-covers";
 import { RoundKeys } from "@/components/rounds/round-links";
-import { TestRows } from "@/components/today/town-tests";
-import { TrainingHours } from "@/components/training/training-hours";
 import { getCurrentSchool } from "@/lib/current-school";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSignedInPerson } from "@/lib/signed-in-person";
@@ -17,7 +17,6 @@ import { getTownTests } from "@zoonk/core/schools/rounds/town-tests";
 import { getSchoolWords } from "@zoonk/core/schools/schools/get-school-words";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -31,7 +30,7 @@ export { getResultsMetadata as generateMetadata } from "@/components/results/res
 async function Running({ schoolId }: { schoolId: string }) {
   const current = await getCurrentSchool();
   const tests = current?.areas.rounds ? (await getTownTests(schoolId)).tests : [];
-  return tests.length > 0 && <TestRows tests={tests} />;
+  return tests.length > 0 && <RoundCovers tests={tests} />;
 }
 
 /** Starts a test for many classes, for whoever may give one. */
@@ -46,8 +45,7 @@ async function New() {
 }
 
 async function School({ searchParams }: Pick<Props, "searchParams">) {
-  const [t, search, person, current] = await Promise.all([
-    getExtracted(),
+  const [search, person, current] = await Promise.all([
     searchParams,
     getSignedInPerson(),
     getCurrentSchool(),
@@ -67,7 +65,7 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
     const town = readyOrMissing(await getTownResults({ schoolId, source: readSource(search) }));
 
     return (
-      <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-9">
         <Suspense fallback={null}>
           <Running schoolId={schoolId} />
         </Suspense>
@@ -77,9 +75,6 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
           </Suspense>
         )}
         <TownView results={town} schoolId={schoolId} />
-        <Suspense fallback={null}>
-          <TrainingHours schoolId={schoolId} />
-        </Suspense>
       </div>
     );
   }
@@ -94,7 +89,7 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
   const results = readyOrMissing(answer);
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-9">
       <Suspense fallback={null}>
         <Running schoolId={schoolId} />
       </Suspense>
@@ -106,31 +101,37 @@ async function School({ searchParams }: Pick<Props, "searchParams">) {
           termLabel={words?.term ?? ""}
         />
       ) : (
-        <p className="text-muted-foreground text-sm">{t("Nothing to show yet")}</p>
+        <NoResults />
       )}
-      <Suspense fallback={null}>
-        <TrainingHours schoolId={schoolId} />
-      </Suspense>
     </div>
   );
 }
 
-/** The same picture as a table, for whoever may take the numbers out. */
-async function Export({ searchParams }: Pick<Props, "searchParams">) {
+/** The same picture as a table, for whoever may take the numbers out, and how long teachers learned. */
+async function Menu({ searchParams }: Pick<Props, "searchParams">) {
   const [search, current] = await Promise.all([searchParams, getCurrentSchool()]);
 
-  if (current?.areas.results !== "change") {
+  if (!current?.areas.results) {
     return null;
   }
 
   const { id: schoolId, kind } = current.school;
+  const mayTake = current.areas.results === "change";
 
   if (kind === "network") {
     const town = await getTownResults({ schoolId, source: readSource(search) });
 
-    return town.status === "ready" && town.data.cells.length > 0 ? (
-      <ExportTown schoolId={schoolId} source={town.data.source} />
-    ) : null;
+    return (
+      <ResultsMenu
+        hasTraining
+        schoolId={schoolId}
+        table={
+          mayTake && town.status === "ready" && town.data.cells.length > 0
+            ? { kind: "town", source: town.data.source }
+            : null
+        }
+      />
+    );
   }
 
   const answer = await getResults({
@@ -139,13 +140,19 @@ async function Export({ searchParams }: Pick<Props, "searchParams">) {
     termKey: readTerm(search),
   });
 
-  return answer.status === "ready" && answer.data && answer.data.measures.length > 0 ? (
-    <ExportResults
-      measure={answer.data.measure}
+  const results = answer.status === "ready" ? answer.data : null;
+
+  return (
+    <ResultsMenu
+      hasTraining
       schoolId={schoolId}
-      termKey={answer.data.termKey}
+      table={
+        mayTake && results && results.measures.length > 0
+          ? { kind: "school", measure: results.measure, termKey: results.termKey }
+          : null
+      }
     />
-  ) : null;
+  );
 }
 
 function ResultsSkeleton() {
@@ -167,10 +174,10 @@ export default async function ResultsPage({ searchParams }: Props) {
       action={
         <div className="flex items-center gap-2">
           <Suspense fallback={null}>
-            <Export searchParams={searchParams} />
+            <New />
           </Suspense>
           <Suspense fallback={null}>
-            <New />
+            <Menu searchParams={searchParams} />
           </Suspense>
         </div>
       }

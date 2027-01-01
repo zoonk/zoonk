@@ -1,14 +1,21 @@
 "use client";
 
+import { getStudentPath } from "@/lib/school-paths";
 import { type TalkRow } from "@zoonk/core/schools/attention/see-to-talk";
-import { DoneMark } from "@zoonk/learn/_components/status-mark";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState } from "react";
+import { getKindPicture } from "../look/kind-stickers";
+import { Pager } from "../look/pager";
+import { SchoolCover } from "../look/school-cover";
 import { ListSkeleton } from "../student-app/list-skeleton";
 import { AddSheet } from "./add-sheet";
 import { NoticeSheet } from "./notice-sheet";
@@ -22,6 +29,7 @@ import {
   openNoticeAction,
   openTalksAction,
 } from "./talk-actions";
+import { TalkCover } from "./talk-cover";
 import { TalkItem } from "./talk-row";
 import { useTalkChange } from "./use-talk-change";
 
@@ -47,12 +55,14 @@ function useTalks(schoolId: string) {
 
 /**
  * The week's list. It's opened here and not with the page, since each opening is written down, and what
- * somebody presses changes its own row instead of opening everything again.
+ * somebody presses changes its own student instead of opening everything again.
  */
 export function TalkList({ schoolId }: { schoolId: string }) {
   const t = useExtracted();
+  const router = useRouter();
   const { open, seen, setSeen } = useTalks(schoolId);
   const [plannedKey, setPlannedKey] = useState<string | null>(null);
+  const [at, setAt] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState<AbsenceNotice | null>(null);
   const [toPick, setToPick] = useState<AbsenceNotice | null>(null);
@@ -92,6 +102,9 @@ export function TalkList({ schoolId }: { schoolId: string }) {
 
   const { canChange, languages, people, talks } = seen;
   const planned = talks.find((talk) => toKey(talk) === plannedKey);
+  const undecided = talks.filter(({ state }) => state === "new" || state === "back");
+  const agreed = talks.filter(({ state }) => state === "planned" || state === "done");
+  const shown = undecided[at % Math.max(undecided.length, 1)];
 
   /** Null takes the row off the list. */
   const update = (changedTalk: TalkRow, changed: Partial<TalkRow> | null) => {
@@ -159,26 +172,63 @@ export function TalkList({ schoolId }: { schoolId: string }) {
         )
       }
     >
-      {talks.length > 0 ? (
-        <ul>
-          {talks.map((talk) => (
-            <TalkItem
-              canChange={canChange}
-              key={toKey(talk)}
-              languages={languages}
-              onChange={(changed) => update(talk, changed)}
-              onPlan={() => setPlannedKey(toKey(talk))}
-              onStale={readAgain}
-              talk={talk}
-            />
-          ))}
-        </ul>
-      ) : (
-        <p className="flex items-center gap-2.5 text-base">
-          <DoneMark className="size-5" />
-          {t("Nobody to talk about this week")}
-        </p>
+      {talks.length === 0 && (
+        <CoverShelf>
+          <SchoolCover
+            picture={getKindPicture("nothing")}
+            title={t("Nobody to talk about this week")}
+          />
+        </CoverShelf>
       )}
+      <div className="flex flex-col gap-10">
+        {shown && (
+          <CoverShelf>
+            <TalkCover
+              canChange={canChange}
+              key={toKey(shown)}
+              languages={languages}
+              onChange={(changed) => update(shown, changed)}
+              onPlan={() => setPlannedKey(toKey(shown))}
+              onStale={readAgain}
+              pager={
+                <Pager
+                  current={(at % undecided.length) + 1}
+                  of={undecided.length}
+                  open={{ onClick: () => setAt(at + 1) }}
+                />
+              }
+              talk={shown}
+            />
+          </CoverShelf>
+        )}
+        {agreed.length > 0 && (
+          <PageSection>
+            <PageSectionTitle>
+              {t({
+                description:
+                  "Over the students of a school's weekly talk whom an adult is already helping.",
+                message: "Somebody’s on it",
+              })}
+            </PageSectionTitle>
+            <ListGroup>
+              {agreed.map((talk) => (
+                <TalkItem
+                  canChange={canChange}
+                  key={toKey(talk)}
+                  onChange={(changed) => update(talk, changed)}
+                  onOpen={() =>
+                    canChange
+                      ? setPlannedKey(toKey(talk))
+                      : router.push(getStudentPath(talk.personId))
+                  }
+                  onStale={readAgain}
+                  talk={talk}
+                />
+              ))}
+            </ListGroup>
+          </PageSection>
+        )}
+      </div>
       {planned && (
         <PlanSheet
           onClose={() => setPlannedKey(null)}

@@ -1,28 +1,23 @@
 import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
-import { TaskActionBar, TaskActions, TaskBody } from "@zoonk/learn/_components/task-layout";
+import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { FailedMoment } from "@zoonk/learn/session/failed-moment";
-import { MomentHeader } from "@zoonk/learn/session/moment-header";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { type LessonEndSlotProps } from "@zoonk/player/lesson/lesson-player-context";
 import { useExtracted } from "next-intl";
-import { AnswerMarks } from "../work/answer-marks";
+import { WorkEnd } from "../work/work-end";
 
-/** What they did and what's next. No score, no prize and nothing to come back for. */
+/** A lesson's end once it's saved, and what holds its place until then. */
 export function LessonResult({
-  cheer,
   children,
   completion,
   finished,
-  next,
   onRetry,
-  title,
-}: Pick<LessonEndSlotProps, "completion" | "onRetry"> & {
-  cheer?: React.ReactNode;
-  children: React.ReactNode;
-  finished?: FinishedLesson;
-  next?: string;
-  title: string;
-}) {
+  ...end
+}: Pick<LessonEndSlotProps, "completion" | "onRetry"> &
+  Omit<React.ComponentProps<typeof WorkEnd>, "finished"> & {
+    children: React.ReactNode;
+    finished?: FinishedLesson;
+  }) {
   const t = useExtracted();
 
   if (completion.status === "failed") {
@@ -35,17 +30,7 @@ export function LessonResult({
 
   return (
     <>
-      <TaskBody className="gap-8">
-        {cheer}
-        <MomentHeader title={title} />
-        <AnswerMarks finished={finished} />
-        {next && (
-          <p className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-sm">{t("Next lesson")}</span>
-            <span className="text-base font-medium text-pretty">{next}</span>
-          </p>
-        )}
-      </TaskBody>
+      <WorkEnd finished={finished} {...end} />
       <TaskActionBar>
         <TaskActions>{children}</TaskActions>
       </TaskActionBar>

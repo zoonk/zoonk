@@ -12,6 +12,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button } from "@zoonk/ui/components/button";
@@ -44,6 +45,7 @@ export function AdultRow({
 
   return (
     <ListRow className="items-center">
+      <PersonFace isNamed person={{ id: personId, name }} />
       <ListRowContent className="py-2.5">
         <LearnLink className="text-sm font-medium wrap-break-word" href={getStudentPath(personId)}>
           {name}
@@ -120,6 +122,7 @@ export function WithoutAdult({
       <ListGroup>
         {students.map(({ name, personId }) => (
           <ListRow className="items-center" key={personId}>
+            <PersonFace isNamed person={{ id: personId, name }} />
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
             </ListRowContent>

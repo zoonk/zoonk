@@ -8,6 +8,7 @@ export type StepSchool = { color: string | null; crestUrl: string | null; name: 
 
 /** One question to a screen: whose school it is, the question, its answer, and one action pinned under it. */
 export function StepPage({
+  art,
   back,
   bar,
   children,
@@ -17,6 +18,8 @@ export function StepPage({
   start,
   title,
 }: Pick<React.ComponentProps<typeof StepFrame>, "bar" | "children" | "title"> & {
+  /** In the picture's place, such as a class's circle. */
+  art?: React.ReactNode;
   back?: { href: string; label: string };
   picture?: PictureKind | null;
   wide?: boolean;
@@ -51,6 +54,7 @@ export function StepPage({
 
   return (
     <QuestionPage
+      art={art}
       bar={bar}
       picture={picture ? getKindPicture(picture) : null}
       top={top}

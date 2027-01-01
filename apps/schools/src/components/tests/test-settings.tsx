@@ -64,7 +64,7 @@ export function TestSettings({
       <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
-            {t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+            {t({ description: "Opens what can be changed.", message: "Change it" })}
           </DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-7 pt-2">

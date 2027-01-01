@@ -120,7 +120,9 @@ export function MissingGrade({
       ) : (
         <>
           <MarkField
-            label={scale.kind === "number" ? t("Out of {max}", { max: scale.max }) : t("Grade")}
+            label={
+              scale.kind === "number" ? t("Out of {max, number}", { max: scale.max }) : t("Grade")
+            }
             scale={scale}
             text={text}
             onChange={setText}

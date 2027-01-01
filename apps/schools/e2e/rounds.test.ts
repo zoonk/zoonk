@@ -45,7 +45,7 @@ test("a school gives one test to every class, and each teacher picks how without
   await page.getByRole("link", { exact: true, name: "Done" }).click();
   await page.getByRole("button", { name: "Give to 1 class" }).click();
 
-  await expect(page.getByText("0 of 1 class", { exact: true })).toBeVisible();
+  await expect(page.getByText(/0 of 1 class took it/u)).toBeVisible();
 
   const title = await page.getByRole("heading", { level: 1 }).innerText();
   await runInCore("follow-round.ts", { rowId: page.url().split("/").at(-1), schoolId });
@@ -77,8 +77,8 @@ test("a school gives one test to every class, and each teacher picks how without
   await expect(teacher.getByRole("button", { name: "Remove this question" })).toBeHidden();
   await expect(teacher.getByRole("button", { name: "Add a question" })).toBeHidden();
 
-  await teacher.getByRole("radio", { name: "On screens" }).click();
-  await teacher.getByRole("button", { exact: true, name: "Give it" }).click();
+  await teacher.getByRole("radio", { name: "On their screens" }).click();
+  await teacher.getByRole("button", { name: "Give it to 6A" }).click();
 
-  await expect(teacher.getByRole("button", { exact: true, name: "Give it" })).toBeHidden();
+  await expect(teacher.getByRole("button", { name: "Give it to 6A" })).toBeHidden();
 });

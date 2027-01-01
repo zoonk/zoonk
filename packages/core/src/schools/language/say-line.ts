@@ -30,7 +30,7 @@ const spoken = attempt.extend({
 
 const DAILY_LINES = 200;
 
-export async function hearLine(input: z.output<typeof spoken>, audio: SpokenAudio) {
+async function hearLine(input: z.output<typeof spoken>, audio: SpokenAudio) {
   const { attemptId, workId, stepId } = input;
 
   if (!(await isValidSpokenAudio(audio))) {

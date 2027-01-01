@@ -163,12 +163,12 @@ function findNext({
   course: TrainingCourse;
   lessonId: string;
   mine: Mine;
-}): { id: string; title: string } | null {
+}): { id: string; picture: LessonIcon | null; title: string } | null {
   const done = new Set(mine.lessons.filter(({ isDone }) => isDone).map((row) => row.lessonId));
   const at = lessons.findIndex(({ id }) => id === lessonId);
 
   const next = [...lessons.slice(at + 1), ...lessons.slice(0, at)].find(({ id }) => !done.has(id));
-  return next ? { id: next.id, title: next.title } : null;
+  return next ? { id: next.id, picture: next.picture, title: next.title } : null;
 }
 
 export async function getTrainingHours({ schoolId }: { schoolId: string }) {

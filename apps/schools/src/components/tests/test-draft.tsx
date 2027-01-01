@@ -189,7 +189,7 @@ export function TestDraft({
           <BottomBarActions>
             {hasSettings(test) && (
               <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
-                {t({ description: "[button] Opens what can be changed.", message: "Change it" })}
+                {t({ description: "Opens what can be changed.", message: "Change it" })}
               </Button>
             )}
             <EnterButton busy={pending || isPrinting} disabled={!isReady} onClick={give}>

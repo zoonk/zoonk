@@ -42,8 +42,8 @@ export function ClassCodeStep({
   }
 
   return (
-    <StepPage start={start} title={t("What’s your class’s code?")}>
-      <div aria-busy={isLooking} className="flex flex-col gap-3">
+    <StepPage picture="loginCode" start={start} title={t("What’s your class’s code?")}>
+      <div aria-busy={isLooking} className="flex flex-col items-center gap-3">
         <LetterCode
           autoFocus
           code={code}

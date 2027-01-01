@@ -118,7 +118,7 @@ export function renderLessonEnd({
       cheer={<BuddyCheer />}
       completion={completion}
       finished={end?.finished}
-      next={next?.title}
+      next={next}
       onRetry={onRetry}
       title={title}
     >

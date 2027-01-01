@@ -76,6 +76,11 @@ describe("a school's day", () => {
     return answer.data;
   }
 
+  const countUnexplained = async () => {
+    const { classes } = await see();
+    return classes.find(({ name }) => name === "6A")?.unexplained;
+  };
+
   beforeAll(async () => {
     vi.useFakeTimers({ now: MORNING, toFake: ["Date"] });
 
@@ -146,6 +151,34 @@ describe("a school's day", () => {
         untaken: [{ lateAt: "2026-09-08T14:10:00.000Z", teacher: "Sam Weiss" }],
       },
     ]);
+  });
+
+  it("counts who's away until somebody at school knows why", async () => {
+    const absence = await school.within((db) =>
+      db
+        .insert(tables.absences)
+        .values({
+          day: parseIsoDay(TUESDAY),
+          personId: school.personId(BEN),
+          state: "asked",
+          story: [{ at: MORNING.toISOString(), personId: null, step: "away" }],
+        })
+        .returning()
+        .then(foundRow),
+    );
+
+    await expect(countUnexplained()).resolves.toBe(1);
+
+    await school.within((db) =>
+      db
+        .update(tables.absences)
+        .set({ state: "closed" })
+        .where(eq(tables.absences.id, absence.id))
+        .returning()
+        .then(foundRow),
+    );
+
+    await expect(countUnexplained()).resolves.toBe(0);
   });
 
   it("asks a class with a timetable ten minutes after its first lesson begins", async () => {

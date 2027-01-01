@@ -2,45 +2,48 @@
 
 import { getRollPath } from "@/lib/school-paths";
 import { type SchoolDay } from "@zoonk/core/schools/today/see-school-day";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { ClipboardListIcon } from "lucide-react";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { PictureCard, PictureCards } from "@zoonk/learn/_components/picture-card";
 import { useExtracted } from "next-intl";
+import { ClassCircle } from "../look/class-circle";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { useNow } from "./use-now";
 
-/** Each class that's late with its attendance, with whose it is to ask. */
+/** Each class nobody took attendance in yet, to take it. Whose it is stays off the page: nobody is behind here. */
 export function NotTaken({ day: { asOf, classes, day, today } }: { day: SchoolDay }) {
   const t = useExtracted();
   const now = useNow(asOf);
 
   const late = (day === today ? classes : []).flatMap(({ id, name, untaken }) => {
     const first = untaken.find(({ lateAt }) => Date.parse(lateAt) <= now);
-    return first ? [{ ...first, classId: id, className: name }] : [];
+    return first ? [{ classId: id, className: name, slot: first.slot }] : [];
   });
 
   if (late.length === 0) {
-    return <p className="text-muted-foreground text-sm">{t("No class is late with attendance")}</p>;
+    return (
+      <CoverShelf>
+        <SchoolCover
+          picture={getKindPicture("nothing")}
+          title={t({
+            description: "Every class that has begun took attendance.",
+            message: "Every class took attendance",
+          })}
+        />
+      </CoverShelf>
+    );
   }
 
   return (
-    <ListGroup>
-      {late.map(({ classId, className, slot, teacher }) => (
-        <ListRowLink href={getRollPath({ classId, day: today, slot })} key={classId}>
-          <ListRowIcon>
-            <ClipboardListIcon aria-hidden="true" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{className}</ListRowTitle>
-            {teacher && <ListRowDescription>{teacher}</ListRowDescription>}
-          </ListRowContent>
-        </ListRowLink>
+    <PictureCards>
+      {late.map(({ classId, className, slot }) => (
+        <PictureCard
+          art={<ClassCircle isNamed name={className} size="88cqw" state="untaken" />}
+          key={classId}
+          open={{ href: getRollPath({ classId, day: today, slot }) }}
+          title={className}
+        />
       ))}
-    </ListGroup>
+    </PictureCards>
   );
 }

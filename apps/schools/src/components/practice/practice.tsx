@@ -6,13 +6,7 @@ import { type FinishedLesson } from "@zoonk/core/schools/work/finish-lesson";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskClose } from "@zoonk/learn/_components/task-close";
 import { TaskHeader, TaskHeaderBar, TaskHeaderSide } from "@zoonk/learn/_components/task-header";
-import {
-  TaskActionBar,
-  TaskActionLabel,
-  TaskActions,
-  TaskBody,
-} from "@zoonk/learn/_components/task-layout";
-import { MomentHeader } from "@zoonk/learn/session/moment-header";
+import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import {
   type QuestionsFinishOutcome,
@@ -27,7 +21,7 @@ import { BuddyCheer } from "../buddy/school-buddy";
 import { TaskHeaderEnd } from "../safety/raised-hand";
 import { SignQuestion } from "../signing/sign-question";
 import { SigningChoice } from "../signing/signing-choice";
-import { AnswerMarks } from "../work/answer-marks";
+import { WorkEnd } from "../work/work-end";
 import { toPracticeBlock } from "./practice-block";
 
 const FAILED = { status: "failed" } as const;
@@ -57,11 +51,7 @@ function PracticeEnd({
         </TaskHeaderBar>
       </TaskHeader>
       <main className="flex flex-1 flex-col">
-        <TaskBody className="gap-8">
-          <BuddyCheer />
-          <MomentHeader title={title} />
-          <AnswerMarks finished={finished} />
-        </TaskBody>
+        <WorkEnd cheer={<BuddyCheer />} finished={finished} title={title} />
       </main>
       <TaskActionBar>
         <TaskActions>

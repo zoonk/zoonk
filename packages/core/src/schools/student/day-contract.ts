@@ -11,7 +11,7 @@ const opensSchema = z.union([
 ]);
 
 export const ownSubjectSchema = mySubjectSchema
-  .pick({ id: true, key: true, name: true })
+  .pick({ id: true, key: true, language: true, name: true })
   .meta({ id: "OwnSubject" });
 
 export const dayItemSchema = z
@@ -71,6 +71,8 @@ export const studentDaySchema = z.object({
   /** The next lesson of each subject, when there's nothing else to do. */
   next: z.array(dayItemSchema),
   replies: z.array(dayItemSchema),
+  /** The languages they learn at their own pace. What's next in one is asked of the language itself. */
+  speaking: z.array(z.object({ courseId: z.string(), subject: ownSubjectSchema })),
   tests: z.array(dayItemSchema),
   /** The one thing to do now. */
   top: dayItemSchema.nullable(),

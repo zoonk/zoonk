@@ -3,6 +3,7 @@
 import { StepPage } from "@/components/setup/step-page";
 import { type SignInClass } from "@zoonk/core/schools/keys/sign-in-student";
 import { useExtracted } from "next-intl";
+import { ClassCircle } from "../look/class-circle";
 import { OtherWays } from "./enter-rows";
 
 export type ClassNumber = SignInClass["numbers"][number];
@@ -24,9 +25,14 @@ export function NumberStep({
   const t = useExtracted();
 
   return (
-    <StepPage school={current.school} title={t("What’s your number?")}>
+    <StepPage
+      art={classes.length > 1 ? undefined : <ClassCircle name={current.name} size={72} />}
+      picture={null}
+      school={current.school}
+      title={t("What’s your number?")}
+    >
       <div className="flex flex-col gap-5">
-        {classes.length > 1 ? (
+        {classes.length > 1 && (
           <div className="flex flex-wrap gap-2">
             {classes.map(({ code, name }) => (
               <button
@@ -40,14 +46,12 @@ export function NumberStep({
               </button>
             ))}
           </div>
-        ) : (
-          <p className="text-muted-foreground text-lg font-medium">{current.name}</p>
         )}
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-2.5">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(3.75rem,1fr))] gap-3">
           {current.numbers.map((picked) => (
             <li key={picked.number}>
               <button
-                className="bg-muted/60 focus-visible:ring-ring/50 active:bg-muted flex aspect-square w-full items-center justify-center rounded-2xl text-2xl font-semibold tabular-nums outline-none select-none focus-visible:ring-[3px]"
+                className="bg-muted/60 focus-visible:ring-ring/50 active:bg-muted flex aspect-square w-full items-center justify-center rounded-full text-2xl font-semibold tabular-nums outline-none select-none focus-visible:ring-[3px]"
                 onClick={() => onNumber(picked)}
                 type="button"
               >

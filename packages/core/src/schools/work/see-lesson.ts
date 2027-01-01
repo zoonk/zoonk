@@ -3,6 +3,7 @@ import { eq, foundRow, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { loadCourseLessons } from "../../library/courses/load-course-lessons";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { shaped } from "../access/shaped";
 import { mayUseAi } from "../ai/may-use-ai";
@@ -154,7 +155,9 @@ export const seeNextLesson = defineSchoolRead({
   },
   name: "seeNextLesson",
   needsLessons: true,
-  output: z.object({ lesson: z.object({ id: uuidSchema(), title: z.string() }).nullable() }),
+  output: z.object({
+    lesson: z.object({ id: uuidSchema(), picture: lessonIconSchema, title: z.string() }).nullable(),
+  }),
   run: async (given, { classSubjectId }) => {
     const { actor, db, loaded } = given;
     const { course, lessons } = loaded;

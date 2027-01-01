@@ -15,7 +15,7 @@ import {
   ListRowContent,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate } from "@zoonk/learn/_utils/iso-date";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -215,7 +215,6 @@ export function PersonFacts({
   return (
     <PageSection>
       <PageSectionHeader>
-        <PageSectionTitle>{t("Details")}</PageSectionTitle>
         <Button edge="end" onClick={() => setIsOpen(true)} size="sm" variant="ghost">
           {t({ description: "Opens someone's name and details to change them.", message: "Edit" })}
         </Button>

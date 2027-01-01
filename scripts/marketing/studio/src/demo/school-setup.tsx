@@ -43,6 +43,7 @@ export function ListRead() {
             classes: [],
             emails: null,
             grades: [],
+            language: false,
             noClass: 0,
             pair: null,
             rows: [],

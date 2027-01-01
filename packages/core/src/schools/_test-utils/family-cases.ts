@@ -83,7 +83,7 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
   callFamily: {
     can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
     canElsewhere: ["coordinator", "office", "principal"],
-    input: ({ personId }) => ({ absenceId: randomUUID(), personId }),
+    input: ({ personId }) => ({ absenceId: randomUUID(), adultId: randomUUID(), personId }),
   },
   // Nobody in the world offered a time, so there's none to take back. `meetings.test.ts` has them.
   cancelMeeting: { can: [], canElsewhere: [], input: () => ({ slotId: randomUUID() }) },
@@ -125,15 +125,25 @@ export const FAMILY_CASES: Partial<Record<string, CapabilityCase>> = {
     input: ({ personId }) => ({ contactId: randomUUID(), personId }),
   },
   sayAiChoice: { ...onOwnChild, input: ({ personId }) => ({ mayUse: true, personId }) },
+  sayNoAnswer: {
+    can: KEEPS_ATTENDANCE,
+    canElsewhere: KEEPS_ATTENDANCE,
+    input: ({ personId }) => ({ absenceId: randomUUID(), adultId: randomUUID(), personId }),
+  },
+  sayWhatTheySaid: {
+    can: KEEPS_ATTENDANCE,
+    canElsewhere: KEEPS_ATTENDANCE,
+    input: ({ personId }) => ({
+      absenceId: randomUUID(),
+      adultId: null,
+      personId,
+      said: "unknown",
+    }),
+  },
   sayWhereTheyAre: {
     can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
     canElsewhere: ["coordinator", "office", "principal"],
     input: ({ personId }) => ({ absenceId: randomUUID(), personId, words: "With her aunt" }),
-  },
-  sayWhoAnswered: {
-    can: ["coordinator", "homeroom", "mathTeacher", "office", "principal", "substitute"],
-    canElsewhere: ["coordinator", "office", "principal"],
-    input: ({ personId }) => ({ absenceId: randomUUID(), adultId: randomUUID(), personId }),
   },
   seeAbsences: {
     can: SCHOOL_WIDE,

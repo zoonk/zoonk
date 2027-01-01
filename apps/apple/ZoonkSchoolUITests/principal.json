@@ -107,6 +107,7 @@
               "id": "fd0b6aa2-dd50-7d37-881a-c3025f397f49",
               "missing": [],
               "name": "1A",
+              "unexplained": 0,
               "untaken": [
                 { "lateAt": "2026-12-28T17:10:00.000Z", "slot": 1, "teacher": "June Abbott" }
               ]
@@ -116,6 +117,7 @@
               "id": "cf8f309a-95c8-7f43-8061-3844d4cf3398",
               "missing": [],
               "name": "1B",
+              "unexplained": 0,
               "untaken": [
                 { "lateAt": "2026-12-28T17:10:00.000Z", "slot": 1, "teacher": "Hope Adler" }
               ]
@@ -128,6 +130,7 @@
                 { "id": "0a711389-646f-7db9-857c-c924822f109e", "name": "Omar Saleh" }
               ],
               "name": "6A",
+              "unexplained": 0,
               "untaken": []
             },
             {
@@ -135,6 +138,7 @@
               "id": "0cfaf191-7fa1-7844-8e7d-f38e1bd4c2bd",
               "missing": [],
               "name": "7B",
+              "unexplained": 0,
               "untaken": []
             }
           ],

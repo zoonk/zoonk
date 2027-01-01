@@ -19,7 +19,8 @@ import { answerMessage } from "../messages/answer-message";
 import { receiveEvents } from "../messages/receive-events";
 import { sendMessage } from "../messages/send-message";
 import { readDeliveryLink } from "../sessions/delivery-link";
-import { listChildren, listQuestions } from "./list-children";
+import { listChildren } from "./list-children";
+import { listQuestions } from "./list-questions";
 
 const channels = vi.hoisted(() => ({ open: new Map() }));
 
