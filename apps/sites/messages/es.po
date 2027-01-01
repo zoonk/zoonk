@@ -1387,6 +1387,11 @@ msgctxt "8xxme6"
 msgid "What people will be able to do"
 msgstr "Qué podrán hacer las personas"
 
+#: src/components/dashboard/courses/course-words.tsx
+msgctxt "6AlBRQ"
+msgid "What people need first"
+msgstr "Lo que las personas necesitan primero"
+
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/name-chapter.tsx
