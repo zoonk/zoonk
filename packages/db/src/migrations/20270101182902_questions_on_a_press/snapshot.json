@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "87f85619-a24e-4021-801b-f226227db3f8",
+  "prevIds": ["b61c6943-da91-4e66-be42-b0b88cbea495"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "ContentPiece"],
+      "writes": ["s|enum|public.ContentPiece"],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "content_writings", "set"],
+      "writes": [
+        "s|col|public.content_writings.set",
+        "n|col|public.content_writings.set",
+        "e|col|public.content_writings.set"
+      ],
+      "reads": ["n|tbl|public.content_writings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "content_writings", "questions"],
+      "writes": [
+        "s|col|public.content_writings.questions",
+        "n|col|public.content_writings.questions",
+        "e|col|public.content_writings.questions"
+      ],
+      "reads": ["n|tbl|public.content_writings", "n|sch|public"]
+    },
+    {
+      "statementType": "recreate_index",
+      "statementTarget": ["index", "public", "content_writings", "content_writings_piece_key"],
+      "writes": [
+        "s|idx|public.content_writings_piece_key",
+        "n|idx|public.content_writings_piece_key",
+        "e|idx|public.content_writings_piece_key",
+        "n|rel|public.content_writings_piece_key"
+      ],
+      "reads": [
+        "n|tbl|public.content_writings",
+        "n|sch|public",
+        "n|col|public.content_writings.item_id",
+        "n|col|public.content_writings.piece",
+        "n|col|public.content_writings.language",
+        "n|col|public.content_writings.stage",
+        "n|col|public.content_writings.set"
+      ],
+      "sharedWrites": ["e|uniqueness|public.content_writings.item_id.language.piece.stage"],
+      "sqlHash": "6cafffd223052b69"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_writings",
+        "name": "set",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "content_writings",
+        "name": "questions",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"ContentPiece\"]",
+      "set": {
+        "values": [
+          "classPlan",
+          "lessons",
+          "languageLesson",
+          "levelTest",
+          "ownLesson",
+          "questions",
+          "topicLesson",
+          "writingTask"
+        ]
+      }
+    },
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"content_writings_piece_key\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "item_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "piece",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "language",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "stage",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "set",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}

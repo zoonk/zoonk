@@ -18,7 +18,7 @@ import { contentPayer, contentPiece, contentStage, contentWritingState } from ".
 
 /**
  * One piece of one official item, claimed before anything is paid. There's only one for each language and
- * age, so whoever asks second gets the same. It holds no person and no school's record.
+ * age (and for each set of questions), so whoever asks second gets the same. It holds no person and no school's record.
  */
 export const contentWritings = pgTable(
   "content_writings",
@@ -29,6 +29,10 @@ export const contentWritings = pgTable(
     /** The official item, which belongs to one version of one curriculum, or a school's own lesson. A plain id. */
     itemId: uuid("item_id").notNull(),
     piece: contentPiece().notNull(),
+    /** Which set of questions it is, from 1. Everything else is written once. */
+    set: smallint().default(1).notNull(),
+    /** How many questions this set still needs. Null for everything else. */
+    questions: smallint(),
     language: varchar({ length: 10 }).notNull(),
     /** Null for the ages today's lessons are for. */
     stage: contentStage(),
@@ -61,7 +65,7 @@ export const contentWritings = pgTable(
   },
   (t) => [
     // `NULLS NOT DISTINCT`, which Drizzle can't say: its migration does.
-    uniqueIndex("content_writings_piece_key").on(t.itemId, t.piece, t.language, t.stage),
+    uniqueIndex("content_writings_piece_key").on(t.itemId, t.piece, t.language, t.stage, t.set),
     index("content_writings_running_idx")
       .on(t.updatedAt)
       .where(sql`(state = 'writing'::"ContentWritingState")`),
