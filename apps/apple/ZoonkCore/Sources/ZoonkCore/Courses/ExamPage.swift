@@ -9,17 +9,58 @@ public struct ExamPage: Codable, Equatable, Sendable {
   public let examDate: String?
   /// The document calls the day probable, so it can still move.
   public let examDateExpected: Bool
+  /// The jobs, phases or papers the exam is taken for; empty when the exam is one. Beside them, the
+  /// other facts are the ones they all share, and nil for the rest.
+  public let jobs: [Job]
   public let noticeURL: URL?
   public let parts: [Part]
 
   public init(
-    board: String?, examDate: String?, examDateExpected: Bool, noticeURL: URL?, parts: [Part]
+    board: String?, examDate: String?, examDateExpected: Bool, jobs: [Job] = [], noticeURL: URL?,
+    parts: [Part]
   ) {
     self.board = board
     self.examDate = examDate
     self.examDateExpected = examDateExpected
+    self.jobs = jobs
     self.noticeURL = noticeURL
     self.parts = parts
+  }
+
+  /// Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen.
+  private static let mostJobStarts = 4
+
+  /// The jobs that each start from a button of their own; none when one start asks which.
+  public var jobStarts: [Job] {
+    jobs.count <= Self.mostJobStarts ? jobs : []
+  }
+
+  /// One of the exam's jobs, phases or papers, with what its own notice says.
+  public struct Job: Codable, Equatable, Identifiable, Sendable {
+    public let board: String?
+    public let examDate: String?
+    public let examDateExpected: Bool
+    /// As its notice names it, which starting it sends.
+    public let name: String
+    public let noticeURL: URL?
+    public let parts: [Part]
+    /// How many questions its notice says it has in all.
+    public let questions: Int?
+
+    public var id: String { name }
+
+    public init(
+      board: String?, examDate: String?, examDateExpected: Bool, name: String, noticeURL: URL?,
+      parts: [Part], questions: Int?
+    ) {
+      self.board = board
+      self.examDate = examDate
+      self.examDateExpected = examDateExpected
+      self.name = name
+      self.noticeURL = noticeURL
+      self.parts = parts
+      self.questions = questions
+    }
   }
 
   public struct Part: Codable, Equatable, Sendable {

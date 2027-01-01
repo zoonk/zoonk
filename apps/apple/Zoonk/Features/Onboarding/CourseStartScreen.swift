@@ -4,6 +4,8 @@ import SwiftUI
 struct CourseStartScreen: View {
   let courseId: String
   var chapterId: String? = nil
+  /// One of an exam page's jobs, phases or papers, by name.
+  var job: String? = nil
 
   @Environment(\.locale) private var locale
   @Environment(CourseCatalogStore.self) private var catalog
@@ -43,7 +45,7 @@ struct CourseStartScreen: View {
   }
 
   private var existingGoal: LearnerGoal? {
-    learner.summary.value?.goals.first { $0.opens(for: courseId) }
+    learner.summary.value?.goals.first { $0.opens(for: courseId, job: job) }
   }
 
   /// The course opened, or the one the catalog lists in its place.
@@ -68,10 +70,22 @@ struct CourseStartScreen: View {
     openedID == courseId && startLanguage == .same ? chapterId : nil
   }
 
+  /// A version of the course in another language names its jobs in it.
+  private var startJob: String? {
+    if case .edition = startLanguage { nil } else { job }
+  }
+
+  /// The course by the name its goal gets: an exam's job is part of it.
+  private var courseTitle: String? {
+    catalog.course(id: startCourseID).value.map {
+      [$0.course.title, startJob].compactMap(\.self).joined(separator: ", ")
+    }
+  }
+
   private var title: Text {
-    if let course = catalog.course(id: startCourseID).value?.course {
+    if let courseTitle {
       Text(
-        "Start \(course.title)", tableName: "Onboarding",
+        "Start \(courseTitle)", tableName: "Onboarding",
         comment:
           "[course-heading] Names the screen that starts a course as a goal; the argument is the course"
       )
@@ -102,7 +116,7 @@ struct CourseStartScreen: View {
           if limit == .activeGoals, let goals = learner.summary.value?.activeFollowedGoals {
             Section {
               GoalSlots(
-                goals: goals, waitingName: course.value?.course.title, label: GoalSlots.newGoal)
+                goals: goals, waitingName: courseTitle, label: GoalSlots.newGoal)
             }
           }
         } else {
@@ -144,7 +158,7 @@ struct CourseStartScreen: View {
           tableName: "Onboarding", comment: "Under a chapter's title when a plan starts from it"))
     } else {
       StepHeader(
-        subject: course?.course.title,
+        subject: courseTitle,
         title: Text(PlayedLevel(course?.course.instrument).question),
         description: languageNote)
 
@@ -193,7 +207,7 @@ struct CourseStartScreen: View {
     let course = catalog.course(id: startCourseID).value
 
     return startChapterID.flatMap { id in course?.chapters.first { $0.id == id }?.title }
-      ?? course?.course.title
+      ?? courseTitle
   }
 
   private func start() {
@@ -209,7 +223,7 @@ struct CourseStartScreen: View {
 
       do {
         goalID = try await onboarding.startCourse(
-          courseID: startCourseID, chapterID: startChapterID,
+          courseID: startCourseID, chapterID: startChapterID, job: startJob,
           level: level.flatMap(LevelChoices.answer), language: catalog.language)
       } catch is CancellationError {
       } catch {

@@ -220,7 +220,7 @@ private struct OutlineZoneLabel<Title: View>: View {
 
 /// A `DisclosureGroup` in a list indents what it opens, where main's outline keeps its chapters on
 /// the page margin; so the label row opens and closes the rows after it.
-private struct OutlineDisclosure<Label: View, Content: View>: View {
+struct OutlineDisclosure<Label: View, Content: View>: View {
   @Binding var isExpanded: Bool
   @ViewBuilder let content: Content
   @ViewBuilder let label: Label

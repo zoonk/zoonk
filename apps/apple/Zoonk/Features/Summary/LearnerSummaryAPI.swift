@@ -47,6 +47,8 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// Set only while the goal follows its course, so that course's page offers to continue it.
   var courseID: String? = nil
   var startCourseIDs: [String]? = nil
+  /// Which of its exam page's jobs, phases or papers it's for, by name.
+  var examJob: String? = nil
 
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
@@ -85,9 +87,12 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
     kind == .language ? .languageUnit(chapterId: chapterId) : .chapter(chapterId: chapterId)
   }
 
-  func opens(for courseID: String) -> Bool {
+  /// Starting the course opens it. A learner can take two of an exam's jobs, so a start that names
+  /// one opens the goal for that job, or the one still asking which.
+  func opens(for courseID: String, job: String? = nil) -> Bool {
     status == .active && kind != .explain
       && (startCourseIDs?.contains(courseID) ?? (self.courseID == courseID))
+      && (job == nil || examJob == nil || examJob == job)
   }
 
   /// The goal's name with whose plan it is, which its mark says only by sight.
@@ -318,6 +323,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
         courseChapterID: goal.courseChapterId,
         courseID: goal.courseId,
         startCourseIDs: goal.startCourseIds,
+        examJob: goal.examJob,
         courseLevel: goal.courseLevel.flatMap { CourseLevel(rawValue: $0.rawValue) },
         id: goal.id,
         isSettingUp: goal.isSettingUp,
