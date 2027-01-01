@@ -56,6 +56,7 @@ private struct CompanyLessonPlayer: View {
   @State private var presses = 0
   @State private var barHeight: CGFloat = 0
   @State private var isExplaining = false
+  @State private var readsWhole = false
 
   let openNext: (CompanyLessonPlace) -> Void
 
@@ -111,6 +112,24 @@ private struct CompanyLessonPlayer: View {
       pick != nil
     }
     .presentsSheet(isPresented: $isExplaining) { explanation }
+    .taskAction {
+      Button {
+        readsWhole = true
+      } label: {
+        Label {
+          Text(
+            "Whole lesson", tableName: "Brands",
+            comment:
+              "The button at the top of a company's lesson, which shows every screen of it on one page."
+          )
+        } icon: {
+          Image(systemName: "scroll")
+        }
+      }
+    }
+    .presentsSheet(isPresented: $readsWhole) {
+      CompanyLessonWhole(lesson: lesson) { readsWhole = false }
+    }
     .onChange(of: play.index) { AccessibilityNotification.ScreenChanged().post() }
     .onChange(of: shown) { _, shown in
       if let shown { announce(shown) }
@@ -120,6 +139,7 @@ private struct CompanyLessonPlayer: View {
     }
     .onDisappear { play.leave() }
     .task(id: play.index) { await prepareWhatFollows() }
+    .keepsOpenedFolds()
   }
 
   /// Its screens in a row, as wide as the window, so one never shows beside another.

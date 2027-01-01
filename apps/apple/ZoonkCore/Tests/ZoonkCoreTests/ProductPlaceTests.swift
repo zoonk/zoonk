@@ -21,4 +21,20 @@ final class ProductPlaceTests: XCTestCase {
       XCTAssertEqual(ProductPlace(kind: .open, label: label).opens, opens, label)
     }
   }
+
+  func testAWebAddressOpensAndWhatPeopleNeedElsewhereCopies() {
+    let site = ProductPlace(kind: .open, label: "http://localhost:8000/docs")
+    XCTAssertEqual(site.link, URL(string: "http://localhost:8000/docs"))
+
+    for label in ["/about", "src/app.ts"] {
+      let place = ProductPlace(kind: .open, label: label)
+      XCTAssertNil(place.link, label)
+      XCTAssertEqual(place.copied, label)
+    }
+
+    XCTAssertNil(ProductPlace(kind: .open, label: "Settings").copied)
+    XCTAssertNil(ProductPlace(kind: .press, label: "https://example.com").link)
+    XCTAssertEqual(
+      ProductPlace(kind: .type, label: "Name", value: "My site").copied, "My site")
+  }
 }

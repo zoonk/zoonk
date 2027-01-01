@@ -65,6 +65,18 @@ extension TypeStyle {
   /// A lesson's running text.
   static let lessonText = TypeStyle(
     size: 18, relativeTo: .body, weight: .regular, lineHeight: 1.625)
+  /// A company's screen of words alone, main's `text-[1.625rem] leading-tight`.
+  static let said = TypeStyle(
+    size: 26, relativeTo: .title, weight: .regular, tracking: -0.025, lineHeight: 1.25)
+  /// The same on a tablet, main's `text-4xl leading-tight`.
+  static let wideSaid = TypeStyle(
+    size: 36, relativeTo: .largeTitle, weight: .regular, tracking: -0.025, lineHeight: 1.25)
+  /// The line over a company's code or picture, main's `text-xl leading-snug`.
+  static let lessonLine = TypeStyle(
+    size: 20, relativeTo: .title3, weight: .regular, lineHeight: 1.375)
+  /// The same beside it, main's `text-2xl leading-snug`.
+  static let besideLine = TypeStyle(
+    size: 24, relativeTo: .title2, weight: .regular, lineHeight: 1.375)
   /// Main's `LessonContext`, the table, code or words a check asks about, and its `ExampleLine`.
   static let lessonContext = TypeStyle(
     size: 16, relativeTo: .callout, weight: .regular, lineHeight: 1.625)
