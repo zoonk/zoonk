@@ -125,7 +125,6 @@ private struct CompanyCoursePage: View {
 
 private struct CompanyLessonLine: View {
   @ScaledMetric(relativeTo: .subheadline) private var column = 24.0
-  @ScaledMetric(relativeTo: .callout) private var lineHeight = 24.0
 
   let title: String
   let number: Int
@@ -135,7 +134,7 @@ private struct CompanyLessonLine: View {
 
   var body: some View {
     Button(action: open) {
-      HStack(alignment: .top, spacing: 16) {
+      HStack(alignment: .firstTextBaseline, spacing: 16) {
         Group {
           if isFinished {
             FinishedLessonMark()
@@ -145,7 +144,7 @@ private struct CompanyLessonLine: View {
               .foregroundStyle(.mutedForeground)
           }
         }
-        .frame(minWidth: column, minHeight: lineHeight, alignment: .trailing)
+        .frame(minWidth: column, alignment: .trailing)
 
         Text(withSigns: title)
           .typeStyle(isNext ? .reading.weight(.semibold) : .reading)
