@@ -31,7 +31,7 @@ private struct SubjectScreen: View {
       }
 
       StudentNow(
-        day: subject.day, languages: subject.languages,
+        day: subject.day.withPracticeFirst, languages: subject.languages,
         today: schoolToday(subject.today, dependencies),
         hasBegun: !subject.work.isEmpty || subject.topics.contains { $0.place != .ahead },
         isSubject: true, opener: opener, languageChange: languageChange

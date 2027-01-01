@@ -15,11 +15,12 @@ struct MeetingTimes: View {
     Group {
       switch times.state {
       case .loaded(let offered):
-        if let taken = offered.taken, !isPicking {
+        if let taken = offered.taken, !isPicking || offered.times.isEmpty {
           VStack(alignment: .leading, spacing: 20) {
-            BookedTime(taken: taken, timeZone: offered.timeZone, flow: flow, reread: reread) {
-              isPicking = true
-            }
+            BookedTime(
+              taken: taken, timeZone: offered.timeZone, flow: flow, reread: reread,
+              // Only while there's another one left to take.
+              change: offered.times.isEmpty ? nil : { isPicking = true })
             NextQuestion(open: next)
           }
         } else if offered.times.isEmpty {
@@ -29,10 +30,26 @@ struct MeetingTimes: View {
           )
           .typeStyle(.reading)
         } else {
-          TimePicking(offered: offered, isBusy: flow.doing != nil) { slotID in
-            flow.book(slotID) {
-              if flow.problem == nil { isPicking = false }
-              await reread()
+          VStack(alignment: .leading, spacing: 12) {
+            TimePicking(offered: offered, isBusy: flow.doing != nil) { slotID in
+              flow.book(slotID) {
+                if flow.problem == nil { isPicking = false }
+                await reread()
+              }
+            }
+            if offered.taken != nil {
+              Button {
+                isPicking = false
+              } label: {
+                Text(
+                  "Keep the one I have", tableName: "Family",
+                  comment:
+                    "[button] A family has a time for a meeting and was looking at the others: goes back to the one they have."
+                )
+              }
+              .buttonStyle(.ghost.onEdge(.leading))
+              .controlSize(.large)
+              .disabled(flow.doing != nil)
             }
           }
         }
@@ -56,7 +73,7 @@ private struct BookedTime: View {
   let timeZone: String
   let flow: AnswerFlow
   let reread: () async -> Void
-  let change: () -> Void
+  let change: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
@@ -78,10 +95,12 @@ private struct BookedTime: View {
       }
 
       FlowLayout(spacing: 8) {
-        Button(action: change) { Text("Another time", tableName: "Family") }
-          .buttonStyle(.outline)
-          .onCover()
-          .disabled(flow.doing != nil)
+        if let change {
+          Button(action: change) { Text("Another time", tableName: "Family") }
+            .buttonStyle(.outline)
+            .onCover()
+            .disabled(flow.doing != nil)
+        }
 
         BusyButton(isBusy: flow.doing == .taking(nil)) {
           flow.book(nil, then: reread)

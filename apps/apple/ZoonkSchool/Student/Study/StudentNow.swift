@@ -10,6 +10,20 @@ extension SchoolSchemas.StudentDay {
       name: SchoolSubject.name(first.subject.name.additionalProperties, in: languages))
   }
 
+  /// A language's page opens on its practice, which is nowhere else, and what's due is the first card
+  /// after it.
+  var withPracticeFirst: Self {
+    guard let first = top?.value1, !speaking.isEmpty else { return self }
+    var day = self
+    day.top = nil
+    if first.kind == .test {
+      day.tests.insert(first, at: 0)
+    } else {
+      day.due.insert(first, at: 0)
+    }
+    return day
+  }
+
   /// For a child who doesn't read yet, whose own page of pictures has no place for it.
   func isLanguageAlone(in languages: [String]) -> Bool {
     languageNow(in: languages) != nil && catchUp == nil
