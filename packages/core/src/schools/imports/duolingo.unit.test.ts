@@ -51,6 +51,7 @@ describe(readDuolingo, () => {
       },
       { minutes: 20, name: "Blue", targetLanguage: "fr" },
     ]);
+
     expect(JSON.stringify(result)).not.toMatch(/account|1h 0m/u);
   });
 
