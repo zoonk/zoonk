@@ -359,7 +359,9 @@ test.describe("a Library page's two addresses", () => {
       const response = await request.get(path, { maxRedirects: 0 });
 
       expect(response.status()).toBe(307);
-      expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(`/start${path}`);
+      expect(new URL(response.headers().location ?? "", "http://x").pathname).toBe(
+        `/en/start${path}`,
+      );
     }
 
     // The stored public page can be older than the start one, so sending back could go on forever.

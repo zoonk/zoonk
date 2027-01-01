@@ -51,7 +51,11 @@ export async function OpenLesson({
   const { isWritten } = lesson;
 
   if (at === "public" && !isWritten) {
-    return redirect({ href: getOpenHref({ href: getLessonHref(params), isWritten }), locale });
+    return redirect({
+      forcePrefix: true,
+      href: getOpenHref({ href: getLessonHref(params), isWritten }),
+      locale,
+    });
   }
 
   return <LibraryLessonPage lesson={lesson} locale={locale} params={params} route={route} />;

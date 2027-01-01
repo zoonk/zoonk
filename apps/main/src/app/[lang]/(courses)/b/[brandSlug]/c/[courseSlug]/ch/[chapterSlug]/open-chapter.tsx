@@ -37,8 +37,14 @@ export async function OpenChapter({
 
   const { isWritten } = route.chapter;
 
+  // One redirect is stored for `/en/…` and for the address without a language, which would send a
+  // reader who asked for English to their saved language.
   if (at === "public" && !isWritten) {
-    return redirect({ href: getOpenHref({ href: getChapterHref(params), isWritten }), locale });
+    return redirect({
+      forcePrefix: true,
+      href: getOpenHref({ href: getChapterHref(params), isWritten }),
+      locale,
+    });
   }
 
   return <LibraryChapterPage params={params} route={route} />;
