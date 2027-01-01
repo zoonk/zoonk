@@ -7,7 +7,6 @@ import { getDateInTimeZone, getHourInTimeZone } from "@zoonk/utils/time-zone";
 import { inTurn } from "../../_utils/in-turn";
 import { matching } from "../access/matching";
 import { everyCompanyDb, systemDb } from "../access/system-db";
-import { giveEach } from "../giving/give-and-tell";
 import { findWhoAnswers } from "../joining/_utils/people-who-answer";
 import { hasLateLanguage } from "../languages/language-on-its-way";
 import { oweMessages } from "../messages/owe-message";
@@ -21,6 +20,8 @@ import { isTheirTurn } from "../work/_utils/list-needs";
 import { notExcusedOn } from "../work/_utils/not-excused";
 import { listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { GIVE_LOT } from "../work/give-lot";
+import { giveMissing } from "../work/give-missing";
+import { TAKEN_AS_IT_IS } from "../writing/law-courses";
 
 /** Before anybody starts, so what's new is there with their coffee. */
 const DAY_STARTS_AT = 4;
@@ -80,7 +81,10 @@ export async function bringBackWhoIsDue({ now, organizationId }: OneCompany): Pr
   }, Promise.resolve());
 }
 
-/** Giving to many people can stop halfway, so what was given or changed lately is looked at again too. */
+/**
+ * Giving to many people can stop halfway, so what was given or changed lately is looked at again too. A law's course of
+ * ours can come any day, so whether everybody has it is looked at every day.
+ */
 export async function listRenewalLots({ now, organizationId }: OneCompany): Promise<string[][]> {
   const client = systemDb(db, organizationId);
 
@@ -94,7 +98,10 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
     ),
     client.$count(
       tables.teamsAssignments,
-      matching.teamsAssignments({ everyMonths: { isNotNull: true }, stoppedAt: { isNull: true } }),
+      matching.teamsAssignments({
+        OR: [{ everyMonths: { isNotNull: true } }, { training: TAKEN_AS_IT_IS }],
+        stoppedAt: { isNull: true },
+      }),
     ),
     client.$count(
       tables.teamsProofs,
@@ -120,7 +127,7 @@ export async function listRenewalLots({ now, organizationId }: OneCompany): Prom
 }
 
 export async function renew(company: OneCompany & { personIds: string[] }): Promise<void> {
-  await db.transaction((tx) => giveEach(tx, company));
+  await db.transaction((tx) => giveMissing(tx, company));
 }
 
 type Teaching = { dueOn: Date; personId: string; trainingId: string };

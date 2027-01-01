@@ -45,6 +45,7 @@ export type PlannedWork = Pick<
   | "round"
   | "situationId"
   | "startedOn"
+  | "toldAt"
   | "trainingId"
   | "trainingVersion"
 > & { language: string | null; row: HeldRow | null; validUntil: Date | null };

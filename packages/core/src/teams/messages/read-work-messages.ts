@@ -14,15 +14,6 @@ import { notExcusedOn } from "../work/_utils/not-excused";
 import { isClassOnly, listWorkNeeds, readOpenWorks } from "../work/_utils/open-works";
 import { type MessageGiven } from "./message-facts";
 
-export type GivenFacts = {
-  by: string | null;
-  dueOn: Date | null;
-  kind: "language" | "meeting" | "news" | "situation" | "task" | "training";
-  language: string | null;
-  path: string;
-  title: string | null;
-};
-
 export type DueSoonFacts = { dueOn: Date; titles: string[] };
 
 /** `path`: the course, while they still have it. */
@@ -51,7 +42,7 @@ export async function readStillRight({
   return training ? { path: `/courses/${training.id}`, title: training.title } : null;
 }
 
-type Read = Pick<MessageGiven<SystemDb>, "db" | "now" | "tx">;
+export type Read = Pick<MessageGiven<SystemDb>, "db" | "now" | "tx">;
 
 async function readOpenWork({ db, now, tx }: Read, workId: string) {
   const [open] = await readOpenWorks(db, { now, tx, workIds: [workId] });
@@ -59,7 +50,10 @@ async function readOpenWork({ db, now, tx }: Read, workId: string) {
 }
 
 /** Signing has a page of its own, and what only a person teaches has none: Today says what there is. */
-function getCoursePath({ needs, open }: NonNullable<Awaited<ReturnType<typeof readOpenWork>>>) {
+export function getCoursePath({
+  needs,
+  open,
+}: NonNullable<Awaited<ReturnType<typeof readOpenWork>>>) {
   if (needs[0] === "signature") {
     return `/finish/${open.work.id}`;
   }
@@ -82,43 +76,6 @@ export async function findCoursePath(
 
   const found = work && (await readOpenWork(read, work.id));
   return found ? getCoursePath(found) : "";
-}
-
-/** Null for what only a person can teach: whoever teaches it hears of it instead (`readToTeach`). */
-export async function readGiven({
-  db,
-  message: { about: assignmentId },
-  now,
-  person,
-  tx,
-}: MessageGiven<SystemDb>): Promise<GivenFacts | null> {
-  const work = await db.query.teamsWorks.findFirst({
-    where: { assignmentId, doneOn: { isNull: true }, personId: person.id },
-    with: { assignment: { with: { givenBy: true } }, situation: true, training: true },
-  });
-
-  if (!work || work.assignment.givenById === person.id) {
-    return null;
-  }
-
-  const { assignment, dueOn, kind, situation, situationId, training } = work;
-  const course = kind === "training" ? await readOpenWork({ db, now, tx }, work.id) : null;
-
-  if (course && !isTheirTurn(course.needs)) {
-    return null;
-  }
-
-  const practice =
-    kind === "situation" && situationId ? `/practice/${situationId}?work=${work.id}` : "";
-
-  return {
-    by: assignment.givenBy?.name ?? null,
-    dueOn,
-    kind,
-    language: assignment.language,
-    path: course ? getCoursePath(course) : practice,
-    title: training?.title ?? situation?.title ?? assignment.words,
-  };
 }
 
 /** `about` is the day. What they finished since isn't on it. */

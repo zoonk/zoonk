@@ -96,13 +96,17 @@ describe("how somebody was logged in, on the record of a training", () => {
       .insert(tables.teamsAssignments)
       .values({ forEveryone: true, kind: "training", trainingId });
 
-    const [work] = await db.transaction((tx) =>
+    await db.transaction((tx) =>
       giveMissing(tx, {
         now: new Date(),
         organizationId: world.organizationId,
         personIds: [nina.id],
       }),
     );
+
+    const work = await world.db.query.teamsWorks.findFirst({
+      where: { personId: nina.id, trainingId },
+    });
 
     await get(on(computer), {
       as: "nina",

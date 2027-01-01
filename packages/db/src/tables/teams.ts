@@ -915,6 +915,8 @@ export const teamsWorks = pgTable(
     taughtOn: date("taught_on", { mode: "date" }),
     /** What lets `taughtBy` teach it, where a law wants it on the certificate. */
     taughtQualification: text("taught_qualification"),
+    /** When a message told them of it, or they came in and found it there. Null: nobody has yet (`giveMissing`). */
+    toldAt: timestamp("told_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     trainingId: uuid("training_id"),
     /** Fixed at the start, with the language: they finish the one they started. */
     trainingVersion: integer("training_version"),

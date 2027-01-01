@@ -85,7 +85,7 @@ export function giveLaw(company: GivesLaw): Promise<void> {
   return giveWhatWaited(company);
 }
 
-/** Internal workflow bridge, whichever way its run ended. */
+/** Internal workflow bridge, once every company has it. */
 export async function endGivingLaw({
   requestId,
   ...ours

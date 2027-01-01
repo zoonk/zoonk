@@ -4,11 +4,11 @@ import { addDays, daysBetween, latest } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { z } from "zod";
 import { systemDb } from "../access/system-db";
-import { giveAndTell } from "../giving/give-and-tell";
 import { CLOCK, readClock } from "../messages/owe-message";
 import { isInAMonth } from "../path/_utils/in-a-month";
 import { moveByAway } from "../path/_utils/month-days";
 import { lockPeople } from "../work/_utils/lock-people";
+import { giveMissing } from "../work/give-missing";
 import { readToday } from "./_utils/read-today";
 
 const leaveSchema = z.object({ from: z.string().nullable(), until: z.string().nullable() });
@@ -102,7 +102,7 @@ export async function comeBack(
     .set({ awayFrom: null, awayUntil: null })
     .where(eq(tables.teamsPeople.id, personId));
 
-  await giveAndTell(tx, {
+  await giveMissing(tx, {
     now,
     organizationId,
     personIds: [personId],

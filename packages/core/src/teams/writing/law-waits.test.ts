@@ -3,6 +3,7 @@ import { addDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { endContracts } from "../../_test-utils/contract-fixture";
+import { inTurn } from "../../_utils/in-turn";
 import { endFollowUp, listFollowUps } from "../../follow-ups/follow-up-rows";
 import { findRequirement } from "../../requirements/requirements";
 import { ask, get } from "../_test-utils/ask-teams";
@@ -24,12 +25,16 @@ import {
 } from "../_test-utils/law-world";
 import { type TeamsWorld } from "../_test-utils/teams-world";
 import { give } from "../giving/give";
+import { takeBack } from "../giving/stop-giving";
+import { takeMessage } from "../messages/send-messages";
 import { changePath } from "../path/change-path";
 import { givePath } from "../path/give-path";
 import { makePath } from "../path/make-path";
 import { sayAway } from "../people/say-away";
 import { keepOurTrainings } from "../required/keep-our-trainings";
 import { readRequired } from "../required/read-required";
+import { listRenewalLots, renew } from "../today/company-day";
+import { settleWritten } from "./settle-laws";
 
 const GERMANY = { country: "DE", languages: ["de"], region: "BE" };
 
@@ -42,6 +47,22 @@ function makeMonth(world: TeamsWorld, things: readonly Record<string, unknown>[]
     capability: makePath,
     sent: { from: { kind: "rows", things, title: "First week" } },
   });
+}
+
+function listNotices(world: TeamsWorld, personId: string) {
+  return world.db.query.teamsMessages.findMany({
+    orderBy: { id: "asc" },
+    where: { kind: "given", personId },
+  });
+}
+
+/** As a run leaves it that stopped before it opened it. */
+async function writeAllOf(cardId: string): Promise<void> {
+  const { courses } = await readOurs(cardId);
+
+  await Promise.all(
+    (courses[0]?.lessons ?? []).map(({ id }) => setLesson(id, { contentStatus: "completed" })),
+  );
 }
 
 function goOn(days: number): void {
@@ -181,18 +202,87 @@ describe("whoever waited for a law's course", () => {
     await expect(countTold(world)).resolves.toBe(EVERYBODY);
   });
 
+  it("is told of it whatever brought it, such as something else taken back before it was delivered", async () => {
+    const CARD = "gb-data-protection";
+    await outlineLaw(CARD);
+    const company = await companyWith(CARD, BRITAIN);
+    const { world } = company;
+    const { nina } = world.people;
+
+    const { assignmentId } = await giveIt(company, {
+      to: { groupIds: [], kind: "some", personIds: [nina.id] },
+      what: { kind: "task", words: "Check in" },
+      whoeverJoins: false,
+    });
+
+    const [task] = await listNotices(world, nina.id);
+    await takeMessage({ id: task?.id ?? "", now: foundRow(task).notBefore });
+    await giveIt(company);
+    await writeAllOf(CARD);
+    await settleWritten(null);
+
+    const work = await world.db.query.teamsWorks.findFirst({ where: { assignmentId } });
+    await get(world, { capability: takeBack, sent: { workId: work?.id } });
+    await giveOwedLaw(CARD);
+
+    const [, law] = await listNotices(world, nina.id);
+
+    await expect(
+      takeMessage({ id: law?.id ?? "", now: foundRow(law).notBefore }),
+    ).resolves.toMatchObject({ facts: { things: [{ kind: "training" }] } });
+  });
+
+  it("has it from their company's next day when its delivery stopped", async () => {
+    const CARD = "gb-ai-at-work";
+    await outlineLaw(CARD);
+    const company = await companyWith(CARD, BRITAIN);
+    const { organizationId } = company.world;
+    await giveIt(company, { everyMonths: null });
+
+    goOn(COME_LATER_DAYS);
+    await writeAllOf(CARD);
+    await settleWritten(null);
+
+    const now = new Date();
+    const lots = await listRenewalLots({ now, organizationId });
+    await inTurn(lots, (personIds) => renew({ now, organizationId, personIds }));
+
+    await expect(listWorks(company)).resolves.toHaveLength(EVERYBODY);
+    await expect(countTold(company.world)).resolves.toBe(EVERYBODY);
+  });
+
+  it("has as long as the day they're told when it came the evening of its day", async () => {
+    const CARD = "gb-harassment";
+    const FRIDAY_MORNING = new Date("2027-01-08T15:00:00Z");
+    const FRIDAY_NIGHT = new Date("2027-01-09T00:30:00Z");
+    vi.useFakeTimers({ now: FRIDAY_MORNING, toFake: ["Date"] });
+    await outlineLaw(CARD);
+    const company = await companyWith(CARD, BRITAIN);
+    const { trainingId, world } = company;
+    const { nina } = world.people;
+    const { pathId } = await makeMonth(world, [{ at: null, day: 1, kind: "learn", trainingId }]);
+    const to = { day: "2027-01-08", kind: "person", personId: nina.id };
+    await get(world, { capability: givePath, sent: { pathId, to } });
+
+    vi.setSystemTime(FRIDAY_NIGHT);
+    await runLaw(foundRow((await listLawJobs(CARD))[0]));
+
+    await expect(listWorks(company, nina.id)).resolves.toMatchObject([
+      { dueOn: new Date("2027-01-11") },
+    ]);
+
+    await expect(listNotices(world, nina.id)).resolves.toMatchObject([
+      { notBefore: new Date("2027-01-11T14:00:00Z") },
+    ]);
+  });
+
   it("has it after the run that wrote it stopped, since opening it owes it to them", async () => {
     const CARD = "gb-equality";
     await outlineLaw(CARD);
     const company = await companyWith(CARD, BRITAIN);
     await giveIt(company, { everyMonths: null });
     await endFollowUp(foundRow((await listFollowUps(company.world.people.maya.userId))[0]));
-    const { courses } = await readOurs(CARD);
-
-    await Promise.all(
-      (courses[0]?.lessons ?? []).map(({ id }) => setLesson(id, { contentStatus: "completed" })),
-    );
-
+    await writeAllOf(CARD);
     goOn(COME_LATER_DAYS);
     await keepOurTrainings({ cards: [foundRow(findRequirement(CARD))] });
     await giveOwedLaw(CARD);

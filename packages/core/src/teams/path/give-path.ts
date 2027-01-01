@@ -11,21 +11,13 @@ import { notThere, refuse } from "../access/teams-answer";
 import { type GivenTo } from "../giving/_utils/give-contract";
 import { checkTargets } from "../giving/_utils/reach-people";
 import { checkPlan } from "../giving/give";
-import { oweMessage } from "../messages/owe-message";
 import { byName } from "../people/_utils/by-name";
 import { readToday } from "../people/_utils/read-today";
-import { giveMissing } from "../work/give-missing";
+import { giveMissingToAll } from "../work/give-missing";
 import { askForLaws } from "../writing/ask-for-law";
 import { checkThings } from "./_utils/check-things";
 import { readRows } from "./_utils/month-rows";
-import {
-  type Giving,
-  bringUpToDate,
-  findWhoIsInIt,
-  giveRows,
-  readGivings,
-  saveRows,
-} from "./_utils/path-givings";
+import { type Giving, findWhoIsInIt, giveRows, readGivings, saveRows } from "./_utils/path-givings";
 import { isPicked, listLearned } from "./path-contract";
 
 const MAX_GROUPS = 200;
@@ -187,16 +179,7 @@ export const givePath = defineTeamsChange({
 
     const trainingIds = listLearned(picked);
     await askForLaws(tx, { now, organizationId, personIds, trainingIds, userId });
-
-    if (to.kind === "person") {
-      const works = await giveMissing(tx, { now, organizationId, personIds });
-
-      if (works.length > 0 && to.personId !== givenById) {
-        await oweMessage(tx, { about: pathId, kind: "firstMonth", personId: to.personId });
-      }
-    } else {
-      await bringUpToDate(tx, { now, organizationId, personIds });
-    }
+    await giveMissingToAll(tx, { now, organizationId, personIds });
 
     return {
       aboutId: pathId,
@@ -264,7 +247,7 @@ export const stopPath = defineTeamsChange({
       .where(matching.teamsAssignments({ id: { in: [...ids] } }));
 
     if (from.kind === "person") {
-      await bringUpToDate(tx, { now, organizationId, personIds: [from.personId] });
+      await giveMissingToAll(tx, { now, organizationId, personIds: [from.personId] });
     }
 
     return {

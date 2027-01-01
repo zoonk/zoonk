@@ -190,6 +190,7 @@ export const PEOPLE_COLUMNS = {
     taughtBy: "proof",
     taughtOn: "proof",
     taughtQualification: "proof",
+    toldAt: "internal",
     trainingId: "given",
     trainingVersion: "given",
     updatedAt: "internal",

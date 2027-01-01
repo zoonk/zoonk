@@ -17,9 +17,13 @@ import { companyDb } from "../access/company-db";
 import { matching } from "../access/matching";
 import { type SystemDb, everyCompanyDb, systemDb } from "../access/system-db";
 import { findReach, findTeamsActor, holdsNeed } from "../access/teams-actor";
+import { lockPeople } from "../work/_utils/lock-people";
 import { MESSAGE_READERS, type TeamsMessageFacts, type TeamsMessageKind } from "./message-facts";
 import { CLOCK, getMessageMoment } from "./owe-message";
 import { type Turn, findNewerInvitation, findTurnBeforeIn, makeWayIn } from "./way-in";
+
+/** They say everything somebody has that nobody told them of. */
+const TELLS_ALL: ReadonlySet<string> = new Set<TeamsMessageKind>(["given", "invite"]);
 
 const MOST_AT_ONCE = 5000;
 const RETRY_MINUTES = 15;
@@ -161,6 +165,16 @@ async function findTurn(
     : findTurnBeforeIn(client, { message, now, person });
 }
 
+async function markTold(
+  client: SystemDb,
+  { now, personId }: { now: Date; personId: string },
+): Promise<void> {
+  await client
+    .update(tables.teamsWorks)
+    .set({ toldAt: now })
+    .where(matching.teamsWorks({ personId, toldAt: { isNull: true } }));
+}
+
 /**
  * Marks it sent before it leaves, so two runs never send it twice. Null when there's nothing to send: it
  * waits for their hours, or it isn't true anymore and goes.
@@ -197,6 +211,11 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
       return turn.status === "drop" ? drop(client, id) : postpone(client, id, turn.notBefore);
     }
 
+    // What somebody is given meanwhile is in this one, or finds it sent and owes another (`oweGiven`).
+    if (TELLS_ALL.has(kind)) {
+      await lockPeople(tx, { organizationId, personIds: [person.id] });
+    }
+
     const count =
       (
         await client
@@ -220,7 +239,14 @@ export function takeMessage({ id, now }: { id: string; now: Date }): Promise<Tea
     const wayIn =
       facts && !person.userId ? await makeWayIn(client, { messageId: id, now, person }) : null;
 
-    if (!facts || (!person.userId && !wayIn)) {
+    const leaves = facts !== null && (person.userId !== null || wayIn !== null);
+
+    // With nothing to say of it, they know all there is to know.
+    if (kind === "given" || (leaves && TELLS_ALL.has(kind))) {
+      await markTold(client, { now, personId: person.id });
+    }
+
+    if (!leaves) {
       await client.delete(tables.teamsMessages).where(eq(tables.teamsMessages.id, id));
       return null;
     }
@@ -263,8 +289,22 @@ export async function returnMessage({ id, now }: { id: string; now: Date }): Pro
     return;
   }
 
-  await client
-    .update(tables.teamsMessages)
-    .set({ notBefore: new Date(now.getTime() + RETRY_MINUTES * MS_PER_MINUTE), sentAt: null })
-    .where(eq(tables.teamsMessages.id, id));
+  await db.transaction(async (tx) => {
+    const { kind, organizationId, personId, sentAt } = message;
+    const inWrite = systemDb(tx, organizationId);
+
+    if (sentAt && TELLS_ALL.has(kind)) {
+      await lockPeople(tx, { organizationId, personIds: [personId] });
+
+      await inWrite
+        .update(tables.teamsWorks)
+        .set({ toldAt: null })
+        .where(matching.teamsWorks({ personId, toldAt: { eq: sentAt } }));
+    }
+
+    await inWrite
+      .update(tables.teamsMessages)
+      .set({ notBefore: new Date(now.getTime() + RETRY_MINUTES * MS_PER_MINUTE), sentAt: null })
+      .where(eq(tables.teamsMessages.id, id));
+  });
 }

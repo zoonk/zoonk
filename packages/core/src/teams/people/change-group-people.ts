@@ -6,8 +6,8 @@ import { ROWS_A_WRITE, inTurn } from "../../_utils/in-turn";
 import { defineTeamsChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { notThere, refuse } from "../access/teams-answer";
-import { giveAndTell } from "../giving/give-and-tell";
 import { GIVE_LOT } from "../work/give-lot";
+import { giveMissingToAll } from "../work/give-missing";
 import { byName } from "./_utils/by-name";
 import { readToday } from "./_utils/read-today";
 
@@ -113,7 +113,7 @@ export const changeGroupPeople = defineTeamsChange({
         );
     }
 
-    await giveAndTell(tx, { now, organizationId: actor.organizationId, personIds });
+    await giveMissingToAll(tx, { now, organizationId: actor.organizationId, personIds });
 
     const wasIn = (move: { groupId: string; personId: string }) =>
       held.some((own) => own.groupId === move.groupId && own.personId === move.personId);
