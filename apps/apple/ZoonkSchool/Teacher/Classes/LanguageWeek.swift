@@ -48,6 +48,8 @@ struct LanguageWeekSection: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @State private var change = OneChange()
+  /// This week keeps what it had, so the page alone wouldn't say that the next one's was saved.
+  @State private var wasSaved = false
 
   let subjectID: String
   let name: String
@@ -143,15 +145,24 @@ struct LanguageWeekSection: View {
         .buttonStyle(.outline)
         .onCover()
       }
+    } note: {
+      if wasSaved, report.starts > week.from {
+        LanguageStarts(report: report, week: week)
+          .announcesStatus(LanguageStarts.words(report, week))
+      }
     }
   }
 
-  private func openMinutes() { router.show(sheet: LanguageMinutesPage(subjectID: subjectID)) }
+  private func openMinutes() {
+    router.show(sheet: LanguageMinutesPage(subjectID: subjectID) { asked in wasSaved = asked > 0 })
+  }
 
   private func save(_ amount: Int) {
     let store = dependencies.teacher.languages
     change.run("\(amount)", [AnyHashable(amount)]) { key in
       await store.ask(amount, of: [], in: subjectID, key: key)
+    } then: { _ in
+      wasSaved = true
     }
   }
 }
@@ -291,7 +302,7 @@ private struct LanguageStudentScreen: View {
                 "Start \(student.name.short) somewhere else", tableName: "Teacher",
                 comment: "[button] Moves a student to another part of a language course.")
             } icon: {
-              Image(systemName: "mappin.and.ellipse")
+              Image(systemName: "mappin")
             }
           }
         }
@@ -361,9 +372,10 @@ private struct LanguageStudentScreen: View {
 
   /// How much of what they were asked for, which is what the page is about.
   private func title(_ student: WeekStudent, of week: Week) -> String {
-    let (minutes, target) = (student.minutes, student.target)
+    // As words, so the web's sentences are these.
+    let (minutes, target) = (student.minutes.formatted(), student.target.formatted())
     guard page.week != nil else {
-      return target > 0
+      return student.target > 0
         ? String(
           localized: "\(minutes) of \(target) minutes this week", table: "Teacher",
           comment: "How many minutes a student practiced this week, of how many were asked.")
@@ -373,7 +385,7 @@ private struct LanguageStudentScreen: View {
     }
 
     let date = PlanDate.text(week.from, today: week.from)
-    return target > 0
+    return student.target > 0
       ? String(
         localized: "\(minutes) of \(target) minutes the week of \(date)", table: "Teacher",
         comment: "How many minutes a student practiced in an earlier week, of how many were asked.")
@@ -418,7 +430,12 @@ private struct PracticeDays: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: PlanDate.weekdayName(day.date)))
-        .accessibilityValue(Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
+        .accessibilityValue(
+          day.seconds > 0 && day.seconds < 60
+            ? Text(
+              "less than one minute", tableName: "Teacher",
+              comment: "VoiceOver: how long a student practiced on one day.")
+            : Text(verbatim: LanguageWords.minutes(day.seconds / 60)))
       }
     }
     .frame(maxWidth: 384)

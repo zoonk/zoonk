@@ -211,6 +211,7 @@ private struct PaperRow: View {
             .contentShape(.circle)
         }
         .buttonStyle(.press)
+        .accessibilityValue(said(shade))
         .frame(maxWidth: .infinity)
       }
     }
@@ -218,6 +219,23 @@ private struct PaperRow: View {
     .background(Self.paper, in: .rect(cornerRadius: Radius.xxl, style: .continuous))
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text("The row on the paper", tableName: "Teacher"))
+  }
+
+  /// What the picture shows, to settle it by ear.
+  private func said(_ shade: Double) -> Text {
+    if shade == 0 {
+      Text(
+        "Not marked", tableName: "Teacher",
+        comment: "VoiceOver: a circle a student left clean on a paper test.")
+    } else if shade < Self.dark {
+      Text(
+        "Lightly marked", tableName: "Teacher",
+        comment: "VoiceOver: a circle with a faint mark on a paper test, perhaps erased.")
+    } else {
+      Text(
+        "Marked", tableName: "Teacher",
+        comment: "VoiceOver: a circle a student filled in on a paper test.")
+    }
   }
 }
 

@@ -122,7 +122,7 @@ struct NextQuestion: View {
         Text(
           "Next question", tableName: "Family",
           comment:
-            "[button] Under a question a family just answered: opens the other one they were asked."
+            "[from-school] On a button, under a question a family just answered: opens the other one they were asked."
         )
       }
       .buttonStyle(.mainAction)

@@ -16,12 +16,12 @@ private struct AttendanceScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
   @State private var model: AttendanceModel
-
-  private let picksDay: Bool
+  /// Here, since another day's faces are a view of their own.
+  @State private var isPickingDay: Bool
 
   init(page: AttendancePage) {
     _model = State(initialValue: AttendanceModel(place: page.place))
-    picksDay = page.picksDay
+    _isPickingDay = State(initialValue: page.picksDay)
   }
 
   var body: some View {
@@ -35,7 +35,7 @@ private struct AttendanceScreen: View {
           RollView(
             base: RollBase(value, waiting: store.onDevice.first { $0.content.isOf(value) }),
             // With no signal only today is on the device.
-            isOffline: roll.lastReadFailed, picksDay: picksDay, model: model)
+            isOffline: roll.lastReadFailed, isPickingDay: $isPickingDay, model: model)
         case .failed, .empty:
           PageNotRead(roll)
         case .idle, .loading: PageLoading()
@@ -52,25 +52,18 @@ private struct RollView: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(\.dismiss) private var dismiss
   @Environment(\.stacksContent) private var isStacked
-  @State private var isPickingDay: Bool
   @State private var isSayingWhy = false
   @State private var isReadingCards = false
   private let faceWidth = FaceWidth()
 
   let base: RollBase
   let isOffline: Bool
+  @Binding var isPickingDay: Bool
   let model: AttendanceModel
 
   static let title = LocalizedStringResource(
     "Who’s away?", table: "Teacher", comment: "Over a class's faces, as a teacher takes attendance."
   )
-
-  init(base: RollBase, isOffline: Bool, picksDay: Bool, model: AttendanceModel) {
-    self.base = base
-    self.isOffline = isOffline
-    self.model = model
-    _isPickingDay = State(initialValue: picksDay && !isOffline)
-  }
 
   private var roll: Roll { base.roll }
   private var marks: RollMarks { model.marks(over: base) }
@@ -88,22 +81,8 @@ private struct RollView: View {
         .listBlock()
 
         if let note { note.listBlock().rowInsets(.top, 8) }
-      }
-
-      let found = roll.students.filter {
-        $0.foundWords != nil && !roll.codes.of(marks[$0.id]).isHere
-      }
-
-      if !found.isEmpty {
-        Section {
-          ForEach(found) { student in
-            ListRow(student.name.full, description: student.foundWords.map { Text(verbatim: $0) }) {
-              DoneMark()
-            }
-          }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(StudentFace.found))
+        // With nothing to take there's no bar for it.
+        if !mayTake, isOffline { health.listBlock().rowInsets(.top, 8) }
       }
 
       Section {
@@ -111,7 +90,8 @@ private struct RollView: View {
           FaceGrid(faceWidth: faceWidth.value) {
             ForEach(roll.students) { student in
               StudentFace(
-                student: student, code: roll.codes.of(marks[student.id]), languages: roll.languages
+                student: student, alerts: model.alerts.onFace(of: student),
+                code: roll.codes.of(marks[student.id]), languages: roll.languages
               ) {
                 model.mark(
                   student.id, as: marks[student.id] == nil ? roll.codes.away : nil, over: base)
@@ -129,8 +109,35 @@ private struct RollView: View {
           .listBlock()
         }
       }
+
+      // Under the faces, which it would move as somebody is tapped.
+      let found = roll.students.filter {
+        $0.foundWords != nil && !roll.codes.of(marks[$0.id]).isHere
+      }
+
+      if !found.isEmpty {
+        Section {
+          ForEach(found) { student in
+            ListRow(student.name.full, description: student.foundWords.map { Text(verbatim: $0) }) {
+              DoneMark()
+            }
+          }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(StudentFace.found))
+      }
     }
-    .modifier(TakingBar(isShown: mayTake, note: BarNote { said }) { finish() })
+    .modifier(
+      TakingBar(
+        isShown: mayTake,
+        note: BarNote {
+          VStack(alignment: .leading, spacing: 8) {
+            health
+            said
+          }
+        }
+      ) { finish() }
+    )
     .toolbar {
       if mayTake, roll.hasCards {
         ToolbarItem(placement: .topBarTrailing) {
@@ -155,7 +162,7 @@ private struct RollView: View {
     .onChange(of: RollPlace(classID: roll.classID, day: roll.day, slot: roll.slot?.slot)) {
       model.forgetTaps()
     }
-    .presentsSheet(isPresented: $isPickingDay) {
+    .presentsSheet(isPresented: isOffline ? .constant(false) : $isPickingDay) {
       PickDaySheet(
         title: Text("Another day", tableName: "Teacher"), day: roll.day,
         days: roll.daysSoFar
@@ -179,22 +186,28 @@ private struct RollView: View {
 
   private static let closedTitle = LocalizedStringResource("Attendance", table: "Teacher")
 
-  /// What this attendance can't say: a child's health with no signal, or who's here while nobody asked.
+  /// Read by somebody who can't take it, who'd see a class where everybody came.
   private var note: Text? {
+    roll.isOpen && !mayTake && !base.isTaken
+      ? Text("Not taken yet", tableName: "Teacher").foregroundStyle(.mutedForeground) : nil
+  }
+
+  /// What everyone must know that came after the faces, or can't come with no signal.
+  @ViewBuilder private var health: some View {
     if isOffline {
-      let mark = Text(Image(systemName: "wifi.slash"))
-        .accessibilityLabel(Text(verbatim: ""))
+      let mark = Text(Image(systemName: "wifi.slash")).accessibilityLabel(Text(verbatim: ""))
       let words = Text(
         "Health alerts need the internet", tableName: "Teacher",
         comment:
           "On a teacher's attendance with no signal: what everyone must know about a child, such as an allergy, can't be shown."
       )
-      return Text("\(mark) \(words)").foregroundStyle(.warningText)
+      Text("\(mark) \(words)").foregroundStyle(.warningText)
     }
-
-    // Read by somebody who can't take it, who'd see a class where everybody came.
-    return roll.isOpen && !mayTake && !base.isTaken
-      ? Text("Not taken yet", tableName: "Teacher").foregroundStyle(.mutedForeground) : nil
+    ForEach(model.alerts.late(in: roll), id: \.student.id) { late in
+      AlertWords(
+        words: [late.student.name.short, late.alerts.joined(separator: ", ")].joinedFacts(),
+        style: .body)
+    }
   }
 
   /// What day it is and, where a class takes attendance more than once, at what time.
@@ -218,7 +231,11 @@ private struct RollView: View {
             Toggle(isOn: isOpen(slot)) {
               Text(verbatim: roll.name(of: slot))
               if slot.isTaken {
-                Text("Attendance taken", tableName: "Teacher", comment: "Under a class's time.")
+                Text(
+                  verbatim: String(
+                    localized: "attendance taken", table: "Look",
+                    comment: "Said by a screen reader after a class's name."
+                  ).labelCased(.appLanguage))
               }
             }
           }
@@ -251,8 +268,9 @@ private struct RollView: View {
   private func isOpen(_ slot: Roll.Slot) -> Binding<Bool> {
     Binding {
       slot.slot == roll.slot?.slot
-    } set: { _ in
-      model.open(day: roll.day, slot: slot.slot)
+    } set: { isPicked in
+      // A press on the one that's open changes nothing, or it would take every tap back.
+      if isPicked { model.open(day: roll.day, slot: slot.slot) }
     }
   }
 
@@ -402,6 +420,7 @@ private struct StudentFace: View {
     "Coming later", table: "Teacher", comment: "A family said their child comes later.")
 
   let student: Roll.Student
+  let alerts: [String]
   let code: RollCode?
   let languages: [String]
   let action: () -> Void
@@ -411,7 +430,7 @@ private struct StudentFace: View {
     let isAway = !code.isHere
 
     FaceTile(
-      id: student.personID, name: student.name, notes: TileNotes(alerts: student.alerts),
+      id: student.personID, name: student.name, notes: TileNotes(alerts: alerts),
       tone: isLate ? .outline : isAway ? .solid : .plain, isOn: isAway,
       note: note(isAway: isAway),
       mark: isLate

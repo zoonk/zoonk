@@ -100,7 +100,13 @@ private struct AskedView: View {
         Button {
           store.change { $0.next() }
         } label: {
-          if run.hasNext { Text("Next question", tableName: "Teacher") } else { finish }
+          if run.hasNext {
+            Text(
+              "Next question", tableName: "Teacher",
+              comment: "[quiz] On a button. Goes to the next question.")
+          } else {
+            finish
+          }
         }
         .buttonStyle(.mainAction)
       } else if run.usesCards {

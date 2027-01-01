@@ -232,7 +232,10 @@ struct DeviceStep: View {
           line: String(localized: "You stay logged in for a month", table: "Enter")
         ) { flow.say(isShared: false) }
         Door(
-          String(localized: "The school’s", table: "Enter"), kind: .school,
+          String(
+            localized: "The school’s", table: "Enter",
+            comment: "[device] Whose device it is, beside “Mine”: one the school lends."),
+          kind: .school,
           line: String(localized: "You’re logged out tonight", table: "Enter")
         ) { flow.say(isShared: true) }
       }

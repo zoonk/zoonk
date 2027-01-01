@@ -344,17 +344,30 @@ private struct WaitingScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @Environment(\.openURL) private var openURL
-  @State private var questions = FinishQuestions()
+
+  var body: some View {
+    let read = dependencies.today.teacher
+
+    WaitingList(
+      things: read.value.map { value in
+        let day = OwnDay(value, isOffline: read.lastReadFailed, dependencies)
+        return day.things(.init(day, router, dependencies.today.questions, openURL))
+      }
+    )
+    .loads(read)
+    .onVisitEnd { dependencies.today.questions.leave() }
+  }
+}
+
+/// All of what waits for somebody, as cards. Nil while nobody knows.
+struct WaitingList: View {
+  let things: [WaitingThing]?
 
   var body: some View {
     let title = String(localized: "Waiting for you", table: "Today")
-    let read = dependencies.today.teacher
 
     Group {
-      if let value = read.value {
-        let day = OwnDay(value, isOffline: read.lastReadFailed, dependencies)
-        let things = day.things(.init(day, router, questions, openURL))
-
+      if let things {
         ZoonkList {
           Section { PageHeader(title) }
           Section {
@@ -380,7 +393,5 @@ private struct WaitingScreen: View {
       }
     }
     .barTitleAfterHero(title)
-    .loads(read)
-    .onVisitEnd { questions.leave() }
   }
 }

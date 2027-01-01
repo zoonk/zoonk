@@ -95,8 +95,9 @@ private struct TownSchoolParts: View {
           }
           if let minutes = school.trainingMinutes, minutes > 0 {
             ListRow(
-              Text(
-                "Teacher training, last 12 months", tableName: "Today",
+              Text("Teacher training", tableName: "Today"),
+              description: Text(
+                "Last 12 months", tableName: "Today",
                 comment: "The courses a school's teachers took, and for how long.")
             ) {
               RowSymbol("graduationcap")

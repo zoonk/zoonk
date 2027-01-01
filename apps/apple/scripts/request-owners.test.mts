@@ -278,7 +278,7 @@ const OWNERS: Record<string, string> = {
     "Something to hand in, a page with no split: its recording ends, and what's written is saved.",
   "Student/Work/WorkFiles.swift: opening":
     "A document's tile, whose only request is the copy it's about to show: another tap asks again.",
-  "Teacher/Classes/ClassScreen.swift: questions":
+  "Teacher/Classes/ClassScreen.swift: dependencies.today.questions":
     "The page shows the end of a class over its split, so only leaving it ends the visit, and the answer itself still goes.",
   "Teacher/Classes/LanguageWeek.swift: change":
     "The class's page shows how its minutes were saved, so only leaving it ends that word.",
@@ -296,9 +296,9 @@ const OWNERS: Record<string, string> = {
     "Writing a message, a task with no split: a message that's on its way still leaves.",
   "Teacher/Writing/SentMessageScreen.swift: taking":
     "A sent message's page, with no split: taking it back still goes on.",
-  "Today/TeacherDay.swift: questions":
+  "Today/TeacherDay.swift: dependencies.today.questions":
     "The list of what waits opens the questions in sheets over it, so only leaving it ends their word.",
-  "Today/TodayScreen.swift: questions":
+  "Today/TodayScreen.swift: dependencies.today.questions":
     "Today holds the questions above its covers, which a resize draws again, so only leaving it ends their word.",
   "Today/StudentDay.swift: languageChange, opener":
     "A student's Today, which has no split, above the rows that leave as they're scrolled.",

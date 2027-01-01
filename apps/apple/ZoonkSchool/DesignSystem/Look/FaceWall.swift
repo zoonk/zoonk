@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// People as bare faces, which open them, where a card with a face (`FaceTile`) is to pick. A ring or a
-/// check is theirs, and a dot waits for you.
+/// People as bare faces: a press opens them, or picks them for a message or a goal. Attendance, where a
+/// press says something of a child, has cards (`FaceTile`). A ring or a check is theirs, and a dot waits
+/// for you.
 struct FaceWall: View {
   struct Person: Identifiable {
     let id: String
@@ -9,6 +10,9 @@ struct FaceWall: View {
     var share: Double?
     var isDone = false
     var hasDot = false
+    /// Nil where a press opens them.
+    var isPicked: Bool?
+    var keepsGround = false
     /// One small thing under the name, such as a day.
     var detail: String?
     var notes = TileNotes()
@@ -28,7 +32,7 @@ struct FaceWall: View {
           Button(action: open) { face(person) }.buttonStyle(.press)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: words(person)))
-            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(person.isPicked == true ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction(.default, open)
         } else {
           face(person)
@@ -48,7 +52,8 @@ struct FaceWall: View {
     VStack(spacing: 8) {
       PersonFace(
         person: FacePerson(id: person.id, initials: person.name.initials), size: 52,
-        share: person.share, isDone: person.isDone, hasDot: person.hasDot)
+        share: person.share, isDone: person.isDone, hasDot: person.hasDot,
+        isPicked: person.isPicked == true, keepsGround: person.keepsGround)
       VStack(spacing: 2) {
         Text(verbatim: person.name.short)
           .typeStyle(.meta.weight(.medium))

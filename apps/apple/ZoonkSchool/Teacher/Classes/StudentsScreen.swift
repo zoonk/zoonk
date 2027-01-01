@@ -156,8 +156,8 @@ private struct StuckCover: View {
       more > 0
       ? [
         String(
-          localized: "\(more) more", table: "Teacher",
-          comment: "After some students' names: how many others there are.")
+          localized: "\(more) others", table: "Teacher",
+          comment: "Ends a list of a few names, such as “Isaac, Kira and 2 others”.")
       ] : []
     return (all.prefix(Self.mostNamed) + rest).formatted(.list(type: .and).locale(.appLanguage))
   }

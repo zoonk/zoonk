@@ -2228,7 +2228,7 @@ msgstr "Kein Computer vergibt eine Endnote oder stempelt ein Kind ab."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "kmXRlo"
 msgid "No faces. No tracking."
-msgstr "Keine Gesichtserkennung. Kein Tracking."
+msgstr "Keine Gesichtserkennung. Kein Tracking."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "aQUqe2"

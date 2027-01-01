@@ -152,7 +152,7 @@ struct MeetingPlace: Hashable {
     switch way {
     case .phone: "phone"
     case .video: "video"
-    case .inPerson, .unrecognized: "mappin.and.ellipse"
+    case .inPerson, .unrecognized: "mappin"
     }
   }
 }

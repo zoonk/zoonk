@@ -46,6 +46,13 @@ public struct SchoolPerson: Codable, Hashable, Sendable {
   /// Someone's own children go to one of the schools, a teacher's too.
   public var hasFamily: Bool { schools.contains(where: \.isFamily) }
 
+  public var worksAtSchool: Bool { schools.contains { !$0.roles.isEmpty } }
+
+  /// Their Today is about their children alone, so an only child's own page is right on it.
+  public var hasOnlyFamily: Bool {
+    kind == .family || (kind == .adult && hasFamily && !worksAtSchool)
+  }
+
   /// They work at a town's office, whose day is its schools and the tests they take.
   public var hasTown: Bool {
     schools.contains { $0.isTown && ($0.areas["classes"] != nil || $0.areas["rounds"] != nil) }

@@ -20,6 +20,7 @@ private struct LanguageWords: View {
   }
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.isCoveredByTask) private var isCovered
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
   @State private var word: LanguageWord
@@ -65,11 +66,14 @@ private struct LanguageWords: View {
       answered.map {
         $0.meaning == $0.result.correct
           ? String(
-            localized: "Right", table: "Study", comment: "To a student whose answer was right.")
+            localized: "Right", table: "Study",
+            comment: "[answer-status] A question answered right.")
           : $0.result.correct ?? ""
       }
     )
-    .onVisitEnd { change.leave() }
+    // Help can open over it, and the answer is there when they're back.
+    .onChange(of: isCovered, initial: true) { change.isCovered = isCovered }
+    .onDisappear { change.leave() }
   }
 
   private func result(of meaning: String) -> AnswerOptionResult? {
@@ -133,6 +137,7 @@ struct LanguageCheckPage: SchoolPage {
 
 private struct LanguageCheck: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.isCoveredByTask) private var isCovered
   @Environment(\.lessonAudio) private var audio
   @Environment(SchoolDependencies.self) private var dependencies
   @State private var question: LanguageStart
@@ -175,7 +180,7 @@ private struct LanguageCheck: View {
         Button {
           send(.init(questionId: question.id))
         } label: {
-          Text("I don’t know", tableName: "Study", comment: "[button] An answer to a question.")
+          Text("I don’t know", tableName: "Study", comment: "On a button. An answer to a question.")
         }
         .buttonStyle(.outline)
         .disabled(change.running != nil)
@@ -184,14 +189,17 @@ private struct LanguageCheck: View {
           BusyButton(isBusy: change.running != nil) {
             send(.init(answerIndices: picked.sorted(), questionId: question.id))
           } label: {
-            Text("Next", tableName: "Study", comment: "[button] Goes to the next question.")
+            Text(
+              "Next", tableName: "Study", comment: "[navigation-action] Goes to the next question.")
           }
           .buttonStyle(.mainAction)
           .disabled(picked.isEmpty)
         }
       }
     }
-    .onVisitEnd { change.leave() }
+    // Help can open over it, and the answer is there when they're back.
+    .onChange(of: isCovered, initial: true) { change.isCovered = isCovered }
+    .onDisappear { change.leave() }
   }
 
   private func listen(_ url: URL) -> some View {
