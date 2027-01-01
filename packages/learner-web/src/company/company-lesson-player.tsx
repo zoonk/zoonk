@@ -98,28 +98,35 @@ function FollowVisit({
   const { engaged } = state;
   const stepId = screen.step?.id;
   const isLast = state.phase === "completed" || stepId === steps.at(-1)?.id;
-  const isSignedIn = useLearnerSummary().status === "ready";
+  const { status } = useLearnerSummary();
+  // A finish counts only for whoever was seen to open the lesson, so both wait to know who it is.
+  const isCounted = engaged && status !== "not-loaded";
 
   useEffect(() => {
-    if (engaged && isSignedIn) {
+    if (engaged && status === "ready") {
       visit?.knowPerson();
     }
-  }, [engaged, isSignedIn, visit]);
+  }, [engaged, status, visit]);
 
   useEffect(() => {
     if (stepId) {
       visit?.reach(stepId);
     }
 
-    if (engaged) {
+    if (isCounted) {
       visit?.open();
     }
 
-    if (engaged && isLast) {
-      keepFinishedLesson(id);
+    if (isCounted && isLast) {
       visit?.finish();
     }
-  }, [engaged, id, isLast, stepId, visit]);
+  }, [isCounted, isLast, stepId, visit]);
+
+  useEffect(() => {
+    if (engaged && isLast) {
+      keepFinishedLesson(id);
+    }
+  }, [engaged, id, isLast]);
 
   const leave = useEffectEvent(() => visit?.leave());
 
