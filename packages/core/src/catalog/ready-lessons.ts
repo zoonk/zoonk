@@ -116,8 +116,9 @@ async function loadReadyPage({
   query: string | null;
 }): Promise<ReadyLessonsPage> {
   "use cache";
-  // No tag here expires when another course's matching lesson is written.
+
   if (query) {
+    // No tag here expires when another course's matching lesson is written.
     cacheLife("hours");
   } else {
     cacheLife("catalog");
