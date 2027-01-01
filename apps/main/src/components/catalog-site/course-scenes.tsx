@@ -1,10 +1,11 @@
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { Cast, Piece, Prop } from "@/components/marketing/poster-art";
+import { Cast, DrawnCard, Prop } from "@/components/marketing/poster-art";
 import { getUsualWords } from "@/components/marketing/usual-words";
 import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
 import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
-import { TilesPaper } from "@zoonk/learn/how-it-works/papers";
+import { DaysPaper } from "@zoonk/learn/how-it-works/papers";
+import { DAYS_IN_A_ROW, TalkCard } from "@zoonk/learn/how-it-works/speak-picture";
 import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
@@ -62,17 +63,13 @@ async function LanguageTalk() {
         lead: t("Talk out loud with a character before you have the conversation for real."),
         link: { name: names["conversation-practice"].name, slug: "conversation-practice" },
         scene: (
-          <Scene height={800} phone={520}>
-            <PaperSheet at={[-20, 90, 400, 6]} phone={[4, 20, 262, 6]}>
-              <TilesPaper />
+          <Scene height={720} phone={470}>
+            <PaperSheet at={[-20, 90, 430, 6]} phone={[4, 20, 280, 6]}>
+              <DaysPaper count={DAYS_IN_A_ROW} />
             </PaperSheet>
-            <Piece
-              at={[190, 200, 390, -3]}
-              cut={458}
-              layer={3}
-              name="call"
-              phone={[98, 100, 268, -3]}
-            />
+            <DrawnCard at={[170, 320, 430, -3]} layer={3} phone={[76, 178, 296, -3]}>
+              <TalkCard />
+            </DrawnCard>
           </Scene>
         ),
         tone: "mint",

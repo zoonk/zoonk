@@ -32,8 +32,7 @@ export async function PlaySection() {
           {t({
             description:
               "The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.",
-            message:
-              "A page describes it and a video shows it once. In your lessons, you change one thing and see what happens. Try this one.",
+            message: "In your lessons, you change one thing and see what happens. Try this one.",
           })}
         </p>
         <Link className="st-more st-idea-link" href={getFeatureHref("hands-on-practice")}>

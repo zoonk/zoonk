@@ -10,10 +10,11 @@ import {
   type Placed,
   PosterBody,
   Shot,
+  placeStyle,
   posterProps,
 } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 
 /** One of the site's pieces (`pieces.ts`), in the visitor's language. */
 export async function Piece({
@@ -21,6 +22,15 @@ export async function Piece({
   ...props
 }: Omit<ComponentProps<typeof Shot>, "shots"> & { name: PieceName }) {
   return <Shot shots={getPieceShots({ locale: await getAppLocale(), name })} {...props} />;
+}
+
+/** A card drawn in `em`, where a screen of ours would show another subject than the page's. */
+export function DrawnCard({ children, ...placed }: Placed & { children: ReactNode }) {
+  return (
+    <div className="st-piece st-drawn" style={placeStyle(placed)}>
+      {children}
+    </div>
+  );
 }
 
 export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {

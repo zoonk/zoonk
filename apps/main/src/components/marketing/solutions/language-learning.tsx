@@ -1,7 +1,8 @@
 import { getExampleTargetLanguage } from "@/components/demo/demo-certificate-story";
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { FadingPaper, TilesPaper, WordListPaper } from "@zoonk/learn/how-it-works/papers";
+import { DaysPaper, FadingPaper, WordListPaper } from "@zoonk/learn/how-it-works/papers";
+import { DAYS_IN_A_ROW } from "@zoonk/learn/how-it-works/speak-picture";
 import { WordReturns } from "@zoonk/learn/how-it-works/words-picture";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { PaperSheet, Scene, placeStyle } from "@zoonk/ui/components/poster";
@@ -162,8 +163,8 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         ),
         scene: (
           <Scene height={900} phone={640}>
-            <PaperSheet at={[250, 60, 370, 7]} phone={[130, 14, 250, 7]}>
-              <TilesPaper />
+            <PaperSheet at={[230, 60, 400, 7]} phone={[120, 14, 262, 7]}>
+              <DaysPaper count={DAYS_IN_A_ROW} />
             </PaperSheet>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}
@@ -187,7 +188,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         feature: "spaced-review",
         headline: usual.words,
         lead: t(
-          "Each word comes back right before you’d forget it, and less often once you know it.",
+          "Get it right and it comes back later each time. Miss it and it comes back sooner.",
         ),
         scene: (
           <Scene height={700} phone={430}>
@@ -207,7 +208,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
       },
       {
         feature: "skip-what-you-know",
-        headline: usual.zero,
+        headline: usual.basics,
         lead: t("A short test finds what you already know, and your plan skips it."),
         scene: (
           <Scene height={740} phone={480}>

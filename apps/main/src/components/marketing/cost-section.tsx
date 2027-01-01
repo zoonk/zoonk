@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
+const PLAN = "Zoonk Plus";
+
 type StudyApp = { icon: LucideIcon; name: string };
 
 /** The kinds of app people keep to study with, each something Plus does too. */
@@ -38,8 +40,8 @@ async function getStudyApps(): Promise<StudyApp[]> {
       icon: LayersIcon,
       name: t({
         description:
-          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one with cards to memorize. One short word if you can.",
-        message: "Flashcards",
+          "[study-app] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.",
+        message: "Review",
       }),
     },
     {
@@ -125,9 +127,12 @@ function OneApp({ apps }: { apps: readonly StudyApp[] }) {
       className="st-piece st-one"
       style={placeStyle({ at: [205, 250, 390, 3], layer: 3, phone: [92, 196, 268, 3] })}
     >
-      <span aria-hidden="true" className="st-one-app">
-        <ZoonkLogo />
-      </span>
+      <p className="st-one-name">
+        <span aria-hidden="true" className="st-one-app">
+          <ZoonkLogo />
+        </span>
+        {PLAN}
+      </p>
       <MonthlyPrice />
       <span aria-hidden="true" className="st-one-jobs">
         {apps.map(({ icon: Icon, name }) => (

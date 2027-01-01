@@ -176,7 +176,9 @@ export async function LibraryCoursePage({
         <LessonRail label={t("Lessons")} lessons={rail} title={<FirstLessonsTitle kind={kind} />} />
         <CourseKindSection instrument={course.instrument} kind={kind} />
         {kind !== "exam" && <CourseFit course={course} kind={kind} />}
-        <AfterSection returning={kind === "language" ? "words" : "mistakes"} />
+        <AfterSection
+          course={{ lessons: rail.map(({ title }) => title), speaks: kind === "language" }}
+        />
         {pay ? <PaySection exam={course.title} pay={pay} /> : <CostSection tone="blue" />}
         {exam && <ExamSyllabus description={getOwnDescription(course)} exam={exam} />}
         {kind !== "exam" && (

@@ -682,6 +682,14 @@
   }
 }
 
+/* A card drawn in `em`, like the paper it lies on, where no screen of ours would be true of the page. */
+.st-drawn {
+  color: var(--st-ink);
+  font-size: calc(var(--w) * var(--u) / 23);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
 /* A wall's question with something hanging beside it from the field above. */
 .st-wall-head {
   display: flex;
@@ -690,9 +698,15 @@
   & > .st-scene {
     flex: none;
     width: calc(600 * var(--u));
+  }
 
-    @media (width < 64rem) {
-      display: none;
+  /* On a phone it comes before the question, still hanging from the field above. */
+  @media (width < 64rem) {
+    flex-direction: column-reverse;
+
+    & > .st-scene {
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
     }
   }
 }
@@ -814,7 +828,23 @@
   }
 }
 
+.st-one-name {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  font-size: calc(34 * var(--u));
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+
+  @media (width < 64rem) {
+    gap: calc(14 * var(--u));
+    font-size: calc(23 * var(--u));
+  }
+}
+
 .st-one-app {
+  flex: none;
   display: grid;
   place-items: center;
   width: calc(92 * var(--u));

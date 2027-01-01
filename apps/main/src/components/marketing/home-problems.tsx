@@ -1,15 +1,13 @@
 import { getSolutionHref } from "@/lib/public/marketing-pages";
 import { CoursesPaper, TabPaper } from "@zoonk/learn/how-it-works/course-papers";
 import { DaysPaper, NoticePaper } from "@zoonk/learn/how-it-works/papers";
+import { DAYS_IN_A_ROW } from "@zoonk/learn/how-it-works/speak-picture";
 import { PaperSheet, PosterWall, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { Cast, Piece, Poster } from "./poster-art";
 
 const PROBLEMS_TITLE_ID = "problems-title";
-
-/** How long the drawn learner has opened their language app without a conversation. */
-const DAYS_IN_A_ROW = 300;
 
 /**
  * The problems we solve, as a visitor would type them in the goal box and as we answer. Under each
@@ -31,14 +29,14 @@ export async function ProblemsSection() {
               values: { em },
             })}
           </Headline>
-          <Scene height={0} phone={0}>
-            <Cast at={[420, -610, 230, 7]} layer={2} name="zu-cheer" phone={null} />
+          <Scene height={0} phone={178}>
+            <Cast at={[420, -610, 230, 7]} layer={2} name="zu-cheer" phone={[246, -238, 108, 7]} />
             <Piece
               alt={t("A study plan ready to start: its first three lessons.")}
               at={[120, -420, 460, 3]}
               layer={3}
               name="ready"
-              phone={null}
+              phone={[54, -172, 282, 2]}
             />
           </Scene>
         </div>

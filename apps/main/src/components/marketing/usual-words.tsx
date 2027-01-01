@@ -16,6 +16,12 @@ export async function getUsualWords() {
       message: "Stuck late at night? <em>Ask right there.</em>",
       values: { em },
     }),
+    basics: t.rich({
+      description:
+        "[usual-way] A visitor who isn't a beginner, then how a plan in Zoonk answers: a short test finds what they know, and the plan leaves it out. <em> marks the answer, on its own line.",
+      message: "Already know the basics? <em>Skip them.</em>",
+      values: { em },
+    }),
     conversation: t.rich({
       description:
         "[usual-way] How other language courses open, then how this one does, with what people say to each other when they meet. <em> marks the answer, on its own line.",
@@ -36,8 +42,8 @@ export async function getUsualWords() {
     }),
     place: t.rich({
       description:
-        "[usual-way] A learner who didn't study for a week, then what they find in Zoonk: nothing piled up. Warm, never a reproach. <em> marks the answer, on its own line.",
-      message: "Away for a week? <em>Your place is saved.</em>",
+        "[usual-way] A learner who didn't study for a week, then what they find in Zoonk: no lesson became late, and they go on from the one they were on. Warm, never a reproach. <em> marks the answer, on its own line.",
+      message: "Away for a week? <em>Nothing piled up.</em>",
       values: { em },
     }),
     question: t.rich({
@@ -48,8 +54,8 @@ export async function getUsualWords() {
     }),
     talk: t.rich({
       description:
-        "[usual-way] How many language exercises work, then what learners do in Zoonk. <em> marks the answer, on its own line.",
-      message: "Tapping a word is easy. <em>Here, you say it.</em>",
+        "[usual-way] Over a drawing of an app's wall of 300 checked days in a row, then what matters in Zoonk: talking, out loud, with a character. Both halves in the same rhythm. <em> marks the answer, on its own line.",
+      message: "Don’t count the days. <em>Count the conversations.</em>",
       values: { em },
     }),
     tool: t.rich({
@@ -68,12 +74,6 @@ export async function getUsualWords() {
       description:
         "[usual-way] How words learned from a list are forgotten within days, then how each returns in Zoonk. <em> marks the answer, on its own line.",
       message: "Ten words today, gone by Friday? <em>Here, they come back.</em>",
-      values: { em },
-    }),
-    zero: t.rich({
-      description:
-        "[usual-way] Courses are the same for everybody, then how a plan in Zoonk begins: it skips what the learner already knows. “Yours” is the learner's own plan. <em> marks the answer, on its own line.",
-      message: "Every course starts from zero. <em>Yours starts where you are.</em>",
       values: { em },
     }),
   };

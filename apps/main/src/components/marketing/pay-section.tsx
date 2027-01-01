@@ -1,8 +1,10 @@
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { IdeaField } from "@zoonk/ui/components/idea-field";
 import { Scene, placeStyle } from "@zoonk/ui/components/poster";
 import { type Tone, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
+import { type ComponentProps } from "react";
 import { type ShownPay } from "./shown-pay";
 
 /** The squares' block is twice as wide as it is tall, whatever the pay. */
@@ -55,18 +57,42 @@ async function PaySheet({ exam, pay: { job, months, pay, price } }: PaySheetProp
   );
 }
 
+async function NoticeLink({ url }: { url: string | null }) {
+  const t = await getExtracted("marketing");
+
+  return (
+    url && (
+      <a className="st-more st-idea-link" href={url} rel="nofollow noreferrer" target="_blank">
+        {t({
+          description:
+            "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",
+          message: "Official guide",
+        })}
+        <ChevronRightIcon aria-hidden="true" />
+      </a>
+    )
+  );
+}
+
 type PaySheetProps = { exam: string; pay: ShownPay };
 
 /**
  * Two facts at one scale: what an exam's job pays, from its official notice, and what Plus costs. It
- * never says one brings the other, since nobody can promise a pass.
+ * never says one brings the other, since nobody can promise a pass. On a page about no exam in
+ * particular it's an example, and leads to that exam's own page.
  */
 export async function PaySection({
   exam,
+  examHref,
   flip = false,
   pay,
   tone = "peach",
-}: PaySheetProps & { flip?: boolean; tone?: Tone }) {
+}: PaySheetProps & {
+  /** The example's own page; an exam's page leads to its official notice instead. */
+  examHref?: ComponentProps<typeof Link>["href"];
+  flip?: boolean;
+  tone?: Tone;
+}) {
   const t = await getExtracted("marketing");
 
   return (
@@ -91,20 +117,13 @@ export async function PaySection({
       }
       tone={tone}
     >
-      {pay.noticeUrl && (
-        <a
-          className="st-more st-idea-link"
-          href={pay.noticeUrl}
-          rel="nofollow noreferrer"
-          target="_blank"
-        >
-          {t({
-            description:
-              "Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.",
-            message: "Official guide",
-          })}
+      {examHref ? (
+        <Link className="st-more st-idea-link" href={examHref}>
+          {exam}
           <ChevronRightIcon aria-hidden="true" />
-        </a>
+        </Link>
+      ) : (
+        <NoticeLink url={pay.noticeUrl} />
       )}
     </IdeaField>
   );

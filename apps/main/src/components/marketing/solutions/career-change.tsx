@@ -241,7 +241,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       },
       {
         feature: "skip-what-you-know",
-        headline: usual.zero,
+        headline: usual.basics,
         lead: t("A short test finds what you already know, and your plan skips it."),
         scene: (
           <Scene height={760} phone={500}>

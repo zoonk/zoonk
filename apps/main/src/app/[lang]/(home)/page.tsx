@@ -2,7 +2,7 @@ import { AfterSection } from "@/components/marketing/after-section";
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { CostSection } from "@/components/marketing/cost-section";
 import { HeroGoal } from "@/components/marketing/hero-goal";
-import { HomeHeroPieces } from "@/components/marketing/home-hero";
+import { HomeHeroPapers } from "@/components/marketing/home-hero";
 import { PlaySection } from "@/components/marketing/home-play";
 import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
@@ -97,7 +97,7 @@ export default async function HomePage() {
 
       <main aria-labelledby={TITLE_ID} className="flex-1 [&:lang(ja)]:[word-break:auto-phrase]">
         <CenterHero
-          behind={<HomeHeroPieces />}
+          behind={<HomeHeroPapers />}
           foot={375}
           height={940}
           id={TITLE_ID}
@@ -108,8 +108,8 @@ export default async function HomePage() {
           })}
           title={t.rich({
             description:
-              "The home page's headline: what a visitor does, then what they get. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",
-            message: "Name your goal. <em>Do the next lesson.</em>",
+              "The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.",
+            message: "You set the goal. <em>We plan the lessons.</em>",
             values: { em },
           })}
           tone="blue"

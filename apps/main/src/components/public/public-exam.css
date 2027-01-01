@@ -11,11 +11,16 @@
   flex-wrap: wrap;
   gap: 10px 28px;
   margin: calc(26 * var(--u)) 0 0;
+  list-style: none;
 
-  & > div {
+  & > li {
     display: flex;
     align-items: center;
     gap: 10px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
   }
 
   & svg {
@@ -23,22 +28,6 @@
     width: 20px;
     height: 20px;
   }
-
-  & dd {
-    margin: 0;
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 620;
-    letter-spacing: -0.02em;
-  }
-}
-
-/* The exam's heaviest subjects, drawn in `em` like the paper they lie on. */
-.st-worth {
-  color: var(--st-ink);
-  font-size: calc(var(--w) * var(--u) / 23);
-  line-height: 1.5;
-  letter-spacing: -0.02em;
 }
 
 .st-jobs {

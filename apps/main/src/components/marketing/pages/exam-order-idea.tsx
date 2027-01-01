@@ -1,9 +1,9 @@
 import { type ExamWorth } from "@zoonk/core/exams/exam-worth-contract";
 import { WorthList } from "@zoonk/learn/how-it-works/order-picture";
 import { NoticePaper } from "@zoonk/learn/how-it-works/papers";
-import { PaperSheet, Scene, placeStyle } from "@zoonk/ui/components/poster";
+import { PaperSheet, Scene } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
-import { Piece } from "../poster-art";
+import { DrawnCard, Piece } from "../poster-art";
 import { getUsualWords } from "../usual-words";
 
 /** An exam's subjects in its notice's order, and what each counts, the most first. */
@@ -16,12 +16,9 @@ function OrderScene({ weighed }: { weighed: WeighedExam | null }) {
         <NoticePaper subjects={weighed?.subjects} />
       </PaperSheet>
       {weighed ? (
-        <div
-          className="st-piece st-worth"
-          style={placeStyle({ at: [150, 300, 450, 3], layer: 3, phone: [70, 170, 300, 3] })}
-        >
+        <DrawnCard at={[150, 270, 450, 3]} layer={3} phone={[70, 150, 300, 3]}>
           <WorthList worth={weighed.worth} />
-        </div>
+        </DrawnCard>
       ) : (
         <Piece at={[190, 190, 390, 3]} layer={3} name="planExam" phone={[98, 84, 268, 3]} />
       )}

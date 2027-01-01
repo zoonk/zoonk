@@ -5,7 +5,8 @@ import { type ExamPage } from "./exam-page-contract";
 import { getExamPage } from "./get-exam-page";
 import { getMonthlyPay } from "./monthly-pay";
 
-export type PaidExam = { exam: ExamPage; title: string };
+/** `brandSlug` and `courseSlug` are its page's address. */
+export type PaidExam = { brandSlug: string; courseSlug: string; exam: ExamPage; title: string };
 
 function getMostPaid({ jobs, pay }: ExamPage): number {
   return Math.max(
@@ -29,7 +30,7 @@ export async function findBestPaidExam({
   cacheLife("days");
 
   const courses = await db.query.courses.findMany({
-    columns: { examId: true, id: true, language: true, title: true },
+    columns: { examId: true, id: true, language: true, slug: true, title: true },
     where: {
       exam: {
         readings: {
@@ -41,14 +42,26 @@ export async function findBestPaidExam({
       language,
       visibility: "public",
     },
+    with: { organization: { columns: { slug: true } } },
   });
 
   const pages = await Promise.all(
-    courses.map(async (course) => ({ exam: await getExamPage(course), title: course.title })),
+    courses.map(async (course) => {
+      const exam = await getExamPage(course);
+
+      return course.organization && exam && getMostPaid(exam) > 0
+        ? {
+            brandSlug: course.organization.slug,
+            courseSlug: course.slug,
+            exam,
+            title: course.title,
+          }
+        : null;
+    }),
   );
 
   const [best = null] = pages
-    .flatMap(({ exam, title }) => (exam && getMostPaid(exam) > 0 ? [{ exam, title }] : []))
+    .filter((page) => page !== null)
     .toSorted((first, second) => getMostPaid(second.exam) - getMostPaid(first.exam));
 
   return best;

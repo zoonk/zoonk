@@ -10,16 +10,19 @@ function ExamFact({
   value,
 }: {
   icon: LucideIcon;
-  label: string;
+  /** Read aloud before a value that doesn't say what it is. */
+  label?: string;
   value: string | null;
 }) {
   return (
     value && (
-      <div>
+      <li>
         <Icon aria-hidden="true" />
-        <dt className="sr-only">{label}</dt>
-        <dd>{value}</dd>
-      </div>
+        <span>
+          {label && <span className="sr-only">{`${label} `}</span>}
+          {value}
+        </span>
+      </li>
     )
   );
 }
@@ -41,15 +44,8 @@ export async function ExamFacts({
   }
 
   return (
-    <dl className="st-efacts">
-      <ExamFact
-        icon={BanknoteIcon}
-        label={t({
-          description: "Read aloud before what an exam's job pays someone who starts in it.",
-          message: "Starting pay",
-        })}
-        value={pay}
-      />
+    <ul className="st-efacts">
+      <ExamFact icon={BanknoteIcon} value={pay} />
       <ExamFact icon={CalendarIcon} label={t("Exam date")} value={day} />
       <ExamFact
         icon={LandmarkIcon}
@@ -59,6 +55,6 @@ export async function ExamFacts({
         })}
         value={exam.board}
       />
-    </dl>
+    </ul>
   );
 }
