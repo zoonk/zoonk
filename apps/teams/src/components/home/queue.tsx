@@ -61,8 +61,9 @@ const REST_ROOM: CSSPropertiesWithVariables = {
 };
 
 /** Overlapped as a team's faces are, so three of them fit where a phone's row has one picture. */
-const REST_SIZE = coverSquare({ phone: 1.3, wide: 4.4 });
-const REST_OVERLAP = `calc(${coverSize({ phone: 1.3, wide: 4.4 })} * -0.44)`;
+const REST = { phone: 1.15, wide: 4 };
+const REST_SIZE = coverSquare(REST);
+const REST_OVERLAP = `calc(${coverSize(REST)} * -0.3)`;
 const MOST_REST = 3;
 
 /** One of them on a small ground of its own: a sticker keeps clear of its edge, and a face fills it. */
@@ -85,7 +86,7 @@ function RestPicture({
         </span>
       ) : (
         <LessonPicture
-          className="text-muted-foreground size-[62%]"
+          className="text-muted-foreground size-[68%]"
           drawn={state === "waiting"}
           picture={picture}
           size={PICTURE_SIZE}
