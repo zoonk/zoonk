@@ -245,8 +245,7 @@ function StepsWait({
             {onHowItWorks && (
               <OnboardingSecondaryButton onClick={onHowItWorks}>
                 {t({
-                  description:
-                    "Opens a few drawings that tell how the learner's study plan works.",
+                  description: "Opens a few drawings that tell how the learner's study plan works.",
                   message: "How it works",
                 })}
               </OnboardingSecondaryButton>
