@@ -1,4 +1,4 @@
-import { type BrowserContext } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { auth } from "../../../packages/auth/src/testing";
 
@@ -38,4 +38,10 @@ export async function signInAgain({ email, ...device }: Device & { email: string
   });
 
   await keepSession(device, headers);
+}
+
+/** Under the face of whoever is signed in. */
+export async function pressLogOut(page: Page, name: string) {
+  await page.getByRole("button", { name }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
 }
