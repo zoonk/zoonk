@@ -48,12 +48,22 @@ function useLine() {
   };
 }
 
-/** Every test of somebody's classes, by whose it is. */
-export function ClassTestRows({ tests }: { tests: readonly ClassTest[] }) {
+/** The tests of somebody's classes, by whose each one is. */
+export function ClassTestRows({
+  most,
+  tests,
+}: {
+  /** Left out, all of them. */
+  most?: number;
+  tests: readonly ClassTest[];
+}) {
   const language = useAppLocale();
   const sayLine = useLine();
   const namesSubject = new Set(tests.map(({ subjectKey }) => subjectKey)).size > 1;
-  const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs));
+  const inOrder = NEEDS.flatMap((needs) => tests.filter((test) => test.needs === needs)).slice(
+    0,
+    most,
+  );
 
   return (
     <CoverShelf>

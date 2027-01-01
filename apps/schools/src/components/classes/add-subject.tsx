@@ -2,7 +2,7 @@
 
 import { TextField } from "@/components/app/text-field";
 import { addNamedSubjectAction, addSubjectAction } from "@/lib/class-actions";
-import { getClassPath } from "@/lib/school-paths";
+import { getClassCoursesPath, getClassPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -110,7 +110,7 @@ export function AddSubject({
       {coursesGrade && (
         <Door
           kind="lesson"
-          open={{ href: `/library/courses?grade=${encodeURIComponent(coursesGrade)}` }}
+          open={{ href: getClassCoursesPath(id, coursesGrade) }}
           title={t({
             description: "One of Zoonk's own courses, for a class.",
             message: "A course",

@@ -1,9 +1,11 @@
 import { getShowLessonPath } from "@/lib/school-paths";
 import { type LibraryPage } from "@zoonk/core/schools/library/get-library";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PictureCards } from "@zoonk/learn/_components/picture-card";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
-import { Door, Doors } from "../look/doors";
+import { notFound } from "next/navigation";
+import { Door } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 import { CheckQuestions } from "../plan/check-questions";
 import { WrittenWith } from "./written-with";
@@ -17,11 +19,16 @@ export function LessonPiece({
   page: LibraryPage;
 }) {
   const t = useExtracted();
+  const check = plan?.content.check ?? [];
+
+  if (lessons.length === 0 && !moreLessons && check.length === 0) {
+    notFound();
+  }
 
   return (
     <PlaceChildPage back={back} title={t("Lesson")}>
       {(lessons.length > 0 || moreLessons) && (
-        <Doors>
+        <PictureCards>
           {lessons.map(({ id, minutes, picture, title }) => (
             <Door
               key={id}
@@ -43,9 +50,9 @@ export function LessonPiece({
               {t("{minutes, number} min", { minutes })}
             </Door>
           ))}
-        </Doors>
+        </PictureCards>
       )}
-      {plan && plan.content.check.length > 0 && (
+      {plan && check.length > 0 && (
         <PageSection>
           <PageSectionTitle>
             {t({
@@ -54,7 +61,7 @@ export function LessonPiece({
             })}
           </PageSectionTitle>
           <div className="pt-2" lang={plan.language}>
-            <CheckQuestions check={plan.content.check} icons={plan.content.icons} />
+            <CheckQuestions check={check} icons={plan.content.icons} />
           </div>
         </PageSection>
       )}

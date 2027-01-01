@@ -5,6 +5,7 @@ import { getClassPath, getClassPlanPath, getNewPlanPath } from "@/lib/school-pat
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { TASK_GUTTER_CLASS } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { useExtracted } from "next-intl";
 import { Door, Doors } from "../look/doors";
@@ -23,7 +24,7 @@ function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
     <TaskFrame exitHref={getClassPath(classId)} headerTitle={className}>
       <AskSubjects isKept={isKept} room={room} />
       {lessons.length === 0 && (
-        <CoverShelf>
+        <CoverShelf className={TASK_GUTTER_CLASS}>
           <SchoolCover
             actions={
               !isKept && (

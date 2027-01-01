@@ -5,12 +5,12 @@ import { pickTrack } from "@/components/class-plan/pick-subject";
 import { ReadPage } from "@/components/library/page-skeleton";
 import { TopicUnits } from "@/components/library/topic-units";
 import { getSubjectPicture } from "@/components/look/kind-stickers";
+import { ForTime } from "@/components/plan/for-time";
 import { listFileClasses } from "@/lib/file-classes";
 import { getAnotherTopicPath } from "@/lib/library-paths";
 import { readClassPlan } from "@/lib/read-class-plan";
 import { readDay, readId } from "@/lib/read-query";
 import { readyOrMissing } from "@/lib/ready-or-missing";
-import { showNearDay } from "@/lib/school-clock";
 import { getClassPlanPath, getNewPlanPath } from "@/lib/school-paths";
 import { readName } from "@zoonk/core/schools/places/read-name";
 import { getEmptyTime } from "@zoonk/core/schools/teaching/plan-item";
@@ -91,11 +91,11 @@ async function AnotherTopic(props: Props) {
           message: "Plan",
         }),
       }}
+      subtitle={<ForTime time={time} today={plans.today} />}
       title={t({
-        description:
-          "[question] What a class will have on a day. {name} is the class and {day} is tomorrow or Friday.",
-        message: "What’s {name} doing on {day}?",
-        values: { day: showNearDay({ day: time.day, locale: language, today: plans.today }), name },
+        description: "[question] Asks a teacher for a class's next topic. {name} is the class.",
+        message: "What’s next for {name}?",
+        values: { name },
       })}
     >
       <AnotherField

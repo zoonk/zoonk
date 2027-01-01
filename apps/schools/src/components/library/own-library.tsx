@@ -1,4 +1,4 @@
-import { OWN_TESTS_PATH, getTestPath } from "@/lib/school-paths";
+import { OWN_TESTS_PATH } from "@/lib/school-paths";
 import { type OwnLibraryLesson } from "@zoonk/core/schools/library/own-library-lessons";
 import { type PlanList } from "@zoonk/core/schools/teaching/get-plan-list";
 import { type ClassTest } from "@zoonk/core/schools/tests/class-tests";
@@ -7,7 +7,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PlannedCards } from "../class-plan/planned-cards";
-import { Door, Doors } from "../look/doors";
+import { ClassTestRows } from "../tests/class-test-rows";
 import { OwnLessons } from "./own-lessons";
 
 const MOST = 4;
@@ -76,23 +76,7 @@ export function OwnLibrary({
       )}
       {tests.length > 0 && (
         <Shelf allHref={OWN_TESTS_PATH} count={tests.length} title={t("Tests")}>
-          <Doors>
-            {tests.slice(0, MOST).map(({ className, done, id, needs, of, title }) => (
-              <Door key={id} kind="test" open={{ href: getTestPath(id) }} title={title}>
-                {needs === "toFinish"
-                  ? t({
-                      description: "A test a teacher is still making. {name} is the class.",
-                      message: "{name}, not given yet",
-                      values: { name: className },
-                    })
-                  : t({
-                      description: "Whose test it is and how many took it, such as “6A, 24 of 26”.",
-                      message: "{name}, {done, number} of {of, number}",
-                      values: { done, name: className, of },
-                    })}
-              </Door>
-            ))}
-          </Doors>
+          <ClassTestRows most={MOST} tests={tests} />
         </Shelf>
       )}
       {lessons.length > 0 && (
