@@ -206,6 +206,7 @@ export function AddPart(props: PartsProps) {
       "On the last card of a course, with a plus: adds a lesson, a practice, a test or something to sign.",
     message: "Something else",
   });
+
   const [isOpen, setIsOpen] = useState(false);
 
   // A law's course is what the law asks, and takes nothing of the company's own here.
