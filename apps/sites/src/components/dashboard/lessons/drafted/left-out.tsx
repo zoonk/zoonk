@@ -42,7 +42,7 @@ export async function LeftOut({ draftId }: { draftId: string }) {
 
   return (
     <details
-      className="text-muted-foreground mt-10 text-sm"
+      className="text-muted-foreground max-w-column mt-10 w-full text-sm"
       open={notes.some(({ reason }) => reason === "unsaid")}
     >
       <summary className="focus-visible:ring-ring/50 cursor-pointer rounded-sm outline-none focus-visible:ring-[3px]">

@@ -51,6 +51,15 @@ export function OpenedCount({ counts: { embedded, opened } }: { counts: Counts }
   );
 }
 
+/** What stands at a title's end, level with its first line. */
+export function TitleEnd({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
+      <span className="font-mono text-xs tabular-nums">{children}</span>
+    </span>
+  );
+}
+
 /** How far the people who opened a lesson got, under its title. */
 export function LessonVisits({ counts }: { counts: Counts }) {
   const t = useExtracted();
@@ -97,18 +106,16 @@ export function LessonRow({
           <ListRowTitle lang={language}>
             {title || t({ description: "A lesson nobody named yet.", message: "No name yet" })}
           </ListRowTitle>
-          <span className="text-muted-foreground flex h-lh shrink-0 items-center text-sm">
-            <span className="font-mono text-xs tabular-nums">
-              {isEdited &&
-                t({
-                  description: "Beside a lesson with changes that aren't live.",
-                  message: "Changed",
-                })}
-              {!counts &&
-                t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
-              {isCounted && !isEdited && <OpenedCount counts={counts} />}
-            </span>
-          </span>
+          <TitleEnd>
+            {isEdited &&
+              t({
+                description: "Beside a lesson with changes that aren't live.",
+                message: "Changed",
+              })}
+            {!counts &&
+              t({ description: "Beside a lesson that isn't on the page yet.", message: "Draft" })}
+            {isCounted && !isEdited && <OpenedCount counts={counts} />}
+          </TitleEnd>
         </span>
         {isCounted && <LessonVisits counts={counts} />}
       </ListRowContent>

@@ -41,6 +41,9 @@ import kotlin.math.roundToInt
 private val CELL_PADDING = 8.dp
 private val EDGE_PADDING = 16.dp
 
+/** Two columns leave any phone room for both names on one line this long, as main's do, their padding included. */
+private val WHOLE_NAME = 136.dp
+
 /**
  * A table of data in learner text with its header row (main's `RichTable`). Columns are as wide as
  * their content when that fits and share the frame's width like an HTML table, headers wrapping as
@@ -177,7 +180,10 @@ private fun TableGrid(
         modifier = Modifier.semantics { collectionInfo = CollectionInfo(rowCount = rowCount + 1, columnCount = columns) },
     ) { (backgrounds, lines, cellMeasurables), _ ->
         val grid: List<List<Measurable>> = cellMeasurables.chunked(columns)
-        val minimums = List(columns) { column -> grid.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) } }
+        val whole = if (columns == 2) WHOLE_NAME.roundToPx() else 0
+        val names = grid.first().map { it.maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(whole) }
+        val minimums =
+            List(columns) { column -> maxOf(names[column], grid.maxOf { it[column].minIntrinsicWidth(Constraints.Infinity) }) }
         val maximums = List(columns) { column -> grid.maxOf { it[column].maxIntrinsicWidth(Constraints.Infinity) } }
         val widths = columnWidths(minimums, maximums, available)
         val width = widths.sum()

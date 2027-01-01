@@ -145,6 +145,7 @@ struct RichTable: View {
   let rows: [[String]]
   let inline: (String) -> RichInline
 
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .subheadline) private var minimumColumnWidth = 88
   @State private var visibleWidth: CGFloat?
 
@@ -181,7 +182,9 @@ struct RichTable: View {
     Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
       GridRow {
         ForEach(Array(header.enumerated()), id: \.offset) { index, cell in
-          self.cell(cell, column: index, style: .body.weight(.semibold))
+          self.cell(
+            cell, column: index, style: .body.weight(.semibold), isWhole: isWholeName(cell)
+          )
             .gridColumnAlignment(alignments[index].horizontal)
             .background {
               GeometryReader {
@@ -209,10 +212,17 @@ struct RichTable: View {
     }
   }
 
-  private func cell(_ markup: String, column: Int, style: TypeStyle) -> some View {
+  /// Two columns leave any phone room for both names on one line, as main's do.
+  private func isWholeName(_ name: String) -> Bool {
+    header.count == 2 && name.count <= 16 && !dynamicTypeSize.isAccessibilitySize
+  }
+
+  private func cell(
+    _ markup: String, column: Int, style: TypeStyle, isWhole: Bool = false
+  ) -> some View {
     RichInlineText(inline(markup))
       .typeStyle(alignments[column] == .leading ? style : style.monospacedDigit())
-      .fixedSize(horizontal: false, vertical: true)
+      .fixedSize(horizontal: isWhole, vertical: true)
       .padding(.vertical, cellPadding)
       .padding(.leading, column == 0 ? edgePadding : cellPadding)
       .padding(.trailing, column == header.count - 1 ? edgePadding : cellPadding)

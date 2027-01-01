@@ -16,7 +16,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { LessonVisits, OpenedCount } from "../lessons/lesson-row";
+import { LessonVisits, OpenedCount, TitleEnd } from "../lessons/lesson-row";
 import { putLesson, stepLesson } from "./course-outline";
 import { toLessonHref } from "./lesson-href";
 import { LessonItems } from "./lesson-items";
@@ -53,14 +53,14 @@ function LessonWords({
             {hasWaiting && <WaitingDot />}
           </ListRowTitle>
           {(state.isEdited || isCounted) && (
-            <span className="text-muted-foreground flex h-lh shrink-0 items-center font-mono text-xs tabular-nums">
+            <TitleEnd>
               {state.isEdited
                 ? t({
                     description: "Beside a lesson with changes that aren't live.",
                     message: "Changed",
                   })
                 : isCounted && <OpenedCount counts={counts} />}
-            </span>
+            </TitleEnd>
           )}
         </span>
         {note && <ListRowDescription>{note}</ListRowDescription>}
