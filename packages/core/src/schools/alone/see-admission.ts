@@ -5,7 +5,6 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { isOldEnoughToGetIn, letsStudentsIn } from "../access/lets-in";
 import { type SchoolFacts } from "../access/school-facts";
-import { isForGrownUps } from "../places/grown-ups";
 import {
   type OwnAdmission,
   readAgeAlone,
@@ -116,7 +115,7 @@ export const seeAdmission = defineSchoolRead({
           ? { email: shown.colleagueEmail, name: shown.colleagueName }
           : null,
       email: shown?.email ?? null,
-      from: isForGrownUps(school.settings.place) ? null : readAgeAlone(school),
+      from: readAgeAlone(school)?.from ?? null,
       lastEnded: state === "filling" && !shown ? readEnd(await readLastAdmission(db)) : null,
       place: shown && {
         name: shown.schoolName,

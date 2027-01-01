@@ -1,6 +1,5 @@
 "use client";
 
-import { type NoteKind } from "@zoonk/core/schools/notes/note-kinds";
 import { type PersonNoteView } from "@zoonk/core/schools/notes/person-notes";
 import {
   ListGroup,
@@ -10,7 +9,6 @@ import {
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionHeader } from "@zoonk/learn/_components/page";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { formatIsoDate } from "@zoonk/utils/date-format";
@@ -58,50 +56,30 @@ export function NoteRows({
   );
 }
 
-/** A student's notes on their page, and the way to write one. */
-export function StudentNotes({
-  canWrite,
-  hasFamilies,
-  kinds,
-  name,
-  notes,
-  personId,
-  today,
-}: {
-  canWrite: boolean;
-  hasFamilies: boolean;
-  kinds: readonly NoteKind[];
-  name: string;
-  notes: readonly PersonNoteView[];
-  personId: string;
-  /** By the school's clock, so a note of another year says so. */
-  today: string;
+/** Writes a note about a student, by the title of their notes or as the first one. */
+export function AddNote({
+  isFirst = false,
+  ...note
+}: Omit<React.ComponentProps<typeof QuickNote>, "onClose" | "person"> & {
+  isFirst?: boolean;
+  person: NonNullable<React.ComponentProps<typeof QuickNote>["person"]>;
 }) {
   const t = useExtracted();
+  const { person, ...rest } = note;
   const [isWriting, setIsWriting] = useState(false);
 
   return (
-    <PageSection>
-      <PageSectionHeader>
-        {canWrite && (
-          <Button
-            edge="end"
-            icon={<PlusIcon aria-hidden="true" />}
-            onClick={() => setIsWriting(true)}
-            size="sm"
-            variant="ghost"
-          >
-            {t("Add a note")}
-          </Button>
-        )}
-      </PageSectionHeader>
-      {notes.length > 0 && <NoteRows notes={notes} today={today} />}
-      <QuickNote
-        hasFamilies={hasFamilies}
-        kinds={kinds}
-        onClose={() => setIsWriting(false)}
-        person={isWriting ? { id: personId, name } : null}
-      />
-    </PageSection>
+    <>
+      <Button
+        aria-haspopup="dialog"
+        icon={<PlusIcon aria-hidden="true" />}
+        onClick={() => setIsWriting(true)}
+        size="lg"
+        variant={isFirst ? "default" : "outline"}
+      >
+        {t("Add a note")}
+      </Button>
+      <QuickNote {...rest} onClose={() => setIsWriting(false)} person={isWriting ? person : null} />
+    </>
   );
 }

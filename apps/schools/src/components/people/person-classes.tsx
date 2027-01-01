@@ -11,23 +11,28 @@ import {
 import { useChange } from "@/lib/use-change";
 import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
 import {
   ListGroup,
   ListRow,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
-import { PageSection } from "@zoonk/learn/_components/page";
 import { useFormatIsoDate, useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { ClassCircle } from "../look/class-circle";
+import { getKindPicture } from "../look/kind-stickers";
+import { SchoolCover } from "../look/school-cover";
 import { useLocalName } from "../setup/use-local-name";
 import { ClassFields, useClassPick } from "./class-fields";
 import { usePersonReasons } from "./use-person-reasons";
+
+const CIRCLE = 40;
 
 type Place = SeenPerson["enrollments"][number];
 
@@ -203,25 +208,66 @@ function PlaceGrade({
   );
 }
 
-/** Where they are and where they've been. Leaving and moving keep everything they did. */
-export function PersonClasses({
+/** Moves a student to another class or puts them in their first, by the title of the page about their classes. */
+export function MoveButton({
   classes,
   person,
-  startsWith,
+  startsOpen,
   timeZone,
 }: {
   classes: ClassChoice[];
   person: SeenPerson;
-  /** The question they came to answer. */
-  startsWith: "leave" | "move" | null;
+  /** They came to move this student. */
+  startsOpen: boolean;
+  /** The school's. */
+  timeZone: string;
+}) {
+  const t = useExtracted();
+  const today = useTodayInZone(timeZone);
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  const now = findPlace(person.enrollments, today);
+
+  return (
+    classes.length > (now ? 1 : 0) && (
+      <>
+        <Button
+          aria-haspopup="dialog"
+          onClick={() => setIsOpen(true)}
+          size="lg"
+          variant={now ? "outline" : "default"}
+        >
+          {now ? t("Change class") : t("Put in a class")}
+        </Button>
+        <MoveForm
+          classes={classes}
+          key={now?.id ?? ""}
+          now={now}
+          onClose={() => setIsOpen(false)}
+          open={isOpen}
+          person={person}
+          today={today}
+        />
+      </>
+    )
+  );
+}
+
+/** Where they are and where they've been, each class as its circle. Leaving and moving keep everything they did. */
+export function PersonClasses({
+  isLeaving,
+  person,
+  timeZone,
+}: {
+  /** They came to say when this student's last day is. */
+  isLeaving: boolean;
+  person: SeenPerson;
   /** The school's. */
   timeZone: string;
 }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const today = useTodayInZone(timeZone);
-  const [open, setOpen] = useState<"leave" | "move" | null>(startsWith);
-  const now = findPlace(person.enrollments, today);
+  const [asksLastDay, setAsksLastDay] = useState(isLeaving);
 
   const toSpan = ({ endsOn, startsOn }: Place) => {
     const from = formatDate(startsOn);
@@ -234,17 +280,32 @@ export function PersonClasses({
   };
 
   return (
-    <PageSection>
+    <>
+      {person.enrollments.length === 0 && (
+        <CoverShelf>
+          <SchoolCover
+            ground="unwritten"
+            picture={getKindPicture("wall")}
+            title={t({
+              description: "A student of a school who's in none of its classes.",
+              message: "{name} has no class",
+              values: { name: person.givenName },
+            })}
+          />
+        </CoverShelf>
+      )}
       {person.enrollments.length > 0 && (
         <ListGroup>
           {person.enrollments.map((row) => (
             <ListRow className="items-center" key={row.id}>
+              <ClassCircle isNamed name={row.className} size={CIRCLE} />
               <ListRowContent>
                 <ListRowTitle
                   className={row.endsOn && row.endsOn < today ? "text-muted-foreground" : undefined}
                 >
                   {row.className}
                 </ListRowTitle>
+                <ListRowDescription>{toSpan(row)}</ListRowDescription>
               </ListRowContent>
               {row.grades.length > 1 && (
                 <PlaceGrade
@@ -253,41 +314,16 @@ export function PersonClasses({
                   place={row}
                 />
               )}
-              <ListRowTrailing>{toSpan(row)}</ListRowTrailing>
             </ListRow>
           ))}
         </ListGroup>
       )}
-      <div className="flex flex-wrap gap-2">
-        {classes.length > (now ? 1 : 0) && (
-          <Button onClick={() => setOpen("move")} variant="outline">
-            {now ? t("Change class") : t("Put in a class")}
-          </Button>
-        )}
-        {now && (
-          <Button onClick={() => setOpen("leave")} variant="outline">
-            {t({
-              description: "Records that a student is leaving the school, with their last day.",
-              message: "Leaving the school",
-            })}
-          </Button>
-        )}
-      </div>
-      <MoveForm
-        classes={classes}
-        key={now?.id ?? ""}
-        now={now}
-        onClose={() => setOpen(null)}
-        open={open === "move"}
-        person={person}
-        today={today}
-      />
       <LeaveForm
-        onClose={() => setOpen(null)}
-        open={open === "leave"}
+        onClose={() => setAsksLastDay(false)}
+        open={asksLastDay}
         person={person}
         today={today}
       />
-    </PageSection>
+    </>
   );
 }

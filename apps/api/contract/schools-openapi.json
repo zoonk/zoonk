@@ -42332,6 +42332,9 @@
         "items": {
           "type": "object",
           "properties": {
+            "adultId": {
+              "type": "string"
+            },
             "id": {
               "type": "string"
             },
@@ -42346,6 +42349,7 @@
             }
           },
           "required": [
+            "adultId",
             "id",
             "mayPickUp",
             "name",

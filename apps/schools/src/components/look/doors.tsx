@@ -17,11 +17,15 @@ import { type PictureKind, getKindPicture } from "./kind-stickers";
 /** In rem, so a class's seven are one row beside the menu. */
 const LEAST = 9;
 
+function getColumns(fill: boolean): string {
+  return String(pictureColumns({ fill, least: LEAST }).gridTemplateColumns);
+}
+
 const COLUMNS: CSSPropertiesWithVariables = {
   ...pictureColumns({ least: LEAST }),
-  "--few": pictureColumns({ least: LEAST }).gridTemplateColumns,
+  "--few": getColumns(false),
   "--fill-inset": "0px",
-  "--many": pictureColumns({ fill: true, least: LEAST }).gridTemplateColumns,
+  "--many": getColumns(true),
   // The cards of a cover's shelf share its row. On a page that's a column, that would stretch them down it.
   flex: "none",
   gridTemplateColumns: "var(--columns)",

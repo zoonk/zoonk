@@ -26,6 +26,7 @@ import { findSignInClass, signInWithCard } from "../keys/sign-in-student";
 import { askAtStudentDoor, passStudentDoor } from "../keys/student-door";
 import { saveStudentEmails } from "../people/student-emails";
 import { askForPerson } from "../safety/asks";
+import { readHelperAddress } from "../safety/helper-address";
 import { changeHelpers } from "../safety/helper-settings";
 import { seeAsks } from "../safety/see-asks";
 import { getMySchools } from "../schools/my-schools";
@@ -212,6 +213,24 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     await expect(getMySchools()).resolves.toBeNull();
   });
 
+  it("lets a Brazilian 8º ano in, and a 7º never", async () => {
+    const brazil = await makeTeacherAlone({ place: "BR" });
+    await admitTeacherAlone(brazil);
+
+    await expect(askSchool(seeClassKeys, { classId: brazil.classId("7B") })).resolves.toMatchObject(
+      { data: { missing: "age" } },
+    );
+
+    await expect(
+      changeSchool(makeClassCards, { classId: brazil.classId("7B") }),
+    ).resolves.not.toMatchObject({ status: "ready" });
+
+    const { comeBack } = await enterWithCard(brazil);
+    comeBack();
+
+    await expect(getMySchools()).resolves.toMatchObject({ kind: "student" });
+  });
+
   it("lets a student in with an email of their own at any provider, and never with a colleague's", async () => {
     const { address, personId } = alone;
     const email = `iris.${randomUUID()}@gmail.com`;
@@ -377,6 +396,16 @@ describe("a space our team approved", { timeout: 60_000 }, () => {
     }
 
     await signInToSchool(admitted.colleague);
+
+    // "My classes" is the teacher's word for it, and the colleague may answer for two.
+    await expect(getMySchools()).resolves.toMatchObject({
+      current: { name: "Teresa Orr" },
+      schools: [{ name: "Teresa Orr" }],
+    });
+
+    await expect(
+      readHelperAddress({ personId: admitted.colleagueId, schoolId }),
+    ).resolves.toMatchObject({ teacher: { isThem: false, name: "Teresa Orr" } });
 
     await expect(askSchool(seeAdmission, { schoolId })).resolves.toStrictEqual({
       status: "notFound",

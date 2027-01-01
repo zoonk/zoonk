@@ -25,7 +25,7 @@ export async function PrincipalToday() {
 
   return (
     <SchoolApp at="/today" who="principal">
-      <SchoolRoot person={{ name: principal }} who="principal" title={t("Today")}>
+      <SchoolRoot hidesTitleOnPhone person={{ name: principal }} who="principal" title={t("Today")}>
         <div className="flex flex-col gap-10">
           <LeaderDay
             {...getPrincipalWaits({ look, students })}

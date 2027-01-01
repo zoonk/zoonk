@@ -14,6 +14,7 @@ import {
   useCast,
   useSchoolPlace,
 } from "./school-data";
+import { useGiveMenu } from "./school-give";
 
 /** How many answered each choice of the question the class missed most. */
 const TALLY = [
@@ -147,8 +148,8 @@ const OFFICIAL = {
 /** A test shaped like the one the class will sit, one tap away. */
 export function OfficialExams() {
   const t = useExtracted("schoolDemo");
-  const { language, place } = useSchoolPlace();
-  const math = place.subjects.find(({ key }) => key === "math");
+  const { place } = useSchoolPlace();
+  const menu = useGiveMenu();
   const exams = place.code === "BR" ? OFFICIAL.BR : OFFICIAL.US;
   const className = place.code === "BR" ? "3ª série A" : "11B";
 
@@ -157,31 +158,14 @@ export function OfficialExams() {
       <PlaceChildPage
         back={{ href: "#", label: className }}
         measure="column"
-        title={t("Give work")}
+        title={t({ description: "Something a teacher may give a class.", message: "A test" })}
       >
         <GiveTest
           classSubjectId={toId(1)}
           menu={{
-            canListen: false,
+            ...menu,
             className,
-            dueDays: [],
             exams: exams.map((exam) => ({ ...exam, realQuestions: exam.questions })),
-            goAhead: null,
-            hadFirstTest: true,
-            hasCourse: true,
-            hasLessons: true,
-            languages: [language],
-            lastDay: TODAY,
-            lessons: [],
-            ownTests: [],
-            schoolId: toId(1),
-            skills: [],
-            students: [],
-            subjectKey: "math",
-            subjectName: math?.name ?? {},
-            testDrafts: [],
-            today: TODAY,
-            topics: [],
           }}
         />
       </PlaceChildPage>

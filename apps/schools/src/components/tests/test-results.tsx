@@ -95,7 +95,13 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
               <KindPicture kind="test" />
             )
           }
-          line={hasAnswers ? tookIt : sayBefore(test) || undefined}
+          line={
+            hasAnswers ? (
+              tookIt
+            ) : (
+              <span className="inline-block first-letter:uppercase">{sayBefore(test)}</span>
+            )
+          }
           readout={
             !(hasAnswers && isFirst) && (
               <BigQuantity>

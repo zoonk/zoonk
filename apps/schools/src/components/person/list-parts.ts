@@ -19,6 +19,7 @@ export function listParts(read: ReadPerson): ReadonlySet<PersonPart> {
   const parts: Record<PersonPart, boolean> = isStudent
     ? {
         ai: keepsPeople && hasFamily,
+        can: keepsPeople && hasFamily && areas.custody === "change",
         class: keepsPeople,
         contacts: false,
         days: may.seeAttendance || mayWriteAway(read),
@@ -33,6 +34,7 @@ export function listParts(read: ReadPerson): ReadonlySet<PersonPart> {
       }
     : {
         ai: false,
+        can: false,
         class: false,
         contacts: areas.contacts !== undefined && (keepsRecords || jobs.length > 0),
         days: false,

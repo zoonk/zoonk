@@ -7,6 +7,7 @@ export function usePartNames(): Record<PersonPart, string> {
 
   return {
     ai: t("Artificial intelligence"),
+    can: t("What each one can do"),
     class: t("Class"),
     contacts: t({
       description: "Opens the phones and emails of somebody at a school.",

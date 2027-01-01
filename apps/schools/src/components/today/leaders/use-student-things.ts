@@ -61,7 +61,10 @@ export function useStudentThings() {
       ? []
       : [
           draw({
-            action: open,
+            action: t({
+              description: "[button] Opens whom a school's team talks about this week.",
+              message: "See who",
+            }),
             href: `/people/talks?school=${schoolId}`,
             picture: "talk",
             title: t({
