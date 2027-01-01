@@ -49,7 +49,10 @@ function PointLine({ company, point }: { company: string; point: Point }) {
       {place && (
         <>
           {documentId ? (
-            <LearnLink href={getDocumentPath({ company, documentId, pointId: id })}>
+            <LearnLink
+              className="hit-area relative"
+              href={getDocumentPath({ company, documentId, pointId: id })}
+            >
               {place}
             </LearnLink>
           ) : (

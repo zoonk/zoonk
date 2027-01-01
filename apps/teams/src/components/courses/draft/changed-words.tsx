@@ -2,6 +2,7 @@
 
 import { useSaid } from "@/components/practice/practice-words";
 import { compareText } from "@zoonk/review/compare-text";
+import { Fragment } from "react";
 
 /** What a document says now, once: only what changed is struck, with what took its place after it. All of it, once it's gone. */
 export function ChangedWords({ after, before }: { after: string; before: string }) {
@@ -11,14 +12,16 @@ export function ChangedWords({ after, before }: { after: string; before: string 
   // With nothing left of it, what it said comes first here too.
   const shown = isNew ? parts.toReversed() : parts;
 
-  return shown.map(({ kind, text }, index) =>
-    kind === "removed" ? (
-      // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
-      <span key={index}>
-        <s className="text-muted-foreground font-normal">{text}</s>{" "}
-      </span>
-    ) : (
-      text
-    ),
-  );
+  return shown.map(({ kind, text }, index) => (
+    // oxlint-disable-next-line react/no-array-index-key -- the parts never reorder
+    <Fragment key={index}>
+      {kind === "kept" && <span className="font-normal">{text}</span>}
+      {kind === "added" && text}
+      {kind === "removed" && (
+        <>
+          <s className="text-muted-foreground font-normal">{text}</s>{" "}
+        </>
+      )}
+    </Fragment>
+  ));
 }

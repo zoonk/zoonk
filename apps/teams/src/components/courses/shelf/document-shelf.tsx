@@ -118,14 +118,7 @@ function AddDocument({ company }: { company: string }) {
         ) : (
           <PlusIcon aria-hidden="true" className="size-5" />
         )}
-        <span className="lg:hidden">{t("Add a file")}</span>
-        <span className="max-lg:hidden">
-          {t({
-            description:
-              "On an empty card among a company's documents, where a file can be dropped.",
-            message: "Drop a file",
-          })}
-        </span>
+        {t("Add a file")}
       </button>
       <button
         className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 mt-1 flex min-h-11 w-fit items-center gap-1.5 rounded-sm text-xs underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] pointer-fine:min-h-9"

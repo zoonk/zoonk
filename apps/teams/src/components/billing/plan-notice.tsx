@@ -47,7 +47,7 @@ function CardFailed({
       }
       title={
         <>
-          {owed && <BigQuantity className="block">{owed}</BigQuantity>}
+          {owed && <BigQuantity className="mb-2 block">{owed}</BigQuantity>}
           {t("The last payment didn’t go through")}
         </>
       }

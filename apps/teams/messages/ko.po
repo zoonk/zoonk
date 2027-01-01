@@ -2939,12 +2939,6 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "파일 추가"
 
-#. On an empty card among a company's documents, where a file can be dropped.
-#: src/components/courses/shelf/document-shelf.tsx
-msgctxt "jPykfR"
-msgid "Drop a file"
-msgstr "파일 놓기"
-
 #: src/components/courses/shelf/document-shelf.tsx
 msgctxt "wuO47o"
 msgid "A page or a folder"

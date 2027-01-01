@@ -43,7 +43,7 @@ function TurnRow({ turn: { rows, time } }: { turn: Turn }) {
 
   return (
     first && (
-      <li className="flex gap-3 border-b py-4 last:border-b-0">
+      <li className="flex gap-3 border-b py-4 first:pt-1 last:border-b-0">
         {first.person ? (
           <PersonFace isNamed person={toFacePerson(first.person)} size={FACE} />
         ) : (
@@ -54,12 +54,12 @@ function TurnRow({ turn: { rows, time } }: { turn: Turn }) {
             <ZoonkLogo className="size-4" />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="text-muted-foreground flex min-w-0 items-baseline justify-between gap-3 text-xs">
             <span className="min-w-0 wrap-anywhere">{first.who}</span>
             <span className="shrink-0 tabular-nums">{time}</span>
           </p>
-          <ul className="flex flex-col gap-1.5 text-sm font-medium">
+          <ul className="flex flex-col gap-3 text-sm font-medium">
             {rows.map(({ id, what }) => (
               <li className="long-words text-pretty wrap-anywhere" key={id}>
                 {what}

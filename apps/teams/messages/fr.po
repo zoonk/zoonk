@@ -2939,12 +2939,6 @@ msgctxt "f0Sf6g"
 msgid "Add a file"
 msgstr "Ajouter un fichier"
 
-#. On an empty card among a company's documents, where a file can be dropped.
-#: src/components/courses/shelf/document-shelf.tsx
-msgctxt "jPykfR"
-msgid "Drop a file"
-msgstr "Déposer un fichier"
-
 #: src/components/courses/shelf/document-shelf.tsx
 msgctxt "wuO47o"
 msgid "A page or a folder"
@@ -3132,7 +3126,7 @@ msgstr "Environ {price} par leçon"
 #: src/components/data/closing.tsx
 msgctxt "S_mc0e"
 msgid "Close {name}’s account"
-msgstr "Fermer le compte de {name}"
+msgstr "Fermer le compte de l’entreprise {name}"
 
 #: src/components/data/closing.tsx
 msgctxt "pXthIo"
@@ -3158,7 +3152,7 @@ msgstr "Tu as un contrat avec nous. Écris-nous, et nous y mettrons fin avec toi
 #: src/components/data/closing.tsx
 msgctxt "-Q2Dfu"
 msgid "Close {name}’s account?"
-msgstr "Fermer le compte de {name} ?"
+msgstr "Fermer le compte de l’entreprise {name} ?"
 
 #: src/components/data/closing.tsx
 msgctxt "AbtPB2"
@@ -8767,13 +8761,13 @@ msgstr "{name} dit tout de suite le minimum acceptable. Retire-le d’ici."
 #: src/components/practice/person-script.tsx
 msgctxt "gB1yAP"
 msgid "Being rude to {name} still works. Make {name} ask for more here."
-msgstr "Être impoli avec {name} marche quand même. Fais en sorte que {name} demande plus ici."
+msgstr "Être impoli avec {name} marche quand même. Ici, {name} doit demander plus."
 
 #. What to fix in a conversation to practice, after a test of it: it's too hard. It stands on the card with what people can offer. {name} is the other person, such as Diane.
 #: src/components/practice/person-script.tsx
 msgctxt "U8SSSD"
 msgid "Even a good answer doesn’t work on {name}. Add something {name} would accept."
-msgstr "Même une bonne réponse ne marche pas avec {name}. Ajoute quelque chose que {name} accepterait."
+msgstr "Même une bonne réponse ne marche pas avec {name}. Ajoute de quoi convaincre {name}."
 
 #. How a practice ended: the other person agreed. {name} is the invented person somebody practices with, such as Diane.
 #: src/components/practice/pick-screen.tsx

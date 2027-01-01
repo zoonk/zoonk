@@ -103,7 +103,8 @@ async function Works({ company }: { company: MyCompany }) {
           company={address}
           empty={(role === "writes" || leads) && !isClosed && <Rest company={company} />}
           entries={entries}
-          finished={onlyLearns ? finished : undefined}
+          // In somebody's first month, its road has what they finished.
+          finished={onlyLearns && !month ? finished : undefined}
           ground={ground}
           onlyLearns={onlyLearns}
           today={today}
