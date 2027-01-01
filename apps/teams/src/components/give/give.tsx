@@ -121,7 +121,6 @@ function GiveSheet({
   made: NamedThing | null;
   reading: Reading;
 }) {
-  const t = useExtracted();
   const { isOpen, read: choices, setIsOpen, setRead: setChoices } = useSheetReading(reading);
   const [picked, setPicked] = useState<NamedThing | null>(made);
   const [month, setMonth] = useState<{ id: string; title: string } | null>(null);
