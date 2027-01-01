@@ -138,7 +138,9 @@ function toBlocks(shows: readonly Shows[], known: Known, isFirst: boolean): Code
       blocks.push(toTable(block, one.lines));
     } else if (block?.kind === "commands") {
       const { code } = copyLines(block.code, one.lines);
-      blocks.push({ commands: code, id: "", output: "", type: "terminal" });
+      // Someone copies them, so nothing marks where some were left out.
+      const commands = code.replaceAll(`\n${GAP}\n`, "\n");
+      blocks.push({ commands, id: "", output: "", type: "terminal" });
     } else if (block?.kind === "output" || block?.kind === "text") {
       const { code } = copyLines(block.code, one.lines);
 
@@ -175,9 +177,16 @@ function toLink(
     : null;
 }
 
-/** Bold is for the product's own names, so words the material doesn't have stay as plain words. */
+/**
+ * Bold is for the product's own names: what the material writes as code stays code, and words it
+ * doesn't have stay as plain words.
+ */
 function keepNames(text: string, said: SaidIn): string {
-  return listBold(text).every((name) => saysName(said, name)) ? text : withoutBold(text);
+  const line = listBold(text)
+    .filter((name) => said.code.has(name))
+    .reduce((words, code) => words.replaceAll(`**${code}**`, `\`${code}\``), text);
+
+  return listBold(line).every((name) => saysName(said, name)) ? line : withoutBold(line);
 }
 
 function toCodeScreen(screen: Screen<"code">, known: Known, isFirst: boolean): DraftScreen | null {

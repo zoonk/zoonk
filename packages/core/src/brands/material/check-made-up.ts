@@ -19,8 +19,11 @@ function toPlain(text: string): string {
     .trim();
 }
 
-/** Everything the material says, to look a name or a piece of code up in. */
-export type SaidIn = { exact: string; loose: string };
+/**
+ * Everything the material says, to look a name or a piece of code up in. `code` is each command and
+ * all it puts in backticks.
+ */
+export type SaidIn = { code: ReadonlySet<string>; exact: string; loose: string };
 
 export function toSaid({ blocks, pages }: Material): SaidIn {
   const words = pages.flatMap(({ pieces, title }) => [
@@ -29,15 +32,23 @@ export function toSaid({ blocks, pages }: Material): SaidIn {
   ]);
 
   const exact = toPlain([...words, ...blocks.flatMap(({ code, name }) => [name, code])].join("\n"));
+  const commands = blocks.filter(({ kind }) => kind === "commands");
 
-  return { exact, loose: exact.toLowerCase() };
+  return {
+    code: new Set([
+      ...commands.flatMap(({ code }) => toCodeLines(code)),
+      ...words.flatMap((text) => listCode(text)),
+    ]),
+    exact,
+    loose: exact.toLowerCase(),
+  };
 }
 
-const CALLED = /\(\)$/u;
+const CLOSED = /(?:\(\)|\s*\/?>)$/u;
 
-/** A function is often named as `send()` where the page calls it with something in it. */
+/** A function is often named as `send()` and a tag as `<time>`, where the page has more in them. */
 export const saysCode = ({ exact }: SaidIn, code: string) =>
-  exact.includes(toPlain(code).replace(CALLED, ""));
+  exact.includes(toPlain(code).replace(CLOSED, ""));
 
 export const saysName = ({ loose }: SaidIn, name: string) =>
   loose.includes(toPlain(name).toLowerCase());
@@ -73,13 +84,8 @@ function isBlockFrom(
       .every((cell) => saysCode(said, cell));
   }
 
-  const typed = new Set(
-    blocks.flatMap(({ code, kind }) => (kind === "commands" ? toCodeLines(code) : [])),
-  );
-
   return (
-    // One the page only says in a sentence is in no block of its own.
-    toCodeLines(block.commands).every((line) => typed.has(line) || saysCode(said, line)) &&
+    toCodeLines(block.commands).every((line) => saysCode(said, line)) &&
     (block.output.trim() === "" || isFrom(block.output, blocks, ["output", "text"]))
   );
 }
