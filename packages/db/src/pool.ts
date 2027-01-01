@@ -7,9 +7,9 @@ const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
- * `attachDatabasePool` keeps a function billed until pg closes its idle connections. Someone signed in
- * is likely back within seconds, so this spans the usual gap between lesson requests, and is shorter
- * than a poll's.
+ * `attachDatabasePool` keeps a function billed until pg closes its idle connections. Someone signed
+ * in, or a guest partway through a lesson, is likely back within seconds, so this spans the usual gap
+ * between lesson requests, and is shorter than a poll's.
  */
 const WARM_MS = 2500;
 

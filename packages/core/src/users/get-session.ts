@@ -72,7 +72,13 @@ export async function getLearnerSession(): Promise<LearnerSession | null> {
 async function getSiteAccount() {
   const request = await headers();
   const host = requestSiteHost(request);
-  return host ? siteIdentity({ host, request }) : null;
+  const account = host ? await siteIdentity({ host, request }) : null;
+
+  if (account) {
+    keepDatabaseWarm();
+  }
+
+  return account;
 }
 
 export async function getSiteUserId(): Promise<string | null> {
