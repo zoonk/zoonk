@@ -30,6 +30,14 @@ test("a text is read point by point, and the student sees what their teacher sen
 
   await expect(page.getByText("The why", { exact: true })).toBeVisible();
 
+  // What the teacher wrote over ours outlives another press on the kind that's already picked.
+  await page.getByRole("button", { name: "Change these" }).click();
+  const point = page.getByRole("textbox", { exact: true, name: "Point 1" });
+  await point.fill("Facts from our notebook");
+  await page.getByRole("button", { exact: true, name: "Explanation" }).click();
+
+  await expect(point).toHaveValue("Facts from our notebook");
+
   await page.getByRole("button", { exact: true, name: "Done" }).click();
   await giveForAnyDay(page, { classId: schoolClass.classId, title: "Two plants" });
 
