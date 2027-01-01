@@ -32,7 +32,9 @@ async function Tests() {
   const { classes, tests } = readyOrMissing(answer);
 
   return tests.length > 0 ? (
-    <ClassTestRows tests={tests} />
+    <CoverShelf>
+      <ClassTestRows tests={tests} />
+    </CoverShelf>
   ) : (
     <CoverShelf>
       <SchoolCover

@@ -151,7 +151,12 @@ export function FitRows({ skills, ...fit }: Props) {
       <PictureRow
         art={
           students.length > 0 ? (
-            <FaceStack isNamed most={2} people={toPeople(students)} size="60cqw" />
+            <FaceStack
+              isNamed
+              most={2}
+              people={toPeople(students)}
+              size={students.length === 1 ? "100cqw" : "60cqw"}
+            />
           ) : undefined
         }
         open={{ onClick: () => setOpen("fit") }}
