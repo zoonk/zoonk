@@ -92,8 +92,7 @@ export function HowItWorks({
   const t = useExtracted();
   const buddy = useOnboardingBuddy();
   const pressGuard = usePressGuard(wait?.action ? "ready" : "waiting", { arrives: true });
-  const { beat, isLast, press, turned } = story;
-  const isOver = turned && isLast;
+  const { beat, isOver, press, turned } = story;
   const onward = turned ? t("Next") : beat.action;
 
   return (

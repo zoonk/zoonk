@@ -42,6 +42,9 @@ final class PlanStory {
 
   var isLast: Bool { index == beats.count - 1 }
 
+  /// Read to its end: nothing of it is left to show.
+  var isOver: Bool { isTurned && isLast }
+
   /// From its first moment, for a learner who asks how it works.
   func open() {
     phase = .open

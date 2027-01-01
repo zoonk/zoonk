@@ -4,15 +4,16 @@ import { type WeighedExam, getExamOrderIdea } from "@/components/marketing/pages
 import { type ExamPage } from "@zoonk/core/exams/page/exam-page-contract";
 import { type CourseTone } from "./course-tone";
 
-/** The exam, or the first of its jobs, phases or papers known by what every subject counts. */
+/** What every subject of the exam counts, or of the first of its jobs, phases or papers that says it. */
 function readWeighed(exam: ExamPage): WeighedExam {
-  const { parts, worth } = [exam, ...exam.jobs].find((entry) => entry.worth.length > 0) ?? exam;
+  const job = exam.worth.length > 0 ? undefined : exam.jobs.find(({ worth }) => worth.length > 0);
+  const { parts, worth } = job ?? exam;
 
   const names = parts.flatMap(({ choices, subjects }) =>
     [...subjects, ...choices].map(({ name }) => name),
   );
 
-  return { subjects: [...new Set(names)], worth };
+  return { job: job?.name ?? null, subjects: [...new Set(names)], worth };
 }
 
 export async function ExamOrder({ exam, tone }: { exam: ExamPage; tone: CourseTone }) {

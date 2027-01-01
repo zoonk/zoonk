@@ -69,7 +69,7 @@ internal fun BeatPicture(
     when (beat) {
         Beat.Order -> {
             Stage(card(turned) { WorthList(facts.worth, SORT_MILLIS) }, becomes = true, cardAfterMillis = SORT_MILLIS) {
-                SubjectPile(facts.subjects, sorted = if (turned) facts.worth.map { it.name } else emptyList())
+                SubjectPile(facts.subjects, sorted = if (turned) facts.worth.withRows().map { it.name } else emptyList())
             }
         }
 

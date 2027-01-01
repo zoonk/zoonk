@@ -15,7 +15,7 @@ import { VideoPlayer } from "./video-player";
 import { WeekAway } from "./week-away";
 import { FadingWords, WordCards } from "./word-cards";
 import { WordReturnsCard } from "./word-returns-card";
-import { WorthList } from "./worth-list";
+import { WorthList, listShownWorth } from "./worth-list";
 
 /** What the pictures say of the learner's own goal; each does without what isn't known yet. */
 export type StoryFacts = {
@@ -48,7 +48,7 @@ export function BeatPicture({
       return (
         <StoryStage becomes card={turned && <WorthList worth={worth} />}>
           <SubjectPile
-            sorted={turned ? worth.map(({ name }) => name) : []}
+            sorted={turned ? listShownWorth(worth).map(({ name }) => name) : []}
             subjects={worth.length > 0 ? subjects : []}
           />
         </StoryStage>

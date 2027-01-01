@@ -263,7 +263,7 @@ class PlanStory internal constructor(
 
     internal val open: (() -> Unit)?
         get() =
-            if (facts == null || story.isTold) {
+            if (facts == null || story.isOver) {
                 null
             } else {
                 {

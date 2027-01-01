@@ -38,9 +38,14 @@ public struct ExamPage: Codable, Equatable, Sendable {
     self.worth = worth
   }
 
-  /// What its subjects count, or those of the first of its jobs, phases or papers that says it.
-  public var shownWorth: [SubjectWorth] {
-    ([worth] + jobs.map(\.worth)).first { !$0.isEmpty } ?? []
+  /// What every subject counts, or those of the first of its jobs, phases or papers that says it,
+  /// which is then named: another one's subjects can count otherwise.
+  public var shownOrder: (job: String?, worth: [SubjectWorth]) {
+    guard worth.isEmpty, let job = jobs.first(where: { !$0.worth.isEmpty }) else {
+      return (nil, worth)
+    }
+
+    return (job.name, job.worth)
   }
 
   /// Main's `MAX_JOB_STARTS`: more of them would push the page's own words off the first screen.

@@ -28,7 +28,8 @@ export type Story = Pick<Place, "state" | "turned"> & {
   beat: Beat;
   count: number;
   index: number;
-  isLast: boolean;
+  /** Read to its end: nothing of it is left to show. */
+  isOver: boolean;
   /** From its first beat, for a learner who asks how it works. */
   open: () => void;
   /** Turns the beat, then opens the next one; the last one's ends the story. */
@@ -78,7 +79,7 @@ export function useStory({ goalId, kind }: Pick<GoalView, "kind"> & { goalId: st
     beat: { ...words[key], key },
     count: keys.length,
     index,
-    isLast,
+    isOver: isLast && place.turned,
     open: () => keep({ ...START, state: "open" }),
     press: () => {
       if (!place.turned) {

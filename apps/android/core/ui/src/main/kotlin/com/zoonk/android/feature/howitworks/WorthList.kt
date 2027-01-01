@@ -40,6 +40,9 @@ private class WorthRow(
     val lineShare: Float = 0f,
 )
 
+/** The subjects with a row of their own. A longer list ends on how many more there are, so none seems left out. */
+internal fun List<ExamSubjectWorth>.withRows() = take(if (size > SHOWN) SHOWN - 1 else SHOWN)
+
 /**
  * An exam's subjects by what they count, the first one where a plan starts; only lines while it isn't known. In a drawing
  * it keeps the drawing's size; on a page it grows with the learner's text.
@@ -53,8 +56,7 @@ fun WorthList(
         if (worth.isEmpty()) {
             UNREAD.map { (share, line) -> WorthRow(name = null, questions = null, share, line) }
         } else {
-            // A longer list ends on how many more there are, so none seems left out.
-            worth.take(if (worth.size > SHOWN) SHOWN - 1 else SHOWN).map { WorthRow(it.name, it.questions, it.share) }
+            worth.withRows().map { WorthRow(it.name, it.questions, it.share) }
         }
     val most = rows.maxOf { it.share }
     val more = (worth.size - rows.size).coerceAtLeast(0)

@@ -29,7 +29,7 @@ struct HowItWorks<WaitAction: View>: View {
   @State private var hasPressed = false
 
   var body: some View {
-    let isOver = story.isTurned && story.isLast
+    let isOver = story.isOver
 
     ZoonkList {
       Section {

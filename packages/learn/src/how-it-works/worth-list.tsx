@@ -71,11 +71,14 @@ function WorthRow({
 
 type WorthRowView = { name: string | null; questions: number | null; share: number; width: number };
 
+/** The subjects with a row of their own. */
+export function listShownWorth(worth: ExamWorth): ExamWorth {
+  return worth.slice(0, worth.length > SHOWN ? SHOWN - 1 : SHOWN);
+}
+
 function toRows(worth: ExamWorth): WorthRowView[] {
   return worth.length > 0
-    ? worth
-        .slice(0, worth.length > SHOWN ? SHOWN - 1 : SHOWN)
-        .map((subject) => ({ ...subject, width: 0 }))
+    ? listShownWorth(worth).map((subject) => ({ ...subject, width: 0 }))
     : UNREAD.map((subject) => ({ ...subject, name: null, questions: null }));
 }
 

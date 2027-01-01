@@ -74,13 +74,13 @@ class Story internal constructor(
 ) {
     val isNew: Boolean get() = place.state == StoryPlace.State.New
     val isOpen: Boolean get() = place.state == StoryPlace.State.Open
-    val isTold: Boolean get() = place.state == StoryPlace.State.Told
 
     internal val count: Int get() = beats.size
     internal val index: Int = place.beat.coerceIn(beats.indices)
     internal val beat: Beat = beats[index]
     internal val turned: Boolean get() = place.turned
 
+    /** Read to its end: nothing of it is left to show. */
     internal val isOver: Boolean get() = turned && index == beats.lastIndex
 
     fun open() = keep(StoryPlace(state = StoryPlace.State.Open))

@@ -141,15 +141,24 @@ struct ExamOrderSection: View {
   @ScaledMetric(relativeTo: .subheadline) private var em = 14.0
 
   var body: some View {
-    let worth = exam.shownWorth
+    let order = exam.shownOrder
 
-    if !worth.isEmpty {
+    if !order.worth.isEmpty {
       Section {
-        WorthList(worth: worth)
-          .environment(\.drawingEm, em)
-          .environment(\.celebrates, false)
-          .panel()
-          .rowInsets(.top, 4)
+        VStack(alignment: .leading, spacing: 0) {
+          if let job = order.job {
+            Text(verbatim: job)
+              .typeStyle(.rowTitle)
+              .foregroundStyle(.mutedForeground)
+              .padding([.horizontal, .top], 1.3 * min(em, 20))
+          }
+
+          WorthList(worth: order.worth)
+            .environment(\.drawingEm, em)
+            .environment(\.celebrates, false)
+        }
+        .panel()
+        .rowInsets(.top, 4)
       } header: {
         SectionTitle(title, role: .section)
       }

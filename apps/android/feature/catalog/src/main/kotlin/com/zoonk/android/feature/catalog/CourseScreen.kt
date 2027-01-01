@@ -136,8 +136,7 @@ private fun courseBlocks(
             },
         )
 
-        val worth = course.exam?.subjectWorth.orEmpty()
-        if (worth.isNotEmpty()) add(CatalogBlock("order") { ExamOrder(worth) })
+        course.exam?.shownOrder?.let { add(CatalogBlock("order") { ExamOrder(it) }) }
 
         if (tryLesson != null && !beside) {
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })

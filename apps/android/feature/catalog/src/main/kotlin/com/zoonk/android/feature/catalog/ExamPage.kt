@@ -141,13 +141,24 @@ private fun ExamFact(
     )
 }
 
-/** The exam, or the first of its jobs, phases or papers, whose notice says what every subject counts. */
-internal val ExamPage.subjectWorth: List<ExamSubjectWorth>
-    get() = worth.ifEmpty { jobs.firstOrNull { it.worth.isNotEmpty() }?.worth.orEmpty() }
+/** Where a plan starts, by what each subject counts. [job] names whose order it is when it isn't everyone's. */
+internal class ExamOrderWords(
+    val job: String?,
+    val worth: List<ExamSubjectWorth>,
+)
+
+/** What every subject counts, or those of the first of its jobs, phases or papers that says it; null when none does. */
+internal val ExamPage.shownOrder: ExamOrderWords?
+    get() =
+        if (worth.isNotEmpty()) {
+            ExamOrderWords(job = null, worth)
+        } else {
+            jobs.firstOrNull { it.worth.isNotEmpty() }?.let { ExamOrderWords(it.name, it.worth) }
+        }
 
 /** Main's `ExamOrder`: where a plan for this exam starts, by what its notice says each subject counts. */
 @Composable
-internal fun ExamOrder(worth: List<ExamSubjectWorth>) {
+internal fun ExamOrder(order: ExamOrderWords) {
     Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
             Text(
@@ -158,7 +169,17 @@ internal fun ExamOrder(worth: List<ExamSubjectWorth>) {
             Text(stringResource(R.string.how_it_works_order_here), style = MaterialTheme.typography.titleLarge)
         }
         // The page is for reading: nothing on it plays.
-        OutlinedCard(Modifier.fillMaxWidth()) { CelebrationScope(play = false) { WorthList(worth) } }
+        OutlinedCard(Modifier.fillMaxWidth()) {
+            order.job?.let {
+                Text(
+                    it,
+                    Modifier.padding(start = 20.dp, top = 16.dp, end = 20.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
+            CelebrationScope(play = false) { WorthList(order.worth) }
+        }
     }
 }
 

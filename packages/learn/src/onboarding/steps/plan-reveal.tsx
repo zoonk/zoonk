@@ -125,9 +125,7 @@ function ShownPlan({
     setAsksHow(true);
   };
 
-  return (
-    <RevealBody {...reveal} onHowItWorks={facts && story.state !== "told" ? open : undefined} />
-  );
+  return <RevealBody {...reveal} onHowItWorks={facts && !story.isOver ? open : undefined} />;
 }
 
 type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;

@@ -434,7 +434,7 @@ private struct ShownPlan: View {
     } else {
       PlanReveal(
         view: view, plan: plan, offersTailor: offersTailor, showsStagesLink: showsStagesLink,
-        openStory: facts == nil || story.phase == .closed(.told)
+        openStory: facts == nil || story.isOver
           ? nil
           : {
             story.open()
