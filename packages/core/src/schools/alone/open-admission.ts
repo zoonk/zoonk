@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, type SchoolAdmission } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { findPlace } from "../places/find-place";
+import { type AgeAlone, findAgeAlone } from "../places/age-alone";
 
 /** Nobody said no to it and nothing ended it, so it's the one the teacher is on. */
 export const OPEN_ADMISSION = {
@@ -49,15 +49,31 @@ export function readAdmissionOf(
 }
 
 /**
- * From what age a teacher alone may ask to let students in. Null where nobody read a law that clearly allows it, and
- * for a school, whose own agreement does it.
+ * Whose students they are in a space of one teacher, as the sentence they agreed to says it. The space's own name is the
+ * teacher's word for it, such as "My classes", which tells nobody else whose it is.
  */
+export function readTeacherAlone(
+  client: SchoolsDb,
+): Promise<{ name: string; personId: string } | null> {
+  return client.query.schoolAdmissions
+    .findFirst({
+      columns: { acceptedByName: true, askedById: true },
+      orderBy: { createdAt: "desc" },
+      where: { acceptedByName: { isNotNull: true } },
+    })
+    .then((row) =>
+      row?.acceptedByName ? { name: row.acceptedByName, personId: row.askedById } : null,
+    );
+}
+
+/** From what age this teacher may ask to let students in. Null for a school, whose own agreement does it. */
 export function readAgeAlone({
   isConfirmed,
   kind,
   place,
-}: Pick<SchoolFacts, "isConfirmed" | "kind" | "place">): number | null {
+  settings,
+}: Pick<SchoolFacts, "isConfirmed" | "kind" | "place" | "settings">): AgeAlone | null {
   return kind === "solo" && !isConfirmed
-    ? (findPlace({ code: place }).privacy?.teacherAlone?.from ?? null)
+    ? findAgeAlone({ changes: settings.place, code: place })
     : null;
 }

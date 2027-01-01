@@ -36,6 +36,8 @@ function BoardChoices({ board, isRow }: { board: RoomBoard; isRow: boolean }) {
   const choices = useChoices(board.question);
   const { answer, question } = board;
   const most = Math.max(1, ...(answer?.bars ?? []));
+  // Nobody was counted, so there's nothing to compare.
+  const isCounted = answer?.bars?.some((one) => one > 0) ?? false;
 
   return (
     <ol
@@ -47,7 +49,7 @@ function BoardChoices({ board, isRow }: { board: RoomBoard; isRow: boolean }) {
     >
       {choices.map(({ letter, text }, index) => {
         const isRight = answer?.right === index;
-        const count = answer?.bars?.[index];
+        const count = isCounted ? answer?.bars?.[index] : undefined;
 
         return (
           <li

@@ -13,8 +13,9 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **The cover is what's now:** one picture, a name, one line, one black button. The button opens or starts something. It never sends anything to anybody and never answers a question: two answers weigh the same and are both plain, and what goes out says to whom ("Give it to 7B", "Send to 26 families").
 - **Doors are everything else:** cards with a picture over a name, each its own page. A class has seven, always in this order: Students, Give work, Their work, Ask the class, Plan, Grades, Papers.
 - **Words that don't mix.** A teacher starts a class from its plan, and a lesson is what students do: with one word for both, a teacher sends homework to 26 children thinking she started her class. A child is here or away; "missing" is only for one nobody can find.
+- **A name, never "he" or "she".** We keep nobody's gender, and the sample schools' own notes follow it, since every picture we show reads as our words.
 - **Three blocks at most, and three things waiting at most;** the fourth is "4 more". A card says its name and one short thing. No sentence sits under a title.
-- **The menu is four entries or fewer,** the same words on a computer and a phone, search never one of them. Whoever runs a school has School (its classes, students, families and staff) where a teacher has Classes.
+- **The menu is four entries or fewer,** the same words on a computer and a phone, search never one of them. Whoever runs a school has School (its classes, students, families and staff) where a teacher has Classes, and on a computer Library after the four.
 - **A task fills the screen** (attendance, teaching, checking, everything a student does), and a table stays a table (grades, the week, a report card).
 
 ## Calls already made
@@ -22,12 +23,12 @@ How the schools app (`apps/schools`, its iPhone and Android apps) shows a school
 - **A teacher's Today** is the road of the day (their classes as circles on a line) and one cover that follows the clock. A child nobody can find comes before any class. "Did you finish?" is asked only while that class is on; then it waits as a card.
 - **Attendance is never closed.** "24 of 26 here" opens it again wherever it shows, since a child who walks in at 7:50 and stays marked away is a family told something untrue. A health alert is read under the child's name without a press.
 - **Giving work takes two presses,** because the page opens on the best guess, already filled in. The button says what goes out.
-- **"They don't know where he is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says he's been found, and where.
+- **"They don't know where Omar is" is an alarm, never an answer,** and "No answer" stands beside it, or a phone that rang out raises one. It stays on every private page of the people responsible until somebody says where Omar was found.
 - **A student isn't always a child, or always without an email.** Universities use this too, and a 15-year-old often has an address. So a student gets in with a class's code and a card or with an email of their own, both offered everywhere, and a rule for children asks the student's age first (`isGrownUp`).
-- **A child asks for an adult with the raised hand,** in the same place on every page and task, and never from behind the buddy. A face, then one big button with the hand: a child who can't read can't choose between two boxes of words. Nothing makes a sound or tells other children.
+- **A child asks for an adult with the raised hand,** in the same place on every page and task, and never from behind the buddy. A face, then one big button with the hand: a child who can't read can't choose between two boxes of words. The one they pick hears first, and the others after, in the school's order. Nothing makes a sound or tells other children.
 - **A question to the class shows who answered in full color,** the rest faded: a check there reads as "right". Only "Show everyone the answer" puts it on the wall.
 - **Nothing chases a student for work,** so what isn't handed in has no "Remind". No teacher or class is named as the one who's behind.
 - **A family sees what a class said** ("Here at 7:41"), never when their child came in, which nobody recorded.
-- **A term ends on one page:** who's ready, what's missing, close, then share, each its own press.
-- **An official standard's wording is never a title.** Every topic has a short name a teacher says aloud and a picture; the code opens the official text.
-- **A language is practiced by the minute,** each student at their own place in a course written for their age: a university's class has the adults' one. A ring shows the week. Minutes never become a grade.
+- **A term ends on one page:** who's ready, what's missing, close, then share, each its own press. Closing is private, sharing shows the hour students and families see it, and only the whole year's report asks for the year's decision.
+- **An official standard's wording is never a title.** Every topic has a picture and a short name a teacher says aloud, or its own words cut short until it has one; the code opens the official text.
+- **A language is practiced by the minute,** each student at their own place in a course written for their age: a university's class has the adults' one. A ring shows the week. Minutes never become a grade, and the short check that finds where a student starts never shows a score. A class that learns a language opens on its week, before anybody asks for its hours.

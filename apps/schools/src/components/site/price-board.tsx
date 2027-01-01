@@ -139,6 +139,7 @@ export function PriceBoard({
             t("Everything in School"),
             t("Lesson plans, worksheets and tests ready for your curriculum"),
             t("Lessons and practice each student does on their own"),
+            t("Languages, with each student at their own place"),
             t({
               description:
                 "On the plan with lessons: AI marks answers and writing, explains mistakes and helps teachers, at no other cost.",

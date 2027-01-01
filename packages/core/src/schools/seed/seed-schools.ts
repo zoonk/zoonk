@@ -337,7 +337,7 @@ const JARDIM: SeededSchool = {
       alert: {
         kind: "allergy",
         name: ["Joana", "Teles"],
-        words: "Alergia a camarão. O remédio está na mochila dela.",
+        words: "Alergia a camarão. O remédio está na mochila.",
       },
       className: "6º A",
       hasMarks: false,
@@ -1016,7 +1016,7 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: AVA,
         adult: JILL,
-        answer: "It’s on the 14th, at 9. I’ll send the page home with her.",
+        answer: "It’s on the 14th, at 9. I’ll send the page home with Ava.",
         language: "en",
         staff: ["Cora", "Bell"],
         words: "When is the reading test?",
@@ -1032,15 +1032,15 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: AVA,
         adult: JILL,
-        answer: "Of course. I’ll look for her at lunch tomorrow.",
+        answer: "Of course. I’ll look for Ava at lunch tomorrow.",
         language: "en",
         staff: ["Nadia", "Yoon"],
-        words: "Ava is a little nervous about the science fair. Could you talk with her?",
+        words: "Ava is a little nervous about the science fair. Could you two talk?",
       },
       {
         about: ["Tara", "Bloom"],
         adult: ["Nell", "Bloom"],
-        answer: "The even ones on page 48. She has until Thursday.",
+        answer: "The even ones on page 48. Tara has until Thursday.",
         language: "en",
         staff: ["Theo", "Park"],
         words: "Which exercises did Tara miss on Monday?",
@@ -1048,15 +1048,15 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: ["Kofi", "Mensah"],
         adult: ["Abena", "Mensah"],
-        answer: "He did. He counted all the way to 60!",
+        answer: "Yes! Kofi counted all the way to 60.",
         language: "en",
         staff: ["June", "Abbott"],
-        words: "Did Kofi show you his counting game?",
+        words: "Did Kofi show you the counting game?",
       },
       {
         about: ["Max", "Moss"],
         adult: JILL,
-        answer: "Any book he likes is fine, ten minutes a night.",
+        answer: "Any book Max likes is fine, ten minutes a night.",
         language: "en",
         staff: ["Hope", "Adler"],
         words: "What should Max read at home?",
@@ -1080,7 +1080,7 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
         answer: null,
         language: "pt",
         staff: ["Ivo", "Sampaio"],
-        words: "A Lia anda dormindo mal. O senhor pode conversar com ela?",
+        words: "A Lia anda dormindo mal. O senhor pode conversar com a gente?",
       },
       {
         about: ["Davi", "Esteves"],
@@ -1093,7 +1093,7 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: ["Clara", "Duarte"],
         adult: ["Rui", "Duarte"],
-        answer: "Foi muito bem. Ela ajudou o grupo todo.",
+        answer: "Foi muito bem. Ajudou o grupo todo.",
         language: "pt",
         staff: ["Caetano", "Mello"],
         words: "Como a Clara foi na apresentação?",
@@ -1127,7 +1127,7 @@ const TALKS: readonly { school: SeededSchool; talks: readonly SeededTalk[] }[] =
       {
         about: ["Dandara", "Reis"],
         adult: ["Jussara", "Reis"],
-        answer: "Que alegria! Hoje ela leu para a turma.",
+        answer: "Que alegria! Hoje a Dandara leu para a turma.",
         language: "pt",
         staff: ["Lara", "Brito"],
         words: "A Dandara leu o nome do mercado sozinha!",

@@ -29,7 +29,7 @@ const text = z.string().trim().min(1).max(MAX_TEXT);
 export const onSchool = z.strictObject({ schoolId: uuidSchema() });
 export const toSpace = ({ schoolId }: { schoolId: string }) => ({ school: schoolId });
 
-/** Only a teacher alone asks, and only in a place whose law clearly lets one. */
+/** Only a teacher alone asks, for grown-ups anywhere and for school students only where the law clearly lets one. */
 export function mustBeAbleToAsk(school: SchoolFacts): void {
   if (readAgeAlone(school) === null) {
     refuse("notHere");
