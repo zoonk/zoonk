@@ -1,4 +1,5 @@
 import { useWorkQuestion, useWorkWords } from "@/components/company/work-words";
+import { WORK_STICKERS } from "@/components/required/work-stickers";
 import {
   FINDER_PLACES,
   type FinderPlace,
@@ -6,7 +7,6 @@ import {
   type LawsIn,
   toPlaceCode,
 } from "@/lib/law-finder";
-import { WORK_PICTURES } from "@zoonk/core/requirements/work-pictures";
 import { LessonPicture } from "@zoonk/learn/_components/lesson-picture";
 import { getSticker } from "@zoonk/learn/stickers/stickers";
 import { Flag } from "@zoonk/ui/components/language-flag";
@@ -84,7 +84,7 @@ function WorkTile({ work: { activity, codes } }: { work: FoundWork }) {
       <input className="sr-only" type="checkbox" value={activity} />
       <LessonPicture
         loading="lazy"
-        picture={getSticker(WORK_PICTURES[activity])}
+        picture={getSticker(WORK_STICKERS[activity])}
         size={WORK_PICTURE_SIZE}
       />
       <span>{words[activity]}</span>
