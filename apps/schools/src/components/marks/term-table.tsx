@@ -12,6 +12,7 @@ import { CountMark } from "../look/count-mark";
 import { type CellMove, MarkCell, ShownMark } from "./mark-cell";
 import { ResultText } from "./mark-text";
 import { MarksTable } from "./marks-table";
+import { missingGrades } from "./missing-grade";
 import {
   type GradeColumn,
   type GradeStudent,
@@ -25,6 +26,7 @@ import {
 } from "./sheet-view";
 import { ColumnTabs, TermHead } from "./term-head";
 import { type MarkPlace, type TypedPlace, toMarkKey, type useMarkSaver } from "./use-mark-saver";
+import { useMissingName } from "./use-missing-name";
 import { usePasteMarks } from "./use-paste-marks";
 import { type TableData, focusMark, usePickedColumn } from "./use-picked-column";
 
@@ -54,7 +56,7 @@ function ResultCell({
   value: number | null;
   words: Words;
 }) {
-  const t = useExtracted();
+  const nameMissing = useMissingName();
 
   if (!isMarked(scale)) {
     return student.terms[termKey]?.hasComment && <DoneMark className="ms-auto me-2" />;
@@ -74,9 +76,7 @@ function ResultCell({
           className="order-first"
           count={missing}
           tone="needed"
-          label={t("{count, plural, one {# missing grade} other {# missing grades}}", {
-            count: missing,
-          })}
+          label={nameMissing(missing)}
         />
       )}
     </button>
@@ -208,14 +208,14 @@ export function TermTable({
 
   const t = useExtracted();
 
-  const { active, pick, missing } = usePickedColumn({
-    columns,
-    hasResult,
-    scales,
-    students,
-    table,
-    term,
-  });
+  const { active, pick } = usePickedColumn({ columns, hasResult, scales, students, term });
+
+  const missing = may.changeMarks
+    ? Map.groupBy(
+        missingGrades({ columns, students, termKey: term.key }),
+        ({ column }) => column.id,
+      )
+    : null;
 
   const overall = t({ description: "A student's result for the term.", message: "Overall" });
 
@@ -224,6 +224,7 @@ export function TermTable({
       <ColumnTabs
         active={active}
         columns={columns}
+        countMissing={(id) => missing?.get(id)?.length ?? 0}
         onPick={pick}
         overall={hasResult ? overall : null}
         onAdd={mayChangeColumns ? () => onOpen({ is: "add" }) : null}
@@ -237,7 +238,6 @@ export function TermTable({
             students={students}
             term={term}
             overall={hasResult ? overall : null}
-            onMissing={may.changeMarks ? missing : null}
             onOpen={mayChangeColumns ? onOpen : null}
           />
         }

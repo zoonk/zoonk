@@ -97,6 +97,7 @@ async function Student({ read }: { read: ReadPerson }) {
         className={schoolClass?.name}
         daysAway={daysAway}
         doors={DOORS.filter((part) => parts.has(part))}
+        isHomeSilent={student.hears?.length === 0 && areas.contacts !== "change"}
         marks={words?.marks ?? null}
         personId={personId}
         seesPapers={inClass?.status === "ready" && inClass.data.may.seePapers}

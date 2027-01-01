@@ -99,23 +99,10 @@ function Question({
     });
   };
 
-  const writeTo = from && (
-    <LearnLink
-      className="hit-area focus-visible:ring-ring/50 relative rounded-md text-base font-medium outline-none hover:underline focus-visible:ring-[3px]"
-      href={getTalkPath(deliveryId)}
-    >
-      {t({
-        description:
-          "Under a question from a teacher: opens the message, to write back instead of picking an answer.",
-        message: "Write to {name}",
-        values: { name: from.name.split(" ")[0] ?? from.name },
-      })}
-    </LearnLink>
-  );
-
   return (
     <QuestionPanel
       asker={nameAsker(question)}
+      askerHref={from ? getTalkPath(deliveryId) : undefined}
       from={from}
       ground={kind === "absence" ? "needed" : "asks"}
       heard={isAnsweredHere ? choices.map(({ label }) => label) : []}
@@ -162,10 +149,7 @@ function Question({
             <span lang={language}>{openIt}</span>
           </LearnLink>
         )}
-        <div className="flex min-h-9 items-center justify-between gap-4 empty:hidden">
-          {writeTo}
-          <span className="ms-auto">{pager}</span>
-        </div>
+        <div className="self-end empty:hidden">{pager}</div>
       </div>
     </QuestionPanel>
   );

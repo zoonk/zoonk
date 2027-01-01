@@ -2,7 +2,8 @@
 
 import { getKindPicture } from "@/components/look/kind-stickers";
 import { KindPicture } from "@/components/look/picture";
-import { ON_COVER_CLASS, SchoolCover } from "@/components/look/school-cover";
+import { QuietPick } from "@/components/look/quiet-pick";
+import { SchoolCover } from "@/components/look/school-cover";
 import { useChange } from "@/lib/use-change";
 import { type LanguageWeeks } from "@zoonk/core/schools/language/language-weeks";
 import { ProgressRing } from "@zoonk/learn/_components/progress-ring";
@@ -11,7 +12,6 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { minutesAction } from "./actions";
@@ -106,6 +106,10 @@ export function LanguageCover({
       ? t("{count, plural, one {# minute} other {# minutes}} a week", { count: asked })
       : t("No weekly goal");
 
+  // Until somebody has minutes to do, the title says how many they'll be.
+  const beforeThem = isAhead ? startsThen : t("This week");
+  const line = count > 0 ? weekly : beforeThem;
+
   return (
     <>
       <SchoolCover
@@ -119,26 +123,13 @@ export function LanguageCover({
             <KindPicture className="size-14 lg:size-18" kind="minutes" />
           </ProgressRing>
         }
-        chip={
-          canTeach && (
-            <Button
-              className={ON_COVER_CLASS}
-              onClick={() => setIsOpen(true)}
-              size="lg"
-              variant="outline"
-            >
-              {weekly}
-              <ChevronDownIcon aria-hidden="true" data-icon="inline-end" />
-            </Button>
-          )
-        }
         ground="language"
-        line={isAhead ? startsThen : t("This week")}
+        line={canTeach ? <QuietPick onPick={() => setIsOpen(true)}>{line}</QuietPick> : line}
         title={
           count > 0
             ? t({
                 description:
-                  "On a language class's page, over “This week”: how many of its students practiced all the minutes their teacher asks for.",
+                  "On a language class's page, over “20 minutes a week”: how many of its students practiced all the minutes their teacher asks for.",
                 message: "{done} of {count} did their minutes",
                 values: { count: String(count), done: String(done) },
               })

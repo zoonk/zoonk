@@ -4,9 +4,11 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { CountMark } from "../look/count-mark";
 import { MarksHead } from "./marks-table";
 import { type GradeColumn, type GradeStudent, getCellScale } from "./sheet-view";
 import { type OpenedSheet } from "./term-table";
+import { useMissingName } from "./use-missing-name";
 
 type Choices = {
   active: string | null | undefined;
@@ -72,13 +74,21 @@ function AddColumn({ onOpen }: { onOpen: () => void }) {
   );
 }
 
+/** On a phone one column shows at a time. Each says how many of its grades are missing, where they'd be written. */
 export function ColumnTabs({
   active,
   columns,
+  countMissing,
   overall,
   onAdd,
   onPick,
-}: Choices & { onAdd: (() => void) | null; onPick: (id: string | null) => void }) {
+}: Choices & {
+  countMissing: (id: string) => number;
+  onAdd: (() => void) | null;
+  onPick: (id: string | null) => void;
+}) {
+  const nameMissing = useMissingName();
+
   return (
     columns.length > 0 && (
       <div className="scroll-fade-x hidden items-center gap-1 overflow-x-auto *:shrink-0 *:whitespace-nowrap portrait:max-md:flex">
@@ -91,16 +101,23 @@ export function ColumnTabs({
             {overall}
           </Button>
         )}
-        {columns.map(({ id, title }) => (
-          <Button
-            key={id}
-            aria-pressed={active === id}
-            onClick={() => onPick(id)}
-            variant={active === id ? "secondary" : "ghost"}
-          >
-            {title}
-          </Button>
-        ))}
+        {columns.map(({ id, title }) => {
+          const missing = countMissing(id);
+
+          return (
+            <Button
+              key={id}
+              aria-pressed={active === id}
+              onClick={() => onPick(id)}
+              variant={active === id ? "secondary" : "ghost"}
+            >
+              {title}
+              {missing > 0 && (
+                <CountMark count={missing} label={nameMissing(missing)} tone="needed" />
+              )}
+            </Button>
+          );
+        })}
         {onAdd && <AddColumn onOpen={onAdd} />}
       </div>
     )
@@ -113,7 +130,6 @@ export function TermHead({
   grades,
   students,
   term,
-  onMissing,
   overall,
   onOpen,
 }: Choices & {
@@ -121,7 +137,6 @@ export function TermHead({
   students: readonly GradeStudent[];
   term: SeenGrades["terms"][number];
   onOpen: ((sheet: OpenedSheet) => void) | null;
-  onMissing: (() => void) | null;
 }) {
   const t = useExtracted();
   const { scales } = grades;
@@ -161,24 +176,10 @@ export function TermHead({
         <MarksHead
           className={cn(
             "text-muted-foreground w-28 px-2 text-end text-sm font-medium",
-            onMissing && "portrait:max-md:w-1/2",
             active && "portrait:max-md:hidden",
           )}
         >
-          {onMissing ? (
-            <>
-              <span className="portrait:max-md:sr-only">{overall}</span>
-              <Button
-                className="text-warning-text hidden h-auto min-h-11 max-w-40 px-1 whitespace-normal portrait:max-md:inline-flex"
-                variant="ghost"
-                onClick={onMissing}
-              >
-                {t("See what’s missing")}
-              </Button>
-            </>
-          ) : (
-            overall
-          )}
+          {overall}
         </MarksHead>
       )}
     </>

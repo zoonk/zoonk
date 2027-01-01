@@ -24,6 +24,7 @@ export function StudentDoors({
   className,
   daysAway,
   doors,
+  isHomeSilent,
   marks,
   personId,
   seesPapers,
@@ -34,6 +35,8 @@ export function StudentDoors({
   daysAway: number;
   /** In the order they're drawn. */
   doors: readonly StudentDoor[];
+  /** Nobody at home gets the school's messages, and whoever is reading can't change it. */
+  isHomeSilent: boolean;
   /** What the place calls them, such as "Grades". Null for whoever doesn't see them. */
   marks: string | null;
   personId: string;
@@ -43,9 +46,18 @@ export function StudentDoors({
   const t = useExtracted();
   const names = usePartNames();
 
-  const lines: Partial<Record<StudentDoor, number | string>> = {
+  const lines: Partial<Record<StudentDoor, React.ReactNode>> = {
     class: className,
     days: daysAway > 0 ? daysAway : undefined,
+    family: isHomeSilent && (
+      <span className="text-warning-text">
+        {t({
+          description:
+            "On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them.",
+          message: "Gets no messages",
+        })}
+      </span>
+    ),
   };
 
   return (

@@ -32,7 +32,7 @@ function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
     return (
       <span
         aria-label={[name, cell?.label ?? NONE].join(", ")}
-        className={cn(SQUARE_CLASS, "bg-muted/40 text-muted-foreground")}
+        className={cn(SQUARE_CLASS, "bg-muted/40 text-muted-foreground text-xl")}
         role="img"
       >
         {NONE}

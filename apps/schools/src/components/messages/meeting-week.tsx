@@ -8,7 +8,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { formatClockTime } from "@zoonk/utils/date-format";
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, MailIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
 import { type WeekHour } from "./to-evenings";
@@ -16,6 +16,18 @@ import { type WeekHour } from "./to-evenings";
 export { type WeekHour } from "./to-evenings";
 
 type Taken = WeekHour & { child: string | null; childId: string | null; id: string };
+
+/**
+ * A check on an hour picked just now, and a letter on one families were asked about: a check there would read as picked,
+ * with no button to send it.
+ */
+function HourMark({ isOffered, isPicked }: { isOffered: boolean; isPicked: boolean }) {
+  if (isPicked) {
+    return <CheckIcon aria-hidden="true" className="size-4" />;
+  }
+
+  return isOffered && <MailIcon aria-hidden="true" className="text-success-text size-4" />;
+}
 
 /** The last one offered to families. Whatever they have after it widens the week. */
 export const LAST_HOUR = 20;
@@ -126,12 +138,7 @@ export function MeetingWeek({
                   onClick={() => (here.length > 0 ? onOpen({ day, hour }) : onPress({ day, hour }))}
                   type="button"
                 >
-                  {(isPicked || isOffered) && (
-                    <CheckIcon
-                      aria-hidden="true"
-                      className={cn("size-4", !isPicked && "text-success-text")}
-                    />
-                  )}
+                  <HourMark isOffered={isOffered} isPicked={isPicked} />
                   {taken.map(({ child, childId, id }) => (
                     <PersonFace
                       isNamed

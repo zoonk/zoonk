@@ -150,6 +150,7 @@ export function ReportCards({
   packed: PackedGrades;
   termKey?: string;
   words: Words;
+  /** The subjects to pick from, where there are several. */
   children: React.ReactNode;
 }) {
   const grades = useMemo(() => unpackGrades(packed), [packed]);
@@ -199,7 +200,7 @@ export function ReportCards({
           : { href: getPapersPath(classId), label: t("Papers") }
       }
       title={t("Report cards")}
-      subtitle={line}
+      subtitle={children ? className : line}
       actions={
         <ReportActions
           grades={grades}
