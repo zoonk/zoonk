@@ -1,6 +1,7 @@
 import { CompanyRootPage } from "@/components/app/company-page";
 import { FreshVisit } from "@/components/app/fresh-visit";
 import { Everyone } from "@/components/people/everyone";
+import { pickFirstTeams } from "@/components/people/first-teams";
 import { HeldInvitations } from "@/components/people/held-invitations";
 import { LinkOpen } from "@/components/people/link-open";
 import { PeopleBar } from "@/components/people/people-bar";
@@ -59,7 +60,7 @@ async function readPeople({ params, searchParams }: Props) {
     getPeopleLists({ company: address }),
   ]);
 
-  return { address, lists: readyOrMissing(lists), people, query, search };
+  return { address, lists: readyOrMissing(lists), people, search };
 }
 
 /** What waits for whoever runs it, a person before a bill. */
@@ -93,18 +94,24 @@ async function LeftFound({ company, search }: { company: string; search: string 
 }
 
 async function People(props: Props) {
-  const [t, format, { address, lists, people: found, query, search }] = await Promise.all([
+  const [t, format, { address }, query] = await Promise.all([
     getExtracted(),
     getFormatter(),
+    getMyPlace({ params: props.params, place: "people" }),
+    props.searchParams,
+  ]);
+
+  if (query.teams === "all") {
+    return <TeamCards company={address} isAll teams={await getGroups(address)} />;
+  }
+
+  const [{ lists, people: found, search }, groups, held] = await Promise.all([
     readPeople(props),
+    getGroups(address),
+    getHeldInvitations(address),
   ]);
 
   const { next, people, total } = found;
-  const [groups, held] = await Promise.all([getGroups(address), getHeldInvitations(address)]);
-
-  if (query.teams === "all") {
-    return <TeamCards company={address} isAll teams={groups} />;
-  }
 
   return (
     <>
@@ -114,7 +121,7 @@ async function People(props: Props) {
       <WhatWaits company={address} params={props.params} />
       {query[LINK_PARAM] && <LinkOpen isQuiet={false} />}
       <HeldInvitations company={address} {...held} />
-      {!search && <TeamCards company={address} teams={groups} />}
+      {!search && <TeamCards company={address} {...pickFirstTeams(groups)} />}
       <PageSection className="gap-4">
         <PageSectionHeader>
           <span className="flex items-baseline gap-2">
