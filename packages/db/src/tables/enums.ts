@@ -226,7 +226,6 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   updateLessonsShowing: "update_lessons_showing",
   voiceContentFix: "voice_content_fix",
   voiceWord: "voice_word",
-  writeAcademy: "write_academy",
   writeBrandCourse: "write_brand_course",
   writeLesson: "write_lesson",
   writeSecondTake: "write_second_take",
