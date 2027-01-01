@@ -64,7 +64,8 @@ export function NewRole({ schoolId, size }: { schoolId: string; size: "bar" | "s
         <TextField
           autoComplete="off"
           label={t({
-            description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+            description: "[item-name] What a school, a class, a subject or a role is called.",
+            id: "itemName",
             message: "Name",
           })}
           maxLength={MAX_NAME}

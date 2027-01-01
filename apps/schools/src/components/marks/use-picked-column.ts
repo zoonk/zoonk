@@ -1,7 +1,7 @@
 "use client";
 
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { missingGrades } from "./missing-grade";
 import { type GradeColumn, type GradeStudent, getTermScale, toResult } from "./sheet-view";
 
@@ -21,6 +21,32 @@ export function focusMark(
   field.focus();
   field?.scrollIntoView({ block: "nearest", inline: "nearest" });
   return Boolean(field);
+}
+
+/** Puts the keyboard on the first mark of what was just added to grade, once it's in the table. */
+export function useFocusAdded({
+  columns,
+  table,
+}: {
+  columns: readonly GradeColumn[];
+  table: React.RefObject<HTMLElement | null>;
+}): () => void {
+  const before = useRef<readonly string[] | null>(null);
+
+  useEffect(() => {
+    const added = before.current
+      ? columns.findIndex(({ id }) => !before.current?.includes(id))
+      : -1;
+
+    if (added !== -1) {
+      before.current = null;
+      focusMark(table.current, { column: added, student: 0 });
+    }
+  }, [columns, table]);
+
+  return () => {
+    before.current = columns.map(({ id }) => id);
+  };
 }
 
 export type TableData = {

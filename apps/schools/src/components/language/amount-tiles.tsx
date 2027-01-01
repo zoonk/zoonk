@@ -7,6 +7,10 @@ import { useExtracted } from "next-intl";
 export const DEFAULT_MINUTES = 20;
 const AMOUNTS = [10, DEFAULT_MINUTES, 30];
 
+export function hasTile(minutes: number): boolean {
+  return AMOUNTS.includes(minutes);
+}
+
 const TILE_CLASS =
   "focus-visible:ring-ring/50 flex h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl outline-none focus-visible:ring-[3px]";
 

@@ -10,6 +10,7 @@ import com.zoonk.schools.attendance.attendanceEntries
 import com.zoonk.schools.classes.ClassesScreen
 import com.zoonk.schools.classes.classesEntries
 import com.zoonk.schools.data.PeopleHere
+import com.zoonk.schools.family.FamilyWrite
 import com.zoonk.schools.family.familyEntries
 import com.zoonk.schools.messages.TalksScreen
 import com.zoonk.schools.messages.messagesEntries
@@ -38,18 +39,40 @@ internal fun schoolEntries(
         entry<PlaceRoot> { root ->
             when (root.place) {
                 Place.Today -> {
-                    if (com.zoonk.schools.ui.LocalPeopleHere.current.school?.onlyPays == true) Bill() else TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
+                    if (com.zoonk.schools.ui.LocalPeopleHere.current.school
+                            ?.onlyPays ==
+                        true
+                    ) {
+                        Bill()
+                    } else {
+                        TodayScreen(app.today, app.attendance, navigator, family) { StudentDay(it, app, navigator) }
+                    }
                 }
 
-                Place.School -> SchoolIndex(app, navigator)
-                Place.Library -> LibraryIndex(app)
-                Place.Results -> ResultsIndex()
+                Place.School -> {
+                    SchoolIndex(app, navigator)
+                }
+
+                Place.Library -> {
+                    LibraryIndex(app)
+                }
+
+                Place.Results -> {
+                    ResultsIndex()
+                }
+
                 Place.Classes -> {
                     ClassesScreen(app, navigator)
                 }
 
                 Place.Messages -> {
-                    TalksScreen(app.talks, schoolsHere(), actions = { WriteMenu(app, navigator) }) {
+                    TalksScreen(
+                        app,
+                        schoolsHere(),
+                        actions = { children ->
+                            WriteMenu(app, navigator) { FamilyWrite(app, children, navigator::openTalk) }
+                        },
+                    ) {
                         // What went to many is a page of who read it, and never a talk.
                         if (it.audience == null) navigator.openTalk(it.id) else navigator.open(SentMessagePage(it.id))
                     }
@@ -91,15 +114,22 @@ internal fun placesOf(here: PeopleHere): List<Place> {
         },
         Place.Library.takeIf { school.hasLibrary && !school.runsSchool },
         Place.Messages.takeIf {
-            here.current?.who?.schools?.any { it.isFamily } == true || (school.keepsRecords && "messages" in school.areas)
+            here.current
+                ?.who
+                ?.schools
+                ?.any { it.isFamily } == true || (school.keepsRecords && "messages" in school.areas)
         },
         Place.Results.takeIf { "results" in school.areas && school.kind != WhoAmIOutputSchoolsInner.Kind.SOLO },
     )
 }
 
 internal val WhoAmIOutputSchoolsInner.runsSchool: Boolean
-    get() = kind == WhoAmIOutputSchoolsInner.Kind.SCHOOL && "people" in areas &&
-        (areas["people"] == SchoolAreaAction.CHANGE || areas["classes"] == SchoolAreaAction.CHANGE || areas["teaching"] != SchoolAreaAction.CHANGE)
+    get() =
+        kind == WhoAmIOutputSchoolsInner.Kind.SCHOOL && "people" in areas &&
+            (
+                areas["people"] == SchoolAreaAction.CHANGE || areas["classes"] == SchoolAreaAction.CHANGE ||
+                    areas["teaching"] != SchoolAreaAction.CHANGE
+            )
 
 internal val WhoAmIOutputSchoolsInner.hasLibrary: Boolean
     get() = hasLessons && areas["teaching"] == SchoolAreaAction.CHANGE

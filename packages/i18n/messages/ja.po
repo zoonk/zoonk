@@ -112,6 +112,10 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "残りのトピック"
 
+msgctxt "0sAY52"
+msgid "{arg1}, {arg2}’s aunt"
+msgstr "{arg1}さん（{arg2}さんのおば）"
+
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
@@ -158,11 +162,6 @@ msgstr "今はこのデバイスでPlusを購入できません。Google Playの
 msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "間違っているステップ"
-
-#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
-msgctxt "24okiA"
-msgid "Notes"
-msgstr "五線譜"
 
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
@@ -636,6 +635,10 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "今日の模試に進む"
 
+msgctxt "ADLnsR"
+msgid "Answer {arg1}"
+msgstr "答え{arg1}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -667,6 +670,10 @@ msgstr "{arg1}さんと声で話すには、設定でマイクの使用を許可
 msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, other {アカウントなしで#レッスンを無料で試せます。無料アカウントなら：}}"
+
+msgctxt "B9EYhF"
+msgid "{arg1}, {arg2}’s grandmother"
+msgstr "{arg1}さん（{arg2}さんの祖母）"
 
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
@@ -850,6 +857,10 @@ msgstr "コース一覧を読み込めません"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "コースを選んで始めるか、何に向けて準備しているかをZoonkに教えてください。"
+
+msgctxt "F_Duvn"
+msgid "{arg1}, {arg2}’s guardian"
+msgstr "{arg1}さん（{arg2}さんの保護者）"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1156,12 +1167,6 @@ msgstr "ここまでに話した内容へのフィードバックを受け取れ
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "続けると、{arg1}と{arg2}に同意したことになります。"
-
-#. A few of a unit's words, then how many more it teaches
-#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
-msgctxt "MFGexb"
-msgid "{arg1} and {arg2} more"
-msgstr "{arg1}、ほか{arg2}語"
 
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
@@ -1590,6 +1595,10 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "ファイルを選択"
 
+msgctxt "UbeduV"
+msgid "The school’s"
+msgstr "学校と同じ"
+
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -1697,11 +1706,6 @@ msgctxt "WTIBy7"
 msgid "Ask us"
 msgstr "問い合わせる"
 
-#. A likely mistake, before the hint for it, like "Matches extra digits:".
-msgctxt "WTizLm"
-msgid "{arg1}:"
-msgstr "{arg1}："
-
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
 msgid "This content may have moved or is no longer available."
@@ -1716,6 +1720,10 @@ msgstr "ファイルを選択"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "スキップしても間違いにはなりません。"
+
+msgctxt "XAzOIb"
+msgid "{arg1}, {arg2}’s uncle"
+msgstr "{arg1}さん（{arg2}さんのおじ）"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -1789,11 +1797,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, other {あと#文字入力できます}}"
 
-#. VoiceOver action moving a calendar's picked day a week earlier
-msgctxt "Z3bV8z"
-msgid "Previous week"
-msgstr "前の週へ"
-
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "この模試について{arg1}に質問する"
@@ -1843,12 +1846,6 @@ msgstr "会話練習"
 msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "楽譜を表示できませんでした。"
-
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "証明書"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
@@ -2135,11 +2132,6 @@ msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} 音声の内容はこちらです："
 
-#. VoiceOver action moving a calendar's picked day a week later
-msgctxt "dHH8cn"
-msgid "Next week"
-msgstr "次の週へ"
-
 #. Follows "Your last renewal payment failed." for a subscription bought on the website, which the app can't update.
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
@@ -2314,6 +2306,10 @@ msgstr "{arg1}から{arg2}までのピアノの鍵盤です。押した鍵盤：
 msgctxt "gZy-Jd"
 msgid "Go to pronunciation practice"
 msgstr "発音練習に進む"
+
+msgctxt "glT5Gl"
+msgid "{arg1}, {arg2}’s mother"
+msgstr "{arg1}さん（{arg2}さんの母）"
 
 #. [tile-placement] VoiceOver: a tile the learner placed right
 msgctxt "grjtxL"
@@ -2637,6 +2633,10 @@ msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "レッスンの例や金額、単位に使います。"
 
+msgctxt "pk8Ewi"
+msgid "{arg1}, {arg2}’s father"
+msgstr "{arg1}さん（{arg2}さんの父）"
+
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
@@ -2649,6 +2649,10 @@ msgstr "ファイルが大きすぎます。4MBまでです。"
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "証明書にこの名前が載ります。相棒もこの名前で呼びます。"
+
+msgctxt "qSXPK2"
+msgid "{arg1}, {arg2}’s teacher"
+msgstr "{arg1}先生（{arg2}さん）"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -2683,6 +2687,10 @@ msgstr "今日の小論文に進む"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "ウェブサイトで管理する"
+
+msgctxt "rLV3IM"
+msgid "Next question"
+msgstr "次の問題"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
@@ -2804,14 +2812,13 @@ msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "「録音する」を押して、マイクを許可してください。"
 
-#. To a student who asked for a person: the one adult at school who knows now.
-msgctxt "tvhGvE"
-msgid "{arg1} knows"
-msgstr "{arg1}先生につたわりました"
-
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "{arg1}にこのタスクについて質問する"
+
+msgctxt "uHLhby"
+msgid "{arg1}, {arg2}’s grandfather"
+msgstr "{arg1}さん（{arg2}さんの祖父）"
 
 msgctxt "uHpakq"
 msgid "Review done"

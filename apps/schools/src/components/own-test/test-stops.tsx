@@ -42,7 +42,15 @@ export function TestStop({
       footer={
         <TaskActions>
           <EnterLink href={resultsHref ?? "/today"} link={SchoolLink}>
-            <TaskActionLabel>{resultsHref ? t("See how it went") : t("Today")}</TaskActionLabel>
+            <TaskActionLabel>
+              {resultsHref
+                ? t({
+                    description:
+                      "[own-test] On a button, after a student's own test: opens how they did.",
+                    message: "See how it went",
+                  })
+                : t("Today")}
+            </TaskActionLabel>
           </EnterLink>
         </TaskActions>
       }

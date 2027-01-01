@@ -2532,6 +2532,7 @@ msgstr "Datas e lacunas"
 #: src/demo/school-family.tsx
 #: src/demo/school-principal.tsx
 #: src/demo/school-student.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-town.tsx
 msgctxt "schoolDemo.zWgbGg"
 msgid "Today"
@@ -2554,19 +2555,45 @@ msgid "Which one is the same as 6/8?"
 msgstr "Qual é igual a 6/8?"
 
 #: src/demo/school-camera.tsx
-#: src/demo/school-family.tsx
 #: src/demo/school-student.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.z-A3ay"
 msgid "Ratios test"
 msgstr "Prova de razões"
 
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr "Biblioteca"
+
+#: src/demo/school-code.tsx
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
+#: src/demo/school-teacher.tsx
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.MRCTCm"
 msgid "Tables of equal ratios"
 msgstr "Tabelas de razões iguais"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-give.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "A tinta que combina"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bv6fnw"
+msgid "Fractions of the same size"
+msgstr "Frações do mesmo tamanho"
+
+#: src/demo/school-code.tsx
+msgctxt "schoolDemo.EGyqZU"
+msgid "Same slice, another name"
+msgstr "O mesmo pedaço com outro nome"
 
 #: src/demo/school-diary.tsx
 #: src/demo/school-library.tsx
@@ -2581,6 +2608,12 @@ msgstr "Preços e velocidades"
 msgctxt "schoolDemo.K5RwoT"
 msgid "Percent of a number"
 msgstr "Porcentagem de um número"
+
+#: src/demo/school-family-letter.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.nZsKcI"
+msgid "Room 12"
+msgstr "Sala 12"
 
 #: src/demo/school-family.tsx
 msgctxt "schoolDemo.y1Z3or"
@@ -2608,16 +2641,27 @@ msgctxt "schoolDemo.cYdTO5"
 msgid "Can Sara go to the museum on Friday?"
 msgstr "A Sara pode ir ao museu na sexta?"
 
-#: src/demo/school-family.tsx
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.4JfkmJ"
-msgid "Ten questions on ratios"
-msgstr "Dez questões de razões"
+#. Over what a teacher may give a class. {name} is the class, such as 6A.
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.LEWPj-"
+msgid "What should {name} do?"
+msgstr "O que {name} vai fazer?"
 
-#: src/demo/school-family.tsx
-msgctxt "schoolDemo.BCokWE"
-msgid "My street, drawn"
-msgstr "Minha rua em desenho"
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.qm_eL5"
+msgid "Something else"
+msgstr "Outra coisa"
+
+#: src/demo/school-keys.tsx
+msgctxt "schoolDemo.Z0sD8D"
+msgid "How students log in"
+msgstr "Como os alunos entram"
+
+#. The title of a lesson in a language: what you say while you have lunch.
+#: src/demo/school-language.tsx
+msgctxt "schoolDemo.E6vp3z"
+msgid "At lunch"
+msgstr "Na hora do almoço"
 
 #: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
@@ -2645,11 +2689,6 @@ msgid "One more"
 msgstr "Mais um"
 
 #: src/demo/school-library.tsx
-msgctxt "schoolDemo.bv6fnw"
-msgid "Fractions of the same size"
-msgstr "Frações do mesmo tamanho"
-
-#: src/demo/school-library.tsx
 msgctxt "schoolDemo.-yksJM"
 msgid "Fractions and decimals on a line"
 msgstr "Frações e decimais na reta"
@@ -2668,24 +2707,6 @@ msgstr "Somar e subtrair frações"
 msgctxt "schoolDemo.6YrjM5"
 msgid "Change one unit into another"
 msgstr "Trocar uma unidade por outra"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.StcK67"
-msgid "Library"
-msgstr "Biblioteca"
-
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "A tinta que combina"
-
-#: src/demo/school-library.tsx
-msgctxt "schoolDemo.EGyqZU"
-msgid "Same slice, another name"
-msgstr "O mesmo pedaço com outro nome"
 
 #: src/demo/school-mixing-class.ts
 msgctxt "schoolDemo.L4bzMh"
@@ -2765,52 +2786,27 @@ msgid "A plant in the dark"
 msgstr "Uma planta no escuro"
 
 #: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr "Dez questões de razões"
+
+#: src/demo/school-student.tsx
 msgctxt "schoolDemo.wcTWRH"
 msgid "My street, in 150 words"
 msgstr "Minha rua em 150 palavras"
 
 #: src/demo/school-student.tsx
-msgctxt "schoolDemo.xI7xvP"
-msgid "Need to talk?"
-msgstr "Precisa conversar?"
-
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.nZsKcI"
-msgid "Room 12"
-msgstr "Sala 12"
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr "Concluir"
 
 #: src/demo/school-tests.tsx
 msgctxt "schoolDemo.w2QYQi"
 msgid "18 of 24 students walk to school. What percent is that?"
 msgstr "18 dos 24 alunos vão a pé para a escola. Que porcentagem é essa?"
 
+#. Something a teacher may give a class.
 #: src/demo/school-tests.tsx
-msgctxt "schoolDemo.2KSXxU"
-msgid "Give work"
-msgstr "Passar tarefa"
-
-#. [button] Starts giving a class something to write.
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.PR2IV_"
-msgid "Give it to {name}"
-msgstr "Passar para a turma {name}"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.Im3Sir"
-msgid "One long recess or two?"
-msgstr "Um recreio longo ou dois curtos?"
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.nYV8FK"
-msgid "Your school may have one long recess or two short ones. Write to the principal: say which one you’d choose and why."
-msgstr "Sua escola pode ter um recreio longo ou dois curtos. Escreva para a direção: diga qual você escolheria e por quê."
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.iuaBDC"
-msgid "Room 12 had one recess after lunch, long enough to finish a game. By two o’clock, half the room was looking at the door."
-msgstr "A turma da sala 12 teve um recreio só, depois do almoço, longo o bastante para terminar um jogo. Às duas horas, metade da sala já olhava para a porta."
-
-#: src/demo/school-writing.tsx
-msgctxt "schoolDemo.tjb6fJ"
-msgid "What two classes tried"
-msgstr "O que duas turmas testaram"
+msgctxt "schoolDemo.C9TCI5"
+msgid "A test"
+msgstr "Uma prova"

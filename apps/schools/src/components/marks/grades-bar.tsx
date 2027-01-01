@@ -12,7 +12,13 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
-import { type GradeColumn, type GradeStudent, findToAsk, hasOnlyComments } from "./sheet-view";
+import {
+  type GradeColumn,
+  type GradeStudent,
+  findToAsk,
+  hasOnlyComments,
+  isTermTyped,
+} from "./sheet-view";
 
 const FEW = 2;
 
@@ -62,7 +68,8 @@ export function GradesBar({
 
   const href = getReportsPath({ classId, subjectId: classSubjectId, termKey: term.key });
 
-  const isReportTime = term.isEnding || hasOnlyComments(grades);
+  const isReportTime =
+    hasOnlyComments(grades) || (term.isEnding && isTermTyped({ columns, students, term }));
 
   const reports =
     isReportTime && !toAsk ? (

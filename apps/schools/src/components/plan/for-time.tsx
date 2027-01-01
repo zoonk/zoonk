@@ -12,7 +12,8 @@ export function useForTime(today: string) {
 
   return (time: Time) =>
     t({
-      description: "When a class would have a topic. {when} is a day and time: Friday at 9:00.",
+      description:
+        "[class-time] When a class would have a topic. {when} is a day and time: Friday at 9:00.",
       message: "For {when}",
       values: { when: nameTime(time) },
     });

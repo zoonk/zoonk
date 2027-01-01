@@ -226,7 +226,7 @@ export function ReportCards({
             term={term}
             subject={[line, name(term)].join(" · ")}
             words={words}
-            gradesHref={review.hasColumns ? null : gradesHref}
+            gradesHref={review.isStarted ? null : gradesHref}
             openGaps={first ? () => setPicked(gapId(first)) : null}
             comments={required ? comment(required.enrollmentId) : null}
           />

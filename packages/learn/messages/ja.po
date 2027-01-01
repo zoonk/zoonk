@@ -699,6 +699,7 @@ msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
 msgstr "残り<strong>{left}</strong>/{total}"
 
+#. [lesson-status] Read aloud for a lesson that comes later.
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
@@ -982,19 +983,19 @@ msgstr "右にスクロールする"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "{total, plural, other {#人}}中{done, number}人が完了"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr "、受講中{count, number}人"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr "、受講中"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
@@ -7066,7 +7067,7 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "保存済み"
 
-#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#. [own-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "PeLLG7"
 msgid "Yours"
@@ -11699,6 +11700,7 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "テストに合格しました"
 
+#. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"

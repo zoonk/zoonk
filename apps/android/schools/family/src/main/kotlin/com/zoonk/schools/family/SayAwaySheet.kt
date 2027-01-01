@@ -66,8 +66,10 @@ internal fun SayAwaySheet(
     onClose: () -> Unit,
 ) {
     var selected by rememberSaveable { mutableStateOf<AnnounceAbsenceInput.Reason?>(null) }
-    var startsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
-    var endsDay by rememberSaveable { mutableStateOf(firstDay.toEpochDay()) }
+    val suggestion = (classDays.firstOrNull() ?: firstDay).toEpochDay()
+    var suggested by rememberSaveable { mutableStateOf(true) }
+    var startsDay by rememberSaveable { mutableStateOf(suggestion) }
+    var endsDay by rememberSaveable { mutableStateOf(suggestion) }
     var dates by rememberSaveable { mutableStateOf(classDays.isEmpty()) }
     var picking by rememberSaveable { mutableStateOf<Picking?>(null) }
     val starts = LocalDate.ofEpochDay(startsDay)
@@ -122,12 +124,14 @@ internal fun SayAwaySheet(
                     selected = !dates && day in starts..ends,
                     onClick = {
                         val picked = day.toEpochDay()
+                        val extend = !suggested && !dates && !isLater
+                        suggested = false
                         when {
-                            !dates && !isLater && day > ends && picked - startsDay <= MOST_DAYS -> {
+                            extend && day > ends && picked - startsDay <= MOST_DAYS -> {
                                 endsDay = picked
                             }
 
-                            !dates && !isLater && day < starts && endsDay - picked <= MOST_DAYS -> {
+                            extend && day < starts && endsDay - picked <= MOST_DAYS -> {
                                 startsDay = picked
                             }
 

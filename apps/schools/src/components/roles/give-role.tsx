@@ -75,7 +75,7 @@ export function InviteStaffSheet({
       <PersonField
         kind="staff"
         label={t({
-          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          description: "[profile-or-buddy-name] What a person is called.",
           message: "Name",
         })}
         onPick={setPerson}

@@ -147,7 +147,8 @@ function NextQuestion({ href }: { href: string | undefined }) {
     <EnterLink className="self-start" href={href} size="lg">
       {t({
         description:
-          "[button] Under a question a family just answered: opens the other one they were asked.",
+          "[from-school] On a button, under a question a family just answered: opens the other one they were asked.",
+        id: "nextFromSchool",
         message: "Next question",
       })}
     </EnterLink>

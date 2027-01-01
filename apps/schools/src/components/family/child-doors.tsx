@@ -19,14 +19,14 @@ export async function nameNextDay({
   return nextClassDay && nextClassDay !== today.day
     ? t({
         description:
-          "A page with what a child has to do and bring for their next day at school. {day} is a weekday or a date.",
+          "[day] A page with what a child has to do and bring for their next day at school. {day} is a weekday or a date.",
         message: "For {day}",
         values: {
           day: formatIsoDate({ isoDate: nextClassDay, locale, role: "weekday", today: today.day }),
         },
       })
     : t({
-        description: "A page with what a child has to do and bring in the next days.",
+        description: "[next-days] A page with what a child has to do and bring in the next days.",
         id: "childComingUp",
         message: "Coming up",
       });

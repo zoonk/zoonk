@@ -161,7 +161,7 @@ export function CheckText({
             <CheckEnd queue={queue}>
               {t({
                 description:
-                  "[button] Sends a teacher's words about a text to the student who wrote it.",
+                  "[to-student] On a button. Sends a teacher's words about a text to the student who wrote it.",
                 message: "Send to {name}",
                 values: { name: item.name.short },
               })}
@@ -184,7 +184,7 @@ export function CheckText({
           ? {
               label: t({
                 description: "How many of the things a text is read for were gone through.",
-                message: "Points",
+                message: "Points checked",
               }),
               segments: toSegments({ at, points }),
               value: (points.filter((one) => !isWaiting(one)).length / points.length) * 100,

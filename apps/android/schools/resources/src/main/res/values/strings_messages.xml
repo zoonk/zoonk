@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="school_messages">Messages</string>
+    <plurals name="school_messages_earlier">
+        <item quantity="one">%1$d earlier</item>
+        <item quantity="other">%1$d earlier</item>
+    </plurals>
     <string name="school_messages_none">No messages yet</string>
     <!-- A message nobody read yet. -->
     <string name="school_messages_new">New</string>
@@ -11,7 +15,10 @@
     <!-- A message went to every family of one class. %1$s is the class, such as 7B. -->
     <string name="school_messages_to_class">All of %1$s</string>
     <!-- A message went to the families of some students of one class. %1$d is how many and %2$s the class, such as 7B. -->
-    <string name="school_messages_to_some">%1$d in %2$s</string>
+    <plurals name="school_messages_to_some">
+        <item quantity="one">%1$d family in %2$s</item>
+        <item quantity="other">%1$d families in %2$s</item>
+    </plurals>
     <!-- %1$s is a person's name. -->
     <string name="school_messages_write_to">Write to %1$s</string>
     <string name="school_messages_words">Your message</string>

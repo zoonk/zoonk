@@ -1,6 +1,12 @@
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
+import {
+  WHOLE_TITLE_CLASS,
+  WHOLE_TITLE_ROW_CLASS,
+  WHOLE_TITLE_SIDE_CLASS,
+} from "../_components/whole-title";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
@@ -54,9 +60,9 @@ export function PlaceRootPage({
     <>
       <RootBar account={account} identity={identity} />
       <Page {...page}>
-        <PageHeader className={hidesTitleOnPhone ? "max-lg:sr-only" : undefined}>
-          <PageHeaderContent>
-            <PageTitle>{title}</PageTitle>
+        <PageHeader className={cn(WHOLE_TITLE_ROW_CLASS, hidesTitleOnPhone && "max-lg:sr-only")}>
+          <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
+            <PageTitle className={WHOLE_TITLE_CLASS}>{title}</PageTitle>
           </PageHeaderContent>
           <div className={hidesTitleOnPhone ? "max-lg:hidden" : "contents"}>
             <TitleAction>{action}</TitleAction>
@@ -106,9 +112,9 @@ export function PlaceChildPage({
       />
       <Page {...page}>
         {header ?? (
-          <PageHeader>
-            <PageHeaderContent>
-              <PageTitle>{title}</PageTitle>
+          <PageHeader className={WHOLE_TITLE_ROW_CLASS}>
+            <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
+              <PageTitle className={WHOLE_TITLE_CLASS}>{title}</PageTitle>
               {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
             </PageHeaderContent>
             {readout}

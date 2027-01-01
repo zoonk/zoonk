@@ -16,7 +16,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.isRevealed
@@ -158,7 +157,7 @@ private fun PlayedLesson(
                 limits = NoLimits,
                 slots =
                     LessonSlots(
-                        end = { _, _, unsaved -> LessonEnd(given, model, app, navigator, onClose, unsaved) },
+                        end = { _, _, unsaved -> LessonEnd(given, model, navigator, onClose, unsaved) },
                         refused = { refusal -> Refused(refusal) },
                         refusedBar = { refusal -> refusedBar(refusal, onClose, model::retryStart) },
                         header = {
@@ -209,22 +208,23 @@ private fun refusedBar(
 private fun LessonEnd(
     given: GivenLesson,
     model: SchoolLessonViewModel,
-    app: SchoolsContainer,
     navigator: SchoolNavigator,
     onClose: () -> Unit,
     unsaved: @Composable RowScope.() -> Unit,
 ) {
     val after = model.after ?: return PageLoading()
+    val heard = given.lesson.steps.any { it.isHeard }
     val goal: @Composable () -> Unit = {
         val age =
             LocalPeopleHere.current.current
                 ?.who
                 ?.age
-        after.goal?.let { ClassGoalLine(it, buddies = age != null && age < 13) }
+        if (!heard && (age == null || age > 7)) {
+            after.goal?.let { ClassGoalLine(it, buddies = age != null && age < 13) }
+        }
     }
     val certificate = after.certificate
     val next = after.next
-    val heard = given.lesson.steps.any { it.isHeard }
     val done: @Composable () -> Unit = {
         OutlinedButton(onClick = onClose) {
             EndLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, heard)
@@ -239,7 +239,6 @@ private fun LessonEnd(
                 unsaved,
                 done,
                 heard,
-                goal,
                 onOpen = { navigator.open(CertificatePage(certificate.code)) },
             )
         }

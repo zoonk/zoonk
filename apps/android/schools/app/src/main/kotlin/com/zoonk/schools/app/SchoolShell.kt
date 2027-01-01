@@ -45,6 +45,7 @@ import com.zoonk.android.ui.scaffold.ShellPlaces
 import com.zoonk.android.ui.scaffold.ShellSnackbarHost
 import com.zoonk.android.ui.scaffold.insets
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
+import com.zoonk.schools.navigation.ClassDestination
 import com.zoonk.schools.navigation.Place
 import com.zoonk.schools.navigation.SchoolNavigator
 import kotlin.math.roundToInt
@@ -60,6 +61,7 @@ internal fun SchoolShell(
     // A role that ended took its place with it.
     LaunchedEffect(places) { if (navigator.place !in places) navigator.show(Place.Today) }
 
+    val selected = if (Place.Classes in places && navigator.current is ClassDestination) Place.Classes else navigator.place
     val entries =
         rememberShellEntries(
             Place.entries,
@@ -79,7 +81,7 @@ internal fun SchoolShell(
     CompositionLocalProvider(LocalSnackbarAnchors provides anchors, LocalNavigationSuiteType provides type) {
         Surface(Modifier.layoutAppFrame()) {
             NavigationSuiteScaffoldLayout(
-                navigationSuite = { ShellPlaces(type, places.map { it.shownBy(navigator) }) },
+                navigationSuite = { ShellPlaces(type, places.map { it.shownBy(navigator, selected) }) },
                 navigationSuiteType = type,
             ) {
                 var contentBottom by remember { mutableFloatStateOf(0f) }
@@ -110,8 +112,11 @@ internal fun SchoolShell(
 }
 
 @Composable
-private fun Place.shownBy(navigator: SchoolNavigator): ShellPlace {
-    val isSelected = this == navigator.place
+private fun Place.shownBy(
+    navigator: SchoolNavigator,
+    selected: Place,
+): ShellPlace {
+    val isSelected = this == selected
     return ShellPlace(stringResource(label), isSelected, onOpen = { navigator.show(this) }) {
         Icon(painterResource(if (isSelected) selectedIcon else icon), contentDescription = null)
     }

@@ -15,7 +15,7 @@ const MOST_PAST = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { title: t("Plans") };
+  return { title: t("Lesson plans") };
 }
 
 /** Every plan of theirs, in any class: what's coming, and what was taught. */
@@ -55,12 +55,16 @@ export default async function PlansPage() {
     <LibraryListPage
       back={{
         href: OWN_LIBRARY_PATH,
-        label: t({ description: "What a teacher planned or made.", message: "Yours" }),
+        label: t({
+          description: "[teacher-made] What a teacher planned or made.",
+          id: "teacherMade",
+          message: "Yours",
+        }),
       }}
       can={canUseLibrary}
       fallback={<CardsSkeleton />}
       next="/plans"
-      title={t("Plans")}
+      title={t("Lesson plans")}
     >
       {() => <Plans />}
     </LibraryListPage>

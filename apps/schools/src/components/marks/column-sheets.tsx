@@ -10,8 +10,6 @@ import {
 } from "@/lib/marks-actions";
 import { getGivenPath } from "@/lib/school-paths";
 import { useChange } from "@/lib/use-change";
-import { type SkillToGrade } from "@zoonk/core/schools/marks/get-marks";
-import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
@@ -19,7 +17,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { HabitsField, findTermBefore, listTitles, readHabits } from "./habits-field";
 import { type GradeColumn, isLine, marksHabits } from "./sheet-view";
-import { SkillRows, usePickedSkills } from "./skill-sheet";
+import { type AddSheetProps, SkillRows, usePickedSkills } from "./skill-sheet";
 
 const MAX_TITLE = 60;
 const MAX_WEIGHT = 100;
@@ -37,7 +35,10 @@ function useColumnWords() {
         "[switch] How students work, such as listening to others: each habit gets its own level, apart from the grade.",
       message: "Habits of work",
     }),
-    homework: t({ description: "Everything a class was given to do.", message: "Homework" }),
+    homework: t({
+      description: "A column of grades made of everything a class was given to do.",
+      message: "All homework",
+    }),
     recovery: t("Second exam"),
     skills: t({
       description:
@@ -66,7 +67,8 @@ function ColumnFields({
       <TextField
         autoComplete="off"
         label={t({
-          description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+          description: "[item-name] What a school, a class, a subject or a role is called.",
+          id: "itemName",
           message: "Name",
         })}
         maxLength={MAX_TITLE}
@@ -94,18 +96,7 @@ function readWeight(text: string): number | null {
 }
 
 /** A new column: a test or work that's already there, everything done at home, or one filled by hand. */
-export function AddColumnSheet({
-  grades,
-  onClose,
-  skills,
-  termKey,
-}: {
-  grades: SeenGrades;
-  onClose: () => void;
-  /** For a class where some of the grades have a level for each. */
-  skills: readonly SkillToGrade[];
-  termKey: string;
-}) {
+export function AddColumnSheet({ grades, onAdded, onClose, skills, termKey }: AddSheetProps) {
   const t = useExtracted();
   const words = useColumnWords();
   const { itemIds, ...skillRows } = usePickedSkills({ grades, skills, termKey });
@@ -149,7 +140,7 @@ export function AddColumnSheet({
   const add = () => {
     if (hasLines) {
       change(() => addSkillColumnsAction({ classSubjectId, ...lines, termKey }), {
-        onDone: onClose,
+        onDone: onAdded,
       });
 
       return;
@@ -167,7 +158,7 @@ export function AddColumnSheet({
           title,
           weight: read ?? 1,
         }),
-      { onDone: onClose },
+      { onDone: onAdded },
     );
   };
 

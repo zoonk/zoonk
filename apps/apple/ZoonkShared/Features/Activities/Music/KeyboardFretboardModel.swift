@@ -192,7 +192,10 @@ enum KeyboardFretboard {
       return MusicLabels.chord(root: chord.root, quality: chord.quality)
     }
     return pitches.isEmpty
-      ? String(localized: "No notes yet", table: "ActivitiesMusic") : list(pitches, spell: spell)
+      ? String(
+        localized: "No notes yet", table: "ActivitiesMusic",
+        comment: "[music] No key or fret of an instrument is pressed yet")
+      : list(pitches, spell: spell)
   }
 
   static func pianoSummary(_ pitches: [Int], spell: (Int) -> String) -> String {

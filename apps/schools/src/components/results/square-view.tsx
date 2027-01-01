@@ -138,7 +138,8 @@ function AskedSkills({
           }
           ground="needed"
           line={t({
-            description: "Of a skill: what part of its questions a grade got right.",
+            description:
+              "[share] Of a skill: what part of its questions a grade got right, such as “45% right”.",
             message: "{share} right",
             values: { share: toShare(least.share) },
           })}

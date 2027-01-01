@@ -43,7 +43,7 @@ internal fun askedInTalk(
 ) = AskedInTalk(
     asks = { isAsked(it.kind) },
     hasOwnField = { takesOwnWords(it.kind) },
-    content = { asked ->
-        AskedQuestion(app, asked.deliveryId, onOpenReport = { navigator.open(ReportPage(it.toString())) })
+    content = { asked, onNext ->
+        AskedQuestion(app, asked.deliveryId, onOpenReport = { navigator.open(ReportPage(it.toString())) }, onNext)
     },
 )

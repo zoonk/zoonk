@@ -1,6 +1,6 @@
 import { type SeenGrades } from "@zoonk/core/schools/marks/see-grades";
 import { missingGrades } from "./missing-grade";
-import { getTermScale } from "./sheet-view";
+import { getTermScale, isGraded } from "./sheet-view";
 
 type Term = SeenGrades["terms"][number];
 export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term }) {
@@ -16,7 +16,8 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
   const needsComment = (student: (typeof students)[number]) =>
     getTermScale({ scales: grades.scales, student, termKey: term.key })?.kind === "comment";
 
-  const hasColumns = columns.length > 0 || students.every((student) => needsComment(student));
+  const isStarted =
+    isGraded({ columns, students, term }) || students.every((student) => needsComment(student));
 
   const showsComments = grades.hasComments || students.some((student) => needsComment(student));
 
@@ -37,7 +38,7 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
     return (
       own !== undefined &&
       !own.isClosed &&
-      ((!hasColumns && !needsComment(student) && own.value === null) ||
+      ((!isStarted && !needsComment(student) && own.value === null) ||
         own.missing > 0 ||
         (needsComment(student) && !own.hasComment) ||
         gaps.some((one) => one.student === student))
@@ -50,8 +51,8 @@ export function reviewTerm({ grades, term }: { grades: SeenGrades; term: Term })
 
   return {
     gaps,
-    hasColumns,
     isMissing,
+    isStarted,
     optional,
     people,
     ready,

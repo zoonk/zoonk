@@ -37,18 +37,38 @@ private const val SHOWN = 5
 fun DaysAtSchool(
     /** Null until it's read. */
     read: SeeStudentDaysOutput?,
+    standalone: Boolean = false,
     /** What can be said of the days ahead. */
     ahead: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val isTaken = read != null && read.days.any { it.state != State.AHEAD && it.state != State.NOT_TAKEN }
+    val missed = read?.days.orEmpty().filter { it.state == State.AWAY || it.state == State.LATE }
+    val term = read?.term?.takeIf { isTaken }?.readName(currentLocale().language, read.languages)
+    if (standalone && read != null) {
+        when {
+            !isTaken -> {
+                SchoolCover(stringResource(R.string.school_student_no_days), PictureKind.ClassRecord, ground = CoverGround.Unwritten)
+            }
+
+            missed.isEmpty() -> {
+                SchoolCover(stringResource(R.string.school_student_here_every_day), PictureKind.Nothing, line = term)
+            }
+
+            else -> {
+                term?.let { SectionHeader(it) }
+                DaysMissed(missed)
+            }
+        }
+        return
+    }
     if (ahead == null && !isTaken) return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            SectionHeader(stringResource(R.string.school_student_days), Modifier.weight(1f))
-            read?.term?.takeIf { isTaken }?.let { DayDetail(it.readName(currentLocale().language, read.languages)) }
+            SectionHeader(stringResource(R.string.school_student_away), Modifier.weight(1f))
+            term?.let { DayDetail(it) }
         }
         ahead?.invoke(this)
-        if (isTaken) DaysMissed(read.days.filter { it.state == State.AWAY || it.state == State.LATE })
+        if (isTaken) DaysMissed(missed)
     }
 }
 

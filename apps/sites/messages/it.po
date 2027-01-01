@@ -2287,7 +2287,7 @@ msgstr "Cosa sta imparando"
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
-msgstr "{done} lezioni su {total}"
+msgstr "Lezioni fatte: {done} su {total}"
 
 #: src/components/dashboard/picture-field.tsx
 msgctxt "iWjB4g"
@@ -2680,6 +2680,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title} è già tra le tue fonti."
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"

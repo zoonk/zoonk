@@ -14,7 +14,7 @@ export function HistorySearch({ kind, name }: { kind: HistoryKind | null; name: 
       getPath={(typed) => getHistoryPath({ kind, name: typed })}
       label={t("Search by who did it or whom it’s about")}
       placeholder={t({
-        description: "[profile-or-buddy-name] What a person, a class or a role is called.",
+        description: "[profile-or-buddy-name] What a person is called.",
         message: "Name",
       })}
       query={name}

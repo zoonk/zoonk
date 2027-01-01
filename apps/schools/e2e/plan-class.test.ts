@@ -38,7 +38,7 @@ test("a topic stays with the chosen grade through its activity and onto the cale
 
   const query = new URLSearchParams({ class: classSubjectId, day, grade: "6", slot: "1" });
   await page.goto(`/library/${itemId}?${query}`);
-  await page.getByRole("link", { name: /^Activity/u }).click();
+  await page.getByRole("link", { name: /^Class activity/u }).click();
   await page.getByRole("link", { name: "Item 1" }).click();
 
   await expect(page).toHaveURL((url) =>
@@ -81,7 +81,7 @@ test("a class goes from what's next to paper in five taps, and is there to teach
   await expect(page.getByRole("heading", { name: "Item 1" })).toBeVisible();
 
   // Looked at before it's planned, it's for nobody's class yet, so nothing is counted.
-  await page.getByRole("link", { name: /^Activity/u }).click();
+  await page.getByRole("link", { name: /^Class activity/u }).click();
 
   await expect(page.getByText("In pairs One folds, the other marks.")).toBeVisible();
 
@@ -134,10 +134,10 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
 
   await expect(page).toHaveURL(planUrl);
 
-  const plan = page.getByRole("textbox", { name: "Your plan" });
+  const plan = page.getByRole("textbox", { name: "Write your plan" });
   const other = await context.newPage();
   await other.goto(page.url());
-  const stale = other.getByRole("textbox", { name: "Your plan" });
+  const stale = other.getByRole("textbox", { name: "Write your plan" });
   await stale.fill("Meet at school.");
 
   const held = Promise.withResolvers<null>();
@@ -176,7 +176,7 @@ test("a teacher puts their own words on a class's calendar, and finds their plan
   await page.goto(`/classes/${classId}/plan`);
   await page.getByRole("link", { name: /Trip to the river/u }).click();
 
-  await expect(page.getByRole("textbox", { name: "Your plan" })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: "Write your plan" })).toHaveValue(
     "Leave at 9:10. Bring lunch.",
   );
 });

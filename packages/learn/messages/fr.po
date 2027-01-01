@@ -699,6 +699,7 @@ msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
 msgstr "Il t’en reste <strong>{left}</strong> sur {total}"
 
+#. [lesson-status] Read aloud for a lesson that comes later.
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
@@ -982,19 +983,19 @@ msgstr "Faire défiler vers la droite"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr ""
+msgstr "Terminé : {done, number} sur {total, plural, one {# personne} other {# personnes}}"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ""
+msgstr ", {count, number} en cours"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ""
+msgstr ", en cours"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
@@ -7066,7 +7067,7 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "Enregistrées"
 
-#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#. [own-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "PeLLG7"
 msgid "Yours"
@@ -10629,7 +10630,7 @@ msgstr "Comme d’habitude"
 #: src/plan/study-rows.tsx
 msgctxt "Zh-5A6"
 msgid "On"
-msgstr "Activée"
+msgstr "Activé"
 
 #. [setting] How often mock exams come in the plan: one each week.
 #: src/plan/study-rows.tsx
@@ -11699,6 +11700,7 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "Tu as réussi le test"
 
+#. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"

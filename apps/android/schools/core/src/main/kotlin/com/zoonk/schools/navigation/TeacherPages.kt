@@ -12,25 +12,27 @@ data class AttendancePage(
     override val isTask get() = true
 }
 
+interface ClassDestination : SchoolPage
+
 /** One class. [name] is drawn at once, and [subjectId] is the subject somebody came from. */
 @Serializable
 data class ClassPage(
     val classId: String,
     val name: String,
     val subjectId: String? = null,
-) : SchoolPage
+) : ClassDestination
 
 @Serializable
 data class ClassWorkPage(
     val page: ClassPage,
-) : SchoolPage
+) : ClassDestination
 
 /** One student, with [name] drawn at once. */
 @Serializable
 data class StudentPage(
     val personId: String,
     val name: String,
-) : SchoolPage
+) : ClassDestination
 
 /** A pile of one test's answer sheets, read through the camera. [title] is the test's. */
 @Serializable

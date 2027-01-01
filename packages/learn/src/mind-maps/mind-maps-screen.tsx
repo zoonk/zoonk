@@ -208,7 +208,7 @@ function useTabLabels(): Record<MindMapsPageTab, string> {
     }),
     yours: t({
       description:
-        "A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.",
+        "[own-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.",
       message: "Yours",
     }),
   };

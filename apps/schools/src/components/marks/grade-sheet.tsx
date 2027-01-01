@@ -26,6 +26,7 @@ import { applyMine, hasGrades, hasOnlyComments } from "./sheet-view";
 import { TermSheets } from "./term-sheets";
 import { type OpenedSheet, TermTable } from "./term-table";
 import { useMarkSaver } from "./use-mark-saver";
+import { useFocusAdded } from "./use-picked-column";
 import { YearTable } from "./year-table";
 
 /** An earlier term with marks that nobody closed, and the way to it. */
@@ -92,6 +93,8 @@ export function GradeSheet({
 
   const students = applyMine({ grades, mine: saver.mine });
   const term = terms.find(({ key }) => key === termKey);
+  const columns = grades.columns.filter((one) => one.termKey === term?.key && !one.isRecovery);
+  const focusWhenAdded = useFocusAdded({ columns, table });
 
   const nameTerm = ({ name }: (typeof terms)[number]) =>
     readName({ language: locale, languages, name });
@@ -124,8 +127,6 @@ export function GradeSheet({
   if (!term) {
     return <YearTable {...shared} />;
   }
-
-  const columns = grades.columns.filter((one) => one.termKey === term.key && !one.isRecovery);
 
   const waiting = terms.find(({ key }) => key === grades.waitingTerm && key !== term.key);
 
@@ -171,6 +172,10 @@ export function GradeSheet({
       <TermSheets
         columns={columns}
         grades={grades}
+        onAdded={() => {
+          focusWhenAdded();
+          setSheet(null);
+        }}
         onClose={() => setSheet(null)}
         save={saver.save}
         sheet={sheet}

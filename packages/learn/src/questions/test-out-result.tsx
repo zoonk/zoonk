@@ -67,7 +67,11 @@ function ResultStep({ outcome, undone }: { outcome: GradedTestOut; undone: boole
           stopped
             ? [
                 t("{answered, number} of {total, number} answered", { answered, total }),
-                t("{correct, number} right", { correct }),
+                t({
+                  description: "[raw-count] How many questions of a test the learner got right.",
+                  message: "{correct, number} right",
+                  values: { correct },
+                }),
               ]
             : []
         }

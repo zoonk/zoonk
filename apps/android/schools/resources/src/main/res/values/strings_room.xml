@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="school_room_nothing">Plan a lesson first</string>
+    <!-- [button] Opens a class's plan. -->
     <string name="school_room_plans">Open the plan</string>
     <string name="school_room_show_lesson">Show a lesson</string>
     <!-- [start-button] Starts asking a class questions. -->
@@ -12,9 +13,11 @@
     <!-- Which question a class is on, of how many. -->
     <string name="school_room_progress">%1$d of %2$d</string>
     <string name="school_room_read_cards">Read the cards</string>
-    <string name="school_room_show">Show the answer</string>
+    <!-- [button] Puts the right answer on the class's big screen. -->
+    <string name="school_room_show">Show everyone the answer</string>
     <!-- Keeps what a class answered to one question of a test, which nobody sees yet. -->
     <string name="school_room_save">Save the answers</string>
+    <!-- [quiz] On a button. Goes to the next question a whole class answers. -->
     <string name="school_room_next">Next question</string>
     <!-- [finish-button] Ends the questions. -->
     <string name="school_room_finish">Finish</string>
@@ -35,10 +38,13 @@
     <!-- %1$s is a class. -->
     <string name="school_room_not_saved">What %1$s answered couldn’t be saved.</string>
     <string name="school_room_hold">A card held up in four ways. The letter at the top is the answer: A, B, C or D.</string>
-    <!-- [question-label] Asks a class a few questions. -->
-    <string name="school_room_questions">Questions</string>
+    <!-- [practice-count] How many questions a teacher is about to ask the class. -->
+    <plurals name="school_room_questions">
+        <item quantity="one">%d question</item>
+        <item quantity="other">%d questions</item>
+    </plurals>
     <!-- Tables of a class racing by what they know. -->
-    <string name="school_room_race">Race</string>
+    <string name="school_room_race">A race</string>
     <!-- Groups of a class in a race. -->
     <string name="school_room_tables">Who’s at each table</string>
     <plurals name="school_room_table_count">
@@ -53,5 +59,10 @@
     <!-- How far one table got in a race. %2$s is a share, such as 40%. -->
     <string name="school_room_table_place">Table %1$d: %2$s</string>
     <string name="school_room_appear">Its questions show up here</string>
-    <string name="school_room_preview">See the questions</string>
+    <string name="school_room_how">How the class answers</string>
+    <string name="school_room_others">Other questions</string>
+    <string name="school_room_back">Back</string>
+    <string name="school_room_once_planned">Its questions show up here once it’s planned</string>
+    <!-- [button] Opens where a class's plan is made. -->
+    <string name="school_room_make_plan">Make the plan</string>
 </resources>

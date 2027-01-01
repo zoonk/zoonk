@@ -60,11 +60,15 @@
     <string name="school_place_families">Families</string>
     <string name="school_place_staff">Staff</string>
     <string name="school_place_students">Students</string>
+    <!-- [question-label] Opens the questions there are for a test. -->
     <string name="school_place_questions">Questions</string>
+    <!-- [teacher-made] What a teacher planned or made. -->
     <string name="school_place_yours">Yours</string>
     <string name="school_place_training">For you</string>
+    <!-- [accuracy-rate] Opens how many questions the school's students get right. -->
     <string name="school_place_right">Right answers</string>
     <string name="school_place_tests">Tests</string>
+    <!-- [noun] Opens what a class is going to be taught. -->
     <string name="school_place_plan">Plan</string>
     <string name="school_place_teaching">What are you teaching?</string>
     <string name="school_place_bill">Your plan</string>
@@ -74,4 +78,6 @@
     <string name="school_class_add_students">Add students</string>
     <string name="school_class_who">Who’s in %1$s?</string>
     <string name="school_class_what">What does %1$s learn?</string>
+    <!-- [button] Opens what the school pays for. -->
+    <string name="school_place_see_it">See it</string>
 </resources>

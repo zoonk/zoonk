@@ -124,6 +124,7 @@
     "./_components/verdict-bar-end": "./src/_components/verdict-bar-end.tsx",
     "./_components/verdict-bar-save": "./src/_components/verdict-bar-save.tsx",
     "./_components/verdict-explain": "./src/_components/verdict-explain.tsx",
+    "./_components/whole-title": "./src/_components/whole-title.ts",
     "./_utils/clock": "./src/_utils/clock.ts",
     "./_utils/count-of": "./src/_utils/count-of.ts",
     "./_utils/device-storage": "./src/_utils/device-storage.ts",

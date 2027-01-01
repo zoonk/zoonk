@@ -31,7 +31,9 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.api.models.LessonIcon
 import com.zoonk.schools.R
+import com.zoonk.schools.api.models.AssignmentKind
 import com.zoonk.schools.api.models.OpenMySubjectOutput
+import com.zoonk.schools.api.models.StudentDay
 import com.zoonk.schools.api.models.SubjectLesson
 import com.zoonk.schools.api.models.SubjectTopic
 import com.zoonk.schools.app.SchoolsContainer
@@ -73,7 +75,7 @@ internal fun SubjectScreen(
             Doors { OwnCertificate(page.classSubjectId, courseId, app, navigator) }
         }
         DayNow(
-            subject.day,
+            subject.day.practiceFirst(),
             subject.languages,
             subject.today.dayNow(),
             app,
@@ -91,6 +93,16 @@ internal fun SubjectScreen(
             SectionHeader(stringResource(R.string.school_subject_earlier))
             Doors { FirstCards(earlier) { TopicDoor(it, subject, navigator) } }
         }
+    }
+}
+
+private fun StudentDay.practiceFirst(): StudentDay {
+    val work = top ?: return this
+    if (speaking.isEmpty()) return this
+    return if (work.kind == AssignmentKind.TEST) {
+        copy(top = null, tests = listOf(work) + tests)
+    } else {
+        copy(top = null, due = listOf(work) + due)
     }
 }
 

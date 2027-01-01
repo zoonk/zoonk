@@ -215,7 +215,7 @@
       "comment" : "Over a few words a child found hard while reading aloud."
     },
     "See how it went" : {
-      "comment" : "Opens a student's own results in a test."
+      "comment" : "[own-test] Opens a student's own results in a test."
     },
     "See why" : {
       "comment" : "Opens a test a student took, with why each answer is right."

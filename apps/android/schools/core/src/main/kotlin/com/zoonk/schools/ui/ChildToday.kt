@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListChildrenOutputInner
@@ -20,6 +21,7 @@ import com.zoonk.schools.api.models.ListChildrenOutputInnerComingInner
 import com.zoonk.schools.api.models.ListChildrenOutputInnerToday
 import kotlinx.datetime.toJavaLocalDate
 import kotlin.time.toJavaInstant
+import com.zoonk.android.R as ZoonkR
 
 /** What's coming in the next days: a test, work to hand in, a day without classes. */
 @Composable
@@ -81,6 +83,10 @@ fun TodayMark(
                 }
             }
 
+            ListChildrenOutputInnerToday.State.NOT_TAKEN -> {
+                stringResource(R.string.school_student_no_days)
+            }
+
             ListChildrenOutputInnerToday.State.NO_CLASSES -> {
                 stringResource(R.string.school_child_no_classes)
             }
@@ -91,6 +97,9 @@ fun TodayMark(
         }
     Row(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         if (today.state == ListChildrenOutputInnerToday.State.HERE) DoneMark(Modifier.size(20.dp))
+        if (today.state == ListChildrenOutputInnerToday.State.NOT_TAKEN) {
+            MarkIcon(ZoonkR.drawable.ic_circle_dashed, size = 20.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(words, style = MaterialTheme.typography.bodyLarge)
     }
 }

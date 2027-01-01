@@ -112,6 +112,10 @@ msgctxt "0qO9GT"
 msgid "topic to go"
 msgstr "argomento rimanente"
 
+msgctxt "0sAY52"
+msgid "{arg1}, {arg2}’s aunt"
+msgstr "{arg1}, zia di {arg2}"
+
 #. The same line where no Subscribe button is beside it.
 msgctxt "0sXB90"
 msgid "Pause a goal in its full plan, or subscribe to study more at once."
@@ -158,11 +162,6 @@ msgstr "Al momento non puoi acquistare Plus su questo dispositivo. Verifica che 
 msgctxt "1wt-om"
 msgid "The wrong step"
 msgstr "Il passaggio sbagliato"
-
-#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
-msgctxt "24okiA"
-msgid "Notes"
-msgstr "Note"
 
 msgctxt "2AkK_O"
 msgid "Speaking practice calls, fewer than with Plus"
@@ -636,6 +635,10 @@ msgctxt "A32SP0"
 msgid "Go to today’s mock"
 msgstr "Vai alla simulazione di oggi"
 
+msgctxt "ADLnsR"
+msgid "Answer {arg1}"
+msgstr "Risposta {arg1}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -667,6 +670,10 @@ msgstr "Consenti l’accesso al microfono nelle Impostazioni per parlare con {ar
 msgctxt "B0dq4V"
 msgid "{count, plural, one {Start free with # lesson, no account needed. With a free account, you get:} other {Start free with # lessons, no account needed. With a free account, you get:}}"
 msgstr "{count, plural, one {Inizia gratis con # lezione, senza registrarti. Con un account gratuito hai:} many {Inizia gratis con # lezioni, senza registrarti. Con un account gratuito hai:} other {Inizia gratis con # lezioni, senza registrarti. Con un account gratuito hai:}}"
+
+msgctxt "B9EYhF"
+msgid "{arg1}, {arg2}’s grandmother"
+msgstr "{arg1}, nonna di {arg2}"
 
 #. Opens Zoonk's Help page when a purchase couldn't be confirmed yet
 msgctxt "BBOxWU"
@@ -850,6 +857,10 @@ msgstr "Corsi non disponibili"
 msgctxt "FSWGE6"
 msgid "Start from a course, or tell Zoonk what you’re getting ready for."
 msgstr "Parti da un corso o racconta a Zoonk per cosa ti stai preparando."
+
+msgctxt "F_Duvn"
+msgid "{arg1}, {arg2}’s guardian"
+msgstr "{arg1}, tutore o tutrice di {arg2}"
 
 #. VoiceOver: a word missing from a spoken answer
 #. Read by screen readers after a word of a spoken answer the learner skipped.
@@ -1156,12 +1167,6 @@ msgstr "Riceverai un riscontro su quello che hai detto finora."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Continuando, accetti i nostri {arg1} e la nostra {arg2}."
-
-#. A few of a unit's words, then how many more it teaches
-#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
-msgctxt "MFGexb"
-msgid "{arg1} and {arg2} more"
-msgstr "{arg1} e altre {arg2}"
 
 #. Answers whether Plus can be refunded; the argument is the link “Write to us”
 msgctxt "MQuD5W"
@@ -1590,6 +1595,10 @@ msgctxt "Uab_0Q"
 msgid "Choose file"
 msgstr "Scegli file"
 
+msgctxt "UbeduV"
+msgid "The school’s"
+msgstr "Quello della scuola"
+
 #. A unit's number and its level range
 msgctxt "UdphXu"
 msgid "Unit {arg1} · {arg2}"
@@ -1697,11 +1706,6 @@ msgctxt "WTIBy7"
 msgid "Ask us"
 msgstr "Chiedi a noi"
 
-#. A likely mistake, before the hint for it, like "Matches extra digits:".
-msgctxt "WTizLm"
-msgid "{arg1}:"
-msgstr "{arg1}:"
-
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
 msgid "This content may have moved or is no longer available."
@@ -1716,6 +1720,10 @@ msgstr "Scegli file"
 msgctxt "X0W4kk"
 msgid "It won’t count against you."
 msgstr "Non ti penalizzerà."
+
+msgctxt "XAzOIb"
+msgid "{arg1}, {arg2}’s uncle"
+msgstr "{arg1}, zio di {arg2}"
 
 #. Says several subjects left the plan
 #. %1$s lists two or more subjects.
@@ -1789,11 +1797,6 @@ msgctxt "Yt-2KP"
 msgid "{count, plural, one {# character left} other {# characters left}}"
 msgstr "{count, plural, many {# caratteri rimanenti} one {# carattere rimanente} other {# caratteri rimanenti}}"
 
-#. VoiceOver action moving a calendar's picked day a week earlier
-msgctxt "Z3bV8z"
-msgid "Previous week"
-msgstr "Vai alla settimana precedente"
-
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "Fai una domanda a {arg1} su questa simulazione"
@@ -1843,12 +1846,6 @@ msgstr "Conversazioni di allenamento"
 msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Non è stato possibile visualizzare lo spartito."
-
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "Certificato"
 
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
@@ -2135,11 +2132,6 @@ msgctxt "dB5RcF"
 msgid "{arg1} Here’s what it says:"
 msgstr "{arg1} Ecco cosa dice:"
 
-#. VoiceOver action moving a calendar's picked day a week later
-msgctxt "dHH8cn"
-msgid "Next week"
-msgstr "Vai alla settimana successiva"
-
 #. Follows "Your last renewal payment failed." for a subscription bought on the website, which the app can't update.
 msgctxt "dHPIFa"
 msgid "Update your payment on the website, where you subscribed."
@@ -2314,6 +2306,10 @@ msgstr "Tastiera del pianoforte da {arg1} a {arg2}. Tasti premuti: {arg3}."
 msgctxt "gZy-Jd"
 msgid "Go to pronunciation practice"
 msgstr "Vai all’esercitazione di pronuncia"
+
+msgctxt "glT5Gl"
+msgid "{arg1}, {arg2}’s mother"
+msgstr "{arg1}, madre di {arg2}"
 
 #. [tile-placement] VoiceOver: a tile the learner placed right
 msgctxt "grjtxL"
@@ -2637,6 +2633,10 @@ msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
 msgstr "Lo userò per gli esempi, la valuta e le unità di misura delle tue lezioni."
 
+msgctxt "pk8Ewi"
+msgid "{arg1}, {arg2}’s father"
+msgstr "{arg1}, padre di {arg2}"
+
 #. Under the goal box when a visitor without an account has material in it. The link opens sign-up, and their words and material are kept for their return. %1$s is that link, “Create a free account”.
 msgctxt "pmjBNN"
 msgid "{arg1} to send your material with your goal."
@@ -2649,6 +2649,10 @@ msgstr "Il file è troppo grande. Il massimo è 4 MB."
 msgctxt "q7ggc9"
 msgid "Your certificates and your buddy use this name."
 msgstr "È il nome che appare sui tuoi certificati e con cui ti chiama il tuo socio."
+
+msgctxt "qSXPK2"
+msgid "{arg1}, {arg2}’s teacher"
+msgstr "{arg1}, docente di {arg2}"
 
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
@@ -2683,6 +2687,10 @@ msgstr "Vai al tema di oggi"
 msgctxt "rEtuWQ"
 msgid "Manage on the website"
 msgstr "Gestisci sul sito web"
+
+msgctxt "rLV3IM"
+msgid "Next question"
+msgstr "Prossima domanda"
 
 #. Under a number, after a quiz duel the learner didn't win: how many answers they got right, such as “4” over “right”.
 msgctxt "rRjC5D"
@@ -2804,14 +2812,13 @@ msgctxt "tmanOO"
 msgid "Press Record and allow the microphone."
 msgstr "Premi Registra e consenti l’accesso al microfono."
 
-#. To a student who asked for a person: the one adult at school who knows now.
-msgctxt "tvhGvE"
-msgid "{arg1} knows"
-msgstr "{arg1} lo sa già"
-
 msgctxt "u9IKd8"
 msgid "Ask {arg1} about this task"
 msgstr "Chiedi a {arg1} di questo compito"
+
+msgctxt "uHLhby"
+msgid "{arg1}, {arg2}’s grandfather"
+msgstr "{arg1}, nonno di {arg2}"
 
 msgctxt "uHpakq"
 msgid "Review done"

@@ -3,7 +3,6 @@ package com.zoonk.schools.today
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,12 +29,11 @@ import com.zoonk.schools.navigation.StudentPage
 import com.zoonk.schools.ui.CircleState
 import com.zoonk.schools.ui.ClassCircle
 import com.zoonk.schools.ui.CoverButton
-import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.HereChip
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolPerson
-import com.zoonk.schools.ui.StudentTiles
+import com.zoonk.schools.ui.StudentFaces
 import com.zoonk.schools.ui.Taken
 import com.zoonk.schools.ui.rememberNow
 import kotlinx.datetime.toJavaLocalDate
@@ -57,16 +55,33 @@ internal fun ClassesToday(
     val now by rememberNow()
     val locale = currentLocale()
     val date = formatDate(day.toJavaLocalDate(), locale, DateStyle.WeekdayDay, read.today.toJavaLocalDate()).labelCased(locale)
-    // Before every class says, how many came is of a part nobody can see from the number.
-    val came = read.came?.takeIf { read.classes.all { one -> one.came != null } }
-
+    val isToday = day == read.today
+    val came = read.came?.takeIf { isToday }
     var picked by rememberSaveable(day.toString()) { mutableStateOf<String?>(null) }
     val late = read.classes.filter { one -> one.untaken.any { it.lateAt.toJavaInstant() <= now } }
     val away = read.classes.filter { it.missing.isNotEmpty() }
-    val attention = late.firstOrNull() ?: away.firstOrNull()
+    val attention = if (isToday) late.firstOrNull() ?: away.firstOrNull() else null
     if (showCover) {
         if (attention == null) {
-            SchoolCover(stringResource(R.string.school_today_nothing_waiting), PictureKind.Nothing, ground = CoverGround.Calm)
+            val title =
+                when {
+                    !isToday -> R.string.school_child_no_classes
+                    came == null -> R.string.school_today_nothing_waiting
+                    read.classes.all { it.came != null } -> R.string.school_today_accounted
+                    else -> R.string.school_today_accounted_so_far
+                }
+            SchoolCover(
+                stringResource(title),
+                PictureKind.Nothing,
+                line =
+                    came?.let {
+                        stringResource(
+                            R.string.school_today_roll,
+                            it.here,
+                            it.of - it.here,
+                        )
+                    },
+            )
         } else {
             val untaken = late.isNotEmpty()
             SchoolCover(
@@ -87,7 +102,16 @@ internal fun ClassesToday(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SectionHeader(stringResource(R.string.school_place_classes))
+        HereHeading(
+            stringResource(R.string.school_place_classes),
+            came?.let { StudentsHere(it.here, it.of) },
+            date.takeUnless { isToday },
+            partial =
+                read.classes.any {
+                    it.came ==
+                        null
+                },
+        )
         DayList(
             read.classes,
             nameOf = { one -> (listOf(one.name) + one.missing.map { it.name }).joinToString(" ") },
@@ -103,18 +127,19 @@ internal fun ClassesToday(
         ) { one ->
             val state =
                 when {
+                    !isToday -> CircleState.Plain
                     one in late -> CircleState.Untaken
-                    one.came != null -> CircleState.Accounted
+                    one.came != null && one.unexplained == 0L -> CircleState.Accounted
                     else -> CircleState.Plain
                 }
             ClassCircle(
                 one.name,
                 Modifier.clickable(role = Role.Button) { picked = one.id },
                 state = state,
-                needed = one.missing.size,
+                needed = if (isToday) one.unexplained.toInt() else 0,
+                size = if (read.classes.size > 24) 48.dp else 60.dp,
             )
         }
-        if (came != null) HereToday(StudentsHere(came.here, came.of), date) else Text(date)
     }
     read.classes.firstOrNull { it.id == picked }?.let { one ->
         val lateTimes = one.untaken.filter { it.lateAt.toJavaInstant() <= now }
@@ -136,7 +161,7 @@ internal fun ClassesToday(
             }
             if (one.missing.isNotEmpty()) {
                 SectionHeader(stringResource(R.string.school_today_not_here))
-                StudentTiles(one.missing.map { SchoolPerson(it.id, it.name) }) { student ->
+                StudentFaces(one.missing.map { SchoolPerson(it.id, it.name) }) { student ->
                     picked = null
                     navigator.open(StudentPage(student.id, student.name))
                 }

@@ -60,7 +60,7 @@ export function TileFace({
       {line && (
         <span
           aria-hidden="true"
-          className="text-muted-foreground text-2xs line-clamp-2 w-full leading-3.5 wrap-anywhere"
+          className="text-muted-foreground text-2xs narrow-words line-clamp-2 w-full leading-3.5"
         >
           {line}
         </span>
@@ -69,7 +69,7 @@ export function TileFace({
         <span
           aria-hidden="true"
           className={cn(
-            "text-2xs max-w-full leading-3.5 font-medium text-balance wrap-anywhere",
+            "text-2xs narrow-words max-w-full leading-3.5 font-medium text-balance",
             // A filled tile is as light or dark as the other mode's page.
             tone === "solid" ? "text-warning dark:text-amber-800" : "text-warning-text",
           )}

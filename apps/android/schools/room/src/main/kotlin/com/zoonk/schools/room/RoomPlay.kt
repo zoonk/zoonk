@@ -81,6 +81,23 @@ internal fun RoomPlay(
     }
 }
 
+/** What every step of a question shares: whose page it is, how far along they are and the buttons under it. */
+@Composable
+private fun RoomScaffold(
+    run: RoomRun,
+    onClose: () -> Unit,
+    main: @Composable (Modifier) -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    TaskScaffold(
+        onClose = onClose,
+        title = { Text(stringResource(R.string.school_class_ask)) },
+        actions = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
+        bottomBar = { TaskActionBar { TaskActions(content = main) } },
+        content = content,
+    )
+}
+
 @Composable
 private fun QuestionView(
     run: RoomRun,
@@ -90,34 +107,30 @@ private fun QuestionView(
 ) {
     val asked = run.current
     val here = run.room.students.count { !it.isAway }
-    TaskScaffold(
-        onClose = onClose,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { main ->
-                    when {
-                        asked.isShown -> {
-                            if (run.hasNext) {
-                                OutlinedButton(onClick = { store.change { it.copy(isOver = true) } }) {
-                                    Text(stringResource(R.string.school_room_finish))
-                                }
-                            }
-                            Button(onClick = { store.change(RoomRun::next) }, main) {
-                                Text(stringResource(if (run.hasNext) R.string.school_room_next else R.string.school_room_finish))
-                            }
-                        }
-
-                        run.usesCards -> {
-                            Button(onRead, main, leadingIcon = { ButtonIcon(R.drawable.ic_qr_code_scanner) }) {
-                                Text(stringResource(R.string.school_room_read_cards))
-                            }
-                        }
-
-                        else -> {
-                            Button(onClick = { store.change(RoomRun::show) }, main) { Text(stringResource(R.string.school_room_show)) }
+    RoomScaffold(
+        run,
+        onClose,
+        main = { main ->
+            when {
+                asked.isShown -> {
+                    if (run.hasNext) {
+                        OutlinedButton(onClick = { store.change { it.copy(isOver = true) } }) {
+                            Text(stringResource(R.string.school_room_finish))
                         }
                     }
+                    Button(onClick = { store.change(RoomRun::next) }, main) {
+                        Text(stringResource(if (run.hasNext) R.string.school_room_next else R.string.school_room_finish))
+                    }
+                }
+
+                run.usesCards -> {
+                    Button(onRead, main, leadingIcon = { ButtonIcon(R.drawable.ic_qr_code_scanner) }) {
+                        Text(stringResource(R.string.school_room_read_cards))
+                    }
+                }
+
+                else -> {
+                    Button(onClick = { store.change(RoomRun::show) }, main) { Text(stringResource(R.string.school_room_show)) }
                 }
             }
         },
@@ -167,13 +180,12 @@ internal fun CountPicker(
     onPick: (Int) -> Unit,
 ) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    val said = if (count == null) label else "$label: $count"
+    val number = (count ?: 0).toString()
+    val action = Modifier.semantics { contentDescription = "$label: $number" }
     if (count == null) {
-        IconButton(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) {
-            Icon(painterResource(ZoonkR.drawable.ic_back_hand), contentDescription = null)
-        }
+        OutlinedButton({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     } else {
-        Button(onClick = { isOpen = true }, Modifier.semantics { contentDescription = said }) { Text(count.toString()) }
+        Button({ isOpen = true }, action, leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) }) { Text(number) }
     }
     if (!isOpen) return
     TitledSheet(label, onDismiss = { isOpen = false }) {
@@ -210,16 +222,12 @@ private fun CardsView(
         store.change { it.answer(RoomAnswer(UUID.randomUUID().toString(), id, choice, Clock.System.now(), isTapped)) }
     }
 
-    TaskScaffold(
-        onClose = onBack,
-        title = { Text(stringResource(R.string.school_room_progress, run.asked.size, run.length)) },
-        bottomBar = {
-            TaskActionBar {
-                TaskActions { main ->
-                    Button(onClick = { store.change(RoomRun::show) }, main, enabled = asked.answered > 0) {
-                        Text(stringResource(if (run.isTest) R.string.school_room_save else R.string.school_room_show))
-                    }
-                }
+    RoomScaffold(
+        run,
+        onBack,
+        main = { main ->
+            Button(onClick = { store.change(RoomRun::show) }, main, enabled = asked.answered > 0) {
+                Text(stringResource(if (run.isTest) R.string.school_room_save else R.string.school_room_show))
             }
         },
     ) { bars ->

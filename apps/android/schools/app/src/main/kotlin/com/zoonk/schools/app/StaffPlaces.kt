@@ -306,7 +306,7 @@ internal fun Bill() {
     val web = rememberOpenSchoolPage()
     StaffIndex {
         SchoolCover(stringResource(R.string.school_place_bill), PictureKind.Bill) {
-            CoverButton(stringResource(R.string.school_place_plan)) { web("settings/contract") }
+            CoverButton(stringResource(R.string.school_place_see_it)) { web("settings/contract") }
         }
     }
 }
