@@ -1,5 +1,5 @@
-import { type BrandAmounts } from "@zoonk/brand-prices/amounts";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { type BrandAmounts } from "@zoonk/company-prices/brand-amounts";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PriceRows } from "./price-rows";
 

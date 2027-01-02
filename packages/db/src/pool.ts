@@ -2,12 +2,13 @@ import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
 import { Client, DatabaseError, Pool, defaults, types } from "pg";
+import { startQueryTimer } from "./query-timer";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
 const MAX_CONNECTIONS = 10;
 
 /**
- * `attachDatabasePool` keeps a function billed until pg closes its idle connections. Someone signed
+ * `keepAwakeUntilIdle` keeps a function billed until pg closes its idle connections. Someone signed
  * in, or a guest partway through a lesson, is likely back within seconds, so this spans the usual gap
  * between lesson requests, and is shorter than a poll's.
  */
@@ -135,22 +136,34 @@ class PrivateClient extends Client {
     // oxlint-disable-next-line typescript/unbound-method -- `Reflect.apply` passes `this`.
     const run: Run = (...query) => Reflect.apply(super.query, this, query);
     const callback = args.at(-1);
+    const stopTimer = startQueryTimer(sqlOf(args[0]));
+
+    const end = (error?: unknown) => {
+      dropQuotedValues(error);
+      stopTimer?.(error);
+    };
 
     // The pool's own `query()` hands the client a callback; transactions await.
     const sent =
       typeof callback === "function"
         ? run(...args.slice(0, -1), (error: unknown, value: unknown) => {
-            dropQuotedValues(error);
+            end(error);
             Reflect.apply(callback, undefined, [error, value]);
           })
         : run(...args);
 
     const result =
       sent instanceof Promise
-        ? sent.catch((error: unknown) => {
-            dropQuotedValues(error);
-            throw error;
-          })
+        ? sent.then(
+            (value: unknown) => {
+              end();
+              return value;
+            },
+            (error: unknown) => {
+              end(error);
+              throw error;
+            },
+          )
         : sent;
 
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- What the driver returns, for each of its overloads.
@@ -173,7 +186,7 @@ export function createDatabasePool(connectionString: string | undefined) {
 
   let warmUntil = 0;
 
-  // Read as each connection goes idle, by pg for its timer and then by `attachDatabasePool` for how
+  // Read as each connection goes idle, by pg for its timer and then by `keepAwakeUntilIdle` for how
   // long to stay open. One deadline that only moves later keeps every timer inside the last wait, so
   // no function is paused with a connection still open.
   Object.defineProperty(pool.options, "idleTimeoutMillis", {

@@ -2,10 +2,12 @@
 export async function setCookie(
   name: string,
   value: string,
-  { maxAge }: { maxAge: number },
+  /** `domain` includes its subdomains. Without it, only this host has the cookie. */
+  { domain, maxAge }: { domain?: string; maxAge: number },
 ): Promise<void> {
   if ("cookieStore" in globalThis && globalThis.isSecureContext) {
     await globalThis.cookieStore.set({
+      domain,
       expires: Date.now() + maxAge * 1000,
       name,
       path: "/",
@@ -16,8 +18,10 @@ export async function setCookie(
     return;
   }
 
+  const inDomain = domain ? `; domain=${domain}` : "";
+
   // oxlint-disable-next-line unicorn/no-document-cookie -- Where the Cookie Store API is missing or the page isn't a secure context.
-  document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; samesite=lax`;
+  document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAge}${inDomain}; path=/; samesite=lax`;
 }
 
 function decodeCookieValue(value: string): string {

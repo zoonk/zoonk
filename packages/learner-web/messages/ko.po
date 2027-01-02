@@ -6,6 +6,20 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Signing the learner in failed.
+#: src/api/auth-callback-route.ts
+msgctxt "XYaSLa"
+msgid "We couldn’t sign you in."
+msgstr "로그인하지 못했어요."
+
+#: src/api/auth-callback-route.ts
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-stage.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -47,6 +61,7 @@ msgstr "모든 브랜드"
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
+#: src/brands/look-words.ts
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
@@ -106,6 +121,71 @@ msgstr "{brand} 팔로우"
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "팔로우 중"
+
+#: src/brands/look-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "계속하기"
+
+#. Over how a company's page looked.
+#: src/brands/look-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "변경 전"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/look-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "다크 모드 색상"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/look-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "고정폭"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/look-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "기본"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/look-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "책 느낌"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/look-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "현재"
+
+#: src/brands/look-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "새 페이지의 기본 모습"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/look-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "페이지 배경은 {page}, 글자색은 {text}, 버튼색은 {button}이에요. 제목 글꼴은 {titleFace}, 나머지 글꼴은 {wordFace}예요."
+
+#: src/brands/look-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "내 색상과 서체"
 
 #. Over what a screen reader says about a lesson's picture, for people who can't see it.
 #: src/brands/review-words.ts
@@ -257,7 +337,7 @@ msgctxt "qEB0E-"
 msgid "Translates"
 msgstr "번역"
 
-#. What a job pays.
+#. [job-pay] What a job pays.
 #: src/brands/review-words.ts
 msgctxt "lD3-8a"
 msgid "Pay"
@@ -358,71 +438,6 @@ msgid "On site or remote"
 msgstr "근무 방식"
 
 #: src/brands/review-words.ts
-#: src/company/course-screen.tsx
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "계속하기"
-
-#. Over how a company's page looked.
-#: src/brands/review-words.ts
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "변경 전"
-
-#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
-#: src/brands/review-words.ts
-msgctxt "HVJIRk"
-msgid "Dark mode colors"
-msgstr "다크 모드 색상"
-
-#. [typeface] Letters that are all as wide, like a typewriter's.
-#: src/brands/review-words.ts
-msgctxt "oRZOiO"
-msgid "Typewriter"
-msgstr "고정폭"
-
-#. [typeface] Simple letters, like most screens.
-#: src/brands/review-words.ts
-msgctxt "pl2Ee4"
-msgid "Plain"
-msgstr "기본"
-
-#. [typeface] Letters like a printed book's.
-#: src/brands/review-words.ts
-msgctxt "gdNE8Q"
-msgid "Bookish"
-msgstr "책 느낌"
-
-#. Over how a company's page looks today.
-#. In the place of a job's end, while somebody still has it.
-#: src/brands/review-words.ts
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "현재"
-
-#: src/brands/review-words.ts
-msgctxt "rLG78F"
-msgid "The look every new page starts with"
-msgstr "새 페이지의 기본 모습"
-
-#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
-#: src/brands/review-words.ts
-msgctxt "gRUaP6"
-msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr "페이지 배경은 {page}, 글자색은 {text}, 버튼색은 {button}이에요. 제목 글꼴은 {titleFace}, 나머지 글꼴은 {wordFace}예요."
-
-#: src/brands/review-words.ts
-msgctxt "9_ZxYr"
-msgid "Your colors and typeface"
-msgstr "내 색상과 서체"
-
-#: src/brands/review-words.ts
 msgctxt "fa5n3n"
 msgid "Now a right answer"
 msgstr "이제 정답임"
@@ -511,7 +526,7 @@ msgctxt "lNx5yt"
 msgid "Social links"
 msgstr "소셜 링크"
 
-#. Over what a company gives whoever takes its job, read by the company.
+#. [job-offers] Over what a company gives whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "yno5EH"
 msgid "What they get"
@@ -1003,7 +1018,7 @@ msgctxt "SI5uCM"
 msgid "Send this to {company}"
 msgstr "이 내용을 {company}에 보내기"
 
-#. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#. [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"
@@ -1092,7 +1107,7 @@ msgstr "시간당 {amounts}"
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
-msgstr "월급 {amounts}"
+msgstr "월 {amounts}"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
@@ -1244,6 +1259,37 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "로고 변경"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "로고 추가"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "삭제"
+
 #. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
 #: src/company/product-part.tsx
 msgctxt "sRVBW8"
@@ -1295,7 +1341,7 @@ msgstr "내 페이지에 추가하기"
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "아직 등록된 이용자가 없어요"
+msgstr "아직 아무도 없어요"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
@@ -1458,13 +1504,6 @@ msgstr "복사"
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "계획 보기"
-
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-stage.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "다시 시도"
 
 #: src/components/course-start/course-start-failure.tsx
 msgctxt "ndvSzU"

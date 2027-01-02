@@ -244,14 +244,14 @@ async function addWebPlus(userId: string) {
 
   await db
     .update(tables.users)
-    .set({ stripeCustomerId: "cus_plus" })
+    .set({ stripeCustomerId: `cus_${userId}` })
     .where(eq(tables.users.id, userId));
 
   return subscriptionFixture({
     provider: "stripe",
     referenceId: userId,
     status: "incomplete",
-    stripeCustomerId: "cus_plus",
+    stripeCustomerId: `cus_${userId}`,
   });
 }
 

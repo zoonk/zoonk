@@ -66,7 +66,8 @@ function showExercise({
   };
 }
 
-function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
+/** One sitting of a lesson runs until the learner's next finish, so a replay after finishing gets new orders. */
+export function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
   return `lesson:${userId}:${lessonId}:${finishedAt?.getTime() ?? "first"}`;
 }
 
@@ -159,19 +160,16 @@ function showScreenVisual<T extends PlayableLibraryStep>(step: T): T {
     : step;
 }
 
-/** One sitting of a lesson runs until the learner's next finish, so a replay after finishing gets new orders. */
+/** `seed` names one sitting, which keeps its orders. */
 export function showLessonSteps({
-  finishedAt,
   lesson,
+  seed,
   steps,
-  userId,
 }: {
-  finishedAt: Date | null;
   lesson: Lesson & { id: string; steps: readonly { id: string }[]; visibility: string };
+  seed: string;
   steps: readonly PlayableLibraryStep[];
-  userId: string;
 }) {
-  const seed = lessonSeed(userId, lesson.id, finishedAt);
   const opener = lesson.visibility === "public" ? lesson.steps[0]?.id : undefined;
 
   return steps.map((step) => showStepOptions({ lesson, opener: step.id === opener, seed, step }));

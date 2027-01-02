@@ -281,11 +281,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "Dein Ziel „{arg1}“ archivieren?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1} Min."
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -560,12 +555,6 @@ msgctxt "9ST94a"
 msgid "The question didn’t load"
 msgstr "Die Frage wurde nicht geladen"
 
-#. VoiceOver description of a rhythm's grid
-#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
-msgctxt "9T_mvN"
-msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
-msgstr "Ein Rhythmus mit {count, plural, one {{arg1} Schritt} other {{arg1} Schritten}} und einem Schlag alle {arg2} Schritte. Tippe bei den Schritten {arg3} mit, während bei jedem Schlag ein Klick ertönt."
-
 #. A map that failed to load
 msgctxt "9UO6YC"
 msgid "We couldn’t reach the server."
@@ -637,10 +626,6 @@ msgstr "gehört in die Gruppe {arg1}"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "So weiß ich, welche Situationen ich zuerst mit dir üben soll."
-
-msgctxt "A_3CZc"
-msgid "Start free"
-msgstr "Kostenlos starten"
 
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
@@ -841,11 +826,6 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (nicht gehört)"
 
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "Geschäftliche E-Mail-Adresse"
-
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
@@ -899,6 +879,12 @@ msgstr "Kurs nicht verfügbar"
 msgctxt "HP-dme"
 msgid "This Google Play subscription belongs to another Zoonk account. Log in to that account to use it."
 msgstr "Dieses Abo bei Google Play gehört zu einem anderen Zoonk-Konto. Meld dich mit diesem Konto an, um es zu nutzen."
+
+#. VoiceOver description of a rhythm's grid
+#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
+msgctxt "HW0G5P"
+msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
+msgstr "Ein Rhythmus mit {count, plural, one {{arg1} Schritt} other {{arg1} Schritten}} und einem Schlag alle {arg2} Schritte. Tippe bei den Schritten {arg3} mit, während bei jedem Schlag ein Klick ertönt."
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1520,11 +1506,6 @@ msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "Domain wird getrennt…"
 
-#. VoiceOver in Explain: what the wrong step of a worked answer should say
-msgctxt "UE6nkS"
-msgid "Corrected: {arg1}"
-msgstr "Korrigiert: {arg1}"
-
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk konnte keine Verbindung herstellen. Prüf deine Verbindung und versuch es noch einmal."
@@ -1654,11 +1635,6 @@ msgstr "Uns fragen"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "Tag"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1802,12 +1778,6 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "Die Noten konnten nicht angezeigt werden."
 
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "Zertifikat"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
 msgid "Red {arg1}"
@@ -1880,10 +1850,6 @@ msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "Nachlassend"
 
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "Kurs öffnen"
-
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"
 msgid "Current line"
@@ -1927,11 +1893,6 @@ msgstr "Das hat nicht geklappt. Deine Antworten bleiben erhalten."
 msgctxt "b-v8iG"
 msgid "{arg1} comes later in your plan."
 msgstr "{arg1} kommt später in deinem Plan."
-
-#. [goal-status] The conversation goal has yet to be met.
-msgctxt "b01GSR"
-msgid "Not yet"
-msgstr "Noch nicht"
 
 #. VoiceOver: a result row the answer shouldn't have
 msgctxt "b48W-W"

@@ -1,12 +1,14 @@
 /**
  * What draws a lesson finds these as it runs, which no import names, for `outputFileTracingIncludes`
  * of whatever makes lessons: the page's scripts and fonts, the app's styles a drawing is laid out
- * with, and the browser made for a server without one. Paths start at an app's folder.
+ * with, our own pictures of people, and the browser made for a server without one. Paths start at an
+ * app's folder.
  *
  * @public
  */
 export const DRAWING_FILES = [
   "../../packages/core/src/library/drawings/page/{fonts,scripts}/**/*",
+  "../../packages/core/src/library/icons/people/*.webp",
   "../../packages/ui/src/styles/*.css",
   "../../packages/core/node_modules/{@sparticuz/chromium,playwright-core,quickjs-wasi,tailwindcss}/package.json",
   "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/{bin,build}/**",

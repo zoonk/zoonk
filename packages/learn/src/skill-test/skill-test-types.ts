@@ -1,6 +1,6 @@
 import { type getSkillTest } from "@zoonk/core/skill-tests/sitting";
 import { type SkillTestOptions } from "@zoonk/core/skill-tests/skill-test-contract";
-import { type CallConnectionActions } from "../language/conversation/use-call-connection";
+import { type CallConnectionActions } from "../live-call/use-call-connection";
 import { type StudyQuestionAnswer } from "../session/session-types";
 
 /** One sitting as its learner reads it: the next thing to do, or the result. */

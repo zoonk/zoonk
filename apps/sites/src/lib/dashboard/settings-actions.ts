@@ -6,13 +6,13 @@ import { endBrandConnection } from "@zoonk/core/brands/connections/end-connectio
 import { checkBrandDomain } from "@zoonk/core/brands/domains/actions";
 import { setBrandLanguage } from "@zoonk/core/brands/pages/manage";
 import { cancelInvitation } from "@zoonk/core/brands/team/invitations";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { leaveFromAction } from "@zoonk/learner-web/lib/leave-from-action";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
 
 const languageSchema = z.object({ language: z.enum(SUPPORTED_LOCALES), on: z.boolean() });
 const toolSchema = z.object({ clientId: z.string().min(1), userId: uuidSchema() });

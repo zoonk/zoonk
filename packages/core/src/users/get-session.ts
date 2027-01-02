@@ -10,7 +10,10 @@ import { getUserSessionCacheTag } from "../cache/tags";
 export async function getSession() {
   "use cache: private";
 
-  const [requestHeaders, { auth }] = await Promise.all([headers(), import("@zoonk/auth")]);
+  const [requestHeaders, { sessionReader }] = await Promise.all([
+    headers(),
+    import("@zoonk/auth/session-reader"),
+  ]);
 
   if (requestSiteHost(requestHeaders) !== null) {
     return null;
@@ -21,7 +24,7 @@ export async function getSession() {
   // The phone apps have no cookie: a token without the origin browsers send is theirs.
   const isBrowser = !requestHeaders.has("authorization") || requestHeaders.has("origin");
 
-  const session = await auth.api.getSession({
+  const session = await sessionReader.api.getSession({
     headers: requestHeaders,
     query: { disableRefresh: isBrowser },
   });

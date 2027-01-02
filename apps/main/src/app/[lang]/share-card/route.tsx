@@ -2,13 +2,14 @@ import { NARROW_EM, ShareCardField, TitleHalf } from "@/lib/metadata/catalog-ope
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
-import { OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
+import { OWN_PICTURES_RENDERER } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
 import { SATORI_TITLE_WEIGHT, satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { getExtracted } from "next-intl/server";
 import { ImageResponse } from "next/og";
 

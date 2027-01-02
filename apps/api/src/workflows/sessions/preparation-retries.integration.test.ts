@@ -12,6 +12,11 @@ vi.mock("@zoonk/ai/tasks/items/placement-items", async (original) => ({
   generatePlacementItems: vi.fn(),
 }));
 
+vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", async (original) => ({
+  ...(await original<object>()),
+  generateLessonLaws: async () => ({ data: { guidelines: [], laws: [] } }),
+}));
+
 vi.mock("@zoonk/core/lookahead/claim-questions", { spy: true });
 vi.mock("@zoonk/core/stops/ahead-questions", { spy: true });
 

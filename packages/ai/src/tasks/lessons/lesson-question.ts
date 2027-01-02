@@ -22,6 +22,7 @@ import callRulesPrompt from "./call-screen-rules.prompt.md";
 import beyondLessonPrompt from "./lesson-question-beyond.prompt.md";
 import callPrompt from "./lesson-question-call.prompt.md";
 import chapterPrompt from "./lesson-question-chapter.prompt.md";
+import companyPrompt from "./lesson-question-company.prompt.md";
 import {
   type LessonQuestionContextSnapshot,
   type PlanScopeContext,
@@ -73,8 +74,10 @@ function getSystemPrompt({
   practitioner?: boolean;
   suggestion?: ScreenSuggestion | null;
 }): string {
+  const company = "company" in contextSnapshot ? `\n${companyPrompt}` : "";
+
   const tutorPrompt = selectPromptVariants({
-    template: `${systemPrompt}\n${SCOPE_PROMPTS[contextSnapshot.scope.kind]}`,
+    template: `${systemPrompt}\n${SCOPE_PROMPTS[contextSnapshot.scope.kind]}${company}`,
     variants: getLessonScreenVariants({ context: contextSnapshot, practitioner, suggestion }),
   });
 

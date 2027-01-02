@@ -1,12 +1,10 @@
-import { type ConversationConnection } from "@zoonk/learn/language/conversation/conversation-screen";
+import { type CallConnection } from "@zoonk/learn/live-call/use-call-connection";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 const periods = ["day", "rolling30Days", "total"] as const;
 const tiers = ["free", "guest", "plus"] as const;
 
-export function readConnectionRefusal(
-  body: unknown,
-): Exclude<ConversationConnection, { status: "ready" }> {
+export function readConnectionRefusal(body: unknown): Exclude<CallConnection, { status: "ready" }> {
   const error = isJsonObject(body) ? body.error : null;
   const details = isJsonObject(error) ? error.details : null;
 

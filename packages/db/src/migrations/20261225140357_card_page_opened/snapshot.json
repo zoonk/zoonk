@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "be8b5084-86ef-4b53-a7cb-552b91a0432a",
+  "prevIds": ["96db7be8-5946-4281-9149-63d036845e34"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "subscriptions", "page_opened_at"],
+      "writes": [
+        "s|col|public.subscriptions.page_opened_at",
+        "n|col|public.subscriptions.page_opened_at",
+        "e|col|public.subscriptions.page_opened_at"
+      ],
+      "reads": ["n|tbl|public.subscriptions", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "subscriptions",
+        "name": "page_opened_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

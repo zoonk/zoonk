@@ -1,5 +1,3 @@
-"use client";
-
 import { formatTimeOfDay } from "@zoonk/utils/date-format";
 import { formatDuration } from "@zoonk/utils/duration";
 import { useAppLocale } from "./locale";

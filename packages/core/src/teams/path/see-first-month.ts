@@ -1,0 +1,62 @@
+import "server-only";
+import { db } from "@zoonk/db";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { systemDb } from "../access/system-db";
+import { notThere } from "../access/teams-answer";
+import { readToday } from "../people/_utils/read-today";
+import { isOver, readMonth } from "./_utils/read-month";
+import { monthItemSchema } from "./month-contract";
+
+const namedSchema = z.object({ id: uuidSchema(), name: z.string() });
+
+export const seeFirstMonth = defineTeamsRead({
+  input: z.strictObject({ personId: uuidSchema() }),
+  name: "seeFirstMonth",
+  needs: "leads",
+  output: z.object({
+    buddy: namedSchema.extend({ met: z.int(), until: z.date().nullable() }).nullable(),
+    id: uuidSchema(),
+    isOver: z.boolean(),
+    items: z.array(monthItemSchema),
+    lastDay: z.date(),
+    me: uuidSchema(),
+    today: z.date(),
+  }),
+  reach: "people",
+  run: async ({ actor: { organizationId, personId: me }, db: client, now }, { personId }) => {
+    const [person, { today }] = await Promise.all([
+      client.query.teamsPeople.findFirst({
+        where: { id: personId, leftOn: { isNull: true } },
+        with: { buddy: { columns: { id: true, name: true } } },
+      }),
+      readToday(client, now),
+    ]);
+
+    const month = person && (await readMonth(systemDb(db, organizationId), { personId, today }));
+
+    if (!person || !month) {
+      return notThere();
+    }
+
+    const { buddy, buddyUntil } = person;
+
+    return {
+      buddy: buddy && {
+        ...buddy,
+        met: month.items.filter(
+          ({ doneOn, kind, who }) => kind === "meet" && doneOn !== null && who?.id === buddy.id,
+        ).length,
+        until: buddyUntil,
+      },
+      id: person.id,
+      isOver: isOver(month, today),
+      items: month.items,
+      lastDay: month.lastDay,
+      me,
+      today,
+    };
+  },
+  tool: false,
+});

@@ -3,7 +3,7 @@ import { SettingsList } from "@/components/dashboard/settings/settings-list";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getTeam } from "@zoonk/core/brands/team/invitations";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

@@ -5,9 +5,11 @@ import { z } from "zod";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../../library/lessons/lesson-versions";
 import { contentSeenBy } from "../../_utils/team-only";
+import { readDrawnDetail } from "../../courses/_utils/drawn-detail";
 import { findLessonEmbed } from "../../lessons/embed/find-lesson-embed";
 import { NOT_FOUND } from "../_utils/not-found";
 import { defineCapability } from "../define-capability";
+import { drawnTextSchema, toDrawnText } from "./drawn-text";
 import {
   SCREEN_PARTS_INCLUDE,
   lessonPracticeFields,
@@ -68,6 +70,7 @@ export const getLesson = defineCapability({
       }),
     ),
     ...lessonPracticeFields,
+    drawn: drawnTextSchema.nullable(),
     title: z.string(),
     version: z
       .int()
@@ -75,6 +78,7 @@ export const getLesson = defineCapability({
     written: z.boolean(),
   }),
   path: "/lessons/{lessonId}",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { lessonId }) => {
     const lesson = await db.query.lessons.findFirst({
@@ -93,8 +97,9 @@ export const getLesson = defineCapability({
       return NOT_FOUND;
     }
 
-    const [practice, embed] = await Promise.all([
+    const [practice, drawn, embed] = await Promise.all([
       readLessonPractice(actor, lessonId),
+      readDrawnDetail(lesson.steps),
       findLessonEmbed({ lessonId, organizationId: actor.organizationId }),
     ]);
 
@@ -103,6 +108,7 @@ export const getLesson = defineCapability({
         ...practice,
         canDo: lesson.canDo,
         description: lesson.description,
+        drawn: toDrawnText(drawn),
         embed,
         id: lesson.id,
         ideas: (readSavedLessonMap(lesson.summary)?.ideas ?? []).map(({ about, label, text }) => ({

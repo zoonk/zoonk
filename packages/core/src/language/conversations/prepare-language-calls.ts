@@ -33,7 +33,7 @@ async function findNextUnitCall(goal: Goal): Promise<LanguageUnit | null> {
     },
   });
 
-  return next && (await hasUnitCalls({ goalKind: goal.kind, userId: goal.userId }))
+  return next && (await hasUnitCalls({ goal }))
     ? findCheckpointUnit({ chapterId: next.chapterId, goal })
     : null;
 }
@@ -172,6 +172,7 @@ export async function writePersonalScenario({
     const decision = await claimUsageFor({
       generated: true,
       kind: "conversation",
+      subject: { goalId: draft.goalId },
       targetId: attemptId,
       userId,
     });

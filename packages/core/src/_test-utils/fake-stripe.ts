@@ -1,26 +1,27 @@
 import { randomUUID } from "node:crypto";
-import Stripe from "stripe";
+import { addMonths, monthsBetween } from "@zoonk/utils/calendar-day";
+import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { makeFailures } from "./fake-stripe-failures";
+import { makeInvoiceItems, makeInvoices, toPlanInvoice } from "./fake-stripe-invoices";
+import { makePauses } from "./fake-stripe-pauses";
+import { COMPANY_PRICE, makePrices } from "./fake-stripe-prices";
+import {
+  type Row,
+  change,
+  get,
+  makeCheckouts,
+  makeCustomers,
+  makeInsert,
+  makeRefunds,
+  makeRows,
+  ofCustomer,
+  page,
+} from "./fake-stripe-rows";
+import type Stripe from "stripe";
 
-type Row = Record<string, unknown> & { id: string; metadata: Record<string, string> };
-type Options = { idempotencyKey?: string };
-
-const MONTH = 2_592_000;
-
-const COMPANY_PRICE = {
-  currency: "usd",
-  id: "price_company",
-  lookup_key: "company_monthly",
-  recurring: { interval: "month", interval_count: 1 },
-  unit_amount: 4900,
-};
-
-/** Two dollars for each dollar of our AI. */
-const AI_PRICE = {
-  currency: "usd",
-  id: "price_ai",
-  lookup_key: "company_ai_usage",
-  unit_amount_decimal: Stripe.Decimal.from("200"),
-};
+/** Stripe counts each month from the first one, on its own clock: January 31, February 28, March 31. */
+const monthAfter = (start: number, months: number) =>
+  addMonths(new Date(start * MS_PER_SECOND), months).getTime() / MS_PER_SECOND;
 
 /** A payment of an invoice that just succeeded. */
 export function paidNow(amount = COMPANY_PRICE.unit_amount) {
@@ -32,218 +33,273 @@ export function paidNow(amount = COMPANY_PRICE.unit_amount) {
   };
 }
 
-function sumRefunds(refunds: readonly Row[], paymentIntent: string): number {
-  return refunds
-    .filter((refund) => refund.payment_intent === paymentIntent)
-    .reduce((sum, refund) => sum + Number(refund.amount), 0);
+function toRecord(value: unknown): object {
+  return typeof value === "object" && value !== null ? value : {};
 }
 
-function page<T>(data: T[]) {
-  return Object.assign(Promise.resolve({ data }), { autoPagingToArray: async () => data });
+/** An empty string clears a field, and canceling with the month writes its day too. */
+function toCancelAt(
+  { cancel_at: cancelAt, cancel_at_period_end: withMonth }: Record<string, unknown>,
+  monthEnd: number | undefined,
+): Record<string, unknown> {
+  if (withMonth === true) {
+    return { cancel_at: monthEnd };
+  }
+
+  return withMonth === false || cancelAt === "" ? { cancel_at: null } : {};
 }
 
-type Plan = {
-  /** What its checkout named; one from before checkouts did has none. */
-  aiPriceId?: string;
-  customer: string;
-  organizationId: string;
-  startsAt: Date;
+const SECONDS_APART = 5;
+
+/** What Stripe does by itself when a month ends or the day somebody chose comes. */
+function findTurn(
+  { cancel_at: cancelAt, ended_at: endedAt, status }: Row,
+  monthEnd: number,
+): "cancel" | "renew" | null {
+  // Two bought at one press of a test are a second apart, and their months turn together.
+  const now = Date.now() / MS_PER_SECOND + SECONDS_APART;
+
+  if (typeof endedAt === "number" || status === "paused") {
+    return null;
+  }
+
+  if (typeof cancelAt === "number" && cancelAt <= now) {
+    return "cancel";
+  }
+
+  return monthEnd <= now ? "renew" : null;
+}
+
+const billingPortal = {
+  configurations: {
+    list: async () => ({ data: [{ id: "portal", metadata: { kind: "company" } }] }),
+  },
+  sessions: {
+    create: async ({ customer }: { customer: string }) => ({
+      url: `https://portal.stripe.test/${customer}`,
+    }),
+  },
 };
 
-type FakePrice = Pick<Stripe.Price, "currency" | "id" | "lookup_key"> &
-  Partial<Pick<Stripe.Price, "unit_amount" | "unit_amount_decimal">>;
-
-/** Every price there ever was, since one that lost its lookup key can still be read by its ID. */
-function createPrices() {
-  const all: FakePrice[] = [{ ...COMPANY_PRICE }, { ...AI_PRICE }];
-
+function newSubscription({
+  aiPriceId,
+  customer,
+  invoice,
+  method,
+  organizationId,
+  start,
+}: {
+  aiPriceId?: string;
+  customer: string;
+  invoice: string;
+  method: string;
+  organizationId: string;
+  start: number;
+}) {
   return {
-    client: {
-      list: async ({ lookup_keys: keys }: { lookup_keys: string[] }) => ({
-        data: all.filter(({ lookup_key: key }) => key !== null && keys.includes(key)),
-      }),
-      retrieve: async (id: string) => all.find((price) => price.id === id),
-    },
-    /** Moves the AI price's lookup key to a new price, or off every price. */
-    sellAiAt(cents: string | null) {
-      for (const price of all.filter((entry) => entry.lookup_key === AI_PRICE.lookup_key)) {
-        price.lookup_key = null;
-      }
-
-      if (cents !== null) {
-        all.push({
-          ...AI_PRICE,
-          id: `price_${randomUUID()}`,
-          unit_amount_decimal: Stripe.Decimal.from(cents),
-        });
-      }
-    },
+    billing_cycle_anchor: start,
+    cancel_at: null,
+    cancel_at_period_end: false,
+    canceled_at: null,
+    customer,
+    default_payment_method: method,
+    ended_at: null,
+    items: { data: [{ current_period_end: monthAfter(start, 1), current_period_start: start }] },
+    latest_invoice: invoice,
+    metadata: { kind: "company", organizationId, ...(aiPriceId && { aiPriceId }) },
+    start_date: start,
+    status: "active",
   };
 }
 
-function ofCustomer(list: Row[], customer?: string) {
-  return structuredClone(list.filter((row) => !customer || row.customer === customer));
+function makeSubscriptions(
+  rows: ReturnType<typeof makeRows>,
+  periodEnds: ReadonlyMap<string, number>,
+) {
+  return {
+    cancel: async (id: string) => {
+      if (get(rows.subscriptions, id).ended_at) {
+        throw new Error(`No such subscription: '${id}'`);
+      }
+
+      return change(rows.subscriptions, id, {
+        ended_at: Math.floor(Date.now() / 1000),
+        status: "canceled",
+      });
+    },
+    list: ({ customer, status }: { customer: string; status: string }) =>
+      page(
+        ofCustomer(rows.subscriptions, customer).filter(
+          (row) => status === "all" || row.status === status,
+        ),
+      ),
+    retrieve: async (id: string, options?: { expand?: string[] }) => {
+      const found = get(rows.subscriptions, id);
+
+      return options?.expand?.includes("latest_invoice")
+        ? { ...found, latest_invoice: get(rows.invoices, String(found.latest_invoice)) }
+        : found;
+    },
+    update: async (id: string, data: Record<string, unknown>) => {
+      const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
+
+      if (endedAt) {
+        throw new Error("A canceled subscription can only update its metadata");
+      }
+
+      return change(rows.subscriptions, id, {
+        ...data,
+        ...toCancelAt(data, periodEnds.get(id)),
+        metadata: { ...metadata, ...toRecord(data.metadata) },
+      });
+    },
+  };
 }
 
 /** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
 export function createFakeStripe() {
-  const rows = {
-    checkouts: [] as Row[],
-    customers: [] as Row[],
-    invoices: [] as Row[],
-    items: [] as Row[],
-    refunds: [] as Row[],
-    subscriptions: [] as Row[],
-  };
-
-  const prices = createPrices();
-  const answers = new Map<string, Row>();
+  const rows = makeRows();
   const periodEnds = new Map<string, number>();
-
-  function insert(list: Row[], row: Record<string, unknown>, options?: Options): Row {
-    const known = options?.idempotencyKey && answers.get(options.idempotencyKey);
-
-    if (known) {
-      return known;
-    }
-
-    const saved = { created: Date.now() / 1000, metadata: {}, ...row, id: `fake_${randomUUID()}` };
-    list.push(saved);
-
-    if (options?.idempotencyKey) {
-      answers.set(options.idempotencyKey, saved);
-    }
-
-    return saved;
-  }
-
-  function get(list: Row[], id: string): Row {
-    const row = list.find((entry) => entry.id === id);
-
-    if (!row) {
-      throw new Error(`Stripe has no ${id}`);
-    }
-
-    return structuredClone(row);
-  }
-
-  function change(list: Row[], id: string, data: Record<string, unknown>): Row {
-    Object.assign(list.find((entry) => entry.id === id) ?? {}, data);
-    return get(list, id);
-  }
+  const prices = makePrices();
+  const { forgetKeys, insert } = makeInsert();
+  const { events, ...pauses } = makePauses({ insert, monthAfter, periodEnds, rows });
 
   const client = {
-    checkout: {
-      sessions: {
-        create: async (input: Record<string, unknown>, options?: Options) =>
-          insert(
-            rows.checkouts,
-            { ...input, status: "open", url: `https://checkout.stripe.test/${randomUUID()}` },
-            options,
-          ),
-        list: async ({ customer }: { customer: string }) => ({
-          data: ofCustomer(rows.checkouts, customer).toReversed().slice(0, 1),
-        }),
-      },
-    },
-    customers: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.customers, input, options),
-    },
-    invoiceItems: {
-      create: async (input: Record<string, unknown> & { invoice: string }, options?: Options) => {
-        if (get(rows.invoices, input.invoice).status !== "draft") {
-          throw new Error("This invoice is no longer editable");
-        }
-
-        return insert(rows.items, input, options);
-      },
-      list: ({ customer }: { customer: string }) => page(ofCustomer(rows.items, customer)),
-    },
-    invoices: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.invoices, { ...input, billing_reason: "manual", status: "draft" }, options),
-      finalizeInvoice: async (id: string, input: Record<string, unknown> = {}) =>
-        change(rows.invoices, id, { ...input, status: "open" }),
-      list: ({ customer }: { customer: string }) => page(ofCustomer(rows.invoices, customer)),
-      retrieve: async (id: string) => ({
-        ...get(rows.invoices, id),
-        lines: { data: rows.items.filter((item) => item.invoice === id) },
-      }),
-    },
-    paymentIntents: {
-      retrieve: async (id: string) => ({
-        latest_charge: { amount_refunded: sumRefunds(rows.refunds, id) },
-      }),
-    },
+    billingPortal,
+    checkout: makeCheckouts(rows.checkouts, insert),
+    customers: makeCustomers(rows.customers, insert),
+    events,
+    invoiceItems: makeInvoiceItems(rows, insert),
+    invoices: makeInvoices(rows, insert),
+    ...makeRefunds(rows.refunds, insert),
     prices: prices.client,
-    refunds: {
-      create: async (input: Record<string, unknown>, options?: Options) =>
-        insert(rows.refunds, input, options),
-    },
-    subscriptions: {
-      cancel: async (id: string) =>
-        change(rows.subscriptions, id, { ended_at: Date.now() / 1000, status: "canceled" }),
-      list: async ({ customer, status }: { customer: string; status: string }) => ({
-        data: ofCustomer(rows.subscriptions, customer).filter(
-          (row) => status === "all" || row.status === status,
-        ),
-      }),
-      retrieve: async (id: string) => get(rows.subscriptions, id),
-      update: async (id: string, data: Record<string, unknown>) =>
-        change(rows.subscriptions, id, data),
-    },
+    subscriptions: makeSubscriptions(rows, periodEnds),
   };
 
-  function addInvoice(customer: string, billingReason: string) {
-    return insert(rows.invoices, {
+  const { fail, failing } = makeFailures(rows);
+
+  const addInvoice = (customer: string, billingReason: string) =>
+    insert(rows.invoices, {
       billing_reason: billingReason,
       customer,
+      hosted_invoice_url: `https://invoice.stripe.test/${rows.invoices.length}`,
       payments: { data: [paidNow()] },
       status: "draft",
     });
+
+  /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
+  function renew(id: string) {
+    const start = periodEnds.get(id) ?? 0;
+
+    const {
+      billing_cycle_anchor: first,
+      customer,
+      default_payment_method: method,
+    } = get(rows.subscriptions, id);
+
+    const months =
+      monthsBetween(new Date(Number(first) * MS_PER_SECOND), new Date(start * MS_PER_SECOND)) + 1;
+
+    const end = monthAfter(Number(first), months);
+    const owner = typeof customer === "string" ? customer : "";
+    const invoice = addInvoice(owner, "subscription_cycle");
+
+    change(rows.invoices, invoice.id, {
+      ...toPlanInvoice({ from: start, to: end }, id),
+      default_payment_method: method,
+    });
+
+    periodEnds.set(id, end);
+
+    change(rows.subscriptions, id, {
+      items: { data: [{ current_period_end: end, current_period_start: start }] },
+      latest_invoice: invoice.id,
+    });
+
+    return invoice;
+  }
+
+  /** True when it did something. */
+  function turnClock(id: string): boolean {
+    const subscription = get(rows.subscriptions, id);
+    const turn = findTurn(subscription, periodEnds.get(id) ?? 0);
+
+    if (turn === "cancel") {
+      change(rows.subscriptions, id, { ended_at: subscription.cancel_at, status: "canceled" });
+    } else if (turn === "renew") {
+      renew(id);
+    }
+
+    return turn !== null;
   }
 
   return {
-    addSubscription({ aiPriceId, customer, organizationId, startsAt }: Plan) {
-      const start = Math.floor(startsAt.getTime() / 1000);
-
-      const subscription = insert(rows.subscriptions, {
-        cancel_at: null,
-        cancel_at_period_end: false,
-        canceled_at: null,
+    /** One on a page that was open since before anything here changed, and that nobody expired in time. */
+    addPaidCheckout: ({
+      customer,
+      openedAt = new Date(),
+      subscription,
+    }: {
+      customer: string;
+      openedAt?: Date;
+      subscription: string;
+    }) =>
+      insert(rows.checkouts, {
+        created: Math.floor(openedAt.getTime() / MS_PER_SECOND),
         customer,
-        ended_at: null,
-        items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
-        latest_invoice: addInvoice(customer, "subscription_create").id,
-        metadata: { kind: "company", organizationId, ...(aiPriceId && { aiPriceId }) },
-        status: "active",
-      });
+        status: "complete",
+        subscription,
+      }),
+    addSubscription({
+      aiPriceId,
+      customer,
+      organizationId,
+      startsAt,
+    }: {
+      /** What its checkout named; one from before checkouts did has none. */
+      aiPriceId?: string;
+      customer: string;
+      organizationId: string;
+      startsAt: Date;
+    }) {
+      const start = Math.floor(startsAt.getTime() / 1000);
+      const { id: invoice } = addInvoice(customer, "subscription_create");
+      change(rows.invoices, invoice, { status: "paid", status_transitions: { paid_at: start } });
 
-      periodEnds.set(subscription.id, start + MONTH);
+      const subscription = insert(
+        rows.subscriptions,
+        newSubscription({
+          aiPriceId,
+          customer,
+          invoice,
+          // Each is bought with a card of its own.
+          method: `pm_${rows.subscriptions.length + 1}`,
+          organizationId,
+          start,
+        }),
+      );
+
+      const month = { from: start, to: monthAfter(start, 1) };
+      change(rows.invoices, invoice, toPlanInvoice(month, subscription.id));
+      periodEnds.set(subscription.id, month.to);
       return subscription;
     },
-    client,
-    forgetKeys: () => answers.clear(),
-    prices,
-    /** The month turns: a new period and the renewal's draft, as Stripe leaves them for an hour. */
-    renew(id: string) {
-      const start = periodEnds.get(id) ?? 0;
-      const { customer } = get(rows.subscriptions, id);
-      const owner = typeof customer === "string" ? customer : "";
-      const invoice = addInvoice(owner, "subscription_cycle");
-      periodEnds.set(id, start + MONTH);
-
-      change(rows.subscriptions, id, {
-        items: { data: [{ current_period_end: start + MONTH, current_period_start: start }] },
-        latest_invoice: invoice.id,
-      });
-
-      return invoice;
+    client: {
+      ...client,
+      checkout: { sessions: failing(client.checkout.sessions) },
+      invoices: failing(client.invoices),
+      subscriptions: failing(client.subscriptions),
     },
+    /** The next calls about a customer go unanswered, or none does. */
+    fail,
+    forgetKeys,
+    prices,
+    renew,
+    ...pauses,
     rows,
     set: (list: keyof typeof rows, id: string, data: Record<string, unknown>) =>
       change(rows[list], id, data),
+    turnClock,
   };
 }
 
@@ -253,8 +309,17 @@ export function companyEvent(
   subscription: string,
 ): Stripe.Event {
   const details = { parent: { subscription_details: { subscription } }, subscription };
-  const event = { data: { object: { ...details, id: subscription, object } } };
+  const id = object === "invoice" ? undefined : subscription;
+  const event = { data: { object: { ...details, id, object } } };
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The handler reads the object fresh from Stripe, so an event needs nothing else.
+  return event as unknown as Stripe.Event;
+}
+
+/** One of ours, for the last bill of a plan that ended, names no plan. */
+export function ownInvoiceEvent(id: string): Stripe.Event {
+  const event = { data: { object: { id, object: "invoice", parent: null } } };
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The same.
   return event as unknown as Stripe.Event;
 }

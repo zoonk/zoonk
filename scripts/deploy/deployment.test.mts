@@ -306,6 +306,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-people-project/aliases": "zoonk-people-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-teams-project/aliases": "zoonk-teams-pr-42-zoonk.vercel.app",
     });
   });
 
@@ -479,6 +480,7 @@ describe("preview course cache access", () => {
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
+      TEAMS_APP_URL: "https://zoonk-teams-pr-42-zoonk.vercel.app",
     });
 
     expect(admin).not.toHaveProperty("NEWSLETTER_SIGNUP_SECRET");

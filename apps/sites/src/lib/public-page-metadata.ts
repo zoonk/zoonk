@@ -3,6 +3,8 @@ import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
+import { getPageAlternates } from "@zoonk/utils/page-alternates";
+import { SHARE_CARD_SIZE } from "@zoonk/utils/share-card";
 import { type Metadata } from "next";
 import { getSiteLanguages } from "./site";
 
@@ -45,37 +47,36 @@ export async function getPublicPageMetadata({
   const at = (language: string) =>
     `https://${site.canonicalHost}${getPathname({ href: paths?.[language] ?? path, locale: language })}`;
 
-  const canonical = at(!paths || paths[locale] ? locale : main);
+  const alternates = getPageAlternates({
+    at,
+    // A page shown in a language it isn't written in is found at the one it is.
+    locale: !paths || paths[locale] ? locale : main,
+    locales: languages,
+  });
 
   return {
     alternates: {
-      // A page shown in a language it isn't written in is found at the one it is.
-      canonical,
-      languages: {
-        ...Object.fromEntries(languages.map((language) => [language, at(language)])),
-        "x-default": at(main),
-      },
-      ...(hasText && { types: getMarkdownAlternate(canonical) }),
+      ...alternates,
+      ...(hasText && { types: getMarkdownAlternate(alternates.canonical) }),
     },
     description,
     openGraph: {
       description,
       images: [
         {
+          ...SHARE_CARD_SIZE,
           alt: site.name,
-          height: 630,
           url: getPathname({
             forcePrefix: true,
             href: { pathname: "/share-card", query: shared },
             locale,
           }),
-          width: 1200,
         },
       ],
       siteName: site.name,
       title,
       type: "website",
-      url: canonical,
+      url: alternates.canonical,
     },
     title: shown,
     twitter: { card: "summary_large_image" },

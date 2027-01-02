@@ -13,6 +13,7 @@ import {
   lessonRules,
   rowsNamedInChapter,
   rowsNamedInLesson,
+  teamsLessonRules,
   toLessonFields,
   toPrepared,
   toReaders,
@@ -122,6 +123,9 @@ export const chapterCreate = createHandler({
   row: newChapterRow,
   rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a team's course, and { courseId, title, lessons } at the end of one on the page, where a lesson is { title, screens } or { id }; Course.setChapters moves it. ${lessonRules}`,
   table: "library_chapters",
+  teams: {
+    rules: `create: { courseId, title, description, lessons } adds a chapter at the end of a course; Course.setChapters moves it. ${teamsLessonRules}`,
+  },
   toFields: ({ courseId, isPage, lessons, ...chapter }) =>
     isPage
       ? { courseId, ...toPageChapterFields({ ...chapter, lessons, toFields: toLessonFields }) }
@@ -214,6 +218,9 @@ export const lessonCreate = createHandler({
   row: newLessonRow,
   rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it, or takes in one the page has. On the page a lesson is { title, screens }: without screens it waits for Lesson.setScreens, and nobody sees it until then. ${lessonRules}`,
   table: "library_lessons",
+  teams: {
+    rules: `create: { chapterId, ...lesson } adds a lesson at the end of a chapter; Chapter.setLessons moves it. ${teamsLessonRules}`,
+  },
   toFields: ({ chapterId, isPage, ...row }) => {
     const { originalId, ...lesson } = toLessonFields(row);
     const { screens, title } = lesson;

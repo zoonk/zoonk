@@ -263,7 +263,7 @@ export function JobLines({
               >
                 <PlusIcon aria-hidden="true" className="size-4" />
                 {t({
-                  description: "Adds a line to a part of a job, such as a benefit.",
+                  description: "[job-line] Adds a line to a part of a job, such as a benefit.",
                   message: "Add a line",
                 })}
               </button>

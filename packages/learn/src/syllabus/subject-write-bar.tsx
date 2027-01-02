@@ -6,7 +6,6 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { ClockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { DETAIL_PRIMARY_CLASS } from "../_components/detail-page";
 import { EnterButton, EnterLink } from "../_components/enter-button";
 import { LearnLink } from "../learn-link";
 import { ChooseOnToday, ChooseOnTodayLink, useChoiceSentence } from "../writing/writing-choice";
@@ -142,9 +141,7 @@ export function WriteBottomBar({
     return (
       <BottomBar>
         <BottomBarActions ask={ask}>
-          <EnterLink className={DETAIL_PRIMARY_CLASS} href={essayHref(unfinished)} size="lg">
-            {t("Continue")}
-          </EnterLink>
+          <EnterLink href={essayHref(unfinished)}>{t("Continue")}</EnterLink>
         </BottomBarActions>
       </BottomBar>
     );
@@ -196,12 +193,7 @@ export function WriteBottomBar({
   return (
     <BottomBar note={choiceNote}>
       <BottomBarActions ask={ask}>
-        <EnterButton
-          busy={busy}
-          className={DETAIL_PRIMARY_CLASS}
-          onClick={() => start(findOpenTask(actions)?.taskKey)}
-          size="lg"
-        >
+        <EnterButton busy={busy} onClick={() => start(findOpenTask(actions)?.taskKey)}>
           {t("Write")}
         </EnterButton>
       </BottomBarActions>

@@ -175,6 +175,177 @@ msgctxt "Egy6OC"
 msgid "Undone"
 msgstr "取り消し済み"
 
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/use-draft-publish.ts
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "レッスンを更新しました"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "最後の練習は外せません。"
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "この画面はレッスンに必要です。"
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "元に戻す"
+
+#. Takes a screen out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "外す"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xinieF"
+msgid "Screen {number}: {words}"
+msgstr "画面{number}：{words}"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr "画面{number}"
+
+#. The last screen of a lesson: a map of what it taught.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "JnkeAS"
+msgid "What it taught"
+msgstr "学んだこと"
+
+#. Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "CpsQ0l"
+msgid "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}"
+msgstr "{count, plural, other {レッスンが更新されたため、加えた変更のうち#件がなくなりました。}}"
+
+#. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "S-McaH"
+msgid "“{words}” doesn’t fit on the picture. Say it in fewer words."
+msgstr "「{words}」は絵の中に収まりません。もっと短い言葉にしてください。"
+
+#. Throws away edits that aren't live yet.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "破棄"
+
+#. Puts an edit live on a company's page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "公開する"
+
+#. [navigation-action] Goes to a list's next page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "次へ"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "dBIHPQ"
+msgid "What the button says"
+msgstr "ボタンの文言"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "wvWY-O"
+msgid "One or two words"
+msgstr "1〜2語"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "uvhYq0"
+msgid "What came out"
+msgstr "出た結果"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr "やること"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "内容"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "タイトル"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "理由"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "Y3gdBy"
+msgid "What people see first"
+msgstr "最初に表示される絵"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "88ChWn"
+msgid "What comes out"
+msgstr "結果の絵"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "SzGUe4"
+msgid "{name}, not finished"
+msgstr "{name}（未完了）"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "画面"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "左にスクロールする"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "右にスクロールする"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/number-left.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "絵には{number}が表示されたままです。変更を依頼すると、新しい数字に合わせて描き直されます。"
+
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "RkzGRZ"
+msgid "Words on the picture"
+msgstr "絵の中の言葉"
+
+#. [picture-words] A button over words drawn on a lesson's picture, for somebody who edits the lesson. {words} is what they say.
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "DqCcpJ"
+msgid "Change “{words}” on the picture"
+msgstr "絵の中の「{words}」を変更"
+
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
@@ -334,39 +505,14 @@ msgid "Fill this in."
 msgstr "入力してください。"
 
 #: src/lesson/lesson-editor.tsx
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "画面"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
 msgstr "新しい画面"
 
 #: src/lesson/lesson-editor.tsx
-#: src/page-lesson/use-draft-publish.ts
-msgctxt "XPKvU_"
-msgid "The lesson is updated"
-msgstr "レッスンを更新しました"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "hO0-pA"
 msgid "Making the new pictures and audio. It takes a minute."
 msgstr "新しい画像と音声を作成しています。1分ほどかかります。"
-
-#. Throws away edits that aren't live yet.
-#: src/lesson/lesson-editor.tsx
-msgctxt "nmpevl"
-msgid "Discard"
-msgstr "破棄"
-
-#. Puts an edit live on a company's page.
-#: src/lesson/lesson-editor.tsx
-#: src/page-lesson/maker-bar.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "公開する"
 
 #: src/lesson/lesson-history.tsx
 msgctxt "jJ_VTG"
@@ -1304,21 +1450,6 @@ msgid "{name}, needs a picture"
 msgstr "{name}、画像が必要"
 
 #: src/page-lesson/lesson-strip.tsx
-msgctxt "SzGUe4"
-msgid "{name}, not finished"
-msgstr "{name}（未完了）"
-
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "jzFcrt"
-msgid "Scroll left"
-msgstr "左にスクロールする"
-
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "-lsh8v"
-msgid "Scroll right"
-msgstr "右にスクロールする"
-
-#: src/page-lesson/lesson-strip.tsx
 msgctxt "sI6Dzc"
 msgid "Where it leads"
 msgstr "リンク先"
@@ -1355,12 +1486,6 @@ msgstr "まだ保存されていません。引き続き保存を試みます。
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "完了"
-
-#. [navigation-action] Goes to a list's next page.
-#: src/page-lesson/maker-bar.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "次へ"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
@@ -1425,14 +1550,6 @@ msgstr "画像がない場合は、言葉で説明"
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "保存"
-
-#. Takes a screen out of a lesson.
-#: src/page-lesson/screen-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "取り除く"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1680,6 +1797,7 @@ msgctxt "_Sabix"
 msgid "Answer {place} is right"
 msgstr "選択肢{place}が正解"
 
+#. [answer-number] One of the answers to a question, by its number.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
@@ -2544,15 +2662,15 @@ msgctxt "ev0bTC"
 msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
 msgstr "YouTube、Vimeo、Wistia、Loom、Muxの動画URLを貼り付ける"
 
-#. The moment of a video where the part a lesson plays starts.
+#. [video-moment] The moment of a video where the part a lesson plays starts.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "9tuudg"
+msgctxt "videoStartsAt"
 msgid "Starts at"
 msgstr "開始位置"
 
-#. The moment of a video where the part a lesson plays ends.
+#. [video-moment] The moment of a video where the part a lesson plays ends.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "5Vrzee"
+msgctxt "videoEndsAt"
 msgid "Ends at"
 msgstr "終了位置"
 
@@ -2585,9 +2703,9 @@ msgctxt "4ziD1v"
 msgid "Has a due date"
 msgstr "支払期限あり"
 
-#. Example of a name for the wrong one of two pictures of an invoice.
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
-msgctxt "065UXh"
+msgctxt "undatedPicture"
 msgid "No date"
 msgstr "日付なし"
 
@@ -2603,15 +2721,33 @@ msgctxt "Y-XZ7R"
 msgid "Back to editing"
 msgstr "編集に戻る"
 
+#. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
+#: src/preview/edit-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "編集"
+
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
-msgctxt "yj7u7v"
-msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
-msgstr "この画面について何でも質問できます。このプレビューで答えられるのは、あらかじめ用意された回答だけです。"
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "アカウントがあれば、この画面について何でも質問できます。"
 
 #: src/preview/preview-player.tsx
-msgctxt "6RyVvp"
-msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
-msgstr "学習者の答えは答え合わせされます。このプレビューでは、書いたり話したりした答えの答え合わせはできません。"
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "利用者はこの画面について何でも質問できます。このプレビューで見られるのは、あらかじめ用意された回答だけです。"
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "こちらの解答と比べてみましょう"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "利用者の解答は答え合わせが行われます。このプレビューでは、書いた内容や話した内容の答え合わせはできません。"
 
 #: src/preview/try-lesson.tsx
 msgctxt "9mR7Kq"

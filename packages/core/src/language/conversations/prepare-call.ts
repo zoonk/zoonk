@@ -12,9 +12,9 @@ import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { type UsageDecision } from "../../entitlements/contract";
 import { getExamPrepAccess } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { areLiveCallsAvailable } from "../../live-calls/_utils/live-call-providers";
 import { findCallStartLimit } from "../exam-speaking/_utils/exam-speaking-setup";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
-import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { personalGoal } from "./_utils/practice-source";
 import { resolveCallPage } from "./_utils/resolve-call-page";
 import { scopeCall } from "./_utils/site-call";
@@ -77,6 +77,7 @@ async function saveSituation({
       generated: true,
       kind: "conversation",
       now,
+      subject: { goalId },
       targetId: draft.id,
       transaction,
       viewer,
@@ -93,7 +94,7 @@ async function saveSituation({
 }
 
 export async function prepareCall(source: CallPreparation): Promise<Preparation> {
-  const viewer = await getEntitlementViewer();
+  const viewer = await getEntitlementViewer({ goalId: source.goalId });
 
   if (!viewer) {
     return { status: "unauthorized" };
@@ -115,7 +116,9 @@ export async function prepareCall(source: CallPreparation): Promise<Preparation>
 
   // New situations claim their budget in saveSituation. A retry can rejoin that work at the limit.
   const limit =
-    input.kind === "personal" && !viewer.isGuest ? null : await findCallStartLimit(viewer);
+    input.kind === "personal" && !viewer.isGuest
+      ? null
+      : await findCallStartLimit({ subject: { goalId: input.goalId }, viewer });
 
   if (limit) {
     return { limit, status: "limitReached" };

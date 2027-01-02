@@ -25,7 +25,7 @@ import {
   TextIcon,
 } from "lucide-react";
 import { useExtracted, useFormatter } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useCurrentInView } from "../lesson/use-current-in-view";
 import { WHOLE } from "./areas";
 import { type LessonPictures } from "./use-pictures";
 import { useScreenName } from "./use-screen-words";
@@ -134,13 +134,7 @@ function Tile({
   const t = useExtracted();
   const format = useFormatter();
   const { isDragging, listeners } = useTileDrag();
-  const tile = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (isCurrent) {
-      tile.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
-  }, [isCurrent]);
+  const tile = useCurrentInView(isCurrent);
 
   const counted = reach
     ? t({

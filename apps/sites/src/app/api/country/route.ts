@@ -1,1 +1,1 @@
-export { GET } from "@zoonk/learner-web/api/country-route";
+export { GET } from "@zoonk/usage-data/country-route";

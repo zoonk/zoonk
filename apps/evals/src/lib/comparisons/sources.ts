@@ -1,4 +1,5 @@
 import { type TaskId } from "@zoonk/ai/provider-options";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 import {
   type Projection,
@@ -14,7 +15,7 @@ import { loadModelOutputs } from "../output-loader";
 import { PRICES } from "../prices";
 import { runsOnSeat } from "../seats/seat-route";
 import { type OutputEntry, type RegisteredTask, SEAT_TIER } from "../types";
-import { hash, hashJson } from "./identity";
+import { hashJson } from "./identity";
 import { type Comparison, type Variant, identifier, type runSchema, side } from "./schemas";
 import { loadComparison } from "./storage";
 
@@ -39,7 +40,7 @@ export function variantFor({
 }) {
   return {
     ...variantSettings({ generation, modelId }),
-    systemPromptHash: entry.initialPromptHashes?.system ?? hash(entry.systemPrompt),
+    systemPromptHash: entry.initialPromptHashes?.system ?? sha256(entry.systemPrompt),
   };
 }
 
@@ -122,7 +123,7 @@ async function legacySlotRefresher({
 
   const byHash = new Map(
     (saved?.outputs ?? []).map((entry) => [
-      model.kind === "image" ? evalImageDigest(imagePathFor(entry.output)) : hash(entry.output),
+      model.kind === "image" ? evalImageDigest(imagePathFor(entry.output)) : sha256(entry.output),
       entry,
     ]),
   );
@@ -260,7 +261,7 @@ const imagePathSchema = z.object({ imagePath: z.string() });
 const imagePathFor = (output: string) => imagePathSchema.parse(JSON.parse(output)).imagePath;
 
 export function promptHashFor(entry: OutputEntry) {
-  return entry.initialPromptHashes?.user ?? hash(entry.userPrompt);
+  return entry.initialPromptHashes?.user ?? sha256(entry.userPrompt);
 }
 
 export async function readRunOutput(output: string, image: boolean) {
@@ -278,7 +279,7 @@ async function savedImage(output: string): Promise<{ output: Buffer } | { reason
   try {
     const bytes = Buffer.from(await readEvalImage(imagePath));
 
-    return hash(bytes) === digest
+    return sha256(bytes) === digest
       ? { output: bytes }
       : { reason: "Saved image no longer matches its generation digest." };
   } catch (error) {
@@ -320,7 +321,7 @@ async function savedArtifact({
     slot: {
       costUsd,
       durationMs: entry.duration,
-      hash: hash(captured.output),
+      hash: sha256(captured.output),
       ...(image ? { mediaType: "image/webp" as const } : {}),
       reasoning: entry.generation?.reasoning,
       systemPromptHash: variant.systemPromptHash,

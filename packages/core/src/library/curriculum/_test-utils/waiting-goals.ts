@@ -4,6 +4,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { type skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { generatedProvenance } from "../../../_test-utils/generated-provenance";
 import { createGoalPath } from "../../../plans/create-goal-plan";
 import { uniqueWord } from "../../identity/_test-utils/identity-mocks";
@@ -24,10 +25,7 @@ export async function waitingGoal(...skills: Skill[]) {
   const plan = foundRow(
     await db
       .insert(tables.plans)
-      .values({
-        goalId: goal.id,
-        settings: { startDate: WAITING_START.toISOString().slice(0, 10) },
-      })
+      .values({ goalId: goal.id, settings: { startDate: toIsoDay(WAITING_START) } })
       .returning(),
   );
 

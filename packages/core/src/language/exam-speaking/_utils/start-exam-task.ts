@@ -2,8 +2,8 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type AllowanceLimit } from "../../../entitlements/contract";
+import { areLiveCallsAvailable } from "../../../live-calls/_utils/live-call-providers";
 import { saveDayBeforeActivity } from "../../../sessions/save-day-before-activity";
-import { areLiveCallsAvailable } from "../../conversations/_utils/live-call-providers";
 import { type PreparingCall } from "../../conversations/call-writing-contract";
 import { type SpeakingFormat, type SpeakingTaskFormat } from "../speaking-format";
 import { getSpeakingTask } from "../speaking-formats";
@@ -81,7 +81,7 @@ export async function startExamTask({
     return { status: "notFound" };
   }
 
-  if (!(await hasSpeakingAccess())) {
+  if (!(await hasSpeakingAccess(goalId))) {
     return { status: "plusRequired" };
   }
 
@@ -89,7 +89,7 @@ export async function startExamTask({
     return { status: "callsPaused" };
   }
 
-  const usedUp = await findCallStartLimit();
+  const usedUp = await findCallStartLimit({ subject: { goalId } });
 
   if (usedUp) {
     return { limit: usedUp, status: "limitReached" };

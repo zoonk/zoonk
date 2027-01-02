@@ -28,6 +28,10 @@ export const FIRST_LEVEL: CourseLevel = "beginner";
 export const lessonRules =
   "Each lesson is { title, description, canDo?, ideas?, screens? }. With screens it's ready once approved, and writing it costs nothing. Without them, Zoonk's AI writes it when the first person reaches it, on the company's bill.";
 
+/** A company that trains its people reads every lesson before anybody gets the course. */
+export const teamsLessonRules =
+  "Each lesson is { title, description, canDo?, ideas?, screens? }. Send its screens, and writing it costs nothing: describe_changes with guide: lesson says how. Without them, nobody can say yes to the course until a person there has Zoonk write them, on the company's bill.";
+
 export const outlineTitle = z.string().trim().min(1).max(MAX_TITLE);
 export const outlineText = z.string().trim().min(1).max(MAX_TEXT);
 

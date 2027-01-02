@@ -5,7 +5,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useAlreadyKnownWords } from "../_components/already-known-words";
-import { LineDrawings } from "../_components/lesson-icon";
+import { LineDrawings } from "../_components/lesson-icon-drawing";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
   LIST_ROW_CLASS,

@@ -7,7 +7,7 @@ import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -51,23 +51,24 @@ async function Problems({ searchParams }: Pick<Props, "searchParams">) {
 export default async function ProblemsPage({ searchParams }: Props) {
   const t = await getExtracted();
 
+  const title = t({
+    description:
+      "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
+    id: "askedQuestions",
+    message: "Questions",
+  });
+
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <TicketsLink />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage title={title}>
+          <RowsSkeleton />
+        </DashboardRootPage>
       }
-      title={t({
-        description:
-          "[asked-questions] What people sent a company from its page, as a page of its dashboard.",
-        id: "askedQuestions",
-        message: "Questions",
-      })}
     >
-      <Suspense fallback={<RowsSkeleton />}>
+      <DashboardRootPage action={<TicketsLink />} title={title}>
         <Problems searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

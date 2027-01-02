@@ -35,8 +35,9 @@ export const ROOT_ENTRIES = new Set([
   "vitest.config.mts",
 ]);
 
+/** Whole words: a catalog's message ids are random and may start like one. */
 const TASK_IDENTIFIER =
-  "(^|[^[:alnum:]_])(FS-D[0-9]+|RV[0-9]{2,}|FIXES-[0-9]+|cw[/]fx-[[:alnum:]_/-]*)";
+  "(^|[^[:alnum:]_])((FS-D[0-9]+|RV[0-9]{2,}|FIXES-[0-9]+)([^[:alnum:]_]|$)|cw[/]fx-[[:alnum:]_/-]*)";
 
 export function committedSourceProblems(root: string): string[] {
   const options = { cwd: root, encoding: "utf8" } as const;

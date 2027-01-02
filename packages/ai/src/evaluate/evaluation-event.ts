@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type AiGenerationContext } from "../provenance/ai-generation-event";
 import { type TaskProvenance } from "../provenance/task-provenance";
 import { type EvaluationRunAnswer, type EvaluationRunRecord } from "./evaluation-run-sink";
@@ -36,7 +36,7 @@ export function toEvaluationRunRecord({
     distinctId: analytics.distinctId,
     goalId: analytics.goalId,
     input: keepInput && ownedInput ? input : null,
-    inputHash: createHash("sha256").update(state).digest("hex"),
+    inputHash: sha256(state),
     latencyMs: provenance.latencyMs,
     model: provenance.model,
     promptVersion: provenance.promptVersion,

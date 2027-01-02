@@ -16,6 +16,9 @@ const FIRST_FIELD =
  * A panel opens on its first field, else on itself, never on its ✕ or Cancel: Enter there would
  * press that button instead of the panel's main action. `opensOnField: false` is for a panel opened
  * to show something first, whose field comes second. Put the returned `ref` on the popup.
+ *
+ * It focuses the field itself: Base UI would scroll to it, and Safari keeps the panel there once
+ * more arrives over the field.
  */
 export function useOpeningFocus<Popup extends HTMLElement>({
   initialFocus,
@@ -29,10 +32,16 @@ export function useOpeningFocus<Popup extends HTMLElement>({
   return {
     initialFocus:
       initialFocus ??
-      (() =>
-        (opensOnField && ref.current?.querySelector<HTMLElement>(FIRST_FIELD)) ||
-        ref.current ||
-        true),
+      (() => {
+        const field = opensOnField && ref.current?.querySelector<HTMLElement>(FIRST_FIELD);
+
+        if (!field) {
+          return ref.current ?? true;
+        }
+
+        field.focus({ preventScroll: true });
+        return false;
+      }),
     ref,
   };
 }

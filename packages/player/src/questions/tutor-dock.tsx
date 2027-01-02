@@ -27,24 +27,20 @@ import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy-context";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
+import { useTutorWords } from "./use-tutor-words";
 
 function useComposerLabel({ context, identity }: TutorBuddy): string {
-  const t = useExtracted();
-  const { name } = identity;
+  const words = useTutorWords(identity);
 
   if (isAboutCheckedAnswer(context)) {
-    return t("Ask {name} about your answer", { name });
+    return words.askAboutAnswer;
   }
 
-  if (context.kind === "item") {
-    return t("Ask {name} about this question", { name });
-  }
-
-  return t("Ask {name} about this screen", { name });
+  return context.kind === "item" ? words.askAboutQuestion : words.askAboutScreen;
 }
 
 function DockComposer({ buddy }: { buddy: TutorBuddy }) {
-  const t = useExtracted();
+  const { ask } = useTutorWords(buddy.identity);
   const controller = useLessonQuestionController();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const label = useComposerLabel(buddy);
@@ -77,7 +73,7 @@ function DockComposer({ buddy }: { buddy: TutorBuddy }) {
       controller={dockController}
       inputRef={inputRef}
       label={label}
-      placeholder={t("Ask {name}", { name: buddy.identity.name })}
+      placeholder={ask}
     />
   );
 }
@@ -118,6 +114,7 @@ function useDockSuggestions(buddy: TutorBuddy): OfferedSuggestion[] {
 
 function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
   const t = useExtracted();
+  const { questions } = useTutorWords(buddy.identity);
 
   const back = () => {
     buddy.close();
@@ -126,7 +123,7 @@ function DockedConversation({ buddy }: { buddy: TutorBuddy }) {
 
   return (
     <section
-      aria-label={t("Questions to {name}", { name: buddy.identity.name })}
+      aria-label={questions}
       className={cn(
         "bg-background with-aside:top-(--task-top) with-aside:bottom-(--task-aside-inset) with-aside:z-40 with-aside:flex with-aside:flex-col hidden",
         TASK_ASIDE_PLACE_CLASS,
@@ -264,34 +261,26 @@ export function TutorConversationLink({ fallback = null }: { fallback?: React.Re
  * One size in every state, so a miss never resizes the main action beside it. On a phone it's the
  * icon alone, leaving the row's room to the main action.
  */
-export function TutorAskButton({
+export function TutorAskButton(props: Omit<React.ComponentProps<typeof AskButton>, "buddy">) {
+  const buddy = useTutorBuddy();
+  return buddy && <AskButton buddy={buddy} {...props} />;
+}
+
+function AskButton({
+  buddy,
   offers = false,
   onOpen,
 }: {
+  buddy: TutorBuddy;
   /** The learner looks stuck here. Once they've opened the buddy on this screen, they know. */
   offers?: boolean;
   onOpen?: (offered: boolean) => void;
 }) {
   const t = useExtracted();
-  const buddy = useTutorBuddy();
   const descriptionId = useId();
-
-  if (!buddy) {
-    return null;
-  }
-
-  const { name } = buddy.identity;
+  const words = useTutorWords(buddy.identity);
+  const { isHelp, name } = buddy.identity;
   const isOffering = offers && !buddy.consulted;
-  const ask = t("Ask {name}", { name });
-
-  const label = isOffering
-    ? t({
-        description:
-          "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. {name} is the buddy's name.",
-        message: "Ask {name}. {name} can explain this another way.",
-        values: { name },
-      })
-    : ask;
 
   const open = () => {
     onOpen?.(isOffering);
@@ -302,7 +291,7 @@ export function TutorAskButton({
     <>
       <Tooltip>
         <TooltipTrigger
-          aria-describedby={descriptionId}
+          aria-describedby={isHelp ? undefined : descriptionId}
           onClick={open}
           render={
             <Button
@@ -318,16 +307,20 @@ export function TutorAskButton({
           }
         >
           <MessageCircleQuestionMarkIcon aria-hidden="true" />
-          <span className="max-lg:hidden">{t("Ask")}</span>
-          <span className="sr-only lg:hidden">{ask}</span>
+          <span className="max-lg:hidden">{isHelp ? words.button : t("Ask")}</span>
+          <span className="sr-only lg:hidden">{words.button}</span>
         </TooltipTrigger>
-        <span className="sr-only max-lg:hidden" id={descriptionId}>
-          {name}
-        </span>
-        <TooltipContent>{label}</TooltipContent>
+        {!isHelp && (
+          <span className="sr-only max-lg:hidden" id={descriptionId}>
+            {name}
+          </span>
+        )}
+        <TooltipContent>
+          {isOffering ? [words.button, words.another].join(". ") : words.button}
+        </TooltipContent>
       </Tooltip>
       <span className="with-aside:hidden sr-only" role="status">
-        {isOffering && t("{name} can explain this another way.", { name })}
+        {isOffering && words.another}
       </span>
     </>
   );

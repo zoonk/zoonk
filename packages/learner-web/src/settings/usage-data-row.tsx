@@ -1,12 +1,13 @@
 "use client";
 
 import { UsageDataSetting } from "@zoonk/learn/privacy/usage-data-setting";
-import { notifyUsageDataChoice } from "../lib/usage-data/usage-data-choice";
+import { rememberUsageDataChoice } from "@zoonk/usage-data/browser-usage-data";
 import { setShareUsageDataAction } from "./usage-data-actions";
 
 async function saveShare(share: boolean): Promise<boolean> {
   const saved = await setShareUsageDataAction(share);
-  notifyUsageDataChoice();
+  // The server set it for this site alone.
+  await rememberUsageDataChoice(share);
   return saved;
 }
 

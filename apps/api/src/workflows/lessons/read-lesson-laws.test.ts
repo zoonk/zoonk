@@ -285,6 +285,8 @@ describe(readLessonLaws, () => {
         }),
     );
 
+    // The first one's lookup goes on until the other asks too, however late it reads that nobody has looked yet.
+
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
       const token = options?.hook?.token ?? "";
       const holder = holders.get(token);

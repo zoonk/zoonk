@@ -281,11 +281,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "目標「{arg1}」をアーカイブしますか？"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1}分"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -560,12 +555,6 @@ msgctxt "9ST94a"
 msgid "The question didn’t load"
 msgstr "問題を読み込めませんでした"
 
-#. VoiceOver description of a rhythm's grid
-#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
-msgctxt "9T_mvN"
-msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
-msgstr "全{count, plural, other {{arg1}ステップ}}で、{arg2}ステップごとに拍があるリズムです。拍ごとに鳴るクリック音を聞きながら、ステップ{arg3}をタップします。"
-
 #. A map that failed to load
 msgctxt "9UO6YC"
 msgid "We couldn’t reach the server."
@@ -637,10 +626,6 @@ msgstr "{arg1}に分類されます"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "どんな場面を先に練習すればよいかがわかります。"
-
-msgctxt "A_3CZc"
-msgid "Start free"
-msgstr "無料で始める"
 
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
@@ -841,11 +826,6 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1}（聞こえませんでした）"
 
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "勤務先のメールアドレス"
-
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
@@ -899,6 +879,12 @@ msgstr "コースを読み込めません"
 msgctxt "HP-dme"
 msgid "This Google Play subscription belongs to another Zoonk account. Log in to that account to use it."
 msgstr "このGoogle Playのサブスクリプションは、別のZoonkアカウントのものです。利用するには、そのアカウントでログインしてください。"
+
+#. VoiceOver description of a rhythm's grid
+#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
+msgctxt "HW0G5P"
+msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
+msgstr "全{count, plural, other {{arg1}ステップ}}で、{arg2}ステップごとに拍があるリズムです。拍ごとに鳴るクリック音を聞きながら、ステップ{arg3}をタップします。"
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1520,11 +1506,6 @@ msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "削除しています…"
 
-#. VoiceOver in Explain: what the wrong step of a worked answer should say
-msgctxt "UE6nkS"
-msgid "Corrected: {arg1}"
-msgstr "修正後：{arg1}"
-
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonkに接続できませんでした。通信状況を確認して、もう一度お試しください。"
@@ -1654,11 +1635,6 @@ msgstr "問い合わせる"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}："
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "日付"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1802,12 +1778,6 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "楽譜を表示できませんでした。"
 
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "証明書"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
 msgid "Red {arg1}"
@@ -1880,10 +1850,6 @@ msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "忘れかけ"
 
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "コースを開く"
-
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"
 msgid "Current line"
@@ -1927,11 +1893,6 @@ msgstr "送信できませんでした。回答はそのまま残っています
 msgctxt "b-v8iG"
 msgid "{arg1} comes later in your plan."
 msgstr "{arg1}は学習計画の後半にあります。"
-
-#. [goal-status] The conversation goal has yet to be met.
-msgctxt "b01GSR"
-msgid "Not yet"
-msgstr "まだ"
 
 #. VoiceOver: a result row the answer shouldn't have
 msgctxt "b48W-W"

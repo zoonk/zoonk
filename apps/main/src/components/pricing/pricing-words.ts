@@ -8,7 +8,7 @@ export async function getPlanSummaries(locale?: string) {
 
   return {
     free: {
-      name: t("Free"),
+      name: t({ description: "[plan-name] The free plan's name.", message: "Free" }),
       summary: t(
         "{goals, plural, one {# goal} other {# goals}} · {lessons, plural, one {# lesson} other {# lessons}} a month",
         { goals: limits.activeGoals ?? 0, lessons: limits.lessonsPer30Days ?? 0 },

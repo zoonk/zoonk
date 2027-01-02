@@ -5,9 +5,9 @@ import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { type TeamProduct } from "@zoonk/core/brands/products/team-products";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
-import { DashboardChildPage } from "../dashboard-page";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { PageLanguages } from "../your-page/page-languages";
@@ -72,7 +72,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
     isTheirs(field) && { onTake: () => takeTheirs(field), words: said[field] };
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={<RemoveProduct courseCount={courseCount} id={product.id} />}
       back={{ href: "/dashboard/products", label: t("Products") }}
       bar={
@@ -85,7 +85,6 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
                 className="w-full lg:w-auto"
                 disabled={!isComplete}
                 form={FORM_ID}
-                size="lg"
                 type="submit"
               >
                 {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
@@ -94,7 +93,6 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           </BottomBar>
         )
       }
-      className="gap-10"
       measure="column"
       title={<span className="wrap-anywhere">{product.name}</span>}
     >
@@ -144,6 +142,6 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           />
         </fieldset>
       </form>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

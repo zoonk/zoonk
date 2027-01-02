@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tutor_your_buddy">Your buddy</string>
+    <!-- [buddy] Opens the chat with the learner's buddy. -->
     <string name="tutor_ask">Ask %1$s</string>
     <!-- The button that opens the buddy's chat before the buddy's name is known. -->
     <string name="tutor_ask_for_help">Ask for help</string>

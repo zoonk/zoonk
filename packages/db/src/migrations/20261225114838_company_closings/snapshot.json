@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ee35019b-572c-4b9c-87a0-9f6e961d03c9",
+  "prevIds": ["d70a4630-519b-4c47-a015-fffeaa275e8c"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_companies", "closings"],
+      "writes": [
+        "s|col|public.teams_companies.closings",
+        "n|col|public.teams_companies.closings",
+        "e|col|public.teams_companies.closings"
+      ],
+      "reads": ["n|tbl|public.teams_companies", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_companies",
+        "name": "closings",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

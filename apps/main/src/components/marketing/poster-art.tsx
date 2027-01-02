@@ -1,6 +1,6 @@
 import { type CastName } from "@/lib/public/cast";
-import { getPieceShots } from "@/lib/public/piece-shots";
 import { type PieceName } from "@/lib/public/pieces";
+import pieces from "@/lib/public/pieces.json";
 import { type Art, type PropName, getArtSrc } from "@/lib/public/tones";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -10,6 +10,7 @@ import {
   type Placed,
   PosterBody,
   Shot,
+  findShots,
   posterProps,
 } from "@zoonk/ui/components/poster";
 import { getExtracted } from "next-intl/server";
@@ -20,7 +21,7 @@ export async function Piece({
   name,
   ...props
 }: Omit<ComponentProps<typeof Shot>, "shots"> & { name: PieceName }) {
-  return <Shot shots={getPieceShots({ locale: await getAppLocale(), name })} {...props} />;
+  return <Shot shots={findShots(pieces, { locale: await getAppLocale(), name })} {...props} />;
 }
 
 export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {

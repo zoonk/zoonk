@@ -1,0 +1,1 @@
+ALTER TABLE "teams_people" ADD COLUMN "law_groups" text[] DEFAULT '{}'::text[] NOT NULL;
