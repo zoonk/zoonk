@@ -97,7 +97,7 @@ internal fun OneAppCard() {
                         }
                     }
                 }
-                Text(NAME, style = drawnText(2.0, FontWeight.SemiBold, line = 2.5))
+                Text(stringResource(R.string.app_name), style = drawnText(2.0, FontWeight.SemiBold, line = 2.5))
             }
             Box(
                 Modifier
@@ -125,7 +125,6 @@ private fun Drawn(
 
 private const val FOLDER_SCALE = 0.65f
 private const val APP_SCALE = 0.67f
-private const val NAME = "Zoonk"
 private val ICON_BLUES = listOf(Color(0xFF133BF1), Color(0xFF2156FF), Color(0xFF3573F3))
 
 private val APPS =
