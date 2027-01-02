@@ -71,7 +71,7 @@ private val REVISION = UUID.fromString("00000000-0000-4000-8000-0000000000d2")
 /** The same lesson, given in every assignment. */
 private fun given(
     assignmentId: UUID,
-    steps: List<LessonStep> = listOf(checkStep(QUESTION), explanationStep(READING)),
+    steps: List<LessonStep>,
 ) = GivenLesson(
     assignmentId = assignmentId,
     classSubjectId = UUID(0, 1),
@@ -96,6 +96,7 @@ private fun workOf(assignmentId: UUID) = UUID(1, assignmentId.leastSignificantBi
 
 private class FakeGivenLessons : GivenLessonApi {
     var isOffline = false
+    var steps = listOf(checkStep(QUESTION), explanationStep(READING))
 
     /** Holds a start on its way until it's completed. */
     var line: CompletableDeferred<Unit>? = null
@@ -111,7 +112,7 @@ private class FakeGivenLessons : GivenLessonApi {
         assignmentId: UUID,
     ): GivenLesson {
         reach()
-        return given(assignmentId)
+        return given(assignmentId, steps)
     }
 
     override suspend fun start(
@@ -180,11 +181,11 @@ class SchoolLessonViewModelTest {
     private fun TestScope.open(
         assignmentId: UUID,
         drafts: DraftStore,
-        given: GivenLesson = given(assignmentId),
     ): SchoolLessonViewModel {
         val cache = AppCache(session, backgroundScope)
         val students = StudentStore(SchoolsClients("http://localhost/".toHttpUrl(), OkHttpClient()), cache)
         val lessons = GivenLessonStore(api, cache)
+        val given = given(assignmentId, api.steps)
         return SchoolLessonViewModel(given, lessons, students, cache, session, TodayChoices(drafts), drafts, SavedStateHandle()).also {
             it.open(given.lesson)
             runCurrent()
@@ -243,7 +244,8 @@ class SchoolLessonViewModelTest {
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
             drafts.follow { DraftsChange("ana") }
             api.isOffline = true
-            val lesson = open(HOMEWORK, drafts, given(HOMEWORK, listOf(spokenStep(LINE), explanationStep(READING))))
+            api.steps = listOf(spokenStep(LINE), explanationStep(READING))
+            val lesson = open(HOMEWORK, drafts)
 
             assertEquals(GradeOutcome.Unheard, lesson.gradeSpoken(LINE, VoiceRecording(byteArrayOf(1), 1_000)))
             assertEquals(LessonPhase.Feedback, lesson.shown.phase)
@@ -263,7 +265,8 @@ class SchoolLessonViewModelTest {
         runTest(dispatcher) {
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
             drafts.follow { DraftsChange("ana") }
-            val lesson = open(HOMEWORK, drafts, given(HOMEWORK, listOf(talkStep(LINE), explanationStep(READING))))
+            api.steps = listOf(talkStep(LINE), explanationStep(READING))
+            val lesson = open(HOMEWORK, drafts)
             val ask = { action: PracticeAction -> async { lesson.submitPractice(LINE, action, null, null, helped = false) } }
 
             val prepared = ask(PracticeAction.PREPARE)

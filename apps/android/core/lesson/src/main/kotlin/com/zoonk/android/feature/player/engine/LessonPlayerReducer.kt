@@ -417,7 +417,10 @@ private fun LessonPlayerState.startRun(
         val protected = action.workedStepIds + listOfNotNull(currentStep?.id)
         return started.fillUntouched(answers, action.workedStepIds, now).restorePlace(action.place, protected)
     }
-    val showsTheRun = missedTry == null && action.place == null && resumedPlace == null && firstVerdicts == runVerdicts(answers)
+    // An answer that counts neither way has no verdict to compare, so only placing the run again shows it.
+    val showsTheRun =
+        answers.all { it.result.checked } && missedTry == null && action.place == null && resumedPlace == null &&
+            firstVerdicts == runVerdicts(answers)
     if (showsTheRun && phase != LessonPhase.Completed) {
         return started.fillUntouched(answers, action.workedStepIds, now)
     }
