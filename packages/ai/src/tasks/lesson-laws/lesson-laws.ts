@@ -1,5 +1,6 @@
 import "server-only";
 import { normalizeString } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, taskServiceTier } from "../../provider-options";
@@ -11,14 +12,13 @@ import { normalizeResearchPlan, toDomain } from "../research/research-plan";
 import promptTemplate from "./lesson-laws.prompt.md";
 
 /**
- * In its eval, Luna scored as well as Terra for far less. Haiku 5.5 missed an article, and Flash
- * Lite filed Lei 9.784's impedimento articles under Lei 8.112, which would fetch the wrong law.
+ * In its eval, Luna scored as well as Terra for far less. Flash Lite filed Lei 9.784's impedimento
+ * rules under Lei 8.112, which would fetch the wrong law.
  */
 const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 
 const MAX_LAWS = 3;
-const MAX_ARTICLES = 8;
 const MAX_GUIDELINES = 2;
 const MAX_GUIDELINE_DOMAINS = 5;
 const MAX_GUIDELINE_QUERIES = 4;
@@ -26,7 +26,6 @@ const MAX_GUIDELINE_TERMS = 5;
 const MAX_PASSAGE_TERMS = 8;
 
 const lawSchema = z.object({
-  articles: z.array(z.string()),
   country: z.string(),
   language: z.string(),
   name: z.string(),
@@ -49,8 +48,7 @@ const schema = z.object({ guidelines: z.array(guidelineSchema), laws: z.array(la
 
 /**
  * `country` is ISO 3166-1 alpha-2 ("EU" for European Union law) and `language` is the official
- * text's, not the lesson's. `articles` only select which parts of the text a lesson reads; they
- * are never cited.
+ * text's, not the lesson's.
  */
 export type LessonLaw = z.infer<typeof lawSchema>;
 
@@ -93,46 +91,12 @@ function buildUserPrompt(params: LessonLawsParams): string {
   ].join("\n");
 }
 
-const ARTICLE_WORD = /^(?:art(?:igo|ículo|icle|ikel)?s?|sec(?:tion)?s?|s|§+)\.?\s*/iu;
-const ORDINAL_MARK = /\.?[º°ª]$/u;
-
-/** "Art. 5º, LXVIII", "§ 622" and "s. 4" read as articles "5", "622" and "4". */
-export function toArticleNumber(article: string): string {
-  const [number = ""] = article.trim().replace(ARTICLE_WORD, "").split(",");
-
-  return number.trim().replace(ORDINAL_MARK, "");
-}
-
-function toArticleNumbers(articles: readonly string[]): string[] {
-  const numbers = articles.map((article) => toArticleNumber(article)).filter(Boolean);
-
-  return [...new Set(numbers)].slice(0, MAX_ARTICLES);
-}
-
 function normalizeLaw(law: LessonLaw): LessonLaw {
-  return normalizeResearchPlan({
-    ...law,
-    articles: toArticleNumbers(law.articles),
-    name: law.name.trim(),
-  });
+  return normalizeResearchPlan({ ...law, name: law.name.trim() });
 }
 
 function getLawKey(law: LessonLaw): string {
   return [law.country, law.language, normalizeString(law.name)].join(":");
-}
-
-/** A law written twice, each time with other articles, is one law with all of them. */
-function mergeRepeatedLaws(laws: readonly LessonLaw[]): LessonLaw[] {
-  return [...Map.groupBy(laws, (law) => getLawKey(law)).values()].flatMap(([first, ...repeats]) =>
-    first
-      ? [
-          {
-            ...first,
-            articles: toArticleNumbers([first, ...repeats].flatMap((law) => law.articles)),
-          },
-        ]
-      : [],
-  );
 }
 
 export const YEAR = /\b(?:19|20)\d{2}\b/gu;
@@ -228,8 +192,9 @@ export async function generateLessonLaws(params: LessonLawsParams) {
     userPrompt,
   });
 
-  const laws = mergeRepeatedLaws(
+  const laws = uniqueBy(
     result.output.laws.map((law) => normalizeLaw(law)).filter((law) => law.name),
+    (law) => getLawKey(law),
   ).slice(0, MAX_LAWS);
 
   const guidelines = mergeRepeatedGuidelines(

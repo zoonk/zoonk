@@ -3,6 +3,7 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type GeneratedItem, type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
 import { type SolvableItem, solveItems } from "@zoonk/ai/tasks/items/solve-items";
 import { toCheckedItem } from "./item-checks";
+import { type ItemSources } from "./item-sources";
 import { findKeyMismatch } from "./key-mismatch";
 
 declare const keyChecked: unique symbol;
@@ -49,6 +50,7 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   optionLanguage = null,
   select,
   serviceTier,
+  sources,
   stimulus = null,
 }: {
   analytics?: AiGenerationContext;
@@ -59,6 +61,8 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   optionLanguage?: string | null;
   select?: OptionSelect;
   serviceTier?: ServiceTier;
+  /** What the items were written from, which learners don't see. */
+  sources?: Pick<ItemSources, "text" | "unreadLaws">;
   /** The text every item is about, such as a passage or a law's articles. */
   stimulus?: string | null;
 }): Promise<{ dropped: DroppedItem[]; kept: { index: number; item: KeyCheckedItem<Item> }[] }> {
@@ -83,10 +87,12 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   const solutions = await solve({
     analytics,
     items: passing.map(({ item }) => item),
+    officialText: sources?.text,
     ...(heldFor && { heldFor }),
     select,
     serviceTier,
     stimulus,
+    unreadLaws: sources?.unreadLaws,
   });
 
   const reasons = new Map([

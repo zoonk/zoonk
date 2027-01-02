@@ -26,10 +26,8 @@ export async function readLessonLaws(input: {
     return;
   }
 
-  const found = await lookUpNamedSources({
-    isPrivate: named.value.prompt.isPrivate,
-    named: sources,
-  });
+  const { analytics, prompt, reader } = named.value;
+  const { found } = await lookUpNamedSources({ analytics, named: sources, reader });
 
-  await linkLessonSourcesStep({ found, lessonId: input.lessonId, prompt: named.value.prompt });
+  await linkLessonSourcesStep({ found, lessonId: input.lessonId, prompt });
 }

@@ -9,11 +9,11 @@ import {
   type WrittenSetItem,
 } from "@zoonk/core/library/items/create-item-set";
 import { type SetWrite, draftItemSet } from "@zoonk/core/library/items/draft-item-set";
-import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import { type ItemSetTarget, pickItemSetTargets } from "@zoonk/core/lookahead/item-set-targets";
 import { storeKeyCheckedItemSet } from "../../_shared/item-set-steps";
-import { readItemGuideline } from "../read-item-guideline";
 import { readItemSetData } from "../read-item-set-data";
+import { readItemSources } from "../read-item-sources";
 import { screenMockSet } from "./mock-set-overlap";
 
 /** Questions on one stimulus: enough to need reading it well, few enough for one sitting. */
@@ -56,7 +56,7 @@ async function writeSet(write: SetWrite): Promise<ItemSetToStore<WrittenSetItem>
 }
 
 /**
- * The stored set's id; null when none passed its checks. With `guideline`, the set is written from
+ * The stored set's id; null when none passed its checks. With `sources`, the set is written from
  * what the caller read instead.
  */
 export async function prepareItemSet({
@@ -64,9 +64,9 @@ export async function prepareItemSet({
   target,
   workflowRunId,
   goalId,
-  guideline: read,
+  sources: read,
   wait = "later",
-}: ItemSetWrite & { goalId?: string; guideline?: ItemGuideline | null; wait?: CallWait }): Promise<
+}: ItemSetWrite & { goalId?: string; sources?: ItemSources; wait?: CallWait }): Promise<
   string | null
 > {
   const [first] = target.skills;
@@ -78,11 +78,15 @@ export async function prepareItemSet({
   const context = toContentAnalytics({ analytics, scope: first, workflowRunId });
   const count = goalId ? target.skills.length : QUESTIONS_PER_SET[target.format];
 
-  const [tables, guideline] = await Promise.all([
+  const [tables, sources] = await Promise.all([
     readItemSetData({ analytics, target, wait, workflowRunId }),
-    read === undefined
-      ? readItemGuideline({ analytics, skills: target.skills, wait, workflowRunId })
-      : read,
+    read ??
+      readItemSources({
+        analytics,
+        skills: target.skills,
+        wait: goalId ? "later" : wait,
+        workflowRunId,
+      }),
   ]);
 
   const written = await writeSet({
@@ -90,7 +94,7 @@ export async function prepareItemSet({
     count,
     first,
     goalId,
-    guideline,
+    sources,
     tables,
     target,
     wait,
@@ -101,5 +105,5 @@ export async function prepareItemSet({
       ? await screenMockSet({ goalId, set: written, wait, workflowRunId })
       : written;
 
-  return storeKeyCheckedItemSet({ analytics: context, set, wait });
+  return storeKeyCheckedItemSet({ analytics: context, set, sources, wait });
 }

@@ -116,7 +116,7 @@ export async function createItemSet({
       .returning();
 
     if (source) {
-      // A set can be the only thing written from a guideline, so it keeps the guideline checked.
+      // A set can be the only thing written from a document, so it keeps the document checked.
       await scheduleFreshnessChecks({
         db: transaction,
         targets: [{ kind: "source", sourceId: source.sourceId }],

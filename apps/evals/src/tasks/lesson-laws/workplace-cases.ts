@@ -62,7 +62,6 @@ export const WORKPLACE_CASES = [
     language: "en",
     laws: [
       {
-        articles: ["1910.178", "178"],
         country: "US",
         domains: US_REGULATION_DOMAINS,
         language: "en",
@@ -79,7 +78,6 @@ export const WORKPLACE_CASES = [
     language: "en",
     laws: [
       {
-        articles: ["5", "5A", "6", "9", "21", "44"],
         country: "GB",
         domains: ["legislation.gov.uk"],
         language: "en",
@@ -96,7 +94,6 @@ export const WORKPLACE_CASES = [
     language: "en",
     laws: [
       {
-        articles: ["1604.11", "11", "703", "2000e-2", "2000e", "701", "2000e-3", "704"],
         country: "US",
         domains: US_LAW_DOMAINS,
         language: "en",
@@ -129,15 +126,7 @@ export const WORKPLACE_CASES = [
     description: "Quando o cinto é obrigatório, onde prender e quem libera o serviço.",
     id: "pt-trabalho-altura",
     language: "pt",
-    laws: [
-      {
-        articles: ["35.3", "35.4", "35.5", "35.6", "35.1", "35.2", "3", "4", "5", "6", "35"],
-        country: "BR",
-        domains: BRAZILIAN_DOMAINS,
-        language: "pt",
-        nameIncludes: ["35"],
-      },
-    ],
+    laws: [{ country: "BR", domains: BRAZILIAN_DOMAINS, language: "pt", nameIncludes: ["35"] }],
     lesson: "Antes de subir",
   }),
   toCase({
@@ -148,7 +137,6 @@ export const WORKPLACE_CASES = [
     language: "pt",
     laws: [
       {
-        articles: ["5", "6", "7", "9", "18", "46", "48"],
         country: "BR",
         domains: BRAZILIAN_DOMAINS,
         language: "pt",
@@ -165,7 +153,6 @@ export const WORKPLACE_CASES = [
     language: "pt",
     laws: [
       {
-        articles: ["18", "26"],
         country: "BR",
         domains: BRAZILIAN_DOMAINS,
         language: "pt",
@@ -183,7 +170,6 @@ export const WORKPLACE_CASES = [
     language: "pt",
     laws: [
       {
-        articles: ["23", "216-A", "1", "163", "483"],
         country: "BR",
         domains: BRAZILIAN_DOMAINS,
         language: "pt",

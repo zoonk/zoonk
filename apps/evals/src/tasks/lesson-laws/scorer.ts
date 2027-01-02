@@ -5,10 +5,8 @@ import {
   type LessonGuideline,
   type LessonLaw,
   YEAR,
-  toArticleNumber,
 } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { collectJsonStrings } from "@zoonk/utils/json";
-import { normalizeString } from "@zoonk/utils/string";
 
 type ExpectedLaw = {
   nameIncludes: string[];
@@ -17,8 +15,8 @@ type ExpectedLaw = {
   domains: string[];
   /** How many of `domains` it should list, where a country has several official publishers. */
   minDomains?: number;
-  /** One of them among the law's article hints. */
-  articles: string[];
+  /** Any of these says which state, city or body enacted a law that isn't the country's. */
+  placeIncludes?: string[];
 };
 
 type ExpectedGuideline = {
@@ -46,10 +44,6 @@ type Check = { label: string; passed: boolean };
 
 const MIN_SCORE = 6;
 
-function normalizeArticle(article: string): string {
-  return normalizeString(toArticleNumber(article));
-}
-
 function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[] }): Check[] {
   const law = laws.find((candidate) => includesAny(candidate.name, expected.nameIncludes));
 
@@ -58,8 +52,6 @@ function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[]
   if (!law) {
     return [{ label: `${label} named`, passed: false }];
   }
-
-  const articles = new Set(law.articles.map((article) => normalizeArticle(article)));
 
   const officialDomains = law.officialDomains.filter((domain) =>
     includesAny(domain, expected.domains),
@@ -78,10 +70,9 @@ function checkLaw({ expected, laws }: { expected: ExpectedLaw; laws: LessonLaw[]
           },
         ]
       : []),
-    {
-      label: `${label} article`,
-      passed: expected.articles.some((article) => articles.has(normalizeArticle(article))),
-    },
+    ...(expected.placeIncludes
+      ? [{ label: `${label} place`, passed: includesAny(law.name, expected.placeIncludes) }]
+      : []),
   ];
 }
 

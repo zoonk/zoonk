@@ -1,4 +1,5 @@
-import { type LawArticlePiece, splitLawArticlePieces, toArticleNumber } from "./law-articles";
+import { type LawArticlePiece, isArticlePiece, splitLawArticlePieces } from "./law-articles";
+import { listExceptionArticles } from "./law-exceptions";
 import {
   type MaterialPage,
   type MaterialSource,
@@ -82,9 +83,9 @@ export function toLawPages({
 
 export type LawToSelect = {
   isGuideline?: boolean;
-  /** Articles the lesson is about, such as "Art. 4º"; they only pick text. */
-  hints: readonly string[];
   pages: readonly LawPage[];
+  /** Labels of the articles picked from the law's index, the most central first. */
+  picked: readonly string[];
   /** In the source's language, which can differ from the lesson's. */
   terms: readonly string[];
 };
@@ -211,44 +212,93 @@ function add({
   }, selection);
 }
 
-/** The hinted article in the text's first part that has it: "Art. 1" of the law, not of an amendment. */
-function findHintedArticle({
-  hint,
-  units,
-}: {
-  hint: string;
-  units: readonly LabeledUnit[];
-}): LabeledUnit[] {
-  const number = toArticleNumber(hint);
-  const matching = units.filter((unit) => number !== null && unit.article?.number === number);
-  const part = Math.min(...matching.map((unit) => unit.article?.documentPart ?? 1));
-
-  return matching.filter((unit) => unit.article?.documentPart === part);
+function findArticle({ label, units }: { label: string; units: readonly LabeledUnit[] }) {
+  return units.filter((unit) => isArticlePiece({ label, piece: unit.label }));
 }
 
-function addHinted({
+/** The articles that hold the exceptions these name, in the same part of the text. */
+function findExceptions({
+  article,
+  units,
+}: {
+  article: readonly LabeledUnit[];
+  units: readonly LabeledUnit[];
+}): LabeledUnit[] {
+  const numbers = new Set(article.flatMap((unit) => listExceptionArticles(unit.text)));
+  const part = article[0]?.article?.documentPart;
+
+  return units.filter(
+    (unit) => unit.article?.documentPart === part && numbers.has(unit.article?.number ?? ""),
+  );
+}
+
+function sumCosts(units: readonly LabeledUnit[]): number {
+  return units.reduce((sum, unit) => sum + unit.cost, 0);
+}
+
+/**
+ * An article with the exceptions it names, whole or not at all: read alone, it states a rule its law
+ * takes back. One too long for any budget gives the pieces nearest the query.
+ */
+function addArticle({
+  maxCharacters,
   query,
   selection,
   units,
 }: {
+  maxCharacters: number;
   query: string;
   selection: Selection;
   units: readonly LabeledUnit[];
 }): Selection {
   const missing = units.filter((unit) => !selection.chosen.has(unit));
-  const cost = missing.reduce((sum, unit) => sum + unit.cost, 0);
 
-  if (cost <= selection.left) {
+  if (sumCosts(missing) <= selection.left) {
     return add({ selection, units: missing });
   }
 
-  return add({ selection, units: rankUnits({ query, units }).map(({ unit }) => unit) });
+  return sumCosts(units) > maxCharacters
+    ? add({ selection, units: rankUnits({ query, units }).map(({ unit }) => unit) })
+    : selection;
+}
+
+/** Every law's first pick, then every one's second. */
+function addPicked({
+  laws,
+  maxCharacters,
+  query,
+  units,
+}: {
+  laws: readonly LawToSelect[];
+  maxCharacters: number;
+  query: string;
+  units: readonly (readonly LabeledUnit[])[];
+}): Selection {
+  const picks = laws
+    .flatMap((law, index) =>
+      law.picked.map((label, position) => ({ label, law, position, units: units[index] ?? [] })),
+    )
+    .toSorted((first, second) => first.position - second.position);
+
+  return picks.reduce<Selection>(
+    (selection, pick) => {
+      const article = findArticle({ label: pick.label, units: pick.units });
+
+      return addArticle({
+        maxCharacters,
+        query: toQuery({ law: pick.law, query }),
+        selection,
+        units: [...new Set([...article, ...findExceptions({ article, units: pick.units })])],
+      });
+    },
+    { chosen: new Set(), left: maxCharacters },
+  );
 }
 
 /**
- * The labels each law's lesson reads, in the order picked: its hinted articles whole first, then
- * its pages ranked by the lesson's terms, every text's best before any text's next, within the
- * lesson's budget.
+ * The labels read of each law, in the order chosen: its picked articles whole first, then pages
+ * ranked by the terms for the texts no pick was read from, every text's best before any text's next,
+ * within the budget.
  */
 export function selectLawArticles({
   laws,
@@ -261,22 +311,13 @@ export function selectLawArticles({
 }): string[][] {
   const units = laws.map((law, index) => toUnits({ law: index, pages: law.pages }));
 
-  const hinted = laws.reduce<Selection>(
-    (selection, law, index) =>
-      law.hints.reduce(
-        (current, hint) =>
-          addHinted({
-            query: toQuery({ law, query }),
-            selection: current,
-            units: findHintedArticle({ hint, units: units[index] ?? [] }),
-          }),
-        selection,
-      ),
-    { chosen: new Set(), left: maxCharacters },
-  );
+  const picked = addPicked({ laws, maxCharacters, query, units });
+  const pickedFrom = new Set([...picked.chosen].map((unit) => unit.law));
 
   const ranked = laws
-    .flatMap((law, index) => rankLaw({ law, query, units: units[index] ?? [] }))
+    .flatMap((law, index) =>
+      pickedFrom.has(index) ? [] : rankLaw({ law, query, units: units[index] ?? [] }),
+    )
     .toSorted(
       (first, second) =>
         second.score - first.score ||
@@ -288,11 +329,11 @@ export function selectLawArticles({
   const follow: FollowUnit = (unit) =>
     laws[unit.law]?.isGuideline ? (units[unit.law]?.[unit.position + 1] ?? null) : null;
 
-  const { chosen } = add({ follow, selection: hinted, units: ranked.map(({ unit }) => unit) });
-  const picked = [...chosen];
+  const { chosen } = add({ follow, selection: picked, units: ranked.map(({ unit }) => unit) });
+  const labels = [...chosen];
 
   return laws.map((_, index) =>
-    picked.filter((unit) => unit.law === index).map((unit) => unit.label),
+    labels.filter((unit) => unit.law === index).map((unit) => unit.label),
   );
 }
 

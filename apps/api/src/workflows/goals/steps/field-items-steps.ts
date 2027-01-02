@@ -9,7 +9,7 @@ import {
   listLessonFieldItemTargets,
 } from "@zoonk/core/library/items/field-items";
 import { resolveGoalField } from "@zoonk/core/library/items/goal-field";
-import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import {
   type FieldItemsWrite,
   type WrittenItems,
@@ -17,7 +17,7 @@ import {
 } from "@zoonk/core/library/items/write-skill-items";
 import { startPictureChecks } from "../../images/start-picture-checks";
 import { writeItemsWithDrawings } from "../item-drawings";
-import { readItemGuideline } from "../read-item-guideline";
+import { readItemSources } from "../read-item-sources";
 import { checkItemKeysStep } from "./item-keys-step";
 import { loadSkillDataTablesStep, saveItems } from "./store-items";
 
@@ -72,15 +72,15 @@ async function writeFieldItemsStep(input: Parameters<typeof writeFieldItems>[0])
 
 async function storeFieldItemsStep({
   analytics,
-  guideline,
   items,
   provenance,
+  sources,
   target,
   workflowRunId,
 }: FieldItemsWrite & {
-  guideline: ItemGuideline | null;
   items: KeyCheckedItem[];
   provenance: WrittenItems["provenance"];
+  sources: ItemSources;
 }): Promise<number> {
   const { contentOwner, field, skill } = target;
   const context = toContentAnalytics({ analytics, scope: skill, workflowRunId });
@@ -94,7 +94,7 @@ async function storeFieldItemsStep({
     language: skill.language,
     provenance,
     skillId: skill.id,
-    source: guideline?.source,
+    source: sources.source,
     tables: await loadSkillDataTablesStep([skill.id]),
   });
 
@@ -103,35 +103,35 @@ async function storeFieldItemsStep({
   return count;
 }
 
-/** With `guideline`, the questions are written from what the caller read instead. */
+/** With `sources`, the questions are written from what the caller read instead. */
 export async function prepareSkillFieldItems(
-  input: FieldItemsWrite & { guideline?: ItemGuideline | null },
+  input: FieldItemsWrite & { sources?: ItemSources },
 ): Promise<number> {
   const { analytics, target, workflowRunId } = input;
 
-  const guideline =
-    input.guideline === undefined
-      ? await readItemGuideline({ analytics, skills: [target.skill], wait: "soon", workflowRunId })
-      : input.guideline;
+  const sources =
+    input.sources ??
+    (await readItemSources({ analytics, skills: [target.skill], wait: "soon", workflowRunId }));
 
-  const first = await writeFieldItemsStep({ ...input, guideline });
+  const first = await writeFieldItemsStep({ ...input, sources });
 
   const written = await writeItemsWithDrawings({
     first,
-    writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing, guideline }),
+    writeDrawing: (drawing) => writeFieldItemsStep({ ...input, drawing, sources }),
   });
 
   const { kept } = await checkItemKeysStep({
     analytics: toContentAnalytics({ analytics, scope: target.skill, workflowRunId }),
     items: written.items,
     language: target.skill.language,
+    sources,
     wait: "soon",
   });
 
   return storeFieldItemsStep({
     ...input,
-    guideline,
     items: kept.map(({ item }) => item),
     provenance: written.provenance,
+    sources,
   });
 }

@@ -30,7 +30,7 @@ export type LessonLawsPrompt = {
 
 export type LessonLawsInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: LessonLawsPrompt };
 
-/** `articles` and `searchTerms` are in the document's language; a guideline names no articles. */
+/** `articles` are labels of the law's articles, and empty for a guideline. */
 export type FoundLessonSource = { articles: string[]; searchTerms: string[]; sourceId: string };
 
 async function findLessonToCheck(lessonId: string) {
@@ -110,7 +110,7 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
   };
 }
 
-function toLessonQuery(
+export function toLessonQuery(
   prompt: Pick<LessonLawsPrompt, "lessonCanDo" | "lessonDescription" | "lessonTitle" | "skills">,
 ): string {
   return [prompt.lessonTitle, prompt.lessonDescription, prompt.lessonCanDo, ...prompt.skills]
@@ -132,11 +132,17 @@ const LINKED_SOURCE_SELECT = {
 
 export type LinkedSourceRow = Pick<Source, keyof (typeof LINKED_SOURCE_SELECT)["columns"]>;
 
-function isGuidelineSource(source: Pick<LinkedSourceRow, "structure">): boolean {
+export function isGuidelineSource(source: Pick<LinkedSourceRow, "structure">): boolean {
   return sourceStructureSchema.safeParse(source.structure).data?.topic === "guideline";
 }
 
-function toLinkedPages({ index, source }: { index: number; source: LinkedSourceRow }): LawPage[] {
+export function toLinkedPages({
+  index,
+  source,
+}: {
+  index: number;
+  source: LinkedSourceRow;
+}): LawPage[] {
   return source.extractedText
     ? toLinkedSourcePages({
         index,
@@ -205,9 +211,9 @@ export async function linkLessonSources({
     const texts = uniqueBy(linked, ({ source }) => source.id);
 
     const laws = texts.map(({ found, source }, index) => ({
-      hints: found.articles,
       isGuideline: isGuidelineSource(source),
       pages: toLinkedPages({ index, source }),
+      picked: found.articles,
       terms: found.searchTerms,
     }));
 
