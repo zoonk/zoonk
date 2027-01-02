@@ -97,6 +97,7 @@
                 "pt": "Matemática",
                 "tr": "Matematik"
               },
+              "topic": null,
               "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             },
@@ -127,6 +128,7 @@
                 "pt": "Ciências",
                 "tr": "Fen bilimleri"
               },
+              "topic": null,
               "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             },
@@ -146,6 +148,7 @@
               "startsAt": "2026-12-25T00:00:00.000Z",
               "subjectKey": "english",
               "subjectName": null,
+              "topic": null,
               "roll": { "slot": 1, "taken": { "here": 25, "of": 26 } },
               "state": "planned"
             }
@@ -176,7 +179,8 @@
               "pl": "Matematyka",
               "pt": "Matemática",
               "tr": "Matematik"
-            }
+            },
+            "topic": null
           },
           "schools": [
             {
@@ -219,7 +223,8 @@
                     "startsAt": "2026-12-24T19:45:00.000Z"
                   },
                   "subjectKey": "math",
-                  "subjectName": { "en": "Mathematics" }
+                  "subjectName": { "en": "Mathematics" },
+                  "topic": null
                 },
                 {
                   "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
@@ -229,7 +234,8 @@
                     "startsAt": "2026-12-24T22:00:00.000Z"
                   },
                   "subjectKey": "science",
-                  "subjectName": { "en": "Science" }
+                  "subjectName": { "en": "Science" },
+                  "topic": null
                 },
                 {
                   "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
@@ -239,7 +245,8 @@
                     "startsAt": "2026-12-25T00:00:00.000Z"
                   },
                   "subjectKey": "english",
-                  "subjectName": { "en": "English language arts" }
+                  "subjectName": { "en": "English language arts" },
+                  "topic": null
                 }
               ]
             }
@@ -283,6 +290,7 @@
                 "pt": "Matemática",
                 "tr": "Matematik"
               },
+              "topic": null,
               "roll": { "slot": 1, "taken": null },
               "state": "planned"
             },
@@ -313,6 +321,7 @@
                 "pt": "Ciências",
                 "tr": "Fen bilimleri"
               },
+              "topic": null,
               "roll": { "slot": 1, "taken": null },
               "state": "planned"
             },
@@ -332,6 +341,7 @@
               "startsAt": "2026-12-25T00:00:00.000Z",
               "subjectKey": "english",
               "subjectName": null,
+              "topic": null,
               "roll": { "slot": 1, "taken": null },
               "state": "planned"
             }
@@ -362,7 +372,8 @@
               "pl": "Matematyka",
               "pt": "Matemática",
               "tr": "Matematik"
-            }
+            },
+            "topic": null
           },
           "schools": [
             {
@@ -405,7 +416,8 @@
                     "startsAt": "2026-12-24T19:45:00.000Z"
                   },
                   "subjectKey": "math",
-                  "subjectName": { "en": "Mathematics" }
+                  "subjectName": { "en": "Mathematics" },
+                  "topic": null
                 },
                 {
                   "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
@@ -415,7 +427,8 @@
                     "startsAt": "2026-12-24T22:00:00.000Z"
                   },
                   "subjectKey": "science",
-                  "subjectName": { "en": "Science" }
+                  "subjectName": { "en": "Science" },
+                  "topic": null
                 },
                 {
                   "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
@@ -425,7 +438,8 @@
                     "startsAt": "2026-12-25T00:00:00.000Z"
                   },
                   "subjectKey": "english",
-                  "subjectName": { "en": "English language arts" }
+                  "subjectName": { "en": "English language arts" },
+                  "topic": null
                 }
               ]
             }
@@ -847,6 +861,7 @@
                   "pt": "Matemática",
                   "tr": "Matematik"
                 },
+                "topic": null,
                 "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               },
@@ -877,6 +892,7 @@
                   "pt": "Ciências",
                   "tr": "Fen bilimleri"
                 },
+                "topic": null,
                 "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               },
@@ -896,6 +912,7 @@
                 "startsAt": "2026-12-25T00:00:00.000Z",
                 "subjectKey": "english",
                 "subjectName": null,
+                "topic": null,
                 "roll": { "slot": 1, "taken": null },
                 "state": "planned"
               }
@@ -926,7 +943,8 @@
                 "pl": "Matematyka",
                 "pt": "Matemática",
                 "tr": "Matematik"
-              }
+              },
+              "topic": null
             },
             "schools": [
               {
@@ -960,7 +978,8 @@
                       "startsAt": "2026-12-24T19:45:00.000Z"
                     },
                     "subjectKey": "math",
-                    "subjectName": { "en": "Mathematics" }
+                    "subjectName": { "en": "Mathematics" },
+                    "topic": null
                   },
                   {
                     "classSubjectId": "0d0b01a7-ee26-7d3d-8420-af92b523e06c",
@@ -970,7 +989,8 @@
                       "startsAt": "2026-12-24T22:00:00.000Z"
                     },
                     "subjectKey": "science",
-                    "subjectName": { "en": "Science" }
+                    "subjectName": { "en": "Science" },
+                    "topic": null
                   },
                   {
                     "classSubjectId": "e643c255-3dc7-7cbc-8e27-fa96638c538d",
@@ -980,7 +1000,8 @@
                       "startsAt": "2026-12-25T00:00:00.000Z"
                     },
                     "subjectKey": "english",
-                    "subjectName": { "en": "English language arts" }
+                    "subjectName": { "en": "English language arts" },
+                    "topic": null
                   }
                 ]
               }
