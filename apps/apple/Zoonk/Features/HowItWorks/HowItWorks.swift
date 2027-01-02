@@ -55,7 +55,7 @@ struct HowItWorks<WaitAction: View>: View {
     .bottomBar {
       if wait?.isReady == true {
         if !isOver {
-          Button(action: press) { Text(onward) }
+          Button(action: press) { Text(Self.next) }
             .quietAction()
         }
 
@@ -71,7 +71,7 @@ struct HowItWorks<WaitAction: View>: View {
         }
 
         Button(action: press) {
-          Text(isOver ? Self.done : onward)
+          Text(isOver ? Self.done : Self.next)
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
@@ -108,10 +108,6 @@ struct HowItWorks<WaitAction: View>: View {
     guard windowWidth > 0, windowHeight > 0 else { return 16 }
     let aroundPicture = 406.0
     return max(9, min(16, windowWidth * 0.045, (windowHeight - aroundPicture) / 22))
-  }
-
-  private var onward: LocalizedStringResource {
-    story.isTurned ? Self.next : story.beat.action
   }
 
   private func press() {

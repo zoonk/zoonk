@@ -86,10 +86,10 @@ class PlanWaitStoryTest {
     fun eachPressTurnsADrawingOrOpensTheNextUntilTheWaitItself() {
         show()
 
-        STORY.forEachIndexed { index, (usual, action, here) ->
+        STORY.forEachIndexed { index, (usual, here) ->
             says(usual)
             rule.onNodeWithText(appString(here)).assertDoesNotExist()
-            press(action)
+            press(R.string.how_it_works_next)
             says(here)
             press(if (index == STORY.lastIndex) R.string.onboarding_done else R.string.how_it_works_next)
         }
@@ -101,7 +101,7 @@ class PlanWaitStoryTest {
     @Test
     fun skipLeadsToTheWaitAndHowItWorksTellsItFromTheStart() {
         show()
-        press(R.string.how_it_works_start_action)
+        press(R.string.how_it_works_next)
         press(R.string.how_it_works_next)
 
         press(R.string.onboarding_skip)
@@ -115,7 +115,7 @@ class PlanWaitStoryTest {
     @Test
     fun aLessonReadyMidStoryKeepsTheLearnersPlaceAndItsStartOpensIt() {
         show()
-        press(R.string.how_it_works_start_action)
+        press(R.string.how_it_works_next)
 
         wait = SetupWait.LessonReady(GenerationFirstLesson(LESSON_ID, title = "Waves", ready = true))
         rule.waitForIdle()
@@ -136,10 +136,10 @@ class PlanWaitStoryTest {
         val GUIDE: OnboardingGuide = ApiJson.decodeFromString(draftGuide(steps = listOf("done", "done", "current", "todo")))
         val STORY =
             listOf(
-                Triple(R.string.how_it_works_start_usual, R.string.how_it_works_start_action, R.string.how_it_works_start_here),
-                Triple(R.string.how_it_works_do_usual, R.string.how_it_works_do_action, R.string.how_it_works_do_here),
-                Triple(R.string.how_it_works_returns_usual, R.string.how_it_works_returns_action, R.string.how_it_works_returns_here),
-                Triple(R.string.how_it_works_place_usual, R.string.how_it_works_place_action, R.string.how_it_works_place_here),
+                R.string.how_it_works_start_usual to R.string.how_it_works_start_here,
+                R.string.how_it_works_do_usual to R.string.how_it_works_do_here,
+                R.string.how_it_works_returns_usual to R.string.how_it_works_returns_here,
+                R.string.how_it_works_place_usual to R.string.how_it_works_place_here,
             )
     }
 }

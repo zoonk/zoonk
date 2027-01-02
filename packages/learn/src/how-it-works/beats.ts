@@ -1,7 +1,7 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { useExtracted } from "next-intl";
 
-export type Beat = { action: string; here: string; key: BeatKey; usual: string };
+export type Beat = { here: string; key: BeatKey; usual: string };
 
 export type BeatKey =
   | "do"
@@ -26,11 +26,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
 
   return {
     do: {
-      action: t({
-        description:
-          "A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.",
-        message: "See how",
-      }),
       here: t({
         description:
           "Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.",
@@ -43,11 +38,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     order: {
-      action: t({
-        description:
-          "A button under a drawing of an exam's long list of subjects: sorts them by how much each is worth. A verb.",
-        message: "Sort it",
-      }),
       here: t({
         description:
           "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.",
@@ -60,11 +50,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     place: {
-      action: t({
-        description:
-          "A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen.",
-        message: "I’m back",
-      }),
       here: t({
         description:
           "Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.",
@@ -77,11 +62,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     returns: {
-      action: t({
-        description:
-          "A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language.",
-        message: "Days later",
-      }),
       here: t({
         description:
           "Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.",
@@ -94,11 +74,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     situations: {
-      action: t({
-        description:
-          "A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it.",
-        message: "See yours",
-      }),
       here: t({
         description:
           "Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.",
@@ -111,11 +86,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     speak: {
-      action: t({
-        description:
-          "A button under a drawing of an app's wall of checked days: shows a drawing of a conversation.",
-        message: "See how",
-      }),
       here: t({
         description:
           "Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.",
@@ -128,11 +98,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     start: {
-      action: t({
-        description:
-          "A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb.",
-        message: "Close them",
-      }),
       here: t({
         description:
           "Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.",
@@ -145,11 +110,6 @@ export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
       }),
     },
     words: {
-      action: t({
-        description:
-          "A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language.",
-        message: "Days later",
-      }),
       here: t({
         description:
           "Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.",

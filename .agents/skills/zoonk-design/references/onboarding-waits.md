@@ -17,5 +17,5 @@ A first goal's wait for lesson 1 opens on a short story of its plan (`HowItWorks
 - **Its dots sit under the picture.** On the line that says how long the lesson still takes, they'd read as the lesson's own progress.
 - **On the learner's own goal.** An exam's story sorts its own subjects by what they count, and any goal's names its own lesson 1. Until that's known the drawing shows lines, never an invented name.
 - **Never in the way.** Skip stays in sight until the last moment and leads to the goal's steps, where "How it works" opens the story again. Lesson 1 ready takes the main button from it. Nothing turns by itself, asks anything or counts as a mission.
-- **A press that only shows says so** ("See how", "Days later"). "Try it" and "Say it" promise a lesson, and "Come back" reads as leaving the screen, so a week away ends on "I’m back".
+- **Every press says "Next"**, on the line that asks and on the one that answers, and "Done" after the last. A label of its own for each drawing ("Sort it", "I’m back") reads as something to do, and the learner can't tell what it does.
 - **Later goals aren't told it.** A first goal whose lesson 1 was ready at once finds it behind a row of the plan's first screen, until it's been read to its end.

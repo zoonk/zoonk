@@ -233,13 +233,13 @@ fun HowItWorksActions(
     guard: PressGuard? = null,
     open: (@Composable (main: Modifier) -> Unit)? = null,
 ) {
-    val onward = stringResource(if (story.turned) R.string.how_it_works_next else story.beat.action)
+    val next = stringResource(R.string.how_it_works_next)
     val guarded = { action: () -> Unit -> guard?.guarded(action) ?: action }
 
     TaskActions { main ->
         if (open != null) {
             if (!story.isOver) {
-                QuietAction(onClick = guarded(story::press), modifier = Modifier.pressGuard(guard)) { Text(onward) }
+                QuietAction(onClick = guarded(story::press), modifier = Modifier.pressGuard(guard)) { Text(next) }
             }
             open(main)
         } else {
@@ -249,7 +249,7 @@ fun HowItWorksActions(
                 }
             }
             Button(onClick = guarded(story::press), modifier = main.pressGuard(guard)) {
-                Text(if (story.isOver) stringResource(R.string.onboarding_done) else onward)
+                Text(if (story.isOver) stringResource(R.string.onboarding_done) else next)
             }
         }
     }

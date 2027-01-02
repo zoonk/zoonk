@@ -12,21 +12,19 @@ internal enum class Beat(
     val key: String,
     @param:StringRes val usual: Int,
     @param:StringRes val here: Int,
-    @param:StringRes val action: Int,
 ) {
-    Order("order", R.string.how_it_works_order_usual, R.string.how_it_works_order_here, R.string.how_it_works_order_action),
-    Do("do", R.string.how_it_works_do_usual, R.string.how_it_works_do_here, R.string.how_it_works_do_action),
-    Returns("returns", R.string.how_it_works_returns_usual, R.string.how_it_works_returns_here, R.string.how_it_works_returns_action),
-    Place("place", R.string.how_it_works_place_usual, R.string.how_it_works_place_here, R.string.how_it_works_place_action),
+    Order("order", R.string.how_it_works_order_usual, R.string.how_it_works_order_here),
+    Do("do", R.string.how_it_works_do_usual, R.string.how_it_works_do_here),
+    Returns("returns", R.string.how_it_works_returns_usual, R.string.how_it_works_returns_here),
+    Place("place", R.string.how_it_works_place_usual, R.string.how_it_works_place_here),
     Situations(
         "situations",
         R.string.how_it_works_situations_usual,
         R.string.how_it_works_situations_here,
-        R.string.how_it_works_situations_action,
     ),
-    Speak("speak", R.string.how_it_works_speak_usual, R.string.how_it_works_speak_here, R.string.how_it_works_speak_action),
-    Words("words", R.string.how_it_works_words_usual, R.string.how_it_works_words_here, R.string.how_it_works_words_action),
-    Start("start", R.string.how_it_works_start_usual, R.string.how_it_works_start_here, R.string.how_it_works_start_action),
+    Speak("speak", R.string.how_it_works_speak_usual, R.string.how_it_works_speak_here),
+    Words("words", R.string.how_it_works_words_usual, R.string.how_it_works_words_here),
+    Start("start", R.string.how_it_works_start_usual, R.string.how_it_works_start_here),
 }
 
 /** What each kind of goal's plan does that the usual way doesn't, in the order a learner meets it. */

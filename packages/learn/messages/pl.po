@@ -5097,13 +5097,6 @@ msgctxt "TUKcgS"
 msgid "Why isn’t it this one?"
 msgstr "Czemu nie ta?"
 
-#. A button under a drawing of a video lesson: shows a drawing of a lesson where the learner moves things. It only shows, so never “Try it”.
-#. A button under a drawing of an app's wall of checked days: shows a drawing of a conversation.
-#: src/how-it-works/beats.ts
-msgctxt "J0lWqf"
-msgid "See how"
-msgstr "Zobacz jak"
-
 #. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
 #: src/how-it-works/beats.ts
 msgctxt "032i_5"
@@ -5115,12 +5108,6 @@ msgstr "Tutaj działasz."
 msgctxt "yWIu-H"
 msgid "In a video, you watch."
 msgstr "W filmie oglądasz."
-
-#. A button under a drawing of an exam's long list of subjects: sorts them by how much each is worth. A verb.
-#: src/how-it-works/beats.ts
-msgctxt "S1jsta"
-msgid "Sort it"
-msgstr "Uporządkuj"
 
 #. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
 #: src/how-it-works/beats.ts
@@ -5134,12 +5121,6 @@ msgctxt "vfXhay"
 msgid "There’s too much to study."
 msgstr "Za dużo tego do nauki."
 
-#. A button under a drawing of a week nobody studied, with the learner's buddy asleep: what the learner says as they return, which wakes it. Warm and short, and never the word for going back a screen.
-#: src/how-it-works/beats.ts
-msgctxt "hJnitx"
-msgid "I’m back"
-msgstr "Już jestem"
-
 #. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
 msgctxt "ZDldgy"
@@ -5152,13 +5133,6 @@ msgctxt "ktFiYp"
 msgid "Away for a week?"
 msgstr "Tydzień przerwy?"
 
-#. A button under a drawing of a question answered wrong: moves time on to the day it comes back. No exact number of days. A verb, where a short one says it in your language.
-#. A button under a drawing of words fading from a list: moves time on to the days each word returns. No exact number of days. A verb, where a short one says it in your language.
-#: src/how-it-works/beats.ts
-msgctxt "h5fXsD"
-msgid "Days later"
-msgstr "Po kilku dniach"
-
 #. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
 #: src/how-it-works/beats.ts
 msgctxt "AP0ZKw"
@@ -5170,12 +5144,6 @@ msgstr "Tutaj pytanie wraca."
 msgctxt "9rM2k4"
 msgid "You miss one and move on."
 msgstr "Mylisz się i idziesz dalej."
-
-#. A button under a drawing of the word list a language course can start with: shows what the learner's own course starts with. “Yours starts with a conversation.” follows it.
-#: src/how-it-works/beats.ts
-msgctxt "gvimfx"
-msgid "See yours"
-msgstr "Zobacz swój"
 
 #. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/how-it-works/beats.ts
@@ -5200,12 +5168,6 @@ msgstr "Licz rozmowy."
 msgctxt "sUs3iG"
 msgid "Don’t count the days."
 msgstr "Nie licz dni."
-
-#. A button under a drawing of many open browser tabs: closes them, which leaves the one lesson to start with. A verb.
-#: src/how-it-works/beats.ts
-msgctxt "h2Cr90"
-msgid "Close them"
-msgstr "Zamknij je"
 
 #. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
 #: src/how-it-works/beats.ts

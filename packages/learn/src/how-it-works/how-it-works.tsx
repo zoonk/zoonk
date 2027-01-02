@@ -93,7 +93,6 @@ export function HowItWorks({
   const buddy = useOnboardingBuddy();
   const pressGuard = usePressGuard(wait?.action ? "ready" : "waiting", { arrives: true });
   const { beat, isOver, press, turned } = story;
-  const onward = turned ? t("Next") : beat.action;
 
   return (
     <OnboardingColumn
@@ -103,7 +102,7 @@ export function HowItWorks({
             {wait?.action ? (
               <>
                 {!isOver && (
-                  <OnboardingSecondaryButton onClick={press}>{onward}</OnboardingSecondaryButton>
+                  <OnboardingSecondaryButton onClick={press}>{t("Next")}</OnboardingSecondaryButton>
                 )}
                 {wait.action}
               </>
@@ -115,7 +114,7 @@ export function HowItWorks({
                   </OnboardingSecondaryButton>
                 )}
                 <OnboardingPrimaryButton onClick={press}>
-                  {isOver ? t("Done") : onward}
+                  {isOver ? t("Done") : t("Next")}
                 </OnboardingPrimaryButton>
               </>
             )}

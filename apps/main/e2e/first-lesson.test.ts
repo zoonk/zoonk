@@ -265,6 +265,12 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   expect(connections).toBeGreaterThan(opened);
 });
 
+async function turnFirstDrawing(page: Page) {
+  await page.getByRole("button", { exact: true, name: "Next" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Start here." })).toBeVisible();
+}
+
 test("the wait for lesson 1 tells how the plan works, a learner can skip it and ask again, and Start takes its main button", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -276,9 +282,7 @@ test("the wait for lesson 1 tells how the plan works, a learner can skip it and 
   });
 
   await page.goto(`/start/${goal.id}`);
-  await page.getByRole("button", { exact: true, name: "Close them" }).click();
-
-  await expect(page.getByRole("heading", { level: 1, name: "Start here." })).toBeVisible();
+  await turnFirstDrawing(page);
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -290,9 +294,7 @@ test("the wait for lesson 1 tells how the plan works, a learner can skip it and 
 
   await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
-  await page.getByRole("button", { exact: true, name: "Close them" }).click();
-
-  await expect(page.getByRole("button", { exact: true, name: "Next" })).toBeVisible();
+  await turnFirstDrawing(page);
 
   await start.click();
 
