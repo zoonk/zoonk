@@ -16,7 +16,7 @@ lint = "32.5.3"
 junit = "4.13.2"
 spotless = "8.12.0"
 
-robolectric = "4.18.1"
+robolectric = "4.19"
 
 commonmark = "0.33.0"
 
@@ -38,7 +38,7 @@ leakcanary = "3.0-alpha-9"
 okhttp = "5.5.1"
 openapiGenerator = "7.29.0"
 # Maven Central's copy of the plugin stops at 7.14.0; the Plugin Portal has the current release.
-openapiGeneratorPlugin = "7.28.0"
+openapiGeneratorPlugin = "7.29.0"
 retrofit = "3.0.0"
 tink = "1.24.0"
 
@@ -76,7 +76,7 @@ sentry = "8.69.1"
 sentryGradlePlugin = "6.30.0"
 
 # Product analytics.
-posthog = "4.7.0"
+posthog = "4.7.1"
 
 [libraries]
 # Build logic.
