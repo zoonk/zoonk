@@ -15,8 +15,8 @@ export function TalkCard() {
           className={cn(
             "flex h-13 w-fit items-center gap-1 rounded-2xl px-4",
             who === "learner"
-              ? "bg-foreground text-background self-end"
-              : "bg-muted text-muted-foreground",
+              ? "bg-foreground text-background self-end rounded-br-sm"
+              : "bg-muted text-muted-foreground rounded-bl-sm",
           )}
           key={bars.length}
         >

@@ -151,5 +151,5 @@ private fun WorthRow(
 private const val SHOWN = 6
 
 private val UNREAD = listOf(34.0 to 0.72f, 22.0 to 0.54f, 15.0 to 0.8f, 11.0 to 0.46f, 8.0 to 0.66f)
-private const val TRACK_ALPHA = 0.08f
-private const val REST_ALPHA = 0.35f
+private const val TRACK_ALPHA = 0.15f
+private const val REST_ALPHA = 0.6f

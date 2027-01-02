@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
@@ -237,22 +238,11 @@ internal fun MissedQuestion() {
 /** Main's `WeekAway`: a week with no study in it, and the [buddy] asleep on it. Nothing in it says what a learner owes. */
 @Composable
 internal fun WeekAway(buddy: BuddyLook) {
-    Column(Modifier.width(18.0.em), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Its feet reach over the card, which is drawn first.
-        Box(Modifier.width(11.5.em).height(buddyHeight(11.5).em - 0.7.em))
-        Box(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.fillMaxWidth().looseCard().padding(1.3.em),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                repeat(DAYS_PER_WEEK) { Box(Modifier.size(1.75.em).border(0.16.em, MaterialTheme.colorScheme.outlineVariant, CircleShape)) }
-            }
-            StageBuddy(
-                buddy,
-                11.5,
-                BuddyExpression.Sleepy,
-                Modifier.align(Alignment.TopCenter).offset(y = 0.7.em - buddyHeight(11.5).em),
-            )
+    // Its feet reach over the card.
+    Column(Modifier.width(18.0.em), Arrangement.spacedBy((-0.7).em), Alignment.CenterHorizontally) {
+        StageBuddy(buddy, 11.5, BuddyExpression.Sleepy, Modifier.zIndex(1f))
+        Row(Modifier.fillMaxWidth().looseCard().padding(1.3.em), horizontalArrangement = Arrangement.SpaceBetween) {
+            repeat(DAYS_PER_WEEK) { Box(Modifier.size(1.75.em).border(0.16.em, MaterialTheme.colorScheme.outlineVariant, CircleShape)) }
         }
     }
 }

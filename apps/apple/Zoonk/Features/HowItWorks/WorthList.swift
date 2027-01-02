@@ -101,10 +101,10 @@ private struct WorthRow: View {
         }
 
         Capsule()
-          .fill(Color(.foreground).opacity(0.08))
+          .fill(Color(.foreground).opacity(0.15))
           .overlay {
             LeadingShare(share: share, base: Capsule())
-              .fill(Color(.foreground).opacity(isNext ? 1 : 0.35))
+              .fill(Color(.foreground).opacity(isNext ? 1 : 0.6))
               .fillsFromStart()
           }
           .frame(height: 0.3 * room)
