@@ -22,7 +22,7 @@ import {
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
-import { listReadTiles } from "./_utils/many-read-words";
+import { listReadTiles } from "./_utils/line-readings";
 import { withOneSpelling } from "./_utils/one-spelling";
 import { withOneWording } from "./_utils/one-wording";
 import { withWrongOptions } from "./_utils/pick-wrong-options";
@@ -133,7 +133,7 @@ function cleanAndPick({
     targetLanguage: inputs.targetLanguage,
   });
 
-  const worded = withOneWording({ content: cleaned, place });
+  const worded = withOneWording({ content: cleaned, known: inputs.knownReadings, place });
   const spelled = withOneSpelling({ content: worded, known: inputs.knownSpellings, place });
   const picked = withWrongOptions({ content: spelled, place });
   return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };

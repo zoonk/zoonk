@@ -109,7 +109,8 @@ describe(requestSpeechClip, () => {
   it("keeps a clip for each way of saying a spelling a lesson marked, and one for any other text", async () => {
     await signInLearner();
     voiceSucceeds();
-    const marked = `מה ${randomUUID()}?`;
+    const tile = randomUUID();
+    const marked = `מה ${tile}?`;
 
     const [organization, lesson] = await Promise.all([
       organizationFixture(),
@@ -151,6 +152,10 @@ describe(requestSpeechClip, () => {
     expect(generateLanguageAudio).toHaveBeenLastCalledWith(
       expect.objectContaining({ reading: { romanization: "shalom, ma shlomkha?" }, text: line }),
     );
+
+    const tileToWoman = await clipOf(tile, "shlomekh");
+
+    await expect(clipOf(tile, "shlomkha")).resolves.not.toBe(tileToWoman);
 
     const plain = `שלום ${randomUUID()}.`;
     const first = await clipOf(plain, "shalom");

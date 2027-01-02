@@ -4,7 +4,7 @@ import { type MediaAsset, db, sql } from "@zoonk/db";
 import { type SafeReturn } from "@zoonk/utils/error";
 import { getOtherScript, inReadingScript } from "@zoonk/utils/reading-script";
 import { type RefusedUsage } from "../entitlements/contract";
-import { findLineReadingKey } from "../library/language/_utils/many-read-words";
+import { findTextReadingKey } from "../library/language/_utils/many-read-words";
 import { getLearnerSession } from "../users/get-session";
 import { findSpeechClip, toSpeechClip, voiceSpeechClip } from "./_utils/speech-clips";
 import {
@@ -79,7 +79,7 @@ export async function requestSpeechClip(input: SpeechClipInput): Promise<Request
   const romanization = ownerId ? null : (parsed.data.romanization ?? null);
 
   const readingKey = romanization
-    ? await findLineReadingKey({ language, line: text, romanization })
+    ? await findTextReadingKey({ language, line: text, romanization })
     : "";
 
   const reuseKey = getSpeechClipKey({ language, ownerId, readingKey, text });

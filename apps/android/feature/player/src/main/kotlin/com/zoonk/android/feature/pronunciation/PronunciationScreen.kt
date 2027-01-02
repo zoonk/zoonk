@@ -702,7 +702,16 @@ private fun GradeVerdict(
     }
 }
 
-private fun ReviewSentence.spoken() = listOf(SpokenText(pieces.joinToString("") { it.text }, recording = audioUrl, romanization = romanization))
+private fun ReviewSentence.spoken() =
+    listOf(
+        SpokenText(
+            pieces.joinToString("") {
+                it.text
+            },
+            recording = audioUrl,
+            romanization = romanization,
+        ),
+    )
 
 @Composable
 private fun SentenceMenu(

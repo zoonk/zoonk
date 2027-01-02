@@ -79,7 +79,7 @@ function loadSegment({
 function withoutRecording(segments: readonly SpokenText[], index: number): SpokenText[] {
   return segments.map((segment, position) =>
     position === index && typeof segment !== "string" && segment.text !== null
-      ? segment.text
+      ? { ...segment, audioUrl: null }
       : segment,
   );
 }

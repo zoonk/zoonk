@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
-import { findLineReadingKey } from "../language/_utils/many-read-words";
+import { findTextReadingKey } from "../language/_utils/many-read-words";
 import { replyContentSchema } from "../steps/contract/language-exercises";
 
 /** A screen whose lines every voice failed this many runs stays silent until a learner taps one. */
@@ -81,7 +81,7 @@ async function listSilentLines({ content, lesson }: OwedStepRow): Promise<Silent
 
   const { romanization, text: line } = latest;
 
-  const readingKey = romanization ? await findLineReadingKey({ language, line, romanization }) : "";
+  const readingKey = romanization ? await findTextReadingKey({ language, line, romanization }) : "";
 
   const texts = inEveryScript({ language, text: line });
   const silent = await listUnvoicedTexts({ language, readingKey, texts });

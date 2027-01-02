@@ -12,6 +12,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -470,6 +471,7 @@ describe(writeLanguageLessonDraft, () => {
     await aiOrganizationFixture();
     mockSession(crypto.randomUUID());
     mockClipVoice();
+    const chapter = await libraryChapterFixture({ language: "pt", targetLanguage: "he" });
 
     // "ma X-ekh?" to a woman and "ma X-kha?" to a man, spelled alike.
     const you = crypto.randomUUID().replaceAll(/[^a-f]/gu, "");
@@ -480,13 +482,19 @@ describe(writeLanguageLessonDraft, () => {
 
     const text = `שלום, מה ${spelled}ך?`;
 
-    async function publish(ending: string) {
+    async function publish(ending: string, position?: number) {
       const said = `${you}${ending}`;
 
       const { lesson, workflowRunId } = await claimLanguageLesson({
         language: "pt",
+        level: "beginner",
         targetLanguage: "he",
+        ...(position !== undefined && { chapterId: chapter.id }),
       });
+
+      if (position !== undefined) {
+        await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position });
+      }
 
       const draft = uniqueDraft(crypto.randomUUID());
       const [word, ...words] = draft.words;
@@ -543,9 +551,9 @@ describe(writeLanguageLessonDraft, () => {
       };
     }
 
-    const toWoman = await publish("ekh");
+    const toWoman = await publish("ekh", 0);
     const before = await toWoman();
-    const toMan = await publish("kha");
+    const toMan = await publish("kha", 1);
     const after = await toMan();
     const again = await publish("ekh");
 
@@ -751,6 +759,8 @@ describe(writeLanguageLessonDraft, () => {
       ],
     };
 
+    const earlier = await libraryLessonFixture({ language: "pt", targetLanguage: "ja" });
+
     const [savedRent, savedDeposit, savedQuestion] = await Promise.all([
       wordFixture({
         organizationId: organization.id,
@@ -776,6 +786,29 @@ describe(writeLanguageLessonDraft, () => {
         .then(foundRow),
     ]);
 
+    const spoken = { inView: true, language: "ja", prompt: "Quanto é?", targetText: questionText };
+
+    const [said] = await Promise.all([
+      libraryStepFixture({
+        content: { ...spoken, romanization: "Yachin wa?" },
+        kind: "spokenAnswer",
+        lessonId: earlier.id,
+        sentenceId: savedQuestion.id,
+      }),
+      db
+        .insert(tables.lessonSentences)
+        .values({
+          explanation: "",
+          lessonId: earlier.id,
+          model: "test",
+          position: 0,
+          promptVersion: "test",
+          runId: "test",
+          sentenceId: savedQuestion.id,
+          translation: "Quanto é?",
+        }),
+    ]);
+
     const { lesson, workflowRunId } = await claimLanguageLesson({
       language: "pt",
       targetLanguage: "ja",
@@ -785,6 +818,10 @@ describe(writeLanguageLessonDraft, () => {
     mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+    await expect(
+      db.query.steps.findFirst({ columns: { content: true }, where: { id: said.id } }),
+    ).resolves.toMatchObject({ content: { romanization: `yachin wa ikura desu ka ${key}` } });
 
     const [words, sentence] = await Promise.all([
       db.query.words.findMany({ where: { id: { in: [savedRent.id, savedDeposit.id] } } }),

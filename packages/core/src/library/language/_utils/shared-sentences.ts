@@ -1,8 +1,11 @@
 import "server-only";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
+import { getLibraryLessonCacheTag } from "../../../cache/tags";
+import { copySentences, findSentenceCopies } from "../../../content-fixes/_utils/sentence-copies";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { getLineReadingKey } from "./many-read-words";
+import { getLineReadingKey } from "./line-readings";
 import { isInStoredScript, toStoredRomanization } from "./romanization";
 
 export type SharedVocabularyInput = {
@@ -25,6 +28,39 @@ export function inStoredScript({
   texts: readonly string[];
 }): string[] {
   return texts.filter((text) => isInStoredScript({ language: targetLanguage, text }));
+}
+
+/** The lessons that show a corrected line follow it, with the copies their screens keep of it. */
+async function correctSentences({
+  corrected,
+  written,
+}: {
+  corrected: readonly { id: string; romanization: string }[];
+  written: ReturnType<typeof toProvenanceData>;
+}) {
+  const sentenceId = { in: corrected.map(({ id }) => id) };
+
+  const [copying, links] = await Promise.all([
+    findSentenceCopies(db, [{ sentenceId }]),
+    db.query.lessonSentences.findMany({ columns: { lessonId: true }, where: { sentenceId } }),
+  ]);
+
+  await db.transaction(async (tx) => {
+    await Promise.all(
+      corrected.map(({ id, romanization }) =>
+        tx
+          .update(tables.sentences)
+          .set({ ...written, romanization })
+          .where(eq(tables.sentences.id, id))
+          .returning({ id: tables.sentences.id })
+          .then(foundRow),
+      ),
+    );
+
+    await copySentences(tx, copying);
+  });
+
+  revalidateCourseContent(links.map(({ lessonId }) => getLibraryLessonCacheTag(lessonId)));
 }
 
 /**
@@ -88,22 +124,14 @@ export async function saveSentences({
     },
   });
 
-  await Promise.all(
-    rows.flatMap((row) => {
-      const romanization = romanizationOf(row.sentence);
+  const corrected = rows.flatMap(({ id, romanization: stored, sentence }) => {
+    const romanization = romanizationOf(sentence);
+    return romanization && romanization !== stored ? [{ id, romanization }] : [];
+  });
 
-      return romanization && romanization !== row.romanization
-        ? [
-            db
-              .update(tables.sentences)
-              .set({ ...written, romanization })
-              .where(eq(tables.sentences.id, row.id))
-              .returning({ id: tables.sentences.id })
-              .then(foundRow),
-          ]
-        : [];
-    }),
-  );
+  if (corrected.length > 0) {
+    await correctSentences({ corrected, written });
+  }
 
   return new Map(rows.map((row) => [row.sentence, row.id]));
 }

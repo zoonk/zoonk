@@ -1,6 +1,6 @@
 import { type TransactionClient } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { getLineReadingKey } from "../../../library/language/_utils/many-read-words";
+import { getLineReadingKey } from "../../../library/language/_utils/line-readings";
 import { readingKey } from "../../../library/language/_utils/word-reading";
 import { type ScreenList } from "./schema";
 import { type ScreenLesson } from "./snapshot";
