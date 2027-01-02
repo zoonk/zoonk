@@ -237,7 +237,7 @@ fun SpokenWords(
 
 private fun SpokenPracticeWord.spoken(): SpokenText? =
     if (respelling == null) {
-        SpokenText(text, recording = audioUrl)
+        SpokenText(text, recording = audioUrl, romanization = romanization)
     } else {
         audioUrl?.let { SpokenText(text = null, recording = it) }
     }

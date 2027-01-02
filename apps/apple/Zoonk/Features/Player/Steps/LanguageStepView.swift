@@ -234,7 +234,7 @@ final class LessonPromptAudio {
     playingLine = line
     task = Task {
       guard !Task.isCancelled else { return }
-      await speak(line.text, line.language, nil, 1)
+      await speak(line.line, nil, 1)
       if !Task.isCancelled { playingLine = nil }
     }
   }

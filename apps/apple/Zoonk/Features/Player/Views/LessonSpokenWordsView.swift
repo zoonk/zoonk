@@ -249,7 +249,9 @@ final class SpokenWordPlayback {
         pace = next
 
         if word.respelling == nil, let speak = audio.speak() {
-          await speak(word.text, language, recording, next.rate)
+          let line = SpokenLine(
+            text: word.text, language: language, romanization: word.romanization)
+          await speak(line, recording, next.rate)
         } else if let recording {
           await audio.play(recording, rate: next.rate)
         }

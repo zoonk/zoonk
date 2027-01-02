@@ -261,7 +261,8 @@ private fun TheirLine(
 ) {
     val audio = speech?.let { rememberSpokenAudio(it, language) }
     var played by rememberSaveable(turnId) { mutableStateOf(false) }
-    val speak = audio?.let { { it.speak(listOf(SpokenText(line.text))) } }
+    val spoken = SpokenText(line.text, romanization = line.romanization)
+    val speak = audio?.let { { it.speak(listOf(spoken)) } }
 
     LaunchedEffect(turnId, arrived) {
         if (arrived && !played && speak != null) {
@@ -272,7 +273,7 @@ private fun TheirLine(
 
     BoxWithConstraints(modifier) {
         val limit = if (spreadShows()) maxWidth else maxWidth * BUBBLE_SHARE
-        SoundAfter(audio?.let { { LineSoundButton(it, line.text) } }) { weight ->
+        SoundAfter(audio?.let { { LineSoundButton(it, spoken) } }) { weight ->
             Box(weight.widthIn(max = limit)) { MeaningBubble(line, language) }
         }
     }
@@ -306,9 +307,9 @@ private fun MeaningBubble(
 @Composable
 private fun LineSoundButton(
     audio: SpokenAudio,
-    text: String,
+    line: SpokenText,
 ) {
-    val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) }
+    val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(line)) }
     TakeTaskBarKey(TaskBarKey.Sound, toggle)
     PronunciationButton(audio.state, onClick = toggle)
 }

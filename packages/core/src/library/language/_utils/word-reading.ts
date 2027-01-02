@@ -2,6 +2,23 @@ import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { computesRomanization } from "./romanization";
 
+export const LATIN_READING = "latin:";
+
+/**
+ * How a line or a tile is read, by its romanization. Case, punctuation and an ending set apart don't
+ * make another reading.
+ */
+export function lineReadingKey(romanization: string): string {
+  const read = romanization
+    .normalize()
+    .toLowerCase()
+    .replaceAll(/\p{P}/gu, "")
+    .replaceAll(/\s+/gu, " ")
+    .trim();
+
+  return read ? `${LATIN_READING}${read}` : "";
+}
+
 export function readingKey({
   language,
   readingIpa,
@@ -25,7 +42,7 @@ export function readingKey({
     !computesRomanization(language) && romanization?.trim().normalize().replaceAll("-", "");
 
   if (latin) {
-    return `latin:${latin}`;
+    return `${LATIN_READING}${latin}`;
   }
 
   const sounds =
@@ -38,20 +55,22 @@ export const readingSelect = {
   columns: { meaning: true, readingKey: true, readingLanguage: true, romanization: true },
 } as const;
 
+/** What the voice is told to say: a word card's meaning too, which a line and a tile don't need. */
 export function wordReading(row: {
-  meaning: string | null;
+  meaning?: string | null;
   readingKey: string;
-  readingLanguage: string | null;
+  readingLanguage?: string | null;
   romanization: string | null;
 }): WordReading | undefined {
-  if (!row.readingKey || !row.readingLanguage || !row.meaning) {
+  if (!row.readingKey) {
     return undefined;
   }
 
   return {
     ...(row.readingKey.startsWith("ipa:") ? { ipa: row.readingKey.slice("ipa:".length) } : {}),
-    learnerLanguage: row.readingLanguage,
+    ...(row.meaning && row.readingLanguage
+      ? { learnerLanguage: row.readingLanguage, translation: row.meaning }
+      : {}),
     romanization: row.romanization,
-    translation: row.meaning,
   };
 }

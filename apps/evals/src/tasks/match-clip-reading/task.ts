@@ -21,9 +21,7 @@ function matchReading({
     model,
     reading: {
       ...(wanted.ipa ? { ipa: wanted.ipa } : {}),
-      learnerLanguage: "en",
       romanization: wanted.romanization ?? null,
-      translation: "",
     },
     reasoning,
     text,

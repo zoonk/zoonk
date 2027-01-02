@@ -6,6 +6,7 @@ import { type SpokenWordResult } from "../spoken-answer-match";
 import { spelledInAnyCase } from "./any-case";
 import { tellingRespelling } from "./telling-respelling";
 import { type RomanizedLine, readWordSounds } from "./tile-romanizations";
+import { lineReadingKey } from "./word-reading";
 
 export type SpokenPracticeWord = SpokenWordResult & {
   audioUrl: string | null;
@@ -17,25 +18,38 @@ export type SpokenPracticeWord = SpokenWordResult & {
 export async function findPracticeWords({
   learnerLanguage,
   lessonId,
+  line,
   targetLanguage,
   texts,
 }: {
   learnerLanguage?: string;
   lessonId?: string;
+  /** The line they're from, which settles a word with more than one reading. */
+  line?: RomanizedLine | null;
   targetLanguage: string;
   texts: readonly string[];
 }) {
   const key = (text: string) => sentenceKey(text, targetLanguage);
   const keys = [...new Set(texts.map((text) => key(text)).filter(Boolean))];
 
+  const readings = new Map(
+    [...(line ? readWordSounds([line]) : [])].map(([word, sound]) => [
+      key(word),
+      lineReadingKey(sound),
+    ]),
+  );
+
   const rows =
     keys.length === 0
       ? []
       : await db.query.words.findMany({
-          columns: { audioUrl: true, id: true, word: true },
+          columns: { audioUrl: true, id: true, readingKey: true, word: true },
           orderBy: (row) => [asc(row.createdAt), asc(row.id)],
           where: {
-            OR: [{ readingKey: "" }, ...(lessonId ? [{ lessonWords: { lessonId } }] : [])],
+            OR: [
+              { readingKey: { in: ["", ...readings.values()] } },
+              ...(lessonId ? [{ lessonWords: { lessonId } }] : []),
+            ],
             targetLanguage,
             ...spelledInAnyCase(keys),
           },
@@ -51,19 +65,25 @@ export async function findPracticeWords({
           },
         });
 
-  const byWord = new Map<string, (typeof rows)[number]>();
+  type Row = (typeof rows)[number];
+
+  /** The line's own reading, then the lesson's word, then the spelling every lesson shares. */
+  const toRank = (row: Row) => {
+    if (row.readingKey && row.readingKey === readings.get(key(row.word))) {
+      return 2;
+    }
+
+    return row.lessonWords.length > 0 ? 1 : 0;
+  };
+
+  const byWord = new Map<string, Row>();
 
   for (const row of rows) {
     const current = byWord.get(key(row.word));
-    const linked = row.lessonWords.length > 0;
+    const isShared = row.readingKey === "" || toRank(row) > 0;
+    const gain = current ? toRank(row) - toRank(current) : 1;
 
-    const currentLinked = current && current.lessonWords.length > 0;
-
-    if (
-      !current ||
-      (linked && !currentLinked) ||
-      (linked === currentLinked && !current.audioUrl && row.audioUrl)
-    ) {
+    if (isShared && (gain > 0 || (gain === 0 && !current?.audioUrl && row.audioUrl))) {
       byWord.set(key(row.word), row);
     }
   }
@@ -89,6 +109,7 @@ export async function loadPracticeWords({
   const find = await findPracticeWords({
     learnerLanguage,
     lessonId,
+    line,
     targetLanguage,
     texts: words.map((word) => word.text),
   });
