@@ -150,11 +150,12 @@ internal fun StopLine(
 @Composable
 internal fun ByWidth(content: @Composable (isNarrow: Boolean) -> Unit) =
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        content(maxWidth - LIST_ITEM_INSET * 2 < with(LocalDensity.current) { ROOM_FOR_WORDS.toDp() })
+        content(maxWidth - LIST_ITEM_INSET * 2 < with(LocalDensity.current) { LETTER.toDp() } * LETTERS_FOR_WORDS)
     }
 
-/** As the website's 15rem, which grows with the letters. */
-private val ROOM_FOR_WORDS = 240.sp
+/** The website's 15rem. Counted in letters, since Android grows a large sp far less than the words it's for. */
+private val LETTER = 16.sp
+private const val LETTERS_FOR_WORDS = 15
 
 private fun PathsAsked.lessonPath(
     lessonId: String,

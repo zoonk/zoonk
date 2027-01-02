@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -260,17 +261,17 @@ private fun giveBar(
                 TaskActions { main ->
                     if (ready.isNotEmpty()) {
                         OutlinedButton({ model.give(rows) }, Modifier.taskOption(), busy = model.isGiving) {
-                            Text(pluralStringResource(R.plurals.school_path_give_ready, students, students))
+                            Text(pluralStringResource(R.plurals.school_path_give_ready, students, students), textAlign = TextAlign.Center)
                         }
                     }
                     Button({ model.make(rows) }, main, busy = model.isAsking) {
-                        Text(pluralStringResource(R.plurals.school_path_make, missing, missing))
+                        Text(pluralStringResource(R.plurals.school_path_make, missing, missing), textAlign = TextAlign.Center)
                     }
                 }
             } else if (ready.isNotEmpty()) {
                 TaskActions { main ->
                     Button({ model.give(rows) }, main, busy = model.isGiving) {
-                        Text(pluralStringResource(R.plurals.school_path_give, students, students))
+                        Text(pluralStringResource(R.plurals.school_path_give, students, students), textAlign = TextAlign.Center)
                     }
                 }
             }

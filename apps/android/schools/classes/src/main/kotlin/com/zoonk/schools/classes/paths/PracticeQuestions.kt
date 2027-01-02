@@ -40,7 +40,9 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PictureFrame
+import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
@@ -66,7 +68,7 @@ internal fun PracticeQuestions(
         when (val shown = state) {
             is LoadState.Loaded -> {
                 shown.value.forEachIndexed { index, question ->
-                    if (index > 0) ListDivider()
+                    if (index > 0) ListDivider(Modifier.bleed(LIST_ITEM_INSET))
                     Asked(index + 1, question, app.speech)
                 }
             }
@@ -100,7 +102,9 @@ private fun Asked(
             question.audioUrl?.let { HearButton(it, question.language, speech) }
         }
         val support = question.support
-        ItemSupport(support.context, support.image, support.visual)
+        // What a child hears about is drawn wide, and what they touch square.
+        val shape = if (question.audioUrl == null) PictureShape.Portrait else PictureShape.Landscape
+        ItemSupport(support.context, support.image, support.visual, shape = shape)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             question.choices.forEachIndexed { place, choice -> ChoiceLine(place, choice) }
         }
@@ -143,7 +147,9 @@ private fun ChoiceLine(
         }
         // Its name is beside it.
         choice.picture?.let {
-            Box(Modifier.size(64.dp), Alignment.Center) { PrivatePicture(it.url, null, it.width, it.height, PictureFrame.Question) }
+            Box(Modifier.size(64.dp), Alignment.Center) {
+                PrivatePicture(it.url, null, it.width, it.height, PictureFrame.Question, shape = PictureShape.Square)
+            }
         }
         ItemLine(
             choice.text ?: trueFalseLabel(place == 0, TrueFalseWords.TrueFalse),
