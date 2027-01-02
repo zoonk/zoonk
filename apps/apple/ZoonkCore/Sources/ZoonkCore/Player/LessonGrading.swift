@@ -50,6 +50,11 @@ public enum LessonGrading {
       return gradeActivityAnswer(
         content, answer: activityAnswer, locale: locale, controlValue: controlValue,
         readingText: readingText, gradeInteraction: gradeActivity)
+    case (.spokenAnswer, .said):
+      var said = LocalGrade(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil)
+      said.unscored = true
+      return said
     case (.spokenAnswer(_, let listening?), .listening):
       return gradeExercise(listening, answer: answer)
     case (.spokenAnswer(let content, let listening?), .reading):

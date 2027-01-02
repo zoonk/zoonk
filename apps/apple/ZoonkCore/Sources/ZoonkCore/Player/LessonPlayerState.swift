@@ -442,6 +442,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
       let answer = isFirstCopy ? firstAttempts[id]?.answer ?? answers[id] : answers[id]
       if case .activity(let activity) = answer, activity.kind == "revealed" { return .done }
+      if shown?.checked == false { return .done }
 
       return switch verdict {
       case true?: .right

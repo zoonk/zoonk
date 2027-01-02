@@ -112,9 +112,11 @@ final class SchoolLessonVisit: LessonServices {
 
   func track(_ event: LessonEvent) {}
 
+  var isHeard: Bool { student.lessonFacts[given]?.isHeard == true }
+
   /// Hears one line of a language. The school keeps whether it was right and the words, never the sound.
   func hear(_ recording: VoiceRecording, stepID: String, usedHelp: Bool?) async
-    -> GradeOutcome<Components.Schemas.SpokenAnswerGrade>
+    -> GradeOutcome<HeardLine>
   {
     guard let runID else { return .failed }
 
@@ -122,7 +124,7 @@ final class SchoolLessonVisit: LessonServices {
       try await api.hear(recording, stepID: stepID, runID: runID, usedHelp: usedHelp, $0)
     }
     return switch heard {
-    case .done(let grade): grade.map { .graded($0) } ?? .noSpeech
+    case .done(let line): line.map { .graded($0) } ?? .noSpeech
     case .failed: .failed
     case .obsolete: .obsolete
     }

@@ -4,6 +4,7 @@ import SwiftUI
 /// about it (`RecordNote`) sits right over it, so the step draws only a limit here.
 struct VoiceAnswerRecorder<Grade: Sendable>: View {
   @Environment(SpeechPlayer.self) private var player: SpeechPlayer?
+  @Environment(\.lessonAudio) private var audio
   @Environment(\.helpLimitWords) private var limitWords
   @Environment(RecordInBar.self) private var bar: RecordInBar?
   @State private var recorder = VoiceRecorder()
@@ -52,22 +53,12 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
   }
 
   private var note: RecordNote? {
-    if recorder.isDenied {
-      return .microphoneOff(
-        String(
-          localized: "Allow the microphone in Settings, then press Record.",
-          table: "Voice",
-          comment:
-            "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
-        ))
+    if let problem = recorder.microphoneProblem {
+      return RecordNote(problem)
     }
 
     if recorder.status == .acquiring || recorder.isRecording {
       return nil
-    }
-
-    if recorder.isUnavailable {
-      return .microphoneUnavailable
     }
 
     if checking {
@@ -95,6 +86,7 @@ struct VoiceAnswerRecorder<Grade: Sendable>: View {
     issue = nil
     failedTake = nil
     player?.stopAny()
+    audio.stop()
 
     await recorder.start { recording in
       var recording = recording

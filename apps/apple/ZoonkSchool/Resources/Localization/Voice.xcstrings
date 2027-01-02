@@ -19,6 +19,7 @@
     "Recording sent" : {
       "comment" : "After the learner sent the recording of their spoken answer to our team."
     },
+    "Say it again" : {},
     "Say it when “Speak now” appears" : {
       "comment" : "Before recording. “Speak now” must match the cue shown when the microphone is on."
     },

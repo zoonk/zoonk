@@ -53,7 +53,6 @@ struct SchoolLessonScreen: View {
 }
 
 extension SpokenAnswerRecording {
-  /// A line of a language, where the school lets students be heard: it sends no such screen otherwise.
   fileprivate static func school(_ visit: SchoolLessonVisit) -> SpokenAnswerRecording {
     SpokenAnswerRecording { context in
       AnyView(SchoolLineRecorder(context: context, visit: visit))
@@ -67,14 +66,20 @@ private struct SchoolLineRecorder: View {
 
   var body: some View {
     if !context.isLocked {
-      VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
+      VoiceAnswerRecorder<HeardLine>(
         grade: { recording in
+          guard visit.isHeard else { return .graded(.unheard) }
           guard await context.waitForRun() else { return .failed }
           return await visit.hear(recording, stepID: context.stepId, usedHelp: context.usedHelp)
         },
-        onGraded: { grade, recording in
-          context.onGraded(
-            SpokenAnswerVerdict(grade, dispute: visit.dispute(of: grade, audio: recording.audio)))
+        onGraded: { line, recording in
+          switch line {
+          case .graded(let grade):
+            context.onGraded(
+              SpokenAnswerVerdict(
+                grade, dispute: visit.dispute(of: grade, audio: recording.audio)))
+          case .unheard: context.onUnheard(recording)
+          }
         },
         onCheckingChanged: context.onCheckingChanged)
     }

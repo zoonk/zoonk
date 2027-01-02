@@ -164,6 +164,8 @@ const OWNERS: Record<string, string> = {
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
+  "Features/Player/Steps/HearYourself.swift: recorder":
+    "A line said again: leaving its screen or redrawing it drops the unfinished recording, and the store keeps the last take.",
   "Features/Player/Views/LessonEndViews.swift: offerDismissal":
     "The lesson's end, which holds its PaneSplit; a task over it keeps the offer's answer.",
   "Features/Player/Views/LessonEndViews.swift: seeing":
@@ -178,6 +180,8 @@ const OWNERS: Record<string, string> = {
     "The comparison ends when the spoken verdict leaves the screen.",
   "Features/Player/Views/SpeakPractice.swift: recorder":
     "The lesson player presents the recording step above the stage split, keyed by step. Leaving that step ends capture.",
+  "Features/Player/Views/TakePlayback.swift: playback":
+    "A take's own sound. It ends as the take leaves the screen; the store keeps the take.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":

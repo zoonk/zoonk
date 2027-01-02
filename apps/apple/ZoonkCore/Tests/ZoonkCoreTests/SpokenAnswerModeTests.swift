@@ -33,6 +33,7 @@ final class SpokenAnswerModeTests: XCTestCase {
     XCTAssertEqual(
       mode(canListen: true, cantTalk: true, heard: SpokenHeard(words: [], wordsToPractice: [])),
       .speak)
+    XCTAssertEqual(mode(canListen: true, cantTalk: true, answer: .said), .speak)
   }
 
   private func mode(
