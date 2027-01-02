@@ -88,6 +88,8 @@ async function listTestsFor({
   classSubjectId: string;
   room: Room;
 }): Promise<OwnTest[]> {
+  "use cache: private";
+
   const answer = await askSchool(listOwnTests, {});
   const tests = answer.status === "ready" ? answer.data.tests : [];
   const isOfGrade = (test: OwnTest) => test.gradeKeys.some((key) => gradeKeys.includes(key));

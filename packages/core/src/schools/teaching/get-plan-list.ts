@@ -263,10 +263,19 @@ export type ComingLesson = Pick<
 };
 
 /** Each class's next day, first to last: what's planned on it, or what would come next. */
-export async function readComingLessons({
-  schools,
-  tracks,
-}: Pick<Teaching, "schools" | "tracks">): Promise<ComingLesson[]> {
+export async function listComingLessons({ classId }: { classId?: string } = {}): Promise<
+  ComingLesson[]
+> {
+  "use cache: private";
+
+  const answer = await getTeachingAhead({ classId });
+
+  if (answer.status !== "ready") {
+    return [];
+  }
+
+  const { schools, tracks } = answer.data;
+
   const { available, items: itemsOf, names, upcoming } = await readComingTopics(tracks);
 
   const lessons = tracks.flatMap((track, index): ComingLesson[] => {
@@ -352,12 +361,4 @@ export async function readComingLessons({
     .map((one) => ({ one, when: whenOf(one) }))
     .toSorted((a, b) => a.when.localeCompare(b.when) || hasNothing(a.one) - hasNothing(b.one))
     .map(({ one }) => one);
-}
-
-/** The same for whoever opens a page, in every class they teach or in one. */
-export async function listComingLessons(asked: { classId?: string } = {}): Promise<ComingLesson[]> {
-  "use cache: private";
-
-  const answer = await getTeachingAhead(asked);
-  return answer.status === "ready" ? readComingLessons(answer.data) : [];
 }

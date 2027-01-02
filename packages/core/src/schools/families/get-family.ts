@@ -38,6 +38,8 @@ export async function getFamily({ personId }: { personId: string }) {
 
 /** What there is to do at home about what this child needs next. Null for a child who needs nothing we wrote. */
 async function readHomeIdea(personId: string): Promise<HomeIdea | null> {
+  "use cache: private";
+
   const needs = await askSchool(seeHomeNeeds, { personId });
 
   if (needs.status !== "ready" || !needs.data) {

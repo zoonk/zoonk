@@ -1,7 +1,6 @@
 import "server-only";
-import { askSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
-import { listClasses } from "../classes/list-classes";
+import { getClasses } from "../classes/get-classes";
 import { getSharedCurricula, listPlaceCurricula } from "../curricula/shared-curricula";
 import { findPlace } from "../places/find-place";
 import { type Localized } from "../places/place-schema";
@@ -81,7 +80,7 @@ async function listTaught({
     return tracks;
   }
 
-  const answer = await askSchool(listClasses, { schoolId });
+  const answer = await getClasses({ schoolId });
 
   return answer.status === "ready"
     ? answer.data.classes.flatMap(({ gradeKeys, subjects }) =>

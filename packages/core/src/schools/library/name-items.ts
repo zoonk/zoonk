@@ -6,13 +6,20 @@ import { listOwnItemNames } from "./list-own-items";
 import { listItemNames } from "./shared-items";
 import { pictureOwnTopics } from "./topic-pictures";
 
+/** A school's own topics, for somebody of that school. */
+async function nameOwnItems(itemIds: string[]): Promise<PicturedItem[]> {
+  "use cache: private";
+
+  const own = await askSchool(listOwnItemNames, { itemIds });
+  return own.status === "ready" ? pictureOwnTopics(own.data.items) : [];
+}
+
 /** What stands for each of these: everyone's, and those of whoever asks' own schools. */
 export async function nameItems(itemIds: readonly (string | null)[]): Promise<PicturedItem[]> {
   const asked = toIdKey(itemIds);
   const shared = await listItemNames(asked);
   const known = new Set(shared.map(({ id }) => id));
   const others = asked.filter((id) => !known.has(id));
-  const own = others.length > 0 ? await askSchool(listOwnItemNames, { itemIds: others }) : null;
 
-  return [...shared, ...(await pictureOwnTopics(own?.status === "ready" ? own.data.items : []))];
+  return others.length > 0 ? [...shared, ...(await nameOwnItems(others))] : shared;
 }

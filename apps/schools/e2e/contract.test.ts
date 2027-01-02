@@ -1,11 +1,12 @@
 import { db, eq, tables } from "@zoonk/db";
+import { writeBlob } from "@zoonk/e2e/blob-store";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
 
-test("whoever handles the money sees what was agreed and what's late, and a teacher sees neither", async ({
+test("whoever handles the money sees what was agreed, what's late and the signed contract, and a teacher sees none of it", async ({
   baseURL,
   browser,
   context,
@@ -20,7 +21,7 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
     name: "Grace Lin",
   });
 
-  await makeSchool({
+  const schoolId = await makeSchool({
     classes: [SIXTH_GRADE],
     contract: {
       endsOn: "2099-12-31",
@@ -67,6 +68,24 @@ test("whoever handles the money sees what was agreed and what's late, and a teac
   await expect(teacherPage.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(teacherPage.getByRole("button", { name: /Riverbend School/u })).toBeVisible();
   await expect(teacherPage.getByText("$4,800")).toHaveCount(0);
+
+  const pathname = `contracts/${uniqueTag()}.pdf`;
+  await writeBlob({ body: Buffer.from("Signed"), contentType: "application/pdf", pathname });
+
+  await db
+    .update(tables.organizationContracts)
+    .set({ fileName: "Riverbend.pdf", fileUrl: pathname })
+    .where(eq(tables.organizationContracts.organizationId, schoolId));
+
+  await page.reload();
+  const file = main.getByRole("link", { name: "Signed contract" });
+  const [download] = await Promise.all([page.waitForEvent("download"), file.click()]);
+
+  expect(download.suggestedFilename()).toBe("Riverbend.pdf");
+
+  const refused = await teacherPage.request.get((await file.getAttribute("href")) ?? "");
+
+  expect(refused.status()).toBe(404);
 
   await teacher.close();
 });

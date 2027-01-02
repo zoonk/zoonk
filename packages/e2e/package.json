@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./base.config": "./src/base.config.ts",
+    "./blob-store": "./src/blob-store.ts",
     "./e2e-data": "./src/e2e-data.ts",
     "./fixtures": "./src/fixtures.ts",
     "./fixtures/base-url": "./src/fixtures/base-url.ts",

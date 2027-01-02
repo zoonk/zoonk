@@ -232,6 +232,8 @@ async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>
 async function readTeachingFor(
   classSubjectId: string | undefined,
 ): Promise<SchoolAnswer<Teaching>> {
+  "use cache: private";
+
   const mine = await askSchool(listTeaching, { range: AHEAD });
 
   if (
@@ -276,7 +278,7 @@ export async function getLibraryPage({
   const { asked, schoolId, tracks } = school;
 
   const [found, plans, tasks, made] = await Promise.all([
-    readLibraryItem({ itemId, schoolId }),
+    readLibraryItem({ ask: askSchool, itemId, schoolId }),
     listItemPlans(itemId),
     listItemTasks(itemId),
     askSchool(listOwnLessons, { schoolId }),

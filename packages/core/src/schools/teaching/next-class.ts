@@ -37,7 +37,7 @@ export async function getNextClass({
 
   const [teaching, item, versions] = await Promise.all([
     askSchool(listTeaching, { range: { days: DAYS_AHEAD, kind: "ahead" } }),
-    readLibraryItem({ itemId, schoolId }),
+    readLibraryItem({ ask: askSchool, itemId, schoolId }),
     readOwnVersions(itemId),
   ]);
 

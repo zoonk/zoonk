@@ -17,7 +17,7 @@ export async function getSchoolContractFile({
   id: string;
   schoolId: string;
 }): Promise<ContractFile | null> {
-  const answer = await askSchool(seeContract, { schoolId });
+  const answer = await getSchoolContract({ schoolId });
   const contract = answer.status === "ready" ? answer.data.contract : null;
   const isTheirs = contract?.id === id || contract?.payments.some((payment) => payment.id === id);
   return isTheirs ? readContractFile(id) : null;

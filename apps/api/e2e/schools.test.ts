@@ -18,6 +18,10 @@ const classesSchema = z.object({
 
 const whoSchema = z.object({ data: z.object({ kind: z.string(), schools: z.array(z.unknown()) }) });
 
+const daySchema = z.object({
+  data: z.object({ classes: z.array(z.object({ classId: z.string() })) }),
+});
+
 const classSchema = z.object({
   data: z.object({ students: z.array(z.object({ enrollmentId: z.string() })) }),
 });
@@ -43,6 +47,7 @@ test("a teacher's phone opens the day, and a student's gets in with the class's 
     name: "Riverbend School",
     staff: [
       { email, name: ["Grace", "Lin"], role: "principal" },
+      { name: ["Grace", "Lin"], place: { inClass: "6A", subject: "math" }, role: "teacher" },
       { name: ["Nadia", "Okoro"], role: "counselor" },
     ],
   });
@@ -58,6 +63,15 @@ test("a teacher's phone opens the day, and a student's gets in with the class's 
   });
 
   const classId = listed.classes[0]?.id ?? "";
+
+  // As the apps ask for it, with what each class does next.
+  const { data: day } = await ask(teacher, {
+    input: { bringsTomorrow: true, bringsTopics: true },
+    name: "listToday",
+    schema: daySchema,
+  });
+
+  expect(day.classes).toStrictEqual([{ classId }]);
 
   const { data: seen } = await ask(teacher, {
     input: { classId },

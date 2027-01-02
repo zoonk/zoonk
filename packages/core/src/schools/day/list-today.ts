@@ -9,10 +9,11 @@ import { nameItems } from "../library/name-items";
 import { localizedSchema } from "../places/place-schema";
 import { hasLessons } from "../plans/school-plan";
 import { classStateSchema } from "../teaching/class-state";
+import { listComingLessons } from "../teaching/get-plan-list";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
 import { nameLessons } from "../work/name-lessons";
-import { addTopics, askComing, comingTopicSchema } from "./coming-topics";
+import { addTopics, comingTopicSchema } from "./coming-topics";
 import { makeDayMeetings } from "./day-meetings";
 import { listUntaken, readNotes, untakenRollSchema } from "./list-earlier";
 import { listNewcomers } from "./list-newcomers";
@@ -185,7 +186,7 @@ export const listToday = defineSchoolList({
   complete: async (answer, { bringsTopics }) => {
     const [today, coming] = await Promise.all([
       nameDay(answer),
-      bringsTopics && answer.hasClasses ? askComing() : [],
+      bringsTopics && answer.hasClasses ? listComingLessons() : [],
     ]);
 
     return addTopics(today, coming);

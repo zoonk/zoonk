@@ -658,6 +658,11 @@
       "rules": { "zoonk/no-app-database": "off" }
     },
     {
+      "files": ["apps/*/src/**", "packages/core/src/**"],
+      "rules": { "zoonk/cached-school-read": "error" }
+    },
+    { "files": ["*.test.ts", "**/_test-utils/**"], "rules": { "zoonk/cached-school-read": "off" } },
+    {
       "files": ["apps/*/src/**", "packages/auth/src/**", "packages/core/src/**"],
       "rules": { "zoonk/no-plain-school-tables": "error" }
     },

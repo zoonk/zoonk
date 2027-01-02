@@ -47,7 +47,7 @@ export async function getClassToPlan({
     return found;
   }
 
-  const item = await readLibraryItem({ itemId, schoolId: found.data.school.id });
+  const item = await readLibraryItem({ ask: askSchool, itemId, schoolId: found.data.school.id });
 
   return item.status === "ready"
     ? { data: { class: found.data, item: item.data }, status: "ready" }

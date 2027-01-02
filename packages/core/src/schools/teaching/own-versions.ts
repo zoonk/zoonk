@@ -57,8 +57,9 @@ export const listOwnVersions = defineSchoolList({
   },
 });
 
-/** For a page's own cached read. */
 export async function readOwnVersions(itemId: string): Promise<OwnVersion[]> {
+  "use cache: private";
+
   const answer = await askSchool(listOwnVersions, { itemId });
   return answer.status === "ready" ? answer.data.versions : [];
 }

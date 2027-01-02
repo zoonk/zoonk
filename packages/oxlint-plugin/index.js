@@ -2,6 +2,7 @@ import { eslintCompatPlugin } from "@oxlint/plugins";
 import adminRead from "./rules/admin-read.js";
 import appLink from "./rules/app-link.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import cachedSchoolRead from "./rules/cached-school-read.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
 import disableReason from "./rules/disable-reason.js";
 import focusVisibleOutlineStyle from "./rules/focus-visible-outline-style.js";
@@ -60,6 +61,7 @@ export default eslintCompatPlugin({
     "admin-read": adminRead,
     "app-link": appLink,
     "buddy-in-ask": buddyInAsk,
+    "cached-school-read": cachedSchoolRead,
     "caller-slot-wins": callerSlotWins,
     "disable-reason": disableReason,
     "focus-visible-outline-style": focusVisibleOutlineStyle,

@@ -151,7 +151,7 @@ export async function getItemQuestions({
   "use cache: private";
 
   // They come with their answers, so only for whoever may open the library.
-  const item = await readLibraryItem({ itemId, schoolId });
+  const item = await readLibraryItem({ ask: askSchool, itemId, schoolId });
 
   if (item.status !== "ready") {
     return item;

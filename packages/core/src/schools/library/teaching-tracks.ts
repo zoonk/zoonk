@@ -43,6 +43,8 @@ function pickOwnItems({
 }
 
 export async function readOwnItems(schoolId: string): Promise<SearchedItem[]> {
+  "use cache: private";
+
   const answer = await askSchool(listOwnItems, { schoolId });
   return answer.status === "ready" ? answer.data.items : [];
 }
@@ -63,6 +65,8 @@ export function canHaveItem(item: LibraryItem, track: TeachingTrack): boolean {
 
 /** What somebody teaches at one school with our library. It isn't there without our lessons. */
 export async function readTeachingWithLessons(schoolId: string): Promise<SchoolAnswer<Teaching>> {
+  "use cache: private";
+
   const [answer, own] = await Promise.all([
     askSchool(listTeaching, { range: { days: 0, kind: "ahead" }, schoolId }),
     askSchool(listOwnLessons, { schoolId }),
@@ -111,12 +115,12 @@ export async function listTrackItems(track: Followed): Promise<ListedItem[]> {
 }
 
 export async function readLibraryItem({
-  ask = askSchool,
+  ask,
   itemId,
   schoolId,
 }: {
-  /** `askSchoolNow` for an action, which has nowhere to keep it. */
-  ask?: typeof askSchool;
+  /** `askSchool` for a page, or `askSchoolNow` for an action, which has nowhere to keep it. */
+  ask: typeof askSchool;
   itemId: string;
   schoolId: string;
 }): Promise<SchoolAnswer<LibraryItem>> {

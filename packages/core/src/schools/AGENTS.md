@@ -30,9 +30,9 @@ One question judges every change here: can one school's child ever show up anywh
 - **`starts` begins what the change just owed,** once it's saved, such as sending a message now instead of at the next minute's check. Never start it from an action or a route.
 - **`whenChanged` names the read that shows what's there now,** for a change refused because somebody else was first.
 
-**In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
+**In a page,** export a function of its own with `"use cache: private"` and plain values, which calls `askSchool` ([get-school-look.ts](schools/get-school-look.ts)). It tags itself, and a change clears it. Tagging throws outside such a function, in a phone's answer or a download too, and only the running app shows it, so lint asks for the directive (`zoonk/cached-school-read`). In an action, call `changeSchool`, with the device's own `key` when it may be sent twice.
 
-**In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing. A read that a page and an action share takes which of the two as `ask`, since `askSchool` throws in an action and only the running app says so.
+**In an action that only asks,** such as what a change would do, `askSchoolNow` reads once and keeps nothing. A read that a page and an action share takes which of the two as `ask`.
 
 **Work for later** is owed in the change's own transaction with `oweSchoolWork`, found by `takeDueSchoolWork` and ended by `finishSchoolWork` ([school-due.ts](due/school-due.ts)). A new kind joins its type there with the sweep that takes it, or it stays owed for good.
 
