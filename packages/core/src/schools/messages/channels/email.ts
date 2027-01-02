@@ -3,8 +3,8 @@ import { createHmac } from "node:crypto";
 import { EMAIL_BUTTON_STYLE, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "@zoonk/auth/email-style";
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
-import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { getTextDirection } from "@zoonk/utils/right-to-left";
+import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
 import { z } from "zod";
 import {
   type Channel,
