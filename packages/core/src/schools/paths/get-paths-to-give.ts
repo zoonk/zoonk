@@ -5,6 +5,7 @@ import { type SchoolAnswer, withData } from "../access/school-answer";
 import { waitsForPlan } from "../content/get-item-wait";
 import { getQuestionStates } from "../library/questions-making";
 import { defineSchoolTask } from "../phone/define-school-task";
+import { pickStage } from "../work/old-enough";
 import { findStops, showGoal } from "./find-stops";
 import { type PathReaders, type StopsLibrary, loadStops } from "./load-stops";
 import { type FoundStop, type PathRow, type PathsToGive, pathsToGiveSchema } from "./path-contract";
@@ -25,7 +26,7 @@ type Planned = {
 /** Null for a student whose grade nobody writes for. */
 function findReaders({
   classSubjectId,
-  needs: { subjects, teachingLanguage },
+  needs: { subjects },
   student: { age, gradeKey },
 }: {
   classSubjectId: string;
@@ -37,11 +38,13 @@ function findReaders({
   return subject && age !== null
     ? {
         age,
-        askedItemIds: subject.askedItemIds,
-        curriculum: subject.curricula[gradeKey] ?? null,
+        // The same topic's lesson for readers of another age is no lesson of theirs.
+        askedItemIds: subject.asked.flatMap(({ itemId, stage }) =>
+          stage === pickStage(age) ? [itemId] : [],
+        ),
+        followed: subject.followed[gradeKey] ?? null,
         givenLessonIds: subject.givenLessonIds,
         gradeKey,
-        language: teachingLanguage,
         ownLessonIds: subject.ownLessonIds,
       }
     : null;
@@ -171,6 +174,7 @@ async function findPaths({
 
   const library = await loadStops({
     goalIds: needs.goals.map(({ skillId }) => skillId),
+    language: needs.teachingLanguage,
     otherIds: needs.needs.map(({ skillId }) => skillId),
     readers,
   });

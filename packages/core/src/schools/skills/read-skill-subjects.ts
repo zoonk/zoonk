@@ -1,7 +1,7 @@
 import "server-only";
 import { sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SkillStanding } from "./read-skill-levels";
+import { type SkillStanding, readSkillLevels } from "./read-skill-levels";
 
 export type PlacedStanding = SkillStanding & { subjectKey: string };
 
@@ -51,4 +51,33 @@ export async function placeInSubjects({
     const subjectKey = subjectOf.get(standing.answerIds[0] ?? "");
     return subjectKey === undefined ? [] : [{ ...standing, subjectKey }];
   });
+}
+
+/**
+ * Where students stand on what these subjects of a class asked them last. A skill may be in two subjects, and whoever
+ * teaches one reads nothing of what the other asked.
+ */
+export async function readLevelsInSubjects({
+  classSubjectIds,
+  ...asked
+}: Parameters<typeof readSkillLevels>[0] & { classSubjectIds: readonly string[] }): Promise<
+  PlacedStanding[]
+> {
+  const { db } = asked;
+
+  const subjects = await db.query.classSubjects.findMany({
+    columns: { subjectKey: true },
+    where: { id: { in: [...classSubjectIds] } },
+    with: { schoolClass: { columns: { yearId: true } } },
+  });
+
+  const [first] = subjects;
+
+  if (!first) {
+    return [];
+  }
+
+  const { yearId } = first.schoolClass;
+  const placed = await placeInSubjects({ db, standings: await readSkillLevels(asked), yearId });
+  return placed.filter((one) => subjects.some(({ subjectKey }) => subjectKey === one.subjectKey));
 }

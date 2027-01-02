@@ -83,6 +83,8 @@
     <string name="school_class_other_day">Attendance on another day</string>
     <!-- [class-work] Everything a class was given to do. -->
     <string name="school_class_work">Their work</string>
+    <!-- One page about what a class did in a term and what it knows. -->
+    <string name="school_class_report">Class report</string>
     <string name="school_class_ask">Ask the class</string>
     <string name="school_class_grades">Grades</string>
     <string name="school_class_papers">Papers</string>

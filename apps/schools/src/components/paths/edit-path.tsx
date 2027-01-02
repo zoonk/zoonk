@@ -21,7 +21,7 @@ import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useStudentNames } from "../class/student-names";
 import { getKindPicture } from "../look/kind-stickers";
 import { findPathsAction } from "./path-actions";
@@ -192,12 +192,21 @@ export function EditPath({
   const nameStudents = useStudentNames();
   const [hasFailed, setHasFailed] = useState(false);
   const [isFinding, startFinding] = useTransition();
+  const isClosed = useRef(false);
   const { classSubjectId, goal, goals, more, stops, students } = row;
 
   const takeOut = (stop: FoundStop) =>
     onChange({ stopIds: listStopIds(stops.filter((one) => one !== stop)) });
 
   const add = (stop: FoundStop) => onChange({ stopIds: listStopIds([...stops, stop]) });
+
+  useEffect(() => {
+    isClosed.current = false;
+
+    return () => {
+      isClosed.current = true;
+    };
+  }, []);
 
   const pickGoal = ({ id: skillId }: PathGoal) =>
     startFinding(async () => {
@@ -211,6 +220,11 @@ export function EditPath({
           skillId,
         }),
       );
+
+      // They closed it meanwhile, and may have changed something else since.
+      if (isClosed.current) {
+        return;
+      }
 
       if (data && data.length > 0) {
         onPick(skillId, data);

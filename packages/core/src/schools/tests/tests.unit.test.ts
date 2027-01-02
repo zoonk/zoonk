@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type GivenQuestion } from "../work/assignment-content";
-import { pickAnother, pickShort, pickTest } from "./pick-test";
+import { pickAnother, pickFirstTest, pickShort, pickTest } from "./pick-test";
 import { findMostMissed, scoreStudent, tallyQuestion } from "./tally-test";
 import { isTimeUp, moveClock, startClock } from "./test-clock";
 import { FIRST_BLANK, dealSheets, getTestNumber } from "./test-rules";
@@ -75,6 +75,13 @@ describe("a draft from what was taught", () => {
     });
 
     expect(picked).toStrictEqual(["a2", "a3", "b1", "b2"]);
+  });
+
+  it("asks a skill once in the year's first test, however many topics have it", () => {
+    const once = pickFirstTest({ candidates: bank, skillIds: ["ratios", "percents"] });
+    const twice = pickFirstTest({ candidates: bank, skillIds: ["ratios", "ratios", "percents"] });
+
+    expect(twice).toStrictEqual(once);
   });
 
   it("swaps for the same skill and level, and comes back around", () => {

@@ -113,10 +113,13 @@ struct EditPathSheet: View {
 
     finding.run {
       await read.refresh()
-      guard !read.lastReadFailed, let found = read.value, !found.rows.isEmpty else { return false }
+      let found = read.lastReadFailed ? nil : read.value
+      return found?.rows.isEmpty == false ? nil : false
+    } then: { failed in
+      // Once the sheet is closed it changes nothing: they may have changed something else since.
+      guard failed == nil, let found = read.value else { return }
       opened.isOpen = false
       change { $0.pick(goal, found.rows, for: path) }
-      return nil
     }
   }
 

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -137,6 +138,18 @@ describe("questions for a child who doesn't read yet", () => {
       expect(JSON.stringify(test)).not.toMatch(/isCorrect|reason"|It's/u);
       expect(JSON.stringify(test)).not.toContain(heard.id);
     });
+  });
+
+  it("stay out while a picture waits to be checked again, before anybody is offered them", async () => {
+    const item = foundRow(await db.query.items.findFirst({ where: { id: heard.id } }));
+    const [assetId = ""] = /(?<="assetId":")[^"]+/u.exec(JSON.stringify(item.content)) ?? [];
+
+    await db
+      .update(tables.mediaAssets)
+      .set({ checkOwedAt: new Date() })
+      .where(eq(tables.mediaAssets.id, assetId));
+
+    await expect(listCandidates({ age: SIX, skillIds: [skillId] })).resolves.toStrictEqual([]);
   });
 
   it("stay out while a line has no voice, since nobody could hear it", async () => {

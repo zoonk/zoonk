@@ -1505,6 +1505,11 @@ msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "내 선택"
 
+#. What a student's learning path was made from: a test and the questions they missed. The second variable is a list such as 2 and 5.
+msgctxt "SSsT_8"
+msgid "{arg1}, questions {arg2}"
+msgstr "{arg1}, {arg2}번 문제"
+
 #. The button that opens the buddy's chat before the buddy's name is known.
 msgctxt "SVc1h6"
 msgid "Ask for help"
@@ -2011,6 +2016,12 @@ msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "트릭스터에게 가기"
 
+#. Nobody was given a learning path, since each of these students has one.
+#. Learning paths were just given to some students of a class.
+msgctxt "bXgBJj"
+msgid "They already have a path"
+msgstr "이미 학습 경로가 있어요"
+
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
@@ -2359,6 +2370,11 @@ msgstr "카메라 켜기"
 msgctxt "hZQV4m"
 msgid "Learn didn’t load"
 msgstr "학습을 불러오지 못했어요"
+
+#. What a student's learning path was made from: a test and the question they missed.
+msgctxt "hZT2ic"
+msgid "{arg1}, question {arg2}"
+msgstr "{arg1}, {arg2}번 문제"
 
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
@@ -2944,6 +2960,11 @@ msgstr "사용할 수 있는 도구: {arg1}"
 msgctxt "w6NTX0"
 msgid "{arg1} and {arg2}."
 msgstr "{arg1}, {arg2}."
+
+#. Learning paths were just given to some students of a class.
+msgctxt "wAsv2N"
+msgid "{count, plural, one {# student has a path} other {# students have a path}}"
+msgstr "{count, plural, other {학생 #명에게 학습 경로가 있어요}}"
 
 #. A topic the learner hasn't started
 msgctxt "wDI0zP"

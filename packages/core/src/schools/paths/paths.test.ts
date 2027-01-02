@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Item, eq, foundRow, db as library, tables } from "@zoonk/db";
+import { type Item, eq, foundRow, inArray, db as library, tables } from "@zoonk/db";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
@@ -16,13 +16,15 @@ import { followCurriculum } from "../_test-utils/followed-items";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInToSchool } from "../_test-utils/sign-in";
+import { loadTestCurriculum } from "../_test-utils/test-curriculum";
 import { ready } from "../_test-utils/test-school";
 import { writeItems } from "../_test-utils/written-item";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
+import { listGradeItems } from "../library/shared-items";
 import { takeBackWork } from "../work/give-work";
 import { seeClassWork } from "../work/see-class-work";
-import { askForMissing } from "./ask-for-missing";
+import { askForMissing, askForStops } from "./ask-for-missing";
 import { getPathsToGive } from "./get-paths-to-give";
 import { addToPath, givePaths } from "./give-paths";
 import { type PathsToGive, type StopToGive } from "./path-contract";
@@ -78,20 +80,34 @@ describe("a learning path", () => {
   let classId: string;
   let classSubjectId: string;
 
+  const askInTopics = (itemIds: readonly string[]) =>
+    changeSharedLibrary((db) =>
+      db
+        .insert(tables.curriculumItemSkills)
+        .values(
+          itemIds.map((itemId) => ({ itemId, linkedBy: "test", share: 1, skillId: shelf.bare.id })),
+        ),
+    );
+
   beforeAll(async () => {
     [shelf, items] = await Promise.all([writeSkills(), writeItems()]);
 
     // The one skill nobody has a lesson on is an official topic's, so somebody can write it.
+    await askInTopics([items.second]);
+
+    // Another school had that topic's written, in the language it teaches in.
+    const { lesson } = await playableLessonFixture({
+      lesson: { language: "es", stage: "youngTeens" },
+    });
+
     await changeSharedLibrary((db) =>
       db
-        .insert(tables.curriculumItemSkills)
+        .insert(tables.curriculumItemLessons)
         .values({
           checkedAt: new Date(),
           checkedBy: "test",
           itemId: items.second,
-          linkedBy: "test",
-          share: 1,
-          skillId: shelf.bare.id,
+          lessonId: lesson.id,
         }),
     );
   });
@@ -361,7 +377,59 @@ describe("a learning path", () => {
     await expect(listGiven()).resolves.toHaveLength(old.length * 2);
   });
 
+  it("offers a lesson once though it teaches both things, and has all a class lacks asked for", async () => {
+    const [before, goal, ...others] = await Promise.all(
+      Array.from({ length: 15 }, () => skillFixture()),
+    );
+
+    const [beforeId = "", goalId = ""] = [before?.id, goal?.id];
+    await skillPrerequisiteFixture({ prerequisiteId: beforeId, skillId: goalId });
+
+    for (const skillId of [beforeId, goalId]) {
+      // oxlint-disable-next-line no-await-in-loop -- The lesson is the same.
+      await lessonSkillFixture({ lessonId: shelf.lesson.id, skillId });
+    }
+
+    await answer(AVA, { answers: "RWRW", skillId: goalId });
+    const { rows } = await propose({ personIds: [school.personId(AVA)], skillId: goalId });
+    const [row] = rows;
+    const keys = [...(row?.stops ?? []), ...(row?.more ?? [])].map(({ key }) => key);
+
+    expect(keys.filter((key) => key === `lesson:${shelf.lesson.id}`)).toHaveLength(1);
+
+    const skillIds = others.map(({ id }) => id);
+    const asks = [{ age: 11, classSubjectId, gradeKey: "6", itemIds: [], skillIds }];
+
+    expect(askForStops.input.safeParse({ asks }).success).toBe(true);
+    await expect(askForMissing({ asks })).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      school.within((db) =>
+        db.$count(tables.schoolDues, inArray(tables.schoolDues.rowId, skillIds)),
+      ),
+    ).resolves.toBe(skillIds.length);
+  });
+
   it("has what nobody wrote asked for once, from a topic the class follows", async () => {
+    // Its 5th graders' own, of the same topic, is being written for younger readers.
+    await school.within(async (db) => {
+      await db.update(tables.schoolClasses).set({ gradeKeys: ["5", "6"] });
+
+      await db
+        .insert(tables.ownLessons)
+        .values({
+          gradeKey: "5",
+          id: randomUUID(),
+          isShared: true,
+          itemId: items.second,
+          language: "en",
+          madeById: randomUUID(),
+          stage: "children",
+          subjectKey: "math",
+          title: "For 5th grade",
+        });
+    });
+
     await answer(AVA, { answers: "WWW", skillId: shelf.bare.id });
     const { rows } = await propose();
 
@@ -391,6 +459,28 @@ describe("a learning path", () => {
       reason: "notThere",
       status: "refused",
     });
+  });
+
+  it("teaches a skill this grade doesn't ask from the nearest one before it, never a later one", async () => {
+    const curriculum = randomUUID();
+    const grades = ["5", "7"];
+
+    await loadTestCurriculum({
+      curriculum,
+      items: grades.map((grade) => ({ code: null, grade, id: `${curriculum}.${grade}` })),
+    });
+
+    const topics = await Promise.all(
+      grades.map((gradeKey) => listGradeItems({ curriculum, gradeKey, subjectKey: "math" })),
+    );
+
+    const [before = "", after = ""] = topics.flat().map(({ id }) => id);
+    await askInTopics([before, after]);
+    await followCurriculum(school, { curriculum });
+    await answer(AVA, { answers: "WWW", skillId: shelf.bare.id });
+    const { rows } = await propose();
+
+    expect(rows[0]?.stops[0]).toMatchObject({ itemId: before, kind: "lesson", state: "missing" });
   });
 
   it("keeps what a student said in another teacher's subject from this one", async () => {

@@ -33,15 +33,20 @@ describe("one term of a class", () => {
   let skillId: string;
   let skillName: string;
 
-  const place = () => ({
+  const place = (subject: "math" | "science" = "math") => ({
     classId: school.classId("6A"),
-    classSubjectId: school.subjectId("6A", "math"),
+    classSubjectId: school.subjectId("6A", subject),
   });
 
-  const answer = (name: SeededName, answers: string, startsAt: Date) =>
+  const answer = (
+    name: SeededName,
+    answers: string,
+    startsAt: Date,
+    subject: "math" | "science" = "math",
+  ) =>
     school.within(async (db) => {
       const { assignmentId } = await addAnswers(db, {
-        ...place(),
+        ...place(subject),
         answers,
         enrollmentId: school.enrollmentId(name),
         personId: school.personId(name),
@@ -58,6 +63,20 @@ describe("one term of a class", () => {
   const report = (termKey: string | null = null) =>
     ready(askSchool(seeClassReport, { classId: place().classId, subjectId: null, termKey }));
 
+  /** The same as a file, which asks who they are first. The term the page opens on when nobody says. */
+  const takeFile = async (termKey?: string) => {
+    await school.signInAgain();
+
+    return ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: termKey ?? (await report())?.termKey ?? "",
+      }),
+    );
+  };
+
   beforeEach(async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     const skill = await skillFixture();
@@ -66,7 +85,7 @@ describe("one term of a class", () => {
     coordinator = await userFixture({ name: "Cora Lind" });
 
     school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [ANA, BO, CY], subjects: ["math"] }],
+      classes: [{ grade: "6", name: "6A", students: [ANA, BO, CY], subjects: ["math", "science"] }],
       place: "BR",
       staff: [{ email: coordinator.email, name: ["Cora", "Lind"], role: "coordinator" }],
       timeZone: "America/Sao_Paulo",
@@ -111,6 +130,61 @@ describe("one term of a class", () => {
     expect(seen?.students.map(({ level, name }) => [name.short, level])).toStrictEqual([
       ["Ana", "needsHand"],
       ["Bo", "knows"],
+    ]);
+  });
+
+  it("counts in a subject what it asked, though another asked the same skill", async () => {
+    await answer(CY, "WWWW", SECOND_TERM, "science");
+    const { classId, classSubjectId: subjectId } = place();
+    const asked = { classId, subjectId, termKey: null };
+
+    await expect(ready(askSchool(seeClassReport, asked))).resolves.toMatchObject({
+      skills: [{ gettingThere: 0, knows: 1, needsHand: 0 }],
+      took: 1,
+    });
+
+    const seen = await ready(askSchool(seeReportSkill, { ...asked, skillId }));
+
+    expect(seen?.students.map(({ name }) => name.short)).toStrictEqual(["Ana"]);
+  });
+
+  it("leaves out words of a language somebody went over, and says no subject for paths in two", async () => {
+    await school.within(async (db) => {
+      const { id: givenById } = foundRow(await db.query.schoolPeople.findFirst());
+
+      const [words] = await db
+        .insert(tables.assignments)
+        .values([
+          { ...place(), createdAt: SECOND_TERM, kind: "lesson" as const },
+          ...(["math", "science"] as const).map((subject) => ({
+            ...place(subject),
+            createdAt: SECOND_TERM,
+            enrollmentIds: [school.enrollmentId(subject === "math" ? BO : CY)],
+            givenById,
+            kind: "practice" as const,
+            path: { answerIds: [], goalSkillId: skillId, id: subject, position: 1 },
+          })),
+        ])
+        .returning();
+
+      await db
+        .insert(tables.works)
+        .values({
+          assignmentId: words?.id ?? "",
+          classId: place().classId,
+          enrollmentId: school.enrollmentId(CY),
+          personId: school.personId(CY),
+          state: "finished",
+        });
+    });
+
+    const file = await takeFile();
+
+    expect(
+      file.use.map(({ isPaths, kind, of, subject }) => [kind, isPaths, of, subject]),
+    ).toStrictEqual([
+      ["practice", true, 2, ""],
+      ["practice", false, 1, "Mathematics"],
     ]);
   });
 
@@ -171,16 +245,7 @@ describe("one term of a class", () => {
       ]),
     );
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: seen?.termKey ?? "",
-      }),
-    );
+    const file = await takeFile();
 
     expect(file.use.map(({ done, isPaths, of }) => ({ done, isPaths, of }))).toStrictEqual(
       seen?.pieces.map(({ done, id, of }) => ({ done, isPaths: id === null, of })),
@@ -285,6 +350,61 @@ describe("one term of a class", () => {
     await expect(report()).resolves.toMatchObject({ students: 2, took: 1 });
   });
 
+  it("keeps a closed year's last term as it ended, whatever its students answer the next year", async () => {
+    await answer(ANA, "RRRR", new Date("2026-11-18T15:00:00Z"));
+    const personId = school.personId(ANA);
+    const startsOn = new Date("2027-02-05");
+
+    await school.within(async (db) => {
+      const { endsOn, rules } = foundRow(await db.query.schoolYears.findFirst());
+      await db.update(tables.schoolYears).set({ state: "closed" });
+      await db.update(tables.enrollments).set({ endsOn });
+
+      const year = foundRow(
+        await db
+          .insert(tables.schoolYears)
+          .values({ endsOn: new Date("2027-12-15"), name: "2027", rules, startsOn, state: "open" })
+          .returning(),
+      );
+
+      const { id: classId } = foundRow(
+        await db
+          .insert(tables.schoolClasses)
+          .values({ gradeKeys: ["7"], name: "7A", yearId: year.id })
+          .returning(),
+      );
+
+      const { id: classSubjectId } = foundRow(
+        await db.insert(tables.classSubjects).values({ classId, subjectKey: "math" }).returning(),
+      );
+
+      const { id: enrollmentId } = foundRow(
+        await db
+          .insert(tables.enrollments)
+          .values({ classId, gradeKey: "7", personId, startsOn })
+          .returning(),
+      );
+
+      await addAnswers(db, {
+        answers: "WWWW",
+        classId,
+        classSubjectId,
+        enrollmentId,
+        personId,
+        skillId,
+        startsAt: new Date("2027-03-10T15:00:00Z"),
+      });
+    });
+
+    vi.setSystemTime(new Date("2027-03-20T15:00:00Z"));
+    await school.signIn();
+
+    await expect(report()).resolves.toMatchObject({
+      skills: [{ gettingThere: 0, knows: 1, needsHand: 0 }],
+      took: 1,
+    });
+  });
+
   it("names each student's skill by their own grade's code, and a mixed class's by both", async () => {
     const curriculum = randomUUID();
 
@@ -333,16 +453,7 @@ describe("one term of a class", () => {
     expect(listCodes(now)).toStrictEqual([["M6"]]);
     expect(listCodes(await report(first))).toStrictEqual([["M5", "M6"]]);
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: first,
-      }),
-    );
+    const file = await takeFile(first);
 
     expect(file.studentSkills.map(({ codes, student }) => [student, codes])).toStrictEqual([
       ["Ana Cole", "M6"],
@@ -375,16 +486,7 @@ describe("one term of a class", () => {
         });
     });
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: (await report())?.termKey ?? "",
-      }),
-    );
+    const file = await takeFile();
 
     expect(file.activities.find(({ student }) => student === "Cy Evans")).toMatchObject({
       isDone: true,

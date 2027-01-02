@@ -1,5 +1,6 @@
 import "server-only";
 import { foundRow } from "@zoonk/db";
+import { chunk } from "@zoonk/utils/chunk";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -7,7 +8,7 @@ import { changeSchool } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { findFollowed } from "../classes/find-followed";
 import { startWritingLessons } from "../due/start-due-work";
-import { askQuestions } from "../library/ask-questions";
+import { MOST_ASKED, askQuestions } from "../library/ask-questions";
 import { keepAsked } from "../library/own-lessons";
 import { getSharedItem } from "../library/shared-items";
 import { defineSchoolTask } from "../phone/define-school-task";
@@ -15,10 +16,11 @@ import { getTeachingLanguage } from "../teaching/teaching-days";
 import { readClassToGive } from "../work/given-to";
 import { pickStage } from "../work/old-enough";
 
-/** A list of paths has a few things missing at most, and somebody pays for each. */
-const MOST_ASKED = 12;
+/** What one thing of each student's own comes to in a large class. */
+const MOST_MISSING = 60;
 
 const idsSchema = z.array(uuidSchema()).max(MOST_ASKED);
+const missingIdsSchema = z.array(uuidSchema()).max(MOST_MISSING);
 
 /**
  * Asks for everyone's lessons of some official topics this class follows. It's what a path needs and nobody wrote, and
@@ -91,9 +93,9 @@ const missingSchema = z.strictObject({
         classSubjectId: uuidSchema(),
         gradeKey: z.string(),
         /** The topics whose lesson isn't written (`FoundStop.itemId`). */
-        itemIds: idsSchema,
+        itemIds: missingIdsSchema,
         /** The skills with too few questions. */
-        skillIds: idsSchema,
+        skillIds: missingIdsSchema,
       }),
     )
     .min(1)
@@ -108,12 +110,12 @@ export async function askForMissing({
 }: z.output<typeof missingSchema>): Promise<SchoolAnswer<z.output<typeof askedSchema>>> {
   const asked = await Promise.all(
     asks.flatMap(({ age, classSubjectId, gradeKey, itemIds, skillIds }) => [
-      ...(itemIds.length > 0
-        ? [changeSchool(askForLessons, { classSubjectId, gradeKey, itemIds })]
-        : []),
-      ...(skillIds.length > 0
-        ? [changeSchool(askQuestions, { about: { classSubjectId }, age, ids: skillIds })]
-        : []),
+      ...chunk(itemIds, MOST_ASKED).map((some) =>
+        changeSchool(askForLessons, { classSubjectId, gradeKey, itemIds: some }),
+      ),
+      ...chunk(skillIds, MOST_ASKED).map((ids) =>
+        changeSchool(askQuestions, { about: { classSubjectId }, age, ids }),
+      ),
     ]),
   );
 

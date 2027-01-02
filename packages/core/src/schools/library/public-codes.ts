@@ -170,7 +170,7 @@ export async function getPublicCodePage({
 
   const [item, lessons, plans, codes] = await Promise.all([
     getSharedItem(itemId),
-    listItemLessons(itemId),
+    listItemLessons({ itemId, language }),
     listItemPlans(itemId),
     listPublicCodes(),
   ]);

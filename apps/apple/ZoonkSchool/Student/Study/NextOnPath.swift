@@ -43,5 +43,6 @@ extension SchoolRouter {
 }
 
 enum NextLabel {
-  static let words = Text("Next", tableName: "Paths")
+  static let words = Text(
+    "Next", tableName: "Study", comment: "[navigation-action] The lesson a student does next.")
 }

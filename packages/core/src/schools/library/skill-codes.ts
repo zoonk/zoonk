@@ -51,9 +51,28 @@ export function findFollowedInPlace({
 }
 
 /**
- * The curriculum's codes of each skill. A skill comes back year after year, so it's the code of these students' own
- * grade, or else of the nearest one before it: what somebody in 7th still needs can be 5th grade's.
+ * Of a curriculum's items about a skill, the ones for these students. A skill comes back year after year, so they're
+ * their own grade's, or else the nearest one's before it: what somebody in 7th still needs can be 5th grade's. A later
+ * grade's are theirs only where there's no other.
  */
+export function listNearest<Item extends { gradeKeys: readonly string[] }>({
+  grades,
+  items,
+}: {
+  grades: readonly string[];
+  items: readonly Item[];
+}): Item[] {
+  const placeOf = ({ gradeKeys }: Item) =>
+    Math.min(
+      grades.length,
+      ...gradeKeys.map((key) => grades.indexOf(key)).filter((place) => place !== -1),
+    );
+
+  const nearest = Math.min(...items.map((item) => placeOf(item)));
+  return items.filter((item) => placeOf(item) === nearest);
+}
+
+/** The curriculum's codes of each skill, for these students. */
 export async function listSkillCodes({
   followed,
   skillIds,
@@ -68,23 +87,16 @@ export async function listSkillCodes({
   const { framework, grades } = followed;
   const items = await listItemsOfSkills({ framework, skillIds: toIdKey([...skillIds]) });
 
-  const coded = items.flatMap(({ code, gradeKeys, id: itemId, skillIds: own }) => {
-    const places = gradeKeys.map((key) => grades.indexOf(key)).filter((place) => place >= 0);
-    return code ? [{ code, itemId, place: Math.min(grades.length, ...places), skillIds: own }] : [];
-  });
+  const coded = items.flatMap(({ code, id: itemId, ...item }) =>
+    code ? [{ ...item, code, itemId }] : [],
+  );
 
   return new Map(
-    skillIds.map((skillId) => {
-      const own = coded.filter((item) => item.skillIds.includes(skillId));
-      const nearest = Math.min(...own.map(({ place }) => place));
-
-      return [
-        skillId,
-        own
-          .filter(({ place }) => place === nearest)
-          .slice(0, MOST_CODES)
-          .map(({ code, itemId }) => ({ code, itemId })),
-      ];
-    }),
+    skillIds.map((skillId) => [
+      skillId,
+      listNearest({ grades, items: coded.filter((item) => item.skillIds.includes(skillId)) })
+        .slice(0, MOST_CODES)
+        .map(({ code, itemId }) => ({ code, itemId })),
+    ]),
   );
 }

@@ -3,7 +3,11 @@ import ZoonkSchoolsAPI
 
 /// What is said of an activity under its name.
 enum StopLine {
-  static var done: String { String(localized: "Done", table: "Paths") }
+  static var done: String {
+    String(
+      localized: "Done", table: "Look",
+      comment: "[completion-status] Said after the name of what's finished.")
+  }
 
   static var making: String {
     String(

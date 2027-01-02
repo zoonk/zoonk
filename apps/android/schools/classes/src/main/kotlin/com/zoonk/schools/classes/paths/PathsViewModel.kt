@@ -7,21 +7,24 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.value
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AskForStopsInput
+import com.zoonk.schools.api.models.FoundStop
 import com.zoonk.schools.api.models.PathRow
+import com.zoonk.schools.api.models.PathStudent
 import com.zoonk.schools.data.PathsAsked
 import com.zoonk.schools.data.PathsStore
 import com.zoonk.schools.data.SavedKey
 import com.zoonk.schools.data.refusal
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import com.zoonk.android.R as ZoonkR
 
-/** [students] got a path, and with [isAll] nobody on the page is left without one. */
+/** [students] got a path, and with [isAll] nobody else on the page is to get one. */
 internal data class JustGiven(
     val students: Int,
     val isAll: Boolean,
@@ -31,7 +34,8 @@ internal data class JustGiven(
 internal class PathsViewModel(
     private val asked: PathsAsked,
     private val store: PathsStore,
-    private val handle: SavedStateHandle,
+    private val draft: DraftHandle<PathChanges>?,
+    handle: SavedStateHandle,
 ) : ViewModel() {
     val visit = Visit()
     val proposed = store.toGive(asked)
@@ -44,7 +48,8 @@ internal class PathsViewModel(
     val changing = visit.opening(onEnd = { hasNotFound = false })
     val swapped = changing.outcome<Unit>()
 
-    var edits by mutableStateOf(handle.get<String>(EDITS)?.let { Json.decodeFromString<List<PathEdit>>(it) }.orEmpty())
+    /** What the teacher changed, which outlives the page: they look at it again once the rest is made. Null until it's read. */
+    var changes by mutableStateOf<PathChanges?>(null)
         private set
     var isGiving by mutableStateOf(false)
         private set
@@ -59,13 +64,43 @@ internal class PathsViewModel(
 
     private val tried = SavedKey(handle)
 
-    /** What each swap reads, which the page reads too. */
-    fun swaps() = edits.filterIsInstance<PathEdit.Swap>().map { it.asked }.distinct()
-
-    fun edit(edit: PathEdit) {
-        edits = edits + edit
-        handle[EDITS] = Json.encodeToString(edits)
+    init {
+        viewModelScope.launch {
+            changes = draft?.value?.first() ?: PathChanges()
+            proposed.state.collect { state ->
+                state.value?.let { read -> keep { it.onlyOf(read.rows.flatMap(PathRow::studentKeys).toSet()) } }
+            }
+        }
     }
+
+    private inline fun keep(change: (PathChanges) -> PathChanges) {
+        val now = changes ?: return
+        val next = change(now)
+        if (next == now) return
+        changes = next
+        draft?.saveDebounced(next)
+    }
+
+    /** Gives its students nothing. */
+    fun leaveOut(row: PathRow) = keep { it.leaveOut(row) }
+
+    fun putBack(row: PathRow) = keep { it.putBack(row) }
+
+    fun takeOut(
+        row: PathRow,
+        stop: FoundStop,
+    ) = keep { it.setStops(row, row.stops - stop) }
+
+    fun add(
+        row: PathRow,
+        stop: FoundStop,
+    ) = keep { it.setStops(row, row.stops + stop) }
+
+    /** Gives one of its students a path apart from the others'. */
+    fun setApart(
+        row: PathRow,
+        student: PathStudent,
+    ) = keep { it.setApart(row, student) }
 
     /** The same students, for another skill. */
     fun pick(
@@ -88,7 +123,7 @@ internal class PathsViewModel(
             ) {
                 hasNotFound = true
             } else {
-                edit(PathEdit.Swap(row.id, wanted))
+                keep { it.pick(row, wanted) }
                 swapped.send(started, Unit)
             }
         }
@@ -109,7 +144,7 @@ internal class PathsViewModel(
     /** What's being written shows up by itself. */
     suspend fun look() {
         proposed.refresh()
-        for (one in swaps()) store.toGive(one).refresh()
+        for (one in changes?.picked.orEmpty()) store.toGive(one).refresh()
     }
 
     /** Gives the rows that have everything. The same ones, sent again after a lost answer, are the same paths. */
@@ -123,6 +158,7 @@ internal class PathsViewModel(
             when (val result = store.give(paths, tried.of(paths))) {
                 is MutationResult.Done -> {
                     tried.forget()
+                    forget(ready)
                     given.send(started, JustGiven(result.value.givenTo.size, isAll = ready.size == rows.size))
                 }
 
@@ -137,8 +173,14 @@ internal class PathsViewModel(
         }
     }
 
-    private companion object {
-        const val EDITS = "edits"
+    /** They have a path now. Only on the phone: here the rows stay as they were given until they're read again. */
+    private fun forget(given: List<PathRow>) {
+        val now = changes ?: return
+        draft?.saveDebounced(now.onlyOf(now.byStudent.keys - given.flatMap(PathRow::studentKeys).toSet()))
+    }
+
+    fun flush() {
+        viewModelScope.launch { draft?.flush() }
     }
 }
 

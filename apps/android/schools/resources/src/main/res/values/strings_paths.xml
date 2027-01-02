@@ -17,8 +17,9 @@
     <string name="school_path_see_all">See the paths</string>
     <!-- [button] Opens the learning path a student could be given, to look at first. -->
     <string name="school_path_see">See the path</string>
-    <!-- [button] Opens a learning path to change it. %1$s is the skill it's for. -->
-    <string name="school_path_change_goal">Change %1$s</string>
+    <!-- [button] Opens the learning path of some students to change it. %1$s is the skill it's for. -->
+    <string name="school_path_change_goal">Change %1$s for %2$s</string>
+    <string name="school_path_undo">Undo</string>
     <!-- No student of a class needs a learning path now. -->
     <string name="school_path_nobody_needs">Nobody needs a path now</string>
     <!-- [button] Gives some students of a class their learning paths. -->
@@ -26,10 +27,10 @@
         <item quantity="one">Give it to %1$d student</item>
         <item quantity="other">Give them to %1$d students</item>
     </plurals>
-    <!-- [button] Gives the learning paths that have all of their activities, and leaves the others for later. -->
+    <!-- [button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later. -->
     <plurals name="school_path_give_ready">
-        <item quantity="one" tools:ignore="ImpliedQuantity">Give the one that’s ready</item>
-        <item quantity="other">Give the %1$d that are ready</item>
+        <item quantity="one">Give what’s ready to %1$d student</item>
+        <item quantity="other">Give what’s ready to %1$d students</item>
     </plurals>
     <!-- [button] Has the lessons and questions some learning paths are missing written. -->
     <plurals name="school_path_make">

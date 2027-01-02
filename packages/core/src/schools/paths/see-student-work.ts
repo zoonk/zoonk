@@ -11,12 +11,11 @@ import { pictureSkills } from "../library/skill-pictures";
 import { readPlaceNow } from "../people/place-now";
 import { hasLessons } from "../plans/school-plan";
 import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
-import { listRunningTries } from "../tests/list-running-tries";
 import { mayReadResults } from "../tests/may-read-results";
 import { countAsked } from "../tests/own-questions";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
-import { listRunOut, whenDone } from "../work/done-work";
+import { IS_WORK, listRunOut, whenDone } from "../work/done-work";
 import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
@@ -142,11 +141,7 @@ async function listNewestDone({
   const { assignments } = tables;
 
   const isTheirs = matching.assignments({
-    // Words of a language they went over by themselves, and how a child writes, are no work of theirs.
-    NOT: {
-      OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
-      givenById: { isNull: true },
-    },
+    ...IS_WORK,
     classSubjectId: { in: subjects.map(({ id }) => id) },
     works: { enrollmentId },
   });
@@ -281,19 +276,13 @@ export const seeStudentWork = defineSchoolRead({
       return newest && isPathShown(newest, now) ? [newest] : [];
     });
 
-    const running = await listRunningTries({
-      db,
-      now,
-      school,
-      teaches,
-      where: { works: { personId } },
-    });
-
     const readable = await listReadable({
       answerIds: shown.flatMap(({ answerIds }) => answerIds),
       db,
-      running,
+      now,
+      school,
       subjects,
+      teaches,
     });
 
     const said = await readSaid({ answerIds: readable, db, timeZone });

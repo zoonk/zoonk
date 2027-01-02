@@ -27,8 +27,11 @@ export async function sortByTeaching(lessonIds: readonly string[]): Promise<stri
   return [...new Set([...placed.map(({ lessonId }) => lessonId), ...lessonIds])];
 }
 
-/** The lessons of these that can be opened, in the order given. */
-export async function listWrittenLessons(lessonIds: string[]): Promise<WrittenLesson[]> {
+/** The lessons of these that can be opened, in the order given. Only one language's when it's said. */
+export async function listWrittenLessons(
+  lessonIds: string[],
+  language?: string,
+): Promise<WrittenLesson[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG, ...lessonIds.map((id) => getLibraryLessonCacheTag(id)));
@@ -40,7 +43,12 @@ export async function listWrittenLessons(lessonIds: string[]): Promise<WrittenLe
   const [lessons, covers] = await Promise.all([
     db.query.lessons.findMany({
       columns: { estimatedMinutes: true, id: true, stage: true, title: true },
-      where: { contentStatus: "completed", id: { in: [...lessonIds] }, steps: CURRENT_STEPS },
+      where: {
+        contentStatus: "completed",
+        id: { in: [...lessonIds] },
+        steps: CURRENT_STEPS,
+        ...(language && { language }),
+      },
     }),
     loadLessonCovers({ lessonIds }),
   ]);

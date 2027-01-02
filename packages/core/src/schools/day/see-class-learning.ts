@@ -10,7 +10,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { pictureSkills } from "../library/skill-pictures";
 import { NOT_ON_A_PATH, ON_A_PATH, readPathPlace } from "../paths/path-shape";
-import { readSkillLevels } from "../skills/read-skill-levels";
+import { readLevelsInSubjects } from "../skills/read-skill-subjects";
 import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { readClassToGive } from "../work/given-to";
 import { getAgeToSuit, listStagesToAsk } from "../work/old-enough";
@@ -235,7 +235,16 @@ export const seeClassLearning = defineSchoolRead({
       return { groups: [], needs: {}, skills: [] };
     }
 
-    const levels = await readSkillLevels({ db, now, personIds, school, skillIds, teaches });
+    const levels = await readLevelsInSubjects({
+      classSubjectIds: [classSubjectId],
+      db,
+      now,
+      personIds,
+      school,
+      skillIds,
+      teaches,
+    });
+
     const needs = levels.filter(({ level }) => level === "needsHand");
 
     const latest = await listLatestAnswers({

@@ -14,6 +14,22 @@ export async function listPersonIds(db: SchoolsDb, personId: string): Promise<st
   return [personId, ...joined.map(({ id }) => id)];
 }
 
+/** The same for many at once: each record, and whose it is now. */
+export async function listRecords(
+  db: SchoolsDb,
+  personIds: readonly string[],
+): Promise<{ id: string; personId: string }[]> {
+  const joined = await db.query.schoolPeople.findMany({
+    columns: { id: true, mergedIntoId: true },
+    where: { mergedIntoId: { in: [...personIds] } },
+  });
+
+  return [
+    ...personIds.map((id) => ({ id, personId: id })),
+    ...joined.flatMap(({ id, mergedIntoId: personId }) => (personId ? [{ id, personId }] : [])),
+  ];
+}
+
 /** The same from any of their records: one that was joined to another finds that one, and all of its own. */
 export async function listWholePerson(db: SchoolsDb, personId: string): Promise<string[]> {
   const person = await db.query.schoolPeople.findFirst({

@@ -122,7 +122,9 @@ export async function getPlan({
   const [item, plans, lessons, mine, names] = await Promise.all([
     readLibraryItem({ itemId, schoolId: seen.class.school.id }),
     hasLessons ? listItemPlans(itemId) : [],
-    hasLessons ? listItemLessons(itemId) : [],
+    hasLessons
+      ? listItemLessons({ itemId, language: getTeachingLanguage(seen.class.languages) })
+      : [],
     hasLessons && seen.planId ? getSharedPlan(seen.planId) : null,
     nameTimes(seen.class.times),
   ]);

@@ -1505,6 +1505,11 @@ msgctxt "SQcM0_"
 msgid "Your pick"
 msgstr "Ton choix"
 
+#. What a student's learning path was made from: a test and the questions they missed. The second variable is a list such as 2 and 5.
+msgctxt "SSsT_8"
+msgid "{arg1}, questions {arg2}"
+msgstr "{arg1}, questions {arg2}"
+
 #. The button that opens the buddy's chat before the buddy's name is known.
 msgctxt "SVc1h6"
 msgid "Ask for help"
@@ -2011,6 +2016,12 @@ msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "Aller voir le Farceur"
 
+#. Nobody was given a learning path, since each of these students has one.
+#. Learning paths were just given to some students of a class.
+msgctxt "bXgBJj"
+msgid "They already have a path"
+msgstr "Tous ont déjà un parcours"
+
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
@@ -2359,6 +2370,11 @@ msgstr "Activer l’appareil photo"
 msgctxt "hZQV4m"
 msgid "Learn didn’t load"
 msgstr "Learn ne s’est pas chargé"
+
+#. What a student's learning path was made from: a test and the question they missed.
+msgctxt "hZT2ic"
+msgid "{arg1}, question {arg2}"
+msgstr "{arg1}, question {arg2}"
 
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
@@ -2944,6 +2960,11 @@ msgstr "Ce que tu peux utiliser : {arg1}"
 msgctxt "w6NTX0"
 msgid "{arg1} and {arg2}."
 msgstr "{arg1} et {arg2}."
+
+#. Learning paths were just given to some students of a class.
+msgctxt "wAsv2N"
+msgid "{count, plural, one {# student has a path} other {# students have a path}}"
+msgstr "{count, plural, one {# élève a un parcours} other {# élèves ont un parcours}}"
 
 #. A topic the learner hasn't started
 msgctxt "wDI0zP"

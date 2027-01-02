@@ -3,6 +3,17 @@ import { type Filter, type SQL, sql, type tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { isTryOver } from "../tests/test-clock";
 
+/**
+ * What a class was given, or its students did, as their work. Words of a language somebody went over by themselves
+ * aren't, and how a young child writes is a check.
+ */
+export const IS_WORK = {
+  NOT: {
+    OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
+    givenById: { isNull: true },
+  },
+} satisfies Filter<"assignments">;
+
 /** Tries at a test whose time ran out with nobody there to hand them in, which their row still has as begun. */
 export async function listRunOut({
   db,

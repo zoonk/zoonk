@@ -3,11 +3,13 @@ package com.zoonk.schools.data
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.feature.questions.Question
+import com.zoonk.android.feature.questions.QuestionImage
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.api.ApiJson
 import com.zoonk.schools.api.models.PracticeQuestion
 import com.zoonk.schools.api.models.ShownQuestion
 import com.zoonk.schools.api.models.TestQuestion
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -41,4 +43,31 @@ fun ShownQuestion.asQuestion(): Question {
     val sent = ApiJson.encodeToJsonElement(this).jsonObject
     val isWritten = format == ShownQuestion.Format.ESSAY || format == ShownQuestion.Format.SPOKEN
     return readQuestion(if (isWritten) JsonObject(sent + ("format" to JsonPrimitive("typed"))) else sent)
+}
+
+/** A practice's question as its teacher reads it before giving it: every answer, with the right one marked. */
+@Serializable
+data class QuestionWithAnswer(
+    /** What a child who doesn't read yet hears. */
+    val audioUrl: String?,
+    val choices: List<Choice>,
+    val language: String,
+    val support: Support,
+    val text: String,
+) {
+    @Serializable
+    data class Choice(
+        val isRight: Boolean,
+        /** What a child who doesn't read yet touches. */
+        val picture: QuestionImage?,
+        /** Null for true and false, whose words are the app's. */
+        val text: String?,
+    )
+
+    @Serializable
+    data class Support(
+        val context: String?,
+        val image: QuestionImage?,
+        val visual: LessonVisual?,
+    )
 }

@@ -162,6 +162,8 @@ export const giveTest = defineSchoolChange({
         .set({
           content: toJson(assignmentContentSchemas.test.parse({ questions, versions })),
           ...toOpening(when, school.timeZone),
+          // One for any day is of the day it was given, however long ago somebody began it.
+          createdAt: now,
           givenById: actor.personId,
           rules: toJson({ ...rules, fit, isOverDays, sheets } satisfies TestRules),
         })

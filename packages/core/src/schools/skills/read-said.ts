@@ -2,6 +2,7 @@ import "server-only";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { listRunningTries } from "../tests/list-running-tries";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { assignmentKindSchema } from "../work/assignment-kind";
 import { listGivenQuestions } from "../work/given-questions";
@@ -81,13 +82,12 @@ function readText({
 export async function listReadable({
   answerIds,
   db,
-  running,
+  now,
+  school,
   subjects,
-}: {
+  teaches,
+}: Omit<Parameters<typeof listRunningTries>[0], "where"> & {
   answerIds: readonly string[];
-  db: SchoolsDb;
-  /** The tries nobody reads yet (`listRunningTries`). */
-  running: readonly string[];
   /** The reader's, by key: a skill may be asked in several subjects, and in a class the student left. */
   subjects: readonly { seesTests: boolean; subjectKey: string }[];
 }): Promise<string[]> {
@@ -102,13 +102,24 @@ export async function listReadable({
               columns: {},
               with: {
                 assignment: {
-                  columns: { kind: true },
+                  columns: { id: true, kind: true },
                   with: { classSubject: { columns: { subjectKey: true } } },
                 },
               },
             },
           },
         });
+
+  // Found by the answers, whichever of a student's records they're under.
+  const asked = rows.map(({ work: { assignment } }) => assignment.id);
+
+  const running = await listRunningTries({
+    db,
+    now,
+    school,
+    teaches,
+    where: { id: { in: asked } },
+  });
 
   const readable = new Set(
     rows.flatMap(({ id, work: { assignment }, workId }) => {

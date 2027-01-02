@@ -256,6 +256,7 @@ export function PathsScreen({
       )}
       {open && !open.isLeftOut && (
         <EditPath
+          key={openKey}
           onChange={(next) => change({ change: next, row: open })}
           onClose={() => setOpenKey(null)}
           onPick={(skillId, found) => pick({ found, row: open, skillId })}

@@ -3,50 +3,37 @@ package com.zoonk.schools.classes.paths
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.data.LoadState
-import com.zoonk.android.data.collectShown
-import com.zoonk.android.feature.questions.ItemLine
+import androidx.compose.ui.unit.sp
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageSection
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.FoundStop
-import com.zoonk.schools.api.models.StopQuestion
+import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.PathsAsked
-import com.zoonk.schools.data.PathsStore
-import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.rememberOpenSchoolPage
-import kotlinx.coroutines.launch
 import com.zoonk.android.R as ZoonkR
 
 internal enum class StopAction(
@@ -94,7 +81,7 @@ internal fun StopRow(
     /** The page a lesson on the website goes back to at its end. */
     asked: PathsAsked,
     classSubjectId: String,
-    paths: PathsStore,
+    app: SchoolsContainer,
     action: (@Composable () -> Unit)?,
 ) {
     var isOpen by rememberSaveable(stop.key) { mutableStateOf(false) }
@@ -103,8 +90,9 @@ internal fun StopRow(
     val canOpen = stop.state == FoundStop.State.READY
     val isPractice = lessonId == null
     Column {
-        ListRow(
-            headline = { Text(stop.title) },
+        StopLine(
+            stop.shown(),
+            stop.line(),
             onClick =
                 when {
                     !canOpen -> null
@@ -112,8 +100,6 @@ internal fun StopRow(
                     else -> ({ isOpen = !isOpen })
                 },
             expanded = if (canOpen && isPractice) isOpen else null,
-            leading = { StopPicture(stop.shown(), 52.dp) },
-            supporting = { Text(stop.line()) },
             trailing = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (canOpen && !isPractice) OutsideMark()
@@ -121,9 +107,55 @@ internal fun StopRow(
                 }
             },
         )
-        if (isOpen && canOpen && isPractice) Questions(classSubjectId, stop.itemIds, paths)
+        if (isOpen && canOpen && isPractice) PracticeQuestions(classSubjectId, stop.itemIds, app)
     }
 }
+
+/** An activity in a list: its picture, its name and a [line] about it, beside what can be done with it here. */
+@Composable
+internal fun StopLine(
+    stop: ShownStop,
+    line: String,
+    onClick: (() -> Unit)? = null,
+    expanded: Boolean? = null,
+    trailing: (@Composable () -> Unit)?,
+) = ByWidth { isNarrow ->
+    val picture: @Composable () -> Unit = { StopPicture(stop, 52.dp) }
+    if (isNarrow) {
+        ListRow(
+            headline = picture,
+            onClick = onClick,
+            expanded = expanded,
+            footer = {
+                Column {
+                    Text(stop.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall)
+                    Text(line)
+                }
+            },
+            trailing = trailing,
+        )
+    } else {
+        ListRow(
+            headline = { Text(stop.title) },
+            onClick = onClick,
+            expanded = expanded,
+            leading = picture,
+            supporting = { Text(line) },
+            trailing = trailing,
+        )
+    }
+}
+
+/** With large letters on a phone, a row's words beside a picture or a button have no room left for them. */
+@Composable
+internal fun ByWidth(content: @Composable (isNarrow: Boolean) -> Unit) =
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        content(maxWidth - LIST_ITEM_INSET * 2 < with(LocalDensity.current) { LETTER.toDp() } * LETTERS_FOR_WORDS)
+    }
+
+/** The website's 15rem. Counted in letters, since Android grows a large sp far less than the words it's for. */
+private val LETTER = 16.sp
+private const val LETTERS_FOR_WORDS = 15
 
 private fun PathsAsked.lessonPath(
     lessonId: String,
@@ -137,54 +169,6 @@ private fun PathsAsked.lessonPath(
             "subject=$subjectId",
         )
     return "classes/$classId/show/$lessonId?${from.joinToString("&")}"
-}
-
-/** What a practice asks, read only once somebody wants to see it. */
-@Composable
-private fun Questions(
-    classSubjectId: String,
-    itemIds: List<String>,
-    paths: PathsStore,
-) {
-    val read = remember(classSubjectId, itemIds) { paths.questions(classSubjectId, itemIds) }
-    val state by read.collectShown()
-    val scope = rememberCoroutineScope()
-    Column(Modifier.padding(start = LIST_ITEM_INSET, end = LIST_ITEM_INSET, bottom = 12.dp)) {
-        when (val shown = state) {
-            is LoadState.Loaded -> {
-                shown.value.forEachIndexed { index, question ->
-                    if (index > 0) ListDivider()
-                    AskedLine(index + 1, question)
-                }
-            }
-
-            is LoadState.Failed -> {
-                DidNotLoad(onRetry = { scope.launch { read.refresh() } })
-            }
-
-            else -> {
-                PageLoading()
-            }
-        }
-    }
-}
-
-@Composable
-private fun AskedLine(
-    number: Int,
-    question: StopQuestion,
-) = Row(Modifier.padding(vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Text(
-        formatNumber(number.toDouble(), currentLocale()),
-        Modifier.widthIn(min = 20.dp).alignByBaseline().clearAndSetSemantics {},
-        color = quiet,
-        style = MaterialTheme.zoonkType.data,
-    )
-    Column(Modifier.weight(1f).alignByBaseline(), Arrangement.spacedBy(6.dp)) {
-        ItemLine(question.text)
-        for (option in question.options) ItemLine(option, style = MaterialTheme.typography.bodyMedium.copy(color = quiet))
-    }
 }
 
 /** What could be added, under what's there. */
