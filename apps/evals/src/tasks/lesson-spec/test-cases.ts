@@ -894,11 +894,11 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       - Written for candidates of the exam in EXAMS, finishing secondary school, with checks like that exam's contextualized questions that read tables and graphs
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - The explanations of how one quantity changes with another (directly proportional, inversely proportional, with the square) let the learner see it: a template to explore where a slider changes one quantity and the other follows on a curve, or a chart with exact values; never a picture carrying the numbers
-      - An activity, if any, is one whose interaction is the skill (moving a value and saying how the other changed, reading a relation off a table or a curve)
+      - The application has the learner tell the relation from measurements: sorting sets of values or curves whose cards never name the relation, with sets that both rise, both fall or start alike belonging to different groups. Sorting names, formulas or descriptions of the relations is decoration
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { avoidTemplates: ["categorize", "findError"] },
+    expected: { avoidTemplates: ["findError"] },
     id: "pt-relacoes-grandezas-exam-prep-activities",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
