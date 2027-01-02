@@ -25,10 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -77,10 +79,9 @@ fun StopsLine(
 
     BoxWithConstraints(modifier.fillMaxWidth().clearAndSetSemantics { label?.let { contentDescription = it } }) {
         val narrow = maxWidth < STOPS_NARROW
-        val room = maxWidth - if (goesOn) LINE_TAIL else 0.dp
         val count = stops.size.coerceAtLeast(1)
         // From the edge, the half span before the first stop moves past the last one.
-        val span = if (fromEdge) (room - SMALL_STOP / 2) / (count - 0.5f) else room / count
+        val span = if (fromEdge) (maxWidth - SMALL_STOP / 2) / (count - 0.5f) else maxWidth / count
         val over = stops.count { it.isOver }
         val fits = { size: Dp -> size + TRACK_MIN <= span }
         val size =
@@ -98,10 +99,16 @@ fun StopsLine(
                     else -> SMALL_STOP
                 }
             }
+        // From the last stop's mark to the end of its span.
+        val pathOnWidth =
+            (span / 2 - (widths.lastOrNull() ?: 0.dp) / 2 - if (next == stops.lastIndex) STOP_HALO else 0.dp).coerceAtLeast(0.dp)
         val success = MaterialTheme.colorScheme.tertiary
         val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Row(
-            Modifier.fillMaxWidth().then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier),
+            Modifier
+                .fillMaxWidth()
+                .then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier)
+                .then(if (goesOn) Modifier.drawBehind { pathOn(trackColor, pathOnWidth) } else Modifier),
             horizontalArrangement = if (fromEdge) Arrangement.Start else Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -151,7 +158,6 @@ fun StopsLine(
                     }
                 }
             }
-            if (goesOn) LineTail()
         }
     }
 }
@@ -222,10 +228,16 @@ private fun OntoStop(
     }
 }
 
-@Composable
-private fun LineTail() {
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    Box(Modifier.width(LINE_TAIL).height(LINE_HEIGHT).drawBehind { drawRect(startToEnd(track, track.copy(alpha = 0f))) })
+/** The path on past the last stop, fading out at the line's end. */
+private fun DrawScope.pathOn(
+    ahead: Color,
+    width: Dp,
+) {
+    val fade = Size(width.toPx(), LINE_HEIGHT.toPx())
+    val start = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - fade.width
+    inset(start, (size.height - fade.height) / 2, size.width - start - fade.width, (size.height - fade.height) / 2) {
+        drawRect(startToEnd(ahead, ahead.copy(alpha = 0f)))
+    }
 }
 
 private fun DrawScope.startToEnd(
@@ -321,7 +333,6 @@ private val SMALL_STOP = 28.dp
 private val DOT_STOP = 10.dp
 private val TRACK_MIN = 8.dp
 private val LINE_HEIGHT = 2.dp
-private val LINE_TAIL = 24.dp
 private val STOP_HALO = 8.dp
 private const val STOPS_MOST_MARKS = 7
 private const val STOP_ICON_SHARE = 0.4f

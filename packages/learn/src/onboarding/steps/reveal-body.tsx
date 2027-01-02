@@ -61,7 +61,7 @@ function FirstSetLine({ next }: FirstSet) {
   return (
     <StopsLine
       label={progressText(next.block.stops)}
-      onward
+      onward={next.following !== null}
       state="ready"
       stops={getSetLine({ next })}
     />
