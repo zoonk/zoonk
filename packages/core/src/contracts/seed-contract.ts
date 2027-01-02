@@ -5,7 +5,7 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { type ContractFacts, type ContractPlan, type ContractTerms } from "./contract-terms";
 import { listInstallments } from "./payment-days";
 
-const A_USUAL_SCHOOL = 500;
+const USUAL_PEOPLE = 500;
 
 export type SeededPrice = NonNullable<ContractTerms["price"]>;
 
@@ -21,7 +21,7 @@ export type SeededContract = Partial<ContractFacts> & {
 
 /** What our team would have given in Admin. Seeds and tests only. */
 export async function seedContract({
-  contract: { endsOn, paidUntil = "", people = A_USUAL_SCHOOL, plan, price, startsOn, ...facts },
+  contract: { endsOn, paidUntil = "", people = USUAL_PEOPLE, plan, price, startsOn, ...facts },
   ids: { contractId, organizationId, subscriptionId },
   product,
   timeZone,

@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { agreed } from "../../_test-utils/agreed-contract";
 import { contractFixture } from "../../_test-utils/contract-fixture";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { stripe } from "../../_test-utils/stripe-client-here";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { dayAgo } from "../_test-utils/plan-end";
@@ -17,6 +19,7 @@ import { recordSecondStep } from "../access/second-step";
 import { findAiPayment } from "../ai/ai-payment";
 import { findPayment } from "../content/content-payment";
 import { seeContract } from "../plans/see-contract";
+import { giveSchoolPlan } from "../staff/give-school-plan";
 import { makeNextYear } from "../years/next-year";
 import { openSchoolYear } from "../years/open-and-close";
 import { countBilled } from "./card-plan";
@@ -342,6 +345,21 @@ describe("a school that pays by card", () => {
     await begin(nextId, user);
 
     await expect(getPlan(nextId)).resolves.toMatchObject({ endsAt: until, isTrial: true });
+  });
+
+  it("is never given another plan by our team while its card pays, also after a trial", async () => {
+    const { schoolId } = await makeSchool();
+    await begin(schoolId);
+    await pay(schoolId);
+    await signInStaffWithPasskey();
+
+    const day = (daysAgo: number) => toIsoDay(dayAgo(daysAgo));
+    const sent = agreed({ terms: { endsOn: day(-364), startsOn: day(-1) } });
+
+    await expect(giveSchoolPlan({ schoolId, sent })).resolves.toMatchObject({
+      plans: [{ isCard: true }],
+      status: "paidByCard",
+    });
   });
 
   it("is held to its trial's amounts until its card pays a first month", async () => {
