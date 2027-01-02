@@ -1,5 +1,6 @@
 import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+import { LETTER_SCALE } from "@zoonk/ui/lib/letter-scale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { type ReactNode } from "react";
@@ -9,6 +10,11 @@ const SHOT_WIDTH = 360;
 
 /** A figure's own square, before its scene sizes it. */
 export const FIGURE_SIZE = 440;
+
+/** A buddy is drawn 120 by 140, and the Trickster on a square. */
+export function getCastHeight(name: string): number {
+  return name.startsWith("trickster") ? FIGURE_SIZE : Math.round((FIGURE_SIZE * 140) / 120);
+}
 
 /*
  * Its pictures are plain `<img>`s: every public page draws some, and `next/image` would add its
@@ -177,8 +183,38 @@ export function Shot({
   );
 }
 
+/** Something drawn in its own letters, so many of them (`em`) across its place. */
+export function drawingProps({ letters, ...placed }: Placed & { letters: number }) {
+  return {
+    "data-no-phone": placed.phone ? undefined : true,
+    style: { ...placeStyle(placed), ...LETTER_SCALE, "--letters": String(letters) },
+  };
+}
+
+/**
+ * What a visitor knows from elsewhere, drawn behind the product that answers it, with no card of its
+ * own. The headline says what it shows, so it has no name.
+ */
+export function Drawing({ children, ...placed }: Placed & { children: ReactNode }) {
+  return (
+    <div aria-hidden="true" className="st-drawing" {...drawingProps({ ...placed, letters: 19 })}>
+      {children}
+    </div>
+  );
+}
+
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
-export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
+export function Figure({
+  eager,
+  height = FIGURE_SIZE,
+  src,
+  ...placed
+}: Placed & {
+  eager?: boolean;
+  /** Its own, at `FIGURE_SIZE` wide, so it keeps its place while it loads. */
+  height?: number;
+  src: string;
+}) {
   return (
     // oxlint-disable-next-line next/no-img-element -- A drawing served as its own file; the image service would only copy it.
     <img
@@ -186,7 +222,7 @@ export function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; sr
       className="st-figure"
       data-no-phone={placed.phone ? undefined : true}
       decoding="async"
-      height={FIGURE_SIZE}
+      height={height}
       loading={loadsAtOnce({ eager, placed })}
       src={src}
       style={placeStyle(placed)}

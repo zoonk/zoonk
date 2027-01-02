@@ -1260,6 +1260,17 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertTrue(afterDispute.last?.hasPrefix("check ") == true)
   }
 
+  /// A lesson left after its spoken line, which the server has as `answer`, and opened again at the next screen.
+  private func reopened(after answer: String) async throws -> LessonPlayerStore {
+    let answers = String(runAnswers(["one"]).dropLast()) + "," + answer + "]"
+    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
+    let store = try openingPlayer(
+      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+    await store.load()
+    XCTAssertEqual(store.state?.currentStep?.id, "two")
+    return store
+  }
+
   func testARunRestoresATakeDisputedEarlierAsNotCounted() async throws {
     let disputed = #"""
       {"stepId":"spoken","isCorrect":false,"answeredAt":"2026-11-07T08:01:00.000Z","answer":null,
@@ -1267,14 +1278,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
        "disputed":true,"expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
        "savedMistake":false,"score":null,"spelling":null}}
       """#
-    let answers = String(runAnswers(["one"]).dropLast()) + "," + disputed + "]"
-    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
-    let store = try openingPlayer(
-      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+    let store = try await reopened(after: disputed)
 
-    await store.load()
-
-    XCTAssertEqual(store.state?.currentStep?.id, "two")
     XCTAssertEqual(store.state?.firstVerdicts, ["one": true])
     let result = try XCTUnwrap(store.state?.results["spoken"])
     XCTAssertTrue(result.isDisputed)
@@ -1316,14 +1321,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
        "expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
        "savedMistake":false,"score":null,"spelling":null}}
       """#
-    let answers = String(runAnswers(["one"]).dropLast()) + "," + said + "]"
-    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
-    let store = try openingPlayer(
-      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+    let store = try await reopened(after: said)
 
-    await store.load()
-
-    XCTAssertEqual(store.state?.currentStep?.id, "two")
     XCTAssertEqual(store.state?.queue, ["one", "spoken", "two"])
     XCTAssertEqual(store.state?.answers["spoken"], .said)
     XCTAssertEqual(store.state?.firstVerdicts, ["one": true])

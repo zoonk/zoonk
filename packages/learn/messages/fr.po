@@ -1063,7 +1063,9 @@ msgid ", under way"
 msgstr ", en cours"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
+#. Ends a short list of an exam's heaviest subjects: how many others it has.
 #: src/_components/person-face.tsx
+#: src/how-it-works/worth-list.tsx
 #: src/plan/plan-suggestion-context.tsx
 msgctxt "GYQ3G4"
 msgid "{count, plural, one {# more} other {# more}}"
@@ -1102,6 +1104,7 @@ msgstr "Terminer"
 
 #. [navigation-action] Advance to the next question, screen, map, or suggestion.
 #: src/_components/question-actions.tsx
+#: src/how-it-works/how-it-works.tsx
 msgctxt "9-Ddtu"
 msgid "Next"
 msgstr "Suivant"
@@ -1339,6 +1342,7 @@ msgstr "Impossible d’ouvrir cette étape. Réessaie."
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
 #: src/home/home-cover.tsx
+#: src/how-it-works/how-it-works.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -3180,7 +3184,9 @@ msgid "You won the rematch"
 msgstr "Tu as gagné la revanche"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.
 #: src/code/code-block.tsx
+#: src/how-it-works/study-apps.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Code"
@@ -4232,8 +4238,10 @@ msgctxt "Akn-bs"
 msgid "Exam options"
 msgstr "Options de l’examen"
 
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
+#: src/how-it-works/study-apps.tsx
 #: src/mock/mock-chooser.tsx
 #: src/plan/study-rows.tsx
 #: src/preparation/use-preparation-parts.ts
@@ -4373,6 +4381,7 @@ msgstr "Une mauvaise réponse fait perdre {share} des points d’une bonne répo
 #. [button] Closes the practice result.
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/how-it-works/how-it-works.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/mistakes/practice-done.tsx
@@ -5196,6 +5205,356 @@ msgctxt "b-rA5O"
 msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
 msgstr "{count, plural, one {# question sur ce que tu as appris.} other {# questions sur ce que tu as appris.}}"
 
+#. What a learner asks a tutor about the question they just got wrong, as short as it can be.
+#: src/how-it-works/ask-card.tsx
+msgctxt "TUKcgS"
+msgid "Why isn’t it this one?"
+msgstr "Pourquoi ce n’est pas celle-là ?"
+
+#: src/how-it-works/beats.ts
+msgctxt "Xgo3hN"
+msgid "Your buddy knows what you’re studying and can explain it another way or give you an example."
+msgstr "Ton binôme sait ce que tu étudies et peut te l’expliquer autrement ou te donner un exemple."
+
+#: src/how-it-works/beats.ts
+msgctxt "fUObcS"
+msgid "Ask for help in any lesson"
+msgstr "Demande de l’aide dans n’importe quelle leçon"
+
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
+#: src/how-it-works/beats.ts
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "Termine un niveau, comme Débutant, et obtiens un certificat à partager avec un lien ou à ajouter à LinkedIn."
+
+#: src/how-it-works/beats.ts
+msgctxt "D2KGKL"
+msgid "Earn a certificate"
+msgstr "Obtiens un certificat"
+
+#: src/how-it-works/beats.ts
+msgctxt "bKM2FI"
+msgid "With videos, you only watch. In our lessons, you answer questions and practice as you go."
+msgstr "Avec les vidéos, tu ne fais que regarder. Dans nos leçons, tu réponds aux questions et tu t’entraînes au fur et à mesure."
+
+#: src/how-it-works/beats.ts
+msgctxt "Jn3edD"
+msgid "Learn by doing"
+msgstr "Apprends en pratiquant"
+
+#. Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.
+#: src/how-it-works/beats.ts
+msgctxt "ATGjrD"
+msgid "Along the way, the Trickster asks you about what you learned. Answer right to win."
+msgstr "En chemin, le Farceur te pose des questions sur ce que tu as appris. Réponds correctement pour remporter le combat."
+
+#: src/how-it-works/beats.ts
+msgctxt "5bCHvG"
+msgid "Test yourself in a duel"
+msgstr "Teste-toi en duel"
+
+#: src/how-it-works/beats.ts
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "Après cette leçon, tu peux suivre un cours complet sur cette matière."
+
+#: src/how-it-works/beats.ts
+msgctxt "Ad--bz"
+msgid "Learn more about it"
+msgstr "Apprends-en plus"
+
+#: src/how-it-works/beats.ts
+msgctxt "aHaujc"
+msgid "When you finish a chapter, its main ideas are in one picture, ready to review."
+msgstr "Quand tu termines un chapitre, ses idées principales sont réunies sur une image, prête à être révisée."
+
+#: src/how-it-works/beats.ts
+msgctxt "cNSoTH"
+msgid "Get a mind map of each chapter"
+msgstr "Crée une carte mentale pour chaque chapitre"
+
+#. Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.
+#: src/how-it-works/beats.ts
+msgctxt "FIsf7e"
+msgid "Practice your exam’s subjects with a timer. Then see what to study again."
+msgstr "Entraîne-toi sur les matières de ton examen avec un chronomètre. Puis vois ce que tu dois réviser."
+
+#: src/how-it-works/beats.ts
+msgctxt "BkWef3"
+msgid "Take mock exams like the real one"
+msgstr "Passe des examens blancs réalistes"
+
+#: src/how-it-works/beats.ts
+msgctxt "MzXlTl"
+msgid "We read your exam’s official documents and put the subjects worth the most first."
+msgstr "On consulte les documents officiels de ton examen et on commence par les matières qui comptent le plus."
+
+#: src/how-it-works/beats.ts
+msgctxt "A2ACB9"
+msgid "Start with what counts most"
+msgstr "Commence par ce qui compte le plus"
+
+#: src/how-it-works/beats.ts
+msgctxt "U_gfzy"
+msgid "Lessons have no due dates. Come back after a week and go on from the same place."
+msgstr "Les leçons n’ont pas de date limite. Reviens après une semaine et reprends là où tu en étais."
+
+#: src/how-it-works/beats.ts
+msgctxt "al4bEs"
+msgid "Take a break anytime"
+msgstr "Fais une pause quand tu veux"
+
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
+#: src/how-it-works/beats.ts
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "Les plans d’étude, les langues, les rédactions, les examens blancs et un tuteur IA sont réunis ici, pour chacun de tes objectifs."
+
+#: src/how-it-works/beats.ts
+msgctxt "_nof8e"
+msgid "One subscription instead of many"
+msgstr "Un abonnement au lieu de plusieurs"
+
+#: src/how-it-works/beats.ts
+msgctxt "9WScnY"
+msgid "Questions you miss come back on another day, until you get them right."
+msgstr "Les questions auxquelles tu réponds mal reviennent un autre jour, jusqu’à ce que tu trouves la bonne réponse."
+
+#: src/how-it-works/beats.ts
+msgctxt "cLvgDP"
+msgid "Practice what you get wrong"
+msgstr "Entraîne-toi sur tes erreurs"
+
+#: src/how-it-works/beats.ts
+msgctxt "-a5211"
+msgid "Your first lessons teach you to meet someone, order a drink and ask for directions."
+msgstr "Tes premières leçons t’apprennent à faire connaissance, à commander une boisson et à demander ton chemin."
+
+#: src/how-it-works/beats.ts
+msgctxt "SksF4Q"
+msgid "Learn what you’ll really say"
+msgstr "Apprends ce que tu diras vraiment"
+
+#: src/how-it-works/beats.ts
+msgctxt "sjcas4"
+msgid "Know a chapter already? Take a short test, and those lessons leave your plan."
+msgstr "Tu connais déjà un chapitre ? Fais un petit test, et ces leçons sortent de ton plan."
+
+#: src/how-it-works/beats.ts
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "N’étudie pas ce que tu connais déjà"
+
+#: src/how-it-works/beats.ts
+msgctxt "UuvOhv"
+msgid "Have a conversation with a character, then see what to fix and how to say it better."
+msgstr "Discute avec un personnage, puis découvre quoi corriger et comment mieux le dire."
+
+#: src/how-it-works/beats.ts
+msgctxt "V-ULOI"
+msgid "Practice speaking out loud"
+msgstr "Entraîne-toi à parler à voix haute"
+
+#: src/how-it-works/beats.ts
+msgctxt "M5-v-V"
+msgid "You don’t have to search for videos and websites. Your lessons are already in order."
+msgstr "Tu n’as pas besoin de chercher des vidéos et des sites web. Tes leçons sont déjà organisées."
+
+#: src/how-it-works/beats.ts
+msgctxt "4yqpnY"
+msgid "Know what to study next"
+msgstr "Sache quoi étudier ensuite"
+
+#: src/how-it-works/beats.ts
+msgctxt "d0K0xo"
+msgid "Each word comes back after 1 day, then 3, then 7, so you don’t forget it."
+msgstr "Chaque mot revient au bout d’un jour, puis de trois jours, puis de sept, pour que tu ne l’oublies pas."
+
+#: src/how-it-works/beats.ts
+msgctxt "s38bxP"
+msgid "Remember the words you learn"
+msgstr "Retiens les mots que tu apprends"
+
+#: src/how-it-works/beats.ts
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "On peut dire la même chose de plusieurs façons. Si la tienne a le même sens, c’est juste."
+
+#: src/how-it-works/beats.ts
+msgctxt "vCu6Vu"
+msgid "Answer in your own words"
+msgstr "Réponds avec tes propres mots"
+
+#. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
+#: src/how-it-works/day-wall.tsx
+msgctxt "8evXnl"
+msgid "days in a row"
+msgstr "jours d’affilée"
+
+#. How long is left of a short wait, such as about 2 min.
+#: src/how-it-works/how-it-works.tsx
+#: src/wait/wait-strip.tsx
+#: src/writing/writing-question.tsx
+msgctxt "1g9mZ7"
+msgid "about {time}"
+msgstr "environ {time}"
+
+#. One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "c8fCtI"
+msgid "I’d like a coffee, please."
+msgstr "Je voudrais un café, s’il vous plaît."
+
+#. The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "r1yjKR"
+msgid "Can I have a coffee?"
+msgstr "Est-ce que je peux avoir un café ?"
+
+#. An exercise of a language lesson, answered from memory: what to say.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "7csxbp"
+msgid "Ask for a coffee"
+msgstr "Demander un café"
+
+#. On a drawing of a question that comes back: when it returns. No exact number of days.
+#: src/how-it-works/returns-card.tsx
+msgctxt "NXRgfY"
+msgid "A few days later"
+msgstr "Quelques jours plus tard"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-card.tsx
+msgctxt "9lwrw8"
+msgid "Meet someone"
+msgstr "Faire connaissance"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-card.tsx
+msgctxt "xTCjKp"
+msgid "Order a drink at a café"
+msgstr "Commander une boisson dans un café"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-card.tsx
+msgctxt "q6movu"
+msgid "Ask for directions"
+msgstr "Demander son chemin"
+
+#. A language course's chapter, named after what you do in it.
+#: src/how-it-works/situations-card.tsx
+msgctxt "3WqvNT"
+msgid "Buy something in a shop"
+msgstr "Acheter quelque chose dans un magasin"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "RJbZ3k"
+msgid "Planner"
+msgstr "Planning"
+
+#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
+#. [noun] Names a review activity.
+#: src/how-it-works/study-apps.tsx
+#: src/language/conversation/conversation-result.tsx
+#: src/missions/onboarding-mission-words.tsx
+#: src/session/use-block-copy.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Révision"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "HGwS9Z"
+msgid "Quizzes"
+msgstr "Quiz"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+msgctxt "7RUgr5"
+msgid "AI chat"
+msgstr "Chat IA"
+
+#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
+#. [language-subject] Languages to learn, as a subject.
+#: src/how-it-works/study-apps.tsx
+#: src/missions/onboarding-mission-name.ts
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr "Langues"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "CV-trd"
+msgid "Essays"
+msgstr "Rédactions"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+#: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+#: src/practice/practice-screen.tsx
+#: src/syllabus/subject-more.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Cartes mentales"
+
+#. Over a few lessons checked off: the learner proved they know them already.
+#: src/how-it-works/tested-out-card.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "zwHQ3W"
+msgid "You passed the test"
+msgstr "Tu as réussi le test"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "hE2HeR"
+msgid "apple"
+msgstr "pomme"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "rV4Pw4"
+msgid "boy"
+msgstr "garçon"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "QkG5hq"
+msgid "cat"
+msgstr "chat"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "dYaio9"
+msgid "milk"
+msgstr "lait"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "FRdjUQ"
+msgid "bread"
+msgstr "pain"
+
+#. One of a language course's first words.
+#: src/how-it-works/word-cards.tsx
+msgctxt "IirLVD"
+msgid "girl"
+msgstr "fille"
+
+#. The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time.
+#: src/how-it-works/word-returns-card.tsx
+msgctxt "Bc20la"
+msgid "days"
+msgstr "jours"
+
+#. [assessment-count] How many questions a part or subject has on the exam.
+#: src/how-it-works/worth-list.tsx
+msgctxt "UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, one {# question} other {# questions}}"
+
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
@@ -5555,14 +5914,6 @@ msgstr "Ce qui s’est bien passé"
 msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "Mots à s’entraîner à prononcer"
-
-#. [noun] Names a review activity.
-#: src/language/conversation/conversation-result.tsx
-#: src/missions/onboarding-mission-words.tsx
-#: src/session/use-block-copy.ts
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "Révision"
 
 #: src/language/conversation/conversation-result.tsx
 #: src/live-call/call-control.tsx
@@ -7125,15 +7476,6 @@ msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
 msgstr "Chapitres sans carte mentale pour l’instant"
 
-#: src/mind-maps/mind-maps-screen.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
-#: src/mind-maps/own-mind-maps-list.tsx
-#: src/practice/practice-screen.tsx
-#: src/syllabus/subject-more.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "Cartes mentales"
-
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "2wmIhX"
 msgid "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}"
@@ -7512,12 +7854,6 @@ msgstr "Entraînement"
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Cours"
-
-#. [language-subject] Languages to learn, as a subject.
-#: src/missions/onboarding-mission-name.ts
-msgctxt "GsBRWL"
-msgid "Languages"
-msgstr "Langues"
 
 #: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
@@ -9858,6 +10194,13 @@ msgctxt "Tezxsy"
 msgid "Your plan is ready"
 msgstr "Ton plan est prêt"
 
+#. Opens a few drawings that tell how the learner's study plan works.
+#: src/onboarding/steps/plan-wait.tsx
+#: src/onboarding/steps/reveal-body.tsx
+msgctxt "HK3ph8"
+msgid "How it works"
+msgstr "Comment ça marche"
+
 #: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
 msgid "This tells me where your lessons should start."
@@ -11758,11 +12101,6 @@ msgstr "Ces leçons restent dans ton plan, et tes réponses nous aident à comme
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {Ton plan saute déjà ce chapitre.} one {Ton plan saute # leçon que tu connais déjà.} other {Ton plan saute # leçons que tu connais déjà.}}"
-
-#: src/questions/test-out-result.tsx
-msgctxt "zwHQ3W"
-msgid "You passed the test"
-msgstr "Tu as réussi le test"
 
 #. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
@@ -13737,13 +14075,6 @@ msgstr "Lignes de référence"
 msgctxt "NNFAc_"
 msgid "{label}: {value}"
 msgstr "{label} : {value}"
-
-#. How long is left of a short wait, such as about 2 min.
-#: src/wait/wait-strip.tsx
-#: src/writing/writing-question.tsx
-msgctxt "1g9mZ7"
-msgid "about {time}"
-msgstr "environ {time}"
 
 #. Under the title of the first lesson of the learner's plan.
 #: src/wait/wait-strip.tsx

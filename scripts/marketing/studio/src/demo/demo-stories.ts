@@ -46,7 +46,6 @@ import {
   type DemoWritingStory,
   getWritingStory,
 } from "./demo-writing-story";
-import { getTargetLanguageCard } from "./demo-writing-target-story";
 import { getCookieLesson } from "./school-lesson-story";
 import { type DemoScreen } from "./screens";
 
@@ -223,7 +222,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   }),
   "writing-result": async () => ({ kind: "writing", writing: await getWritingStory() }),
   "writing-structure": () => getCriterionStory(["structure", "language"]),
-  "writing-target": async () => ({ card: await getTargetLanguageCard(), kind: "criterion" }),
 };
 
 export function getDemoStory(screen: DemoScreen): Promise<DemoStory> {

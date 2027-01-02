@@ -7,7 +7,7 @@ import {
   toPartPassages,
   uniquePassages,
 } from "./blueprint-passages";
-import { WORD_PATTERN, normalizeText } from "./passage-check";
+import { WORD_PATTERN, normalizeText } from "./passage-text";
 
 type Subject = BlueprintExtraction["subjects"][number];
 

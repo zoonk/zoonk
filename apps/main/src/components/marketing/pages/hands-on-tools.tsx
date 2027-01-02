@@ -185,8 +185,8 @@ export async function SubjectsWall() {
         <p className="st-lead">
           {t({
             description:
-              "On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.",
-            message: "In a lesson, each idea has its own drawing for you to press and move.",
+              "On the Hands-on practice page, over drawings from lessons on many subjects.",
+            message: "In a lesson, each idea has its own interactive drawing.",
           })}
         </p>
         <ul className="st-wall st-subjects">

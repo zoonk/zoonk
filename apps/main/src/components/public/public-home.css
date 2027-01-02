@@ -1,0 +1,22 @@
+/* What only the home page draws, in the public site's tokens (`public-site.css`). */
+
+/* A wall's question with something hanging beside it from the field above. */
+.st-wall-head {
+  display: flex;
+  justify-content: space-between;
+
+  & > .st-scene {
+    flex: none;
+    width: calc(600 * var(--u));
+  }
+
+  /* On a phone it comes before the question, still hanging from the field above. */
+  @media (width < 64rem) {
+    flex-direction: column-reverse;
+
+    & > .st-scene {
+      width: 100vw;
+      margin-inline: calc(50% - 50vw);
+    }
+  }
+}

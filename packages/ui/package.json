@@ -42,6 +42,7 @@
     "./lib/held-press-script": "./src/lib/held-press-script.ts",
     "./lib/hex-color": "./src/lib/hex-color.ts",
     "./lib/kept-typing-script": "./src/lib/kept-typing-script.ts",
+    "./lib/letter-scale": "./src/lib/letter-scale.ts",
     "./lib/motion": "./src/lib/motion.ts",
     "./lib/oklab": "./src/lib/oklab.ts",
     "./lib/on-demand": "./src/lib/on-demand.ts",

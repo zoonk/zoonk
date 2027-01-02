@@ -2572,7 +2572,6 @@ msgstr "Arguments et preuves"
 
 #. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
 #: src/demo/demo-writing-story.ts
-#: src/demo/demo-writing-target-story.ts
 msgctxt "marketing.exampleEssayCriterionLanguage"
 msgid "Language"
 msgstr "Maîtrise de la langue"
@@ -2660,24 +2659,6 @@ msgstr "Choisis le mot juste"
 msgctxt "marketing.Oi8piL"
 msgid "Should cities close their centers to cars?"
 msgstr "Les villes devraient-elles interdire les voitures dans leur centre-ville ?"
-
-#. A suggestion on a language learner's sentence, on a public page. {from}, {to} and {end} are words in the language they're learning, left as they are.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.Q4UhQL"
-msgid "Swap “{from}” for “{to}”, and end with “{end}”."
-msgstr "Remplace « {from} » par « {to} » et termine par « {end} »."
-
-#. A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.fAs2Wu"
-msgid "Clear and correct. With someone you don’t know, a softer verb sounds more polite."
-msgstr "C’est clair et correct. Avec une personne que tu ne connais pas, un verbe plus doux est plus poli."
-
-#. The title of a comment on a language learner's sentence, on a public page: ask more politely.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.vZa8Q4"
-msgid "Soften the request"
-msgstr "Adoucir la demande"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx

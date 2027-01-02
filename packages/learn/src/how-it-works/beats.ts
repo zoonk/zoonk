@@ -1,0 +1,145 @@
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { useExtracted } from "next-intl";
+
+export type BeatWords = { text: string; title: string };
+
+export type BeatKey =
+  | "ask"
+  | "certificate"
+  | "do"
+  | "duel"
+  | "further"
+  | "map"
+  | "mock"
+  | "order"
+  | "place"
+  | "plus"
+  | "returns"
+  | "situations"
+  | "skip"
+  | "speak"
+  | "start"
+  | "words"
+  | "yourWay";
+
+/** What each kind of goal comes with, the most useful first: a learner can leave at any of them. */
+export const BEATS = {
+  exam: ["order", "do", "ask", "skip", "returns", "mock", "map", "duel", "plus", "place"],
+  explain: ["do", "ask", "further", "plus"],
+  language: [
+    "situations",
+    "speak",
+    "words",
+    "yourWay",
+    "ask",
+    "skip",
+    "certificate",
+    "plus",
+    "place",
+  ],
+  learn: ["start", "do", "ask", "skip", "returns", "map", "duel", "certificate", "plus", "place"],
+} as const satisfies Record<GoalView["kind"], readonly BeatKey[]>;
+
+export function useBeatWords(): Record<BeatKey, BeatWords> {
+  const t = useExtracted();
+
+  return {
+    ask: {
+      text: t(
+        "Your buddy knows what you’re studying and can explain it another way or give you an example.",
+      ),
+      title: t("Ask for help in any lesson"),
+    },
+    certificate: {
+      text: t({
+        description:
+          "Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.",
+        message:
+          "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn.",
+      }),
+      title: t("Earn a certificate"),
+    },
+    do: {
+      text: t(
+        "With videos, you only watch. In our lessons, you answer questions and practice as you go.",
+      ),
+      title: t("Learn by doing"),
+    },
+    duel: {
+      text: t({
+        description:
+          "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.",
+        message:
+          "Along the way, the Trickster asks you about what you learned. Answer right to win.",
+      }),
+      title: t("Test yourself in a duel"),
+    },
+    further: {
+      text: t("After this lesson, you can go on with a full course on the subject."),
+      title: t("Learn more about it"),
+    },
+    map: {
+      text: t("When you finish a chapter, its main ideas are in one picture, ready to review."),
+      title: t("Get a mind map of each chapter"),
+    },
+    mock: {
+      text: t({
+        description:
+          "Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.",
+        message: "Practice your exam’s subjects with a timer. Then see what to study again.",
+      }),
+      title: t("Take mock exams like the real one"),
+    },
+    order: {
+      text: t("We read your exam’s official documents and put the subjects worth the most first."),
+      title: t("Start with what counts most"),
+    },
+    place: {
+      text: t("Lessons have no due dates. Come back after a week and go on from the same place."),
+      title: t("Take a break anytime"),
+    },
+    plus: {
+      text: t({
+        description:
+          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours.",
+        message:
+          "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have.",
+      }),
+      title: t("One subscription instead of many"),
+    },
+    returns: {
+      text: t("Questions you miss come back on another day, until you get them right."),
+      title: t("Practice what you get wrong"),
+    },
+    situations: {
+      text: t(
+        "Your first lessons teach you to meet someone, order a drink and ask for directions.",
+      ),
+      title: t("Learn what you’ll really say"),
+    },
+    skip: {
+      text: t("Know a chapter already? Take a short test, and those lessons leave your plan."),
+      title: t("Don’t study what you already know"),
+    },
+    speak: {
+      text: t(
+        "Have a conversation with a character, then see what to fix and how to say it better.",
+      ),
+      title: t("Practice speaking out loud"),
+    },
+    start: {
+      text: t(
+        "You don’t have to search for videos and websites. Your lessons are already in order.",
+      ),
+      title: t("Know what to study next"),
+    },
+    words: {
+      text: t("Each word comes back after 1 day, then 3, then 7, so you don’t forget it."),
+      title: t("Remember the words you learn"),
+    },
+    yourWay: {
+      text: t("There’s more than one way to say something. If yours means the same, it’s right."),
+      title: t("Answer in your own words"),
+    },
+  };
+}

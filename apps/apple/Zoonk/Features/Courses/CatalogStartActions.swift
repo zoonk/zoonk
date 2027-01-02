@@ -12,7 +12,8 @@ struct CatalogStartActions: View {
   let courseID: String
   /// The chapter a chapter page starts the plan from; nil for the whole course.
   var chapterID: String?
-  /// The exam this course is the page of, whose jobs each start from a button of their own.
+  /// The exam this course is the page of, whose jobs each start from a button of their own when it
+  /// has a few.
   var exam: ExamPage?
 
   /// The learner's goals that follow this course: one, or one for each of an exam's jobs they take.
@@ -109,7 +110,7 @@ struct CatalogStartActions: View {
     if let goal {
       continueButton(goal)
     } else {
-      StartCourseButton(courseID: courseID, chapterID: chapterID)
+      StartCourseButton(courseID: courseID, chapterID: chapterID, job: exam?.onlyJob?.name)
         .buttonStyle(planStyle)
         .pageStart()
     }
@@ -150,8 +151,8 @@ struct CatalogStartActions: View {
   }
 }
 
-/// One of an exam's jobs, phases or papers, started by its name, with its own day under it when
-/// they differ.
+/// One of an exam's jobs, phases or papers, started by its name, with its own pay and day under it
+/// when they differ.
 private struct StartJobRow: View {
   @Environment(AppRouter.self) private var router
 
@@ -159,19 +160,18 @@ private struct StartJobRow: View {
   let exam: ExamPage
   let job: ExamPage.Job
 
-  private var day: Text? {
-    guard exam.examDate == nil else {
-      return nil
-    }
-
-    return examDayWords(job.examDate, expected: job.examDateExpected).map { Text(verbatim: $0) }
+  private var facts: [String] {
+    [
+      exam.pay == nil ? examPayWords(job.pay) : nil,
+      exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil,
+    ].compactMap(\.self)
   }
 
   var body: some View {
     Button {
       router.open(.courseStart(courseId: courseID, job: job.name))
     } label: {
-      ListRow(job.name, description: day)
+      ListRow(job.name, descriptionFacts: facts)
         .disclosureChevron()
     }
     .buttonStyle(CardRowStyle())

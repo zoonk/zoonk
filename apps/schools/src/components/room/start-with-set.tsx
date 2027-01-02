@@ -80,6 +80,7 @@ export function StartWithSet({
 
   const howMany = t({
     description: "[practice-count] The questions of a quick check.",
+    id: "quickCheckQuestions",
     message: "{count, plural, one {# question} other {# questions}}",
     values: { count: questions.length },
   });

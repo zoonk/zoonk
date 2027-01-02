@@ -69,8 +69,7 @@ private struct CourseLandingList: View {
     .pageGoalSwitch()
     .pinnedStart {
       StartCourseButton(
-        courseID: detail.course.id, chapterID: nil,
-        job: detail.course.exam.flatMap { $0.jobs.count == 1 ? $0.jobs.first?.name : nil })
+        courseID: detail.course.id, chapterID: nil, job: detail.course.exam?.onlyJob?.name)
     }
   }
 
@@ -94,9 +93,13 @@ private struct CourseLandingList: View {
 
   @ViewBuilder
   private var contents: some View {
-    CourseFitSections(landingPage: detail.course.landingPage)
+    // Whoever wants an exam knows who it's for and what it leads to.
+    if !detail.course.isExam {
+      CourseFitSections(landingPage: detail.course.landingPage)
+    }
 
     if let exam = detail.course.exam {
+      ExamOrderSection(exam: exam)
       ExamSyllabusSections(exam: exam, lead: outlineLead, disclosures: $outline)
     } else if !detail.course.isExam {
       CourseOutlineSections(

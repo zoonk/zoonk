@@ -4,6 +4,7 @@ import {
   type ExamPageSubject,
 } from "@zoonk/core/exams/page/exam-page-contract";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
+import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { COURSE_OUTLINE_ID } from "./course-outline";
@@ -188,7 +189,7 @@ function SyllabusJob({ exam, job }: { exam: ExamPage; job: ExamPageJob }) {
   return (
     <details className="st-job" open={exam.jobs.length === 1}>
       <summary>
-        <h3>{job.name}</h3>
+        <h3>{keepDashes(job.name)}</h3>
         <QuestionCount count={job.questions} />
         <ChevronDownIcon aria-hidden="true" />
       </summary>
@@ -199,6 +200,8 @@ function SyllabusJob({ exam, job }: { exam: ExamPage; job: ExamPageJob }) {
             ...job,
             board: exam.board ? null : job.board,
             examDate: exam.examDate ? null : job.examDate,
+            lastYear: exam.lastYear ? null : job.lastYear,
+            pay: exam.pay ? null : job.pay,
           }}
         />
         <SyllabusParts parts={job.parts} />

@@ -11,25 +11,22 @@
   flex-wrap: wrap;
   gap: 10px 28px;
   margin: calc(26 * var(--u)) 0 0;
+  list-style: none;
 
-  & > div {
+  & > li {
     display: flex;
     align-items: center;
     gap: 10px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
   }
 
   & svg {
     flex: none;
     width: 20px;
     height: 20px;
-  }
-
-  & dd {
-    margin: 0;
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 620;
-    letter-spacing: -0.02em;
   }
 }
 
@@ -132,6 +129,11 @@
 
   & > .st-chapter-count {
     flex: none;
+  }
+
+  /* Beside rows that open, one that doesn't keeps their arrow's room, so every count ends on one edge. */
+  .st-outline:has(.st-topic-fold) & > .st-chapter-count:last-child {
+    margin-inline-end: 34px;
   }
 }
 

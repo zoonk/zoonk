@@ -1,5 +1,5 @@
 import { type ExamStructure } from "./blueprint-contract";
-import { normalizeText } from "./passage-check";
+import { normalizeText } from "./passage-text";
 import { countFacts, fillGaps, saysMore } from "./reading-merge";
 
 type MockTask = NonNullable<

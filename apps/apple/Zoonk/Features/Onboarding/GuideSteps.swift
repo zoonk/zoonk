@@ -53,6 +53,10 @@ struct GuideStep: Identifiable {
   var share = 0.0
   /// Its wait is past the usual time: the ring turns, since one almost full says almost done.
   var turns = false
+  /// About how long a `working` step still takes; nil past its usual time.
+  var minutes: Int?
+
+  var isNow: Bool { state == .current || state == .working }
 }
 
 /// Main's `GuideSteps`: the steps as marks on one line down the column, done ones checked and
@@ -79,6 +83,7 @@ struct GuideSteps: View {
     return HStack(alignment: .center, spacing: BuddySays.spacing) {
       GuideStepMark(step: step, size: isLarge ? bigMark : step.state == .todo ? todoMark : mark)
         .frame(width: bigMark)
+        .accessibilityHidden(true)
 
       VStack(alignment: .leading, spacing: 2) {
         step.title

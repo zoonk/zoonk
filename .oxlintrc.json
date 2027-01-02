@@ -504,7 +504,8 @@
         "apps/schools/src/components/site/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
         "apps/main/src/components/marketing/**/*.tsx",
-        "scripts/marketing/studio/src/demo/**"
+        "scripts/marketing/studio/src/demo/**",
+        "packages/learn/src/how-it-works/*.tsx"
       ],
       "rules": { "eslint/no-magic-numbers": "off" }
     },

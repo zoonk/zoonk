@@ -94,6 +94,7 @@ export function OnPageList({ lessons, plan }: Pick<PublicCodePage, "lessons" | "
           name={t("Quick check")}
           size={t({
             description: "[practice-count] The questions of a quick check.",
+            id: "quickCheckQuestions",
             message: "{count, plural, one {# question} other {# questions}}",
             values: { count: check.length },
           })}

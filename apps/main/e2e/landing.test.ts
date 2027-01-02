@@ -15,7 +15,7 @@ test.describe("Home page", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Type a goal. Get a study plan." }),
+      page.getByRole("heading", { level: 1, name: "You set the goal. We plan the lessons." }),
     ).toBeVisible();
 
     const main = page.getByRole("main");

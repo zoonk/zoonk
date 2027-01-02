@@ -51,6 +51,7 @@ export async function StagesWithoutPlan({
         <PlanRevealClient
           {...props}
           reveal={{
+            exam: setup.exam,
             goal: { displayName: setup.goal.displayName, id: setup.goal.id, kind: setup.goal.kind },
             guide: setup.guide,
             initialPlan: plan,

@@ -1,5 +1,5 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
-import { WORD_PATTERN, normalizeText } from "./passage-check";
+import { WORD_PATTERN, normalizeText } from "./passage-text";
 
 type Task = NonNullable<BlueprintExtraction["mock"]>["sections"][number]["tasks"][number];
 type Criterion = NonNullable<Task["grading"]>["criteria"][number];

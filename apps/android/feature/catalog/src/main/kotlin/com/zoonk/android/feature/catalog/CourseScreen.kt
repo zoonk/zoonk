@@ -82,8 +82,7 @@ fun CourseScreen(
                 state.value
                     ?.course
                     ?.exam
-                    ?.jobs
-                    ?.singleOrNull()
+                    ?.onlyJob
                     ?.name,
         ),
         report,
@@ -137,11 +136,14 @@ private fun courseBlocks(
             },
         )
 
+        course.exam?.shownOrder?.let { add(CatalogBlock("order") { ExamOrder(it) }) }
+
         if (tryLesson != null && !beside) {
             add(CatalogBlock("try") { TryLessonCard(app, navigator, tryLesson, started, showTitle = false) })
         }
 
-        if (audience.isNotEmpty() || outcomes.isNotEmpty()) {
+        // Whoever wants an exam knows who it's for and what it's good for.
+        if (course.format != CourseResource.Format.EXAM && (audience.isNotEmpty() || outcomes.isNotEmpty())) {
             add(CatalogBlock("fit", trailing = true) { CourseFit(audience, outcomes, beside) })
         }
 
@@ -257,10 +259,17 @@ private fun CourseHero(
         val country = course.contentCountry?.let { stringResource(R.string.country_content_value, it.name) }
         val exam = course.exam
         if (exam != null) {
-            val day = examDay(exam.examDate, exam.examDateExpected)
-            if (day != null || exam.board != null) {
+            val words =
+                ExamFactWords(
+                    job = exam.onlyJob?.name,
+                    pay = examPay(exam.pay),
+                    day = examDay(exam.examDate, exam.examDateExpected),
+                    lastExam = lastExam(exam.lastYear),
+                    board = exam.board,
+                )
+            if (!words.isEmpty) {
                 Spacer(Modifier.size(16.dp))
-                ExamFacts(day, exam.board)
+                ExamFacts(words)
             }
         } else if (professionals || country != null) {
             Spacer(Modifier.size(8.dp))

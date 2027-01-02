@@ -72,7 +72,7 @@ extension ExamPage {
               Subject(name: "Law", onlyFor: [], questions: 40, topics: ["Contracts"]),
             ], take: 1)
         ], name: "Specific knowledge", questions: 40, subjects: []),
-    ])
+    ], pay: Pay(amount: 22921.71, currency: "BRL", per: .month))
 }
 
 extension Course {

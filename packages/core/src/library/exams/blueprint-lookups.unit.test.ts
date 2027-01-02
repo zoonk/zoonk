@@ -50,6 +50,22 @@ describe(toWrittenContent, () => {
 
     expect(toWrittenContent({ ...input, board: "FGV" }).structure.pastOptions).toBeNull();
   });
+
+  it("keeps a pay looked up while the same notice was read again, and never another version's", () => {
+    const read = { ...EMPTY_BLUEPRINT_CONTENT, edition: READ };
+    const pay = { checkedAt: "2027-01-01T00:00:00.000Z", documents: {}, jobs: [] };
+    const latest = { ...read, edition: { ...READ, pay } };
+    const corrected = { ...read, edition: { ...READ, sourceHash: "hash-2" } };
+    const input = { board: null, changes: [], latest, read };
+
+    expect(toWrittenContent({ ...input, content: read, next: read }).edition.pay).toStrictEqual(
+      pay,
+    );
+
+    expect(
+      toWrittenContent({ ...input, content: corrected, next: corrected }).edition.pay,
+    ).toBeUndefined();
+  });
 });
 
 describe(carryLookups, () => {

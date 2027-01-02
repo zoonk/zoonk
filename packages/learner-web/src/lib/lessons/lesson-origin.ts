@@ -27,7 +27,7 @@ const APP_ORIGINS = ["/learn", "/lessons", "/lessons?tab=saved"] as const;
 type AppOrigin = (typeof APP_ORIGINS)[number];
 
 /** Where a goal is typed. Learn is one too while the learner has no goal. */
-const ENTRY_ORIGINS = ["/", "/start", "/buddy"] as const;
+const ENTRY_ORIGINS = ["/", "/start", "/buddy", "/solutions/language-learning"] as const;
 
 export type EntryOrigin = (typeof ENTRY_ORIGINS)[number] | "/learn";
 

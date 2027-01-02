@@ -1,17 +1,20 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
-import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { BrowserTabs } from "@zoonk/learn/how-it-works/browser-tabs";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
+import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
 import { getWavesIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
 import { ToolBoxLink } from "../tool-box-link";
+import { getUsualWords } from "../usual-words";
 
 async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   const [t, aiQuestion] = await Promise.all([getExtracted("marketing"), getAiLessonsQuestion()]);
@@ -110,11 +113,12 @@ async function AnySubjectHero() {
 
 /** Where do I start, will I finish it, can I go further, and will it stay fun. */
 export async function getAnySubjectSolution(): Promise<SolutionContent> {
-  const [t, goals, questions, handsOn] = await Promise.all([
+  const [t, goals, questions, handsOn, usual] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAnySubjectQuestions(),
     getWavesIdea(),
+    getUsualWords(),
   ]);
 
   return {
@@ -125,6 +129,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       message: "What do you <em>wonder about?</em>",
       values: { em },
     }),
+    cost: (side) => <CostSection {...side} tone="blue" />,
     description: t(
       "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and a rival to beat along the way. Start free.",
     ),
@@ -149,22 +154,20 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           />
         ),
         feature: "short-lessons",
-        headline: t.rich({
-          description:
-            "On the Any subject page, over the box that explains one question. <em> marks the part on its own line.",
-          message: "Start with <em>one question.</em>",
-          values: { em },
-        }),
+        headline: usual.question,
         lead: t("Ask one question and get it explained as a short lesson, no account needed."),
         scene: (
-          <Scene height={760} phone={500}>
+          <Scene height={780} phone={500}>
+            <Drawing at={[0, 60, 440, -5]} phone={[6, 16, 280, -5]}>
+              <BrowserTabs />
+            </Drawing>
             <Piece
               alt={t("A short lesson’s question: is light a wave or a particle?")}
-              at={[165, 140, 450, 3]}
+              at={[170, 230, 430, 3]}
+              layer={3}
               name="lessonLight"
-              phone={[35, 40, 325, 2]}
+              phone={[76, 124, 298, 3]}
             />
-            <Cast at={[-5, 390, 235, -6]} layer={4} name="zu-think" phone={[-10, 290, 150, -6]} />
           </Scene>
         ),
         tone: "sky",
@@ -244,16 +247,6 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       { ...handsOn, feature: "hands-on-practice", tone: "peach" },
     ],
     mood: "wow",
-    problem: (
-      <Say>
-        {t.rich({
-          description:
-            "The Any subject page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.",
-          message: "<back>A thick book is hard to start.</back> Short lessons get you going.",
-          values: { back },
-        })}
-      </Say>
-    ),
     questions,
     title: t("Learn anything: a course from scratch, a few minutes at a time | Zoonk"),
   };

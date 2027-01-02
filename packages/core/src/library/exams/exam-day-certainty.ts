@@ -1,4 +1,5 @@
-import { isPassageExactlyInDocument, normalizeText } from "./passage-check";
+import { isPassageExactlyInDocument } from "./passage-check";
+import { normalizeText } from "./passage-text";
 
 const PROVISIONAL = [
   /(?<!\p{L})(?:draft|anticipated|tentative|provisional|expected|unconfirmed|subject to change|not (?:yet )?confirmed|for consultation)(?!\p{L})/iu,

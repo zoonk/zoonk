@@ -62,7 +62,6 @@ const screens = [
   "understood-school",
   "writing-result",
   "writing-structure",
-  "writing-target",
 ] as const;
 
 export type DemoScreen = (typeof screens)[number];

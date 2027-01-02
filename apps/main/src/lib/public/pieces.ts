@@ -119,7 +119,6 @@ export const SCREEN_PIECES = {
     through: "[data-slot=writing-result] > [data-slot=step-card]",
   },
   writingStructure: { screen: "writing-structure" },
-  writingTarget: { screen: "writing-target" },
 } as const satisfies Record<string, ScreenPieceSpec>;
 
 /**

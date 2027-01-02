@@ -1,18 +1,21 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type PropName } from "@/lib/public/tones";
+import { VideoPlayer } from "@zoonk/learn/how-it-works/video-player";
 import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
-import { Scene } from "@zoonk/ui/components/poster";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
+import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
 import { getSpeechIdea } from "../pages/hands-on-ideas";
-import { getAiLessonsQuestion } from "../pages/shared-questions";
+import { getSwitchQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Poster, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
+import { getUsualWords } from "../usual-words";
 import { getShowItIdea } from "./career-show-it";
 
 async function getProjectManagerGoal(): Promise<string> {
@@ -192,12 +195,13 @@ async function Jobs() {
 
 /** What does the job ask for, how do I learn it, what can I skip, and how do I show it to whoever hires. */
 export async function getCareerChangeSolution(): Promise<SolutionContent> {
-  const [t, goals, aiQuestion, handsOn, showIt] = await Promise.all([
+  const [t, goals, switchQuestion, handsOn, showIt, usual] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
-    getAiLessonsQuestion(),
+    getSwitchQuestion(),
     getSpeechIdea(),
     getShowItIdea(),
+    getUsualWords(),
   ]);
 
   return {
@@ -208,6 +212,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       message: "What’s <em>the job?</em>",
       values: { em },
     }),
+    cost: (side) => <CostSection {...side} tone="violet" />,
     description: t(
       "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
@@ -216,22 +221,19 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
     ideas: [
       {
         feature: "short-lessons",
-        headline: t.rich({
-          description:
-            "On the Career change page, over a lesson that uses a real tool of the job. <em> marks the part on its own line.",
-          message: "Learn with <em>the work itself.</em>",
-          values: { em },
-        }),
+        headline: usual.tool,
         lead: t("Lessons use what the job uses, like a real query and the table it returns."),
         scene: (
-          <Scene height={880} phone={660}>
-            <Cast at={[380, -96, 200, 8]} layer={1} name="zu-wow" phone={null} />
+          <Scene height={960} phone={690}>
+            <Drawing at={[0, 50, 430, -5]} phone={[6, 14, 282, -5]}>
+              <VideoPlayer />
+            </Drawing>
             <Piece
               alt={t("A lesson step that joins two tables with SQL, and its result.")}
-              at={[100, 70, 430, -2]}
+              at={[200, 236, 380, 3]}
               layer={3}
               name="lessonSql"
-              phone={[35, 30, 320, -2]}
+              phone={[104, 126, 266, 3]}
             />
           </Scene>
         ),
@@ -239,22 +241,18 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       },
       {
         feature: "skip-what-you-know",
-        headline: t.rich({
-          description:
-            "On the Career change page, over a short test the learner passed. <em> marks the part on its own line.",
-          message: "Skip what <em>you know.</em>",
-          values: { em },
-        }),
-        lead: t("A short test finds it, and your plan starts after it."),
+        headline: usual.basics,
+        lead: t("A short test finds what you already know, and your plan skips it."),
         scene: (
-          <Scene height={720} phone={460}>
+          <Scene height={760} phone={500}>
+            <Cast at={[20, 60, 290, -6]} name="zu-proud" phone={[14, 4, 190, -6]} />
             <Piece
               alt={t("A short test passed, and the lessons it lets you skip.")}
-              at={[50, 150, 460, -3]}
+              at={[130, 250, 450, 3]}
+              layer={3}
               name="testOut"
-              phone={[25, 30, 335, -3]}
+              phone={[52, 150, 316, 3]}
             />
-            <Cast at={[290, 340, 290, 8]} layer={4} name="zu-cheer" phone={[210, 190, 180, 8]} />
           </Scene>
         ),
         tone: "peach",
@@ -279,7 +277,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         id: "job",
         question: t("Will this get me a job?"),
       },
-      aiQuestion,
+      switchQuestion,
     ],
     title: t("Career change: a study plan for the job you want | Zoonk"),
   };

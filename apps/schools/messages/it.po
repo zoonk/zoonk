@@ -4943,7 +4943,7 @@ msgstr "{count, plural, one {# esercizio} other {# esercizi}}"
 #. [practice-count] The questions of a quick check.
 #: src/components/codes/on-page-list.tsx
 #: src/components/room/start-with-set.tsx
-msgctxt "UIUcbm"
+msgctxt "quickCheckQuestions"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, one {# domanda} other {# domande}}"
 

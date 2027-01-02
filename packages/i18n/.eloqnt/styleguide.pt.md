@@ -18,6 +18,8 @@
 - “exam”: “prova”
 - the placement test, whatever the English calls it (“test”, “level test”, “placement”): “teste”, never “prova”, which is the exam
 - “subject”: “matéria”, not “disciplina”
+- “what counts most” on an exam (what's worth the most, so asked the most): “o que mais cai”, as candidates say it, not “o que mais conta”
+- “hands-on”: “mão na massa”; “get hands-on”: “colocar a mão na massa”; what a learner does in a lesson: “praticar”, “testar” or “responder”, never “mexer”, which nobody says of learning
 - “topic”: “tópico”, not “assunto” or “tema”
 - “notice” (official exam announcement): “edital”, never “edital oficial”
 - “syllabus” (what an exam's notice or a class covers): “conteúdo programático”

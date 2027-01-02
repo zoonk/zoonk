@@ -16,6 +16,7 @@ final class OnboardingStore {
   @ObservationIgnored private var onboardings: [String: Resource<GoalOnboarding>] = [:]
   @ObservationIgnored private var planLinks: [String: Resource<Components.Schemas.PlanLink>] = [:]
   @ObservationIgnored private var revealNexts: [String: Resource<GoalNext>] = [:]
+  @ObservationIgnored private var stories: [String: PlanStory] = [:]
   @ObservationIgnored private var clockOffsets: [String: TimeInterval] = [:]
   /// What the learner answered or finished, which saves even when they leave while it's on its way.
   @ObservationIgnored private let saves: LearnerSaves
@@ -156,6 +157,16 @@ final class OnboardingStore {
 
     clockOffsets[run] = measured
     return measured
+  }
+
+  func story(goalID: String, kind: LearnerGoal.Kind) -> PlanStory {
+    if let story = stories[goalID] {
+      return story
+    }
+
+    let story = PlanStory(goalID: goalID, kind: kind)
+    stories[goalID] = story
+    return story
   }
 
   func events(generationID: String, namespace: String? = nil) -> AsyncThrowingStream<

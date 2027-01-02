@@ -1,16 +1,14 @@
+import { AfterSection } from "@/components/marketing/after-section";
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
+import { CostSection } from "@/components/marketing/cost-section";
 import { HeroGoal } from "@/components/marketing/hero-goal";
+import { HomeHeroPieces } from "@/components/marketing/home-hero";
 import { PlaySection } from "@/components/marketing/home-play";
-import {
-  GoalsSection,
-  HomeHeroPieces,
-  MapSection,
-  PlanSection,
-  PracticeSection,
-  TutorSection,
-} from "@/components/marketing/home-posters";
+import { ProblemsSection } from "@/components/marketing/home-problems";
 import { MarketingNav } from "@/components/marketing/marketing-menus";
+import { MarketingQuestions } from "@/components/marketing/marketing-questions";
 import { MarketingSheet } from "@/components/marketing/marketing-sheet";
+import { getHomeQuestions } from "@/components/marketing/pages/shared-questions";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PublicBand } from "@/components/public/public-footer";
 import { SheetWaysIn } from "@/components/public/public-header";
@@ -24,7 +22,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { HOME_JSON_LD } from "@/lib/public/structured-data";
 import { VisitorSummarySeed } from "@zoonk/learner-web/components/learner/learner-summary-seed";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
-import { JsonLd } from "@zoonk/ui/components/json-ld";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { SiteFrame } from "@zoonk/ui/components/site-frame";
@@ -32,6 +30,8 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import "@/components/public/public-site.css";
+import "@/components/public/public-home.css";
+import "@/components/public/public-play.css";
 
 export const ensureStatic = "navigation";
 
@@ -58,12 +58,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The home page as a stack of posters: the goal box among the lessons' tools, the plan a goal becomes,
- * the goals people bring, lesson tools that work, then the tutor, practice and the mind map maker.
- * Anyone with a session opens Learn instead (`page-routes.ts`).
+ * The home page as a stack of posters: the goal box among the lessons' drawings, the problems we
+ * solve with our answer to each, a lesson to play with, what happens after one, what it costs, then
+ * what a visitor still asks. Anyone with a session opens Learn instead (`page-routes.ts`).
  */
 export default async function HomePage() {
-  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
+  const [t, goals, questions] = await Promise.all([
+    getExtracted("marketing"),
+    getExampleGoals(),
+    getHomeQuestions(),
+  ]);
 
   const example = goals["language-learning"];
 
@@ -78,7 +82,7 @@ export default async function HomePage() {
 
   return (
     <SiteFrame>
-      <JsonLd items={HOME_JSON_LD} />
+      <JsonLd items={[...HOME_JSON_LD, faqJsonLd(questions)]} />
       <PublicViewTracker page="home" />
       <VisitorSummarySeed />
       <AppBanner className={PUBLIC_CONTAINER_CLASS} />
@@ -100,22 +104,26 @@ export default async function HomePage() {
           foot={375}
           height={940}
           id={TITLE_ID}
+          lead={t({
+            description:
+              "The home page, under its headline: the four problems Zoonk solves, in everyday words. Never a promise that somebody will pass or get the job.",
+            message: "To pass an exam, speak a language, change jobs or learn something new.",
+          })}
           title={t.rich({
             description:
-              "The home page's headline: what a visitor does, then what they get. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",
-            message: "Type a goal. <em>Get a study plan.</em>",
+              "The home page's headline: what a visitor brings, then what Zoonk does for them, in the same rhythm. <em> marks the part on its own line, which has to stay short. Portuguese says “objetivo” for goal.",
+            message: "You set the goal. <em>We plan the lessons.</em>",
             values: { em },
           })}
           tone="blue"
         >
           <HeroGoal example={example} examples={examples} />
         </CenterHero>
-        <PlanSection />
-        <GoalsSection />
+        <ProblemsSection />
         <PlaySection />
-        <TutorSection />
-        <PracticeSection />
-        <MapSection />
+        <AfterSection />
+        <CostSection />
+        <MarketingQuestions questions={questions} />
       </main>
 
       <PublicBand
