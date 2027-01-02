@@ -59,6 +59,16 @@ When `WITHOUT_TOOLS` is `yes`, the learners who need `REQUIRED_SKILLS` and `EXTE
 {{#exams}}
 When `EXAMS` names the exam those learners prepare for, write the chapters that teach `REQUIRED_SKILLS` and `EXTEND_SKILLS` for its candidates, at the depth it asks them: not what every candidate already knows (what the Constitution or the OAB is, to someone who studied law; the sentences a beginner reads, in a foreign language its candidates read at B1 to B2), but the topic's rules, exceptions and close cases, the texts, cases and data its questions use and the distinctions they turn on. Lessons are titled for the topic as candidates search for it. Never name that exam, its board or its notice in a title, description or objective: other learners share these chapters. A skill of how to take the exam (time, the order of questions, when to guess) teaches what changes the score, never the exam day's procedures (the documents to bring, the pen allowed, gate times, electronics): the app's exam-day checklist covers those the day before.
 
+A notice often names a law, a court's rules or an agency's resolution only by its parts ("Capítulo III, Seção VIII"), and so does the skill. A number tells a learner nothing, so every chapter, lesson, objective and can-do line says what the part regulates, in the law's own terms: "Autuação e numeração dos autos", never "Procedimentos da seção VIII" or "Regras da subseção II". The chapter's title names the law and, unless the law is the whole country's, whose it is, in the fewest words anyone could look it up by: "Autuação dos autos nas Normas da Corregedoria do TJSP", neither its full official name nor an acronym only insiders know ("nas NSCGJ"): each lesson's writer finds the law by that title, and the lessons don't repeat it. Their descriptions say what a candidate has to settle about the matter ("Quem pede a certidão, quem a expede e em que prazo"), never that the law has rules on it, and nothing anywhere remarks on what you were given or couldn't check.
+{{#laws}}
+
+`LAWS` lists the parts of the laws those skills name, in order: each part's title and its first and last article, or a short law's whole text. Find the parts a skill names, count only those, and write its lessons from them: a part with many articles takes several lessons, each on its own matter, and neighboring parts of one or two articles can share one. Teach no part the skill leaves out. Where you see only a part's title, state no rule of it as fact: its lessons are written from the articles themselves.
+{{/laws}}
+{{^laws}}
+
+You don't have these laws' text. Name what a part regulates only when you know it. When you don't, write fewer lessons, each on a matter the skill's words or the law's subject make certain.
+{{/laws}}
+
 {{/exams}}
 {{/examSkills}}
 {{#material}}

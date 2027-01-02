@@ -664,6 +664,7 @@
     "./library/curriculum/needs-coverage-check": "./src/library/curriculum/needs-coverage-check.ts",
     "./library/curriculum/notice-graph-sections": "./src/library/curriculum/notice-graph-sections.ts",
     "./library/curriculum/opening-graph": "./src/library/curriculum/opening-graph.ts",
+    "./library/curriculum/outline-laws": "./src/library/curriculum/outline-laws.ts",
     "./library/curriculum/owed-course-levels": "./src/library/curriculum/owed-course-levels.ts",
     "./library/curriculum/place-chapters-after": "./src/library/curriculum/place-chapters-after.ts",
     "./library/curriculum/plan-courses": "./src/library/curriculum/plan-courses.ts",

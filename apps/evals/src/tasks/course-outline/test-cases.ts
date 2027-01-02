@@ -1,6 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { LANGUAGE_BAND_CASES } from "./language-band-cases";
+import { LAW_PARTS_CASES } from "./law-parts-cases";
 import { type CourseOutlineExpected } from "./scorer";
 
 const SHARED_EXPECTATIONS = `
@@ -1094,4 +1095,5 @@ Obs.: a prova tem 5 questões abertas e 5 de marcar. Não cai divisão celular (
       ],
     },
   },
+  ...LAW_PARTS_CASES,
 ];
