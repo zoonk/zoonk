@@ -108,8 +108,8 @@ export const usWorkViolenceCalifornia: Requirement = {
         { article: "drafts of 2026", text: CA_VIOLENCE_DRAFTS.id },
       ],
       words: {
-        en: "California is writing a fuller rule on violence at work. The law wants it adopted by December 31, 2026, and there’s no day yet for when it starts.",
-        es: "California prepara una norma más completa sobre la violencia en el trabajo. La ley pide aprobarla a más tardar el 31 de diciembre de 2026, y todavía no hay fecha de inicio.",
+        en: "California is writing a fuller rule on violence at work. It was due by December 31, 2026, and isn’t adopted yet, so there’s no day for when it starts.",
+        es: "California prepara una norma más completa sobre la violencia en el trabajo. Debía aprobarse a más tardar el 31 de diciembre de 2026 y todavía no está aprobada, así que no hay fecha de inicio.",
       },
     },
   ],

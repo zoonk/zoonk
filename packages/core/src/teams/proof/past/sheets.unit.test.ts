@@ -393,11 +393,37 @@ describe("a list with a line for each training", () => {
     });
   });
 
+  it("names a line whose end it can't read, and keeps one that says it has none", () => {
+    expect(
+      read([
+        ["Name", "Course", "Completed", "Expires"],
+        ["Nina Park", "First aid", "3/14/25", "2 years"],
+        ["Leo Martins", "First aid", "3/15/25", "June 2027"],
+        ["Ada Cole", "First aid", "3/16/25", "never"],
+      ]),
+    ).toStrictEqual({
+      taken: [
+        "Leo Martins | First aid | 2025-03-15 | 2027-06-30",
+        "Ada Cole | First aid | 2025-03-16",
+      ],
+      unclear: ["Nina Park | First aid | 2 years"],
+      unread: [],
+    });
+  });
+
   it.each([
     ["2027-02-29", null],
     ["31/04/2026", null],
     ["2027-02-28", "2027-02-28"],
     ["06/2026", "2026-06-30"],
+    ["2027-06", "2027-06-30"],
+    ["June 2027", "2027-06-30"],
+    ["Feb. 2028", "2028-02-29"],
+    ["válido até junho de 2027", "2027-06-30"],
+    ["czerwiec 2027", "2027-06-30"],
+    ["2027年6月", "2027-06-30"],
+    ["2027년 6월", "2027-06-30"],
+    ["June 27", null],
   ])("reads the end %s as %s, and never as another day", (written, end) => {
     expect(readEnd(written, "dayFirst")).toBe(end);
   });

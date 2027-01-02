@@ -10,7 +10,7 @@ import { keepTrueDays } from "../_utils/true-days";
 import { type TrainingColumns, findTrainings, turnSheet } from "./find-trainings";
 import { readNamed } from "./named-trainings";
 import { readPastHeader } from "./past-header";
-import { findDay, readEnd, readPastCell } from "./read-cell";
+import { type PastCell, findDay, readEnd, readPastCell } from "./read-cell";
 
 export type PastLine = {
   doneOn: string | null;
@@ -49,6 +49,18 @@ function readTickedOn(
   return (beside && findDay(beside, order)) || columns.day;
 }
 
+/** "2 years" says it ends, and not on which day. Kept without it, the record would be good forever. */
+function isEndUnread(end: string | null): boolean {
+  return end !== null && /\d/u.test(end);
+}
+
+function readUntil(
+  end: string | null,
+  { order, read }: { order: DateOrder; read: PastCell | null },
+): string | null {
+  return (end && readEnd(end, order)) || (read?.validUntil ?? null);
+}
+
 /** Null when the list has nothing to say of this person and this training. */
 function readDays(
   cell: (at: number | undefined) => string | null,
@@ -57,7 +69,7 @@ function readDays(
   const written = cell(columns.doneOn);
   const end = cell(columns.validUntil);
   const read = written ? readPastCell(written, order) : null;
-  const validUntil = (end && readEnd(end, order)) || (read?.validUntil ?? null);
+  const validUntil = readUntil(end, { order, read });
   const isTaken = read ? read.isTaken : written === null && validUntil !== null;
 
   // Of a sheet with a column for each training, "no" and an empty cell are one they didn't take.
@@ -67,6 +79,10 @@ function readDays(
 
   const doneOn =
     read?.doneOn ?? (read?.isTaken ? readTickedOn(cell(columns.dayAt), { columns, order }) : null);
+
+  if (!validUntil && isEndUnread(end)) {
+    return { doneOn: null, isTaken: false, unclear: end, validUntil: null };
+  }
 
   const isPast = isTaken && (doneOn === null || doneOn <= today);
 
