@@ -201,7 +201,16 @@ jobs:
         run: |
           analyzed=$(node apps/android/scripts/shard-tasks.mts lint --shard "2/${{ strategy.job-total }}")
           rm "$RUNNER_TEMP/lint-analysis.tar"
-          until gh run download "$GITHUB_RUN_ID" --name lint-analysis --dir "$RUNNER_TEMP" 2> /dev/null; do sleep 5; done
+          while true; do
+            other=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
+              --jq '.jobs[] | select(.name == "checks (2)").status') || other=""
+            if gh run download "$GITHUB_RUN_ID" --name lint-analysis --dir "$RUNNER_TEMP" 2> /dev/null; then break; fi
+            if [[ "$other" == completed ]]; then
+              echo "::error::checks (2) ended without handing over its half. Run both again."
+              exit 1
+            fi
+            sleep 5
+          done
           tar -xf "$RUNNER_TEMP/lint-analysis.tar" -C apps/android --recursive-unlink
           make -C apps/android lint LINT_TASKS=":app:lintRelease -x ${analyzed// / -x }" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" $LINT_ARGUMENTS"
       - name: Upload task profiles

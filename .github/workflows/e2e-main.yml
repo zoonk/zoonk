@@ -91,9 +91,13 @@ jobs:
       first-load-report: ${{ steps.first-load.outputs.report }}
     steps:
       - *checkout
+      - *postgres
       - *workspace
+      - *wait
+      - *migrate
 
-      # Nothing builds here: turbo restores what the build job saved.
+      # Turbo restores what the build job saved. A fork's pull request can't read its cache, so that one builds
+      # again, which reads the database.
       - name: Restore Main
         run: >-
           pnpm turbo run build:e2e --filter main --env-mode=loose
