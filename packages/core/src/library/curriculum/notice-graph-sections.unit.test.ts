@@ -3,6 +3,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it } from "vitest";
 import {
   addNoticeSections,
+  extendNoticeFrame,
   listMissingNoticeSubjects,
   placeNoticeSkills,
   requireNoticeSection,
@@ -169,6 +170,33 @@ const WRITTEN = {
   },
   provenance: taskResult(null).provenance,
 };
+
+describe(extendNoticeFrame, () => {
+  it("keeps the course of every discipline a missing subject joins, not only its main one", () => {
+    const frame = extendNoticeFrame({
+      draft: {
+        ...FRAME,
+        courses: [
+          { countrySpecific: false, key: "biology", levels: ["beginner"], title: "biology" },
+          { countrySpecific: false, key: "stats", levels: ["beginner"], title: "Statistics" },
+          { countrySpecific: false, key: "econ", levels: ["beginner"], title: "Economics" },
+        ],
+      },
+      graph: GRAPH,
+      subjects: ["S2"],
+    });
+
+    expect(frame.courses.map(({ title }) => title)).toStrictEqual([
+      "Biology",
+      "Statistics",
+      "Economics",
+    ]);
+
+    const mainCourse = frame.courses.find(({ key }) => key === frame.sections[0]?.course);
+
+    expect(mainCourse?.title).toBe("Statistics");
+  });
+});
 
 describe(addNoticeSections, () => {
   it.each([
