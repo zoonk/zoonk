@@ -98,7 +98,7 @@ export function StartWithSet({
             </EnterButton>
           </TaskActions>
         }
-        headerTitle={title}
+        headerTitle={<h1>{title}</h1>}
       >
         <PickTeams onChange={setTeams} students={here} teams={teams} />
       </TaskFrame>
@@ -109,7 +109,7 @@ export function StartWithSet({
     <TaskFrame
       exitHref={getClassPath(classId)}
       headerEnd={!isKept && boardButton}
-      headerTitle={title}
+      headerTitle={<h1>{title}</h1>}
     >
       <AskSubjects isKept={isKept} room={room} />
       <CoverShelf className={TASK_GUTTER_CLASS}>

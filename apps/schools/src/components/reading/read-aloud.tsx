@@ -151,7 +151,7 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
         exitHref="/today"
         footer={<EndActions onAgain={canListen ? () => setResult(null) : null} />}
         headerEnd={<TaskHeaderEnd />}
-        headerTitle={title}
+        headerTitle={<h1>{title}</h1>}
       >
         <ReadingEnd language={language} month={task.thisMonth} months={months} result={result} />
       </TaskFrame>
@@ -170,7 +170,7 @@ export function ReadAloud({ assignmentId, task }: { assignmentId: string; task: 
         )
       }
       headerEnd={<TaskHeaderEnd />}
-      headerTitle={title}
+      headerTitle={<h1>{title}</h1>}
       progress={
         isReading
           ? {

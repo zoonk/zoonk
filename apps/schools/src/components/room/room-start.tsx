@@ -71,7 +71,7 @@ function NothingToAsk({ isKept, room }: { isKept: boolean; room: RoomToAsk }) {
   const title = useAskTitle();
 
   return (
-    <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={title}>
+    <TaskFrame exitHref={getClassPath(room.classId)} headerTitle={<h1>{title}</h1>}>
       <AskSubjects isKept={isKept} room={room} />
       {room.lessons.length === 0 && (
         <CoverShelf className={TASK_GUTTER_CLASS}>
