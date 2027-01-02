@@ -3,8 +3,7 @@ import SwiftUI
 struct ReplyLine: Equatable, Sendable {
   let id: String
   let partner: String
-  let text: String
-  let language: String
+  let line: SpokenLine
 
   init?(step: LessonStep, language: String?) {
     guard case .language(let exercise, _) = step.content, exercise.kind == .reply,
@@ -12,8 +11,8 @@ struct ReplyLine: Equatable, Sendable {
     else { return nil }
     id = step.id
     self.partner = partner
-    self.text = line.text
-    self.language = language
+    self.line = SpokenLine(
+      text: line.text, language: language, romanization: line.romanization)
   }
 }
 

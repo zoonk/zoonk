@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -55,6 +54,7 @@ import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.diffAnswer
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -94,8 +94,7 @@ private fun String.hasOtherScript(): Boolean =
 
 /** Regular, as the line itself is: only what went wrong is marked. */
 @Composable
-private fun heardStyle(language: String) =
-    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, localeList = LocaleList(language))
+private fun heardStyle(language: String) = inLanguage(MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal), language)
 
 /**
  * What we heard, with its sound under it where the line has its own. Nothing the learner can't read. A [missedLine] with all its
@@ -237,7 +236,7 @@ fun SpokenWords(
 
 private fun SpokenPracticeWord.spoken(): SpokenText? =
     if (respelling == null) {
-        SpokenText(text, recording = audioUrl)
+        SpokenText(text, recording = audioUrl, romanization = romanization)
     } else {
         audioUrl?.let { SpokenText(text = null, recording = it) }
     }

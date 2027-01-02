@@ -42,6 +42,11 @@ export function toTsQuery(terms: readonly SearchTerm[]): string | null {
   return terms.map((term) => toTermTsQuery(term)).join(" | ");
 }
 
+/** Matches a title by any of its words, not only by all of them. */
+export function toTitleTsQuery(title: string): string {
+  return toTsQuery(parseSearchTerms(title.match(WORD_PATTERN) ?? [])) ?? "";
+}
+
 export function matchesSearchTerms({
   terms,
   text,

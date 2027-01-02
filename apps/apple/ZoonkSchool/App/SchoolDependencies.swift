@@ -56,7 +56,7 @@ final class SchoolDependencies {
     waysIn = LiveWaysIn(client: client)
     images = ImageLoader(apiBaseURL: client.baseURL, fetch: fetch)
     speech = SpeechPlayer(
-      clips: SpeechClips(token: { nil }, clip: { _, _, _, _ in throw APIError.unavailable }),
+      clips: SpeechClips(token: { nil }, clip: { _, _, _ in throw APIError.unavailable }),
       files: VoiceFileCache(apiURL: client.baseURL))
     self.clock = clock
     today = TodayStore(client: client, cache: cache, kept: kept, clock: clock)

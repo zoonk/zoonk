@@ -8,7 +8,7 @@ import { ANSWER_TONE } from "@zoonk/learn/_components/answer-tone";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { useExtracted } from "next-intl";
 import { type StepResult } from "../step-answer";
 import { removeKeepingFocus } from "./_utils/word-bank-focus";

@@ -393,7 +393,8 @@ private struct BarFill: View {
   var tone: VerdictTone?
 
   var body: some View {
-    Color(.background)
+    Rectangle()
+      .fill(.page)
       .overlay {
         if let tone { tone.tint }
       }

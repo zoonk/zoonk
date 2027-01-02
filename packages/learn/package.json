@@ -241,6 +241,7 @@
     "./language/pronunciation-row": "./src/language/pronunciation-row.tsx",
     "./language/pronunciation/pronunciation-review-screen": "./src/language/pronunciation/pronunciation-review-screen.tsx",
     "./language/pronunciation/pronunciation-round-end": "./src/language/pronunciation/pronunciation-round-end.tsx",
+    "./language/taught-text": "./src/language/taught-text.tsx",
     "./language/unit/language-unit-screen": "./src/language/unit/language-unit-screen.tsx",
     "./learn-context": "./src/learn-context.tsx",
     "./learn-link": "./src/learn-link.tsx",

@@ -135,7 +135,7 @@ struct LessonOpeningMap: View {
                 set: { expanded = $0 ? index : nil }
               )
             ) {
-              Text(idea.about ?? "")
+              Text((idea.about ?? "").isolatingRightToLeft)
                 .typeStyle(.body)
                 .foregroundStyle(.mutedForeground)
                 .fixedSize(horizontal: false, vertical: true)
@@ -160,7 +160,8 @@ struct LessonOpeningMap: View {
         "Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'."
     )
 
-    return ListRow(idea.label.map { Text($0) } ?? position, valuePart: .glyphs) {
+    return ListRow(idea.label.map { Text($0.isolatingRightToLeft) } ?? position, valuePart: .glyphs)
+    {
       Text(index + 1, format: .number)
         .typeStyle(.data)
         .padding(4)

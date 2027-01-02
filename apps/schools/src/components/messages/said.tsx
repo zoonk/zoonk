@@ -11,7 +11,7 @@ import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Message, MessageContent } from "@zoonk/ui/components/message";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { CheckIcon, ClockIcon, LanguagesIcon, TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";

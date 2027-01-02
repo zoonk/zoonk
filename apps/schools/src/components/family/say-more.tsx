@@ -9,7 +9,7 @@ import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { MicIcon, SquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

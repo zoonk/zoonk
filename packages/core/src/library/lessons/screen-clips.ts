@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, type Lesson, db, desc, matching, tables } from "@zoonk/db";
 import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
+import { findTextReadingKey } from "../language/_utils/many-read-words";
 import { toPrivateTo } from "../private-to";
 import { replyContentSchema } from "../steps/contract/language-exercises";
 import { listCountLines, listHeardLines } from "./heard/heard-lines";
@@ -74,6 +75,9 @@ export type SilentLine = {
   language: string;
   /** Whoever hears it can't read it, so nothing but its own words will do. */
   mustSayText: boolean;
+  /** With `romanization`, only on a line whose spelling can be said more than one way. */
+  readingKey?: string;
+  romanization?: string;
   teamId: string | null;
   text: string;
 };
@@ -117,9 +121,20 @@ async function listSilentReplyLines({ content, lesson }: OwedStepRow): Promise<S
     return [];
   }
 
-  const texts = inEveryScript({ language, text: latest.text });
-  const silent = await listUnvoicedTexts({ language, texts });
-  return silent.map((text) => ({ language, mustSayText: false, teamId: null, text }));
+  const { romanization, text: line } = latest;
+
+  const readingKey = romanization ? await findTextReadingKey({ language, line, romanization }) : "";
+
+  const texts = inEveryScript({ language, text: line });
+  const silent = await listUnvoicedTexts({ language, readingKey, texts });
+
+  return silent.map((text) => ({
+    language,
+    mustSayText: false,
+    ...(readingKey && romanization ? { readingKey, romanization } : {}),
+    teamId: null,
+    text,
+  }));
 }
 
 async function listSilentLines(step: OwedStepRow): Promise<SilentLine[]> {
@@ -133,7 +148,10 @@ export async function findOwedLessonClips(
 ): Promise<{ lines: SilentLine[]; steps: OwedClipStep[] }> {
   const steps = await readOwedSteps(lessonId);
   const silent = await Promise.all(steps.map((step) => listSilentLines(step)));
-  const lines = new Map(silent.flat().map((line) => [`${line.language}\n${line.text}`, line]));
+
+  const lines = new Map(
+    silent.flat().map((line) => [`${line.language}\n${line.readingKey}\n${line.text}`, line]),
+  );
 
   return {
     lines: [...lines.values()],

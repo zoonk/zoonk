@@ -38552,6 +38552,12 @@
             "description": "The words are the learner's own (a better version of what they said in a call): the clip is kept for them alone, in their private files, never shared",
             "type": "boolean"
           },
+          "romanization": {
+            "description": "How this line reads in Latin letters, as the lesson gives it (\"ma shlomekh?\"). It picks the right clip when the same spelling can be said more than one way, and changes nothing otherwise",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
           "text": {
             "type": "string",
             "minLength": 1,

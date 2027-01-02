@@ -1,0 +1,22 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8b4e5d9a-1b90-42e7-8b9e-8cdd0c7c30ce",
+  "prevIds": ["5f87b385-ae89-47e3-a216-0278bc6c813f"],
+  "footprints": [
+    {
+      "statementType": "alter_enum",
+      "statementTarget": ["enum", "public", "PlanSetupTask"],
+      "writes": ["s|enum|public.PlanSetupTask"],
+      "reads": ["n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "enums\u0000[\"public\",\"PlanSetupTask\"]",
+      "set": { "values": ["placement", "notice", "focus"] }
+    }
+  ]
+}

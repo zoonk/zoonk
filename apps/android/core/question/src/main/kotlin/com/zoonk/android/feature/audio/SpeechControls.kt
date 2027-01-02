@@ -25,9 +25,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -42,6 +40,7 @@ import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.textIconSize
+import com.zoonk.android.ui.richtext.inLanguage
 import java.util.UUID
 
 /** What a screen's listen buttons read and do; the clip is asked for only in [speak], from a tap. */
@@ -184,7 +183,7 @@ fun SpeechFailedNote(
         if (text != null) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(language), textDirection = TextDirection.Content),
+                style = inLanguage(MaterialTheme.typography.bodyLarge, language),
                 textAlign = TextAlign.Start,
             )
         }

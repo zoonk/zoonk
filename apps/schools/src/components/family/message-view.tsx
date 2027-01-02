@@ -12,7 +12,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { LanguagesIcon, PaperclipIcon, PhoneIncomingIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

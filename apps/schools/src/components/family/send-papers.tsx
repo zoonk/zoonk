@@ -9,7 +9,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { CameraIcon, RotateCwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

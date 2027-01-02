@@ -52,13 +52,20 @@ fun UnderlinedText(
     )
 }
 
+/** Text in the language being learned, read and spoken in that language and in its own direction. */
 fun inLanguage(
     style: TextStyle,
     language: String?,
-): TextStyle = if (language == null) style else style.copy(localeList = LocaleList(language), textDirection = TextDirection.Content)
+): TextStyle {
+    if (language == null) return style
+    val direction = if (isRightToLeft(language)) TextDirection.Rtl else TextDirection.Ltr
+    return style.copy(localeList = LocaleList(language), textDirection = direction)
+}
 
-/** Words in the language the learner studies, so TalkBack reads them in that language. */
+/** Words in the language the learner studies, so TalkBack reads them in that language and they run the way it's read. */
 fun inLanguage(
     text: String,
     language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(keepWordsWhole(text)) } }
+) = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = LocaleList(language))) { append(isolateIn(language, keepWordsWhole(text))) }
+}

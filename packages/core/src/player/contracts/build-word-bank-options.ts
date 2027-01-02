@@ -1,5 +1,6 @@
 import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
 import { type RomanizedLine, alignLine } from "../../library/language/_utils/tile-romanizations";
+import { lineReadingKey } from "../../library/language/_utils/word-reading";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -80,6 +81,8 @@ function buildMergedWordMetadataLookup(
   );
 }
 
+export type ReadTileWord = { audioUrl: string | null; readingKey: string; word: string };
+
 type WordOptionSources = {
   distractorWords: DistractorWord[];
   language: string;
@@ -89,6 +92,7 @@ type WordOptionSources = {
    */
   lineSounds: ReadonlyMap<string, string>;
   lessonWords: SerializedWord[];
+  readTiles?: readonly ReadTileWord[];
   sentenceWordMap: Map<string, WordDataInput>;
 };
 
@@ -134,20 +138,34 @@ function buildWordMetadataLookup(params: WordOptionSources): Map<string, WordMet
   ]);
 }
 
-/** Reads a tile as `lineSound` when the line it's from says how, since a character can have two readings. */
+/**
+ * Reads a tile as `lineSound` when the line it's from says how, since a character can have two
+ * readings. A reading with its own row plays that row's clip, or none until it's voiced: the shared
+ * clip may say the other one.
+ */
 function createWordOptionBuilder(
   params: WordOptionSources,
 ): (word: string, lineSound?: string) => WordBankOption {
   const metadataLookup = buildWordMetadataLookup(params);
 
+  const readings = new Map(
+    (params.readTiles ?? []).map((tile) => [
+      `${normalizeWordKey({ language: params.language, word: tile.word })}:${tile.readingKey}`,
+      tile,
+    ]),
+  );
+
   return (word, lineSound) => {
-    const metadata = metadataLookup.get(normalizeWordKey({ language: params.language, word }));
+    const key = normalizeWordKey({ language: params.language, word });
+    const metadata = metadataLookup.get(key);
 
     const sound =
       lineSound ?? params.lineSounds.get(trimPunctuation(word)) ?? metadata?.romanization ?? null;
 
+    const read = sound ? readings.get(`${key}:${lineReadingKey(sound)}`) : undefined;
+
     return {
-      audioUrl: metadata?.audioUrl ?? null,
+      audioUrl: read ? read.audioUrl : (metadata?.audioUrl ?? null),
       romanization: getTileRomanization({ romanization: sound, word }),
       translation: metadata?.translation ?? null,
       word,

@@ -24,7 +24,7 @@ final class VoiceServices {
     player = SpeechPlayer(
       clips: SpeechClips(
         token: { [session = cache.session] in session.authenticatedSession?.bearerToken },
-        clip: { try await api.speechClip(text: $0, language: $1, personal: $2, token: $3) }),
+        clip: { try await api.speechClip(line: $0, personal: $1, token: $2) }),
       files: VoiceFileCache(
         apiURL: apiURL,
         prepare: { ClientVersion.live.naming($0, to: apiURL) },

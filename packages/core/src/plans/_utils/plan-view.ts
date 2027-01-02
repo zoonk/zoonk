@@ -1,3 +1,4 @@
+import { joinPartsByArea } from "@zoonk/ai/tasks/plans/focus-part-names";
 import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { getSkillArea } from "../path/graph-areas";
@@ -14,7 +15,7 @@ export function buildAreas({
   partAreas,
   settings,
 }: {
-  goal: Pick<Goal, "kind">;
+  goal: Pick<Goal, "kind" | "language">;
   graph: PlanGraph;
   partAreas: ReadonlyMap<string, string>;
   settings: PlanSettings;
@@ -22,11 +23,19 @@ export function buildAreas({
   const taught = withoutWrittenPractice({ goal, graph, settings });
   const names = taught.skills.map((skill) => getSkillArea(skill));
 
+  const parts = joinPartsByArea({ language: goal.language, parts: settings.focusParts });
+
+  // Parts that hold the whole area narrow nothing: a subject named beside one of its topics.
+  const isNarrowed = ({ area, skillIds }: (typeof parts)[number]) =>
+    taught.skills.some(
+      (skill) => getSkillArea(skill) === area && !skillIds.includes(skill.skillId),
+    );
+
   const colorFor = goal.kind === "exam" ? getExamAreaColor({ graph }) : null;
 
   return listPlanAreaNames({ focusAreas: settings.focusAreas, graph: taught }).map((name) => ({
     colorKey: colorFor?.(name) ?? null,
-    focusPart: settings.focusParts.find((part) => part.area === name)?.name ?? null,
+    focusPart: parts.find((part) => part.area === name && isNarrowed(part))?.name ?? null,
     focused: settings.focusAreas.includes(name),
     name,
     partOf: partAreas.get(name) ?? null,

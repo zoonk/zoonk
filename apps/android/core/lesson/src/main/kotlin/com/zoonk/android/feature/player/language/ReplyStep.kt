@@ -227,7 +227,7 @@ private fun EarlierLine(
             BubbleText(
                 inLanguage(line.text, language),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = targetStyle(language, MaterialTheme.typography.bodyMedium),
+                style = inLanguage(MaterialTheme.typography.bodyMedium, language),
             )
             Romanization(line.romanization)
         }
@@ -261,7 +261,8 @@ private fun TheirLine(
 ) {
     val audio = speech?.let { rememberSpokenAudio(it, language) }
     var played by rememberSaveable(turnId) { mutableStateOf(false) }
-    val speak = audio?.let { { it.speak(listOf(SpokenText(line.text))) } }
+    val spoken = SpokenText(line.text, romanization = line.romanization)
+    val speak = audio?.let { { it.speak(listOf(spoken)) } }
 
     LaunchedEffect(turnId, arrived) {
         if (arrived && !played && speak != null) {
@@ -272,7 +273,7 @@ private fun TheirLine(
 
     BoxWithConstraints(modifier) {
         val limit = if (spreadShows()) maxWidth else maxWidth * BUBBLE_SHARE
-        SoundAfter(audio?.let { { LineSoundButton(it, line.text) } }) { weight ->
+        SoundAfter(audio?.let { { LineSoundButton(it, spoken) } }) { weight ->
             Box(weight.widthIn(max = limit)) { MeaningBubble(line, language) }
         }
     }
@@ -285,7 +286,7 @@ private fun MeaningBubble(
 ) {
     val meaning = line.translation?.takeIf { it.isNotBlank() && it != line.text }
     val said = saidAs(line, language)
-    val style = targetStyle(language, MaterialTheme.zoonkType.message.balanced())
+    val style = inLanguage(MaterialTheme.zoonkType.message.balanced(), language)
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
     MeaningHint(meaning) { tap ->
         TheirBubble(tap.semantics { text = said }) {
@@ -306,9 +307,9 @@ private fun MeaningBubble(
 @Composable
 private fun LineSoundButton(
     audio: SpokenAudio,
-    text: String,
+    line: SpokenText,
 ) {
-    val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) }
+    val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(line)) }
     TakeTaskBarKey(TaskBarKey.Sound, toggle)
     PronunciationButton(audio.state, onClick = toggle)
 }
@@ -393,7 +394,7 @@ internal fun ReplyConversation(
                     BubbleText(
                         inLanguage(line.text, language),
                         Modifier.clearAndSetSemantics {},
-                        style = targetStyle(language, MaterialTheme.typography.bodyLarge),
+                        style = inLanguage(MaterialTheme.typography.bodyLarge, language),
                     )
                     Romanization(line.romanization)
                     line.translation?.takeIf { it.isNotBlank() && it != line.text }?.let {

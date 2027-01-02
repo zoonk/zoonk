@@ -122,7 +122,7 @@ private struct TaskProgressBar<Progress: View>: ViewModifier {
             .padding(.trailing, keyboardButtonRoom)
             .standsInForNavigationBar()
             .padding(.bottom, 4)
-            .background(Color(.background))
+            .background(.page)
         }
       }
   }

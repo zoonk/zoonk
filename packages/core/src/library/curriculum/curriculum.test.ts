@@ -15,6 +15,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { learnerSourceFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { studySessionFixture } from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { normalizeString } from "@zoonk/utils/string";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { revalidateTag } from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,6 +30,7 @@ import {
   mockSearchTermsFor,
   uniqueWord,
 } from "../identity/_test-utils/identity-mocks";
+import { MAX_IDENTITY_CANDIDATES } from "../identity/_utils/text-search-sql";
 import { saveGoalSkills } from "./_test-utils/save-goal-skills";
 import { outlineSkill, waitingGoal } from "./_test-utils/waiting-goals";
 import {
@@ -190,6 +192,41 @@ describe(findOrCreateGoalCourse, () => {
 
     expect(result).toStrictEqual({ course: existing, created: false });
     expect(getCandidateIds(decision)).toStrictEqual([existing.id]);
+  });
+
+  it("offers a course by its shorter name ahead of wordier ones, and starts the one the catalog lists", async () => {
+    const [name, common] = [uniqueWord(), uniqueWord()];
+    const organization = await aiOrganizationFixture();
+    const shared = { normalizedTitle: uniqueWord(), organizationId: organization.id };
+
+    const [listed] = await Promise.all([
+      courseFixture({ ...shared, description: null, title: name }),
+      ...Array.from({ length: MAX_IDENTITY_CANDIDATES }, () =>
+        courseFixture({
+          ...shared,
+          description: `${common} tools, ${common} language and ${common} projects`,
+          title: `${uniqueWord()} ${common}`,
+        }),
+      ),
+    ]);
+
+    const title = `${name} ${common}`;
+    mockSearchTerms([common, `${common} tools`, `${common} language`, `${common} projects`]);
+    mockDecision(listed.id);
+
+    const request = { format: "core" as const, provenance, scope, title };
+    const found = { course: listed, created: false };
+
+    await expect(findOrCreateGoalCourse(request)).resolves.toStrictEqual(found);
+
+    await courseFixture({
+      listedAsId: listed.id,
+      normalizedTitle: normalizeString(title),
+      organizationId: organization.id,
+      title,
+    });
+
+    await expect(findOrCreateGoalCourse(request)).resolves.toStrictEqual(found);
   });
 
   it("gives two goals naming the same shared course at once one row", async () => {

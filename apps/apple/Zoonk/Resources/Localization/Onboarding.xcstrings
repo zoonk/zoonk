@@ -45,29 +45,6 @@
     "%@, to be confirmed" : {
       "comment" : "[formatted-date-row] An exam date that isn't out yet, with the month the learner named"
     },
-    "%lld days left" : {
-      "comment" : "Days until a goal's date",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld day left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld days left"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld is the most for one goal. Remove one to add another." : {
       "comment" : "Under the goal box when it holds as much material as a goal can use, so the paperclip is off. {count} is that limit, like 5; it counts files, photos, links and texts together."
     },

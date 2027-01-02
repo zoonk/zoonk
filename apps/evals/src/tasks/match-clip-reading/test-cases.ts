@@ -190,4 +190,47 @@ export const TEST_CASES: TestCase<MatchReadingExpected, MatchReadingInput>[] = [
     text: "好",
     wanted: { romanization: "hào" },
   }),
+  // Whole lines, heard in real clips by `check-clip-reading` (2 Jan 2027).
+  matchCase("he-line-to-a-woman", true, {
+    heard: "ʃaˈlom ma ʃloˈmeχ",
+    language: "he",
+    text: "שלום, מה שלומך?",
+    wanted: { romanization: "shalom, ma shlomekh?" },
+  }),
+  matchCase("he-line-to-a-woman-as-man", false, {
+    heard: "ʃaˈlom ma ʃlomˈχa",
+    language: "he",
+    text: "שלום, מה שלומך?",
+    wanted: { romanization: "shalom, ma shlomekh?" },
+  }),
+  matchCase("he-name-to-a-woman", true, {
+    heard: "aˈni ˈmaja ma haˈʃem ʃeˈlaχ",
+    language: "he",
+    text: "אני מאיה, מה השם שלך?",
+    wanted: { romanization: "ani maya, ma hashem shelakh?" },
+  }),
+  matchCase("he-name-to-a-woman-as-man", false, {
+    heard: "ʔaˈni ˈmaja ma haˈʃem ʃelˈχa",
+    language: "he",
+    text: "אני מאיה, מה השם שלך?",
+    wanted: { romanization: "ani maya, ma hashem shelakh?" },
+  }),
+  matchCase("he-tile-to-a-man-as-woman", false, {
+    heard: "lɛχ",
+    language: "he",
+    text: "לך",
+    wanted: { romanization: "lekha" },
+  }),
+  matchCase("ar-line-to-a-woman", true, {
+    heard: "kajfa ħaːluki",
+    language: "ar",
+    text: "كيف حالك؟",
+    wanted: { romanization: "kayfa ḥāluki?" },
+  }),
+  matchCase("ar-line-to-a-woman-as-man", false, {
+    heard: "kaɪfa ħaːluka",
+    language: "ar",
+    text: "كيف حالك؟",
+    wanted: { romanization: "kayfa ḥāluki?" },
+  }),
 ];

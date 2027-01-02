@@ -16,7 +16,7 @@ struct MatchMisses: View {
         .filter { tried.insert($0.left).inserted }
         .compactMap { miss in
           card(.left(miss.left)).flatMap { left in
-            card(.right(miss.right)).map { right in left + Self.arrow + right }
+            card(.right(miss.right)).map { right in left.isolated + Self.arrow + right.isolated }
           }
         }
         .prefix(Self.shown))

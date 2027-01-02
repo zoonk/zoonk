@@ -43,9 +43,10 @@ export async function findClipUrls({
 /** Each text no clip says yet, once and normalized; none in a language no voice speaks. */
 export async function listUnvoicedTexts({
   language,
+  readingKey,
   teamId = null,
   texts,
-}: ClipsOf & { texts: readonly string[] }): Promise<string[]> {
+}: ClipsOf & { readingKey?: string; texts: readonly string[] }): Promise<string[]> {
   if (!isTTSSupportedLanguage(language) || texts.length === 0) {
     return [];
   }
@@ -53,7 +54,10 @@ export async function listUnvoicedTexts({
   const normalized = texts.map((text) => normalizeSpeechText(text));
 
   const keys = new Map(
-    normalized.map((text) => [getSpeechClipKey({ language, ownerId: teamId, text }), text]),
+    normalized.map((text) => [
+      getSpeechClipKey({ language, ownerId: teamId, readingKey, text }),
+      text,
+    ]),
   );
 
   const stored = await db.query.mediaAssets.findMany({
@@ -69,16 +73,17 @@ export async function listUnvoicedTexts({
 export async function storeSharedSpeechClip({
   candidate,
   language,
+  readingKey,
   teamId = null,
   text,
-}: ClipsOf & { candidate: ClipCandidate; text: string }): Promise<void> {
+}: ClipsOf & { candidate: ClipCandidate; readingKey?: string; text: string }): Promise<void> {
   const { storeSpeechClip } = await import("./_utils/speech-clips");
 
   await storeSpeechClip({
     candidate,
     language,
     ownerId: null,
-    reuseKey: getSpeechClipKey({ language, ownerId: teamId, text }),
+    reuseKey: getSpeechClipKey({ language, ownerId: teamId, readingKey, text }),
     teamId,
     text,
   });

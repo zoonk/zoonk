@@ -44,6 +44,12 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
   ),
 );
 
+/** These hold a lock other files take too, and count who waits for it. */
+const SHARED_LOCK_TESTS = [
+  "src/brands/pages/change-address.test.ts",
+  "src/library/exams/find-exam.test.ts",
+];
+
 const SERIAL_DATABASE_TESTS = [
   MISSION_COMPLETION_TEST,
   // Every trial has its content from one pot, which its test empties.
@@ -53,6 +59,7 @@ const SERIAL_DATABASE_TESTS = [
   "src/schools/library/ask-questions.test.ts",
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
+  ...SHARED_LOCK_TESTS,
 ];
 
 /** Reads the Library as the seed wrote it, before other files' courses and goals join its shelves. */

@@ -108,6 +108,7 @@ struct UnderstoodFacts: Decodable {
     /// Set only for a public exam the learner names, which has an official notice or calendar.
     let examName: String?
     let examSubjects: [String]?
+    let weakTopics: [String]?
     let examMonth: Int?
     let examYear: Int?
   }
@@ -165,6 +166,15 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Subjects", table: "Onboarding", comment: "Exam subjects to choose or review"),
           value: subjects.formatted(.list(type: .and).locale(locale))))
+    }
+
+    if facts.kind == "exam", let topics = facts.details?.weakTopics, !topics.isEmpty {
+      rows.append(
+        UnderstoodRow(
+          id: "weakTopics",
+          label: LocalizedStringResource(
+            "Where to focus", table: "Plan", comment: "Setting: the subjects to focus on"),
+          value: topics.formatted(.list(type: .and).locale(locale))))
     }
 
     if let date = dateRow(facts: facts, examDates: goal.examDates, today: today) {
@@ -622,9 +632,8 @@ enum UnderstoodRows {
       return UnderstoodRow(
         id: "targetDate",
         label: examDateLabel,
-        value: PlanDate.format(targetDate, .row, today: from),
-        note: official.flatMap { daysLeft(until: $0.date, today: from) }
-          ?? suggested.map { noticeDayText($0.date, today: from) },
+        value: PlanDate.format(targetDate, .row, today: from, year: .always),
+        note: suggested.map { noticeDayText($0.date, today: from) },
         source: (official ?? suggested)?.source.flatMap(source),
         field: .targetDate, editValue: targetDate, suggestedDate: suggested?.date)
     }
@@ -671,7 +680,7 @@ enum UnderstoodRows {
           localized: LocalizedStringResource(
             "From its usual dates. We’ll tell you when the official ones are out.",
             table: "Onboarding", comment: "Under exam dates estimated from past years"))
-        : daysLeft(until: shown.date, today: from),
+        : nil,
       source: estimated ? nil : shown.source.flatMap(source),
       field: .targetDate, editValue: shown.date)
   }
@@ -797,19 +806,6 @@ enum UnderstoodRows {
         table: "Onboarding",
         comment:
           "[formatted-date-row] An exam date that isn't out yet, with the month the learner named"))
-  }
-
-  private static func daysLeft(until isoDate: String, today: String) -> String? {
-    guard day(isoDate) != nil else {
-      return nil
-    }
-
-    let days = max(0, PlanDate.days(from: today, to: isoDate))
-
-    return String(
-      localized: LocalizedStringResource(
-        "\(days) days left", table: "Onboarding", locale: .appLanguage,
-        comment: "Days until a goal's date"))
   }
 
   private static func source(

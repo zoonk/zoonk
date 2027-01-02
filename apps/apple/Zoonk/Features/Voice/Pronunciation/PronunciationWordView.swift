@@ -117,14 +117,15 @@ struct SentenceListen {
 
     pace.wrappedValue = value
     let audioURL = sentence.audioUrl.flatMap(URL.init(string:))
-    let text = sentence.text
+    let line = SpokenLine(
+      text: sentence.text, language: language, romanization: sentence.romanization)
 
     Task {
       await player.play(
-        .word(text, recording: audioURL, language: language),
+        .word(line, recording: audioURL),
         rate: value.rate,
         owner: owner,
-        fallback: (text, language))
+        fallback: line)
     }
   }
 }

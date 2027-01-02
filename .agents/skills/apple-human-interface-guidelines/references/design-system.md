@@ -18,7 +18,7 @@ The app's code for this lives in `apps/apple/ZoonkShared/DesignSystem/`: the gen
 
 | Main token                                                        | SwiftUI                                                                                                                                                                  |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `background`                                                      | The system background, which a plain list's rows paint: main's `background` in light and both more-contrast modes, black in dark. Don't paint a page behind `ZoonkList`. |
+| `background`                                                      | `.page`, a page's or sheet's own color, for what stands on it, such as a bar. A page is black in dark, as a plain list paints it. Don't paint one behind `ZoonkList`.    |
 | `card` (`Surface`)                                                | `.card`, through `.panel()`                                                                                                                                              |
 | `popover`                                                         | Native menus and popovers; `.popover` for the one floating card Zoonk draws itself, `ChartTooltip`                                                                       |
 | `muted` (the row the learner is on)                               | `.muted`; the learner's row is `.currentRow()`                                                                                                                           |

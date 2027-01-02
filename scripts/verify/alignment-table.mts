@@ -139,7 +139,7 @@ const PIECES: Piece[] = [
     web: {
       group: "[data-slot=stage-list]",
       // A stage's picture ends its row.
-      parts: { ...LIST_PARTS, end: "[data-slot=lesson-icon], [data-slot=lesson-icon-drawing]" },
+      parts: { ...LIST_PARTS, end: "[data-slot=lesson-icon]" },
       // The goal's flag stands alone, without words, unless an exam's day is beside it.
       rows: ":scope > li[data-state]:has([data-slot=list-row-title]) > *",
     },

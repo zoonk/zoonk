@@ -1,4 +1,5 @@
 import { useMathMarkup } from "#math-renderer";
+import { LINE_BOX, isolateRightToLeftPieces } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 import { Suspense } from "react";
 import { InlineCode, isBoxedInlineCode } from "../code/inline-code";
@@ -94,13 +95,17 @@ function isProse({ kind }: RichInlineSegment): boolean {
   return kind === "bold" || kind === "italic" || kind === "text";
 }
 
+function isMath(kind: RichInlineSegment["kind"]): boolean {
+  return kind === "math" || kind === "displayMath";
+}
+
 function isBox({ kind, text }: RichInlineSegment): boolean {
   return kind === "math" || (kind === "code" && isBoxedInlineCode(text));
 }
 
 /** A space right after a formula on its own line would show as an indent once it can't collapse. */
-function keepSegmentMarks(segments: RichInlineSegment[]): RichInlineSegment[] {
-  return segments.map((segment, index) => {
+function keepLineMarks(segments: RichInlineSegment[]): RichInlineSegment[] {
+  const kept = segments.map((segment, index) => {
     if (!isProse(segment)) {
       return segment;
     }
@@ -112,14 +117,23 @@ function keepSegmentMarks(segments: RichInlineSegment[]): RichInlineSegment[] {
       text: keepSpacedMarks(startsLine ? segment.text.trimStart() : segment.text),
     };
   });
+
+  const texts = isolateRightToLeftPieces(
+    kept.map(({ kind, marked = false, text }) => ({
+      apart: kind !== "text" || marked,
+      text: isMath(kind) ? LINE_BOX : text,
+    })),
+  );
+
+  return kept.map((segment, index) =>
+    isMath(segment.kind) ? segment : { ...segment, text: texts[index] ?? segment.text },
+  );
 }
 
 function SegmentViews({ segments, start }: { segments: RichInlineSegment[]; start: number }) {
-  const kept = keepSegmentMarks(segments);
-
-  return kept.map((segment, index) => {
+  return segments.map((segment, index) => {
     const key = `${segment.kind}-${start + index}`;
-    const next = kept[index + 1];
+    const next = segments[index + 1];
 
     if (isBox(segment) && next && isProse(next)) {
       const { mark } = splitMarkAtStart(next.text);
@@ -134,7 +148,7 @@ function SegmentViews({ segments, start }: { segments: RichInlineSegment[]; star
       }
     }
 
-    const previous = kept[index - 1];
+    const previous = segments[index - 1];
 
     const text =
       previous && isBox(previous) && isProse(segment)
@@ -179,7 +193,7 @@ export function RichInlineSegments({
 }) {
   return (
     <span>
-      {toRuns(segments).map((run) =>
+      {toRuns(keepLineMarks(segments)).map((run) =>
         run.marked ? (
           <MarkedRun key={`mark-${run.start}`} markStyle={markStyle}>
             <SegmentViews segments={run.segments} start={run.start} />

@@ -90,7 +90,11 @@ It's the same for every lesson you return.
 {{#stage}}
 The level says how hard the idea is for readers of this age, never how the lesson reads: that's always "The reader".
 
-{{/stage}}`CHAPTER_LESSONS` are the lessons around this one. Stay inside this lesson: never teach what another one teaches.
+{{/stage}}{{COMPUTER}}
+
+# The lessons around it
+
+`CHAPTER_LESSONS` are the lessons around this one. Stay inside this lesson: never teach what another one teaches.
 {{KINDS}}
 
 Write `title`, `description`, `canDo` and `skills` in {{LEARNER_LANGUAGE}}.

@@ -247,7 +247,7 @@ struct TutorToolOfferCard: View {
         title: Text(
           "Say \(pronunciation.count) words again", tableName: "Tutor",
           comment: "The buddy offers pronunciation practice"),
-        description: Text(pronunciation.words.formatted(.list(type: .and))),
+        description: Text(pronunciation.words.formatted(.list(type: .and)).isolatingRightToLeft),
         action: Action(
           label: Text(
             "Practice", tableName: "Tutor", comment: "[action] Opens pronunciation practice"),

@@ -2,12 +2,13 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SentReply } from "@zoonk/core/player/contracts/sent-reply";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
-import { getTextDirection } from "@zoonk/utils/text-direction";
 import { useExtracted } from "next-intl";
 import { RomanizationText } from "../../components/romanization-text";
 import { getSentReplies, getSentReply } from "../_utils/sent-replies";
@@ -49,9 +50,7 @@ export function ConversationLine({
               message: "You say:",
             })}{" "}
       </span>
-      <span dir={getTextDirection(language)} lang={language}>
-        {keepSpacedMarks(line.text)}
-      </span>
+      <TaughtText language={language}>{keepSpacedMarks(line.text)}</TaughtText>
       <RomanizationText>{line.romanization}</RomanizationText>
       {!muted && line.translation && line.translation !== line.text && (
         <span className="text-muted-foreground text-sm">{keepSpacedMarks(line.translation)}</span>

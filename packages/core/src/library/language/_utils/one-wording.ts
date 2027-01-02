@@ -5,6 +5,7 @@ import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isSameText } from "./grammar-tip";
 import { type Wording, joinCardWords } from "./join-card-words";
 import { listChatTurns } from "./lesson-chats";
+import { getLineReadingKey, listMarkedWords } from "./line-readings";
 import {
   NOTE,
   type WordingParams,
@@ -13,6 +14,7 @@ import {
   listMeanings,
 } from "./phrase-meanings";
 import { QUESTION, splitPhrases } from "./shown-forms";
+import { lineReadingKey } from "./word-reading";
 
 type Conversation = LanguageLessonContent["conversation"];
 
@@ -50,8 +52,20 @@ function listWritten(content: LanguageLessonContent): Wording[] {
   ];
 }
 
+type OneWordingParams = WordingParams & {
+  /** The words the chapter's earlier lessons taught, as they read there. */
+  known?: readonly { readingKey: string; word: string }[];
+};
+
+/** "Marko, bye" reads as "bye, Marko" does. */
+function toReadWords(romanization: string): string {
+  return lineReadingKey(romanization).split(/[ :]/u).toSorted().join(" ");
+}
+
 /** Each line by what it says, worded as the chapter, or else this lesson, first showed it. */
-function readFirstWordings({ content, place }: WordingParams) {
+function readFirstWordings({ content, known, place }: OneWordingParams) {
+  const language = place.targetLanguage;
+  const manyRead = listMarkedWords({ cards: content.words, known, language });
   const cards = listCardWords({ content, place });
 
   const all = [...(place.chapterWording ?? []), ...listWritten(content)].map((line) =>
@@ -85,13 +99,27 @@ function readFirstWordings({ content, place }: WordingParams) {
   return function toFirstWording(written: Wording): Wording {
     const line = joinCardWords({ cards, line: written });
     const key = toLineKey(line.text);
-    const first = lines.get(key);
+    const shown = lines.get(key);
+    const shownReading = shown?.romanization ?? readings.get(line.text);
+
+    // "ma shlomkha?" isn't the "ma shlomekh?" the chapter showed, though both are spelled alike.
+    const isAnotherReading =
+      getLineReadingKey({
+        language,
+        line: line.text,
+        manyRead,
+        romanization: line.romanization ?? null,
+      }) !== "" && toReadWords(shownReading ?? "") !== toReadWords(line.romanization ?? "");
+
+    const first = isAnotherReading ? undefined : shown;
     const meaning = meanings.get(key);
     const flips = first !== undefined && !isSameOrder(first.text, line.text);
 
     return {
       explanation: flips ? first.explanation : line.explanation,
-      romanization: first?.romanization ?? readings.get(line.text) ?? line.romanization,
+      romanization: isAnotherReading
+        ? line.romanization
+        : (first?.romanization ?? readings.get(line.text) ?? line.romanization),
       text: first?.text ?? line.text,
       translation: meaning
         ? withCaseOf({ text: meaning, written: line.translation })
@@ -246,12 +274,12 @@ function rewordPronunciations({ content, place }: WordingParams): LanguageLesson
  * written and the order of its words. A line shown before takes all of it from there, whatever the
  * writer sent.
  */
-export function withOneWording({ content, place }: WordingParams): LanguageLessonContent {
+export function withOneWording({ content, known, place }: OneWordingParams): LanguageLessonContent {
   if (!hasOneWording(place)) {
     return content;
   }
 
-  const toFirst = readFirstWordings({ content, place });
+  const toFirst = readFirstWordings({ content, known, place });
   const toLine = (text: string) => toFirst({ romanization: null, text, translation: "" }).text;
 
   return {

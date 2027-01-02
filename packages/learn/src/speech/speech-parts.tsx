@@ -10,6 +10,7 @@ import { CreateAccountLink } from "../_components/create-account-link";
 import { type HelpLimit, needsAccount, useHelpLimitWords } from "../_components/help-limit-notice";
 import { SaidLine } from "../_components/subscribe-gate";
 import { useSentenceSpace } from "../_utils/locale";
+import { TaughtText } from "../language/taught-text";
 import { type SpokenAudioState } from "./use-spoken-audio";
 
 export function SpeechStatusIcon({ idle, state }: { idle: ReactNode; state: SpokenAudioState }) {
@@ -86,8 +87,8 @@ export function SpeechFailedNote({
       )}
 
       {text && (
-        <p className="text-foreground text-base" lang={language}>
-          {keepSpacedMarks(text)}
+        <p className="text-foreground text-base">
+          <TaughtText language={language}>{keepSpacedMarks(text)}</TaughtText>
         </p>
       )}
 

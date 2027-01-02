@@ -9,6 +9,7 @@ import { MatchEntry } from "@zoonk/learn/_components/match-entry";
 import { MatchMisses } from "@zoonk/learn/_components/match-misses";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useMatchBoard } from "@zoonk/learn/_components/use-match-board";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { stripWrappingQuotes } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { use, useId, useMemo } from "react";
@@ -78,6 +79,9 @@ export function MatchColumnsStep({
   const cardText = (side: "left" | "right", index: number) =>
     stripWrappingQuotes(text(side, index));
 
+  const cardLine = (side: "left" | "right", index: number) =>
+    isolateRightToLeft(cardText(side, index));
+
   const board = useMatchBoard({
     disabled: answered !== null || revealed,
     finished: answered
@@ -91,7 +95,7 @@ export function MatchColumnsStep({
     keys: interactionState !== "paused",
     leftCount: left.length,
     onComplete: ({ matches, misses }) => {
-      showMisses?.(<MatchMisses misses={misses} renderCard={cardText} />);
+      showMisses?.(<MatchMisses misses={misses} renderCard={cardLine} />);
       checkWhenAnswered();
 
       onSelectAnswer({
@@ -121,7 +125,7 @@ export function MatchColumnsStep({
           <MatchBoard
             leftCount={left.length}
             renderCard={(side, index) => (
-              <MatchEntry {...board.entry(side, index)}>{cardText(side, index)}</MatchEntry>
+              <MatchEntry {...board.entry(side, index)}>{cardLine(side, index)}</MatchEntry>
             )}
             rightCount={right.length}
             solved={board.solved}

@@ -8,6 +8,7 @@ on:
       - apps/api/contract/**
       - packages/i18n/src/**
       - packages/utils/src/locale.ts
+      - packages/utils/src/right-to-left-native-fixtures.json
       - packages/player/src/lesson/lesson-scenarios-native-fixtures.json
       - .github/workflows/android.yml
       - .github/actions/android-last-build/**
@@ -71,6 +72,7 @@ jobs:
             apps/api/contract
             packages/i18n/src
             packages/utils/src/locale.ts
+            packages/utils/src/right-to-left-native-fixtures.json
             packages/player/src/lesson/lesson-scenarios-native-fixtures.json
             .github/workflows/android.yml
             .github/actions/android-last-build

@@ -1,25 +1,32 @@
 "use client";
 
+import { useMediaQuery } from "@zoonk/ui/hooks/use-media-query";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use, useId } from "react";
-import { LARGE_WIDTH, type LessonIconProps, SMALL_WIDTH } from "./lesson-icon";
+import { LessonIconImage, type LessonIconProps } from "./lesson-icon";
 
-/** One channel of the picture as gray, by its row of the color matrix. */
+/**
+ * One channel of the picture as gray, by its row of the color matrix. A green fill is bright in none,
+ * so green counts double and loses its red.
+ */
 const CHANNELS = {
   blue: "0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0",
-  green: "0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 1 0",
+  green: "-1 2 0 0 0 -1 2 0 0 0 -1 2 0 0 0 0 0 0 1 0",
   red: "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0",
 } as const;
 
-/** Ink is dark in every channel and every fill is bright in one, so what's dark in its brightest is the line. */
+/**
+ * Ink is dark in every channel and nearly every fill is bright in one, so what's dark in its
+ * brightest is the line. A browser filters a picture after shrinking it, when a small one's lines are
+ * under a pixel wide and half mixed with the fill beside them, so there a paler pixel counts too.
+ */
 const INK_FROM_BRIGHTEST = {
-  large: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 0 0 1.9 0",
-  small: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 0 0 1.6 0",
+  large: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 0 0 1.2 0",
+  small: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 1.2 0",
 } as const;
 
-type DrawingSize = keyof typeof INK_FROM_BRIGHTEST;
-
-function LineFilter({ id, size }: { id: string; size: DrawingSize }) {
+function LineFilter({ id, size }: { id: string; size: keyof typeof INK_FROM_BRIGHTEST }) {
   return (
     <filter colorInterpolationFilters="sRGB" height="1" id={id} width="1" x="0" y="0">
       <feColorMatrix in="SourceGraphic" result="red" values={CHANNELS.red} />
@@ -34,56 +41,81 @@ function LineFilter({ id, size }: { id: string; size: DrawingSize }) {
   );
 }
 
-/** The filter a long list's small drawings share, so each doesn't carry a copy. */
-const SharedLineFilter = createContext<string | null>(null);
+/**
+ * Before its picture in the page, so the colored one never shows first. Safari keeps the text color a
+ * filter first drew with, so a change of theme makes new ones.
+ */
+function LineFilters({ id }: { id: string }) {
+  const isDark = useMediaQuery("(prefers-color-scheme: dark)");
+
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute"
+      focusable="false"
+      height="0"
+      key={String(isDark)}
+      width="0"
+    >
+      <LineFilter id={`${id}-large`} size="large" />
+      <LineFilter id={`${id}-small`} size="small" />
+    </svg>
+  );
+}
+
+const SharedLineFilters = createContext<string | null>(null);
 
 function useFilterId() {
   return `line-${useId().replaceAll(/[^\w-]/gu, "")}`;
 }
 
-/** Around a long list of small line drawings, whose ink is the text color where this sits. */
+/** Around a long list of line drawings, whose ink is the text color where this sits. */
 export function LineDrawings({ children }: { children: React.ReactNode }) {
   const id = useFilterId();
 
   return (
-    <SharedLineFilter value={id}>
-      <svg aria-hidden="true" className="absolute" focusable="false" height="0" width="0">
-        <LineFilter id={id} size="small" />
-      </svg>
+    <SharedLineFilters value={id}>
+      <LineFilters id={id} />
       {children}
-    </SharedLineFilter>
+    </SharedLineFilters>
   );
 }
 
 /**
- * The same picture as a line drawing in the text color. A browser filters a picture after shrinking
- * it, when each line has already mixed with the fill beside it; reading the brightest channel keeps
- * those lines whole at a row's size. The filter comes before its picture in the page, so the colored
- * one never shows first.
+ * The same picture as a line drawing in the text color. Its filter follows how large it's drawn,
+ * which can be less than its `size`, and is on HTML: Safari shrinks an SVG's filtered image in
+ * linear light, where thin lines come out too pale to count as ink. It sets its own text color,
+ * since a row's is still fading from the last theme when Safari takes it.
  */
-export function LessonIconDrawing({ className, icon, size }: LessonIconProps) {
-  const isLarge = size > SMALL_WIDTH / 2;
+export function LessonIconDrawing({ className, ...image }: LessonIconProps) {
   const ownId = useFilterId();
-  const sharedId = use(SharedLineFilter);
-  const id = isLarge || !sharedId ? ownId : sharedId;
+  const sharedId = use(SharedLineFilters);
+  const id = sharedId ?? ownId;
+
+  const filters: CSSPropertiesWithVariables = {
+    "--large-lines": `url(#${id}-large)`,
+    "--small-lines": `url(#${id}-small)`,
+  };
 
   return (
-    <svg
-      aria-hidden="true"
-      className={cn("pointer-events-none shrink-0 select-none", className)}
-      data-slot="lesson-icon-drawing"
-      focusable="false"
-      height={size}
-      viewBox={`0 0 ${LARGE_WIDTH} ${LARGE_WIDTH}`}
-      width={size}
-    >
-      {id === ownId && <LineFilter id={id} size={isLarge ? "large" : "small"} />}
-      <image
-        filter={`url(#${id})`}
-        height={LARGE_WIDTH}
-        href={isLarge ? icon.url : icon.smallUrl}
-        width={LARGE_WIDTH}
+    <span className={cn("text-foreground @container block shrink-0", className)} style={filters}>
+      {!sharedId && <LineFilters id={id} />}
+      <LessonIconImage
+        className="size-full object-contain filter-(--small-lines) @min-[4rem]:filter-(--large-lines)"
+        {...image}
       />
-    </svg>
+    </span>
+  );
+}
+
+/** The same inside an SVG, such as a pattern, which can't hold HTML. */
+export function LessonIconSvgDrawing({ className, icon, size }: Omit<LessonIconProps, "sizes">) {
+  const id = useFilterId();
+
+  return (
+    <g className={className}>
+      <LineFilters id={id} />
+      <image filter={`url(#${id}-large)`} height={size} href={icon.url} width={size} />
+    </g>
   );
 }

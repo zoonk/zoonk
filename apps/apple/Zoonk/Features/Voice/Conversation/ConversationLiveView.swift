@@ -61,7 +61,7 @@ struct ConversationLiveView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .scenePadding()
       }
-      .background(Color(.systemBackground))
+      .background(.page)
     } single: {
       callColumn(besideAside: false)
         .safeAreaBar(edge: .top) {

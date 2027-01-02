@@ -48,7 +48,7 @@ function toFocusParts({
     return areas.includes(part.area) && skillIds.length > 0 ? [{ ...part, skillIds }] : [];
   });
 
-  return uniqueBy(named, (part) => part.area);
+  return uniqueBy(named, (part) => `${part.area}: ${part.name}`);
 }
 
 function updateSettings({

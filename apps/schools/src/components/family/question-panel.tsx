@@ -2,7 +2,7 @@ import { getGround } from "@zoonk/learn/_components/ground";
 import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { ChevronRightIcon } from "lucide-react";
 import { SchoolCrest } from "../class/school-crest";
 import { ReadAloudButton } from "./read-aloud-button";

@@ -270,7 +270,7 @@ private struct MatchEntryStyle: ButtonStyle {
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
       .answerSurface(tone, cornerRadius: Radius.xl, isPressed: configuration.isPressed)
       // As on the page, on a lesson's tinted canvas too.
-      .background(Color(.background), in: shape)
+      .background(.page, in: shape)
       .scaleEffect(configuration.isPressed ? 0.99 : 1)
       // A verdict's look shows at once; a pair settling out of its cue fades.
       .animation(

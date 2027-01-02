@@ -62,9 +62,25 @@ async function loadContext(focusAreas: string[]) {
   return owned.context;
 }
 
-async function focus({ areas, from }: { areas: string[]; from: string[] }) {
-  const operations: PathOperation[] = [{ areas, kind: "focusAreas" }];
-  const result = await applyChangeOperations({ context: await loadContext(from), operations });
+async function focus({
+  areas,
+  from,
+  narrowsTo,
+}: {
+  areas: string[];
+  from: string[];
+  /** The area only some of whose skills the learner named. */
+  narrowsTo?: string;
+}) {
+  const context = await loadContext(from);
+
+  const skillIds = context.state.graph.skills.flatMap((skill) =>
+    skill.area === narrowsTo ? [skill.skillId] : [],
+  );
+
+  const parts = narrowsTo ? [{ area: narrowsTo, name: "Interpretação", skillIds }] : undefined;
+  const operations: PathOperation[] = [{ areas, kind: "focusAreas", ...(parts && { parts }) }];
+  const result = await applyChangeOperations({ context, operations });
 
   if ("error" in result) {
     throw new Error(`Expected the focus to apply: ${result.error}`);
@@ -87,6 +103,12 @@ describe("a focus on the subject the learner's foreign language is part of", () 
     expect(result.operations).toStrictEqual([{ areas: [LANGUAGES, ENGLISH], kind: "focusAreas" }]);
 
     expect(result.state.settings.focusAreas).toStrictEqual([LANGUAGES, ENGLISH]);
+  });
+
+  it("leaves the language out of a focus on one topic of Linguagens", async () => {
+    const result = await focus({ areas: [LANGUAGES], from: [], narrowsTo: LANGUAGES });
+
+    expect(result.state.settings.focusAreas).toStrictEqual([LANGUAGES]);
   });
 
   it("takes the language out of focus with Linguagens", async () => {

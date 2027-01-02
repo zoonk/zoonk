@@ -170,6 +170,7 @@ async function toGoalView({
     targetCourse: goal.targetCourse,
     targetPosition: goal.targetPosition,
     targetScore: goal.targetScore,
+    weakTopics: goal.weakTopics,
   });
 
   const [cutoff, job] = await Promise.all([

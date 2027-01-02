@@ -23,6 +23,7 @@ struct LessonRichText: View {
 
   nonisolated static func typeset(_ text: String, literalNumbers: Bool = false) -> RichInline {
     var line = CodeFence.line(text) { prose($0, literalNumbers: literalNumbers) }
+    line.text = line.text.isolatingRightToLeft
     line.snippet = CodeFence.whole(text)?.block
     return line
   }

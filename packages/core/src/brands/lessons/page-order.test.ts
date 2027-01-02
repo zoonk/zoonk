@@ -4,8 +4,10 @@ import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
+import { TEAM_LOCK, runTogether } from "../../_test-utils/learner-lock";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
+import { lockTeam } from "../team/lock-team";
 import { findCompanyCourse } from "./company-courses";
 import { getPageOrder } from "./page-order";
 
@@ -89,14 +91,15 @@ const display = (id: string) => ({ id, model: "AcademyCourse", show: true });
 
 describe("a company putting its page right", () => {
   it("lets one of two people who reorder at once win, and tells the other", async () => {
-    const { academy, reorder, show } = await team();
+    const { academy, organizationId, reorder, show } = await team();
     const { last, lead } = academy.courses;
-    const seen = [lead.id, last.id];
+    const swap = () => reorder([lead.id, last.id], [last.id, lead.id]);
 
-    const answers = await Promise.all([
-      reorder(seen, [last.id, lead.id]),
-      reorder(seen, [last.id, lead.id]),
-    ]);
+    const answers = await runTogether({
+      lock: (tx) => lockTeam(tx, organizationId),
+      runs: [swap, swap],
+      statement: TEAM_LOCK,
+    });
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["changed", "published"]);
 

@@ -10,7 +10,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { safeAsync } from "@zoonk/utils/error";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";

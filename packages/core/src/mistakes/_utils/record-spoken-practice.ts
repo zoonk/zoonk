@@ -101,7 +101,10 @@ export async function recordSpokenPracticeAnswer({
     targetLanguage
       ? findPronunciationReviewWords({
           lessonId: lesson.lessonId,
-          missedIn: targetText,
+          missedIn:
+            step.kind === "spokenAnswer"
+              ? { line: step.content.targetText, romanization: step.content.romanization ?? null }
+              : null,
           targetLanguage,
           words: answer.wordsToPractice,
         })

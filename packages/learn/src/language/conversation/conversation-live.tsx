@@ -21,6 +21,7 @@ import { TaskBody } from "../../_components/task-layout";
 import { formatClock } from "../../_utils/clock";
 import { TaskFrame } from "../../shell/task-frame";
 import { useTaskRoleNoun } from "../exam-speaking/exam-speaking-labels";
+import { TaughtText } from "../taught-text";
 import { CallAnnouncer, CallControls, CallTurn } from "./call-control";
 import { CallGoalsSheet, CallObjectives, countMetGoals } from "./call-objectives";
 import { Phrases, PhrasesSheet } from "./call-phrases";
@@ -56,26 +57,28 @@ function Transcript({
           <LearnerBubble
             // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
-            lang={conversation.targetLanguage}
           >
             <span className="sr-only">{t("You:")} </span>
-            {keepSpacedMarks(
-              inReadingScript({
-                language: conversation.targetLanguage,
-                script: conversation.readingScript ?? null,
-                text: turn.text,
-              }),
-            )}
+            <TaughtText language={conversation.targetLanguage}>
+              {keepSpacedMarks(
+                inReadingScript({
+                  language: conversation.targetLanguage,
+                  script: conversation.readingScript ?? null,
+                  text: turn.text,
+                }),
+              )}
+            </TaughtText>
           </LearnerBubble>
         ) : (
           <p
             className="text-reading max-w-[80%] self-start leading-relaxed"
             // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
-            lang={conversation.targetLanguage}
           >
             <span className="sr-only">{`${conversation.character.name}:`} </span>
-            {keepSpacedMarks(turn.text)}
+            <TaughtText language={conversation.targetLanguage}>
+              {keepSpacedMarks(turn.text)}
+            </TaughtText>
           </p>
         ),
       )}

@@ -2,6 +2,7 @@
 
 import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isRightToLeft } from "@zoonk/utils/right-to-left";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_HELD_CLASS, ACTIVITY_LINE_CLASS } from "../_components/activity-canvas";
 import { keepArrowKeys } from "../_utils/keep-arrow-keys";
@@ -83,20 +84,25 @@ function OpenBlank({
       onKeyDown={keepArrowKeys}
       type="button"
     >
-      {stem}
-      {chosen ? (
-        <b className="text-viz-accent font-semibold">{chosen}</b>
-      ) : (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "ml-0.5 inline-block h-5 w-9 border-b-2",
-            isActive
-              ? "border-viz-accent bg-viz-accent-soft rounded-t forced-colors:border-current"
-              : "border-muted-foreground/50",
-          )}
-        />
-      )}
+      <span
+        className={chosen ? undefined : "flex items-center"}
+        dir={isRightToLeft(stem) ? "rtl" : undefined}
+      >
+        {stem}
+        {chosen ? (
+          <b className="text-viz-accent font-semibold">{chosen}</b>
+        ) : (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "ms-0.5 inline-block h-5 w-9 border-b-2",
+              isActive
+                ? "border-viz-accent bg-viz-accent-soft rounded-t forced-colors:border-current"
+                : "border-muted-foreground/50",
+            )}
+          />
+        )}
+      </span>
     </button>
   );
 }

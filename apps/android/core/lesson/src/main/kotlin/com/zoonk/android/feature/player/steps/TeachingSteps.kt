@@ -148,6 +148,7 @@ import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
@@ -1010,7 +1011,7 @@ private fun MarkedLine(
             ?.heard
             ?.words
             .orEmpty()
-    val said = style.copy(localeList = LocaleList(spoken.language))
+    val said = inLanguage(style, spoken.language)
 
     if (words.none { it.status == SpokenWordResult.Status.CORRECT }) {
         Text(text, modifier, style = said)

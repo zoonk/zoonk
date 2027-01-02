@@ -4,7 +4,7 @@ import { EMAIL_BUTTON_STYLE, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "@zoonk/
 import { MailerError, sendEmail } from "@zoonk/mailer";
 import { escapeHtml } from "@zoonk/utils/escape-html";
 import { matchesSharedSecret } from "@zoonk/utils/shared-secret";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { z } from "zod";
 import {
   type Channel,

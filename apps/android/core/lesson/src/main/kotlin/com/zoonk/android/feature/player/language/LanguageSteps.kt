@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -389,13 +388,6 @@ fun languageOptionAnswer(
     }
 }
 
-/** Text in the language being learned, read and spoken in that language and in its own direction. */
-@Composable
-internal fun targetStyle(
-    language: String,
-    base: androidx.compose.ui.text.TextStyle,
-) = remember(language, base) { base.copy(localeList = LocaleList(language), textDirection = TextDirection.Content) }
-
 /** On a spread the word faces what it means, as a bilingual reader faces its two languages. */
 @Composable
 private fun VocabularyView(
@@ -414,7 +406,7 @@ private fun VocabularyView(
                     Text(
                         keepWordsWhole(word.word),
                         modifier = modifier.semantics { contentDescription = label },
-                        style = targetStyle(language, MaterialTheme.typography.displaySmall),
+                        style = inLanguage(MaterialTheme.typography.displaySmall, language),
                     )
                 }
                 Romanization(word.romanization)
@@ -553,7 +545,7 @@ private fun TextToRead(
             MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp, lineHeight = 60.sp)
         }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(inLanguage(text, language), style = style.copy(textDirection = TextDirection.Content))
+        Text(keepWordsWhole(text), style = inLanguage(style, language))
         sound?.let { Row(Modifier.iconButtonEdge(ButtonEdge.Start, glyph = buttonIconSize())) { it() } }
     }
 }

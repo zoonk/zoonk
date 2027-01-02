@@ -48,7 +48,7 @@ private struct GrammarTipStepLines: View {
           .handMarks(
             InlineMarks(
               underlining: step.parts.map { ($0.text, $0.mark == true) },
-              hooks: Locale.Language(identifier: language).characterDirection != .rightToLeft))
+              hooks: !Locale.Language(identifier: language).isRightToLeft))
       }
 
       if let romanization = step.romanization {

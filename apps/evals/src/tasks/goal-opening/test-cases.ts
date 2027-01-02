@@ -362,4 +362,55 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
       targetLanguage: "de",
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - A beginner who has nothing set up: the first lesson needs nothing they don't have or aren't told how to get. It makes its first app in an online editor that opens in the browser, or gets what the app needs (Node.js) and runs the app, and its description says which. A regression to avoid (production, 27 Dec 2026): the first lesson ran Angular's command-line tool, and installing Node.js and using a terminal came much later in the plan
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-angular-from-zero",
+    origin: "production",
+    userInput: {
+      breadth: "field",
+      goal: "Learn Angular",
+      language: "en",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A beginner who has nothing set up: the first lesson's description says how they get what the app runs on (a JDK) or where they make it without installing anything, and no later lesson in the chapter is the one that sets it up
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-product-spring-boot-from-zero",
+    origin: "production",
+    userInput: {
+      breadth: "field",
+      goal: "Learn Spring Boot",
+      language: "en",
+      ownLevel: "none",
+      product: { brand: "Broadcom", courseTitle: "Spring Boot", name: "Spring Boot" },
+      purpose: "deep",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - A beginner who has nothing set up: the first lesson makes a small 3D shape and its description says where, in an online editor that opens in the browser or in a free program it has them get first
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-3d-modeling-from-zero",
+    userInput: {
+      breadth: "field",
+      goal: "Aprender modelagem 3D",
+      language: "pt",
+      ownLevel: "none",
+      purpose: "deep",
+    },
+  },
 ];

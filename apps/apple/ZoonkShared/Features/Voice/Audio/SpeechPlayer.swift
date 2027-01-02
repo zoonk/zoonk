@@ -2,13 +2,25 @@ import AVFoundation
 import CryptoKit
 import Observation
 
+/// Text to say, with how it reads when the screen shows it: one spelling can be said more than one
+/// way.
+struct SpokenLine: Hashable, Sendable {
+  let text: String
+  let language: String
+  var romanization: String?
+}
+
 /// `personal` text is the learner's own words, read in a clip of theirs.
 enum SpokenSound: Hashable, Sendable {
   case recording(URL)
-  case text(String, language: String, personal: Bool = false)
+  case line(SpokenLine, personal: Bool = false)
 
-  static func word(_ text: String, recording: URL?, language: String) -> SpokenSound {
-    recording.map(SpokenSound.recording) ?? .text(text, language: language)
+  static func text(_ text: String, language: String, personal: Bool = false) -> SpokenSound {
+    .line(SpokenLine(text: text, language: language), personal: personal)
+  }
+
+  static func word(_ line: SpokenLine, recording: URL?) -> SpokenSound {
+    recording.map(SpokenSound.recording) ?? .line(line)
   }
 }
 
@@ -20,8 +32,7 @@ struct SpeechClips: Sendable {
   let token: @MainActor @Sendable () -> String?
   /// Only ever on a learner's tap. A clip still `checking` may be replaced by a new voicing.
   let clip:
-    @Sendable (_ text: String, _ language: String, _ personal: Bool, _ token: String) async throws
-      -> Clip
+    @Sendable (_ line: SpokenLine, _ personal: Bool, _ token: String) async throws -> Clip
 }
 
 @MainActor
@@ -84,7 +95,7 @@ final class SpeechPlayer {
     _ sound: SpokenSound,
     rate: Float = 1,
     owner: AnyHashable,
-    fallback: (text: String, language: String)? = nil,
+    fallback: SpokenLine? = nil,
     autoplay: Bool = false
   ) async -> TimeInterval? {
     stopCurrent()
@@ -120,9 +131,7 @@ final class SpeechPlayer {
       }
 
       if case .recording = sound, let fallback {
-        return await play(
-          .text(fallback.text, language: fallback.language), rate: rate, owner: owner,
-          autoplay: autoplay)
+        return await play(.line(fallback), rate: rate, owner: owner, autoplay: autoplay)
       }
 
       current = (owner, .failed((error as? VoiceRefusal)?.limit))
@@ -214,8 +223,8 @@ final class SpeechPlayer {
     switch sound {
     case .recording(let url):
       return try await files.file(for: url, token: nil)
-    case .text(let text, let language, let personal):
-      let clip = try await clipURL(ClipKey(text: text, language: language, personal: personal))
+    case .line(let line, let personal):
+      let clip = try await clipURL(ClipKey(line: line, personal: personal))
       // A personal clip is the learner's private file: only the API's own origin gets the session.
       let token = personal ? source.token() : nil
       return try await files.file(for: clip, token: token)
@@ -244,7 +253,7 @@ final class SpeechPlayer {
 
     let source = source
     let task = Task {
-      try await source.clip(key.text, key.language, key.personal, owner)
+      try await source.clip(key.line, key.personal, owner)
     }
 
     clips[key] = task
@@ -309,8 +318,7 @@ final class SpeechPlayer {
 }
 
 private struct ClipKey: Hashable {
-  let text: String
-  let language: String
+  let line: SpokenLine
   let personal: Bool
 }
 

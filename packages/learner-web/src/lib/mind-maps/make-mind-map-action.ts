@@ -7,7 +7,6 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type LearnerApiResponse, postAsLearner } from "../api/learner-api";
 import { readLimitResource, readRefusedLimit } from "../api/refused-limit";
-import { isBotGuest } from "../bot/is-bot-guest";
 import { sentOnboardingMissionsSchema } from "../onboarding-missions/sent-onboarding-missions";
 import { logRefusedInput } from "../refused-input";
 
@@ -62,8 +61,7 @@ function readOutcome(response: LearnerApiResponse): MakeMindMapOutcome {
 
 /**
  * The maker's send, as the learner (a guest by now): the API reads the words, opens a map someone
- * already made or starts drawing one, and answers with the learner's map to follow. A caller
- * without an account that BotID judges a bot gets the account ask, as a guest past their maps does.
+ * already made or starts drawing one, and answers with the learner's map to follow.
  */
 export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
   const parsed = mindMapRequestInputSchema.safeParse(input);
@@ -71,10 +69,6 @@ export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutc
   if (!parsed.success) {
     await logRefusedInput("makeMindMapAction", parsed.error);
     return { status: "failed" };
-  }
-
-  if (await isBotGuest()) {
-    return { status: "signUpRequired" };
   }
 
   const response = await postAsLearner({
@@ -88,17 +82,13 @@ export async function makeMindMapAction(input: unknown): Promise<MakeMindMapOutc
 
 const retryInputSchema = z.object({ clientKey: uuidSchema(), id: uuidSchema() });
 
-/** A failed map's "Try again": the API sends the learner's stored request again, files and all, behind the same bot check. */
+/** A failed map's "Try again": the API sends the learner's stored request again, files and all. */
 export async function retryMindMapAction(input: unknown): Promise<MakeMindMapOutcome> {
   const parsed = retryInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("retryMindMapAction", parsed.error);
     return { status: "failed" };
-  }
-
-  if (await isBotGuest()) {
-    return { status: "signUpRequired" };
   }
 
   const { clientKey, id } = parsed.data;

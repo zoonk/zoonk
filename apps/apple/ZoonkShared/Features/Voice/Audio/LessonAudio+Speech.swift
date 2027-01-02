@@ -2,10 +2,10 @@ import SwiftUI
 
 extension LessonAudio {
   static func speech(_ player: SpeechPlayer) -> LessonAudio {
-    playing(on: player) { text, language, recording, rate, autoplay, owner in
+    playing(on: player) { line, recording, rate, autoplay, owner in
       await player.play(
-        .word(text, recording: recording, language: language), rate: rate, owner: owner,
-        fallback: recording == nil ? nil : (text, language), autoplay: autoplay)
+        .word(line, recording: recording), rate: rate, owner: owner,
+        fallback: recording == nil ? nil : line, autoplay: autoplay)
     }
   }
 

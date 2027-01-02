@@ -1,13 +1,12 @@
 package com.zoonk.android.feature.player.language
 
-import android.text.TextUtils
-import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,9 +44,9 @@ import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.richtext.inLanguage
+import com.zoonk.android.ui.richtext.isRightToLeft
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
-import java.util.Locale
 
 /**
  * A word to place or placed (main's `WORD_CHIP_CLASS`), in the answer tones once checked. A [hidden]
@@ -106,12 +105,7 @@ internal fun TargetDirection(
     language: String,
     content: @Composable () -> Unit,
 ) {
-    val direction =
-        if (TextUtils.getLayoutDirectionFromLocale(Locale.forLanguageTag(language)) == View.LAYOUT_DIRECTION_RTL) {
-            LayoutDirection.Rtl
-        } else {
-            LayoutDirection.Ltr
-        }
+    val direction = if (isRightToLeft(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
     ProvideLayoutDirection(direction, content)
 }
 
@@ -132,7 +126,7 @@ internal fun WordBank(
 
     TargetDirection(language) {
         FlowRow(
-            Modifier.semantics { contentDescription = label },
+            Modifier.fillMaxWidth().semantics { contentDescription = label },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

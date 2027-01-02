@@ -41,6 +41,7 @@ on:
       - packages/player/src/listening/fixtures/**
       - packages/player/src/listening/note-weights.json
       - packages/utils/src/math-spans-native-fixtures.json
+      - packages/utils/src/right-to-left-native-fixtures.json
       - .github/workflows/apple.yml
       - .github/actions/last-build/**
       - .github/actions/native-changes/**
@@ -113,6 +114,7 @@ jobs:
             packages/player/src/listening/fixtures
             packages/player/src/listening/note-weights.json
             packages/utils/src/math-spans-native-fixtures.json
+            packages/utils/src/right-to-left-native-fixtures.json
             .github/workflows/apple.yml
             .github/actions/last-build
             .github/actions/native-changes

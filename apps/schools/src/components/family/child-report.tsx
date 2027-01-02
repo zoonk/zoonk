@@ -22,7 +22,7 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { Door, Doors } from "../look/doors";

@@ -46,7 +46,8 @@ class SpeechPlayerTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val files = VoiceFiles(folder.root, http.client(), ::isPrivate, sessions, dispatcher)
         val clips =
-            SpeechClips { session, _, text, personal ->
+            SpeechClips { session, _, spoken ->
+                val (text, _, personal) = spoken
                 asked += "${session.accountId}:$text"
                 refusal?.let { throw it }
                 val url = http.url(if (personal) "/v1/files/clips/${session.accountId}/$text.mp3" else "/blob/$text.mp3")

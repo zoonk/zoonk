@@ -1,6 +1,6 @@
 "use client";
 
-import { getTextDirection } from "@zoonk/utils/text-direction";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { SubjectPicture } from "../look/picture";
 
 function SubjectName({ name, subjectKey }: { name: string; subjectKey: string }) {

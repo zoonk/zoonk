@@ -4,6 +4,7 @@ import {
   type LessonBriefInput,
 } from "./brief-case";
 import { KIND_CASES } from "./kind-cases";
+import { SETUP_CASES } from "./setup-cases";
 
 function lesson(
   id: string,
@@ -149,4 +150,5 @@ export const TEST_CASES: LessonBriefCase[] = [
     },
   ),
   ...KIND_CASES,
+  ...SETUP_CASES,
 ];

@@ -14,8 +14,7 @@ struct LessonAudio: Sendable {
     @MainActor @Sendable (URL, _ rate: Float, _ autoplay: Bool, _ owner: String) async -> Playback
   typealias Speak =
     @MainActor @Sendable (
-      _ text: String, _ language: String, _ recording: URL?, _ rate: Float, _ autoplay: Bool,
-      _ owner: String
+      _ line: SpokenLine, _ recording: URL?, _ rate: Float, _ autoplay: Bool, _ owner: String
     ) async -> Void
   private let speaking: Speak?
   typealias PlayTake = @MainActor @Sendable (Data, Range<Int>, String) async throws -> Void
@@ -49,16 +48,15 @@ struct LessonAudio: Sendable {
     play: { _, _, _, _ in .failed }, speak: nil, stop: { _ in })
 
   func speak(autoplay: Bool = false) -> (
-    @MainActor @Sendable (_ text: String, _ language: String, _ recording: URL?, _ rate: Float)
-      async -> Void
+    @MainActor @Sendable (_ line: SpokenLine, _ recording: URL?, _ rate: Float) async -> Void
   )? {
     guard let speaking else {
       return nil
     }
 
     let owner = owner
-    return { text, language, recording, rate in
-      await speaking(text, language, recording, rate, autoplay, owner)
+    return { line, recording, rate in
+      await speaking(line, recording, rate, autoplay, owner)
     }
   }
 

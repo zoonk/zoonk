@@ -7,12 +7,17 @@ export async function voiceSharedClip({
   analytics,
   language,
   mustSayText,
+  readingKey,
+  romanization,
   teamId = null,
   text,
 }: {
   analytics?: ContentAnalytics;
   language: string;
   mustSayText?: boolean;
+  /** With `romanization`, for a text that can be said more than one way. */
+  readingKey?: string;
+  romanization?: string;
   teamId?: string | null;
   text: string;
 }): Promise<void> {
@@ -21,10 +26,17 @@ export async function voiceSharedClip({
     destination: { kind: "speechClip", ownerId: null, teamId },
     language,
     ...(mustSayText ? { mustSayText } : {}),
+    ...(readingKey && romanization ? { reading: { romanization } } : {}),
     text,
   });
 
   if (voiced.status === "voiced") {
-    await storeSharedSpeechClipStep({ candidate: voiced.candidate, language, teamId, text });
+    await storeSharedSpeechClipStep({
+      candidate: voiced.candidate,
+      language,
+      readingKey,
+      teamId,
+      text,
+    });
   }
 }
