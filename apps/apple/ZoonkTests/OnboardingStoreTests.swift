@@ -471,6 +471,60 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertTrue(starts.isEmpty, "Restoring material never submits it")
   }
 
+  /// The goal limit's page offers Subscribe, and subscribing there brings the box back.
+  func testMaterialThatLoadsBehindTheGoalLimitIsInTheBoxOnceTheLimitLifts() async throws {
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    await server.limitGoals(to: 1)
+    let dependencies = AppDependencies.hosted(
+      transport: server, learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    await dependencies.learnerSummaryStore.summary.load()
+    await server.holdNextRead()
+
+    let window = try show(
+      GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
+    try await server.heldRead.waitUntilHeld()
+    let allowance = dependencies.settingsStore.allowance
+    try await waitForTestCondition { allowance.value?.goalStartLimit == .activeGoals }
+    server.heldRead.release()
+    // A read asked for after the held one was let go, so that one has landed too.
+    await dependencies.onboardingStore.startMaterial().read.load()
+    XCTAssertTrue(requestViews(PastingTextView.self, in: window).isEmpty)
+
+    await server.limitGoals(to: nil)
+    dependencies.cache.invalidate([.userSubscription])
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+  }
+
+  /// iCloud Keychain brings the new sign-in, and the account is the same, so Start stays open.
+  func testStartStaysAfterTheLearnerSignsInAgainOnAnotherDevice() async throws {
+    let credentials = InMemorySessionCredentialStore(token: "first")
+    let session = SessionStore(
+      api: SwitchingAccountAPI(), credentialStore: credentials,
+      googleAuthentication: GoogleAuthenticationClient())
+    await session.restore()
+    let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
+    let dependencies = AppDependencies(
+      clients: .test(server), session: session, imageLoader: .gray, subscriptionStore: .live(),
+      learnerSummaryAPI: OneGoalSummary(kind: .learn))
+    await dependencies.learnerSummaryStore.summary.load()
+
+    let window = try show(
+      GoalStartScreen().appDependencies(dependencies).environment(AppRouter()).zoonkStyles())
+    try await waitForTestCondition { !self.requestViews(PastingTextView.self, in: window).isEmpty }
+    let field = try XCTUnwrap(requestViews(PastingTextView.self, in: window).first)
+    field.becomeFirstResponder()
+    field.insertText("Vaccines")
+
+    try credentials.save("second")
+    await session.reconcileSynchronizedCredential()
+    XCTAssertEqual(session.authenticatedSession?.bearerToken, "second")
+    dependencies.cache.followSession()
+    await dependencies.learnerSummaryStore.summary.load()
+    try await waitForTestCondition("Start went blank or lost the words") {
+      self.requestViews(PastingTextView.self, in: window).first?.text == "Vaccines"
+    }
+  }
+
   func testAGoalThatNamesTheLearnersNotesAsksForThemOnceAndSendsThemWithTheSameWords()
     async throws
   {
@@ -732,6 +786,7 @@ actor DraftServer: ClientTransport {
   let heldCreate = HeldReply()
   private var unavailableSources: [String]?
   private var uploadedSource: String?
+  private var goalLimit: Int?
 
   init(_ draft: OnboardingDraft) {
     served = draft
@@ -749,6 +804,12 @@ actor DraftServer: ClientTransport {
 
       uploadsLeft = 0
       return (HTTPResponse(status: .internalServerError), nil)
+    }
+
+    if operationID == "getCurrentUserAllowance" {
+      return jsonResponse(
+        #"{"tier":"free","activeGoals":{"limit":\#(goalLimit.map(String.init) ?? "null"),"used":1},"examPrep":{"includesMockExams":false},"generatedLessons":null,"unfinishedLesson":null,"resets":{"day":"2026-12-15T00:00:00.000Z"},"items":[]}"#
+      )
     }
 
     var answer = served
@@ -867,6 +928,10 @@ actor DraftServer: ClientTransport {
 
   func answerUploads(source id: String) {
     uploadedSource = id
+  }
+
+  func limitGoals(to limit: Int?) {
+    goalLimit = limit
   }
 
   func answerCreates(_ answer: CreateAnswer) {

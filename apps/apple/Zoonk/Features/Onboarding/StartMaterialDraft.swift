@@ -7,9 +7,14 @@ import Observation
 final class StartMaterialDraft {
   let read: Resource<StartMaterial>
   private(set) var failed = false
-  var isCurrent: Bool { owner != nil && cache.session.authenticatedSession == owner }
+  /// Signing in again on another device brings the same learner a new session, and Start stays open.
+  var isCurrent: Bool {
+    guard let owner, let current = cache.session.authenticatedSession else { return false }
+    return current == owner || (learnerID != nil && cache.session.account?.user.id == learnerID)
+  }
 
   private let owner: AuthenticatedSession?
+  private let learnerID: String?
   private let cache: AppCache
   private let api: OnboardingAPI
   private let saves: QueuedSaves<StartMaterial>
@@ -18,6 +23,7 @@ final class StartMaterialDraft {
     self.api = api
     self.cache = cache
     owner = cache.session.authenticatedSession
+    learnerID = cache.session.account?.user.id
     let read: Resource<StartMaterial> = cache.resource(audience: .signedIn) { session in
       guard let session else { return nil }
       return try await api.startMaterial(token: session.bearerToken)
@@ -29,7 +35,7 @@ final class StartMaterialDraft {
   @discardableResult
   func save(_ sourceIDs: [String]) -> Task<Void, Never> {
     Task {
-      guard let owner, cache.session.authenticatedSession == owner else { return }
+      guard isCurrent else { return }
       let result = await saves.save({ $0 }, invalidating: []) { [api, read] session in
         guard let current = read.value else { throw APIError.unavailable }
         return try await api.saveStartMaterial(
@@ -38,7 +44,7 @@ final class StartMaterialDraft {
         saved
       }
 
-      guard cache.session.authenticatedSession == owner else { return }
+      guard isCurrent else { return }
       switch result {
       case .done: failed = false
       case .failed, nil: failed = true
