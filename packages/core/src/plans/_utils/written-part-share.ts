@@ -43,7 +43,7 @@ export function getWrittenPartShare({
   const split = listTermShares(structure)[index];
   const shares = owners.map((subject) => split?.get(subject) ?? null);
 
-  if (shares.some((share) => share === null)) {
+  if (shares.includes(null)) {
     return null;
   }
 

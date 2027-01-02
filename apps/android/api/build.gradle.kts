@@ -4,8 +4,7 @@ import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 plugins {
     id("zoonk.jvm.library")
     alias(libs.plugins.kotlin.serialization)
-    // Only its task is registered: applying the plugin (7.28.0) calls Gradle's deprecated `Configuration.setVisible`.
-    alias(libs.plugins.openapi.generator) apply false
+    alias(libs.plugins.openapi.generator)
 }
 
 kotlin {
@@ -45,7 +44,7 @@ val projectContract =
     }
 
 val openApiGenerate =
-    tasks.register<GenerateTask>("openApiGenerate") {
+    tasks.named<GenerateTask>("openApiGenerate") {
         generatorName = "kotlin"
         library = "jvm-retrofit2"
         inputSpec = layout.file(projectContract.map { it.outputs.files.singleFile })

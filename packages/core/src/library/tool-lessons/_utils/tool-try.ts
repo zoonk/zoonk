@@ -33,7 +33,7 @@ function toCheck({ answers, ask, number, why }: ToolTry, template: ActivityTempl
     return { ...number, explanation: why, kind: "numeric", question: ask };
   }
 
-  const isGraded = template.checks.some((kind) => kind === "interaction");
+  const isGraded = template.checks.includes("interaction");
   return { explanation: why, kind: isGraded ? "interaction" : "explore" };
 }
 

@@ -29,7 +29,7 @@
     "next": "catalog:",
     "next-intl": "catalog:",
     "nuqs": "catalog:",
-    "qr": "0.7.2",
+    "qr": "0.7.3",
     "react": "catalog:",
     "react-dom": "catalog:",
     "server-only": "catalog:"
