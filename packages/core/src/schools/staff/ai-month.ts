@@ -5,6 +5,7 @@ import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
 import { ADMIN_URL } from "@zoonk/utils/url";
+import { readContracts } from "../../contracts/read-contracts";
 import { takeTry } from "../access/daily-tries";
 import { findPriceTable } from "../billing/get-prices";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
@@ -22,28 +23,21 @@ function toMonth(now: Date): { from: Date; to: Date } {
 }
 
 /** Who each of these plans is for, and what it pays. */
-async function readPaid(planIds: readonly string[]) {
+async function readPaid({ now, planIds }: { now: Date; planIds: readonly string[] }) {
   const plans = await db.query.subscriptions.findMany({
     columns: { id: true, plan: true, provider: true, referenceId: true, seats: true },
     where: { id: { in: [...planIds] } },
-    with: {
-      contract: {
-        columns: {
-          currency: true,
-          endsOn: true,
-          people: true,
-          price: true,
-          priceUnit: true,
-          startsOn: true,
-        },
-      },
-    },
   });
 
-  const signers = await db.query.schools.findMany({
-    columns: { id: true, name: true, place: true },
-    where: { id: { in: plans.map(({ referenceId }) => referenceId) } },
-  });
+  const signerIds = [...new Set(plans.map(({ referenceId }) => referenceId))];
+
+  const [contracts, signers] = await Promise.all([
+    readContracts({ now, organizationIds: signerIds, product: "schools" }),
+    db.query.schools.findMany({
+      columns: { id: true, name: true, place: true },
+      where: { id: { in: signerIds } },
+    }),
+  ]);
 
   const isAnyByCard = plans.some(({ provider }) => provider === "stripe");
   const prices = isAnyByCard ? await findPriceTable() : null;
@@ -51,9 +45,18 @@ async function readPaid(planIds: readonly string[]) {
   return new Map(
     plans.flatMap((plan) => {
       const signer = signers.find(({ id }) => id === plan.referenceId);
+      const contract = contracts.find(({ subscriptionId }) => subscriptionId === plan.id) ?? null;
 
       return signer
-        ? [[plan.id, { paidUsd: getPaidUsd({ place: signer.place, plan, prices }), signer }]]
+        ? [
+            [
+              plan.id,
+              {
+                paidUsd: getPaidUsd({ place: signer.place, plan: { ...plan, contract }, prices }),
+                signer,
+              },
+            ],
+          ]
         : [];
     }),
   );
@@ -79,7 +82,11 @@ export async function readAiMonth({
     );
 
   const costUsd = row?.usd ?? 0;
-  const paidUsd = planId ? ((await readPaid([planId])).get(planId)?.paidUsd ?? null) : null;
+
+  const paidUsd = planId
+    ? ((await readPaid({ now, planIds: [planId] })).get(planId)?.paidUsd ?? null)
+    : null;
+
   return { costUsd, isHigh: paidUsd !== null && costUsd > paidUsd * TOLD_FROM_SHARE, paidUsd };
 }
 
@@ -101,7 +108,7 @@ export async function tellCostlySchools(now: Date): Promise<void> {
     .where(matching.schoolAiDays({ day: { gte: from, lt: to }, payer: "contract" }))
     .groupBy(tables.schoolAiDays.planId);
 
-  const plans = await readPaid(spent.map(({ planId }) => planId));
+  const plans = await readPaid({ now, planIds: spent.map(({ planId }) => planId) });
   const month = toIsoDay(from).slice(0, MONTH);
 
   for (const { planId, usd: sumUsd } of spent) {

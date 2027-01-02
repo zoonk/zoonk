@@ -1,5 +1,6 @@
 import "server-only";
-import { type OwnFile, toOwnFileResponse } from "../../files/read-own-file";
+import { toPrivateFileResponse } from "../../files/private-file-response";
+import { type OwnFile } from "../../files/read-own-file";
 
 /** A file somebody sent to a school, or null. What a browser shouldn't simply show is saved instead. */
 export async function showSchoolFile({
@@ -19,7 +20,7 @@ export async function showSchoolFile({
     return null;
   }
 
-  const response = await toOwnFileResponse({ file, range: headers.get("range") });
+  const response = await toPrivateFileResponse({ file, range: headers.get("range") });
 
   if (file.status === "ready" && !shown.test(file.contentType)) {
     const name = savedAs === undefined ? "" : `; filename="${savedAs}"`;

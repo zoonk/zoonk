@@ -338,7 +338,6 @@
     "./contracts/contract-terms": "./src/contracts/contract-terms.ts",
     "./contracts/give-contract": "./src/contracts/give-contract.ts",
     "./contracts/plan-changes": "./src/contracts/plan-changes.ts",
-    "./contracts/shown-contract": "./src/contracts/shown-contract.ts",
     "./courses/count-catalog-courses": "./src/courses/count-catalog-courses.ts",
     "./courses/course-landing-page": "./src/courses/course-landing-page.ts",
     "./courses/get-course-by-slug": "./src/courses/get-course-by-slug.ts",

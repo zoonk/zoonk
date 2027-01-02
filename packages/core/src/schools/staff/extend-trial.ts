@@ -1,14 +1,17 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { addIsoDays, getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { db } from "@zoonk/db";
+import { addDays, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
-import { claimPlanDays } from "../../contracts/claim-plan-days";
-import { toMoments } from "../../contracts/plan-days";
+import { getStart } from "../../contracts/contract";
+import { readContracts } from "../../contracts/read-contracts";
+import { lengthenTrial } from "../../contracts/trials";
 import { type StaffSessionRefusal } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
+import { claimPlanDays } from "../plans/find-plans";
 import { findSigner } from "./give-school-plan";
 
 /** Longer than this is a plan, and somebody agrees on one. */
@@ -52,75 +55,49 @@ export async function extendTrial({
 
   return db.transaction(async (tx) => {
     const { timeZone } = family;
-    const today = getIsoDay({ now: new Date(), timeZone });
+    const now = new Date();
+    const today = getDateInTimeZone({ date: now, timeZone });
 
-    const trial = await tx.query.organizationContracts.findFirst({
-      columns: { endsOn: true, startsOn: true, subscriptionId: true },
-      where: {
-        id: contractId,
-        organizationId: schoolId,
-        price: { isNull: true },
-        product: "schools",
-        state: "agreed",
-      },
+    const contracts = await readContracts({
+      db: tx,
+      now,
+      organizationIds: [schoolId],
+      product: "schools",
     });
 
-    if (!trial?.startsOn || !trial.endsOn || !trial.subscriptionId) {
+    const trial = contracts.find(
+      ({ id, price, state }) => id === contractId && price === null && state === "agreed",
+    );
+
+    const startsAt = trial && getStart(trial);
+
+    if (!startsAt || !trial.stopsOn) {
       return { status: "notFound" };
     }
 
-    const { subscriptionId } = trial;
-    const before = toIsoDay(trial.endsOn);
+    const endsOn = parseIsoDay(lastDay);
 
-    if (
-      lastDay <= before ||
-      lastDay < today ||
-      lastDay > addIsoDays({ day: today, days: MOST_DAYS })
-    ) {
+    if (endsOn <= trial.stopsOn || endsOn < today || endsOn > addDays(today, MOST_DAYS)) {
       return { status: "invalid" };
     }
 
-    const { endsAt, startsAt } = toMoments({
-      endsOn: lastDay,
-      startsOn: toIsoDay(trial.startsOn),
-      timeZone,
-    });
-
     const onThoseDays = await claimPlanDays({
-      asked: { coveredIds: [], endsAt, referenceId: schoolId, startsAt },
+      asked: {
+        endsAt: getStartOfLocalDay({ localDate: addDays(endsOn, 1), timeZone }),
+        schoolId,
+        startsAt,
+      },
       family,
-      product: "schools",
+      now,
       tx,
     });
 
-    if (onThoseDays.some(({ id }) => id !== subscriptionId)) {
+    if (onThoseDays.some(({ id }) => id !== trial.subscriptionId)) {
       return { status: "invalid" };
     }
 
-    foundRow(
-      await tx
-        .update(tables.organizationContracts)
-        .set({
-          agreedEndsOn: null,
-          endedAt: null,
-          endedById: null,
-          endedWhy: null,
-          endsOn: parseIsoDay(lastDay),
-          // Our team knows it's another school, so it has an amount of its own from here on.
-          spendsFromId: null,
-        })
-        .where(eq(tables.organizationContracts.id, contractId))
-        .returning({ id: tables.organizationContracts.id }),
-    );
-
-    foundRow(
-      await tx
-        .update(tables.subscriptions)
-        .set({ canceledAt: null, periodEnd: endsAt })
-        .where(eq(tables.subscriptions.id, subscriptionId))
-        .returning({ id: tables.subscriptions.id }),
-    );
-
+    // Our team knows it's another school, so it has an amount of its own from here on.
+    await lengthenTrial(tx, { contractId, endsOn });
     return { status: "done" };
   });
 }

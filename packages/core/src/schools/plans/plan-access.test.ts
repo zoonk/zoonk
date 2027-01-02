@@ -95,6 +95,7 @@ describe("a school's plan", () => {
         amount: 100n,
         contractId: contract.id,
         dueOn: new Date(Date.now() - 60 * MS_PER_DAY),
+        kind: "agreed",
       });
 
     const teacher = { changed: "ready", played: "notFound", seen: "ready" };

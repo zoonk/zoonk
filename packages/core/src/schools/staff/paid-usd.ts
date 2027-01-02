@@ -1,6 +1,7 @@
 import { type Subscription } from "@zoonk/db";
 import { getMinorDigits } from "@zoonk/utils/currency";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { type Contract } from "../../contracts/contract";
 import { toUsd } from "../../contracts/to-usd";
 import { type PriceTable, findPrices, getPriceCurrency, quoteMonth } from "../billing/prices";
 import { isSchoolPlanName } from "../plans/school-plan";
@@ -12,14 +13,7 @@ function countMonths({ endsOn, startsOn }: { endsOn: Date; startsOn: Date }): nu
 }
 
 type Paid = Pick<Subscription, "plan" | "provider" | "seats"> & {
-  contract: {
-    currency: string | null;
-    endsOn: Date | null;
-    people: number | null;
-    price: bigint | null;
-    priceUnit: "everyone" | "personMonth";
-    startsOn: Date | null;
-  } | null;
+  contract: Pick<Contract, "currency" | "endsOn" | "price" | "startsOn"> | null;
 };
 
 /** One paid by card, at what the plan costs now: a school that subscribed before a price changed pays a little else. */
@@ -62,20 +56,13 @@ export function getPaidUsd({
     return null;
   }
 
-  const { currency, endsOn, people, price, priceUnit, startsOn } = contract;
+  const { currency, endsOn, price, startsOn } = contract;
 
   const { maximumFractionDigits = 2 } = new Intl.NumberFormat("en", {
     currency,
     style: "currency",
   }).resolvedOptions();
 
-  const whole = Number(price) / 10 ** maximumFractionDigits;
-
-  return toUsd({
-    amount:
-      priceUnit === "personMonth"
-        ? whole * (people ?? 0)
-        : whole / countMonths({ endsOn, startsOn }),
-    currency,
-  });
+  const whole = price / 10 ** maximumFractionDigits;
+  return toUsd({ amount: whole / countMonths({ endsOn, startsOn }), currency });
 }

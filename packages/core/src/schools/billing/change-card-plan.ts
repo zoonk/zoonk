@@ -1,8 +1,8 @@
 import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { db } from "@zoonk/db";
-import { getPortalConfigurationId } from "../../brands/billing/open-portal";
-import { findPlan } from "../../contracts/find-plans";
+import { getPortalConfigurationId } from "../../brands/billing/_utils/portal-configuration";
+import { findPlan } from "../plans/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { readCardPlan, toMetadata } from "./card-plan";
@@ -23,7 +23,7 @@ const EVERY_LESSON: SchoolPlanName = "schoolAndLessons";
 /** The plan it has now, when that's its own card's, read fresh. A bill that waits is none yet. */
 export async function findRunning(schoolId: string): Promise<SavedCardPlan | null> {
   const holder = { id: schoolId, lenderId: null };
-  const { current } = await findPlan({ holder, now: new Date(), product: "schools" });
+  const { current } = await findPlan({ holder, now: new Date() });
 
   const row = current && (await db.query.subscriptions.findFirst({ where: { id: current.id } }));
   const saved = row?.stripeSubscriptionId ? await saveCardPlan(row.stripeSubscriptionId) : null;

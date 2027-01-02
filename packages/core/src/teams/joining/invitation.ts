@@ -208,11 +208,7 @@ async function findAccount({
     return null;
   }
 
-  const sessionId = await signInProvenEmail({ email, headers: await headers() });
-
-  const { userId } = foundRow(
-    await db.query.sessions.findFirst({ columns: { userId: true }, where: { id: sessionId } }),
-  );
+  const { userId } = await signInProvenEmail({ email, headers: await headers() });
 
   await db
     .update(tables.users)

@@ -1,5 +1,7 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
+import { readContracts } from "../../contracts/read-contracts";
+import { isOwnTrial } from "../../contracts/trials";
 import {
   type OfficialTown,
   guessTowns,
@@ -7,7 +9,6 @@ import {
   matchTowns,
   toCountry,
 } from "../official-schools/official-towns";
-import { OWN_TRIAL } from "./own-trial";
 import { type LineState, readTownLine } from "./town-line";
 
 /**
@@ -146,9 +147,10 @@ export async function readAround(townId: string) {
         },
       },
     }),
-    db.query.organizationContracts.findMany({
-      columns: { organizationId: true },
-      where: { ...OWN_TRIAL, organizationId: { in: schools.map(({ id }) => id) } },
+    readContracts({
+      now: new Date(),
+      organizationIds: schools.map(({ id }) => id),
+      product: "schools",
     }),
   ]);
 
@@ -156,7 +158,9 @@ export async function readAround(townId: string) {
     accounts,
     asks,
     /** Its people are gone, and it had some: a trial starts with the first of them. */
-    begunIds: new Set(contracts.map(({ organizationId }) => organizationId)),
+    begunIds: new Set(
+      contracts.filter((one) => isOwnTrial(one)).map(({ organizationId }) => organizationId),
+    ),
     hasAgreement: agreement !== undefined,
     schools,
   };

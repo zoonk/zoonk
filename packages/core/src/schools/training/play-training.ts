@@ -146,16 +146,16 @@ export const keepTrainingPlace = defineSchoolChange({
   name: "keepTrainingPlace",
   needsLessons: true,
   output: moved,
-  run: async ({ actor: { personId }, db, loaded: steps }, { lessonId, place, runId, version }) => {
+  run: async ({ actor: { personId }, db, loaded: rows }, { lessonId, place, runId, version }) => {
     const held = await holdTraining({ db, id: runId, personId });
     const isThis = held?.lesson.id === lessonId && held.lesson.version === version;
 
     const next =
       isThis && held.isOpen
         ? advanceLessonPlace({
+            ...rows,
             place,
             places: held.sitting.place ? [held.sitting.place] : [],
-            steps,
           })
         : null;
 

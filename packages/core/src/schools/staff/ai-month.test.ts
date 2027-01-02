@@ -10,13 +10,7 @@ vi.mock("@zoonk/mailer", () => ({ sendEmail: vi.fn() }));
 
 const YEAR = { endsOn: new Date("2026-12-31"), startsOn: new Date("2026-01-01") };
 
-const CONTRACT = {
-  ...YEAR,
-  currency: "USD",
-  people: 200,
-  price: 120_000n,
-  priceUnit: "everyone",
-} as const;
+const CONTRACT = { ...YEAR, currency: "USD", price: 120_000 } as const;
 
 const PRICES = {
   cop: { currency: "cop", school: 100_000, schoolAndLessons: 685_400 },
@@ -36,12 +30,11 @@ const byContract = (contract: Partial<Parameters<typeof getPaidUsd>[0]["plan"]["
   });
 
 describe("what a school pays in a month", () => {
-  it("reads a contract by its months, and one by person by its people", () => {
+  it("reads a contract by the months it was agreed for", () => {
     expect(byContract({})).toBe(100);
-    expect(byContract({ price: 150n, priceUnit: "personMonth" })).toBe(300);
     expect(byContract({ price: null })).toBeNull();
     // Yen have no cents.
-    expect(byContract({ currency: "JPY", price: 194_400n })).toBeCloseTo(100);
+    expect(byContract({ currency: "JPY", price: 194_400 })).toBeCloseTo(100);
   });
 
   it("reads a card's by the students it paid for, in its country's money", () => {

@@ -198,10 +198,10 @@ export const keepLessonPlace = defineSchoolChange({
   name: "keepLessonPlace",
   needsLessons: true,
   output: movedSchema,
-  run: async ({ db, loaded: steps }, { place, workId, ...given }) => ({
+  run: async ({ db, loaded: rows }, { place, workId, ...given }) => ({
     after: {},
     before: null,
-    output: await saveLessonPlace({ db, given, place, steps, workId }),
+    output: await saveLessonPlace({ db, given, place, rows, workId }),
   }),
   target: ({ workId }) => ({ work: workId }),
 });

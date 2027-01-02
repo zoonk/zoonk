@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dayAgo } from "../_test-utils/plan-end";
 import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
@@ -63,17 +63,14 @@ async function addSchoolWithPeople({
 const removeAccount = (id: string) => db.delete(tables.users).where(eq(tables.users.id, id));
 
 const listPlans = (referenceId: string) =>
-  db.query.subscriptions.findMany({ orderBy: { periodStart: "asc" }, where: { referenceId } });
+  db.query.subscriptions.findMany({ orderBy: { id: "asc" }, where: { referenceId } });
 
 /** As if its plan's last day had been this many days ago. */
 const endPlansOf = (referenceId: string, daysAgo: number) =>
   db
-    .update(tables.subscriptions)
-    .set({
-      periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY),
-      periodStart: new Date(Date.now() - (daysAgo + 30) * MS_PER_DAY),
-    })
-    .where(matching.subscriptions({ referenceId }));
+    .update(tables.organizationContracts)
+    .set({ endsOn: dayAgo(daysAgo), startsOn: dayAgo(daysAgo + 29) })
+    .where(eq(tables.organizationContracts.organizationId, referenceId));
 
 describe("what a town never holds of a school, nor a school of a town", () => {
   beforeEach(() => resetMail());

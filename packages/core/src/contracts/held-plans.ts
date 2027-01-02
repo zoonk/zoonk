@@ -23,27 +23,32 @@ function listHeldContracts(contracts: readonly Contract[]): HeldPlan[] {
   const standing = contracts.filter(({ state }) => state === "agreed");
 
   return standing.flatMap((contract) => {
-    const { coveredIds, organizationId, plan, stage, startsOn, subscriptionId } = contract;
+    const { coveredIds, organizationId, plan, stage, startsOn, stopsOn, subscriptionId } = contract;
 
-    return organizationId && plan && startsOn && subscriptionId
-      ? [
-          {
-            coveredIds,
-            id: subscriptionId,
-            isCard: false,
-            isUpcoming: stage === "upcoming",
-            lastDay: findOwnEnd(contract),
-            plan,
-            referenceId: organizationId,
-            replacedBy: standing.flatMap((other) =>
-              other.replacesIds.includes(subscriptionId) && other.startsOn && other.subscriptionId
-                ? [{ id: other.subscriptionId, startsOn: other.startsOn }]
-                : [],
-            ),
-            startsOn,
-          },
-        ]
-      : [];
+    if (!organizationId || !plan || !startsOn || !subscriptionId) {
+      return [];
+    }
+
+    const replacedBy = standing.flatMap((other) =>
+      other.replacesIds.includes(subscriptionId) && other.startsOn && other.subscriptionId
+        ? [{ id: other.subscriptionId, startsOn: other.startsOn }]
+        : [],
+    );
+
+    return [
+      {
+        coveredIds,
+        id: subscriptionId,
+        isCard: false,
+        isUpcoming: stage === "upcoming",
+        // One that only a contract of somebody outside this family replaced stays over.
+        lastDay: replacedBy.length > 0 ? findOwnEnd(contract) : stopsOn,
+        plan,
+        referenceId: organizationId,
+        replacedBy,
+        startsOn,
+      },
+    ];
   });
 }
 

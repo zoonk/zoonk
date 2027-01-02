@@ -8,7 +8,8 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
-import { endPlan } from "../_test-utils/plan-end";
+import { contractFixture } from "../../_test-utils/contract-fixture";
+import { dayAgo, endPlan } from "../_test-utils/plan-end";
 import { type SchoolWorld, type WorldPlace, makeSchoolWorld } from "../_test-utils/school-world";
 import { startCase } from "../absences/hold-absence";
 import { type SchoolsDb } from "../access/in-schools";
@@ -1083,16 +1084,13 @@ describe("records whose time is over", () => {
 
     const later = new Date(Date.now() + 15 * MS_PER_DAY);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: new Date(Date.now() + 400 * MS_PER_DAY),
-        periodStart: new Date(Date.now() + 40 * MS_PER_DAY),
-        plan: "school",
-        provider: "zoonk",
-        referenceId: world.townId,
-        status: "active",
-      });
+    await contractFixture({
+      endsOn: dayAgo(-400),
+      organizationId: world.townId,
+      price: 120_000n,
+      product: "schools",
+      startsOn: dayAgo(-40),
+    });
 
     await expect(deleteClosedSchool(schoolId, { now: later })).resolves.toBe("stays");
 

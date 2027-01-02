@@ -4,6 +4,7 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import sharp from "sharp";
 import { beforeEach, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { payFor } from "../_test-utils/plan-end";
 import { ANA, BO, DEE, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
 import { toOptions } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -340,10 +341,7 @@ describe("a test answered with cards", () => {
 
     await expect(read()).resolves.toMatchObject({ way: "screens" });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ plan: "school", status: "active" })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+    await payFor(school.schoolId, "school");
 
     await ready(changeSchool(giveTest, { assignmentId, when: null }));
 
@@ -357,10 +355,7 @@ describe("a test answered with cards", () => {
   it("is asked in a school without our lessons, where a room of our own questions isn't there", async () => {
     const assignmentId = await school.give([{ kind: "way", way: "cards" }]);
 
-    await db
-      .update(tables.subscriptions)
-      .set({ plan: "school", status: "active" })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+    await payFor(school.schoolId, "school");
 
     const room = await ready(getTestRoom(assignmentId));
     const [first] = room.set?.questions ?? [];

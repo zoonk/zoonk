@@ -4,8 +4,7 @@ import { SCHOOL_KIND } from "@zoonk/auth/stripe/company-events";
 import { getTranslation } from "@zoonk/auth/translations/get-translations";
 import { db, foundRow, sql } from "@zoonk/db";
 import { ensureCompanyCustomer } from "../../brands/billing/_utils/company-customer";
-import { findPlan } from "../../contracts/find-plans";
-import { type HeldPlan } from "../../contracts/plan-days";
+import { type HeldPlan, findPlan } from "../plans/find-plans";
 import { type SchoolPlanName } from "../plans/school-plan";
 import { getSchoolsApp } from "../schools-app";
 import { countBilled, toMetadata } from "./card-plan";
@@ -75,10 +74,9 @@ export async function openCheckout({
   const { current: now, next } = await findPlan({
     holder: { id: schoolId, lenderId: school.parentId },
     now: new Date(),
-    product: "schools",
   });
 
-  const isOwnTrial = now?.isTrial && now.provider === "zoonk" && now.referenceId === schoolId;
+  const isOwnTrial = now?.isTrial && !now.isCard && now.referenceId === schoolId;
 
   // One agreed for later would only give the money back.
   if (next || (now && !isOwnTrial)) {

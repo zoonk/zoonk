@@ -4,9 +4,10 @@ import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
-import { NO_PLANS, findPlans } from "../../contracts/find-plans";
+import { readEveryContract } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { ADMISSION_TO_CHECK } from "../alone/open-admission";
+import { NO_PLANS, findPlans } from "../plans/find-plans";
 import {
   type SchoolCustomer,
   type StoredCustomer,
@@ -63,18 +64,10 @@ function toStored({ confirmedAt, officialSchool, ...school }: FoundSchool): Stor
 /** Every school and network with a plan, a trial or a question, and by name the ones with none. */
 const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> => {
   await io();
+  const now = new Date();
 
   const [contracts, cards, waiting, joins, admissions] = await Promise.all([
-    db.query.organizationContracts.findMany({
-      where: { product: "schools", state: { ne: "declined" } },
-      with: {
-        payments: {
-          columns: { amount: true, dueOn: true, paidOn: true },
-          where: { paidOn: { isNull: true } },
-        },
-        subscription: { columns: { plan: true } },
-      },
-    }),
+    readEveryContract({ now, product: "schools" }),
     db.query.subscriptions.findMany({
       columns: { id: true, periodEnd: true, referenceId: true },
       where: { plan: { in: [...CONTRACT_PLANS.schools] }, provider: "stripe" },
@@ -92,7 +85,9 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
   ]);
 
   const signers = [
-    ...contracts.flatMap(({ organizationId }) => organizationId ?? []),
+    ...contracts.flatMap(({ organizationId, stage }) =>
+      organizationId && stage !== "declined" ? [organizationId] : [],
+    ),
     ...cards.map(({ referenceId }) => referenceId),
     ...[...waiting.map(({ school }) => school), ...joins].map(({ id, parentId }) => parentId ?? id),
     ...admissions.map(({ schoolId }) => schoolId),
@@ -109,10 +104,9 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
       : [],
   ]);
 
-  const now = new Date();
   const schools = [...known, ...withoutPlan];
   const holders = schools.map(({ id, parentId }) => ({ id, lenderId: parentId }));
-  const plans = await findPlans({ holders, now, product: "schools" });
+  const plans = await findPlans({ holders, now });
 
   const customers = schools.map((school) =>
     toCustomer({
@@ -124,7 +118,10 @@ const readCustomers = cache(async (search?: string): Promise<SchoolCustomer[]> =
     }),
   );
 
-  const requests = contracts.filter(({ organizationId }) => organizationId === null);
+  const requests = contracts.filter(
+    ({ organizationId, stage }) => organizationId === null && stage === "asked",
+  );
+
   return [...requests.map((contract) => toRequest(contract)), ...customers];
 });
 

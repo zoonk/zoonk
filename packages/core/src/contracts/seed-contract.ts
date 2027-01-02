@@ -1,39 +1,40 @@
 import "server-only";
-import { db, tables } from "@zoonk/db";
+import { type ContractProduct, type OrganizationContract, db, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
-import { type ContractFacts, type ContractPrice } from "../../contracts/contract-terms";
-import { listPayments } from "../../contracts/payment-days";
-import { toMoments } from "../../contracts/plan-days";
-import { type SchoolPlanName } from "../plans/school-plan";
+import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
+import { type ContractFacts, type ContractPlan, type ContractTerms } from "./contract-terms";
+import { listInstallments } from "./payment-days";
+
+const A_USUAL_SCHOOL = 500;
+
+export type SeededPrice = NonNullable<ContractTerms["price"]>;
 
 export type SeededContract = Partial<ContractFacts> & {
   endsOn: string;
   /** Payments due before this day were made. */
   paidUntil?: string;
   people?: number;
-  plan: SchoolPlanName;
-  price?: ContractPrice;
+  plan: ContractPlan;
+  price?: SeededPrice;
   startsOn: string;
 };
 
 /** What our team would have given in Admin. Seeds and tests only. */
-export async function writeContract({
-  contract: { endsOn, paidUntil = "", people = 500, plan, price, startsOn, ...facts },
+export async function seedContract({
+  contract: { endsOn, paidUntil = "", people = A_USUAL_SCHOOL, plan, price, startsOn, ...facts },
   ids: { contractId, organizationId, subscriptionId },
+  product,
   timeZone,
 }: {
   contract: SeededContract;
   ids: { contractId: string; organizationId: string; subscriptionId: string };
+  product: ContractProduct;
   timeZone: string;
 }): Promise<void> {
-  const { endsAt, startsAt } = toMoments({ endsOn, startsOn, timeZone });
-
   await db
     .insert(tables.subscriptions)
     .values({
       id: subscriptionId,
-      periodEnd: endsAt,
-      periodStart: startsAt,
       plan,
       provider: "zoonk",
       referenceId: organizationId,
@@ -47,14 +48,14 @@ export async function writeContract({
       ...facts,
       currency: price?.currency,
       endsOn: parseIsoDay(endsOn),
-      givenAt: startsAt,
+      givenAt: getStartOfLocalDay({ localDate: parseIsoDay(startsOn), timeZone }),
       id: contractId,
       organizationId,
       payEveryMonths: price?.payEveryMonths,
       payHow: price?.payHow,
       people,
       price: price && BigInt(price.amount),
-      product: "schools",
+      product,
       startsOn: parseIsoDay(startsOn),
       state: "agreed",
       subscriptionId,
@@ -67,11 +68,12 @@ export async function writeContract({
     return;
   }
 
-  const payments = listPayments({ endsOn, people, plan, price: price ?? null, startsOn }).map(
+  const payments = listInstallments({ endsOn, price: price ?? null, startsOn }).map(
     ({ amount, dueOn }) => ({
-      amount: amount === null ? null : BigInt(amount),
+      amount: BigInt(amount),
       contractId,
       dueOn: parseIsoDay(dueOn),
+      kind: "agreed" as const,
       paidOn: dueOn < paidUntil ? parseIsoDay(dueOn) : null,
     }),
   );
@@ -79,4 +81,21 @@ export async function writeContract({
   if (payments.length > 0) {
     await db.insert(tables.contractPayments).values(payments).onConflictDoNothing();
   }
+}
+
+/** Somebody who asked to talk, before we had anybody of that name. */
+export async function seedRequest(
+  request: Pick<
+    OrganizationContract,
+    | "askedFor"
+    | "contactEmail"
+    | "contactName"
+    | "contactPhone"
+    | "contactRole"
+    | "createdAt"
+    | "id"
+    | "product"
+  >,
+): Promise<void> {
+  await db.insert(tables.organizationContracts).values(request).onConflictDoNothing();
 }

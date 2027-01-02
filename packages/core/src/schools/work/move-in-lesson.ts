@@ -18,14 +18,14 @@ export async function saveLessonPlace({
   db,
   given,
   place,
-  steps,
+  rows,
   workId,
 }: {
   db: WorkDb;
-  /** The lesson and version `steps` were read from. */
+  /** The lesson and version `rows` were read from. */
   given: { lessonId: string; version: number };
   place: LessonPlace;
-  steps: Awaited<ReturnType<typeof loadGivenRows>>;
+  rows: Awaited<ReturnType<typeof loadGivenRows>>;
   workId: string;
 }): Promise<MoveOutcome> {
   const held = await holdGivenLesson(db, { given, workId });
@@ -38,7 +38,7 @@ export async function saveLessonPlace({
 
   const next =
     held.work.state === "started"
-      ? advanceLessonPlace({ place, places: sitting.place ? [sitting.place] : [], steps })
+      ? advanceLessonPlace({ ...rows, place, places: sitting.place ? [sitting.place] : [] })
       : null;
 
   if (!next) {

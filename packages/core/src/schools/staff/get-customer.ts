@@ -1,23 +1,20 @@
 import "server-only";
-import { type OrganizationContract, asc, db, desc, sql } from "@zoonk/db";
-import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { type School, asc, db, sql } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
-import { pickContract } from "../../contracts/contract-needs";
-import { findPlan, readHeldPlans } from "../../contracts/find-plans";
-import { SHOWN_CONTRACT_FIELDS, toShownContract } from "../../contracts/shown-contract";
+import { type Contract, getLastDays } from "../../contracts/contract";
+import { readHeldPlans } from "../../contracts/held-plans";
+import { type PlanFamily } from "../../contracts/plan-changes";
+import { readContracts, readRequest } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
+import { type HeldPlan, findPlan } from "../plans/find-plans";
 import { readLeaders } from "../roles/leaders";
 import { readAiMonth } from "./ai-month";
-import { sumStudents } from "./customer-row";
+import { findCurrentContract, sumStudents } from "./customer-row";
 import { readMonthlyUse } from "./monthly-use";
 import { readAdmissions } from "./read-admissions";
-
-function findRequest(id: string) {
-  return db.query.organizationContracts
-    .findFirst({ ...SHOWN_CONTRACT_FIELDS, where: { id, product: "schools" } })
-    .then((row) => row ?? null);
-}
 
 /** The names of our team in a customer's history. */
 async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<string, string>> {
@@ -29,11 +26,11 @@ async function readStaffNames(ids: readonly (string | null)[]): Promise<Record<s
   return Object.fromEntries(users.map(({ id, name }) => [id, name]));
 }
 
-function listStaffIds(contracts: readonly OrganizationContract[]): (string | null)[] {
+function listStaffIds(contracts: readonly Contract[]): (string | null)[] {
   return contracts.flatMap(({ endedById, givenById }) => [endedById, givenById]);
 }
 
-async function readSchool(id: string) {
+async function readSchool(id: string, now: Date) {
   const [school, contracts] = await Promise.all([
     db.query.schools.findFirst({
       columns: { settings: false },
@@ -49,15 +46,13 @@ async function readSchool(id: string) {
         },
       },
     }),
-    db.query.organizationContracts.findMany({
-      ...SHOWN_CONTRACT_FIELDS,
-      orderBy: (row) => [desc(row.startsOn), desc(row.createdAt)],
-      where: { organizationId: id, product: "schools" },
-    }),
+    readContracts({ now, organizationIds: [id], product: "schools" }),
   ]);
 
   return school && { contracts, school };
 }
+
+type Zoned = Pick<School, "id" | "kind" | "timeZone">;
 
 type StoredSchool = NonNullable<Awaited<ReturnType<typeof readSchool>>>["school"];
 
@@ -107,17 +102,17 @@ export async function getSchoolCustomer(id: string) {
     return staff;
   }
 
-  const found = isUuid(id) ? await readSchool(id) : null;
+  await io();
+  const now = new Date();
+  const found = isUuid(id) ? await readSchool(id, now) : null;
 
   if (!found) {
     return { status: "notFound" as const };
   }
 
-  await io();
   const { contracts, school } = found;
   const { officialSchool, parent, schools } = school;
-  const now = new Date();
-  const today = getIsoDay({ now, timeZone: school.timeZone });
+  const today = getDateInTimeZone({ date: now, timeZone: school.timeZone });
   const inside = school.kind === "network" ? schools : [school];
 
   const names = await readStaffNames([
@@ -127,12 +122,14 @@ export async function getSchoolCustomer(id: string) {
   ]);
 
   const holder = { id: school.id, lenderId: parent?.id ?? null };
+  const known = [school, ...schools, ...(parent ? [parent] : [])];
+  const family = { headId: parent?.id ?? school.id, memberIds: known.map((one) => one.id) };
 
   const [plan, joins, leaders, plans, admissions] = await Promise.all([
-    findPlan({ holder, now, product: "schools" }),
+    findPlan({ holder, now }),
     readJoins([school, ...schools]),
     readLeaders([school.id, ...schools.map((one) => one.id)]),
-    readPlans({ parent, school }),
+    readPlans({ family, known, now, school }),
     school.kind === "solo" ? readAdmissions(school) : [],
   ]);
 
@@ -140,13 +137,18 @@ export async function getSchoolCustomer(id: string) {
     /** What a teacher alone asked, the last one first. */
     admissions,
     agreements: [school, ...schools].flatMap((one) => toAgreements(one)),
-    contracts: contracts.map((contract) => toShownContract(contract, today)),
+    contracts: contracts.map((contract) => ({
+      ...contract,
+      lastDays: getLastDays(contract, today),
+    })),
     /** The contract the page is about. Null while a card or its network's plan runs. */
-    currentId: pickContract(contracts, plan)?.id ?? null,
-    currentPlanId: plan.current?.id ?? null,
+    currentId: findCurrentContract(contracts, plan)?.id ?? null,
+    family,
     joins,
     leaders,
     names,
+    /** What it has now, by contract, by card or from its network. */
+    plan: plan.current && toShownPlan(plan.current, school),
     plans,
     school: {
       color: school.color,
@@ -168,46 +170,45 @@ export async function getSchoolCustomer(id: string) {
     status: "ready" as const,
     students: sumStudents(inside),
     studentsCovered: sumStudents(inside, plan.current?.coveredIds),
-    today,
+    today: toIsoDay(today),
   };
 }
 
-/**
- * Every plan a new one for this customer could meet: its own, its schools' and what its network lends it.
- * Days are the customer's own.
- */
+function toShownPlan({ endsAt, isCard, plan, referenceId }: HeldPlan, school: Zoned) {
+  const { id, timeZone } = school;
+
+  return {
+    endsOn: endsAt && getDateInTimeZone({ date: new Date(endsAt.getTime() - 1), timeZone }),
+    isCard,
+    isLent: referenceId !== id,
+    plan,
+  };
+}
+
+/** Every plan a new one for this customer could meet: its own, its schools' and what its network lends it. */
 async function readPlans({
-  parent,
+  family,
+  known,
+  now,
   school,
 }: {
-  parent: { id: string; name: string } | null;
-  school: { id: string; name: string; schools: { id: string; name: string }[]; timeZone: string };
+  family: PlanFamily;
+  known: readonly { id: string; name: string }[];
+  now: Date;
+  school: Zoned;
 }) {
-  const { id, schools, timeZone } = school;
-  const known = [school, ...schools, ...(parent ? [parent] : [])];
-
-  const plans = await readHeldPlans({
-    organizationIds: known.map((one) => one.id),
-    product: "schools",
-  });
+  const plans = await readHeldPlans({ db, family, now, product: "schools" });
+  const names = new Map(known.map(({ id, name }) => [id, name]));
 
   return plans
     .filter(
       ({ coveredIds, referenceId }) =>
-        referenceId !== parent?.id || coveredIds.length === 0 || coveredIds.includes(id),
+        referenceId === school.id ||
+        school.kind === "network" ||
+        coveredIds.length === 0 ||
+        coveredIds.includes(school.id),
     )
-    .map(({ coveredIds, endsAt, id: planId, plan, provider, referenceId, startsAt }) => ({
-      /** Empty for all of theirs. */
-      covers: referenceId !== id && referenceId !== parent?.id ? [referenceId] : coveredIds,
-      endsOn: endsAt && getIsoDay({ now: new Date(endsAt.getTime() - 1), timeZone }),
-      id: planId,
-      isCard: provider !== "zoonk",
-      isLent: referenceId === parent?.id,
-      isOwn: referenceId === id,
-      plan,
-      signer: known.find((one) => one.id === referenceId)?.name ?? "",
-      startsOn: getIsoDay({ now: startsAt, timeZone }),
-    }));
+    .map((plan) => ({ ...plan, signer: names.get(plan.referenceId) ?? "" }));
 }
 
 export type SchoolCustomerDetail = Extract<
@@ -223,17 +224,21 @@ export async function getContractRequest(id: string) {
     return staff;
   }
 
-  const request = isUuid(id) ? await findRequest(id) : null;
+  await io();
+
+  const request = isUuid(id)
+    ? await readRequest(id, { now: new Date(), product: "schools" })
+    : null;
 
   if (!request) {
     return { status: "notFound" as const };
   }
 
-  const { createdAt, organizationId, state } = request;
+  const { organizationId, state } = request;
 
   return organizationId
     ? { isWaiting: state === "asked", organizationId, status: "opened" as const }
-    : { request: toShownContract(request, toIsoDay(createdAt)), status: "ready" as const };
+    : { request, status: "ready" as const };
 }
 
 /** What each of a customer's schools did, month by month, and what its own AI cost, shared content left out. */
@@ -269,11 +274,7 @@ export async function getCustomerUse({ id, months }: { id: string; months: numbe
     with: { parent: { columns: { id: true } } },
   });
 
-  const { current } = await findPlan({
-    holder: { id, lenderId: holder?.parent?.id ?? null },
-    now,
-    product: "schools",
-  });
+  const { current } = await findPlan({ holder: { id, lenderId: holder?.parent?.id ?? null }, now });
 
   return {
     ai: await readAiMonth({

@@ -1,9 +1,9 @@
 import "server-only";
 import { type School, db, sql, tables } from "@zoonk/db";
-import { findPlans } from "../../contracts/find-plans";
 import { type AiStop, readAiStop } from "../ai/ai-stop";
 import { findAgeAlone } from "../places/age-alone";
 import { findPlace } from "../places/find-place";
+import { findPlans } from "../plans/find-plans";
 import { type SchoolPlan, limitToPlan, toSchoolPlan } from "../plans/school-plan";
 import { type SchoolSettings, readSchoolSettings } from "../schools/school-settings";
 
@@ -87,7 +87,7 @@ async function readFacts(rows: readonly SchoolRow[]): Promise<SchoolFacts[]> {
 
   const now = new Date();
   const holders = rows.map(({ id, parentId }) => ({ id, lenderId: parentId }));
-  const plans = await findPlans({ holders, now, product: "schools" });
+  const plans = await findPlans({ holders, now });
 
   return rows.map((row) =>
     toFacts({

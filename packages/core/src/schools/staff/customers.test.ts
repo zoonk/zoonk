@@ -7,6 +7,7 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { agreed } from "../../_test-utils/agreed-contract";
+import { createFakeStripe } from "../../_test-utils/fake-stripe";
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
@@ -31,6 +32,8 @@ import { inviteSchoolLeaders } from "./invite-leaders";
 import { listSchoolCustomers } from "./list-customers";
 import { openSchoolCustomer } from "./open-customer";
 import { refuseJoin } from "./refuse-join";
+
+vi.mock("@zoonk/auth/stripe/client", () => ({ stripeClient: createFakeStripe().client }));
 
 const TIME_ZONE = "America/Sao_Paulo";
 

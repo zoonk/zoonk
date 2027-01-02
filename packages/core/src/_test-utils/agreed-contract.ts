@@ -19,6 +19,7 @@ export function agreed({ terms, ...input }: Agreed = {}): ContractInput {
     requestId: null,
     stops: [],
     terms: {
+      ai: null,
       endsOn: "2098-01-31",
       people: 900,
       plan: "schoolAndLessons",

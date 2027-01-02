@@ -5,6 +5,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { payFor } from "../_test-utils/plan-end";
 import { writeSchoolCourse } from "../_test-utils/seeded-lesson";
 import { wheelQuestion } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
@@ -307,10 +308,7 @@ describe("a class's board", () => {
 
     await expect(putLesson(first.lesson.id, 40)).resolves.toMatchObject({ status: "ready" });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ plan: "school", status: "active" })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+    await payFor(school.schoolId, "school");
 
     await expect(putLesson(first.lesson.id, 42)).resolves.toMatchObject({ reason: "notThere" });
     await expect(show({ kind: "count" }, 43)).resolves.toMatchObject({ status: "ready" });

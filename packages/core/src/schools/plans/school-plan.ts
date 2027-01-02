@@ -1,8 +1,8 @@
 import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
 import { type ContractPlan } from "../../contracts/contract-terms";
-import { type PlanNow } from "../../contracts/find-plans";
 import { type SchoolAction, type SchoolArea } from "../access/areas";
 import { AI_TOOLS, type SchoolSettings } from "../schools/school-settings";
+import { type PlanNow } from "./find-plans";
 
 /**
  * How long everything goes on after a contract ends, while a school and our team agree on the next one. A trial
@@ -17,6 +17,8 @@ export type SchoolPlanName = ContractPlan<"schools">;
 export type SchoolPlan = {
   /** When it ends or ended. Null for one that renews by itself, or for none. */
   endsAt: Date | null;
+  /** Its trial was over from the start: whoever opened it had their days with another school. */
+  hadNoDays: boolean;
   /** Paid by card or another way Stripe takes, so it renews by itself. */
   isCard: boolean;
   isTrial: boolean;
@@ -41,6 +43,7 @@ const TRIAL_HAS: SchoolPlanName = "schoolAndLessons";
 
 const NO_PLAN: SchoolPlan = {
   endsAt: null,
+  hadNoDays: false,
   isCard: false,
   isTrial: false,
   isUnpaid: false,
@@ -109,11 +112,10 @@ export function toSchoolPlan({
     return { ...NO_PLAN, nextStartsAt };
   }
 
-  const isCard = held.provider === "stripe";
-
   return {
     endsAt: held.endsAt,
-    isCard,
+    hadNoDays: held.hadNoDays,
+    isCard: held.isCard,
     isTrial: held.isTrial,
     isUnpaid: held.isUnpaid && !held.isTrial,
     name: held.isTrial ? TRIAL_HAS : held.plan,
@@ -125,7 +127,7 @@ export function toSchoolPlan({
         : getEndedState({
             endsAt: held.endsAt,
             hasNext: nextStartsAt !== null,
-            isCard,
+            isCard: held.isCard,
             isTrial: held.isTrial,
             now,
             timeZone,

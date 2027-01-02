@@ -1157,6 +1157,7 @@ async function payByCard({ classes, key }: SeededSchool): Promise<void> {
     periodEnd: new Date(Date.now() + 20 * MS_PER_DAY),
     periodStart: new Date(Date.now() - 10 * MS_PER_DAY),
     seats: classes.reduce((sum, one) => sum + one.students.length, 0),
+    startedAt: new Date(Date.now() - 10 * MS_PER_DAY),
   };
 
   await db

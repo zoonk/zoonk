@@ -1,8 +1,8 @@
 import "server-only";
 import { type ContentStage } from "@zoonk/db/enums";
-import { findPlanSize, findSpentTrial } from "../../contracts/find-plans";
 import { type ContentPayment, type ItemPiece } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
+import { findPlanSize, findSpentTrial } from "../plans/plan-amounts";
 import { hasLessons } from "../plans/school-plan";
 import {
   type PlanTerms,
@@ -15,19 +15,17 @@ import {
 type PaidBy = { now: Date; school: Pick<SchoolFacts, "id" | "plan"> };
 
 /** What a school's plan says about new content. Null while it's over, or when its plan has none of ours. */
-export async function findPlanTerms({ school: { id, plan } }: PaidBy): Promise<PlanTerms | null> {
+export async function findPlanTerms({ now, school: { plan } }: PaidBy): Promise<PlanTerms | null> {
   const { name, state } = plan;
   const isTrial = plan.isTrial || plan.isUnpaid;
 
-  const subscriptionId = isTrial
-    ? await findSpentTrial({ ...plan, organizationId: id, product: "schools" })
-    : plan.subscriptionId;
+  const subscriptionId = isTrial ? await findSpentTrial({ now, plan }) : plan.subscriptionId;
 
   if (name === null || !hasLessons(plan) || state !== "active" || !subscriptionId) {
     return null;
   }
 
-  const { cardMonth, contentUsd, students } = await findPlanSize(subscriptionId);
+  const { cardMonth, contentUsd, students } = await findPlanSize({ now, subscriptionId });
 
   return {
     cardMonth: isTrial ? null : cardMonth,

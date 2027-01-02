@@ -4,7 +4,7 @@ import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
-import { endOfPlan, endPlan } from "../_test-utils/plan-end";
+import { dayAgo, endOfPlan, endPlan, payFor } from "../_test-utils/plan-end";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { readSchoolFacts } from "../access/school-facts";
 import { isAiToolOn } from "./ai-tools";
@@ -102,12 +102,7 @@ describe(askForSchool, () => {
 
     await expect(ask(school, 0.1)).resolves.toBeNull();
 
-    await db
-      .update(tables.subscriptions)
-      .set({ status: "active" })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId))
-      .returning()
-      .then(foundRow);
+    await payFor(school.schoolId, "schoolAndLessons");
 
     await expect(ask(school, 5 * TRIAL_USD)).resolves.toBe("said");
     await expect(ask(school, 5 * TRIAL_USD)).resolves.toBe("said");
@@ -167,9 +162,9 @@ describe(askForSchool, () => {
     const startedAt = new Date();
 
     await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: new Date(startedAt.getTime() + 1000) })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+      .update(tables.organizationContracts)
+      .set({ endsOn: dayAgo(0) })
+      .where(eq(tables.organizationContracts.organizationId, school.schoolId));
 
     goTo(
       getIsoDay({ now: new Date(startedAt.getTime() + MS_PER_DAY), timeZone: "America/Chicago" }),

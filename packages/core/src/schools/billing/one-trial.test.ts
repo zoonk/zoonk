@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { dayAgo } from "../_test-utils/plan-end";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
@@ -47,20 +46,11 @@ async function readSpending(schoolId: string) {
   return { ai, content: content && { limits: content.limits, payer: content.payer } };
 }
 
-function endTrial(schoolId: string) {
-  const over = new Date(Date.now() - 3 * MS_PER_DAY);
-
-  return Promise.all([
-    db
-      .update(tables.subscriptions)
-      .set({ periodEnd: over })
-      .where(eq(tables.subscriptions.referenceId, schoolId)),
-    db
-      .update(tables.organizationContracts)
-      .set({ endsOn: parseIsoDay(getIsoDay({ now: over, timeZone: "UTC" })) })
-      .where(eq(tables.organizationContracts.organizationId, schoolId)),
-  ]);
-}
+const endTrial = (schoolId: string) =>
+  db
+    .update(tables.organizationContracts)
+    .set({ endsOn: dayAgo(3) })
+    .where(eq(tables.organizationContracts.organizationId, schoolId));
 
 describe("the one trial of whoever opens schools", () => {
   beforeEach(async () => {

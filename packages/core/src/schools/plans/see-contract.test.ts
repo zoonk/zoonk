@@ -1,7 +1,8 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, describe, expect, it } from "vitest";
 import { keepPrivateBlobsInMemory } from "../../_test-utils/blob-uploads";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool } from "../access/run-school-capability";
 import { getSchoolContractFile } from "./get-contract";
@@ -15,45 +16,25 @@ function dayFromNow(days: number): Date {
 
 /** Gives the first school a contract of its own, beside its town's. */
 async function signOwnContract(schoolId: string) {
-  const { id: subscriptionId } = foundRow(
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: dayFromNow(200),
-        periodStart: dayFromNow(-165),
-        plan: "school",
-        provider: "zoonk",
-        referenceId: schoolId,
-        status: "active",
-      })
-      .returning(),
-  );
+  const { id: contractId } = await contractFixture({
+    endsOn: dayFromNow(199),
+    fileName: "signed.pdf",
+    fileUrl: "contracts/signed.pdf",
+    notes: "They haggle",
+    organizationId: schoolId,
+    people: 400,
+    price: 480_000n,
+    product: "schools",
+    startsOn: dayFromNow(-165),
+  });
 
-  const { id: contractId } = foundRow(
-    await db
-      .insert(tables.organizationContracts)
-      .values({
-        currency: "USD",
-        endsOn: dayFromNow(199),
-        fileName: "signed.pdf",
-        fileUrl: "contracts/signed.pdf",
-        notes: "They haggle",
-        organizationId: schoolId,
-        people: 400,
-        price: 480_000n,
-        product: "schools",
-        startsOn: dayFromNow(-165),
-        state: "agreed",
-        subscriptionId,
-      })
-      .returning(),
-  );
+  const agreed = { amount: 120_000n, contractId, kind: "agreed" } as const;
 
   await db.insert(tables.contractPayments).values([
-    { amount: 120_000n, contractId, dueOn: dayFromNow(-100), paidOn: dayFromNow(-90) },
-    { amount: 120_000n, contractId, dueOn: dayFromNow(-21) },
-    { amount: 120_000n, contractId, dueOn: dayFromNow(70) },
-    { amount: 120_000n, contractId, dueOn: dayFromNow(160) },
+    { ...agreed, dueOn: dayFromNow(-100), paidOn: dayFromNow(-90) },
+    { ...agreed, dueOn: dayFromNow(-21) },
+    { ...agreed, dueOn: dayFromNow(70) },
+    { ...agreed, dueOn: dayFromNow(160) },
   ]);
 
   return { id: contractId };
@@ -118,9 +99,13 @@ describe("a school's contract, as the school sees it", () => {
 
   it("says the last day it works and the last day to take the records, once it's over", async () => {
     await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: new Date("2026-01-01T06:00:00Z"), status: "active" })
-      .where(matching.subscriptions({ referenceId: { in: [world.home.schoolId, world.townId] } }));
+      .update(tables.organizationContracts)
+      .set({ endsOn: new Date("2025-12-31"), price: 480_000n, startsOn: new Date("2025-01-01") })
+      .where(
+        matching.organizationContracts({
+          organizationId: { in: [world.home.schoolId, world.townId] },
+        }),
+      );
 
     const answer = await world.as("principal", () => see(world.home.schoolId));
 

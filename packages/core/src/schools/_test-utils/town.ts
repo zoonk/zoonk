@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { changeSchool } from "../access/run-school-capability";
 import { addRoundTests, changeRound, draftRound } from "../rounds/draft-round";
 import { followRound } from "../rounds/follow-round";
@@ -92,16 +93,12 @@ async function addSchool({
     enrollmentId: (student: SeededName) => seededEnrollmentId(key, student),
     /** It isn't in the town anymore, and has a plan of its own. */
     leave: async () => {
-      await db
-        .insert(tables.subscriptions)
-        .values({
-          periodEnd: new Date("2099-12-31"),
-          periodStart: new Date("2020-01-01"),
-          plan: "schoolAndLessons",
-          provider: "zoonk",
-          referenceId: schoolId,
-          status: "active",
-        });
+      await contractFixture({
+        organizationId: schoolId,
+        plan: "schoolAndLessons",
+        price: 120_000n,
+        product: "schools",
+      });
 
       await db
         .update(tables.schools)

@@ -200,10 +200,7 @@ describe("content schools need", () => {
     const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
     const [run] = await claimRuns({ now: NOW, owed: [work] });
 
-    await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - 1000) })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+    await endPlan([school.schoolId], 1);
 
     await planOn(school, { classSubjectId, day: "2026-10-01", itemId: itemIds[0] ?? "" });
 

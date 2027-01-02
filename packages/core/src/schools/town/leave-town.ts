@@ -2,16 +2,17 @@ import "server-only";
 import { type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { findPlans } from "../../contracts/find-plans";
+import { readContracts } from "../../contracts/read-contracts";
+import { isOwnTrial } from "../../contracts/trials";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { readActorName } from "../access/find-allowed";
 import { besideSchools, setUpNewSchool } from "../access/in-schools";
 import { giveDaysAfterTown } from "../billing/start-trial";
 import { writeElsewhere } from "../history/write-elsewhere";
+import { findPlans } from "../plans/find-plans";
 import { toSchoolPlan } from "../plans/school-plan";
 import { deleteUnopenedSchool } from "../schools/delete-school";
 import { holdTownOf } from "./hold-school";
-import { OWN_TRIAL } from "./own-trial";
 import { readAfterTown } from "./town-plan";
 
 type Pair = { schoolId: string; townId: string };
@@ -23,7 +24,7 @@ type Pair = { schoolId: string; townId: string };
 async function letGo(tx: TransactionClient, { schoolId, townId }: Pair): Promise<void> {
   const now = new Date();
   const holders = [{ id: schoolId, lenderId: townId }];
-  const plans = await findPlans({ db: tx, holders, now, product: "schools" });
+  const plans = await findPlans({ db: tx, holders, now });
 
   const { daysAfterTownAt, timeZone } = foundRow(
     await tx.query.schools.findFirst({
@@ -43,6 +44,9 @@ async function letGo(tx: TransactionClient, { schoolId, townId }: Pair): Promise
     await giveDaysAfterTown(tx, schoolId);
   }
 }
+
+const readOwnContracts = (tx: TransactionClient, schoolId: string) =>
+  readContracts({ db: tx, now: new Date(), organizationIds: [schoolId], product: "schools" });
 
 /**
  * Whether somebody was ever in a school, even when their account is gone since. Its invitations are held first, so
@@ -73,12 +77,8 @@ export async function wasEverIn(tx: TransactionClient, schoolId: string): Promis
     eq(tables.schoolAgreements.schoolId, schoolId),
   );
 
-  const trials = await tx.$count(
-    tables.organizationContracts,
-    matching.organizationContracts({ ...OWN_TRIAL, organizationId: schoolId }),
-  );
-
-  return records + logins + agreements + trials > 0;
+  const contracts = await readOwnContracts(tx, schoolId);
+  return records + logins + agreements > 0 || contracts.some((one) => isOwnTrial(one));
 }
 
 /** Whether nothing would be lost with it: nobody was ever in, and it has no plan of its own. */
@@ -87,12 +87,7 @@ export async function isUnopened(tx: TransactionClient, schoolId: string): Promi
     return false;
   }
 
-  const contracts = await tx.$count(
-    tables.organizationContracts,
-    eq(tables.organizationContracts.organizationId, schoolId),
-  );
-
-  return contracts === 0;
+  return (await readOwnContracts(tx, schoolId)).length === 0;
 }
 
 /** Whoever leads a school takes it out of its town. The town can't ask for it again, and the school can say yes to it. */
