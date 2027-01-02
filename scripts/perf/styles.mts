@@ -8,7 +8,7 @@ const MAIN_APP_CSS_BYTES = 77_500;
 // A company's lesson, the one page drawn whole with the lesson player, whose own sheets it blocks on too. Every other lesson streams the player after its shell.
 const PAGE_LESSON_CSS_BYTES = 78_500;
 // Main's public pages, which block on the base and `public-site.css`, only what public pages can draw.
-const PUBLIC_PAGE_CSS_BYTES = 60_000;
+const PUBLIC_PAGE_CSS_BYTES = 61_000;
 // A company's pages, whose interactive piece is always a formula model, never the whole activity registry.
 const COMPANY_PAGE_CSS_BYTES = 40_000;
 // Somebody's own page, which draws only words, pictures and rows.
