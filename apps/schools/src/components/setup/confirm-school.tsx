@@ -9,8 +9,8 @@ import {
   ListGroup,
   ListRow,
   ListRowButton,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -77,7 +77,7 @@ function Fact({
   ) : (
     <ListRow>
       {facts}
-      <ListRowChevronSpace />
+      <ListRowEndSpace />
     </ListRow>
   );
 }

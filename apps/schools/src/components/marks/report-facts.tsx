@@ -9,8 +9,8 @@ import { CoverShelf } from "@zoonk/learn/_components/cover";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -133,7 +133,7 @@ export function ReportFacts({
           ) : (
             <ListRow className="items-center" key={id}>
               {inside}
-              {hasLinks && <ListRowChevronSpace />}
+              {hasLinks && <ListRowEndSpace />}
             </ListRow>
           );
         })}

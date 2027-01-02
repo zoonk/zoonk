@@ -3,9 +3,9 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -61,7 +61,7 @@ export async function CardInvoices({ invoices }: { invoices: SchoolBill["invoice
           ) : (
             <ListRow key={id}>
               {row}
-              <ListRowChevronSpace />
+              <ListRowEndSpace />
             </ListRow>
           );
         })}

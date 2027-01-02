@@ -2,9 +2,9 @@ import { type SchoolBill } from "@zoonk/core/schools/billing/bill-ask";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -75,7 +75,7 @@ async function NextInvoice({ running }: { running: Running }) {
         )}
       </ListRowContent>
       <ListRowTrailing>{toDay(stops ? lastDay : renewsOn)}</ListRowTrailing>
-      <ListRowChevronSpace />
+      <ListRowEndSpace />
     </ListRow>
   );
 }
@@ -125,7 +125,7 @@ export async function CardPlan({
               values: { price: toPrice(perStudent) },
             })}
           </ListRowTrailing>
-          <ListRowChevronSpace />
+          <ListRowEndSpace />
         </PlanRow>
         <NextInvoice running={running} />
         <CardRow email={email} schoolId={schoolId} />

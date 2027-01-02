@@ -5,9 +5,9 @@ import { type TownStart } from "@zoonk/core/schools/town/town-start";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
@@ -52,7 +52,7 @@ export function AskedSchools({ asks }: { asks: TownStart["asks"] }) {
           ) : (
             <ListRow key={id}>
               {words}
-              <ListRowChevronSpace />
+              <ListRowEndSpace />
             </ListRow>
           );
         })}

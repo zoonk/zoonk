@@ -5,8 +5,8 @@ import { addDaysAction, removeDaysAction } from "@/lib/year-actions";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -97,7 +97,7 @@ function DayRow({
           <XIcon aria-hidden="true" />
         </Button>
       ) : (
-        canChange && <ListRowChevronSpace />
+        canChange && <ListRowEndSpace />
       )}
     </ListRow>
   );

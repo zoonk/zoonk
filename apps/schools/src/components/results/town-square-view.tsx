@@ -5,8 +5,8 @@ import { EVERY_DAY } from "@zoonk/core/schools/results/town-source";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -94,7 +94,7 @@ export function TownSquareView({
                     message: "Didn’t take it",
                   })}
                 </ListRowTrailing>
-                <ListRowChevronSpace />
+                <ListRowEndSpace />
               </ListRow>
             ))}
           </ListGroup>

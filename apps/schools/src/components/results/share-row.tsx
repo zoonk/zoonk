@@ -3,9 +3,9 @@
 import {
   ListRow,
   ListRowBody,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -98,7 +98,7 @@ export function GroupRow({
           <ListRowTitle>{name}</ListRowTitle>
         </ListRowContent>
         <ListRowTrailing className="font-sans">{t("Too few students to say")}</ListRowTrailing>
-        {isBesideLinks && <ListRowChevronSpace />}
+        {isBesideLinks && <ListRowEndSpace />}
       </ListRow>
     );
   }

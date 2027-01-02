@@ -2,9 +2,9 @@ import { type SchoolContract } from "@zoonk/core/schools/plans/see-contract";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -79,7 +79,7 @@ async function PaymentRow({
       </ListRowIcon>
       <ListRowContent>{words}</ListRowContent>
       <ListRowTrailing>{price}</ListRowTrailing>
-      {isBesideFiles && <ListRowChevronSpace />}
+      {isBesideFiles && <ListRowEndSpace />}
     </ListRow>
   );
 }

@@ -5,8 +5,8 @@ import { getCompanyPath } from "@/lib/company-paths";
 import {
   ListGroup,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -158,7 +158,7 @@ function Received({ payment }: { payment: Bill["received"][number] }) {
         </ListRowTitle>
       </ListRowContent>
       <ListRowTrailing className={AMOUNT_CLASS}>{money(cents)}</ListRowTrailing>
-      <ListRowChevronSpace />
+      <ListRowEndSpace />
     </ListRow>
   );
 }

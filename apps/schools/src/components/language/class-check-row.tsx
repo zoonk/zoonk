@@ -8,9 +8,9 @@ import {
   ListRow,
   ListRowBody,
   ListRowButton,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowTitle,
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
@@ -117,7 +117,7 @@ export function ClassCheckRow({
   ) : (
     <ListRow className="py-1.5">
       {row}
-      <ListRowChevronSpace />
+      <ListRowEndSpace />
     </ListRow>
   );
 }
