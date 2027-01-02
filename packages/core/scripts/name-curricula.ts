@@ -8,7 +8,7 @@ import { readLearningCommons } from "../src/schools/curricula/sources/learning-c
 import { toTopicKey, topicNamesSchema } from "../src/schools/curricula/sources/topic-names";
 
 const FILE = join(import.meta.dirname, "../src/schools/curricula/sources/us-topic-names.json");
-const CALLS_AT_ONCE = 8;
+const CALLS_AT_ONCE = 32;
 
 const [folder, flag] = process.argv.slice(2);
 
