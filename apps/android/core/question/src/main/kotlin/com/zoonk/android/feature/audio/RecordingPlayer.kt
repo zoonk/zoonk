@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -42,7 +43,7 @@ import java.util.UUID
 
 /**
  * [playsOnce]: the take plays as it arrives, once, right after [line] (the same words said well) when there's one, so the learner
- * hears the two together.
+ * hears the two together. Its button is then an outlined one, beside the screen's own main button, which comes next.
  */
 @Composable
 fun TakePlayback(
@@ -77,6 +78,7 @@ fun TakePlayback(
         lengthMs = take.durationMs,
         label = speechActionLabel(state, stringResource(R.string.listening_play)),
         modifier = modifier,
+        outlined = playsOnce,
         elapsedMs = rememberPlaybackTime(if (isLine) SpeechState.Idle else state).longValue,
     ) {
         if (state == SpeechState.Playing || state == SpeechState.Loading) speech.stop(owner) else play(null)
@@ -90,6 +92,7 @@ fun RecordingPlayer(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    outlined: Boolean = false,
     waiting: String? = null,
     elapsedMs: Long = rememberPlaybackTime(state).longValue,
     onClick: () -> Unit,
@@ -97,11 +100,8 @@ fun RecordingPlayer(
     val pending = waiting != null
     val playing = state == SpeechState.Playing
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        FilledIconButton(
-            onClick = onClick,
-            enabled = !pending && enabled,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = label },
-        ) {
+        val button = Modifier.size(48.dp).semantics { contentDescription = label }
+        val icon = @Composable {
             if (pending) {
                 CircularProgressIndicator(Modifier.size(buttonIconSize()), strokeWidth = 2.dp)
             } else {
@@ -113,6 +113,11 @@ fun RecordingPlayer(
                     )
                 }
             }
+        }
+        if (outlined) {
+            OutlinedIconButton(onClick, button, enabled = !pending && enabled, content = icon)
+        } else {
+            FilledIconButton(onClick, button, enabled = !pending && enabled, content = icon)
         }
         if (waiting != null) {
             Text(

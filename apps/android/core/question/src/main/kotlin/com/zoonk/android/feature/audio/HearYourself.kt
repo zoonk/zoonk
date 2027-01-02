@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,7 +28,6 @@ import com.zoonk.android.ui.components.rememberPressFocus
 fun HearYourself(
     model: VoiceAnswerModel,
     speech: SpeechPlayer?,
-    /** The recording of the line, when it has one. */
     line: String?,
 ) {
     val status by model.recorder.state.collectAsStateWithLifecycle()
@@ -63,7 +61,6 @@ fun HearYourself(
                 sayAgain()
             },
             modifier = Modifier.size(48.dp).focusMoveTarget(focus.requester).semantics { contentDescription = label },
-            shape = CircleShape,
         ) {
             Icon(painterResource(R.drawable.ic_mic), contentDescription = null, modifier = Modifier.size(buttonIconSize()))
         }

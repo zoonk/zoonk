@@ -51,7 +51,6 @@ fun <T> MutationResult<T>.toGradeOutcome(): GradeOutcome<T> =
 val MutationResult.Failed.isRecordingProblem: Boolean
     get() = code == TakeRefusal.NO_SPEECH || code == TakeRefusal.MISSED_START || code == TakeRefusal.UNHEARD
 
-/** The codes a take comes back ungraded with. */
 object TakeRefusal {
     const val NO_SPEECH = "NO_SPEECH"
     const val MISSED_START = "MISSED_START"

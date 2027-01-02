@@ -100,7 +100,8 @@ class SpeakPracticeWindowTest {
 @Implements(MediaRecorder::class)
 class ShadowMediaRecorderWithAudio : ShadowMediaRecorder() {
     @Implementation
-    fun setOutputFile(sound: FileDescriptor?) {
+    override fun setOutputFile(sound: FileDescriptor?) {
+        super.setOutputFile(sound)
         Companion.sound = sound
     }
 
