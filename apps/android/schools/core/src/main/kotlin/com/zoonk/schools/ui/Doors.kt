@@ -317,7 +317,7 @@ fun WaitingCards(
                     if (thing.classState != null) {
                         ClassCard(thing.title, null, thing.line, thing.classState, thing.crest, thing.open)
                     } else {
-                        Door(thing.title, line = thing.line, art = { thing.Art(it) }, onClick = thing.open)
+                        Door(thing.title, line = thing.line, art = { thing.Art(it) }, inBrowser = thing.inBrowser, onClick = thing.open)
                     }
                 }
             }
@@ -348,6 +348,7 @@ fun WaitingList(things: List<WaitingThing>) {
                 headline = { Text(thing.title) },
                 leading = { thing.Art(40.dp) },
                 supporting = thing.line?.let { { Text(it) } },
+                trailing = if (thing.inBrowser) ({ OutsideMark() }) else null,
                 onClick = thing.open,
             )
         }

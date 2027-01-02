@@ -10,6 +10,8 @@ struct WaitingThing: Identifiable {
   var crest: SchoolCrest?
   /// A change behind it is on its way.
   var isBusy = false
+  /// Its page is the web's, in the browser.
+  var isOnWeb = false
   let open: () -> Void
 }
 
@@ -41,6 +43,8 @@ struct SchoolShelf<Cover: View>: View {
               ProgressView().controlSize(.small)
             } else if let crest = thing.crest {
               crest
+            } else if thing.isOnWeb {
+              OutsideMark().typeStyle(.smallButton).foregroundStyle(.faint)
             }
           } foot: {
             if let line = thing.line { WaitingLine(line, alignment: .center) }
@@ -48,6 +52,7 @@ struct SchoolShelf<Cover: View>: View {
         }
         .buttonStyle(.press)
         .accessibilityElement(children: .combine)
+        .saidAsLink(thing.isOnWeb)
       }
     } rows: {
       if !things.isEmpty {
@@ -87,10 +92,11 @@ struct WaitingThingRow: View {
         if let crest = thing.crest { crest }
       }
       .padding(.vertical, 8)
-      .disclosureChevron(isBusy: thing.isBusy)
+      .disclosure(isOnWeb: thing.isOnWeb, isBusy: thing.isBusy)
     }
     .buttonStyle(.press)
     .accessibilityElement(children: .combine)
+    .saidAsLink(thing.isOnWeb)
   }
 }
 

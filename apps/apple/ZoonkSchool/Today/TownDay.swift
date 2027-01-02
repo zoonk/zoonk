@@ -194,14 +194,15 @@ extension TownToday {
           localized: "Answer key to check", table: "Today",
           comment:
             "To whoever made a test: a teacher says the answer key of one of its questions is wrong."
-        ), line: key.about
+        ), line: key.about, isOnWeb: true
       ) {
         openURL(WebAddress.school("results/rounds/\(key.roundId)/\(key.roundTestId)"))
       }
     }
     let given = tests.map { test in
       WaitingThing(
-        id: test.roundId, art: .kind(.test), title: test.title, line: test.classesDone
+        id: test.roundId, art: .kind(.test), title: test.title, line: test.classesDone,
+        isOnWeb: true
       ) { openURL(WebAddress.school("results/rounds/\(test.roundId)")) }
     }
     return keys + given

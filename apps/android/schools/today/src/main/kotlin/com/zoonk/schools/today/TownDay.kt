@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.TextButton
@@ -43,6 +42,7 @@ import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
 import com.zoonk.schools.ui.LocalHasAlarm
+import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
@@ -113,13 +113,13 @@ internal fun TownDay(
         }
     val waiting =
         day.keysToCheck.map { key ->
-            WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key)) {
+            WaitingThing(stringResource(R.string.school_today_key_to_check), PictureKind.LoginCode, sayAbout(key), inBrowser = true) {
                 openSchoolPage("results/rounds/${key.roundId}/${key.roundTestId}")
             }
         } +
             day.tests.map { test ->
                 val done = pluralStringResource(R.plurals.school_town_took, test.of.toInt(), test.done.toInt(), test.of.toInt())
-                WaitingThing(test.title, PictureKind.Test, done) {
+                WaitingThing(test.title, PictureKind.Test, done, inBrowser = true) {
                     openSchoolPage("results/rounds/${test.roundId}")
                 }
             } +
@@ -155,7 +155,7 @@ internal fun HereHeading(
         } else {
             TextButton(open, edge = ButtonEdge.Start) {
                 SectionHeader(title)
-                ListRowChevron()
+                OutsideMark()
             }
         }
         val count =

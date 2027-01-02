@@ -254,7 +254,7 @@ extension OwnDay {
     today.roundTests.map { test in
       WaitingThing(
         id: test.assignmentId, art: .kind(.test), title: test.title, line: test.days,
-        crest: crest(at: test.schoolId)
+        crest: crest(at: test.schoolId), isOnWeb: true
       ) { open.web(WebAddress.school("tests/\(test.assignmentId)")) }
     }
   }
@@ -313,7 +313,8 @@ extension OwnDay {
         id: "\(one.classId):work",
         art: .topic(work?.picture, kind: work?.kind.picture ?? .theirWork),
         title: work.flatMap { $0.title.isEmpty ? nil : $0.title } ?? many,
-        line: work == nil ? one.className : "\(many), \(one.className)"
+        line: work == nil ? one.className : "\(many), \(one.className)",
+        isOnWeb: one.assignmentId != nil
       ) { open.work(one.assignmentId, one.classId, one.className) }
     }
     let keys = today.fixedTests.map { test in
@@ -329,7 +330,7 @@ extension OwnDay {
             localized: "We corrected a question, \(test.className)", table: "Today",
             comment:
               "Under a test: one question had a wrong answer key, and every student got its point. The variable is the class."
-          )
+          ), isOnWeb: true
       ) { open.web(WebAddress.school("tests/\(test.assignmentId)")) }
     }
     let newcomers = today.newcomers.map { child in
@@ -339,7 +340,7 @@ extension OwnDay {
         title: String(
           localized: "\(child.name) joins \(child.className)", table: "Today",
           comment: "The first is a new student and the second the class."),
-        line: PlanDate.text(child.startsOn, today: child.startsOn)
+        line: PlanDate.text(child.startsOn, today: child.startsOn), isOnWeb: true
       ) { open.web(WebAddress.school("joining/\(child.enrollmentId)")) }
     }
     return work + keys + newcomers

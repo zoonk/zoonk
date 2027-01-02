@@ -22,7 +22,7 @@ struct OutsideMark: View {
 
 extension View {
   /// A row that opens somewhere, and whether that's the browser.
-  @ViewBuilder func disclosure(isOnWeb: Bool) -> some View {
+  @ViewBuilder func disclosure(isOnWeb: Bool, isBusy: Bool = false) -> some View {
     if isOnWeb {
       HStack(spacing: 12) {
         self
@@ -33,8 +33,14 @@ extension View {
       }
       .contentShape(.rect)
     } else {
-      disclosureChevron()
+      disclosureChevron(isBusy: isBusy)
     }
+  }
+
+  /// A button that leaves for the browser is said to be a link, as a real one is.
+  func saidAsLink(_ isLink: Bool) -> some View {
+    accessibilityAddTraits(isLink ? .isLink : [])
+      .accessibilityRemoveTraits(isLink ? .isButton : [])
   }
 }
 
