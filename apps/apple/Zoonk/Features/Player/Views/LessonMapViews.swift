@@ -171,7 +171,7 @@ private struct LessonMindMap: View {
       .fixedSize(horizontal: false, vertical: true)
       .padding(.horizontal, 16)
       .padding(.vertical, 4)
-      .background(Color(.background))
+      .background(.page)
       .accessibilityElement(children: .combine)
       .anchorPreference(key: LessonMindMapAnchors.self, value: .bounds) {
         LessonMindMapAnchors(center: $0)
