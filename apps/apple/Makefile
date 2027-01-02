@@ -1,5 +1,5 @@
 PROJECT := Zoonk.xcodeproj
-# `make build APP_SCHEME=ZoonkSchool` builds the schools' app, which compiles ZoonkShared too.
+# `APP_SCHEME=ZoonkSchool` on `make build`, `simulator-app` or `ui-test` is the schools' app, which compiles ZoonkShared too.
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
 SWIFT_SOURCES := Zoonk ZoonkSchool ZoonkShared ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkSchoolsAPI/Package.swift ZoonkSchoolsAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests ZoonkSchoolUITests
@@ -43,7 +43,7 @@ build-ios: api-client
 
 # The app `pnpm iphone` opens, built for a simulator you install it on yourself. Prints where it is.
 simulator-app:
-	@node scripts/simulator-build.mts
+	@APP_SCHEME="$(APP_SCHEME)" node scripts/simulator-build.mts
 
 # Installs the iOS `make test` runs on.
 oldest-ios:
