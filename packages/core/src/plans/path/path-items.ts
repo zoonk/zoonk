@@ -106,7 +106,6 @@ export async function loadPathItems({
 
 export type PlanPath = { path: PathItem[] | null; plan: SavedPlan | null };
 
-/** A goal's plan with its path, read fresh. */
 export async function loadPlanPath(goalId: string): Promise<PlanPath> {
   const plan = await loadSavedPlan(goalId);
   return { path: plan && (await loadPathItems({ goalId, saved: plan })), plan };
