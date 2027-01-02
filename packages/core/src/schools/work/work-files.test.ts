@@ -1,6 +1,6 @@
 import { zipSync } from "fflate";
 import sharp from "sharp";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { keepBlobStoreInMemory, loseNextAnswer } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { ready } from "../_test-utils/test-school";
