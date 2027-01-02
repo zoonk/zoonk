@@ -67,6 +67,15 @@ export async function storeBoardPhoto({
     throw error;
   }
 
+  // One that somebody took out while it was on its way isn't left behind.
+  await workInSchool(schoolId, async ({ db }) => {
+    const { rows } = await db.execute<{ isNamed: boolean }>(sql`
+      SELECT ${pathname} = ANY (photo_urls) AS "isNamed" FROM class_sessions
+      WHERE id = ${data.sessionId}::uuid FOR UPDATE`);
+
+    await deleteSchoolFiles({ paths: rows[0]?.isNamed ? [] : [pathname], schoolId });
+  });
+
   return { data, status: "ready" };
 }
 

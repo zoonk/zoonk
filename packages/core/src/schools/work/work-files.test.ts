@@ -1,13 +1,18 @@
 import { zipSync } from "fflate";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { keepBlobStoreInMemory, loseNextAnswer } from "../../_test-utils/blob-uploads";
+import {
+  duringNextUpload,
+  keepBlobStoreInMemory,
+  loseNextAnswer,
+} from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
 import { checkWork } from "./check-work";
 import { giveWork } from "./give-work";
 import { handIn, removeWorkFile } from "./hand-in";
+import { getWorkFileName } from "./hand-in-task";
 import { storeOwnWorkFile, storeWorkFileFor } from "./store-work-file";
 import { MOST_FILES } from "./work-file-names";
 
@@ -136,6 +141,14 @@ describe("a file a student hands in", () => {
 
     await expect(add(assignmentId, photo)).rejects.toThrow("The answer got lost");
     await expect(listNamed(assignmentId)).resolves.toStrictEqual(new Set());
+
+    expect(listFiles(assignmentId)).toStrictEqual([]);
+  });
+
+  it("isn't left behind when it's taken out while it's on its way", async () => {
+    const assignmentId = await give(["photo"]);
+    duringNextUpload((pathname) => ready(remove(assignmentId, getWorkFileName(pathname))));
+    await ready(add(assignmentId, photo));
 
     expect(listFiles(assignmentId)).toStrictEqual([]);
   });

@@ -34,31 +34,38 @@ async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: s
   });
 }
 
+type Taken = WithFiles & {
+  claimed: Claimed | null;
+  /** What a new photo of a child's page takes the place of, which may be nothing. */
+  replaced?: string[];
+};
+
 /**
  * Lets go of what a stored file took the place of, and nobody showed their family this one yet. One that was itself
- * replaced meanwhile goes too. A file that can't be deleted keeps its name, or nothing would find it again.
+ * taken out or replaced while it was on its way goes too. A file that can't be deleted keeps its name, or nothing
+ * would find it again.
  */
-async function settleReplaced({
+async function settleStored({
   pathname,
   replaced,
   schoolId,
   workId,
-}: Claimed & { replaced: readonly string[]; workId: string }) {
+}: Claimed & Pick<Taken, "replaced" | "workId">) {
+  const old = replaced ?? [];
+
   await workInSchool(schoolId, async ({ db }) => {
     const { rows } = await db.execute<{ fileUrls: string[] }>(sql`
       UPDATE works SET file_urls = ARRAY(
         SELECT one.url FROM unnest(file_urls) WITH ORDINALITY AS one (url, place)
-        WHERE one.url <> ALL (${sql.param([...replaced])}::text[]) ORDER BY one.place
-      ), sent_at = NULL
+        WHERE one.url <> ALL (${sql.param(old)}::text[]) ORDER BY one.place
+      )${replaced ? sql`, sent_at = NULL` : sql``}
       WHERE id = ${workId}::uuid RETURNING file_urls AS "fileUrls"`);
 
     const isGone = !rows[0]?.fileUrls.includes(pathname);
 
-    await deleteSchoolFiles({ paths: isGone ? [...replaced, pathname] : replaced, schoolId });
+    await deleteSchoolFiles({ paths: isGone ? [...old, pathname] : old, schoolId });
   });
 }
-
-type Taken = WithFiles & { claimed: Claimed | null; replaced?: string[] };
 
 /** Stores a file where the change that took it says. What was refused is never stored. */
 async function storeClaimed(
@@ -79,9 +86,7 @@ async function storeClaimed(
       throw error;
     }
 
-    if (replaced) {
-      await settleReplaced({ ...claimed, replaced, workId });
-    }
+    await settleStored({ ...claimed, replaced, workId });
   }
 
   return { ...answer, data: { files, workId } };

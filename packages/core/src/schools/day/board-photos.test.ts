@@ -2,13 +2,18 @@ import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepBlobStoreInMemory, loseNextAnswer } from "../../_test-utils/blob-uploads";
+import {
+  duringNextUpload,
+  keepBlobStoreInMemory,
+  loseNextAnswer,
+} from "../../_test-utils/blob-uploads";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { forgetOldRecords } from "../data/forget-old-records";
 import { moveStudent } from "../people/enrollments";
 import { listMyWork } from "../student/list-my-work";
+import { getWorkFileName } from "../work/hand-in-task";
 import { type BoardPhotos, removeBoardPhoto, seeBoardPhotos } from "./board-photos";
 import { sayHowItWent } from "./say-how-it-went";
 import { openBoardPhoto, storeBoardPhoto } from "./store-board-photo";
@@ -196,6 +201,17 @@ describe("a photo of the board", () => {
     ).resolves.toMatchObject({ data: { photos: [] } });
 
     expect([...blobs.keys()]).toStrictEqual([]);
+
+    // The next one is taken out while it's still on its way.
+    duringNextUpload((pathname) =>
+      world.as("mathTeacher", () =>
+        changeSchool(removeBoardPhoto, { name: getWorkFileName(pathname), sessionId }),
+      ),
+    );
+
+    await stored(randomUUID());
+
+    expect(blobs.size).toBe(0);
   });
 
   it("goes with the students' work, years after", async () => {

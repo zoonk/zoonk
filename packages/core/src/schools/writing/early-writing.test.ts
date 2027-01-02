@@ -3,7 +3,7 @@ import { eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { duringNextUpload, keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
@@ -173,13 +173,7 @@ describe("how a child learns to write", () => {
       });
 
     // The first of two taken in a row arrives last, and is nobody's by then.
-    const store = vi.mocked(put).getMockImplementation();
-
-    vi.mocked(put).mockImplementationOnce(async (...sent) => {
-      await takePhoto();
-      return store?.(...sent) ?? Promise.reject(new Error("No store"));
-    });
-
+    duringNextUpload(takePhoto);
     await takePhoto();
     const [first = "", ...left] = blobs.keys();
 

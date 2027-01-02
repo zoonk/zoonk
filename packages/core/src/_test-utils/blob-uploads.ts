@@ -19,6 +19,16 @@ export function storeBlobUploads({ url }: { url?: string } = {}): void {
   );
 }
 
+/** Something else happens while the next file is on its way to the store. */
+export function duringNextUpload(act: (pathname: string) => Promise<unknown>): void {
+  const store = vi.mocked(put).getMockImplementation();
+
+  vi.mocked(put).mockImplementationOnce(async (...sent) => {
+    await act(sent[0]);
+    return store?.(...sent) ?? Promise.reject(new Error("No store"));
+  });
+}
+
 /** The next file is stored, and only the store's answer gets lost. */
 export function loseNextAnswer(): void {
   const store = vi.mocked(put).getMockImplementation();
