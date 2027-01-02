@@ -171,15 +171,12 @@ export const startReading = defineSchoolChange({
 
     const id = await openTry({ assignmentId, db, now, student: found.student });
     const held = await holdWork(db, id);
-    const today = toSchoolDay(now, school.timeZone);
+    const { timeZone } = school;
+    const morning = toInstant({ day: toSchoolDay(now, timeZone), time: "00:00", timeZone });
 
     const readToday = await db.query.works.findMany({
       columns: { firstRead: true, place: true },
-      where: {
-        assignment: { kind: "readAloud" },
-        personId,
-        updatedAt: { gte: toInstant({ day: today, time: "00:00", timeZone: school.timeZone }) },
-      },
+      where: { assignment: { kind: "readAloud" }, personId, updatedAt: { gte: morning } },
     });
 
     const heardMs = readToday.reduce((sum, work) => sum + readSentMs(work), 0);
@@ -189,7 +186,8 @@ export const startReading = defineSchoolChange({
       return refuse("enoughForToday");
     }
 
-    const sentMs = held ? readSentMs(held.work) : 0;
+    // What was said on another day counted on that one.
+    const sentMs = held && held.work.updatedAt >= morning ? readSentMs(held.work) : 0;
     const attemptId = randomUUID();
 
     foundRow(

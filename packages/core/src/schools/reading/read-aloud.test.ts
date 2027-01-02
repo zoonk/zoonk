@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { eq, foundRow, sql, tables } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -16,6 +18,7 @@ import { hearPiece } from "./hear-piece";
 import { heardInPerson } from "./heard-in-person";
 import { loadReadingTexts } from "./load-reading-texts";
 import { finishReading, seeReadAloud, startReading } from "./read-aloud";
+import { startPlace } from "./reading-place";
 import { listTextsFor } from "./reading-texts";
 import { seeClassReading } from "./see-class-reading";
 
@@ -300,6 +303,27 @@ describe("reading aloud", () => {
     await world.within((client) =>
       client.delete(tables.works).where(eq(tables.works.id, workId)).returning().then(foundRow),
     );
+  });
+
+  it("counts what was said on another day on that day alone, when the same reading begins again", async () => {
+    const { assignmentId, workId } = await begin();
+
+    await world.within((client) =>
+      client
+        .update(tables.works)
+        .set({
+          place: startPlace({ attemptId: randomUUID(), sentMs: 21 * 60_000 }),
+          updatedAt: new Date(Date.now() - MS_PER_DAY),
+        })
+        .where(eq(tables.works.id, workId))
+        .returning()
+        .then(foundRow),
+    );
+
+    const start = () => asStudent(() => changeSchool(startReading, { assignmentId }));
+
+    await expect(start()).resolves.toMatchObject({ status: "ready" });
+    await expect(start()).resolves.toMatchObject({ status: "ready" });
   });
 
   it("leaves nothing when a server stops in the middle, and the child begins again", async () => {
