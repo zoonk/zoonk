@@ -164,6 +164,10 @@ function readHeadingGrade({ properties }: ItemNode): string | null {
   return grade && isWider && properties.gradeLevel.includes(grade) ? grade : null;
 }
 
+/** What a state writes where a grade has nothing to teach: "Blank", "Begins in grade 4", "Not applicable for literature". */
+const HOLDS_A_PLACE =
+  /^(?:\*[^*]+\*\s*)?\(?(?:(?:intentionally )?blank|(?:benchmarks? )?begins? (?:in|at) grades? [\d–-]+|not applicable(?: (?:as|for|in|to) [^.]{1,40})?|mastered in [^.]{1,20}|no benchmark at this grade level|standard not addressed at this grade|there is not a grade \d+ standard for this concept\..*|[\w ]+ standard is met in [^*]+)\.?[*)]?$/iu;
+
 function toItem({
   grade,
   isWriting,
@@ -189,6 +193,8 @@ function toItem({
     (code) => code !== undefined,
   );
 
+  const text = cleanText(properties.description) ?? cleanText(properties.name) ?? codes[0] ?? id;
+
   return {
     code: codes[0] ?? null,
     grades: grade ? [grade] : properties.gradeLevel,
@@ -201,8 +207,8 @@ function toItem({
     replacedBy: null,
     shortTitle: null,
     subjects: subject ? [subject] : [],
-    teachable: properties.normalizedStatementType === "Standard",
-    text: cleanText(properties.description) ?? cleanText(properties.name) ?? codes[0] ?? id,
+    teachable: properties.normalizedStatementType === "Standard" && !HOLDS_A_PLACE.test(text),
+    text,
   };
 }
 
