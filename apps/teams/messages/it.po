@@ -1311,7 +1311,7 @@ msgstr "Imposta limite"
 #: src/components/billing/limit-row.tsx
 msgctxt "noLimitSet"
 msgid "None"
-msgstr ""
+msgstr "Nessuna"
 
 #. Beside “Monthly limit”, once a company's AI cost as much this month as it lets it cost. {limit} is that amount, such as $50.
 #: src/components/billing/limit-row.tsx

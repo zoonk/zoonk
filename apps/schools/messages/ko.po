@@ -4060,7 +4060,7 @@ msgstr "다음 단계"
 #: src/components/history/export-day.tsx
 msgctxt "byWhom"
 msgid "Who"
-msgstr ""
+msgstr "담당자"
 
 #. Opens a student's own page. {name} is the student.
 #. Over the ways to hand in what a student did on paper. {name} is their name.
@@ -11386,7 +11386,7 @@ msgstr "계획안을 써 보세요"
 #: src/components/plan/pick-time.tsx
 msgctxt "dayAtTime"
 msgid "{day} at {time}"
-msgstr ""
+msgstr "{day} {time}"
 
 #: src/components/plan/pick-time.tsx
 msgctxt "MIjiyV"
@@ -16644,7 +16644,7 @@ msgstr "{count, plural, other {읽을 수업 계획안 #개}}"
 #: src/components/today/leaders/use-office-things.tsx
 msgctxt "answerPerson"
 msgid "Answer {name}"
-msgstr ""
+msgstr "{name}님에게 답하기"
 
 #. Somebody says they work at this school and asks to get in.
 #: src/components/today/leaders/use-office-things.tsx
@@ -17818,7 +17818,7 @@ msgstr "{names} 외 {more, number}명"
 #: src/components/work/use-audience.ts
 msgctxt "giveToClass"
 msgid "Give it to {name}"
-msgstr ""
+msgstr "{name}에 내기"
 
 #. [class] Said once after a teacher gave work to a class. {name} is the class, such as 6A.
 #: src/components/work/use-audience.ts

@@ -207,7 +207,7 @@ msgstr "되돌리기"
 #: src/page-lesson/sort-screen.tsx
 msgctxt "takeScreenOut"
 msgid "Take it out"
-msgstr ""
+msgstr "빼기"
 
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"

@@ -207,7 +207,7 @@ msgstr "元に戻す"
 #: src/page-lesson/sort-screen.tsx
 msgctxt "takeScreenOut"
 msgid "Take it out"
-msgstr ""
+msgstr "外す"
 
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"

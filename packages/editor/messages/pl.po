@@ -207,7 +207,7 @@ msgstr "Przywróć"
 #: src/page-lesson/sort-screen.tsx
 msgctxt "takeScreenOut"
 msgid "Take it out"
-msgstr ""
+msgstr "Usuń"
 
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"

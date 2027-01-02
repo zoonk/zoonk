@@ -4060,7 +4060,7 @@ msgstr "Nächster Schritt"
 #: src/components/history/export-day.tsx
 msgctxt "byWhom"
 msgid "Who"
-msgstr ""
+msgstr "Wer"
 
 #. Opens a student's own page. {name} is the student.
 #. Over the ways to hand in what a student did on paper. {name} is their name.
@@ -11386,7 +11386,7 @@ msgstr "Schreiben Sie Ihren Plan"
 #: src/components/plan/pick-time.tsx
 msgctxt "dayAtTime"
 msgid "{day} at {time}"
-msgstr ""
+msgstr "{day} um {time}"
 
 #: src/components/plan/pick-time.tsx
 msgctxt "MIjiyV"
@@ -16644,7 +16644,7 @@ msgstr "{count, plural, one {# Plan zu lesen} other {# Pläne zu lesen}}"
 #: src/components/today/leaders/use-office-things.tsx
 msgctxt "answerPerson"
 msgid "Answer {name}"
-msgstr ""
+msgstr "{name} antworten"
 
 #. Somebody says they work at this school and asks to get in.
 #: src/components/today/leaders/use-office-things.tsx
@@ -17818,7 +17818,7 @@ msgstr "{names} und {more, number} weitere"
 #: src/components/work/use-audience.ts
 msgctxt "giveToClass"
 msgid "Give it to {name}"
-msgstr ""
+msgstr "An {name} geben"
 
 #. [class] Said once after a teacher gave work to a class. {name} is the class, such as 6A.
 #: src/components/work/use-audience.ts
