@@ -26,6 +26,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
+import java.io.RandomAccessFile
 import java.util.UUID
 import kotlin.math.log10
 
@@ -46,8 +47,8 @@ class VoiceRecording(
 }
 
 /**
- * Each take lives in a temporary file that's read and deleted as soon as it stops. Losing audio
- * focus (a call, another app recording) throws the take away: half a sentence isn't worth grading.
+ * Each take lives in a file whose name is gone before the microphone opens, so nothing of it is left however the app ends.
+ * Losing audio focus (a call, another app recording) throws the take away: half a sentence isn't worth grading.
  */
 class VoiceRecorder(
     private val context: Context,
@@ -86,7 +87,7 @@ class VoiceRecorder(
 
     private class Take(
         val recorder: MediaRecorder,
-        val file: File,
+        val sound: RandomAccessFile,
         val focus: AudioFocusRequest,
         val onRecorded: (VoiceRecording) -> Unit,
         val micStartupMs: Long,
@@ -129,25 +130,27 @@ class VoiceRecorder(
         status.value = Status.Acquiring
         recentLevels.value = emptyList()
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val file = File(context.cacheDir, "voice-${UUID.randomUUID()}.m4a")
+            var sound: RandomAccessFile? = null
             var recorder: MediaRecorder? = null
             var startedAt = pressedAt
             try {
                 // Opening can't be interrupted halfway, so a cancel while it runs closes the microphone once it returns.
                 withContext(NonCancellable + microphone) {
-                    recorder = open(file, attempt)
+                    sound = runCatching(::namelessFile).getOrNull()
+                    recorder = sound?.let { open(it, attempt) }
                     startedAt = SystemClock.elapsedRealtime()
                 }
             } finally {
                 val opened = recorder
-                if (opened != null && attempt == opening && isActive) {
-                    take = Take(opened, file, focus, onRecorded, startedAt - pressedAt, watch(opened))
+                val written = sound
+                if (opened != null && written != null && attempt == opening && isActive) {
+                    take = Take(opened, written, focus, onRecorded, startedAt - pressedAt, watch(opened))
                     status.value = Status.Recording(startedAt)
                 } else {
                     if (attempt == opening) status.value = if (isActive) Status.Unavailable else Status.Idle
                     withContext(NonCancellable + microphone) {
                         opened?.release()
-                        file.delete()
+                        written?.close()
                         audio.abandonAudioFocusRequest(focus)
                     }
                 }
@@ -168,8 +171,13 @@ class VoiceRecorder(
         finish(deliver = false)
     }
 
+    private fun namelessFile(): RandomAccessFile {
+        val file = File(context.cacheDir, "voice-${UUID.randomUUID()}.m4a")
+        return RandomAccessFile(file, "rw").also { file.delete() }
+    }
+
     private fun open(
-        file: File,
+        sound: RandomAccessFile,
         attempt: Int,
     ): MediaRecorder? {
         var recorder: MediaRecorder? = null
@@ -177,7 +185,7 @@ class VoiceRecorder(
             // MediaRecorder(Context) requires API 31.
             @Suppress("DEPRECATION")
             val current = MediaRecorder().also { recorder = it }
-            current.configure(file, attempt)
+            current.configure(sound, attempt)
             current.prepare()
             current.start()
             current
@@ -202,7 +210,7 @@ class VoiceRecorder(
         }
 
     private fun MediaRecorder.configure(
-        file: File,
+        sound: RandomAccessFile,
         attempt: Int,
     ) {
         setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -211,7 +219,7 @@ class VoiceRecorder(
         setAudioSamplingRate(SAMPLE_RATE)
         setAudioChannels(1)
         setAudioEncodingBitRate(BIT_RATE)
-        setOutputFile(file.path)
+        setOutputFile(sound.fd)
         setOnErrorListener { _, _, _ -> scope.launch { if (attempt == opening) cancel() } }
     }
 
@@ -233,9 +241,7 @@ class VoiceRecorder(
                     val complete = runCatching { take.recorder.stop() }.isSuccess
                     take.recorder.release()
                     audio.abandonAudioFocusRequest(take.focus)
-                    val bytes = if (complete && keep) runCatching { take.file.readBytes() }.getOrNull() else null
-                    take.file.delete()
-                    bytes
+                    take.sound.use { sound -> if (complete && keep) runCatching { sound.readAll() }.getOrNull() else null }
                 }
             if (bytes != null && bytes.isNotEmpty()) {
                 take.onRecorded(VoiceRecording(bytes, durationMs, take.micStartupMs.coerceAtMost(MAX_MIC_STARTUP_MS)))
@@ -264,4 +270,9 @@ class VoiceRecorder(
         private const val FULL_SCALE = 32_767f
         private const val QUIET_DB = -45f
     }
+}
+
+private fun RandomAccessFile.readAll(): ByteArray {
+    seek(0)
+    return ByteArray(length().toInt()).also(::readFully)
 }

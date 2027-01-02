@@ -74,6 +74,9 @@ class VoiceAnswerModel(
     internal val issue = visit.outcome<VoiceIssue>()
     internal val failedTake = visit.outcome<VoiceRecording>()
 
+    /** What they said where nobody could listen, for their own ear until they leave the screen. */
+    internal val unheardTake = visit.outcome<VoiceRecording>()
+
     /** The learner turned the microphone off for the app. */
     var microphoneOff by mutableStateOf(false)
         internal set
@@ -83,12 +86,17 @@ class VoiceAnswerModel(
 
     fun clearTake() = visit.end()
 
-    internal fun record() {
+    internal fun record() = listen(::check)
+
+    /** The line is already answered, so this take only replaces the one they hear. */
+    internal fun sayAgain() = listen { unheardTake.send(visit.number, it) }
+
+    private fun listen(onTake: (VoiceRecording) -> Unit) {
         issue.clear()
         failedTake.clear()
         // A take finishes closing after Stop, so one that lands once the learner left the step (Can't talk now) is dropped.
         val started = visit.number
-        recorder.start { if (visit.number == started) check(it) }
+        recorder.start { if (visit.number == started) onTake(it) }
     }
 
     /** The learner said no to the microphone: for now ([lasting] false, Android asks again on Record) or until Settings. */
@@ -115,6 +123,10 @@ class VoiceAnswerModel(
                     GradeOutcome.MissedStart -> {
                         if (visit.number == started) missedStartVisit = started
                         issue.send(started, VoiceIssue.MissedStart)
+                    }
+
+                    GradeOutcome.Unheard -> {
+                        unheardTake.send(started, sent)
                     }
 
                     is GradeOutcome.Limited -> {

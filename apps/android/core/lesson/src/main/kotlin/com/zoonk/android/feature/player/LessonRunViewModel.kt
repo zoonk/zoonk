@@ -849,10 +849,10 @@ abstract class LessonRunViewModel(
     private val day = DayChoices(choices)
 
     /** "I can't talk now", for the rest of the day on this device: spoken screens are heard instead, or left out with nothing to hear. */
-    val cantTalk: Boolean get() = !gradesSpeech || day.cantTalk
+    val cantTalk: Boolean get() = day.cantTalk
 
-    /** Whether anybody grades what's said out loud; where nobody does, those screens are heard instead for everyone. */
-    protected open val gradesSpeech: Boolean get() = true
+    /** Whether anybody may listen to this learner. Where nobody may, what they say never leaves the device. */
+    protected open val hearsSpeech: Boolean get() = true
 
     /** Whether "Explain my answer" is there for this learner. */
     open val explainsAnswers: Boolean get() = true
@@ -912,7 +912,7 @@ abstract class LessonRunViewModel(
 
     /**
      * Grades a spoken screen's take on the server; the recorder says what went wrong, and the
-     * screen goes back to waiting for another take.
+     * screen goes back to waiting for another take. One nobody heard is done, as said.
      */
     suspend fun gradeSpoken(
         stepId: String,
@@ -927,6 +927,7 @@ abstract class LessonRunViewModel(
         val isOpener = stepId in mutableState.value?.openerIds.orEmpty()
         firstAnswer()
         activate()
+        if (!hearsSpeech) return keepSaid(step)
         dispatch(LessonAction.CheckStarted(stepId))
         if (!awaitRun()) {
             dispatch(LessonAction.CheckFailed(stepId))
@@ -974,6 +975,10 @@ abstract class LessonRunViewModel(
                 GradeOutcome.MissedStart
             }
 
+            GradeOutcome.Unheard -> {
+                if (work === opened) keepSaid(step) else GradeOutcome.Obsolete
+            }
+
             is GradeOutcome.Limited -> {
                 dispatch(LessonAction.CheckFailed(stepId, CheckIssue.Refused(LessonRefusal.Limited(outcome.limit))))
                 outcome
@@ -988,6 +993,11 @@ abstract class LessonRunViewModel(
                 GradeOutcome.Obsolete
             }
         }
+    }
+
+    private fun keepSaid(step: LessonStep): GradeOutcome<Unit> {
+        gradeOnDevice(step, LessonAnswer.Said)?.let { keepGraded(step, LessonAnswer.Said, it, UUID.randomUUID()) }
+        return GradeOutcome.Unheard
     }
 
     val practiceTakes = mutableMapOf<String, VoiceRecording>()
@@ -1117,29 +1127,14 @@ abstract class LessonRunViewModel(
 
         val apiAnswer = answer.toApi() ?: return
         val attemptId = answer.photoAttempt() ?: unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
-        val durationMs = state.answerDurationMs()
-        val answeredAt = Instant.fromEpochMilliseconds(now())
         val local = if (state.original == null) gradeOnDevice(step, answer) else null
         if (local != null) {
             countActivity(step)
-            dispatch(LessonAction.CheckResolved(step.id, local.copy(attemptId = attemptId.toString()), counts = true))
-            val input =
-                LessonStepCheckInput(
-                    answer = apiAnswer,
-                    durationMs = durationMs,
-                    runId = admittedRunId ?: NO_RUN,
-                    answeredAt = answeredAt.takeIf { admittedRunId == null },
-                    attemptId = attemptId,
-                    timeZone = timeZone(),
-                    usedHelp = step.id in state.helped,
-                )
-            unsaved.getOrPut(step.id) { mutableListOf() } += PendingCheck(step.id, input, local.isCorrect, answeredAt)
-            work.launch {
-                keepUnsent()
-                if (admittedRunId != null) saveScreen(step.id)
-            }
+            keepGraded(step, answer, local, attemptId)
             return
         }
+        val durationMs = state.answerDurationMs()
+        val answeredAt = Instant.fromEpochMilliseconds(now())
         unverdicted[step.id] = answer to attemptId
         if (admittedRunId == null) {
             val input = LessonStepCheckInput(apiAnswer, durationMs, NO_RUN, attemptId = attemptId, timeZone = timeZone())
@@ -1168,6 +1163,33 @@ abstract class LessonRunViewModel(
                 val pending = PendingCheck(step.id, input, answeredAt = answeredAt)
                 if (mutableState.value?.currentStep?.id == step.id) gradeOnServer(step, pending, step.sentText(answer).orEmpty())
             }
+    }
+
+    /** An answer graded here shows its [result] at once; the server hears of it in the background, or once there's a signal. */
+    private fun keepGraded(
+        step: LessonStep,
+        answer: LessonAnswer,
+        result: StepResult,
+        attemptId: UUID,
+    ) {
+        val state = mutableState.value ?: return
+        val answeredAt = Instant.fromEpochMilliseconds(now())
+        val input =
+            LessonStepCheckInput(
+                answer = answer.toApi() ?: return,
+                durationMs = state.answerDurationMs(),
+                runId = admittedRunId ?: NO_RUN,
+                answeredAt = answeredAt.takeIf { admittedRunId == null },
+                attemptId = attemptId,
+                timeZone = timeZone(),
+                usedHelp = step.id in state.helped,
+            )
+        dispatch(LessonAction.CheckResolved(step.id, result.copy(attemptId = attemptId.toString()), counts = result.checked, answer))
+        unsaved.getOrPut(step.id) { mutableListOf() } += PendingCheck(step.id, input, result.isCorrect, answeredAt)
+        work.launch {
+            keepUnsent()
+            if (admittedRunId != null) saveScreen(step.id)
+        }
     }
 
     /**

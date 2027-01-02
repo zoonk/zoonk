@@ -45,10 +45,11 @@ fun runAnswerJson(
     /** A spoken take the learner said they said right: answered, checked neither way. */
     disputed: Boolean = false,
     resultCorrect: Boolean = isCorrect,
+    checked: Boolean = !disputed,
 ): String =
     """
     {"answer":$answer,"answeredAt":"$answeredAt","isCorrect":$isCorrect,"stepId":"$stepId",
-     "result":{"answerText":${answerText?.let { "\"$it\"" } ?: "null"},"checked":${!disputed},"correctAnswer":null,"corrections":[],
+     "result":{"answerText":${answerText?.let { "\"$it\"" } ?: "null"},"checked":$checked,"correctAnswer":null,"corrections":[],
      "expected":null,"feedback":null,"isCorrect":$resultCorrect,"keyPoints":null,"savedMistake":false,
      "score":null,"spelling":null${if (disputed) ",\"disputed\":true" else ""}}}
     """.trimIndent()

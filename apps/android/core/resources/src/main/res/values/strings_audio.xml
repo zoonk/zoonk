@@ -20,6 +20,7 @@
     <!-- Shown the moment the microphone is on: an instruction to start talking now, not a button. -->
     <string name="audio_speak_now">Speak now</string>
     <string name="audio_missed_start">We may have missed the start. Say it again.</string>
+    <string name="audio_say_again">Say it again</string>
     <string name="audio_microphone_off_title">The microphone is off</string>
     <!-- The learner refused the microphone this time; pressing “Record” asks for it again. “Record” is the label of the button that starts the recording. -->
     <string name="audio_microphone_ask_again">Press Record and allow the microphone.</string>

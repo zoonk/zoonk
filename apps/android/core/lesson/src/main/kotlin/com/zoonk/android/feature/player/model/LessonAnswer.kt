@@ -17,6 +17,7 @@ import com.zoonk.api.models.LessonStepAnswerMultipleChoice
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerReading
 import com.zoonk.api.models.LessonStepAnswerReply
+import com.zoonk.api.models.LessonStepAnswerSaid
 import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerTranslation
 import com.zoonk.api.models.LessonStepAnswerTypedAnswer
@@ -58,6 +59,10 @@ sealed interface LessonAnswer {
     data class Spoken(
         val text: String,
     ) : LessonAnswer
+
+    /** A spoken screen's line said aloud with nobody listening: done, and neither right nor wrong. */
+    @Serializable
+    data object Said : LessonAnswer
 
     @Serializable
     data class Activity(
@@ -133,6 +138,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             )
         }
 
+        LessonAnswer.Said -> {
+            LessonStepAnswer.LessonStepAnswerSaidValue(LessonStepAnswerSaid(LessonStepAnswerSaid.Kind.SAID))
+        }
+
         is LessonAnswer.Activity -> {
             LessonStepAnswer.LessonStepAnswerActivityValue(LessonStepAnswerActivity(answer, LessonStepAnswerActivity.Kind.ACTIVITY))
         }
@@ -206,6 +215,10 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
 
         is LessonStepAnswer.LessonStepAnswerSpokenAnswerValue -> {
             LessonAnswer.Spoken(value.text)
+        }
+
+        is LessonStepAnswer.LessonStepAnswerSaidValue -> {
+            LessonAnswer.Said
         }
 
         is LessonStepAnswer.LessonStepAnswerActivityValue -> {

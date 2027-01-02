@@ -224,7 +224,7 @@ class SchoolsContainer(
     private val voices = VoiceFiles(File(context.cacheDir, "voices"), api.http, images::isPrivate, sessions)
     val speech =
         SpeechPlayer(
-            clips = { _, _, _, _ -> throw ApiException(ApiError.Unavailable) },
+            clips = { _, _, _ -> throw ApiException(ApiError.Unavailable) },
             files = voices,
             output = sound,
             sessions = sessions,

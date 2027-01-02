@@ -4,6 +4,7 @@ import com.zoonk.android.feature.player.language.gradeListedReply
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.gradeSort
 
@@ -28,8 +29,12 @@ fun gradeOnDevice(
     step: LessonStep,
     answer: LessonAnswer,
 ): StepResult? {
-    if (answer is LessonAnswer.Reply) return step.gradeListedReply(answer)
-    if (answer is LessonAnswer.Activity) return step.gradeDrawnBoard(answer)
+    when (answer) {
+        is LessonAnswer.Reply -> return step.gradeListedReply(answer)
+        is LessonAnswer.Activity -> return step.gradeDrawnBoard(answer)
+        LessonAnswer.Said -> return StepResult(isCorrect = false, checked = false).takeIf { step.kind == StepKind.SpokenAnswer }
+        else -> Unit
+    }
     val check = (step.content as? StepContent.Check)?.content ?: return null
     val optionId = (answer as? LessonAnswer.Check)?.optionId ?: return null
     val picked = check.options.find { it.id == optionId } ?: return null
