@@ -40,6 +40,20 @@ describe("what the class's board is told next", () => {
     });
   });
 
+  it("moves the tables of a race as their hands are counted, after the answer is up", () => {
+    const shown = { ...wish, answer: { bars: null, right: 1 }, race: { teams: [0, 0] } };
+    const moved = { ...shown, answered: 8, race: { teams: [0.125, 0] } };
+
+    expect(getNextStep(shown, moved)).toStrictEqual({
+      answer: shown.answer,
+      kind: "answer",
+      race: moved.race,
+    });
+
+    expect(getNextStep(moved, moved)).toBeNull();
+    expect(getNextStep(shown, { ...shown, answered: 8 })).toStrictEqual({ kind: "count" });
+  });
+
   it("ends a round again once its last answer is saved, so the class's goal has it", () => {
     const over = { ...wish, isOver: true, isSaved: false };
 

@@ -98,7 +98,10 @@ function getQuestionStep(
     return { at, kind: "question", length, questionId, race, sealed };
   }
 
-  if (wish.answer && !says.answer) {
+  // Tables whose hands are counted move after the answer is up.
+  const hasMoved = raced?.teams.some((place, team) => place !== says.race?.teams[team]);
+
+  if (wish.answer && (!says.answer || hasMoved)) {
     return { answer: wish.answer, kind: "answer", race: wish.race };
   }
 
