@@ -201,16 +201,14 @@ function toText(_: string, item: unknown): unknown {
 export function withoutWhich(world: TeamsWorld, value: unknown): string {
   const names = new Map(Object.entries(world.people).map(([persona, { id }]) => [id, persona]));
 
-  return (
-    JSON.stringify(value, toText, 2)
-      .replaceAll(world.address, "<address>")
-      .replaceAll(/[\da-f]{64}|(?<=\/)[\w-]{43}(?=")/gu, "<code>")
-      .replaceAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gu, (id) => names.get(id) ?? "<id>")
-      .replaceAll(/(?<="code": ")[\dA-Z]{12}(?=")/gu, "<code>")
-      // A digest of a page that's compared word for word anyway, with its ids in it.
-      .replaceAll(/(?<="(?:digest|reviewed)": ")[\w-]{43}(?=")/gu, "<digest>")
-      .replaceAll(/\d{4}-\d{2}-\d{2}T(?!00:00:00\.000Z)[\d:.]+Z/gu, "<now>")
-  );
+  return JSON.stringify(value, toText, 2)
+    .replaceAll(world.address, "<address>")
+    .replaceAll(/[\da-f]{64}|(?<=\/)[\w-]{43}(?=")/gu, "<code>")
+    .replaceAll(/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gu, (id) => names.get(id) ?? "<id>")
+    .replaceAll(/(?<="code": ")[\dA-Z]{12}(?=")/gu, "<code>")
+    // A digest of a page that's compared word for word anyway, with its ids in it.
+    .replaceAll(/(?<="(?:digest|reviewed)": ")[\w-]{43}(?=")/gu, "<digest>")
+    .replaceAll(/\d{4}-\d{2}-\d{2}T(?!00:00:00\.000Z)[\d:.]+Z/gu, "<now>");
 }
 
 export async function readCompany(world: TeamsWorld): Promise<Record<string, string[]>> {

@@ -85,7 +85,7 @@ function baselineValues({
   fields: Fields;
   sliders: ModelValues;
 }): Baseline | null {
-  if (Object.values(events).some((value) => value === 1)) {
+  if (Object.values(events).includes(1)) {
     return { kind: "whatIf", values: { ...sliders, ...eventsOff(fields) } };
   }
 

@@ -350,15 +350,13 @@ export function countSoFar(
       })
     : [];
 
-  return (
-    [...Map.groupBy(added, ({ dueOn }) => dueOn.getTime())]
-      .map(([due, some]) => ({
-        cents: some.reduce((total, { cents }) => total + cents, 0),
-        dueOn: new Date(due),
-        readyOn: addDays(new Date(due), 1),
-      }))
-      // One that's over and added nothing has nothing to wait for.
-      .filter(({ cents, dueOn }) => cents > 0 || dueOn >= today)
-      .toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn))
-  );
+  return [...Map.groupBy(added, ({ dueOn }) => dueOn.getTime())]
+    .map(([due, some]) => ({
+      cents: some.reduce((total, { cents }) => total + cents, 0),
+      dueOn: new Date(due),
+      readyOn: addDays(new Date(due), 1),
+    }))
+    // One that's over and added nothing has nothing to wait for.
+    .filter(({ cents, dueOn }) => cents > 0 || dueOn >= today)
+    .toSorted((a, b) => Number(a.dueOn) - Number(b.dueOn));
 }

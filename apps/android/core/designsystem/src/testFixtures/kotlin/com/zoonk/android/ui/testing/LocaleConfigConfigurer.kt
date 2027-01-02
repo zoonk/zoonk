@@ -13,8 +13,8 @@ import org.robolectric.util.inject.Supersedes
 @Supersedes(ConfigConfigurer::class)
 class LocaleConfigConfigurer(
     packagePropertiesLoader: PackagePropertiesLoader,
-    globalConfigProvider: GlobalConfigProvider,
-) : ConfigConfigurer(packagePropertiesLoader, globalConfigProvider) {
+    globalConfigProviders: Array<GlobalConfigProvider>,
+) : ConfigConfigurer(packagePropertiesLoader, globalConfigProviders) {
     override fun defaultConfig(): Config = withLocale(super.defaultConfig())
 
     override fun merge(

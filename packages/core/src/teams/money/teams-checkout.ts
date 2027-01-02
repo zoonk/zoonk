@@ -162,8 +162,7 @@ export async function openTeamsCheckout(asked: Checkout): Promise<BillingPressAn
       customer,
       customer_update: { address: "auto", name: "auto" },
       line_items: [{ price: prices.month, quantity: 1 }],
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Stripe names the locales it has, and falls back to the browser's for another.
-      locale: locale as "auto",
+      locale,
       metadata,
       mode: "subscription",
       subscription_data: {

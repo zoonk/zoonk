@@ -14,9 +14,7 @@ import { writeShown } from "./shown-words";
 import { writeToTeach } from "./to-teach-words";
 import { writeAnswered, writeWrong } from "./wrong-words";
 
-type Writers = {
-  [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords>;
-};
+type Writers = { [Kind in TeamsMessageKind]: (message: Written<Kind>) => Promise<MessageWords> };
 
 export const MESSAGE_WRITERS: Writers = {
   answer: writeAnswer,

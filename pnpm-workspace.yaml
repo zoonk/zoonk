@@ -28,14 +28,14 @@ catalog:
   "@eloqnt/format-android-xml": 0.0.11
   "@eloqnt/format-apple-xcstrings": 0.0.10
   "@eloqnt/icu-minify": 4.16.1
-  "@mdx-js/loader": 3.1.1
-  "@mdx-js/react": 3.1.1
+  "@mdx-js/loader": 3.2.0
+  "@mdx-js/react": 3.2.0
   "@next/mdx": 16.5.3
   "@next/playwright": 16.5.3
   "@next/third-parties": 16.5.3
   "@playwright/test": 1.66.1
-  "@sentry/core": 11.29.0
-  "@sentry/nextjs": 11.29.0
+  "@sentry/core": 11.30.0
+  "@sentry/nextjs": 11.30.0
   "@tailwindcss/cli": 4.3.5
   "@tailwindcss/turbopack": 4.3.5
   "@tailwindcss/vite": 4.3.5
@@ -45,28 +45,28 @@ catalog:
   "@types/react-dom": ^19.3.0
   "@types/react": ^19.3.4
   "@vercel/analytics": 2.0.1
-  "@vercel/functions": 4.0.8
+  "@vercel/functions": 4.0.10
   "@vitejs/plugin-react": 6.4.0
-  ai: 7.1.20
-  eventsource-parser: 4.1.3
+  ai: 7.1.23
+  eventsource-parser: 4.1.5
   fast-check: 5.0.1
-  jose: 6.3.1
+  jose: 6.3.2
   jsdom: 31.3.0
-  katex: 0.19.2
-  lucide-react: 1.96.0
+  katex: 0.19.8
+  lucide-react: 1.98.0
   next-intl: 4.17.5
   next: 16.5.3
   nuqs: 2.10.3
   p-limit: 7.3.3
   playwright: 1.66.1
-  posthog-js: 1.467.13
+  posthog-js: 1.469.0
   react-dom: 19.3.1
   react: 19.3.1
   recharts: 3.11.3
   server-only: 0.0.1
   sharp: 0.35.6
   translation-resilience: 0.5.0
-  tsx: 4.23.16
+  tsx: 4.23.18
   typescript: 7.1.2
   undici: 8.14.1
   vite: 8.4.6
@@ -89,17 +89,15 @@ overrides:
   "ai-sdk-provider-codex-cli>@openai/codex": "-"
   # Lesson math and buddy answers share one KaTeX, so they draw formulas alike.
   katex: "catalog:"
-  # Better Auth's passkey plugin asks for SimpleWebAuthn 13, whose certificate library loads before its Reflect polyfill in a Turbopack build ("tsyringe requires a reflect polyfill") and fails every app that imports auth. 14 loads the polyfill itself, is what the approval check already verifies with, and keeps the four functions the plugin 1.7.29 calls. The plugin stays on 1.7.29 until 1.8 ships: 1.7.30 also imports supportedCOSEAlgorithmIdentifiers, which 14 removed, and 1.8 moves the plugin to 14 itself.
+  # One SimpleWebAuthn for every passkey. The plugin 1.7 asks for 13, which can't verify ML-DSA-44, the key type 14 offers first when a passkey is made, so on 13 anyone who made one couldn't log in. Turbopack also fails to build both versions in one app ("tsyringe requires a reflect polyfill"). The plugin stays on 1.7.29 until 1.8, which uses 14 itself, is stable: 1.7.30 to 1.7.32 import supportedCOSEAlgorithmIdentifiers, which 14 removed, and add only an option we don't set.
   "@better-auth/passkey>@simplewebauthn/server": 14.2.1
   # drizzle-kit loads oxc-parser only to compile procedure() declarations, which our tables don't use, and rc.6 asks for ^0.157.0 while the design checks need the current one.
-  "drizzle-kit>oxc-parser:peer": 0.164.0
-  # Audit remediation (Neon CLI 9.25.0 pins 5.2.0): diff 5.2.2 stops parsePatch and applyPatch from looping on crafted patches.
-  diff@>=5.0.0 <5.2.2: ^5.2.2
+  "drizzle-kit>oxc-parser:peer": 0.165.1
+  # Audit remediation (Sentry's bundler plugins 11.30.0 and Neon CLI 9.26.0's file tracer, @vercel/nft, ask for ^14): 15.0.14 applies ignore patterns to literal path prefixes (GHSA-w4g8-mp59-hhc3); both call glob(), which 15 keeps. Sentry's upload filter throws on 15 (https://github.com/getsentry/sentry-javascript/issues/28048), but only webpack builds reach it: Turbopack's upload passes prepareArtifacts: false.
+  glob@>=9.2.0 <15.0.14: ^15.0.14
   # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.8 fixes the globparts DoS, the pattern-cache memory exhaustion and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   # Audit remediation (@tailwindcss/typography pins 6.0.10): 6.1.6 parses selectors in linear time.
   postcss-selector-parser@<6.1.6: ^6.1.6
-  # Audit remediation (Neon CLI 9.25.0 pins 7.7.2): 7.8.6 stops range parsing from backtracking on crafted ranges (GHSA-rfgr-cjwv-66j6).
-  semver@>=7.0.0 <7.8.6: ^7.8.6
-  # Audit remediation (Neon CLI 9.25.0's file tracer, @vercel/nft, reaches @mapbox/node-pre-gyp 2.0.3, which asks for ^7.4): 8.0.2 covers the symlink escapes, PAX header injections and decompression DoS advisories in 7.x. The tracer only calls node-pre-gyp's find(), which never loads tar.
-  tar@<8.0.2: ^8.0.2
+  # Audit remediation (Neon CLI 9.26.0's file tracer, @vercel/nft, reaches @mapbox/node-pre-gyp 2.0.3, which asks for ^7.4): 8.2.1 covers the symlink escapes, PAX header differentials and decompression DoS advisories in 7.x and early 8.x. The tracer only calls node-pre-gyp's find(), which never loads tar.
+  tar@<8.2.1: ^8.2.1

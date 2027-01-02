@@ -45,7 +45,7 @@ function criterionMaximum({ awards, points }: Criterion): number | null {
 function combinedMaximum({ combination, criteria }: WritingSheet): number | null {
   const maxima = criteria.map((criterion) => criterionMaximum(criterion));
 
-  if (maxima.length === 0 || maxima.some((max) => max === null)) {
+  if (maxima.length === 0 || maxima.includes(null)) {
     return null;
   }
 

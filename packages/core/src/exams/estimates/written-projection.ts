@@ -175,7 +175,7 @@ function matchFinalTerms({
   });
 
   if (
-    terms.some((term) => term === null) ||
+    terms.includes(null) ||
     used.size !== parts.length ||
     !equalPoints(
       shares.reduce((sum, term) => sum + term.share, 0),

@@ -27,7 +27,7 @@ function namesAnyDate(text: string, dates: readonly string[]): boolean {
 
 function matchesExpected(fact: OutputFact, expected: ExpectedFact): boolean {
   return (
-    expected.categories.some((category) => category === fact.category) &&
+    expected.categories.includes(fact.category) &&
     includesAny(fact.statement, expected.keywords) &&
     (!expected.dates || namesAnyDate(fact.statement, expected.dates)) &&
     fact.intent === (expected.intent ?? "remember") &&

@@ -106,7 +106,7 @@ async function prepareAgain(
 
   const dropped = stored.map((change, index) => droppedClips(change, fresh.fix.changes[index]));
 
-  if (fresh.fix.changes.length !== stored.length || dropped.some((keys) => keys === null)) {
+  if (fresh.fix.changes.length !== stored.length || dropped.includes(null)) {
     return { staleReason: STALE_CONTENT };
   }
 
