@@ -31,6 +31,7 @@ const RULES_TEXT = [
   "Art. 2º Aplica-se o disposto na",
   "Seção II do Capítulo III deste provimento.",
   "Seção II",
+  "Prov. CG 17/2016.",
   "Das Certidões",
   "Prov. CG 17/2016.",
   `Art. 3º ${LONG_RULE}`,

@@ -162,7 +162,7 @@ export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeCh
 }
 
 const PART_NUMBER =
-  /\b(?:livro|título|capítulo|seção|seções|subseção|subseções|sección|book|title|chapter|section|subsection)\s+(?:[IVXLC]+|\d+)\b/iu;
+  /\b(?:livro|título|capítulo|seção|seções|subseção|subseções|sección|artigos?|artículos?|book|title|chapter|section|subsection|articles?)\s+(?:[IVXLC]+|\d+)\b/iu;
 
 /** A part's number tells a learner nothing, and a lesson finds its law by its chapter's title. */
 function checkLawLessons({

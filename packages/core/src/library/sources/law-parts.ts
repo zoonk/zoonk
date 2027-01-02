@@ -26,6 +26,11 @@ function opensPart(line: string): boolean {
   return match !== null && (title === undefined || title === title.toUpperCase());
 }
 
+/** "Seção VII", whose title is on a later line, sometimes after an amendment's note. */
+function isUntitled(line: string): boolean {
+  return opensPart(line) && line.split(/\s+/u).length <= 2;
+}
+
 /** The headings that open the next article's parts, each with the lines its title runs over. */
 function findNextHeading(text: string): string {
   const heading: string[] = [];
@@ -36,7 +41,7 @@ function findNextHeading(text: string): string {
       const isClosed = CLOSED_LINE.test(line);
 
       if (!opensPart(line) && (isClosed || !isOpen)) {
-        return false;
+        return isOpen && isUntitled(heading.at(-1) ?? "");
       }
 
       heading.push(line);
