@@ -118,4 +118,4 @@ jobs:
           )
           mapfile -t files <<< "$selected"
           pnpm turbo run e2e:suite --filter sites --env-mode=loose --log-order=stream \
-            --log-prefix=none -- --workers=2 "${files[@]}"
+            --log-prefix=none -- "${files[@]}"

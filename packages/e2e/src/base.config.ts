@@ -13,6 +13,9 @@ const CHROMIUM_PROJECT = {
 /** Fails a hung CI run with Playwright's summary before its E2E job's 15-minute limit kills it with none. */
 const CI_GLOBAL_TIMEOUT_MS = 420_000;
 
+/** Measured on CI's four processors: three end sooner than two, and a fourth gains almost nothing. */
+const CI_WORKERS = 3;
+
 const LOCAL_WORKERS = Math.min(DATABASE_TEST_WORKERS, Math.max(1, Math.floor(cpus().length / 2)));
 
 export function createBaseConfig(options: {
@@ -55,6 +58,6 @@ export function createBaseConfig(options: {
       timeout: 120_000,
       wait: { stdout: /-\s+Local:\s+(?<E2E_BASE_URL>http:\/\/localhost:(?<E2E_PORT>\d+))/u },
     },
-    workers: process.env.CI ? undefined : LOCAL_WORKERS,
+    workers: process.env.CI ? CI_WORKERS : LOCAL_WORKERS,
   });
 }

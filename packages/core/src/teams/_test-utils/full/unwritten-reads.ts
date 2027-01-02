@@ -8,9 +8,8 @@ import { type FullRead } from "./full-read";
 import { giveOne } from "./give-one";
 import { takeUpLaw } from "./law-reads";
 
-/** No other test has these, since our course on a law is the same one for every company there is. */
+/** No other test has this one, since what fails here fails for every company there is. */
 const CARD = "eu-ai-hiring";
-const UNWRITTEN_CARD = "eu-cyber-directors";
 
 /** Carla reads Spanish, which our course was asked for in and failed, so she has it in English. */
 async function failSpanish(world: TeamsWorld): Promise<{ trainingId: string }> {
@@ -53,7 +52,7 @@ async function giveUnwritten(world: TeamsWorld): Promise<Record<string, never>> 
 
   const { id: trainingId } = await get(world, {
     capability: addLaw,
-    sent: { cardId: UNWRITTEN_CARD },
+    sent: { cardId: "eu-ai-at-work" },
   });
 
   await client.insert(tables.teamsAssignments).values({ kind: "training", trainingId });
