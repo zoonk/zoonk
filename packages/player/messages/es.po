@@ -2624,6 +2624,11 @@ msgctxt "IeBejt"
 msgid "Table"
 msgstr "Tabla"
 
+#: src/lesson/steps/hear-yourself.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr ""
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -2640,18 +2645,6 @@ msgstr "Escribe en {language}"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Escribir la respuesta"
-
-#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "3FmuTv"
-msgid "Allow the microphone in your browser settings, then press Record."
-msgstr "Permite el uso del micrófono en la configuración de tu navegador y luego presiona Grabar."
-
-#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "VgCgdp"
-msgid "We can’t use your microphone. Check it, then press Record."
-msgstr "No podemos usar tu micrófono. Revísalo y luego presiona Grabar."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
@@ -2673,6 +2666,18 @@ msgstr "Mostrar la frase"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, one {# idea que te llevas de esta lección} other {# ideas que te llevas de esta lección}}"
+
+#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Permite el uso del micrófono en la configuración de tu navegador y luego presiona Grabar."
+
+#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "No podemos usar tu micrófono. Revísalo y luego presiona Grabar."
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

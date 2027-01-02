@@ -2624,6 +2624,11 @@ msgctxt "IeBejt"
 msgid "Table"
 msgstr "표"
 
+#: src/lesson/steps/hear-yourself.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr ""
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -2640,18 +2645,6 @@ msgstr "{language}로 써 주세요"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "답을 써 주세요"
-
-#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "3FmuTv"
-msgid "Allow the microphone in your browser settings, then press Record."
-msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 누르세요."
-
-#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "VgCgdp"
-msgid "We can’t use your microphone. Check it, then press Record."
-msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
@@ -2673,6 +2666,18 @@ msgstr "문장 보기"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, other {이 레슨에서 기억할 핵심 #가지}}"
+
+#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 누르세요."
+
+#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"
