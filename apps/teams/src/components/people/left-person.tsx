@@ -13,8 +13,8 @@ import {
   ListGroup,
   ListRow,
   ListRowButton,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowTitle,
   ListRowTrailing,
@@ -215,7 +215,7 @@ export function LeftPersonRecords({
                 <ListRowTitle>{titleOf(work)}</ListRowTitle>
               </ListRowContent>
               <ListRowTrailing>{words(work.doneOn)}</ListRowTrailing>
-              {hasLinks && <ListRowChevronSpace />}
+              {hasLinks && <ListRowEndSpace />}
             </ListRow>
           ))}
         </ListGroup>
