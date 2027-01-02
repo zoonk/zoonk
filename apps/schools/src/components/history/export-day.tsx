@@ -25,7 +25,11 @@ function useHistoryColumns(): Column[] {
       width: WIDTHS.name,
     },
     {
-      heading: t({ description: "Over a column: the person who did something.", message: "Who" }),
+      heading: t({
+        description: "[by-whom] Over a column: the person who did something.",
+        id: "byWhom",
+        message: "Who",
+      }),
       kind: "text",
       meaning: t("Who did it."),
       width: WIDTHS.name,

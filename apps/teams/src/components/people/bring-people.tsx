@@ -109,7 +109,8 @@ export function BringPeople({ company, offer }: { company: string; offer: Offer 
           <ComingPrice added={count} offer={offer} />
           <EnterButton busy={pending} form={formId} type="submit">
             {t({
-              description: "A button. Sends an invitation to each person somebody just typed.",
+              description:
+                "[button] A button. Sends an invitation to each person somebody just typed.",
               message: "{count, plural, one {Invite # person} other {Invite # people}}",
               values: { count },
             })}

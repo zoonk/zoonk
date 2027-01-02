@@ -739,17 +739,17 @@ msgctxt "brandDemo.c8nvms"
 msgid "Sales"
 msgstr "Satış"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
-#: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.sNPsH1"
-msgid "for brands"
-msgstr "şirketler için"
-
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.8q0l7y"
 msgid "Show your product <em>working.</em>"
 msgstr "Ürününü çalışırken <em>göster.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "şirketler için"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.1kzXBe"
@@ -3113,17 +3113,17 @@ msgctxt "schoolDemo.5qPAxv"
 msgid "Artificial intelligence"
 msgstr "Yapay zekâ"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
-#: src/demo/school-share-card.tsx
-msgctxt "schoolDemo.sLZgkv"
-msgid "for schools"
-msgstr "okullar için"
-
 #. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
 #: src/demo/school-share-card.tsx
 msgctxt "schoolDemo.epBLXD"
 msgid "Lessons ready. <em>Tests graded.</em>"
 msgstr "Dersler hazır. <em>Sınavlar okundu.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.sLZgkv"
+msgid "for schools"
+msgstr "okullar için"
 
 #: src/demo/school-student.tsx
 msgctxt "schoolDemo.Y3PD71"

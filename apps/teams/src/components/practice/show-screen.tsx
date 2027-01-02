@@ -43,7 +43,7 @@ export function ShowScreen({
           >
             {t({
               description:
-                "A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
+                "[to-student] A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.",
               message: "Send to {name}",
               values: { name },
             })}

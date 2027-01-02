@@ -763,7 +763,7 @@ msgctxt "zFZuEW"
 msgid "Zoonk for Teams"
 msgstr "Zoonk pour les équipes"
 
-#. A link that opens an email to us, for a company with a question.
+#. [talk-link] A link that opens an email to us, for a company with a question.
 #: src/components/app/company-account.tsx
 #: src/components/talk-to-us.tsx
 #: src/components/use-talk-to-us.ts
@@ -1307,11 +1307,11 @@ msgctxt "8EPm16"
 msgid "Set limit"
 msgstr "Fixer la limite"
 
-#. Beside “Monthly limit”: the company set none.
+#. [limit] Beside “Monthly limit”: the company set none.
 #: src/components/billing/limit-row.tsx
-msgctxt "450Fty"
+msgctxt "noLimitSet"
 msgid "None"
-msgstr "Aucun"
+msgstr ""
 
 #. Beside “Monthly limit”, once a company's AI cost as much this month as it lets it cost. {limit} is that amount, such as $50.
 #: src/components/billing/limit-row.tsx
@@ -1499,6 +1499,7 @@ msgctxt "1pgUQT"
 msgid "Lessons already written"
 msgstr "Leçons déjà préparées"
 
+#. [price] What a company would pay.
 #: src/components/billing/start-paying.tsx
 msgctxt "dfi7aH"
 msgid "{price} a month"
@@ -1927,7 +1928,7 @@ msgctxt "aIzNzF"
 msgid "Say what to do if they don’t remember the day"
 msgstr "Dis quoi faire si la personne ne se souvient pas du jour"
 
-#. A button. Has a course changed by saying what to change. A lesson is written again for them.
+#. [button] A button. Has a course changed by saying what to change. A lesson is written again for them.
 #: src/components/courses/ask-for-change.tsx
 msgctxt "wD48JX"
 msgid "Ask for a change"
@@ -2040,9 +2041,10 @@ msgctxt "FuaR0r"
 msgid "Already read"
 msgstr "Déjà lue"
 
-#. A button. Takes a part out of a course.
-#. Writes a lesson again without something the document stopped saying.
-#. A button. Takes something out of a new person's first month.
+#. [button] A button. Takes a part out of a course.
+#. [button] A button. Takes something out of a course or a first month.
+#. [button] Writes a lesson again without something the document stopped saying.
+#. [button] A button. Takes something out of a new person's first month.
 #: src/components/courses/course-part.tsx
 #: src/components/courses/document-menu.tsx
 #: src/components/courses/draft/settle-point.tsx
@@ -2149,6 +2151,7 @@ msgctxt "blUJa7"
 msgid "Send a newer one"
 msgstr "Envoyer une version plus récente"
 
+#. [scan] A button. Has a document the company sent read once more.
 #: src/components/courses/document-menu.tsx
 msgctxt "Q47TXB"
 msgid "Read it again"
@@ -3336,7 +3339,7 @@ msgstr "{count, plural, =1 {Tous les mois} other {Tous les # mois}}"
 #: src/components/more-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
-msgstr "Autres options"
+msgstr "Autres"
 
 #. Under a switch that repeats a course, for a law with different dates by a company's size. The question “Which is yours?” is on the course's page.
 #: src/components/give/give-more.tsx
@@ -3764,7 +3767,7 @@ msgctxt "UumJjK"
 msgid "You already took {title}"
 msgstr "Tu as déjà suivi {title}"
 
-#. A button. Makes a course somebody took by themselves count as done for their company.
+#. [button] A button. Makes a course somebody took by themselves count as done for their company.
 #: src/components/given/count-it.tsx
 msgctxt "3091EZ"
 msgid "Count it"
@@ -3886,8 +3889,8 @@ msgctxt "4og6W0"
 msgid "Nobody new gets it."
 msgstr "Personne d’autre ne l’aura."
 
-#. A button. Takes back what was given.
-#. Menu item: people stop having something they were given to do.
+#. [button] A button. Takes back what was given.
+#. [button] Menu item: people stop having something they were given to do.
 #: src/components/given/use-stop.tsx
 #: src/components/people/given-sheet.tsx
 #: src/components/people/their-work-sheet.tsx
@@ -4138,7 +4141,7 @@ msgctxt "xTELX6"
 msgid "Still right"
 msgstr "Toujours exact"
 
-#. A button. Opens what a plan costs, to start it.
+#. [button] A button. Opens what a plan costs, to start it.
 #: src/components/home/entry-buttons.tsx
 msgctxt "F0aOSm"
 msgid "See the plan"
@@ -4523,7 +4526,7 @@ msgctxt "Ja_v1F"
 msgid "There’s a newer link in your email"
 msgstr "Tu as un lien plus récent dans tes e-mails"
 
-#. A button under “There’s a newer link in your email”: we send it once more.
+#. [button] A button under “There’s a newer link in your email”: we send it once more.
 #: src/components/join/old-invitation.tsx
 msgctxt "ano6Wp"
 msgid "Send it again"
@@ -6023,6 +6026,7 @@ msgctxt "yt_0FX"
 msgid "How do you do it?"
 msgstr "Comment faites-vous ?"
 
+#. [noun] Stands for a picture that has no name.
 #: src/components/notes/its-wrong.tsx
 msgctxt "_b3UL8"
 msgid "Photo"
@@ -6757,7 +6761,7 @@ msgctxt "AlYbDu"
 msgid "It starts on"
 msgstr "Commence le"
 
-#. A button. Gives one person a first month. {name} is that person.
+#. [student] A button. Gives one person a first month. {name} is that person.
 #: src/components/path/give-month.tsx
 msgctxt "PR2IV_"
 msgid "Give it to {name}"
@@ -6783,9 +6787,9 @@ msgctxt "Lbcmot"
 msgid "One person, from a day"
 msgstr "Une personne, à partir d’un jour précis"
 
-#. Title of a sheet that picks one person of a company by name.
-#. A button. Leads to everybody somebody can practice a hard conversation with.
-#. A button. Picks the person who answers questions about a course.
+#. [button] Title of a sheet that picks one person of a company by name.
+#. [button] A button. Leads to everybody somebody can practice a hard conversation with.
+#. [button] A button. Picks the person who answers questions about a course.
 #: src/components/path/give-month.tsx
 #: src/components/path/row-sheet.tsx
 #: src/components/practice/join-screens.tsx
@@ -7248,7 +7252,7 @@ msgctxt "mYZMh5"
 msgid "Send a link"
 msgstr "Envoyer un lien"
 
-#. A button. Sends an invitation to each person somebody just typed.
+#. [button] A button. Sends an invitation to each person somebody just typed.
 #: src/components/people/bring-people.tsx
 msgctxt "5OyCDg"
 msgid "{count, plural, one {Invite # person} other {Invite # people}}"
@@ -7500,7 +7504,8 @@ msgctxt "fKnbtl"
 msgid "{count, plural, =0 {Nobody joined yet} one {# person joined} other {# people joined}}"
 msgstr "{count, plural, =0 {Personne n’a encore rejoint} one {# personne a rejoint} many {# de personnes ont rejoint} other {# personnes ont rejoint}}"
 
-#. At the end of a certificate's row. {day} is a date.
+#. [date] Beside a link that lets people in: its last day.
+#. [date] At the end of a certificate's row. {day} is a date.
 #: src/components/people/join-links.tsx
 #: src/components/people/their-certificates.tsx
 msgctxt "e6M1Ti"
@@ -7947,6 +7952,7 @@ msgctxt "zZ9SBj"
 msgid "What they can do here"
 msgstr "Ce que cette personne peut faire ici"
 
+#. [button] A button. Takes a person out of the company.
 #: src/components/people/person-menu.tsx
 msgctxt "3RM-aR"
 msgid "Take out"
@@ -8702,7 +8708,8 @@ msgctxt "RAa0ul"
 msgid "Write to {name}"
 msgstr "Écrire à {name}"
 
-#. In the menu of a made-up person people practice with: whoever writes them tries a call. {name} is them, such as Diane.
+#. [practice-call] In the menu of a made-up person people practice with: whoever writes them tries a call. {name} is them, such as Diane.
+#. [practice-call] A button. Starts a practice call with a made-up person.
 #: src/components/practice/person-menu.tsx
 #: src/components/practice/start-screen.tsx
 msgctxt "7YNWfY"
@@ -8808,7 +8815,7 @@ msgctxt "TR1Pkt"
 msgid "{name} is typing"
 msgstr "{name} est en train d’écrire"
 
-#. A button. Opens how a practice went, once it ended.
+#. [own-test] A button. Opens how a practice went, once it ended.
 #: src/components/practice/practice-chat.tsx
 msgctxt "zDR51u"
 msgid "See how it went"
@@ -8874,7 +8881,7 @@ msgctxt "kyvt2O"
 msgid "If you’re in danger, call your emergency number now."
 msgstr "Si tu es en danger, appelle maintenant le numéro d’urgence de ton pays."
 
-#. A button. Dials an emergency number, such as 911: a real phone call, not a practice.
+#. [phone] A button. Dials an emergency number, such as 911: a real phone call, not a practice.
 #: src/components/practice/practice-help.tsx
 msgctxt "WyJwfd"
 msgid "Call {number}"
@@ -8990,7 +8997,7 @@ msgctxt "C0iQ45"
 msgid "Three things you could hear them do, one on each line"
 msgstr "Trois choses qu’on pourrait les entendre faire, une par ligne"
 
-#. A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
+#. [to-student] A button. Sends what somebody wrote about a practice to the colleague who showed it. {name} is them.
 #: src/components/practice/show-screen.tsx
 msgctxt "1Xoaa3"
 msgid "Send to {name}"
@@ -9566,7 +9573,7 @@ msgctxt "wM76Yt"
 msgid "The signed one is on paper, at the company."
 msgstr "L’exemplaire signé est sur papier, dans l’entreprise."
 
-#. On a certificate: which version of a course somebody took.
+#. [text] On a certificate: which version of a course somebody took.
 #: src/components/required/certificate-view.tsx
 msgctxt "MM8aow"
 msgid "Version {version}"
@@ -9687,7 +9694,7 @@ msgctxt "usmEEe"
 msgid "Somebody corrected this one already."
 msgstr "Quelqu’un a déjà corrigé ce dossier."
 
-#. A button. Saves a corrected training record beside the wrong one.
+#. [button] A button. Saves a corrected training record beside the wrong one.
 #: src/components/required/correct-record.tsx
 msgctxt "mCuppt"
 msgid "Correct it"
@@ -10422,7 +10429,7 @@ msgctxt "NTbbeC"
 msgid "{count, plural, one {# person on “{list}” isn’t here yet} other {# people on “{list}” aren’t here yet}}"
 msgstr "{count, plural, one {# personne de « {list} » n’est pas encore ici} other {# personnes de « {list} » ne sont pas encore ici}}"
 
-#. A button. Opens a list of old training records, to say who the people on it are or add them.
+#. [button] A button. Opens a list of old training records, to say who the people on it are or add them.
 #: src/components/required/past-lists.tsx
 msgctxt "IKaBOt"
 msgid "See who"

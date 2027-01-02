@@ -4054,12 +4054,11 @@ msgctxt "d-qgix"
 msgid "Next step"
 msgstr "Next step"
 
-#. Which adult does the next step about a student.
-#. Over a column: the person who did something.
+#. [by-whom] Which adult does the next step about a student.
+#. [by-whom] Over a column: the person who did something.
 #: src/components/attention/plan-sheet.tsx
 #: src/components/history/export-day.tsx
-#: src/components/tests/more-time.tsx
-msgctxt "o8KenS"
+msgctxt "byWhom"
 msgid "Who"
 msgstr "Who"
 
@@ -5758,9 +5757,9 @@ msgctxt "aXBYV-"
 msgid "There’s no school on those days."
 msgstr "There’s no school on those days."
 
-#. [message] The school has what a family said.
-#. [message] A message to families left.
-#. [message] A message to a family arrived.
+#. [sent-message] The school has what a family said.
+#. [sent-message] A message to families left.
+#. [sent-message] A message to a family arrived.
 #: src/components/family/away-days.tsx
 #: src/components/messages/new-message.tsx
 #: src/components/messages/said.tsx
@@ -7917,7 +7916,7 @@ msgctxt "_aI-1v"
 msgid "Hand these over in person"
 msgstr "Hand these over in person"
 
-#. Adults of a class who have a code to join and didn't use it yet.
+#. [invited-people] Adults of a class who have a code to join and didn't use it yet.
 #: src/components/invite/family-rows.tsx
 msgctxt "qJje_s"
 msgid "Invited"
@@ -11385,7 +11384,7 @@ msgstr "Write your plan"
 
 #. [date-and-time] A day and the time a class starts, such as Thursday at 9:00.
 #: src/components/plan/pick-time.tsx
-msgctxt "glROtB"
+msgctxt "dayAtTime"
 msgid "{day} at {time}"
 msgstr "{day} at {time}"
 
@@ -12511,10 +12510,10 @@ msgctxt "8UMNUR"
 msgid "Not taking part"
 msgstr "Not taking part"
 
-#. [button] Opens a test many classes take.
-#. [button] Opens work that came back from their teacher, with what the teacher wrote.
-#. [button] Opens one thing that waits.
-#. [button] Shows what a class was asked to do.
+#. [see-work] Opens a test many classes take.
+#. [see-work] Opens work that came back from their teacher, with what the teacher wrote.
+#. [see-work] Opens one thing that waits.
+#. [see-work] Shows what a class was asked to do.
 #: src/components/rounds/round-covers.tsx
 #: src/components/student-app/start-item.tsx
 #: src/components/today/use-office-lines.ts
@@ -14770,7 +14769,7 @@ msgctxt "p58y2p"
 msgid "We couldn’t email them. Try again from People, then Invite."
 msgstr "We couldn’t email them. Try again from People, then Invite."
 
-#. [was-sent] The contract left for whoever signs it.
+#. [sent-to-person] The contract left for whoever signs it.
 #: src/components/setup/send-agreement.tsx
 msgctxt "Bts1JN"
 msgid "Sent to {name}"
@@ -15514,11 +15513,6 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Footer"
 
-#: src/components/site/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/site/site-footer.tsx
 msgctxt "cXBJ7U"
@@ -15990,6 +15984,12 @@ msgstr "Given"
 msgctxt "rdrFUn"
 msgid "More time"
 msgstr "More time"
+
+#. [for-whom] Whom some more time on a test is for.
+#: src/components/tests/more-time.tsx
+msgctxt "o8KenS"
+msgid "Who"
+msgstr "Who"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "7T6KBK"
@@ -16642,7 +16642,7 @@ msgstr "{count, plural, one {# plan to read} other {# plans to read}}"
 #. [button] Opens who says they work at a school, to let them in or not.
 #. [button] Opens what a family asked the school to change.
 #: src/components/today/leaders/use-office-things.tsx
-msgctxt "WJcY6A"
+msgctxt "answerPerson"
 msgid "Answer {name}"
 msgstr "Answer {name}"
 
@@ -17816,7 +17816,7 @@ msgstr "{names} and {more, number} more"
 
 #. [class] On a button. Gives work to a class. {name} is the class, such as 6A.
 #: src/components/work/use-audience.ts
-msgctxt "PR2IV_"
+msgctxt "giveToClass"
 msgid "Give it to {name}"
 msgstr "Give it to {name}"
 

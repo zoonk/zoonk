@@ -1,7 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Ask %@" : {},
+    "Ask %@" : {
+      "comment" : "[buddy] Opens the chat with the learner's buddy"
+    },
     "Ask %@. %@ can explain this another way." : {
       "comment" : "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.",
       "localizations" : {

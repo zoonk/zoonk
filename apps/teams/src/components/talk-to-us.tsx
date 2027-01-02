@@ -8,7 +8,7 @@ export function TalkToUs({ className }: { className?: string }) {
   return (
     <a className={className} href={getContactHref(useAppLocale())}>
       {t({
-        description: "A link that opens an email to us, for a company with a question.",
+        description: "[talk-link] A link that opens an email to us, for a company with a question.",
         message: "Talk to us",
       })}
     </a>

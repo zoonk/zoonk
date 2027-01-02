@@ -155,7 +155,7 @@ export function RowSheet({
           setIsPicking(false);
         }}
         title={t({
-          description: "Title of a sheet that picks one person of a company by name.",
+          description: "[button] Title of a sheet that picks one person of a company by name.",
           message: "Pick somebody",
         })}
       />
@@ -213,7 +213,8 @@ export function RowSheet({
                   variant="outline"
                 >
                   {t({
-                    description: "A button. Takes something out of a new person's first month.",
+                    description:
+                      "[button] A button. Takes something out of a new person's first month.",
                     message: "Take it out",
                   })}
                 </Button>

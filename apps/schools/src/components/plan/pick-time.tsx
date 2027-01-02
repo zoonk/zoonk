@@ -29,6 +29,7 @@ export function useTimeName(today: string) {
       ? t({
           description:
             "[date-and-time] A day and the time a class starts, such as Thursday at 9:00.",
+          id: "dayAtTime",
           message: "{day} at {time}",
           values: { day: shown, time: formatClockTime({ locale, time: starts }) },
         })

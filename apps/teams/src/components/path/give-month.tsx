@@ -126,7 +126,8 @@ function ForPerson({
           size="lg"
         >
           {t({
-            description: "A button. Gives one person a first month. {name} is that person.",
+            description:
+              "[student] A button. Gives one person a first month. {name} is that person.",
             message: "Give it to {name}",
             values: { name: getFirstName(person.name) },
           })}
@@ -259,7 +260,7 @@ export function GiveMonthSheet({
           setIsPicking(false);
         }}
         title={t({
-          description: "Title of a sheet that picks one person of a company by name.",
+          description: "[button] Title of a sheet that picks one person of a company by name.",
           message: "Pick somebody",
         })}
       />

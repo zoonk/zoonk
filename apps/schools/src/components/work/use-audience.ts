@@ -81,6 +81,7 @@ export function useAudienceWords({
         button: t({
           description:
             "[class] On a button. Gives work to a class. {name} is the class, such as 6A.",
+          id: "giveToClass",
           message: "Give it to {name}",
           values,
         }),

@@ -271,7 +271,7 @@
       "comment" : "Screen reader words for the opening floor bracket, rounding down in a formula."
     },
     "From %@" : {
-      "comment" : "Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
+      "comment" : "[from-file] Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
     },
     "From the lesson" : {
       "comment" : "Heading of the panel that recaps the lesson, not a button."
@@ -542,7 +542,7 @@
       "comment" : "Opens the next lesson in the chapter"
     },
     "from %@ to %@" : {
-      "comment" : "Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\".",
+      "comment" : "[math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: \"∫ from 0 to 2\".",
       "localizations" : {
         "en" : {
           "stringUnit" : {

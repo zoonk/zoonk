@@ -1257,11 +1257,11 @@ msgctxt "e8-G12"
 msgid "You’re in at {company}"
 msgstr "Você entrou na empresa {company}"
 
-#. Button in an email: opens the list of people waiting for a yes.
+#. [button] Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
 msgctxt "IKaBOt"
 msgid "See who"
-msgstr "Ver quem é"
+msgstr "Ver quem"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
@@ -1292,7 +1292,7 @@ msgctxt "2VYf9g"
 msgid "Bring your team in"
 msgstr "Trazer sua equipe"
 
-#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#. [day] Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
 #: src/lib/teams/message-words.ts
 msgctxt "_RcEsy"
 msgid "For {day}"

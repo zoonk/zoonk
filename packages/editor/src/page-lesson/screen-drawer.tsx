@@ -44,6 +44,7 @@ export function ScreenDrawer({
             <Button onClick={onTakeOut} size="lg" variant="outline">
               {t({
                 description: "[screen] Takes a screen out of a lesson.",
+                id: "takeScreenOut",
                 message: "Take it out",
               })}
             </Button>

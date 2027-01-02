@@ -45,7 +45,7 @@ export function PersonMenu({
           <PhoneIcon aria-hidden="true" />
           {t({
             description:
-              "In the menu of a made-up person people practice with: whoever writes them tries a call. {name} is them, such as Diane.",
+              "[practice-call] In the menu of a made-up person people practice with: whoever writes them tries a call. {name} is them, such as Diane.",
             message: "Call {name}",
             values: { name },
           })}

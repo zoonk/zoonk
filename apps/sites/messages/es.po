@@ -168,7 +168,7 @@ msgctxt "aE2rmH"
 msgid "People preparing"
 msgstr "Personas que se preparan"
 
-#. [site] Everyone who learned on a company's site.
+#. [brand-learners] The page of everybody who learns on a brand's page.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -1875,7 +1875,7 @@ msgctxt "dF7FOV"
 msgid "What they’ll do"
 msgstr "Qué hará la persona"
 
-#. Over what a company gives whoever takes its job, read by the company.
+#. [job-offers] Over what a company gives whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "yno5EH"
 msgid "What they get"
@@ -1914,7 +1914,7 @@ msgctxt "e6IHxb"
 msgid "Add the pay"
 msgstr "Agregar el sueldo"
 
-#. What a job pays.
+#. [job-pay] What a job pays.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "lD3-8a"
 msgid "Pay"
@@ -2006,11 +2006,9 @@ msgstr "Quitar “{title}”"
 
 #. [company-content] Takes one line out of a job.
 #. [company-content] Takes something off a company's page.
-#. [company-content] Takes the picture beside a name off a company's page.
 #. [company-content] Takes a website or a file out of a company's sources.
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/order/topic-rows.tsx
-#: src/components/dashboard/picture-field.tsx
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -2034,7 +2032,7 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# lección} other {# lecciones}}"
 
-#. Adds a line to a part of a job, such as a benefit.
+#. [job-line] Adds a line to a part of a job, such as a benefit.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "wG3DMI"
 msgid "Add a line"
@@ -2211,18 +2209,6 @@ msgctxt "fVQsNR"
 msgid "Also in {places}"
 msgstr "También en {places}"
 
-#: src/components/dashboard/lessons/ask-your-ai.tsx
-#: src/components/dashboard/lessons/copy-code.tsx
-#: src/components/dashboard/lessons/copy-link.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copiado"
-
-#: src/components/dashboard/lessons/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copiar"
-
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/lessons/ask-your-ai.tsx
 msgctxt "Eqa_mD"
@@ -2241,14 +2227,20 @@ msgctxt "i0MrVO"
 msgid "Copy code for your website"
 msgstr "Copiar código para tu sitio web"
 
+#: src/components/dashboard/lessons/copy-code.tsx
+#: src/components/dashboard/lessons/copy-link.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiado"
+
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copiar enlace"
 
-#. Where a price goes, for the first one.
+#. [free-price] Where a price goes, for the first one.
 #: src/components/dashboard/lessons/drafted/draft-price.tsx
-msgctxt "tf1lIh"
+msgctxt "freePrice"
 msgid "Free"
 msgstr "Gratis"
 
@@ -2707,9 +2699,9 @@ msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "Escanea para abrir la lección"
 
-#. [as-visitors] Opens the lesson as visitors see it.
+#. [see-lesson] Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
-msgctxt "seeAsVisitors"
+msgctxt "seeLesson"
 msgid "See it"
 msgstr "Verla"
 
@@ -2974,24 +2966,9 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} de {total} lecciones"
 
-#: src/components/dashboard/picture-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Esa imagen es demasiado pequeña y se verá borrosa. Elige una más grande."
-
-#: src/components/dashboard/picture-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "No pudimos abrir esa imagen. Prueba con un archivo PNG o JPEG."
-
-#: src/components/dashboard/picture-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Esa imagen supera los 4 MB. Elige una más pequeña."
-
-#. [picture] Beside a picture their AI already has.
+#. [sent-picture] Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "pictureSent"
+msgctxt "sentPicture"
 msgid "Sent"
 msgstr "Enviada"
 
@@ -3273,11 +3250,11 @@ msgstr "Cancelar la invitación a {email}"
 
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/setup/edit-company.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
 
+#. [invited-people] Title over the people a company invited, who aren't in yet.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
 msgid "Invited"
@@ -3337,9 +3314,9 @@ msgctxt "yQ3Gm4"
 msgid "Add source"
 msgstr "Agregar fuente"
 
-#. Reads a company's other website, to find what its page doesn't have yet.
+#. [our-reading] Reads a company's other website, to find what its page doesn't have yet.
 #: src/components/dashboard/sources/add-source.tsx
-msgctxt "JQ7FYn"
+msgctxt "readWebsite"
 msgid "Read it"
 msgstr "Leerlo"
 
@@ -3600,11 +3577,6 @@ msgstr "Tu correo en ese sitio"
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "Ya leímos todos los sitios web que podíamos por hoy. Vuelve a intentarlo mañana."
-
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Usa un archivo PDF, Word, PowerPoint, de texto o de imagen de hasta 20 MB."
 
 #: src/components/dashboard/sources/use-refusal-words.ts
 msgctxt "bkiDXi"
@@ -3893,16 +3865,6 @@ msgstr "Ya tienes {network}. Quítalo primero."
 msgctxt "ZnD9vP"
 msgid "Add a page on a social network, such as LinkedIn or Instagram."
 msgstr "Agrega una página de una red social, como LinkedIn o Instagram."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Cambiar logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Agregar logo"
 
 #: src/components/dashboard/your-page/look-colors.tsx
 msgctxt "6LldJB"
@@ -4211,34 +4173,19 @@ msgid "Your lessons"
 msgstr "Tus lecciones"
 
 #: src/components/site-palette-dialog.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Buscar o preguntar"
-
-#: src/components/site-palette-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Ve a una página, realiza una acción o haz una pregunta."
 
 #: src/components/site-palette-dialog.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Buscar o preguntar"
+
+#: src/components/site-palette-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Buscar o preguntar…"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "cerrar"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "moverse"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "abrir"
 
 #: src/components/unclaimed-state.tsx
 msgctxt "P4dsoJ"
@@ -4262,44 +4209,3 @@ msgstr "Cuando demuestres que te pertenece, basta con una frase o un archivo par
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr "Solo el propietario de {website} puede crear su página"
-
-#. Read by screen readers: a lesson of a course that can be published.
-#: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "IZFEUg"
-msgid "Ready"
-msgstr "Lista"
-
-#. [free-price] Where a price goes, for the first one.
-#: src/components/dashboard/lessons/drafted/draft-price.tsx
-msgctxt "freePrice"
-msgid "Free"
-msgstr "Gratis"
-
-#: src/components/dashboard/lessons/drafted/pick-recording.tsx
-msgctxt "sCBCDq"
-msgid "Stop recording"
-msgstr "Detener la grabación"
-
-#. [see-lesson] Opens the lesson as visitors see it.
-#: src/components/dashboard/lessons/published-drawer.tsx
-msgctxt "seeLesson"
-msgid "See it"
-msgstr "Verla"
-
-#. [sent-picture] Beside a picture their AI already has.
-#: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "sentPicture"
-msgid "Sent"
-msgstr "Enviada"
-
-#. [our-reading] Reads a company's other website, to find what its page doesn't have yet.
-#: src/components/dashboard/sources/add-source.tsx
-msgctxt "readWebsite"
-msgid "Read it"
-msgstr "Leerlo"
-
-#. Sends the files of a typeface the company has, for its page.
-#: src/components/dashboard/your-page/face-field.tsx
-msgctxt "3fmIfj"
-msgid "Add your own"
-msgstr "Agregar la tuya"

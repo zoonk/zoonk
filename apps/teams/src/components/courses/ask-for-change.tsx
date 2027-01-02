@@ -37,7 +37,7 @@ export function useAskLabel(): string {
 
   return t({
     description:
-      "A button. Has a course changed by saying what to change. A lesson is written again for them.",
+      "[button] A button. Has a course changed by saying what to change. A lesson is written again for them.",
     message: "Ask for a change",
   });
 }

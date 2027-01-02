@@ -61,7 +61,7 @@ function NoWayIn({ company, line, title }: { company: string; line: string; titl
         <TaskMainLink href={getCompanyPath(company, "/practice")}>
           {t({
             description:
-              "A button. Leads to everybody somebody can practice a hard conversation with.",
+              "[button] A button. Leads to everybody somebody can practice a hard conversation with.",
             message: "Pick somebody",
           })}
         </TaskMainLink>

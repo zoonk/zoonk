@@ -60,7 +60,7 @@ function TalkToUsItem() {
   return (
     <SendFeedbackItem
       label={t({
-        description: "A link that opens an email to us, for a company with a question.",
+        description: "[talk-link] A link that opens an email to us, for a company with a question.",
         message: "Talk to us",
       })}
       screen="teams-account-menu"

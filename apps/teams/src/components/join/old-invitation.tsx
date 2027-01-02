@@ -59,7 +59,7 @@ export function OldInvitation({ isNewer, token }: { isNewer: boolean; token: str
         {isNewer
           ? t({
               description:
-                "A button under “There’s a newer link in your email”: we send it once more.",
+                "[button] A button under “There’s a newer link in your email”: we send it once more.",
               message: "Send it again",
             })
           : t({

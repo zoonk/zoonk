@@ -198,7 +198,8 @@ export function Invited({
     <PageSection>
       <PageSectionTitle>
         {t({
-          description: "Adults of a class who have a code to join and didn't use it yet.",
+          description:
+            "[invited-people] Adults of a class who have a code to join and didn't use it yet.",
           message: "Invited",
         })}
       </PageSectionTitle>

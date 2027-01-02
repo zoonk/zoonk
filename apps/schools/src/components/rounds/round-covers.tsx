@@ -42,7 +42,7 @@ export function RoundCovers({ tests }: { tests: Tests }) {
         <SchoolCover
           actions={
             <EnterLink href={getRoundPath(first.roundId)} size="lg">
-              {t({ description: "[button] Opens a test many classes take.", message: "See it" })}
+              {t({ description: "[see-work] Opens a test many classes take.", message: "See it" })}
             </EnterLink>
           }
           art={

@@ -15,7 +15,7 @@ export function StartItem({
   const begin = item.hasWords
     ? t({
         description:
-          "[button] Opens work that came back from their teacher, with what the teacher wrote.",
+          "[see-work] Opens work that came back from their teacher, with what the teacher wrote.",
         message: "See it",
       })
     : t({ description: "[start-button] Begins a lesson, a practice or a task.", message: "Start" });

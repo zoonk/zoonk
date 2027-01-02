@@ -58,7 +58,12 @@ export function MoreTime({
           </Toggle>
         ))}
       </Choices>
-      <Choices label={t("Who")}>
+      <Choices
+        label={t({
+          description: "[for-whom] Whom some more time on a test is for.",
+          message: "Who",
+        })}
+      >
         <Toggle
           onPressedChange={() => setEnrollmentId(null)}
           pressed={enrollmentId === null}

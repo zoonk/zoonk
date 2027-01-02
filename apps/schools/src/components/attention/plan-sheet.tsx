@@ -201,7 +201,11 @@ function StepForm({
       />
       <Field>
         <FieldLabel htmlFor={`${id}-owner`}>
-          {t({ description: "Which adult does the next step about a student.", message: "Who" })}
+          {t({
+            description: "[by-whom] Which adult does the next step about a student.",
+            id: "byWhom",
+            message: "Who",
+          })}
         </FieldLabel>
         <NativeSelect
           id={`${id}-owner`}

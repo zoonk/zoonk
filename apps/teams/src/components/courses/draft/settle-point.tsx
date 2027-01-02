@@ -130,7 +130,8 @@ function useSettleLabels({ earlierWords, isLaw, lesson, words }: Point) {
 
   const addLabel = isGone
     ? t({
-        description: "Writes a lesson again without something the document stopped saying.",
+        description:
+          "[button] Writes a lesson again without something the document stopped saying.",
         message: "Take it out",
       })
     : addTo;

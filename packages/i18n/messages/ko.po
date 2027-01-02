@@ -658,10 +658,6 @@ msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "어떤 상황부터 연습할지 정하는 데 필요한 내용이에요."
 
-msgctxt "A_3CZc"
-msgid "Start free"
-msgstr "무료로 시작하기"
-
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
 msgid "{count, plural, one {you’re not sure of #} other {you’re not sure of #}}"
@@ -883,11 +879,6 @@ msgstr "{arg1}님({arg2} 학생 보호자)"
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
-
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "직장 이메일"
 
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
@@ -1583,11 +1574,6 @@ msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "삭제하고 있어요…"
 
-#. VoiceOver in Explain: what the wrong step of a worked answer should say
-msgctxt "UE6nkS"
-msgid "Corrected: {arg1}"
-msgstr "수정: {arg1}"
-
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk가 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
@@ -1940,10 +1926,6 @@ msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "잊혀 가는 중"
 
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "코스 열기"
-
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"
 msgid "Current line"
@@ -1992,11 +1974,6 @@ msgstr "전송하지 못했어요. 답은 그대로 남아 있어요."
 msgctxt "b-v8iG"
 msgid "{arg1} comes later in your plan."
 msgstr "계획의 뒷부분에서 {arg1}을(를) 배워요."
-
-#. [goal-status] The conversation goal has yet to be met.
-msgctxt "b01GSR"
-msgid "Not yet"
-msgstr "아직"
 
 #. VoiceOver: a result row the answer shouldn't have
 msgctxt "b48W-W"
@@ -2452,6 +2429,12 @@ msgctxt "jIRLF7"
 msgid "{arg1} and {arg2} more"
 msgstr "{arg1} 외 {arg2}개"
 
+#. [button] Opens work that came back from their teacher, with what the teacher wrote.
+#. [button] Opens what the school pays for.
+msgctxt "jLO5tV"
+msgid "See it"
+msgstr "보기"
+
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”.
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
@@ -2572,6 +2555,13 @@ msgstr "사진 촬영"
 msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
+
+#. [message] The school has what a family said.
+#. [message] A message to a family arrived.
+#. [message] A message to families left.
+msgctxt "nLnk2b"
+msgid "Sent"
+msgstr "보냄"
 
 #. Under a course page's last call
 msgctxt "nMbkXV"
@@ -3236,60 +3226,3 @@ msgstr "주"
 msgctxt "zzI7ot"
 msgid "Manage App Store subscription"
 msgstr "App Store 구독 관리"
-
-#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
-msgctxt "24okiA"
-msgid "Notes"
-msgstr "오선보"
-
-#. The red belt's color, under it on the belt rack
-msgctxt "BqFECA"
-msgid "Red"
-msgstr "빨간띠"
-
-#. VoiceOver description of a rhythm's grid
-#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
-msgctxt "HW0G5P"
-msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
-msgstr "{count, plural, other {{arg1}칸}}으로 된 리듬이며 {arg2}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg3}번 칸을 누르세요."
-
-#. A few of a unit's words, then how many more it teaches
-#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
-msgctxt "MFGexb"
-msgid "{arg1} and {arg2} more"
-msgstr "{arg1} 외 {arg2}개"
-
-#. Score chart axis: a week
-msgctxt "P6a1jp"
-msgid "Week"
-msgstr "주"
-
-#. The gray belt's color, under it on the belt rack
-msgctxt "QqhI5T"
-msgid "Gray"
-msgstr "회색띠"
-
-#. A likely mistake, before the hint for it, like "Matches extra digits:".
-msgctxt "WTizLm"
-msgid "{arg1}:"
-msgstr "{arg1}:"
-
-#. VoiceOver action moving a calendar's picked day a week earlier
-msgctxt "Z3bV8z"
-msgid "Previous week"
-msgstr "이전 주"
-
-#. VoiceOver action moving a calendar's picked day a week later
-msgctxt "dHH8cn"
-msgid "Next week"
-msgstr "다음 주"
-
-#. The yellow belt's color, under it on the belt rack
-msgctxt "hhQZrN"
-msgid "Yellow"
-msgstr "노란띠"
-
-#. The purple belt's color, under it on the belt rack
-msgctxt "v2Hdvd"
-msgid "Purple"
-msgstr "보라띠"

@@ -52,7 +52,7 @@ export const MESSAGE_WRITERS: Writers = {
     return {
       action: {
         label: t({
-          description: "Button in an email: opens the list of people waiting for a yes.",
+          description: "[button] Button in an email: opens the list of people waiting for a yes.",
           message: "See who",
         }),
         path: `/c/${company.address}/people/waiting`,
@@ -109,7 +109,7 @@ export const MESSAGE_WRITERS: Writers = {
       lines: titles,
       subject: t({
         description:
-          "Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
+          "[day] Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.",
         message: "For {day}",
         values: { day: writeDay(dueOn, locale) },
       }),

@@ -104,7 +104,12 @@ function Ways({
             className="w-full"
             onClick={() => call.run(() => startCallAction(sent))}
           >
-            {t("Call {name}", { name })}
+            {t({
+              description:
+                "[practice-call] A button. Starts a practice call with a made-up person.",
+              message: "Call {name}",
+              values: { name },
+            })}
           </TaskMainButton>
         </WayRow>
       )}

@@ -29,7 +29,7 @@ export function SendAgreement({ next, schoolId }: { next: string; schoolId: stri
         } else {
           showSuccessToast(
             t({
-              description: "[was-sent] The contract left for whoever signs it.",
+              description: "[sent-to-person] The contract left for whoever signs it.",
               message: "Sent to {name}",
               values: { name: name.trim() },
             }),

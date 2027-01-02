@@ -167,7 +167,7 @@ export function PlanButton() {
   return (
     <EnterButton busy={isOpening} onClick={() => void press()} size="lg">
       {t({
-        description: "A button. Opens what a plan costs, to start it.",
+        description: "[button] A button. Opens what a plan costs, to start it.",
         message: "See the plan",
       })}
     </EnterButton>

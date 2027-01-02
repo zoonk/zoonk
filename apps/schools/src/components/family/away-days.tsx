@@ -128,7 +128,7 @@ export function AwayDays({
           // Otherwise the child's page says what the school knows, and takes it back.
           if (next === "sent") {
             showSuccessToast(
-              t({ description: "[message] The school has what a family said.", message: "Sent" }),
+              t({ description: "[sent-message] The school has what a family said.", message: "Sent" }),
             );
           }
 

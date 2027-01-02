@@ -179,6 +179,17 @@ describe(checkCatalogs, () => {
     ).toMatchObject([{ kind: "wordings", locale: "pt" }]);
   });
 
+  it("lets a school's app and a company's differ in words no other app says", () => {
+    const away = (pt: string) => [{ english: "Away", translations: { pt } }];
+    const both = [catalog("schools", away("Faltou")), catalog("teams", away("Ausente"))];
+
+    expect(summary(both)).toStrictEqual([]);
+
+    expect(summary([...both, catalog("learn", away("Ausente"))])).toMatchObject([
+      { kind: "wordings", locale: "pt" },
+    ]);
+  });
+
   it("lets two senses of one English read differently once every copy names its sense", () => {
     const catalogs = [
       catalog("learn", [

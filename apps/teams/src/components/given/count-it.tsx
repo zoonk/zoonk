@@ -38,7 +38,7 @@ export function CountIt({
       >
         {t({
           description:
-            "A button. Makes a course somebody took by themselves count as done for their company.",
+            "[button] A button. Makes a course somebody took by themselves count as done for their company.",
           message: "Count it",
         })}
       </Button>

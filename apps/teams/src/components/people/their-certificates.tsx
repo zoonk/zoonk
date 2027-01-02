@@ -13,7 +13,7 @@ function useCertificateWords(today: Date) {
     day:
       validUntil &&
       t({
-        description: "At the end of a certificate's row. {day} is a date.",
+        description: "[date] At the end of a certificate's row. {day} is a date.",
         message: "until {day}",
         values: { day: toDate(validUntil, "row") },
       }),

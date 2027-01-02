@@ -133,12 +133,20 @@ function isSchools({ catalog: { name, packageName } }: Occurrence) {
   return packageName === "schools" || (isNative && readCatalogName(name).app === "schools");
 }
 
-/** The copies of one string that owe each other the same words in this language. */
+/**
+ * The copies of one string that owe each other the same words in this language. What only a school's app and a
+ * company's say is about a class in one and colleagues in the other: “Away” is a student who missed it, or somebody on
+ * vacation.
+ */
 export function alikeIn<CatalogType extends Catalog>(
   occurrences: Occurrence<CatalogType>[],
   locale: string,
 ): Occurrence<CatalogType>[][] {
-  return FORMAL_AT_SCHOOL.has(locale)
+  const isOnlyTheirs = occurrences.every(
+    (occurrence) => isSchools(occurrence) || occurrence.catalog.packageName === "teams",
+  );
+
+  return FORMAL_AT_SCHOOL.has(locale) || isOnlyTheirs
     ? [...Map.groupBy(occurrences, (occurrence) => isSchools(occurrence)).values()]
     : [occurrences];
 }

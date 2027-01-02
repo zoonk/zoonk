@@ -65,7 +65,15 @@ export function JoinLinks({ company, links }: { company: string; links: JoinLink
                   })}
                 </ListRowTitle>
                 <ListRowDescription>
-                  {[group, madeBy, t("until {day}", { day: formatDate(endsAt) })]
+                  {[
+                    group,
+                    madeBy,
+                    t({
+                      description: "[date] Beside a link that lets people in: its last day.",
+                      message: "until {day}",
+                      values: { day: formatDate(endsAt) },
+                    }),
+                  ]
                     .filter(Boolean)
                     .join(", ")}
                 </ListRowDescription>

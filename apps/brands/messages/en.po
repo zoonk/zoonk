@@ -604,11 +604,6 @@ msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Footer"
 
-#: src/components/site-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
 #. In the site's menu and footer: leads to the guide on running a company's page from its own AI.
 #: src/components/site-footer.tsx
 #: src/components/site-header.tsx
@@ -646,6 +641,11 @@ msgid "How it works"
 msgstr "How it works"
 
 #: src/components/site-header.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Log in"
+
+#: src/components/site-header.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Close"
@@ -654,11 +654,6 @@ msgstr "Close"
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
-
-#: src/components/site-header.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Log in"
 
 #. Starts the sentence a visitor finishes in the box with their company's website: “Our website is yourcompany.com”.
 #: src/components/website-box.tsx

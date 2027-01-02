@@ -277,7 +277,7 @@ export function NewMessage({
           router.push(isTalk ? getTalkPath(deliveryId) : getSentMessagePath(deliveryId));
 
           showSuccessToast(
-            t({ description: "[message] A message to families left.", message: "Sent" }),
+            t({ description: "[sent-message] A message to families left.", message: "Sent" }),
             { label: t("Undo"), onClick: () => void takeBack(deliveryId) },
           );
         },

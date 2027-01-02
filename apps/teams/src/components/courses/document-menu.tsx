@@ -98,7 +98,10 @@ export function DocumentMenu({
             onClick={() => change(() => readAgainAction(company, { documentId }), { refusals })}
           >
             <RefreshCwIcon aria-hidden="true" />
-            {t("Read it again")}
+            {t({
+              description: "[scan] A button. Has a document the company sent read once more.",
+              message: "Read it again",
+            })}
           </DropdownMenuItem>
         )}
         {unreadPages.length > 0 && (
@@ -111,12 +114,18 @@ export function DocumentMenu({
         )}
         <DropdownMenuItem onClick={() => setIsLeaving(true)} variant="destructive">
           <Trash2Icon aria-hidden="true" />
-          {t("Take it out")}
+          {t({
+            description: "[button] A button. Takes something out of a course or a first month.",
+            message: "Take it out",
+          })}
         </DropdownMenuItem>
       </MoreMenu>
       {isLeaving && (
         <ConfirmDialog
-          action={t("Take it out")}
+          action={t({
+            description: "[button] A button. Takes something out of a course or a first month.",
+            message: "Take it out",
+          })}
           busy={pending}
           description={t("The courses written from it stay as they are.")}
           onClose={() => setIsLeaving(false)}

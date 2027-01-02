@@ -50,7 +50,7 @@ export function PracticeHelp({
           <PhoneIcon aria-hidden="true" />
           {t({
             description:
-              "A button. Dials an emergency number, such as 911: a real phone call, not a practice.",
+              "[phone] A button. Dials an emergency number, such as 911: a real phone call, not a practice.",
             message: "Call {number}",
             values: { number: emergency },
           })}
