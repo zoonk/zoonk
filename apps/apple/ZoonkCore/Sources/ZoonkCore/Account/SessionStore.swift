@@ -367,6 +367,8 @@ public final class SessionStore {
       return nil
     } catch PasskeyPromptError.failed {
       return isOffer ? nil : .passkeyUnavailable
+    } catch PasskeyPromptError.guidedAccess {
+      return isOffer ? nil : .guidedAccess
     } catch {
       return isOffer ? nil : getFailure(error)
     }

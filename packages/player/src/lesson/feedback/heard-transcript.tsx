@@ -2,6 +2,7 @@
 
 import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { AnswerDiffParts } from "@zoonk/learn/_components/answer-diff-parts";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
@@ -35,8 +36,10 @@ export function Transcript({
   return (
     <div className="flex flex-col gap-1">
       <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
-      <p className="text-lg leading-relaxed" lang={language}>
-        {changes ? <AnswerDiffParts parts={changes} /> : keepSpacedMarks(transcript)}
+      <p className="text-lg leading-relaxed">
+        <TaughtText language={language}>
+          {changes ? <AnswerDiffParts parts={changes} /> : keepSpacedMarks(transcript)}
+        </TaughtText>
       </p>
       {needsSound && <p className="text-muted-foreground text-sm">{transcriptRomanization}</p>}
     </div>

@@ -1195,6 +1195,22 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
+  func testAPasskeyGuidedAccessBlocksSaysSoOnlyToSomeoneWhoPressed() async {
+    let session = makeSession(
+      api: SessionStoreAPIStub(currentAccountResult: .success(makeAccount())),
+      credentialStore: SessionCredentialStoreSpy())
+    await session.restore()
+    let prompt = PasskeySigningSpy()
+    prompt.refusal = .guidedAccess
+
+    let pressed = await session.signInWithPasskey(prompt)
+    let offered = await session.signInWithPasskey(prompt, isOffer: true)
+
+    XCTAssertEqual(pressed, .guidedAccess)
+    XCTAssertNil(offered)
+  }
+
+  @MainActor
   func testAPasskeyAnsweredAfterItsPageClosedSignsNobodyIn() async throws {
     let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
     api.passkeySignInResult = .success("late-session")
@@ -1422,6 +1438,7 @@ private final class PasskeySigningSpy: PasskeyPrompting {
   let canCreate = true
   let deviceName = "iPhone"
   var beforeSigning: () async -> Void = {}
+  var refusal: PasskeyPromptError?
   private(set) var forgotten = [DeletedPasskey]()
   private(set) var isSigning = false
 
@@ -1430,6 +1447,7 @@ private final class PasskeySigningSpy: PasskeyPrompting {
   func sign(requestJson: String, onlyIfHere: Bool) async throws(PasskeyPromptError) -> String {
     isSigning = true
     await beforeSigning()
+    if let refusal { throw refusal }
     return #"{"id":"theirs"}"#
   }
 

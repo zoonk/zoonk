@@ -10,8 +10,8 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "6.0.0",
-    "@fontsource-variable/geist-mono": "6.0.0",
+    "@fontsource-variable/geist": "6.0.2",
+    "@fontsource-variable/geist-mono": "6.0.2",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "react": "catalog:",

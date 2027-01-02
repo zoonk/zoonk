@@ -51,6 +51,8 @@ type ExpectedGoal = {
   /** The exact day, for a relative date the words give. */
   targetDate?: string;
   targetLanguage?: string;
+  /** Null when the learner says nothing of the exam is hard for them. */
+  weakTopics?: RegExp[] | null;
   /** Null when the words name no country of the language. */
   targetRegion?: string | null;
   kind: "exam" | "language" | "learn";
@@ -82,23 +84,30 @@ function matchesText({ pattern, value }: { pattern: RegExp | undefined; value: u
   return !pattern || (typeof value === "string" && pattern.test(value));
 }
 
-function checkExamSubjects({ expected, value }: { expected: ExpectedGoal; value: unknown }) {
-  const subjects = readStringArray(value);
+/** Each pattern names one of the list's texts, and no text is left over; null is an empty list. */
+function matchesList({
+  patterns,
+  value,
+}: {
+  patterns: readonly RegExp[] | null | undefined;
+  value: unknown;
+}) {
+  const texts = readStringArray(value);
 
-  if (expected.examSubjects === undefined) {
+  if (patterns === undefined) {
     return true;
   }
 
-  if (expected.examSubjects === null) {
-    return subjects.length === 0;
+  if (patterns === null) {
+    return texts.length === 0;
   }
 
-  const unmatched = [...subjects];
+  const unmatched = [...texts];
 
   return (
-    subjects.length === expected.examSubjects.length &&
-    expected.examSubjects.every((pattern) => {
-      const index = unmatched.findIndex((subject) => pattern.test(subject));
+    texts.length === patterns.length &&
+    patterns.every((pattern) => {
+      const index = unmatched.findIndex((text) => pattern.test(text));
       return index !== -1 && unmatched.splice(index, 1).length === 1;
     })
   );
@@ -123,8 +132,12 @@ function getExamChecks({
       `exam ${show(goal.examName)}`,
     ],
     [
-      checkExamSubjects({ expected, value: goal.examSubjects }),
+      matchesList({ patterns: expected.examSubjects, value: goal.examSubjects }),
       `exam subjects ${show(goal.examSubjects)}`,
+    ],
+    [
+      matchesList({ patterns: expected.weakTopics, value: goal.weakTopics }),
+      `weak topics ${show(goal.weakTopics)}`,
     ],
     [
       expected.examYear === undefined || goal.examYear === expected.examYear,

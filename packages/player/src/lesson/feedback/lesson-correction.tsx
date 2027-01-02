@@ -172,7 +172,7 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
       !content ||
       !bar ||
       !row ||
-      option?.textContent?.replaceAll("\u00A0", " ").replaceAll("\u2060", "") !==
+      option?.textContent?.replaceAll("\u00A0", " ").replaceAll(/[\u2060\u2067\u2069]/gu, "") !==
         result.correctAnswer
     ) {
       return;

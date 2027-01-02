@@ -21,7 +21,7 @@ struct StatsPage<Content: View>: View {
       .scenePadding(.bottom)
     }
     .pageColumn()
-    .background(Color(.systemBackground))
+    .background(.page)
     .inspectsCharts()
   }
 }
@@ -59,7 +59,7 @@ struct StatsEmpty: View {
         Text("They show up after your first lesson.", tableName: "Progress")
       }
     }
-    .background(Color(.systemBackground))
+    .background(.page)
   }
 }
 
@@ -68,7 +68,7 @@ struct StatsLoading: View {
   var body: some View {
     ProgressView()
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(Color(.systemBackground))
+      .background(.page)
       .accessibilityLabel(
         Text(
           "Loading statistics", tableName: "Progress",
@@ -94,7 +94,7 @@ struct StatsFailure: View {
     } retry: {
       await retry()
     }
-    .background(Color(.systemBackground))
+    .background(.page)
   }
 }
 

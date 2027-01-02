@@ -894,11 +894,11 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       - Written for candidates of the exam in EXAMS, finishing secondary school, with checks like that exam's contextualized questions that read tables and graphs
       - No "Spot the AI's mistake": an exam lesson never frames an activity as an AI assistant's answer
       - The explanations of how one quantity changes with another (directly proportional, inversely proportional, with the square) let the learner see it: a template to explore where a slider changes one quantity and the other follows on a curve, or a chart with exact values; never a picture carrying the numbers
-      - An activity, if any, is one whose interaction is the skill (moving a value and saying how the other changed, reading a relation off a table or a curve)
+      - The application has the learner tell the relation from measurements: sorting sets of values or curves whose cards never name the relation, with sets that both rise, both fall or start alike belonging to different groups. Sorting names, formulas or descriptions of the relations is decoration
 
       ${SHARED_EXPECTATIONS}
     `,
-    expected: { avoidTemplates: ["categorize", "findError"] },
+    expected: { avoidTemplates: ["findError"] },
     id: "pt-relacoes-grandezas-exam-prep-activities",
     userInput: {
       activityTemplates: ACTIVITY_TEMPLATES,
@@ -1717,6 +1717,58 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       lessonTitle: "Metas financeiras",
       level: "overview",
       skills: ["Definir metas financeiras"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A product lesson for beginners, and the first one they take: nothing set up their computer before it. The plan never counts on something they may not have ("a Java version installed on your computer"): before the first step that uses it, a screen says what to get, where it's free and how to tell it's there
+      - It works on Windows and on a Mac: a step that differs says both in a few words on the same screen, the steps that don't are said once, and no screen lists every system's steps
+      - Someone following along can do each step where the last one left them: an app still running is stopped before it's started again, since a second one finds its port taken
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-product-spring-boot-first-endpoint",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Spring Boot application startup", "Spring Boot REST controllers"],
+      }),
+      chapterTitle: "A first web endpoint",
+      courseTitle: "Spring Boot",
+      language: "en",
+      lessonCanDo: "Create an app that shows a greeting in your browser",
+      lessonDescription:
+        "Create a Spring Boot project, add supplied greeting code, and run it to see a reply in your browser.",
+      lessonTitle: "Your first Spring Boot endpoint",
+      level: "beginner",
+      product: { brand: "Broadcom", name: "Spring Boot", release: null },
+      skills: ["Build and run a Spring Boot endpoint"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - A product lesson for beginners, and the first one they take: before the first step in the program, a screen says where to get it free (Blackmagic Design's own site) and that it runs on a computer, since many of these learners study on a phone
+      - It works on Windows and on a Mac: a shortcut that differs says both on the same screen (Ctrl+B, Cmd+B on a Mac), and nothing says which computer the learner has
+      - Every file it works on is the learner's own, or one they make in the lesson (a short clip from their phone). A regression to avoid: a plan that has the writer supply an MP4 with set footage, which no lesson can do
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-product-davinci-first-cut",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({ after: ["Transições entre clipes", "Exportação do vídeo"] }),
+      chapterTitle: "Seu primeiro vídeo",
+      courseTitle: "DaVinci Resolve",
+      language: "pt",
+      lessonCanDo: "Tirar um pedaço de um vídeo",
+      lessonDescription: "Abrir um vídeo no DaVinci Resolve, cortar um trecho e ver o resultado.",
+      lessonTitle: "Corte de um clipe",
+      level: "beginner",
+      product: { brand: "Blackmagic Design", name: "DaVinci Resolve", release: null },
+      skills: ["Cortar um trecho de um clipe"],
     },
   },
 ];

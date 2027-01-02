@@ -32,7 +32,7 @@ function fingersNeeded(voicing: GuitarVoicing): number {
   const barred = fretted.filter((note) => note.fret === lowest);
   const first = barred[0]?.index ?? 0;
   const last = barred.at(-1)?.index ?? 0;
-  const openUnderBarre = voicing.slice(first, last + 1).some((fret) => fret === 0);
+  const openUnderBarre = voicing.slice(first, last + 1).includes(0);
   const canBarre = barred.length > 1 && !openUnderBarre;
 
   return canBarre ? fretted.length - barred.length + 1 : fretted.length;

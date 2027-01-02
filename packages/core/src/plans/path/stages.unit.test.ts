@@ -16,6 +16,7 @@ function exam(...topics: string[]): ChapterOrder {
     asked: new Set(),
     kind: "exam",
     lessonOrders: new Map(),
+    named: [],
     proven: new Set(),
     topics: new Map(topics.map((id) => [id, { missed: false, subject: id, value: 1 }])),
   };

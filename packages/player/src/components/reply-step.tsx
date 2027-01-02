@@ -4,6 +4,7 @@ import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contra
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { type SentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { CALL_MARK_CLASS } from "@zoonk/learn/language/conversation/conversation-parts";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
@@ -16,7 +17,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { ConversationLine } from "../lesson/feedback/reply-conversation";
 import { type PromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { getTextDirection } from "./_utils/text-direction";
 import { useLinesThatFit } from "./_utils/use-lines-that-fit";
 import { ArrangeWordsInteraction } from "./arrange-words";
 import { PromptAudioButton } from "./prompt-audio-button";
@@ -29,21 +29,22 @@ type ThreadLine = ReturnType<typeof parseStepContent<"reply">>["thread"][number]
 function useLineAudio({
   arrived,
   language,
-  text,
+  line: { romanization, text },
 }: {
   arrived: boolean;
   language: string;
-  text: string;
+  line: ThreadLine;
 }): PromptAudio | null {
   const { cancel, isAvailable, speak, state } = useSpokenAudio(language);
   const playedRef = useRef(!arrived);
+  const segments = useMemo(() => [{ audioUrl: null, romanization, text }], [romanization, text]);
 
   useEffect(() => {
     if (arrived && isAvailable && !playedRef.current) {
       playedRef.current = true;
-      speak({ segments: [text] });
+      speak({ segments });
     }
-  }, [arrived, isAvailable, speak, text]);
+  }, [arrived, isAvailable, segments, speak]);
 
   const playing = state.status === "playing" || state.status === "loading";
 
@@ -54,8 +55,8 @@ function useLineAudio({
   return {
     failed: state.status === "failed",
     playing: playing ? "normal" : null,
-    toggle: () => (playing ? cancel() : speak({ segments: [text] })),
-    toggleSlow: () => speak({ rate: SLOW_RATE, segments: [text] }),
+    toggle: () => (playing ? cancel() : speak({ segments })),
+    toggleSlow: () => speak({ rate: SLOW_RATE, segments }),
   };
 }
 
@@ -84,7 +85,7 @@ function TheirLine({
   const t = useExtracted();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const hugRef = useHugLines<HTMLDivElement>();
-  const audio = useLineAudio({ arrived, language, text: line.text });
+  const audio = useLineAudio({ arrived, language, line });
 
   return (
     <div
@@ -105,7 +106,7 @@ function TheirLine({
               message: "They say:",
             })}{" "}
           </span>
-          <span dir={getTextDirection(language)} lang={language}>
+          <TaughtText language={language}>
             <PromptWord
               above={bubbleRef}
               promptWord={{
@@ -114,7 +115,7 @@ function TheirLine({
               }}
               standalone={false}
             />
-          </span>
+          </TaughtText>
           <RomanizationText>{line.romanization}</RomanizationText>
         </BubbleContent>
       </Bubble>

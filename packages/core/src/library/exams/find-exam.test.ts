@@ -4,7 +4,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { examBlueprintFixture, examFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
+import { runTogether } from "../../_test-utils/learner-lock";
 import { uniqueWord } from "../identity/_test-utils/identity-mocks";
 import { MAX_IDENTITY_CANDIDATES } from "../identity/_utils/text-search-sql";
 import { buildExamIdentityKey } from "./exam-identity";
@@ -39,21 +39,17 @@ function takeForOne(word: string) {
   });
 }
 
-/** Both runs have looked and found nothing by the time `write` runs, and neither has stored its own. */
-async function storeMeanwhile<T>(runs: () => Promise<T>[], write: () => Promise<unknown>) {
-  const gate = holdLock({ lock: lockExamNames });
-  const pid = await gate.pid;
-  const started = runs();
-
-  try {
-    await waitForBlockedStatement(pid, /pg_advisory_xact_lock/u, started.length);
-    await write();
-  } finally {
-    gate.release();
-  }
-
-  await gate.done;
-  return Promise.all(started);
+/** Both runs have looked and found nothing by the time `meanwhile` runs, and neither has stored its own. */
+function findTogether(
+  requests: ReturnType<typeof examNamed>[],
+  meanwhile?: () => Promise<unknown>,
+) {
+  return runTogether({
+    lock: lockExamNames,
+    meanwhile,
+    runs: requests.map((request) => () => findOrCreateExam(request)),
+    statement: /pg_advisory_xact_lock/u,
+  });
 }
 
 describe(findOrCreateExam, () => {
@@ -66,13 +62,10 @@ describe(findOrCreateExam, () => {
     const bank = uniqueWord();
     takeForOne(bank);
 
-    const [first, second] = await storeMeanwhile(
-      () => [
-        findOrCreateExam(examNamed(`Concurso do ${bank}`)),
-        findOrCreateExam(examNamed(`Concurso Público do ${bank} do Brasil`)),
-      ],
-      () => Promise.resolve(),
-    );
+    const [first, second] = await findTogether([
+      examNamed(`Concurso do ${bank}`),
+      examNamed(`Concurso Público do ${bank} do Brasil`),
+    ]);
 
     expect(second?.id).toBe(first?.id);
     await expect(db.$count(tables.exams, eq(tables.exams.id, first?.id ?? ""))).resolves.toBe(1);
@@ -94,12 +87,9 @@ describe(findOrCreateExam, () => {
 
     const newcomer = { id: "" };
 
-    const [found] = await storeMeanwhile(
-      () => [findOrCreateExam(examNamed(`${selection} ${asked}`))],
-      async () => {
-        newcomer.id = (await storedExam(`${selection} ${other}`)).id;
-      },
-    );
+    const [found] = await findTogether([examNamed(`${selection} ${asked}`)], async () => {
+      newcomer.id = (await storedExam(`${selection} ${other}`)).id;
+    });
 
     expect(found?.id).toBe(newcomer.id);
   });

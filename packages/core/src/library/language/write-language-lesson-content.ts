@@ -22,6 +22,7 @@ import {
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
+import { listReadTiles } from "./_utils/line-readings";
 import { withOneSpelling } from "./_utils/one-spelling";
 import { withOneWording } from "./_utils/one-wording";
 import { withWrongOptions } from "./_utils/pick-wrong-options";
@@ -132,7 +133,7 @@ function cleanAndPick({
     targetLanguage: inputs.targetLanguage,
   });
 
-  const worded = withOneWording({ content: cleaned, place });
+  const worded = withOneWording({ content: cleaned, known: inputs.knownReadings, place });
   const spelled = withOneSpelling({ content: worded, known: inputs.knownSpellings, place });
   const picked = withWrongOptions({ content: spelled, place });
   return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
@@ -315,6 +316,11 @@ export async function storeLanguageLessonDraft({
   const bankWordIds = await saveBankWords({
     organizationId: organization.id,
     provenance,
+    readTiles: listReadTiles({
+      language: inputs.targetLanguage,
+      lines: sentences.map(({ romanization, sentence }) => ({ line: sentence, romanization })),
+      manyRead: shared.manyRead,
+    }),
     romanizations,
     targetLanguage: inputs.targetLanguage,
     texts: listVoicedBankWords({ sentences: stored.sentencesById, steps }).filter(
@@ -325,7 +331,7 @@ export async function storeLanguageLessonDraft({
   const silent = await listLessonSilentAudio({
     sentenceIds: stored.sentenceIds,
     targetLanguage: inputs.targetLanguage,
-    wordIds: [...shared.wordIdsByText.values(), ...bankWordIds.values()],
+    wordIds: [...shared.wordIdsByText.values(), ...bankWordIds],
   });
 
   return {

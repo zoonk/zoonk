@@ -10,6 +10,7 @@ import { useActivityAudio } from "../../activities/_utils/use-activity-audio";
 
 type PracticeSound = {
   audioUrl: string | null;
+  romanization?: string | null;
   text: string;
   respelling: string | null;
   takeClip?: SpokenTakeClip;

@@ -50,7 +50,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -135,6 +134,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.drawWordBox
 import com.zoonk.android.ui.richtext.drawWordLine
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.withWordBoxRoom
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ResultPages
@@ -636,7 +636,7 @@ private fun SentenceText(
                     }
                 }
             },
-        style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(language)),
+        style = inLanguage(MaterialTheme.typography.headlineSmall, language),
         onTextLayout = { layout = it },
     )
 }
@@ -702,7 +702,16 @@ private fun GradeVerdict(
     }
 }
 
-private fun ReviewSentence.spoken() = listOf(SpokenText(pieces.joinToString("") { it.text }, recording = audioUrl, personal = false))
+private fun ReviewSentence.spoken() =
+    listOf(
+        SpokenText(
+            pieces.joinToString("") {
+                it.text
+            },
+            recording = audioUrl,
+            romanization = romanization,
+        ),
+    )
 
 @Composable
 private fun SentenceMenu(

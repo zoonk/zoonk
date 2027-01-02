@@ -150,7 +150,7 @@ private fun silentSpeech(
     session: FakeSession,
     scope: CoroutineScope,
 ) = SpeechPlayer(
-    clips = { _, _, _, _ -> error("No clips in these tests") },
+    clips = { _, _, _ -> error("No clips in these tests") },
     files = VoiceFiles(File(context.cacheDir, "voice-clips"), apiHttpClient(), { false }, session),
     output = SilentOutput,
     sessions = session,

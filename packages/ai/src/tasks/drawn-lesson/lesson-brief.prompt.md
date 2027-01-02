@@ -65,6 +65,10 @@ It's the same for every lesson you return.
 `READERS_KNOW` is what these learners already have and can do. The lesson starts there: nothing in it is taught again.
 {{/readersKnow}}
 
+{{COMPUTER}}
+
+# The lessons around it
+
 `CHAPTER_LESSONS` are the lessons around this one. Stay inside this lesson: never teach what another one teaches.
 {{KINDS}}
 

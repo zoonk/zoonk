@@ -156,6 +156,7 @@ export function WritingEditor({
       </label>
       <div className="min-h-0 flex-1">
         <Textarea
+          dir="auto"
           aria-describedby={countId}
           className={cn(
             ESSAY_FIELD_CLASS,

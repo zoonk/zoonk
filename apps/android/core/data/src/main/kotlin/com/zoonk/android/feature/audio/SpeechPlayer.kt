@@ -20,11 +20,13 @@ import kotlin.coroutines.cancellation.CancellationException
 /**
  * A native [recording] plays first; `personal` text is the learner's own words, voiced in a clip of
  * theirs. Without [text] only the recording plays, so it can start without the learner's tap.
+ * [romanization] is how the text reads when the screen shows it: one spelling can be said more than one way.
  */
 data class SpokenText(
     val text: String?,
     val recording: String? = null,
     val personal: Boolean = false,
+    val romanization: String? = null,
 )
 
 sealed interface SpeechState {
@@ -57,8 +59,7 @@ fun interface SpeechClips {
     suspend fun clip(
         session: AuthenticatedSession,
         language: String,
-        text: String,
-        personal: Boolean,
+        text: SpokenText,
     ): SpeechClip
 }
 
@@ -233,9 +234,9 @@ class SpeechPlayer(
                     // Read the text instead.
                 }
             }
-            val text = segment.text ?: throw ApiException(ApiError.Unavailable)
+            if (segment.text == null) throw ApiException(ApiError.Unavailable)
             val session = reading.session ?: throw ApiException(ApiError.Unauthorized)
-            val url = clipUrl(session, ClipKey(reading.language, text, segment.personal)).await().url
+            val url = clipUrl(session, ClipKey(reading.language, segment.copy(recording = null))).await().url
             try {
                 files.file(url, session)
             } catch (e: ApiException) {
@@ -261,7 +262,7 @@ class SpeechPlayer(
         val request =
             scope.async(start = CoroutineStart.LAZY) {
                 try {
-                    clips.clip(session, key.language, key.text, key.personal).also { clip ->
+                    clips.clip(session, key.language, key.text).also { clip ->
                         if (clip.checking && clipsSession == session) clipUrls.remove(key)
                     }
                 } catch (e: Exception) {
@@ -283,8 +284,7 @@ class SpeechPlayer(
 
     private data class ClipKey(
         val language: String,
-        val text: String,
-        val personal: Boolean,
+        val text: SpokenText,
     )
 
     companion object {

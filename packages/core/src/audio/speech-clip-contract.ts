@@ -22,6 +22,16 @@ export const speechClipInputSchema = z.object({
       description:
         "The words are the learner's own (a better version of what they said in a call): the clip is kept for them alone, in their private files, never shared",
     }),
+  romanization: z
+    .string()
+    .trim()
+    .min(1)
+    .max(NEW_SPEECH_CLIP_MAX_CHARACTERS)
+    .optional()
+    .meta({
+      description:
+        'How this line reads in Latin letters, as the lesson gives it ("ma shlomekh?"). It picks the right clip when the same spelling can be said more than one way, and changes nothing otherwise',
+    }),
   text: z
     .string()
     .trim()

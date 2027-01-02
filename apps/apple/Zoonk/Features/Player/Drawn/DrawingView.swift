@@ -138,7 +138,7 @@ private struct DrawingCanvas: View {
       in: CGRect(x: look.x, y: look.y, width: look.width, height: look.height),
       cornerSize: CGSize(width: 14, height: 14), style: .circular)
     context.fill(
-      path, with: .color(Color(.background).opacity(0.8)), style: FillStyle(eoFill: true))
+      path, with: .style(.page.opacity(0.8)), style: FillStyle(eoFill: true))
   }
 }
 

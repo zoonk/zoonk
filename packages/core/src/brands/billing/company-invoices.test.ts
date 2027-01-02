@@ -1,5 +1,4 @@
-import { setTimeout as sleep } from "node:timers/promises";
-import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, sql, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -7,6 +6,7 @@ import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { actorOf, getBillPeriod } from "../../_test-utils/company-learner";
 import { companyEvent, createFakeStripe, paidNow } from "../../_test-utils/fake-stripe";
+import { waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { logAiCall } from "../../ai-calls/ai-call-log";
 import { getMemberSession } from "../../users/get-session";
 import { removeBrandPage } from "../pages/manage";
@@ -65,6 +65,17 @@ async function subscribedCompany(days = LIVE_DAYS) {
   const actor = actorOf(organization, owner);
 
   return { actor, customer, organizationId, subscriptionId: subscription.id };
+}
+
+/** Until someone waits for the plan that another transaction has locked. */
+async function waitForPlanLock(subscriptionId: string) {
+  const { rows } = await db.execute<{ pid: number }>(sql`
+    SELECT pid FROM pg_locks
+    WHERE locktype = 'advisory' AND granted
+      AND objid::bigint = hashtext(${subscriptionId})::bigint & 4294967295
+  `);
+
+  await waitForBlockedStatement(foundRow(rows[0]).pid, /pg_advisory_xact_lock/u);
 }
 
 /** An owner who presses Billing's buttons, and whose company has no plan yet. */
@@ -446,7 +457,7 @@ describe("a company's invoices", () => {
       fake.client.subscriptions.retrieve = retrieve;
       fake.set("subscriptions", id, { cancel_at_period_end: true });
       newer.push(asAnotherRequest(() => saveCompanySubscription(id)));
-      await Promise.race([newer[0], sleep(200)]);
+      await asAnotherRequest(() => waitForPlanLock(id));
       return older;
     };
 

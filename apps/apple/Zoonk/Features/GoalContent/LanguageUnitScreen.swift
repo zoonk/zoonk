@@ -366,7 +366,7 @@ struct LanguageUnitContent: View {
           Text(
             "Say \(pronunciation.count) words again", tableName: "Plan",
             comment: "Mispronounced words due to be said again today"),
-          description: Text(pronunciation.words.formatted(.list(type: .and)))
+          description: Text(pronunciation.words.formatted(.list(type: .and)).isolatingRightToLeft)
         ) {
           RowSymbol("waveform")
         }
@@ -393,7 +393,8 @@ struct LanguageUnitContent: View {
                     GrammarTipSteps(tip: steps, size: .row)
                   } else {
                     Text(
-                      (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
+                      ((try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text))
+                        .isolatingRightToLeft,
                       legibility: legibilityWeight
                     )
                     .typeStyle(.body)
@@ -456,7 +457,7 @@ struct LanguageUnitContent: View {
 
   /// A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
   private func wordsLine(_ words: LanguageUnit.Words) -> String {
-    let sample = words.sample.joined(separator: "\u{00A0}· ")
+    let sample = words.sample.map(\.isolatingRightToLeft).joined(separator: "\u{00A0}· ")
     let more = words.count - words.sample.count
 
     guard more > 0 else {

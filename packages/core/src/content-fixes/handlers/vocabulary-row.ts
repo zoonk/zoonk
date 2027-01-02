@@ -38,12 +38,12 @@ export async function loadRow(
   }
 
   const sentence = await db.query.sentences.findFirst({
-    columns: { ...select.columns, sentence: true },
+    columns: { ...select.columns, readingKey: true, sentence: true },
     where: { id },
     with: select.with,
   });
 
-  return sentence && { ...sentence, text: sentence.sentence };
+  return sentence && { ...sentence, reading: wordReading(sentence), text: sentence.sentence };
 }
 
 export const romanizationSchema = z.string().trim().min(1).nullable().optional();

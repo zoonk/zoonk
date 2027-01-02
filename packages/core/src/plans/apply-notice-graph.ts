@@ -30,7 +30,13 @@ import { PlanConflictError, withPlanRetry } from "./plan-conflict";
 
 type NoticeRepair = NonNullable<Awaited<ReturnType<typeof prepareNoticeGraphRepair>>>;
 
-async function loadPlanAdditions(planId: string): Promise<Set<string>> {
+async function loadPlanAdditions({
+  graph,
+  planId,
+}: {
+  graph: PlanGraph;
+  planId: string;
+}): Promise<Set<string>> {
   const changes = await db.query.planChanges.findMany({
     columns: { payload: true },
     where: {
@@ -40,11 +46,14 @@ async function loadPlanAdditions(planId: string): Promise<Set<string>> {
     },
   });
 
-  const ids = changes.flatMap((change) =>
-    parsePlanChangePayload(change.payload).operations.flatMap((operation) =>
-      operation.kind === "addSkills" ? operation.skills.map((skill) => skill.skillId) : [],
+  const ids = [
+    ...graph.skills.flatMap((skill) => (skill.asked ? [skill.skillId] : [])),
+    ...changes.flatMap((change) =>
+      parsePlanChangePayload(change.payload).operations.flatMap((operation) =>
+        operation.kind === "addSkills" ? operation.skills.map((skill) => skill.skillId) : [],
+      ),
     ),
-  );
+  ];
 
   const survivorOf = await loadSkillSurvivors(ids);
   return new Set([...ids, ...ids.map((id) => survivorOf(id))]);
@@ -177,8 +186,8 @@ async function checkNoticeGraph({
     return null;
   }
 
-  const protectedIds =
-    graph || droppedSkillIds.length > 0 ? await loadPlanAdditions(saved.id) : null;
+  const loadAdditions = () => loadPlanAdditions({ graph: current, planId: saved.id });
+  const protectedIds = graph || droppedSkillIds.length > 0 ? await loadAdditions() : null;
 
   const legacyReading =
     graph && legacy
@@ -190,7 +199,7 @@ async function checkNoticeGraph({
 
   const checked = await prunePlanNoticeGraph({
     graph: placed,
-    loadProtectedIds: async () => protectedIds ?? loadPlanAdditions(saved.id),
+    loadProtectedIds: async () => protectedIds ?? loadAdditions(),
     subjects: checkedNotice.subjects,
   });
 

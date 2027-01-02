@@ -10471,6 +10471,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "Ton rôle"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "Matières à privilégier"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10834,11 +10840,6 @@ msgstr "Ton plan a changé pendant que ce panneau était ouvert, donc rien n’a
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "Supprimer les priorités"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "Matières à privilégier"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

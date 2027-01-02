@@ -174,6 +174,22 @@ export async function findOrCreateLanguageCourse({
   return course;
 }
 
+/**
+ * A new plan studies the course the catalog lists, never its twin. An exam's course on a language
+ * is listed as the language's own, and the two never mix, so the exam keeps its own.
+ */
+async function toListedCourse(course: Course): Promise<Course> {
+  if (!course.listedAsId) {
+    return course;
+  }
+
+  const listed = foundRow(await db.query.courses.findFirst({ where: { id: course.listedAsId } }));
+
+  const sharesPlans = (listed.format === "language") === (course.format === "language");
+
+  return sharesPlans ? listed : course;
+}
+
 /** Internal workflow bridge: the owner must come from the goal the public boundary authorized. */
 export async function findOrCreateGoalCourse({
   analytics,
@@ -198,7 +214,7 @@ export async function findOrCreateGoalCourse({
 
   if (resolution.kind === "existing") {
     const course = foundRow(await db.query.courses.findFirst({ where: { id: resolution.id } }));
-    return { course, created: false };
+    return { course: await toListedCourse(course), created: false };
   }
 
   return createCourse({ format, provenance, scope, title });

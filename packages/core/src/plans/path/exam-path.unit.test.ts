@@ -210,6 +210,27 @@ describe("an exam's path", () => {
     ]);
   });
 
+  it("opens with each part the learner asked for by name, after only what it builds on", () => {
+    const [base, asked] = [`${ENGLISH} 0`, `${ENGLISH} 1`];
+    const other = `${COMPUTING} 9`;
+
+    const built = buildPath(
+      examInput({
+        settings: parsePlanSettings({
+          focusAreas: [ENGLISH, COMPUTING],
+          focusParts: [
+            { area: ENGLISH, name: "Conditionals", skillIds: [asked] },
+            { area: COMPUTING, name: "Networks", skillIds: [other] },
+          ],
+        }),
+        topics: TOPICS.map((topic) => (topic.id === asked ? { ...topic, needs: [base] } : topic)),
+      }),
+    );
+
+    expect(listTopics(built).slice(0, 3)).toStrictEqual([base, asked, other]);
+    expect(countByArea(built, 60).get(LAW)).toBeGreaterThan(20);
+  });
+
   it("keeps a subject's turn for its own topics, whatever they build on", () => {
     const topics = TOPICS.map((topic) =>
       topic.id === "English 0"

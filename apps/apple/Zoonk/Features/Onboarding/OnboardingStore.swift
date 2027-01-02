@@ -42,8 +42,9 @@ final class OnboardingStore {
       })
   }
 
-  func startMaterial() -> StartMaterialDraft {
-    StartMaterialDraft(cache: cache, api: api)
+  /// `learnerID` is for a launch still checking the saved sign-in, which has no account yet.
+  func startMaterial(for learnerID: String? = nil) -> StartMaterialDraft {
+    StartMaterialDraft(cache: cache, api: api, learnerID: learnerID)
   }
 
   func send(_ goal: SentGoal) {

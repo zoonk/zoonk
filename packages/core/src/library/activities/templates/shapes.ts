@@ -123,7 +123,7 @@ export function drawShapes(shapes: z.output<typeof shapesSchema>, values: Values
     return mark && { ...mark, color: item.wavelength ? spectralColor(item.wavelength) : null };
   });
 
-  return drawn.some((item) => item === null) || !drawn.some((item) => item && item.opacity > 0)
+  return drawn.includes(null) || !drawn.some((item) => item && item.opacity > 0)
     ? null
     : drawn.filter((item) => item !== null).filter((item) => item.opacity > 0);
 }

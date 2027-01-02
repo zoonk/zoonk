@@ -178,7 +178,7 @@ export const SUPPLEMENTAL_SANDBOX_TOOLCHAINS = {
     errorLine: /main\.jl:(?<line>\d+)(?::|$)/mu,
     errorMessage:
       /^ERROR: (?:LoadError: )?(?:ParseError:\n[\s\S]*?^#[^\n]*?──[ \t]*)?(?<message>[^\n]+)/mu,
-    install: `curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/${juliaSeries}/julia-${juliaVersion}-linux-x86_64.tar.gz -o julia.tar.gz && echo '3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz`,
+    install: `curl -fsSL https://julialang-s3.julialang.org/bin/linux/x64/${juliaSeries}/julia-${juliaVersion}-linux-x86_64.tar.gz -o julia.tar.gz && echo '5c923112d17f34613af246c216112d613d57d089a0bf7d36675b2b0af18b794d  julia.tar.gz' | sha256sum -c - && mkdir -p /opt/julia && tar -xzf julia.tar.gz -C /opt/julia --strip-components=1 && rm julia.tar.gz`,
     run: [
       "env",
       "OPENBLAS_NUM_THREADS=1",

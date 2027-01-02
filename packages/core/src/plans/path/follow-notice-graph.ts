@@ -10,6 +10,35 @@ export function lastNoticeRound(graph: PlanGraph): number {
   );
 }
 
+function listAsked({ skills }: PlanGraph): PlanGraphSkill[] {
+  return skills.filter((skill) => skill.asked);
+}
+
+function markAsked(graph: PlanGraph, current: PlanGraph): PlanGraph {
+  const asked = new Set(listAsked(current).map((skill) => skill.skillId));
+
+  return {
+    ...graph,
+    skills: graph.skills.map((skill) =>
+      asked.has(skill.skillId) ? { ...skill, asked: true } : skill,
+    ),
+  };
+}
+
+/** A graph built again knows nothing of what the learner asked for by name, which stays theirs. */
+export function keepAskedSkills({
+  current,
+  graph,
+}: {
+  current: PlanGraph;
+  graph: PlanGraph;
+}): PlanGraph {
+  const built = new Set(graph.skills.map((skill) => skill.skillId));
+  const missing = listAsked(current).filter((skill) => !built.has(skill.skillId));
+  const marked = markAsked(graph, current);
+  return { ...marked, skills: [...marked.skills, ...missing] };
+}
+
 export function followNoticeGraph({
   askedExtras = [],
   current,
@@ -21,7 +50,7 @@ export function followNoticeGraph({
   droppedIds?: ReadonlySet<string>;
   graph: PlanGraph;
 }): PlanGraph {
-  const reading = joinOptionSkills(graph);
+  const reading = markAsked(joinOptionSkills(graph), current);
   const noticeIds = new Set(reading.skills.map((skill) => skill.skillId));
   const prior = joinOptionSkills(current).skills;
 

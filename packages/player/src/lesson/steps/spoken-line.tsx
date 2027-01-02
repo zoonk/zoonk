@@ -3,6 +3,7 @@
 import { AnswerDiffFix } from "@zoonk/learn/_components/answer-diff-parts";
 import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
@@ -125,9 +126,9 @@ function SpokenLine({
   const { language, targetText } = step.content;
 
   const line = (
-    <span lang={language}>
+    <TaughtText language={language}>
       <MarkedLine result={result} text={targetText} />
-    </span>
+    </TaughtText>
   );
 
   return (

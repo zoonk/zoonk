@@ -2,6 +2,7 @@
 
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { useExtracted } from "next-intl";
 import { z } from "zod";
 import { ActivityCanvas, ActivityTextAlternative } from "../_components/activity-canvas";
@@ -154,7 +155,7 @@ export function PatternTableActivity(props: PatternTableProps) {
                 key={choice}
                 onToggle={() => choose(choice)}
               >
-                {`-${choice}`}
+                {isolateRightToLeft(`-${choice}`)}
               </ActivitySelectGridItem>
             ))}
           </ActivitySelectGrid>

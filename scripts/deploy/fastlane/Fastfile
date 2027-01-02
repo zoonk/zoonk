@@ -161,6 +161,7 @@ platform :ios do
       app_version: version,
       build_number: build,
       release_notes: notes("ios"),
+      copyright: "#{Time.now.year} Zoonk Tecnologia e Educação Ltda",
       submit_for_review: true,
       automatic_release: true,
       phased_release: false,

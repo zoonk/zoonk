@@ -1,10 +1,12 @@
 import "server-only";
-import { type TransactionClient, asc, db, foundRow, tables } from "@zoonk/db";
+import { type TransactionClient, asc, db, desc, foundRow, tables } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { trimPunctuation } from "@zoonk/utils/string";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { findPracticeWords } from "../../library/language/_utils/practice-words";
 import { isInStoredScript, toStoredRomanization } from "../../library/language/_utils/romanization";
+import { type RomanizedLine } from "../../library/language/_utils/tile-romanizations";
+import { lineReadingKey } from "../../library/language/_utils/word-reading";
 import { schedulePronunciationMiss } from "./pronunciation-rules";
 import { toSentencePieces } from "./sentence-pieces";
 
@@ -12,14 +14,16 @@ type ReviewWord = { audioUrl: string | null; id: string; word: string };
 
 async function findOrCreateWords({
   lessonId,
+  line,
   targetLanguage,
   texts,
 }: {
   lessonId?: string;
+  line: RomanizedLine | null;
   targetLanguage: string;
   texts: readonly string[];
 }): Promise<{ orgSlug: string | null; words: ReviewWord[] }> {
-  const existing = await findPracticeWords({ lessonId, targetLanguage, texts });
+  const existing = await findPracticeWords({ lessonId, line, targetLanguage, texts });
 
   const missing = texts.filter(
     (text) => isInStoredScript({ language: targetLanguage, text }) && !existing(text),
@@ -46,7 +50,9 @@ async function findOrCreateWords({
   }
 
   const rows =
-    missing.length > 0 ? await findPracticeWords({ lessonId, targetLanguage, texts }) : existing;
+    missing.length > 0
+      ? await findPracticeWords({ lessonId, line, targetLanguage, texts })
+      : existing;
 
   const picked = texts.flatMap((text) => rows(text) ?? []);
   const words = [...new Map(picked.map((word) => [word.id, word])).values()];
@@ -72,15 +78,26 @@ function holdsWord({
 }
 
 /**
- * A shared sentence with the text the learner was asked to say. It's found by its text, not by the
- * step, so a mistake replayed after its step was deleted still finds it.
+ * A shared sentence with the text the learner was asked to say, read as they were shown it when it
+ * has more than one reading. It's found by its text, not by the step, so a mistake replayed after
+ * its step was deleted still finds it.
  */
-async function findMissedSentence({ language, text }: { language: string; text: string | null }) {
-  const sentence = text
+async function findMissedSentence({
+  language,
+  line,
+}: {
+  language: string;
+  line: RomanizedLine | null;
+}) {
+  const sentence = line
     ? await db.query.sentences.findFirst({
         columns: { id: true, sentence: true, targetLanguage: true },
-        orderBy: (row) => [asc(row.audioUrl), asc(row.id)],
-        where: { sentence: text, targetLanguage: language },
+        orderBy: (row) => [desc(row.readingKey), asc(row.audioUrl), asc(row.id)],
+        where: {
+          readingKey: { in: ["", lineReadingKey(line.romanization ?? "")] },
+          sentence: line.line,
+          targetLanguage: language,
+        },
       })
     : null;
 
@@ -100,12 +117,12 @@ export type PronunciationReviewWords = {
  */
 export async function findPronunciationReviewWords({
   lessonId,
-  missedIn: missedText,
+  missedIn: line,
   targetLanguage,
   words,
 }: {
   lessonId?: string;
-  missedIn: string | null;
+  missedIn: RomanizedLine | null;
   targetLanguage: string;
   words: readonly string[];
 }): Promise<PronunciationReviewWords | null> {
@@ -116,8 +133,8 @@ export async function findPronunciationReviewWords({
   }
 
   const [{ orgSlug, words: rows }, missedIn] = await Promise.all([
-    findOrCreateWords({ lessonId, targetLanguage, texts }),
-    findMissedSentence({ language: targetLanguage, text: missedText }),
+    findOrCreateWords({ lessonId, line, targetLanguage, texts }),
+    findMissedSentence({ language: targetLanguage, line }),
   ]);
 
   return { missedIn, orgSlug, rows, targetLanguage };

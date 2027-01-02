@@ -96,6 +96,10 @@ export const wordPronunciations = pgTable(
 );
 export type WordPronunciation = typeof wordPronunciations.$inferSelect;
 
+/**
+ * A line with one reading. It keeps the empty key unless it holds a word taught with several, when
+ * each way of reading the line is a row with its own clip.
+ */
 export const sentences = pgTable(
   "sentences",
   {
@@ -114,6 +118,7 @@ export const sentences = pgTable(
     model: text(),
     organizationId: uuid("organization_id").notNull(),
     promptVersion: text("prompt_version"),
+    readingKey: text("reading_key").default("").notNull(),
     romanization: text(),
     runId: text("run_id"),
     sentence: text().notNull(),
@@ -132,10 +137,11 @@ export const sentences = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("cascade"),
-    uniqueIndex("sentences_organization_id_target_language_sentence_key").on(
+    uniqueIndex("sentences_organization_id_target_language_sentence_reading_key_key").on(
       t.organizationId,
       t.targetLanguage,
       t.sentence,
+      t.readingKey,
     ),
   ],
 );

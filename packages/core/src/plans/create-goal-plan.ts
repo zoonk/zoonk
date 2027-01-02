@@ -19,10 +19,11 @@ import { getExamTarget } from "./_utils/plan-exam-target";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { savePlanPrimaryCourse } from "./_utils/save-plan-primary-course";
 import { trackPlanCreated } from "./_utils/track-plan-created";
+import { readWeakTopics } from "./_utils/weak-topics";
 import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
-import { followNoticeGraph } from "./path/follow-notice-graph";
+import { followNoticeGraph, keepAskedSkills } from "./path/follow-notice-graph";
 import { listListeningPastBasicsAreas } from "./path/listening-starts";
 import { isPathLesson } from "./path/path-stages";
 import { toIsoDate } from "./path/plan-date";
@@ -118,14 +119,22 @@ async function planFromGraph({
   const firstCoursePlan =
     isFirst || (graph.editionCandidate && context.state.graph.editionCandidate);
 
-  const reading = followNotice
-    ? followNoticeGraph({
+  const readGraph = () => {
+    if (followNotice) {
+      return followNoticeGraph({
         askedExtras: context.state.settings.extras,
         current: context.state.graph,
         droppedIds: new Set(droppedNoticeSkillIds),
         graph: skills,
-      })
-    : skills;
+      });
+    }
+
+    return goal.kind === "exam"
+      ? keepAskedSkills({ current: context.state.graph, graph: skills })
+      : skills;
+  };
+
+  const reading = readGraph();
 
   const pastBasics = isFirst ? await listListeningPastBasicsAreas({ goal, graph: reading }) : [];
   const { settings } = context.state;
@@ -150,7 +159,13 @@ async function planFromGraph({
   }
 
   const setupTasks: PlanSetupTask[] = isFirst
-    ? ["placement", ...(target.asksNotice ? (["notice"] as const) : [])]
+    ? [
+        ...(goal.kind === "exam" && readWeakTopics(goal.details).length > 0
+          ? (["focus"] as const)
+          : []),
+        "placement",
+        ...(target.asksNotice ? (["notice"] as const) : []),
+      ]
     : [];
 
   const plan = {

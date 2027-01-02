@@ -8,6 +8,7 @@ import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { watchLayout } from "@zoonk/ui/lib/watch-layout";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -78,7 +79,7 @@ function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
           </span>
           {idea.label && (
             <span className="text-foreground text-sm leading-tight font-semibold tracking-tight text-balance wrap-break-word">
-              {keepSpacedMarks(idea.label)}
+              {isolateRightToLeft(keepSpacedMarks(idea.label))}
             </span>
           )}
         </span>
@@ -184,7 +185,7 @@ function MindMap({
           <p className="text-title">{title}</p>
           {what && (
             <p className="text-muted-foreground mx-auto mt-1 max-w-56 text-sm leading-snug">
-              {keepSpacedMarks(what)}
+              {isolateRightToLeft(keepSpacedMarks(what))}
             </p>
           )}
         </div>

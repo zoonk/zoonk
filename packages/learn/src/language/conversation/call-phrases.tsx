@@ -8,6 +8,7 @@ import { useId } from "react";
 import { ListGroup } from "../../_components/list-group";
 import { PageSectionTitle } from "../../_components/page";
 import { SheetHeader } from "../../_components/sheet-header";
+import { TaughtText } from "../taught-text";
 import { SpeakButton } from "./conversation-parts";
 
 function usePhrasesTitle(count: number): string {
@@ -37,8 +38,10 @@ export function Phrases({
             key={index}
           >
             <span className="flex min-w-0 flex-col gap-1 wrap-anywhere">
-              <span data-slot="list-row-title" lang={conversation.targetLanguage}>
-                {keepSpacedMarks(hint)}
+              <span data-slot="list-row-title">
+                <TaughtText language={conversation.targetLanguage}>
+                  {keepSpacedMarks(hint)}
+                </TaughtText>
               </span>
               {conversation.hintMeanings?.[index] && (
                 <span className="text-muted-foreground text-sm">

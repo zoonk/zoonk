@@ -8,10 +8,10 @@ extension LessonAudio {
         if case .failed = voice.player.state(for: owner) { return .failed }
         return .ended
       },
-      speak: { text, language, recording, rate, autoplay, owner in
+      speak: { line, recording, rate, autoplay, owner in
         await voice.player.play(
-          .word(text, recording: recording, language: language), rate: rate, owner: owner,
-          fallback: recording == nil ? nil : (text, language), autoplay: autoplay)
+          .word(line, recording: recording), rate: rate, owner: owner,
+          fallback: recording == nil ? nil : line, autoplay: autoplay)
       },
       playTake: { data, milliseconds, owner in
         try await voice.player.playTake(data, milliseconds: milliseconds, owner: owner)

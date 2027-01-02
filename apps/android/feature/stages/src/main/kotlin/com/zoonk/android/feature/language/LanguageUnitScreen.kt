@@ -90,6 +90,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.isolateRightToLeft
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.PageScaffold
@@ -514,7 +515,10 @@ private fun UnitReference(
                         leading = { MarkIcon(R.drawable.ic_translate) },
                         count = unit.words.count.toInt(),
                     ) {
-                        val sample = unit.words.sample.factsLine()
+                        val sample =
+                            unit.words.sample
+                                .map(::isolateRightToLeft)
+                                .factsLine()
                         val more = unit.words.count - unit.words.sample.size
                         Text(
                             if (more >

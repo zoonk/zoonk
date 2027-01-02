@@ -92,6 +92,7 @@ final class PasskeyPrompt: PasskeyPrompting {
       throw .failed
     }
 
+    let wasActive = window.windowScene?.activationState == .foregroundActive
     let authorization = PasskeyAuthorization(request, over: window)
     await withTaskCancellationHandler {
       await authorization.perform(options)
@@ -111,9 +112,19 @@ final class PasskeyPrompt: PasskeyPrompting {
       case .matchedExcludedCredential:
         throw .alreadyAdded
       default:
+        // iOS doesn't open its sheet in Guided Access, and gives no words for it.
+        if UIAccessibility.isGuidedAccessEnabled,
+          (error as NSError).localizedFailureReason == nil
+        {
+          throw .guidedAccess
+        }
+
         // The page's own offer fails in silence, and a later failure would take its cause for its own.
         if !options.contains(.preferImmediatelyAvailableCredentials) {
-          FailedRequests.shared.heard(.passkey, error, reason: PasskeyRefusal.reason(for: error))
+          FailedRequests.shared.heard(
+            .passkey, error,
+            reason: PasskeyRefusal.reason(
+              for: error, state: PasskeyRefusal.state(wasActive: wasActive)))
         }
         throw .failed
       }
@@ -137,8 +148,8 @@ final class PasskeyPrompt: PasskeyPrompting {
   }
 }
 
-/// iOS gives its refusals one code, so only its words tell them apart. A report gets the words listed
-/// here and no others, which could name the account.
+/// iOS gives its refusals one code, so a report says what else tells them apart: iOS's words when
+/// they're listed here (others could name the account), and the device's state.
 enum PasskeyRefusal {
   private static let known = [
     // The device has no copy of the address's `apple-app-site-association`, which iOS gets from
@@ -149,10 +160,29 @@ enum PasskeyRefusal {
     "Request already in progress",
   ]
 
-  static func reason(for error: any Error) -> String? {
-    (error as NSError).localizedFailureReason.map { words in
+  /// What can keep iOS from opening its own sheet, a refusal it gives no words for.
+  @MainActor
+  static func state(wasActive: Bool) -> [String] {
+    var passcode: NSError?
+    _ = LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &passcode)
+
+    return [
+      wasActive ? nil : "app not active",
+      (passcode as? LAError)?.code == .passcodeNotSet ? "no passcode" : nil,
+    ].compactMap(\.self)
+  }
+
+  static func reason(for error: any Error, state: [String]) -> String {
+    let error = error as NSError
+    let words = error.localizedFailureReason.map { words in
       known.first(where: words.contains) ?? "unrecognized"
     }
+    let underlying = error.underlyingErrors.map { error in
+      let error = error as NSError
+      return "\(error.domain) \(error.code)"
+    }
+
+    return ([words ?? "no reason given"] + underlying + state).joined(separator: ", ")
   }
 }
 
