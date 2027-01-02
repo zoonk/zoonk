@@ -21,6 +21,7 @@
     "check:queries": "node scripts/check/query-traps.mts",
     "check:source-rules": "vitest run apps/apple/scripts scripts/check scripts/verify",
     "check:store-contract": "node scripts/deploy/store-contract.mts",
+    "ci:times": "node scripts/check/ci-times.mts",
     "db:generate": "pnpm --filter @zoonk/db db:generate",
     "db:query": "node scripts/dev/query-database.mts",
     "db:setup": "node scripts/worktree/setup.mts --skip-install",

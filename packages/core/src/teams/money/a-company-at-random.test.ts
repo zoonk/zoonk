@@ -64,9 +64,9 @@ describe("a company at random", () => {
   );
 
   // oxlint-disable-next-line vitest/expect-expect -- `expectScript` does.
-  it.runIf(isFirstPart)(
-    "is as promised where what's rare comes",
-    () => expectScript({ name: "What's rare", script: WHAT_IS_RARE }, outside),
+  it.each(isFirstPart ? WHAT_IS_RARE : [])(
+    "is as promised where what's rare comes, $name",
+    (rare) => expectScript(rare, outside),
     LIFE_MS,
   );
 

@@ -1,13 +1,14 @@
 import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
   getTestRunEnvironment,
 } from "../../packages/db/src/test-environment.ts";
 import { balancedSequencer } from "../../packages/testing/src/balanced-sequencer.ts";
+import { longFileReporter } from "../../packages/testing/src/long-file-reporter.ts";
 import seconds from "./test-seconds.json" with { type: "json" };
 
 /** Tests of code that never reaches the database run without one, so they start in a second. */
@@ -93,6 +94,7 @@ export default defineConfig({
       },
       { extends: true, test: { ...DATABASE, include: OWN_MOCKS, name: "own-mocks" } },
     ],
+    reporters: [...configDefaults.reporters, longFileReporter()],
     sequence: { sequencer: balancedSequencer(seconds) },
     // Tests read and write the real database; on CI two suites share a runner, where a test takes
     // several times as long as it does locally. A test that hangs still fails.

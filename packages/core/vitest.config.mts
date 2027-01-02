@@ -8,6 +8,7 @@ import {
   getTestRunEnvironment,
 } from "../db/src/test-environment.ts";
 import { balancedSequencer } from "../testing/src/balanced-sequencer.ts";
+import { longFileReporter } from "../testing/src/long-file-reporter.ts";
 import seconds from "./test-seconds.json" with { type: "json" };
 
 /** The apps import Markdown as its text too, so prompt versions agree with production. */
@@ -158,6 +159,7 @@ export default defineConfig({
         },
       },
     ],
+    reporters: [...configDefaults.reporters, longFileReporter()],
     sequence: { groupOrder: PARALLEL_TEST_GROUP, sequencer: balancedSequencer(seconds) },
     testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },

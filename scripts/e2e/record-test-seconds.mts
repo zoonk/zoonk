@@ -1,21 +1,54 @@
 import { execFile } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify, stripVTControlCharacters } from "node:util";
+import { isJsonObject } from "../../packages/utils/src/json.ts";
 
 /**
- * Writes how long each of Core's and the API's test files took in one CI run, which is what CI's parts are split by:
- * `pnpm test:seconds <run id>` with a `vitest.yml` run whose parts really ran. Files it leaves out took about as
- * little as one nobody timed yet.
+ * Writes how long each test file takes in CI, which is what CI splits its parts by: `pnpm test:seconds <run id>...`,
+ * with runs of `vitest.yml` and `e2e-main.yml` whose parts really ran. Give a few of each, since one machine can be
+ * twice as fast as another. A suite none of them ran keeps what it has.
  */
 const ROOT = resolve(import.meta.dirname, "../..");
-const SUITES = ["packages/core", "apps/api"] as const;
-const WORTH_RECORDING_SECONDS = 3;
-const MS_PER_SECOND = 1000;
-const LOG_BYTES = 100_000_000;
+const SHARED = "scripts/e2e/shard-durations.json";
 
-const RUNS = new RegExp(String.raw` RUN .*/(?<suite>${SUITES.join("|")})$`, "u");
-const FILE = /[✓❯]\s+(?:\S+\s+)?(?<path>\S+\.test\.ts) \(\d+ tests?.*\)\s+(?<ms>\d+)ms/u;
+/** By the folder each runs in. `name` is its part of a file that several share. */
+const SUITES: Record<string, { file: string; name?: string }> = {
+  "apps/api": { file: "apps/api/test-seconds.json" },
+  "apps/main": { file: SHARED, name: "main" },
+  "apps/sites": { file: SHARED, name: "sites" },
+  "packages/core": { file: "packages/core/test-seconds.json" },
+  "packages/player": { file: SHARED, name: "player" },
+};
+
+/** The jobs that run a part, and the folder of a part whose log doesn't name it. */
+const JOBS = [
+  { folder: "", part: /^vitest \((?:core and api|player) \d/u },
+  { folder: "apps/main", part: /^e2e \(chromium \d/u },
+  { folder: "apps/sites", part: /e2e \(sites \d/u },
+];
+
+const RUNS = new RegExp(String.raw` RUN .*/(?<folder>${Object.keys(SUITES).join("|")})$`, "u");
+const VITEST_FILE = /[✓❯] +(?:\S+ +)?(?<path>\S+\.test\.tsx?) \(\d+ tests?.*\) +(?<ms>\d+)ms/u;
+
+const PLAYWRIGHT_TEST =
+  /✓ +\d+ \[\S+\] › (?<path>\S+\.(?:test|spec)\.ts):.* \((?<took>[\d.]+)(?<unit>ms|s|m)\)$/u;
+
+const MS_PER_SECOND = 1000;
+
+const PER_SECOND = new Map([
+  ["m", 1 / 60],
+  ["ms", MS_PER_SECOND],
+  ["s", 1],
+]);
+
+/** `balancedSequencer` takes a file that isn't listed for a short one. `shard-tests.mts` guesses, so it gets them all. */
+const WORTH_LISTING = 1;
+const DECIMALS = 10;
+const LOG_BYTES = 200_000_000;
+
+/** Seconds by folder and then by file. */
+type Seconds = Map<string, Map<string, number>>;
 
 const runCommand = promisify(execFile);
 
@@ -24,62 +57,88 @@ async function gh(args: readonly string[]): Promise<string> {
   return stdout;
 }
 
-/** Each part runs both suites, and turbo prints one after the other. */
-function readSeconds(logs: readonly string[]): Map<string, Map<string, number>> {
-  const seconds = new Map<string, Map<string, number>>(SUITES.map((suite) => [suite, new Map()]));
+/** A Vitest file that runs in parts is as long as its longest. Playwright spreads a file's tests, so they add up. */
+function readLog(log: string, { found, start }: { found: Seconds; start: string }): void {
+  let folder = start;
 
-  for (const log of logs) {
-    let own = seconds.get("");
+  for (const line of stripVTControlCharacters(log).split("\n")) {
+    folder = RUNS.exec(line.trimEnd())?.groups?.folder ?? folder;
+    const own = found.getOrInsertComputed(folder, () => new Map<string, number>());
+    const file = VITEST_FILE.exec(line)?.groups;
+    const test = PLAYWRIGHT_TEST.exec(line.trimEnd())?.groups;
 
-    for (const line of stripVTControlCharacters(log).split("\n")) {
-      const suite = RUNS.exec(line.trimEnd())?.groups?.suite;
-      own = suite ? seconds.get(suite) : own;
-      const file = FILE.exec(line)?.groups;
-
-      if (file?.path && own) {
-        const took = Number(file.ms) / MS_PER_SECOND;
-        // One that runs once in each of several projects is weighed by its longest.
-        own.set(file.path, Math.max(took, own.get(file.path) ?? 0));
-      }
+    if (file?.path) {
+      const took = Number(file.ms) / MS_PER_SECOND;
+      own.set(file.path, Math.max(own.get(file.path) ?? 0, took));
+    } else if (test?.path) {
+      const took = Number(test.took) / (PER_SECOND.get(test.unit ?? "") ?? 1);
+      own.set(test.path, (own.get(test.path) ?? 0) + took);
     }
   }
-
-  return seconds;
 }
 
-const run = process.argv[2];
+async function readRun(run: string): Promise<Seconds> {
+  const listed = await gh([
+    `repos/{owner}/{repo}/actions/runs/${run}/jobs?per_page=100`,
+    "--jq",
+    String.raw`.jobs[] | "\(.id) \(.name)"`,
+  ]);
 
-if (!run) {
-  throw new Error("Usage: pnpm test:seconds <id of a vitest.yml run that replayed nothing>");
+  const parts = listed.split("\n").flatMap((line) => {
+    const [id = "", ...name] = line.split(" ");
+    const job = JOBS.find(({ part }) => part.test(name.join(" ")));
+    return job ? [{ id, start: job.folder }] : [];
+  });
+
+  const logs = await Promise.all(
+    parts.map(async ({ id, start }) => ({
+      log: await gh(["--allow-escape-sequences", `repos/{owner}/{repo}/actions/jobs/${id}/logs`]),
+      start,
+    })),
+  );
+
+  const found: Seconds = new Map();
+  logs.forEach(({ log, start }) => readLog(log, { found, start }));
+  return found;
 }
 
-const jobs = await gh([
-  `repos/{owner}/{repo}/actions/runs/${run}/jobs?per_page=100`,
-  "--jq",
-  '.jobs[] | select(.name | contains("core and api")) | .id',
-]);
+function average(
+  all: readonly ReadonlyMap<string, number>[],
+  { least }: { least: number },
+): Record<string, number> {
+  const paths = [...new Set(all.flatMap((one) => [...one.keys()]))].toSorted((one, other) =>
+    one.localeCompare(other),
+  );
 
-const logs = await Promise.all(
-  jobs
-    .trim()
-    .split("\n")
-    .map((id) => gh(["--allow-escape-sequences", `repos/{owner}/{repo}/actions/jobs/${id}/logs`])),
-);
+  return Object.fromEntries(
+    paths.flatMap((path) => {
+      const took = all.flatMap((one) => one.get(path) ?? []);
+      const mean = took.reduce((sum, seconds) => sum + seconds, 0) / took.length;
+      return mean < least ? [] : [[path, Math.round(mean * DECIMALS) / DECIMALS] as const];
+    }),
+  );
+}
 
-for (const [suite, seconds] of readSeconds(logs)) {
-  if (seconds.size === 0) {
-    throw new Error(
-      `No file of ${suite} ran in ${run}: turbo replayed it, or the run isn't Vitest's.`,
-    );
+async function write(folder: string, seconds: Record<string, number>): Promise<void> {
+  const { file, name } = SUITES[folder] ?? { file: SHARED };
+  const path = resolve(ROOT, file);
+  const shared: unknown = name ? JSON.parse(await readFile(path, "utf8")) : null;
+  const content = name && isJsonObject(shared) ? { ...shared, [name]: seconds } : seconds;
+  await writeFile(path, `${JSON.stringify(content, null, 2)}\n`);
+  process.stdout.write(`${folder}: ${Object.keys(seconds).length} files\n`);
+}
+
+const runs = await Promise.all(process.argv.slice(2).map((run) => readRun(run)));
+
+if (runs.length === 0) {
+  throw new Error("Usage: pnpm test:seconds <run id>...");
+}
+
+for (const [folder, { name }] of Object.entries(SUITES)) {
+  const all = runs.flatMap((found) => found.get(folder) ?? []).filter((one) => one.size > 0);
+
+  if (all.length > 0) {
+    // oxlint-disable-next-line no-await-in-loop -- Three suites share a file.
+    await write(folder, average(all, { least: name ? 0 : WORTH_LISTING }));
   }
-
-  const kept = [...seconds]
-    .filter(([, took]) => took >= WORTH_RECORDING_SECONDS)
-    .map(([path, took]) => [path, Math.round(took)] as const)
-    .toSorted(([one], [other]) => one.localeCompare(other));
-
-  const path = resolve(ROOT, suite, "test-seconds.json");
-  // oxlint-disable-next-line no-await-in-loop -- Two small files.
-  await writeFile(path, `${JSON.stringify(Object.fromEntries(kept), null, 2)}\n`);
-  process.stdout.write(`${suite}: ${kept.length} of ${seconds.size} files\n`);
 }
