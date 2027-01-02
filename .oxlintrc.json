@@ -173,6 +173,8 @@
     "unicorn/max-nested-calls": ["error", { "max": 5 }],
     "unicorn/no-null": "off",
     "unicorn/prefer-bigint-literals": "off",
+    // oxlint's port has no types, so it reports `some()` over a literal list, where `includes()` refuses a wider value: https://github.com/oxc-project/oxc/issues/32782
+    "unicorn/prefer-includes": "off",
     "unicorn/prefer-native-coercion-functions": "off",
     "unicorn/prefer-ternary": "off",
     "unicorn/switch-case-braces": ["error", "avoid"],

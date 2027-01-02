@@ -32,7 +32,7 @@ function sumSubjectQuestions(structure: ExamStructure) {
     listObjectiveSubjectQuestions({ structure, subject }).map(({ questions }) => questions),
   );
 
-  if (counts.length === 0 || counts.some((count) => count === null)) {
+  if (counts.length === 0 || counts.includes(null)) {
     return null;
   }
 

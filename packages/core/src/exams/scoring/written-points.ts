@@ -15,7 +15,7 @@ export function addWritingPoints(first: number, second: number): number {
 }
 
 export function sumRanges(ranges: readonly (WritingRange | null)[]): WritingRange | null {
-  if (ranges.length === 0 || ranges.some((range) => range === null)) {
+  if (ranges.length === 0 || ranges.includes(null)) {
     return null;
   }
 
