@@ -131,7 +131,8 @@ export async function findQuestionWriting({
           asked,
           id,
           rows: await listQuestionWriting({
-            ids: [...new Set([id, asked.skillId ?? id, topicId ?? id])],
+            // A topic's first questions are on a skill found on the way, which somebody may ask about meanwhile.
+            ids: [...new Set([id, asked.skillId ?? id, asked.itemId ?? id, topicId ?? id])],
             language: asked.language,
             stage,
           }),
@@ -226,7 +227,7 @@ export async function wishForQuestions({
   const { gradeKey, itemId, language, skillId, subjectKey } = asked;
 
   const rows = await listQuestionWriting({
-    ids: [...new Set([rowId, ...(skillId ? [skillId] : [])])],
+    ids: [...new Set([rowId, skillId ?? rowId, itemId ?? rowId])],
     language,
     stage,
   });

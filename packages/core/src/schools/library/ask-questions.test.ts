@@ -147,6 +147,13 @@ describe("questions on a press", () => {
     await linkSkill();
 
     await expect(stateOf(school, { topicId: itemId })).resolves.toBe("writing");
+    // Nor has anybody who asks for the skill by itself another set written beside them.
+    await expect(stateOf(school)).resolves.toBe("writing");
+
+    await ready(press(school));
+    await sweep(school);
+
+    await expect(sets(skillId)).resolves.toStrictEqual([]);
   });
 
   it("waits for a plan, and says so, where nobody pays", async () => {

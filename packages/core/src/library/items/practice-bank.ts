@@ -33,9 +33,17 @@ const COPIED = {
   setId: { isNull: true },
 } satisfies Filter<"items">;
 
-/** One that's heard has every picture it asked for, since a child answers by touching them. */
+/**
+ * One that's heard has every picture it asked for, since a child answers by touching them. One to be checked again is as
+ * good as not drawn.
+ */
 const IS_DRAWN = {
-  RAW: (row) => sql`NOT jsonb_path_exists(${row.content}, '$.**.assetId ? (@ == null)')`,
+  RAW: (row) => sql`NOT EXISTS (
+    SELECT FROM jsonb_path_query(${row.content}, '$.**.assetId') AS asked(id)
+      LEFT JOIN media_assets asset
+        ON asset.id = (asked.id #>> '{}')::uuid AND asset.check_owed_at IS NULL
+    WHERE asset.id IS NULL
+  )`,
 } satisfies Filter<"items">;
 
 /** Checked questions of Zoonk's own library, written for these ages, open to anyone and in use. */

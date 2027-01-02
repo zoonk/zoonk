@@ -3,6 +3,7 @@
 import { askQuestionsAction, askRoundQuestionsAction } from "@/lib/plan-actions";
 import { useChange } from "@/lib/use-change";
 import { useLookAgain } from "@/lib/use-look-again";
+import { useSentKey } from "@/lib/use-sent-key";
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type QuestionsMaking } from "@zoonk/core/schools/library/questions-making";
 import { CoverShelf } from "@zoonk/learn/_components/cover";
@@ -12,14 +13,14 @@ import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SchoolCover } from "../look/school-cover";
 import { useWaitWords } from "../plan/use-wait-words";
 
-function send({ about, ...asked }: Pick<QuestionsMaking, "about" | "age" | "ids">) {
+function send(key: string, { about, ...asked }: Pick<QuestionsMaking, "about" | "age" | "ids">) {
   return "roundTestId" in about
-    ? askRoundQuestionsAction({ about, ...asked })
-    : askQuestionsAction({ about, ...asked });
+    ? askRoundQuestionsAction(key, { about, ...asked })
+    : askQuestionsAction(key, { about, ...asked });
 }
 
 /** Some more of them, written for everyone: on their way, one press from it, or why nobody can. */
@@ -38,6 +39,9 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
 
   // It's on its way from the press on, and what's read next says the rest.
   const [askedFrom, setAskedFrom] = useState<QuestionsMaking | null>(null);
+  // A press whose answer got lost is the same one when it's sent again. One after it got through asks for more.
+  const keyOf = useSentKey();
+  const answered = useRef(0);
   const isWriting = state === "writing" || askedFrom === making;
   const look = onAsked ?? (() => router.refresh());
 
@@ -54,13 +58,17 @@ function useMaking({ making, onAsked }: { making: QuestionsMaking; onAsked?: () 
   return {
     ask:
       mayAsk && !isWriting && (state === "none" || state === "failed")
-        ? () =>
-            change(() => send({ about, age, ids }), {
+        ? () => {
+            const asked = { about, age, ids };
+
+            change(() => send(keyOf([asked, answered.current]), asked), {
               onDone: () => {
+                answered.current += 1;
                 setAskedFrom(making);
                 look();
               },
-            })
+            });
+          }
         : null,
     isWriting,
     pending,
