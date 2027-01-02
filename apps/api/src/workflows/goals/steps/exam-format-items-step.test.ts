@@ -91,7 +91,6 @@ async function mockOnLaw({ sourceId }: { sourceId: string | null }) {
   await prepareSkillExamFormatItems({
     mock: { ...pick.skill, earlier: [], wrongPenalty: 0 },
     pick,
-    wait: "learner",
     workflowRunId: crypto.randomUUID(),
   });
 
@@ -99,7 +98,7 @@ async function mockOnLaw({ sourceId }: { sourceId: string | null }) {
 }
 
 describe(prepareSkillExamFormatItems, () => {
-  it("writes and checks a mock's questions from its law's articles and the exceptions they name, even while a learner waits", async () => {
+  it("writes and checks a mock's questions from its law's articles and the exceptions they name", async () => {
     const source = await sourceFixture({
       extractedText: CAREER_LAW,
       language: "pt",

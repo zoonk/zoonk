@@ -2,6 +2,7 @@ import { type CallWait } from "@zoonk/ai/provider-options";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
 import { type WritingPick, getExam } from "@zoonk/core/library/items/exam-format-pick";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import { recordNumericWrite } from "@zoonk/core/library/items/numeric-skills";
 import {
   type ExamFormatWrite,
@@ -91,18 +92,19 @@ export async function prepareSkillExamFormatItems({
   pick,
   mock,
   review,
+  sources: read,
   wait = "later",
   workflowRunId,
-}: Omit<ExamFormatWrite, "sources"> & { count?: number; wait?: CallWait }): Promise<number> {
+}: Omit<ExamFormatWrite, "sources"> & {
+  count?: number;
+  /** What the caller already read for the skill. */
+  sources?: ItemSources;
+  wait?: CallWait;
+}): Promise<number> {
   const { skill } = pick;
 
-  const sources = await readItemSources({
-    analytics,
-    skills: [skill],
-    // A mock asks a law's own text, so even one a learner waits for reads it first.
-    wait: mock ? "later" : wait,
-    workflowRunId,
-  });
+  const sources =
+    read ?? (await readItemSources({ analytics, skills: [skill], wait, workflowRunId }));
 
   const write = { analytics, mock, pick, review, sources, wait, workflowRunId };
   const first = await writeExamFormatItemsStep({ ...write, count });

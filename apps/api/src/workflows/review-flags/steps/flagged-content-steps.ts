@@ -122,7 +122,7 @@ async function readRewriteSources({
   });
 
   if (!sources.text) {
-    throw new Error("The guideline edition the flagged questions are about has no readable text.");
+    throw new Error("The edition the flagged questions are about has no readable text.");
   }
 
   return sources;

@@ -18,7 +18,7 @@ function isSetFormat(format: string): format is PlacementQuickFormat {
 /**
  * A mock-only set and a skill's placement or exam-format questions are written only for a goal that
  * asks for them, so they're retired and the next goal that needs them writes new ones. `sourceId` is
- * the guideline edition the notice is about, null for a notice on another kind of source.
+ * the edition of the law or guideline the notice is about, null for a notice on another kind of source.
  */
 export type FlaggedItemRewrite =
   | { itemIds: string[]; kind: "retire"; preparedAt: Date }
@@ -218,7 +218,14 @@ export async function listFlaggedItemRewrites({
         orderBy: { createdAt: "desc" },
         where: {
           ...flags,
-          notice: { source: { RAW: (row) => jsonAt(row.structure, ["topic"]).eq("guideline") } },
+          notice: {
+            source: {
+              OR: [
+                { RAW: (row) => jsonAt(row.structure, ["topic"]).eq("guideline") },
+                { RAW: (row) => jsonAt(row.structure, ["topic"]).eq("regulation") },
+              ],
+            },
+          },
         },
         with: { notice: { columns: { sourceId: true } } },
       },

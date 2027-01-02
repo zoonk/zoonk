@@ -157,10 +157,12 @@ export async function checkTestTasks({
   analytics,
   items,
   language,
+  sources,
 }: {
   analytics: AiGenerationContext;
   items: Task[];
   language: string;
+  sources: ItemSources;
 }) {
   const candidates = items.flatMap((written, index) => {
     const { item, problems } = toCheckedItem({
@@ -182,7 +184,9 @@ export async function checkTestTasks({
 
   const answers = await solveTestTasks({
     analytics,
+    officialText: sources.text,
     questions: candidates.map((candidate) => candidate.shown),
+    unreadLaws: sources.unreadLaws,
   });
 
   return candidates.flatMap(({ item, positions }, i) =>

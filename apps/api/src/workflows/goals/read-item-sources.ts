@@ -32,9 +32,7 @@ async function loadLinkedItemSourcesStep(input: Parameters<typeof loadLinkedItem
 }
 
 async function findItemSources(request: ItemSourcesRequest): Promise<ItemSources> {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- The questions are written as those on no law or guideline are.
-  const [named] = await Promise.allSettled([nameItemSourcesStep(request)]);
-  const sources = named.status === "fulfilled" ? named.value : null;
+  const sources = await nameItemSourcesStep(request);
 
   if (!sources) {
     return NOTHING_READ;
@@ -42,19 +40,18 @@ async function findItemSources(request: ItemSourcesRequest): Promise<ItemSources
 
   const { analytics, reader } = sources;
 
-  const { found, unread } = await lookUpNamedSources({
-    analytics,
-    named: toNamedSources(sources),
-    reader,
-  });
+  const named = toNamedSources(sources);
+  const { found, unread } = await lookUpNamedSources({ analytics, named, reader });
 
   const read =
     found.length > 0 ? await loadItemSourcesStep({ found, query: toQuery(request.skills) }) : null;
 
+  const missing = read ? unread : named;
+
   return {
     ...NOTHING_READ,
     ...read,
-    unreadLaws: unread.flatMap(({ lookup }) => (lookup.kind === "law" ? [lookup.name] : [])),
+    unreadLaws: missing.flatMap(({ lookup }) => (lookup.kind === "law" ? [lookup.name] : [])),
   };
 }
 

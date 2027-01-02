@@ -1,4 +1,4 @@
-import { splitLawArticles, toArticleLabel } from "./law-articles";
+import { MIN_LAW_ARTICLES, splitLawArticles, toArticleLabel, toLines } from "./law-articles";
 
 const OPENING_CHARACTERS = 90;
 const HEADING_CHARACTERS = 120;
@@ -14,13 +14,6 @@ type LawIndex = {
   labels: string[];
   text: string;
 };
-
-function toLines(text: string): string[] {
-  return text
-    .split(/[\n\f]/u)
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
 
 /** An article's text runs into the headings of the parts that start after it. */
 function splitNextHeadings(text: string): { headings: string[]; own: string } {
@@ -55,21 +48,23 @@ function toOpening(text: string): string {
 
 /** One numbered line per article under its part's heading; null for a text not written in articles. */
 export function buildLawIndex(text: string): LawIndex | null {
-  const articles = Map.groupBy(splitLawArticles(text), (article) => toArticleLabel(article));
+  const split = splitLawArticles(text);
 
-  if (articles.size === 0) {
+  if (split.length < MIN_LAW_ARTICLES) {
     return null;
   }
 
+  const articles = Map.groupBy(split, (article) => toArticleLabel(article));
+
   const lines = [...articles].flatMap(([label, wordings], index) => {
-    const split = wordings.map((wording) => splitNextHeadings(wording.body));
+    const parts = wordings.map((wording) => splitNextHeadings(wording.body));
 
     // Some sites keep an article's revoked wording before the one in force.
-    const current = split.at(-1)?.own ?? "";
+    const current = parts.at(-1)?.own ?? "";
 
     return [
       `${index + 1}. ${label}: ${toOpening(current)}`,
-      ...split.flatMap(({ headings }) => headings),
+      ...parts.flatMap(({ headings }) => headings),
     ];
   });
 

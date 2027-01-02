@@ -117,6 +117,16 @@ function toSolution({
   return { format: "multipleChoice", picks, work };
 }
 
+function formatLaws({
+  officialText,
+  unreadLaws = [],
+}: Pick<SolveItemsParams, "officialText" | "unreadLaws">): Record<string, string> {
+  return {
+    ...(officialText ? { OFFICIAL_TEXT: officialText } : {}),
+    ...(unreadLaws.length > 0 ? { UNREAD_LAWS: unreadLaws.join(" | ") } : {}),
+  };
+}
+
 /** Solves the items without their keys. Each solution is in its item's place, and null when the model skipped it. */
 export async function solveItems(params: SolveItemsParams) {
   const {
@@ -151,8 +161,7 @@ export async function solveItems(params: SolveItemsParams) {
 
   const userPrompt = formatUntrustedInput({
     ...(stimulus ? { SOURCE: stimulus } : {}),
-    ...(officialText ? { OFFICIAL_TEXT: officialText } : {}),
-    ...(unreadLaws.length > 0 ? { UNREAD_LAWS: unreadLaws.join(" | ") } : {}),
+    ...formatLaws({ officialText, unreadLaws }),
     QUESTIONS: JSON.stringify(questions, null, 1),
   });
 
@@ -193,9 +202,10 @@ const testSolutions = z.object({
 
 export async function solveTestTasks({
   analytics,
+  officialText,
   questions,
-}: {
-  analytics?: AiGenerationContext;
+  unreadLaws = [],
+}: Pick<SolveItemsParams, "analytics" | "officialText" | "unreadLaws"> & {
   questions: readonly ({ question: string } & (
     | { format: "typed" | "numeric"; context: string | null }
     | { format: "order"; steps: string[] }
@@ -210,10 +220,14 @@ export async function solveTestTasks({
     reasoning: defaultReasoning,
     schema: testSolutions,
     serviceTier: undefined,
-    systemPrompt: testTaskPrompt,
+    systemPrompt: selectPromptVariants({
+      template: testTaskPrompt,
+      variants: { officialText: Boolean(officialText), unreadLaws: unreadLaws.length > 0 },
+    }),
     task: "solve-items",
     useFallback: true,
     userPrompt: formatUntrustedInput({
+      ...formatLaws({ officialText, unreadLaws }),
       QUESTIONS: JSON.stringify(
         questions.map((question, index) => ({ ...question, item: index + 1 })),
       ),

@@ -30,9 +30,12 @@ const SECTION_SIGN = String.raw`§§?(?=\s*\d+\.\d)`;
 
 const NUMBER = String.raw`\d+(?:\.\d+)*[º°ª]?(?:-?[A-Z]{1,2}\b)?`;
 
+/** "107.39(a) and (b)". */
+const PARAGRAPHS = String.raw`(?:\s*(?:,|and|or)?\s*\(\w{1,4}\))*`;
+
 /** "ressalvado o disposto no artigo 39", "except as provided in sections 12 and 14". */
 const EXCEPTION = new RegExp(
-  String.raw`\b(?:${EXCEPTION_WORDS})\b[^.;:\n]{0,80}?(?:${ARTICLE_WORD}|${SECTION_SIGN})\s*(?<numbers>${NUMBER}(?:\s*(?:,|e|y|and|ou|o|or|et|und|oder)\s+${NUMBER})*)(?<after>[^.;\n]{0,60})`,
+  String.raw`(?<!\p{L})(?:${EXCEPTION_WORDS})(?!\p{L})[^.;:]{0,80}?(?:${ARTICLE_WORD}|${SECTION_SIGN})\s*(?<numbers>${NUMBER}${PARAGRAPHS}(?:\s*(?:,|e|y|and|ou|o|or|et|und|oder)\s+${NUMBER}${PARAGRAPHS})*)(?<after>[^.;]{0,60})`,
   "giu",
 );
 
@@ -45,7 +48,7 @@ const OTHER_LAW =
  * them, it states a rule its own law takes back elsewhere.
  */
 export function listExceptionArticles(text: string): string[] {
-  const numbers = [...text.matchAll(EXCEPTION)].flatMap(({ groups }) =>
+  const numbers = [...text.replaceAll(/\s+/gu, " ").matchAll(EXCEPTION)].flatMap(({ groups }) =>
     OTHER_LAW.test(groups?.after ?? "")
       ? []
       : [...(groups?.numbers ?? "").matchAll(new RegExp(NUMBER, "gu"))].flatMap(

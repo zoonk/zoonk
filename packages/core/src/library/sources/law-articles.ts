@@ -26,7 +26,7 @@ const ARTICLE_NUMBER = new RegExp(
 );
 
 /** Fewer articles than this aren't a law's text, which then keeps its ordinary pages. */
-const MIN_LAW_ARTICLES = 3;
+export const MIN_LAW_ARTICLES = 3;
 
 const MAX_PIECE_CHARACTERS = 3000;
 
@@ -145,7 +145,7 @@ export function splitLawArticles(source: string): LawArticleText[] {
   });
 }
 
-function toLines(text: string): string[] {
+export function toLines(text: string): string[] {
   return text
     .split(/[\n\f]/u)
     .map((line) => line.trim())

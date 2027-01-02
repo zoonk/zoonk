@@ -135,7 +135,7 @@ async function fillTasks(input: Part, count: number): Promise<number> {
     sources,
   });
 
-  const checked = await checkTasksStep({ analytics, items, language });
+  const checked = await checkTasksStep({ analytics, items, language, sources });
 
   const saved = await saveTasksStep({
     items: checked.slice(0, size),
