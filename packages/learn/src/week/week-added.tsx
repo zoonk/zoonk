@@ -12,8 +12,8 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowLeading,
   ListRowLink,
@@ -119,7 +119,7 @@ function AddedRow({
         </ListRowContent>
         {value && <ListRowTrailing>{value}</ListRowTrailing>}
       </ListRowBody>
-      {chevronSpace && <ListRowChevronSpace />}
+      {chevronSpace && <ListRowEndSpace />}
     </ListRow>
   );
 }

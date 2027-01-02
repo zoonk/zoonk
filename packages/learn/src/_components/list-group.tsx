@@ -61,11 +61,17 @@ export const ROW_FOLD_CLASS = "-mx-bleed px-bleed";
 export const CURRENT_ROW_CLASS = "before:bg-muted before:forced-bar hover:before:bg-muted";
 
 /**
- * The chevron's slot, empty, at the end of a row that can't be opened: the value before it ends
- * where the other rows' values do.
+ * The room of what other rows end with, empty, on a row without it: the value before it ends where
+ * theirs do. A chevron's, unless `className` sizes it.
  */
-export function ListRowChevronSpace() {
-  return <span aria-hidden="true" className="size-4 shrink-0" />;
+export function ListRowEndSpace({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("size-4 shrink-0", className)}
+      data-slot="list-row-end-space"
+    />
+  );
 }
 
 export function ListRow({ className, ...props }: React.ComponentProps<"div">) {

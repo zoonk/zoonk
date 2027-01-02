@@ -220,7 +220,7 @@ function leaveOutScrolledUnder({ violations }: { violations: Violations }): Viol
         relatedNodes.length > 0 &&
         relatedNodes.every(
           (over) =>
-            element && over.element && globalThis.zoonkPage.scrollsClear(element, over.element),
+            element && over.element && globalThis.zoonkPage.passingBar(element, over.element),
         ),
     );
 

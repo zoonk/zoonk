@@ -13,6 +13,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -132,10 +133,7 @@ function StageContent({
           size={PICTURE_SIZE}
         />
       ) : (
-        // A stage far ahead has no picture yet: what its row ends on still lines up with the others.
-        (isHere || isAskedAhead) && (
-          <span aria-hidden="true" className={cn("shrink-0", PICTURE_CLASS)} />
-        )
+        (isHere || isAskedAhead) && <ListRowEndSpace className={PICTURE_CLASS} />
       )}
     </>
   );
