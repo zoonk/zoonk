@@ -1,4 +1,5 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { useMediaQuery } from "@zoonk/ui/hooks/use-media-query";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { createContext, use, useId } from "react";
@@ -45,21 +46,14 @@ const CHANNELS = {
 } as const;
 
 /**
- * Ink is dark in every channel and every fill is bright in one, so what's dark in its brightest is
- * the line. A browser filters a picture after shrinking it, when a small one's lines are under a
- * pixel wide and half mixed with the fill beside them, so there a paler pixel counts as ink too.
+ * Ink is dark in every channel and nearly every fill is bright in one, so what's dark in its
+ * brightest is the line. A browser filters a picture after shrinking it, when a small one's lines are
+ * under a pixel wide and half mixed with the fill beside them, so there a paler pixel counts too.
  */
 const INK_FROM_BRIGHTEST = {
-  large: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.8 0 0 1.2 0",
-  small: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.3 0 0 1.1 0",
+  large: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.9 0 0 1.2 0",
+  small: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 0 0 1.2 0",
 } as const;
-
-/**
- * The text color, with none of the theme's mixed in: Safari redraws a filter only when its color is
- * written anew. It takes the text color of that moment, so a drawing sets its own, since one
- * inherited from a row may still be fading from the last theme.
- */
-const INK = "color-mix(in srgb, currentColor, var(--foreground) 0%)";
 
 function LineFilter({ id, size }: { id: string; size: keyof typeof INK_FROM_BRIGHTEST }) {
   return (
@@ -70,23 +64,34 @@ function LineFilter({ id, size }: { id: string; size: keyof typeof INK_FROM_BRIG
       <feBlend in="red" in2="green" mode="lighten" result="red-green" />
       <feBlend in="red-green" in2="blue" mode="lighten" />
       <feColorMatrix result="ink" values={INK_FROM_BRIGHTEST[size]} />
-      <feFlood floodColor={INK} />
+      <feFlood floodColor="currentColor" />
       <feComposite in2="ink" operator="in" />
     </filter>
   );
 }
 
-/** Before its picture in the page, so the colored one never shows first. */
+/**
+ * Before its picture in the page, so the colored one never shows first. Safari keeps the text color a
+ * filter first drew with, so a change of theme makes new ones.
+ */
 function LineFilters({ id }: { id: string }) {
+  const isDark = useMediaQuery("(prefers-color-scheme: dark)");
+
   return (
-    <svg aria-hidden="true" className="absolute" focusable="false" height="0" width="0">
+    <svg
+      aria-hidden="true"
+      className="absolute"
+      focusable="false"
+      height="0"
+      key={String(isDark)}
+      width="0"
+    >
       <LineFilter id={`${id}-large`} size="large" />
       <LineFilter id={`${id}-small`} size="small" />
     </svg>
   );
 }
 
-/** The filters a long list's drawings share, so each doesn't carry a copy. */
 const SharedLineFilters = createContext<string | null>(null);
 
 function useFilterId() {
@@ -108,7 +113,8 @@ export function LineDrawings({ children }: { children: React.ReactNode }) {
 /**
  * The same picture as a line drawing in the text color. Its filter follows how large it's drawn,
  * which can be less than its `size`, and is on HTML: Safari shrinks an SVG's filtered image in
- * linear light, where thin lines come out too pale to count as ink.
+ * linear light, where thin lines come out too pale to count as ink. It sets its own text color,
+ * since a row's is still fading from the last theme when Safari takes it.
  */
 export function LessonIconDrawing({ className, ...image }: IconProps) {
   const ownId = useFilterId();
@@ -137,8 +143,8 @@ export function LessonIconSvgDrawing({ className, icon, size }: Omit<IconProps, 
 
   return (
     <g className={className}>
-      <LineFilter id={id} size="large" />
-      <image filter={`url(#${id})`} height={size} href={icon.url} width={size} />
+      <LineFilters id={id} />
+      <image filter={`url(#${id}-large)`} height={size} href={icon.url} width={size} />
     </g>
   );
 }
