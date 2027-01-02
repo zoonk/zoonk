@@ -278,15 +278,16 @@ async function readWanted(cardId: string) {
 
 describe("the languages of a law's course", () => {
   it("are the company's, its first one made from the law, and a later company has only its own added", async () => {
-    const CARD = "us-phishing-cards";
+    const CARD = "eu-personal-data";
+    const SPAIN = { country: "ES", region: "MD" };
     await outlineLaw(CARD);
-    const spanish = await companyWith(CARD, { languages: ["es"] });
+    const spanish = await companyWith(CARD, { ...SPAIN, languages: ["es"] });
     await giveIt(spanish);
 
     await expect(readWanted(CARD)).resolves.toStrictEqual(["es"]);
 
     await runLaw(foundRow((await listLawJobs(CARD))[0]));
-    await giveIt(await companyWith(CARD, { languages: ["en", "es"] }));
+    await giveIt(await companyWith(CARD, { ...SPAIN, languages: ["en", "es"] }));
 
     await expect(readWanted(CARD)).resolves.toStrictEqual(["en"]);
 
