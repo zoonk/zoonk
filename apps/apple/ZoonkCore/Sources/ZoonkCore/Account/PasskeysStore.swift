@@ -149,6 +149,7 @@ public final class PasskeysStore {
       case .alreadyAdded: return .failed(.passkeyAlreadyAdded)
       case .canceled: return .dropped
       case .failed: return .failed(.passkeyChange)
+      case .guidedAccess: return .failed(.guidedAccess)
       }
     }
 
