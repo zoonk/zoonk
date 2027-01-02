@@ -15,36 +15,23 @@ export type UnsentAnswer = {
 
 const PREFIX = "test:";
 
-/** One write after another: the last thing said is what's left on the device. */
-let writing: Promise<unknown> = Promise.resolve();
-
 /** Keeps what's unsent of one test, by question, so a page that closes with the line down loses nothing. */
 export function keepUnsent({
   unsent,
   workId,
 }: {
-  /** Read when its turn comes, so what's written is what's still unsent then. */
   unsent: ReadonlyMap<string, UnsentAnswer>;
   workId: string;
 }): void {
   const name = `${PREFIX}${workId}`;
 
-  const write = async () => {
-    const { error } = await safeAsync(() =>
-      unsent.size > 0 ? keep({ isUnsent: true, name, value: [...unsent] }) : forget(name),
-    );
-
+  void safeAsync(() =>
+    unsent.size > 0 ? keep({ isUnsent: true, name, value: [...unsent] }) : forget(name),
+  ).then(({ error }) => {
     if (error) {
       logWarning("An answer that's on its way is only in this page's memory:", error);
     }
-  };
-
-  writing = writing.then(write);
-}
-
-/** Once all that was said so far is on this device. */
-export function whenKept(): Promise<unknown> {
-  return writing;
+  });
 }
 
 /** What an earlier page of the same test left on this device. */

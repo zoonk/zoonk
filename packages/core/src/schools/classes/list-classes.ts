@@ -138,7 +138,12 @@ export const listClasses = defineSchoolList({
       with: { year: { columns: { rules: true } } },
     });
 
-    const rules = yearRulesSchema.parse(ofYear?.year.rules);
+    // Its classes can go meanwhile, as when the office takes a list back.
+    if (!ofYear) {
+      return nothing;
+    }
+
+    const rules = yearRulesSchema.parse(ofYear.year.rules);
     const calendarOf = makeCalendars();
 
     return {

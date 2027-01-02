@@ -98,11 +98,23 @@ async function unseal({ data, iv }: Sealed): Promise<unknown> {
   return value;
 }
 
-export async function keep({
-  isUnsent = false,
-  name,
-  value,
-}: Partial<Pick<Sealed, "isUnsent">> & { name: string; value: unknown }): Promise<void> {
+let writing: Promise<unknown> = Promise.resolve();
+
+/** Sealing takes a moment, and never the same one: each write waits for those before it, so the last thing said stays. */
+function inTurn(change: () => Promise<void>): Promise<void> {
+  const turn = writing.then(change);
+  writing = Promise.allSettled([turn]);
+  return turn;
+}
+
+/** Once all that was said so far is on this device. */
+export function whenKept(): Promise<unknown> {
+  return writing;
+}
+
+type ToKeep = Partial<Pick<Sealed, "isUnsent">> & { name: string; value: unknown };
+
+async function write({ isUnsent = false, name, value }: ToKeep): Promise<void> {
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
 
   const data = await crypto.subtle.encrypt(
@@ -117,9 +129,15 @@ export async function keep({
   await commit(store);
 }
 
-export async function forget(name: string): Promise<void> {
-  const store = await openStore(KEPT, "readwrite");
-  await settle(store.delete(name));
+export function keep(kept: ToKeep): Promise<void> {
+  return inTurn(() => write(kept));
+}
+
+export function forget(name: string): Promise<void> {
+  return inTurn(async () => {
+    const store = await openStore(KEPT, "readwrite");
+    await settle(store.delete(name));
+  });
 }
 
 /** Everything still inside its two days whose name starts with `prefix`, oldest first. */
@@ -155,7 +173,11 @@ export async function readKept(prefix: string): Promise<{ name: string; value: u
  * For signing out. What's only here to read goes, and what the school doesn't have yet stays, sealed, for whoever did
  * it. With nothing left the whole database goes, the key included.
  */
-export async function forgetRead(): Promise<void> {
+export function forgetRead(): Promise<void> {
+  return inTurn(forgetWhatWasRead);
+}
+
+async function forgetWhatWasRead(): Promise<void> {
   const store = await openStore(KEPT, "readwrite");
 
   const [names, rows] = await Promise.all([
