@@ -189,7 +189,8 @@ type Read = {
   charged: ReadonlyMap<string, bigint>;
   now: Date;
   plans: Plans;
-  stays: readonly MonthStay[];
+  /** Each company's own, since our team's list reads the months of all of them. */
+  stays: ReadonlyMap<string, MonthStay[]>;
   calendars: Calendars;
 };
 
@@ -200,12 +201,13 @@ function readDaysAndPeople(
   const { closings, timeZone } = calendars.get(period.organizationId) ?? NO_CALENDAR;
   const days = getChargedDays({ closings, now, period, plans, timeZone });
   const today = getDateInTimeZone({ date: now, timeZone });
+  const own = stays.get(period.organizationId) ?? [];
 
   const cents = period.closedAt
     ? toCents(charged.get(period.id) ?? 0n)
-    : toMonthPeople({ days, period, stays });
+    : toMonthPeople({ days, period, stays: own });
 
-  return { days, people: { cents, count: countThere({ days, period, stays, today }) } };
+  return { days, people: { cents, count: countThere({ days, period, stays: own, today }) } };
 }
 
 type Asked = {
@@ -296,7 +298,7 @@ export async function readTeamMonths(
     charged: new Map(peopleLines.map(({ amountMicros, periodId }) => [periodId, amountMicros])),
     now,
     plans,
-    stays,
+    stays: Map.groupBy(stays, ({ organizationId }) => organizationId),
   };
 
   const contractOf = new Map(contracts.map((contract) => [contract.subscriptionId, contract]));

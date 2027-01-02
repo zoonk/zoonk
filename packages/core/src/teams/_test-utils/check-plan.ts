@@ -16,6 +16,9 @@ import { type PlanWorld } from "./plan-world";
 
 const MANY = 10_000;
 
+/** The company it looks at now. */
+export const watched = { id: "" };
+
 const keyOf = (row: { contract: string; dueOn: string; kind?: string }) =>
   `${row.contract} ${row.dueOn} ${row.kind ?? ""}`;
 
@@ -123,6 +126,7 @@ function findStage(model: PlanModel): string {
 /** What our team sees and can press, and whether anybody gets in. */
 async function checkOurs({ isWhole, model, world }: Checked): Promise<void> {
   const { organizationId } = world;
+  watched.id = organizationId;
   const { rows, soFar } = listExpected(model);
   const running = model.getRunning();
 

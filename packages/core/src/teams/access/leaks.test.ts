@@ -11,6 +11,7 @@ import { signUploadPlaces } from "../../_test-utils/blob-uploads";
 import { TEAMS_CAPABILITIES } from "../_test-utils/capabilities";
 import { TEAMS_CASES } from "../_test-utils/capability-cases";
 import { TEAMS_COLUMNS } from "../_test-utils/columns";
+import { drawLibrary } from "../_test-utils/full/fill-pictures";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { type Nina, playNina, readCompany, withoutWhich } from "../_test-utils/two-ninas";
@@ -97,6 +98,8 @@ describe("what a company can't learn about somebody", () => {
 
   it("gets the same, word for word, of somebody perfect and somebody awful", async () => {
     signUploadPlaces();
+    // Everybody's, and another file could draw them while the two are compared.
+    await drawLibrary();
     const [perfect, awful] = await Promise.all([playCompany("perfect"), playCompany("awful")]);
     const [ofPerfect, ofAwful] = await Promise.all([askEverything(perfect), askEverything(awful)]);
 
