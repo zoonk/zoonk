@@ -2627,7 +2627,7 @@ msgstr "표"
 #: src/lesson/steps/hear-yourself.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
-msgstr ""
+msgstr "다시 소리 내어 말하기"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx

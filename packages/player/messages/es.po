@@ -2627,7 +2627,7 @@ msgstr "Tabla"
 #: src/lesson/steps/hear-yourself.tsx
 msgctxt "mSmk6Q"
 msgid "Say it again"
-msgstr ""
+msgstr "Dilo otra vez"
 
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
