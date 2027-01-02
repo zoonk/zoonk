@@ -1,16 +1,33 @@
-import { Field, Headline } from "@zoonk/ui/components/poster-field";
-import { CheckIcon } from "lucide-react";
 import { type ReactNode } from "react";
+import { Field, Headline } from "./poster-field";
 
-/** The prices on a site's home page. `first` is the prices page's own first screen. */
-export function SitePrices({
+/** `isLong` for an amount that leaves no room beside it: it's set smaller, and `per` goes under it. */
+export function SitePrice({
+  children,
+  isLong,
+  per,
+}: {
+  children: ReactNode;
+  isLong: boolean;
+  per?: ReactNode;
+}) {
+  return (
+    <p className="st-price" data-long={isLong || undefined}>
+      <span className="st-price-amount">{children}</span>
+      {per && <span className="st-price-per">{per}</span>}
+    </p>
+  );
+}
+
+/** `first` is the prices page's own first screen. */
+export function SitePricesField({
   children,
   first,
-  title,
+  headline,
 }: {
   children: ReactNode;
   first: boolean;
-  title: ReactNode;
+  headline: ReactNode;
 }) {
   return (
     <Field first={first} tone="peach">
@@ -20,7 +37,7 @@ export function SitePrices({
           className="text-center"
           size={first ? "wide" : "section"}
         >
-          {title}
+          {headline}
         </Headline>
         {children}
       </div>
@@ -28,30 +45,18 @@ export function SitePrices({
   );
 }
 
-/** “$49” or “49 $”: a longer one, such as “US$ 49”, leaves no room for the words beside it. */
-const SHORT_PRICE = 4;
+type PriceLine = { name: string; note?: string; price: string };
 
-export function PlanPrice({ amount, per }: { amount: string; per?: string }) {
+export function SitePriceLines({ lines }: { lines: readonly PriceLine[] }) {
   return (
-    <p className="st-price" data-long={amount.length > SHORT_PRICE || undefined}>
-      <span className="st-price-amount">
-        <b>{amount}</b>
-      </span>
-      {per && <span className="st-price-per">{per}</span>}
-    </p>
-  );
-}
-
-/** What a plan's card says it has. */
-export function PlanLines({ lines }: { lines: readonly string[] }) {
-  return (
-    <ul className="st-plan-inc">
-      {lines.map((line) => (
-        <li className="flex gap-3" key={line}>
-          <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-          {line}
-        </li>
+    <dl className="st-plan-lines">
+      {lines.map(({ name, note, price }) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{price}</dd>
+          {note && <dd className="st-plan-note">{note}</dd>}
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }

@@ -3,47 +3,47 @@
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { cn } from "@zoonk/ui/lib/utils";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon, XIcon } from "lucide-react";
-import { type TransitionStartFunction } from "react";
 import { storeContractFileAction } from "./_actions/store-contract-file";
 
 export type AttachedFile = { fileName: string; fileUrl: string };
 
 const ACCEPTED = "application/pdf,image/jpeg,image/png";
 
-/** The signed contract, sent as soon as it's picked. Its form isn't saved before it's there. */
+/** Sent as soon as it's picked. Its form waits while it's on its way, or it would go without it. */
 export function ContractFileField({
   file,
   id,
+  isSending,
   onChange,
   onError,
-  sending,
-  startSending,
+  onSending,
 }: {
   file: AttachedFile | null;
   id: string;
+  isSending: boolean;
   onChange: (file: AttachedFile | null) => void;
   onError: (error: string | null) => void;
-  sending: boolean;
-  startSending: TransitionStartFunction;
+  onSending: (isSending: boolean) => void;
 }) {
-  function send(picked: File | undefined) {
+  async function send(picked: File | undefined) {
     if (!picked) {
       return;
     }
 
-    startSending(async () => {
-      const form = new FormData();
-      form.set("file", picked);
-      const { data } = await safeAsync(() => storeContractFileAction(form));
-      onError(data ? data.error : "The file didn't arrive. Try again.");
+    onSending(true);
+    const form = new FormData();
+    form.set("file", picked);
+    const { data } = await safeAsync(() => storeContractFileAction(form));
+    onSending(false);
+    onError(data ? data.error : "The file didn't arrive. Try again.");
 
-      if (data?.file) {
-        onChange(data.file);
-      }
-    });
+    if (data?.file) {
+      onChange(data.file);
+    }
   }
 
   if (file) {
@@ -73,15 +73,12 @@ export function ContractFileField({
     <FileButton
       accept={ACCEPTED}
       className="text-muted-foreground w-full justify-start border-dashed font-normal"
-      disabled={sending}
+      disabled={isSending}
       id={id}
-      onChange={(event) => {
-        send(event.target.files?.[0]);
-        event.target.value = "";
-      }}
+      onChange={(event) => void send(takeFiles(event.target)[0])}
       size="lg"
     >
-      {sending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
+      {isSending ? <Spinner aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
       PDF or photo
     </FileButton>
   );

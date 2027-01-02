@@ -145,7 +145,7 @@ export async function deleteRetiredSteps({
 
   const { rows: deleted } = await db.execute<{ lessonId: string }>(sql`
     DELETE FROM library_steps step
-    WHERE step.retired_at < ${before}::timestamp AND NOT EXISTS (
+    WHERE step.retired_at < ${before} AND NOT EXISTS (
       SELECT 1 FROM lesson_pins pin
       WHERE pin.lesson_id = step.lesson_id AND pin.version = step.version
     )

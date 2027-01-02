@@ -9,7 +9,6 @@ type LessonWriter = "heard" | "language" | "lesson" | "reading";
 
 export type LessonWriteTarget = {
   imageScope: ImageScope;
-  ownerId: string | null;
   /** Who alone may read it, and so its icons. */
   readers: PrivateTo;
   visibility: LibraryVisibility;
@@ -49,7 +48,6 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
 
   return {
     imageScope: getImageScope(lesson),
-    ownerId: lesson.ownerId,
     readers: toPrivateTo(lesson),
     visibility: lesson.visibility,
     writer: getWriter(lesson),

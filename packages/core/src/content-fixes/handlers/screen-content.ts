@@ -7,6 +7,7 @@ import {
   getActivitySourceCredit,
 } from "../../library/activities/activity-data";
 import { validateActivity } from "../../library/activities/validate-activity";
+import { drawingOfScreen } from "../../library/drawings/drawing-of-screens";
 import { checkDrawnVisual } from "../../library/quality/_utils/drawn-visuals";
 import { findUnboundSourceCredit } from "../../library/quality/_utils/source-credit";
 import { type DataTables } from "../../library/quality/_utils/table-cells";
@@ -226,6 +227,11 @@ export function screenContentProblem({
 
   if (!parsed.success) {
     return `content doesn't fit a ${kind} screen: ${describeContentIssues(parsed.error).join("; ")}`;
+  }
+
+  // Which places of it an answer is for can't be read in a proposal, so only what laid it out writes that.
+  if (drawingOfScreen({ content }) && !isDeepStrictEqual(content, before)) {
+    return "content.drawn: leave it out. A lesson taught on a drawing is made whole from its words, never screen by screen.";
   }
 
   const credit = screenSourceCredit({ content, kind });

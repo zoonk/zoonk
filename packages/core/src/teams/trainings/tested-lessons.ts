@@ -1,0 +1,49 @@
+import "server-only";
+import { db } from "@zoonk/db";
+import { systemDb } from "../access/system-db";
+import { findTeachableCourse } from "./find-teachable-course";
+import { EDITIONS_IN_ORDER } from "./in-order";
+import { readLessonTexts } from "./points/lesson-text";
+
+/** Far above a company's course of ten short lessons, and well inside what a writer reads. */
+const MAX_CHARACTERS = 60_000;
+
+type Test = {
+  homeChapter: { homeCourse: { id: string } | null } | null;
+  organizationId: string | null;
+};
+
+/**
+ * In another language it's the first one's lessons, which are the same and are already written when the rest
+ * are on their way.
+ */
+export async function readTestedLessons({
+  homeChapter,
+  organizationId,
+}: Test): Promise<string | undefined> {
+  const courseId = homeChapter?.homeCourse?.id;
+
+  if (!organizationId || !courseId) {
+    return undefined;
+  }
+
+  const training = await systemDb(db, organizationId).query.teamsTrainings.findFirst({
+    where: { editions: { courseId } },
+    with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
+  });
+
+  const course = await findTeachableCourse(db, {
+    courseId: training?.editions[0]?.courseId ?? courseId,
+    organizationId,
+  });
+
+  const texts = await readLessonTexts(
+    db,
+    course?.lessons.flatMap(({ id, isTest }) => (isTest ? [] : [id])) ?? [],
+  );
+
+  return texts
+    .map(({ text, title }, index) => `${index + 1}. ${title}\n${text}`)
+    .join("\n\n")
+    .slice(0, MAX_CHARACTERS);
+}

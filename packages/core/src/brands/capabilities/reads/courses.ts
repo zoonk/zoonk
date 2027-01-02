@@ -125,6 +125,7 @@ export const listCourses = defineCapability({
     nextPage: nextPageSchema,
   }),
   path: "/courses",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { archived, page }) => {
     const { organizationId } = actor;
@@ -164,6 +165,9 @@ export const listCourses = defineCapability({
     };
   },
   summary: "Every course and lesson you have, your team's too",
+  teamsDescription:
+    "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+  teamsSummary: "Your courses, and how many people started each",
   title: "Lessons and courses",
 });
 
@@ -200,6 +204,7 @@ export const getCourse = defineCapability({
   open: true,
   output: z.object({ ...courseFields, chapters: z.array(chapterSchema) }),
   path: "/courses/{courseId}",
+  products: ["brands", "teams"],
   role: "member",
   run: async (actor, { courseId }) => {
     const { organizationId } = actor;

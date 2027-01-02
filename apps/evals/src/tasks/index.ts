@@ -107,6 +107,7 @@ import { levelTestConfirmationsTask } from "./level-test-confirmations/task";
 import { libraryIdentityDecisionTask } from "./library-identity-decision/task";
 import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
+import { markPracticeLineTask } from "./mark-practice-line/task";
 import { matchClipReadingTask } from "./match-clip-reading/task";
 import { matchFileLessonsTask } from "./match-file-lessons/task";
 import { matchListColumnsTask } from "./match-list-columns/task";
@@ -130,15 +131,19 @@ import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
 import { pictureNeedTask } from "./picture-need/task";
+import { placeDocumentPointsTask } from "./place-document-points/task";
 import { placementItemsTask } from "./placement-items/task";
 import { planEditIntentTask } from "./plan-edit-intent/task";
 import { planSchoolUnitTask } from "./plan-school-unit/task";
+import { practiceChatTask } from "./practice-chat/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
 import { readAsStudentTask } from "./read-as-student/task";
+import { readCertificatePhotoTask } from "./read-certificate-photo/task";
 import { readCvTask } from "./read-cv/task";
 import { readDataTableTask } from "./read-data-table/task";
+import { readDocumentPointsTask } from "./read-document-points/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
 import { readSchoolQuestionTask } from "./read-school-question/task";
@@ -147,6 +152,7 @@ import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { reviewHeardLessonTask } from "./review-heard-lesson/task";
+import { reviewPracticeTask } from "./review-practice/task";
 import { reviewSchoolClassTask } from "./review-school-class/task";
 import { reviewWritingTaskTask } from "./review-writing-task/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
@@ -170,6 +176,7 @@ import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateBrandPageTask } from "./translate-brand-page/task";
 import { translateCompanyLessonTask } from "./translate-company-lesson/task";
+import { translateCompanyWordsTask } from "./translate-company-words/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
 import { translateJobPostingTask } from "./translate-job-posting/task";
 import { translateSchoolMessageTask } from "./translate-school-message/task";
@@ -187,6 +194,8 @@ import { writeHeardQuestionsTask } from "./write-heard-questions/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeOpeningPathTask } from "./write-opening-path/task";
+import { writePracticeLineTask } from "./write-practice-line/task";
+import { writePracticeSituationTask } from "./write-practice-situation/task";
 import { writeReportCommentTask } from "./write-report-comment/task";
 import { writeSchoolClassTask } from "./write-school-class/task";
 import { writeTeamPathTask } from "./write-team-path/task";
@@ -236,6 +245,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       changeSchoolClassTask,
       findFileTopicsTask,
       findChangedLessonsTask,
+      readDocumentPointsTask,
+      placeDocumentPointsTask,
       findOnBrandSiteTask,
       pickCompanyPagesTask,
       rewriteLessonLineTask,
@@ -244,6 +255,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeBrandCultureTask,
       writeOpeningPathTask,
       writeTeamPathTask,
+      readCertificatePhotoTask,
       readJobPostingTask,
       matchOpeningSkillsTask,
       translateJobPostingTask,
@@ -296,6 +308,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       transcribeMaterialTask,
       sourceChangeNoticeTask,
       translateCompanyLessonTask,
+      translateCompanyWordsTask,
       translateBrandPageTask,
       translateExamWordsTask,
       citeMaterialTask,
@@ -439,6 +452,16 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       callGoodbyeTask,
       liveConversationTask,
       speakingScoreTask,
+    ],
+  },
+  {
+    name: "Practice at work",
+    tasks: [
+      markPracticeLineTask,
+      writePracticeLineTask,
+      practiceChatTask,
+      reviewPracticeTask,
+      writePracticeSituationTask,
     ],
   },
 ];

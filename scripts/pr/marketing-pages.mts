@@ -35,6 +35,8 @@ const MARKETING_CONTENT = [
   "apps/brands/src/components/",
   "apps/schools/src/app/[lang]/(site)/",
   "apps/schools/src/components/site/",
+  "apps/teams/src/app/[lang]/(site)/",
+  "apps/teams/src/components/",
   // The pages' pictures. GitHub lists a PR's first 3,000 files by name, so a PR that retakes them
   // all may list nothing after them.
   "apps/main/public/marketing/",

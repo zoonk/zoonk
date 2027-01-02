@@ -1,7 +1,9 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
-import { SiteAnswers } from "@zoonk/ui/components/site-questions";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
+import { Disclosure } from "@zoonk/ui/components/disclosure";
+import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
+import { SiteQuestions } from "@zoonk/ui/components/site-questions";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 
@@ -116,15 +118,25 @@ function usePriceQuestions() {
 
 export function PriceQuestions() {
   const t = useExtracted();
+  const questions = usePriceQuestions();
 
   return (
-    <SiteAnswers
-      items={usePriceQuestions()}
-      title={t({
-        description: "[faq-heading] The heading over a public page's frequently asked questions.",
-        id: "publicQuestionsTitle",
-        message: "Questions",
-      })}
-    />
+    <>
+      <JsonLd items={[faqJsonLd(questions)]} />
+      <SiteQuestions
+        id="questions-title"
+        title={t({
+          description: "[faq-heading] The heading over a public page's frequently asked questions.",
+          id: "publicQuestionsTitle",
+          message: "Questions",
+        })}
+      >
+        {questions.map(({ answer, question }, index) => (
+          <Disclosure key={question} open={index === 0} summary={question}>
+            <p>{answer}</p>
+          </Disclosure>
+        ))}
+      </SiteQuestions>
+    </>
   );
 }

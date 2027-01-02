@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "로그인할 수 없어요."
+msgstr "로그인하지 못했어요."
 
 #: src/api/auth-callback-route.ts
 #: src/components/course-start/course-start-failure.tsx
@@ -1102,11 +1102,11 @@ msgctxt "PlRdRn"
 msgid "{amounts} an hour"
 msgstr "시간당 {amounts}"
 
-#. [pay] What a job pays. {amounts} is money, one amount or from one to another.
+#. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
-msgstr "월급 {amounts}"
+msgstr "월 {amounts}"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
@@ -1309,7 +1309,7 @@ msgstr "내 페이지에 추가하기"
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "아직 등록된 이용자가 없어요"
+msgstr "아직 아무도 없어요"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
@@ -3307,3 +3307,34 @@ msgstr "{language} {level}"
 msgctxt "6i9xFK"
 msgid "The lessons you finish and save, ready to do again anytime."
 msgstr "완료하고 저장한 레슨은 언제든 다시 할 수 있어요."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "로고 변경"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "로고 추가"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "이미지가 너무 작아 선명하게 보이지 않아요. 더 큰 이미지를 선택해 주세요."
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "삭제"

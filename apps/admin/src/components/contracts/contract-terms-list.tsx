@@ -1,6 +1,6 @@
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -14,8 +14,7 @@ import {
   planLabel,
 } from "./contract-words";
 
-/** "R$ 270,000 a year, R$ 90 a student". A trial has none. */
-function describePrice(contract: ShownContract, { one }: PeopleWords): string | null {
+function describePrice(contract: Contract, { one }: PeopleWords): string | null {
   const { currency, endsOn, people, price, priceUnit, startsOn } = contract;
 
   if (price === null || !currency || !startsOn || !endsOn) {
@@ -27,16 +26,11 @@ function describePrice(contract: ShownContract, { one }: PeopleWords): string | 
   }
 
   const each = people ? `, ${formatMoney(Math.round(price / people), currency)} a ${one}` : "";
-  // One that was replaced before it started lasted no time.
-  const period =
-    endsOn < startsOn
-      ? ""
-      : ` ${periodWords({ endsOn: toIsoDay(endsOn), startsOn: toIsoDay(startsOn) })}`;
-
-  return `${formatMoney(price, currency)}${period}${each}`;
+  const days = { endsOn: toIsoDay(endsOn), startsOn: toIsoDay(startsOn) };
+  return `${formatMoney(price, currency)} ${periodWords(days)}${each}`;
 }
 
-/** How many there are beside how many were agreed. Over it is a note for us and closes nothing. */
+/** Over what was agreed is a note for us and closes nothing. */
 function PeopleMeter({ agreed, now }: { agreed: number; now: number | null }) {
   if (now === null) {
     return <span className="font-sans text-sm">{agreed.toLocaleString("en")} agreed</span>;
@@ -58,11 +52,8 @@ function PeopleMeter({ agreed, now }: { agreed: number; now: number | null }) {
   );
 }
 
-/** Which days, and nothing for one that was replaced before it started. */
-export function describeDays({ endsOn, startsOn }: Pick<ShownContract, "endsOn" | "startsOn">) {
-  return startsOn && endsOn && endsOn >= startsOn
-    ? `${formatDay(startsOn)} to ${formatDay(endsOn)}`
-    : null;
+export function describeDays({ endsOn, startsOn }: Pick<Contract, "endsOn" | "startsOn">) {
+  return startsOn && endsOn ? `${formatDay(startsOn)} to ${formatDay(endsOn)}` : null;
 }
 
 export function ContractTermsList({
@@ -72,8 +63,7 @@ export function ContractTermsList({
   people,
   peopleNow,
 }: {
-  contract: ShownContract;
-  /** The places it's for, in words: "all 14 schools". */
+  contract: Contract;
   covers: string | null;
   fileHref: string;
   people: PeopleWords;
@@ -93,6 +83,13 @@ export function ContractTermsList({
       )}
       <DetailField label="From">{describeDays(contract)}</DetailField>
       <DetailField label="Price">{price ?? "None, it's a trial"}</DetailField>
+      {contract.aiInside !== null && contract.currency && (
+        <DetailField label="AI">
+          {contract.aiInside && contract.aiInsideUpTo !== null
+            ? `In the price, up to ${formatMoney(contract.aiInsideUpTo, contract.currency)} a month`
+            : "On their bill"}
+        </DetailField>
+      )}
       {price && (
         <DetailField label="Pays by">
           {payHowLabel(contract.payHow)}, {payEveryLabel(contract.payEveryMonths).toLowerCase()}

@@ -216,18 +216,19 @@ export function findSittingVersion({
   });
 }
 
-function stepRowInclude(userId: string | null) {
+function stepRelations(userId: string | null) {
   return {
-    with: {
-      ...playableStepInclude.with,
-      lesson: {
-        columns: { id: true, language: true, level: true, targetLanguage: true },
-        with: {
-          planItems: ownExplanationItems(userId),
-          skills: {
-            columns: { skillId: true },
-            orderBy: (row: typeof tables.lessonSkills) => [asc(row.createdAt), asc(row.skillId)],
-          },
+    ...playableStepInclude.with,
+    lesson: {
+      columns: { id: true, language: true, level: true, targetLanguage: true },
+      with: {
+        planItems: ownExplanationItems(userId),
+        skills: {
+          columns: { skillId: true },
+          orderBy: (row: Pick<typeof tables.lessonSkills, "createdAt" | "skillId">) => [
+            asc(row.createdAt),
+            asc(row.skillId),
+          ],
         },
       },
     },
@@ -249,8 +250,8 @@ export async function findPlayableStepRows({
   }
 
   return tx.query.steps.findMany({
-    ...stepRowInclude(userId),
     where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
+    with: stepRelations(userId),
   });
 }
 
@@ -262,7 +263,7 @@ export async function findPlayableStepRow({ stepId, userId }: { stepId: string; 
 /** For a lesson an organization gave: whoever calls checks that the person's own record is on this version. */
 export function findGivenStepRow(stepId: string) {
   return db.query.steps
-    .findFirst({ ...stepRowInclude(null), where: { id: stepId, staged: false } })
+    .findFirst({ where: { id: stepId, staged: false }, with: stepRelations(null) })
     .then((row) => row ?? null);
 }
 

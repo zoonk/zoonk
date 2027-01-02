@@ -177,6 +177,10 @@ async function checkEveryPageIsListed(build: Build): Promise<void> {
   }
 }
 
+function isWrittenIn({ locales }: MarkdownPage, locale: string | undefined): boolean {
+  return !locales || (locale !== undefined && locales.includes(locale));
+}
+
 /**
  * Runs right after `next build`, and writes each public page's Markdown from the HTML that build
  * wrote, with `llms.txt`. They're static files under `public`, so answering an agent runs nothing
@@ -198,7 +202,7 @@ export async function writeMarkdown({
 
   const pages = await Promise.all(
     getPages(site)
-      .filter((page) => isFirst || !page.oneLanguage)
+      .filter((page) => (page.oneLanguage ? isFirst : isWrittenIn(page, locale)))
       .map((page) => readPage({ build, locale, page })),
   );
 

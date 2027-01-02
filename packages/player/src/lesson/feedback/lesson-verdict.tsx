@@ -27,7 +27,7 @@ import { usePromptAudio } from "../../player-audio-context";
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
-import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
+import { LEARNER_RULES, useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -35,6 +35,7 @@ import {
   type PlayableLibraryStep,
 } from "../lesson-player-types";
 import { usePresentedStep } from "../lesson-prompt";
+import { FeedbackReason } from "./feedback-reason";
 import {
   getBarAnswer,
   getBarReason,
@@ -142,7 +143,7 @@ function getSave({
 
 function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict }) {
   const { screen, state } = useLessonPlayer();
-  const { showsStreak = true } = useLessonPlayerConfig();
+  const { rules: { showsStreak = true } = LEARNER_RULES } = useLessonPlayerConfig();
   const countOf = useCountOf();
   const t = useExtracted();
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
@@ -291,17 +292,6 @@ export function LessonVerdict({
       <ComesBack shown={shown} />
       {explains && <VerdictExplainRow />}
     </VerdictBar>
-  );
-}
-
-function FeedbackReason({ card, reason }: { card?: string; reason: string }) {
-  const t = useExtracted();
-
-  return (
-    <>
-      {card && <>{t("“{card}”", { card })} </>}
-      <LessonRichText text={reason} />
-    </>
   );
 }
 

@@ -23,10 +23,12 @@ export default function PrivateLayout({ children }: LayoutProps<"/">) {
     contentFixes: count("contentFixes"),
     disputedRecordings: count("disputedRecordings"),
     feedback: count("feedback"),
+    lawChanges: count("lawChanges"),
     pageDisputes: count("pageDisputes"),
     reports: count("reports"),
     schools: count("schools"),
     sourceChanges: count("sourceChanges"),
+    teams: count("teams"),
   };
 
   return (

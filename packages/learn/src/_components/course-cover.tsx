@@ -5,15 +5,27 @@ import { type Ground, getGround } from "./ground";
 import { LessonPicture } from "./lesson-picture";
 import { pictureColumns } from "./picture-columns";
 
-/** In rem: five of them beside a sidebar on a laptop. */
-const COURSE_LEAST = 13;
+/** In rem: five, six or seven of them beside a sidebar on a laptop. */
+const LEAST = { large: 13, medium: 11, small: 9.25 } as const;
 
-export function CourseShelf({ className, style, ...props }: React.ComponentProps<"ul">) {
+/** `small` is for more courses than somebody sees at a glance. `isRow` keeps one shelf of several to a row on a phone, which scrolls sideways. */
+export function CourseShelf({
+  className,
+  isRow = false,
+  size = "large",
+  style,
+  ...props
+}: React.ComponentProps<"ul"> & { isRow?: boolean; size?: keyof typeof LEAST }) {
   return (
     <ul
-      className={cn("grid gap-y-7", className)}
+      className={cn(
+        "grid gap-y-7",
+        isRow &&
+          "max-sm:-mx-(--page-gutter,0px) max-sm:flex max-sm:scrollbar-none max-sm:overflow-x-auto max-sm:px-(--page-gutter,0px) max-sm:*:w-[42%] max-sm:*:shrink-0",
+        className,
+      )}
       data-slot="course-shelf"
-      style={{ ...pictureColumns({ least: COURSE_LEAST }), ...style }}
+      style={{ ...pictureColumns({ least: LEAST[size] }), ...style }}
       {...props}
     />
   );
@@ -23,18 +35,23 @@ const PICTURE_SIZE = 160;
 
 /** A course's picture on its ground, as large as the box it's given: on its shelf, or beside its own title. */
 export function CourseArt({
+  art,
   children,
   className,
   ground = "neutral",
   isDraft = false,
+  loading,
   photo,
   picture,
   style,
   ...props
 }: React.ComponentProps<"span"> & {
+  /** In the picture's place, such as a flag or a page of a document. */
+  art?: React.ReactNode;
   ground?: Ground;
   /** A line drawing with no color, until it's ready. */
   isDraft?: boolean;
+  loading?: "lazy";
   /** One somebody added, in the sticker's place. */
   photo?: string | null;
   picture: LessonIcon | null;
@@ -52,7 +69,8 @@ export function CourseArt({
       style={{ ...tint.style, ...style }}
       {...props}
     >
-      {photo ? (
+      {art}
+      {!art && photo && (
         // oxlint-disable-next-line next/no-img-element -- The packages have no image service; a photo is stored small.
         <img
           alt=""
@@ -60,11 +78,16 @@ export function CourseArt({
           decoding="async"
           src={photo}
         />
-      ) : (
-        <span className="absolute inset-y-[16%] flex aspect-square rotate-4 items-center justify-center">
+      )}
+      {!art && !photo && (
+        <span
+          className="absolute flex aspect-square rotate-4 items-center justify-center"
+          style={{ insetBlock: "16%" }}
+        >
           <LessonPicture
             className="text-muted-foreground size-full"
             drawn={isDraft}
+            loading={loading}
             picture={picture}
             size={PICTURE_SIZE}
           />
@@ -90,7 +113,10 @@ export function CourseCover({
   open,
   title,
   ...art
-}: Pick<React.ComponentProps<typeof CourseArt>, "ground" | "isDraft" | "photo" | "picture"> & {
+}: Pick<
+  React.ComponentProps<typeof CourseArt>,
+  "art" | "ground" | "isDraft" | "photo" | "picture"
+> & {
   /** Under its name: one thing, or one at each end. */
   children?: React.ReactNode;
   /** In its first corner, such as "Draft" (`CourseChip`). */
@@ -104,9 +130,16 @@ export function CourseCover({
   return (
     <li className="group/course relative flex min-w-0 flex-col" data-slot="course-cover">
       <CourseArt className={open && PRESSABLE_CLASS} {...art}>
-        {chip && <span className="absolute inset-s-2 top-2 z-10 flex">{chip}</span>}
+        {chip && (
+          <span className="absolute top-2 z-10 flex" style={{ insetInlineStart: "0.5rem" }}>
+            {chip}
+          </span>
+        )}
         {mark && (
-          <span className="text-muted-foreground absolute inset-e-2.5 top-2.5 z-10 flex">
+          <span
+            className="text-muted-foreground absolute top-2.5 z-10 flex"
+            style={{ insetInlineEnd: "0.625rem" }}
+          >
             {mark}
           </span>
         )}

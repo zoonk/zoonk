@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "No pudimos iniciar sesión."
+msgstr "No pudimos iniciar tu sesión."
 
 #: src/api/auth-callback-route.ts
 #: src/components/course-start/course-start-failure.tsx
@@ -3307,3 +3307,34 @@ msgstr "{language} {level}"
 msgctxt "6i9xFK"
 msgid "The lessons you finish and save, ready to do again anytime."
 msgstr "Las lecciones que terminas y guardas, listas para volver a hacerlas cuando quieras."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Cambiar logo"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Agregar logo"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Esa imagen es demasiado pequeña y se verá borrosa. Elige una más grande."
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "No pudimos abrir esa imagen. Prueba con un archivo PNG o JPEG."
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Esa imagen supera los 4 MB. Elige una más pequeña."
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Quitar"

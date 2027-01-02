@@ -2,8 +2,8 @@ import { PageOrderEditor } from "@/components/dashboard/order/page-order-editor"
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getPageOrder } from "@zoonk/core/brands/lessons/page-order";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -38,7 +38,6 @@ export default async function ArrangePage({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
-      className="gap-10"
       measure="column"
       title={t("Order and topics")}
     >

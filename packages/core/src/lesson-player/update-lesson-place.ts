@@ -1,5 +1,5 @@
-import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../cache/tags";
@@ -83,12 +83,7 @@ export async function updateLessonPlace({
     });
 
     const { targetLanguage } = placed.lesson;
-
-    const next = advanceLessonPlace({
-      place,
-      places,
-      steps: steps.map((step) => ({ ...step, targetLanguage })),
-    });
+    const next = advanceLessonPlace({ place, places, steps, targetLanguage });
 
     if (!next) {
       return unchanged({ status: "ignored" });

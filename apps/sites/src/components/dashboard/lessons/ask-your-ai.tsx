@@ -1,28 +1,17 @@
 "use client";
 
-import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { CopyWordsBar } from "@zoonk/learn/_components/copy-words-bar";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Surface } from "@zoonk/learn/_components/surface";
-import { useCopy } from "@zoonk/learn/_utils/use-copy";
 import { CopyButton } from "@zoonk/learner-web/components/copy-button";
-import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 
 /** Words to paste into an AI that's connected, so copying them is all there is to do here. */
 export function AskYourAI({ words }: { words: string }) {
-  const t = useExtracted();
-  const { copy, isCopied } = useCopy();
-
   return (
     <>
       <Surface className="p-4 text-base">{words}</Surface>
-      <BottomBar>
-        <BottomBarActions>
-          <EnterButton onClick={() => void copy(words)} size="lg">
-            {isCopied ? t("Copied") : t("Copy")}
-          </EnterButton>
-        </BottomBarActions>
-      </BottomBar>
+      <CopyWordsBar words={words} />
     </>
   );
 }

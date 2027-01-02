@@ -14,7 +14,6 @@ const PROBLEMS = {
   unauthorized: "Only platform admins can give a plan.",
 } as const;
 
-/** The form's answer for any product: the passkey to ask for, or why nothing changed. */
 export function giveContractOutcome(result: GiveContractResult): StaffWriteOutcome {
   if (isStaffWriteHold(result)) {
     return holdOutcome(result);

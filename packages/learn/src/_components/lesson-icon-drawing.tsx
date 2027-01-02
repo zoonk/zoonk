@@ -109,7 +109,11 @@ export function LessonIconDrawing({ className, ...image }: LessonIconProps) {
 }
 
 /** The same inside an SVG, such as a pattern, which can't hold HTML. */
-export function LessonIconSvgDrawing({ className, icon, size }: Omit<LessonIconProps, "sizes">) {
+export function LessonIconSvgDrawing({
+  className,
+  icon,
+  size,
+}: Omit<LessonIconProps, "loading" | "sizes">) {
   const id = useFilterId();
 
   return (

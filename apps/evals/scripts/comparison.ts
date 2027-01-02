@@ -6,7 +6,6 @@ import { parseArgs } from "node:util";
 import { importAdjudication } from "@/lib/comparisons/adjudications";
 import { type RunView, caseRuns, ownerReads } from "@/lib/comparisons/case-evidence";
 import { acceptedReads, canAdjudicate, caseVotes } from "@/lib/comparisons/evidence";
-import { hash as hashOutput } from "@/lib/comparisons/identity";
 import { DIRECTION_LABELS, familyLabel, variantName } from "@/lib/comparisons/labels";
 import { importVerdicts } from "@/lib/comparisons/packets";
 import { formatReport, readerVotes, summaryLine } from "@/lib/comparisons/report";
@@ -17,6 +16,7 @@ import { comparisonTitle } from "@/lib/comparisons/titles";
 import { parsePastedResult, toOwnerResponse } from "@/lib/read-page/owner-result";
 import { buildReadPages } from "@/lib/read-page/page";
 import { pullSavedResults } from "@/lib/saved-results";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 
 const usage = `Usage: pnpm --filter evals eval:comparison <command> --task <task> [--id <comparison>] [options]
@@ -353,7 +353,7 @@ function outputLine(taskId: string, id: string, output: unknown, slot: { hash: s
 
   const folder = path.relative(process.cwd(), path.join(directory(taskId, id), "outputs"));
   const raw = path.join(folder, slot.hash);
-  const shown = typeof output === "string" ? hashOutput(output) : slot.hash;
+  const shown = typeof output === "string" ? sha256(output) : slot.hash;
 
   return shown === slot.hash ? raw : `as read at ${path.join(folder, shown)}\n  Raw output: ${raw}`;
 }

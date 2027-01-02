@@ -1,5 +1,5 @@
-import { createHash } from "node:crypto";
 import { type SupportedLocale } from "@zoonk/utils/locale";
+import { sha256 } from "@zoonk/utils/sha256";
 import { validateActivity } from "../activities/validate-activity";
 import { parseStepContent } from "../steps/contract/step-contract";
 import { type LessonWords, type MethodLesson, type MethodPart, type MethodWords } from "./contract";
@@ -51,7 +51,7 @@ const VERSION_LENGTH = 16;
 const SECOND_STAGE_STARTS = new Set<LessonKey>(["jump", "third-note"]);
 
 function versionOf(content: unknown): string {
-  return `method:${createHash("sha256").update(JSON.stringify(content)).digest("hex").slice(0, VERSION_LENGTH)}`;
+  return `method:${sha256(JSON.stringify(content)).slice(0, VERSION_LENGTH)}`;
 }
 
 /** The parts as a set plays them, a tune under its name in the course's language. */

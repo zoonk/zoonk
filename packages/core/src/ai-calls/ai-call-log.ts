@@ -3,7 +3,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { waitUntil } from "@vercel/functions";
 import { type AiGeneration } from "@zoonk/ai/provenance/ai-generation-sink";
 import { reportFailure } from "@zoonk/utils/logger";
-import { savePaidCall } from "./save-paid-call";
+import { savePaidCall } from "./save-call";
 import { type AiCallRow, toAiCallRow, writeAiCalls } from "./write-ai-calls";
 
 const MAX_BATCH = 200;

@@ -3,6 +3,7 @@ import { GatewayInvalidRequestError } from "@ai-sdk/gateway";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { isTestEnvironment } from "../_utils/is-test-environment";
+import { addSpendTag } from "../spend-tags";
 import {
   MISSING_LOCAL_KEY,
   type SpendCall,
@@ -73,7 +74,7 @@ export function toLocalGatewayHeaders(init?: HeadersInit): Headers {
   }
 
   headers.set("ai-reporting-tags", localBranch());
-  return headers;
+  return addSpendTag(headers);
 }
 
 /** The list price, reported whoever's key paid; a stream carries it in its last event. */

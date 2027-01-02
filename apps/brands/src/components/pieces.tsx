@@ -1,11 +1,16 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { type CastName, type PieceName } from "@/lib/pieces";
-import manifest from "@/lib/pieces.json";
-import { CastFigure, type SitePiece, SiteShot } from "@zoonk/ui/components/poster";
+import pieces from "@/lib/pieces.json";
+import { Figure, type Placed, Shot, findShots } from "@zoonk/ui/components/poster";
+import { type ComponentProps } from "react";
 
-/** One of the site's screens (`pieces.ts`), in the visitor's language. */
-export function Piece(piece: SitePiece<PieceName>) {
-  return <SiteShot locale={useAppLocale()} screens={manifest.screens} {...piece} />;
+export function Piece({
+  name,
+  ...props
+}: Omit<ComponentProps<typeof Shot>, "shots"> & { name: PieceName }) {
+  return <Shot shots={findShots(pieces, { locale: useAppLocale(), name })} {...props} />;
 }
 
-export const Cast = CastFigure<CastName>;
+export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {
+  return <Figure src={`/marketing/cast/${name}.svg`} {...placed} />;
+}

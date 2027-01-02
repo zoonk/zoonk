@@ -141,9 +141,12 @@ export function useHeldEnterOnce() {
   });
 }
 
-/** A control one screen size hides (`lg:hidden`) answers no key: a key presses only what is drawn. */
+/**
+ * A control one screen size hides (`lg:hidden`) or that waits (`inert`) answers no key: a key presses only what a
+ * tap could.
+ */
 function isDrawn(element: HTMLElement | null): element is HTMLElement {
-  return element !== null && element.getClientRects().length > 0;
+  return element !== null && element.getClientRects().length > 0 && !element.closest("[inert]");
 }
 
 /** Return `false` when the action can't run, so Enter keeps its default. */

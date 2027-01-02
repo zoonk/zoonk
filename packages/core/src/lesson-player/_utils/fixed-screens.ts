@@ -216,6 +216,7 @@ export async function loadStepToCheck({
   covered: boolean;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
   saved: Parameters<typeof checkSaved>[0]["saved"] | null;
+  /** Null for a lesson an organization gave. */
   userId: string | null;
 }): Promise<{ outcome: LessonStepCheckOutcome } | { step: PlayableLibraryStep }> {
   const step = await loadAskedStep({ covered, row, userId });

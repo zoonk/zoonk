@@ -2,7 +2,6 @@ import { Field, FieldLabel } from "@zoonk/ui/components/field";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useId } from "react";
 
-/** A field's name over it, and at the end of that line what follows from what's typed. */
 export function LabeledField({
   children,
   className,

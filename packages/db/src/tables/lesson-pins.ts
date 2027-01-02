@@ -8,15 +8,15 @@ import { appNow } from "./column-types";
 export const lessonPins = pgTable.withRLS(
   "lesson_pins",
   {
-    lessonId: uuid("lesson_id").notNull(),
-    version: integer().notNull(),
-    until: timestamp({ precision: 3 }).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    lessonId: uuid("lesson_id").notNull(),
+    until: timestamp({ precision: 3 }).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })
       .defaultNow()
       .$defaultFn(appNow)
       .notNull()
       .$onUpdate(appNow),
+    version: integer().notNull(),
   },
   (t) => [
     primaryKey({ columns: [t.lessonId, t.version], name: "lesson_pins_pkey" }),

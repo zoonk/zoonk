@@ -58,6 +58,7 @@ export type AppUrls = {
   peopleAppUrl: string | null;
   schoolsAppUrl: string | null;
   sitesAppUrl: string | null;
+  teamsAppUrl: string | null;
 };
 
 /**
@@ -92,7 +93,7 @@ export function getAppEnv({
   access,
   project,
   target,
-  urls: { adminAppUrl, apiUrl, mainAppUrl, peopleAppUrl, schoolsAppUrl, sitesAppUrl },
+  urls: { adminAppUrl, apiUrl, mainAppUrl, peopleAppUrl, schoolsAppUrl, sitesAppUrl, teamsAppUrl },
 }: {
   access: PreviewAccess | null;
   project: Project;
@@ -126,6 +127,7 @@ export function getAppEnv({
     ...(peopleAppUrl ? { PEOPLE_APP_URL: peopleAppUrl } : {}),
     ...(schoolsAppUrl ? { SCHOOLS_APP_URL: schoolsAppUrl } : {}),
     ...(sitesAppUrl ? { SITES_APP_URL: sitesAppUrl } : {}),
+    ...(teamsAppUrl ? { TEAMS_APP_URL: teamsAppUrl } : {}),
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }

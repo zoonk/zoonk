@@ -79,12 +79,16 @@ export function advanceLessonPlace({
   place,
   places,
   steps,
+  targetLanguage,
 }: {
   place: LessonPlace;
   places: readonly LessonPlace[];
-  steps: Screen[];
+  steps: Omit<Screen, "targetLanguage">[];
+  targetLanguage: string | null;
 }): LessonPlace | null {
-  if (!fitsLesson(place, steps)) {
+  const screens = steps.map((step) => ({ ...step, targetLanguage }));
+
+  if (!fitsLesson(place, screens)) {
     return null;
   }
 

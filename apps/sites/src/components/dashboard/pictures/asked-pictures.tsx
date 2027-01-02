@@ -83,8 +83,8 @@ function AskedPicture({
           <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
             <CheckIcon aria-hidden="true" className="text-success size-4" />
             {t({
-              description: "[picture] Beside a picture their AI already has.",
-              id: "pictureSent",
+              description: "[sent-picture] Beside a picture their AI already has.",
+              id: "sentPicture",
               message: "Sent",
             })}
           </p>
@@ -207,12 +207,7 @@ export function AskedPictures({ pictures }: { pictures: Asked }) {
       ) : (
         <BottomBar>
           <BottomBarActions>
-            <Button
-              busy={sending}
-              disabled={waiting.length === 0}
-              onClick={() => send(waiting)}
-              size="xl"
-            >
+            <Button busy={sending} disabled={waiting.length === 0} onClick={() => send(waiting)}>
               {t("{count, plural, =0 {Send} one {Send # picture} other {Send # pictures}}", {
                 count: waiting.length,
               })}

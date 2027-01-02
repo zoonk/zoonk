@@ -28,10 +28,9 @@ export async function readMarksAndPicturesStep({
   };
 }
 
-export async function completeLessonContentStep(input: {
-  lessonId: string;
-  workflowRunId: string;
-}): Promise<boolean> {
+export async function completeLessonContentStep(
+  input: Parameters<typeof completeLessonContent>[0],
+): Promise<boolean> {
   "use step";
 
   return completeLessonContent(input);

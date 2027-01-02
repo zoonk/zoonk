@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { RECORDING_LIMITS } from "@zoonk/core/brands/draft-asks/contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";

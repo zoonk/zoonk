@@ -12,8 +12,9 @@ A lesson taught on one drawing: how it's made, kept and sent. How it should feel
 
 `apps/api/src/workflows/lessons/draw-lesson.ts`, one model call per step:
 
-1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). A company's lessons, languages, products and data tables have no brief: their screens are planned one by one (`startsFromBrief`).
+1. **Brief** (`lesson-brief`): the one idea, what's true about it, whether a drawing teaches it, and what the learner would do with their own hands on a tool. When a drawing can't teach it, the lesson is [on that tool](../tool-lessons/README.md). Languages, products, data tables and the lessons of a company's page have no brief: their screens are planned one by one (`startsFromBrief`).
 2. **The drawing** (`draw-lesson`): a plan and a small program. One that doesn't work, or where a ruler finds words on top of each other, cut or too small, goes back with what's wrong, twice at most, and a change that makes it worse is dropped.
+   People with a name or a part are faces of the library's own ([people.ts](../../../../ai/src/tasks/drawn-lesson/people.ts)), a different one each, and the learner is a circle that says “you”. A new face is its name in that list and a file in [`icons/people`](../icons/people): the first lesson that shows it puts it in the library.
 3. **The words** (`write-drawn-lesson`), checked against every place of the drawing by `check-drawn-lesson.ts`: what's broken stops the lesson, what's weak goes back once more and never does.
 4. **A last read** (`read-drawn-lesson`) by somebody who knows the subject and sees the drawing, while `crop-endings` looks at the drawing on a ruler: which part shows each ending when it's small, and which part each opening screen is about.
 
@@ -26,11 +27,27 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 - **A second take** reads the facts, cases and misses of the lesson it teaches again. That lesson may not be written now, and then its facts and outline are enough (`findSecondTakeSource`).
 - **A learner's own lesson** gives the library nothing of its own: it asks only for pictures every lesson is offered (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
 - **A school's lesson** is always one lesson, for its readers' age: `stage` puts their rules in every prompt (`tasks/_utils/stages`) and leaves less room for text on a screen (`getReadingShare`). For an official code, everyone who makes it reads the text and the parts of it the lesson owes (`curriculum`). Then somebody who didn't write it says whether a student who finishes can do each part (`judge-taught-parts`). What's missing goes back to the writer once, and the better of the two is published. The answers stay in `spec.curriculum.verdicts`: only a part they say is taught counts as taught, and the class's plan has the rest. Children of 6 and 7 [hear theirs](../lessons/heard/heard-lesson.ts).
+- **A company's own lesson** ([Teams](../../teams/AGENTS.md)) is built from its pages, and the rules it was given are facts of it, whole. Its brief is always one lesson: the course was split into one idea each when its lessons were named, which is what the company saw before it paid. How the company talks goes to every call after it.
 - **An exam with written answers** ends on `typedAnswer` steps (`written` in the writer's answer), graded like any other. `reason` is shown with the verdict.
 
 ## Fixing one
 
 `remake-drawn-lesson.ts` makes a lesson from an edited program and edited words, past the same checks, with no model call. Staff reach it with `pnpm zoonk staff drawings`, and what they propose is a content fix like any other (`Lesson setDrawing`): the drawing is saved with the proposal, and approving publishes the screens that name it ([how to fix one](../../../../../.agents/skills/zoonk-staff-data/references/fix-a-drawn-lesson.md)). The program is untrusted there too, whoever sent it. A stored lesson gets a fix to this folder's code the same way, with nothing edited: `isLessonAsItIs` compares what came out, never what was sent.
+
+An approved lesson of ours that has no drawing yet gets its first one the same way, at version 0. The lessons on laws come in like that.
+
+## Changing its words
+
+A company edits a lesson where its words stand: under the drawing and on it. No model is called.
+
+- `drawn-lines.ts` lists every line by where it is in `words`, and changes them by the same names. A case or a try goes whole (`drop`), and only while the lesson still works without it.
+- **The words on the drawing** are written by its program, so nobody edits those there. `words.drawn` says what each says instead, `recordLesson` puts them on after the program ran, and everything after that (the ruler, the book, the pictures) sees only the new ones.
+- **A number that's on the drawing too can't change under it alone** (`numbers-on-picture.ts`): a bar drawn for 30 days would still say 30.
+- `publish-drawn-lesson.ts` in `brands/courses` runs it for a dashboard, through the API since the browser is only there (`/internal/drawn-lessons`), and for a company's own AI, whose change waits for a person.
+
+## In another language
+
+The same drawing says it again (`translate-words.ts`): one call for the words under it and on it, never a new drawing. `word-room.ts` measures how many letters fit where each word stands, from the book, and the call is told so. What still doesn't fit goes back once. Teams uses it for a course's other languages ([lesson-translation.ts](../../teams/languages/lesson-translation.ts)), and tells the call which rules an earlier try left out.
 
 ## Running what a model wrote
 

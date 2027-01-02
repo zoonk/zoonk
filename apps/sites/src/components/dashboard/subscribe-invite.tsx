@@ -62,9 +62,7 @@ export function SubscribeInvite({
         </div>
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href={BILLING} size="lg">
-              {t("Subscribe")}
-            </EnterLink>
+            <EnterLink href={BILLING}>{t("Subscribe")}</EnterLink>
           </BottomBarActions>
         </BottomBar>
       </>

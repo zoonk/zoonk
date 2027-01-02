@@ -1,13 +1,10 @@
 import { Link } from "@/i18n/navigation";
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { SiteLegalLine } from "@zoonk/ui/components/site-legal-line";
+import { SiteFoot } from "@zoonk/ui/components/site-foot";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
 import { useExtracted } from "next-intl";
 import { SiteLanguages } from "./site-languages";
-
-/** Read once when the server starts, so rendering never depends on the clock. */
-const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
 export function SiteFooter() {
   const t = useExtracted();
@@ -15,7 +12,7 @@ export function SiteFooter() {
   const zoonk = locale === DEFAULT_LOCALE ? SITE_URL : `${SITE_URL}/${locale}`;
 
   return (
-    <SiteLegalLine label={t("Footer")} owner={t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}>
+    <SiteFoot label={t("Footer")}>
       <Link href="/docs">
         {t({
           description:
@@ -36,6 +33,6 @@ export function SiteFooter() {
           message: "Language",
         })}
       />
-    </SiteLegalLine>
+    </SiteFoot>
   );
 }

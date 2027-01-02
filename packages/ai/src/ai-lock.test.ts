@@ -7,8 +7,8 @@ import { directOpenAI } from "./direct-providers";
 import { zoonkGateway } from "./gateway";
 import { assessPronunciation } from "./tasks/language/assess-pronunciation";
 import { transcribeWithAzureSpeech } from "./tasks/language/azure-speech-transcript";
-import { postGeminiLive } from "./tasks/language/gemini-live/gemini-live-api";
-import { callGptLive, openGptLiveSideband } from "./tasks/language/gpt-live/gpt-live-api";
+import { postGeminiLive } from "./tasks/live-calls/gemini-live/gemini-live-api";
+import { callGptLive, openGptLiveSideband } from "./tasks/live-calls/gpt-live/gpt-live-api";
 import { TRANSCRIPTION_MODELS, transcribeSpeech } from "./tasks/language/transcribe-speech";
 
 vi.mock("server-only", () => ({}));

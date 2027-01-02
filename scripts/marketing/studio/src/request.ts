@@ -19,13 +19,14 @@ function readMessages(messages: unknown): Record<string, unknown> {
   return messages.default;
 }
 
-async function studioMessages(locale: string) {
-  return readMessages(await import(`../messages/${locale}.po`));
-}
+/** Words only the schools' or the teams' app has. Those nobody translated yet show in English, as they do there. */
+async function appMessages(locale: string) {
+  const [schools, teams] = await Promise.all([
+    import(`../../../../apps/schools/messages/${locale}.po`),
+    import(`../../../../apps/teams/messages/${locale}.po`),
+  ]);
 
-/** The schools' screens are that app's own. A word nobody translated yet shows in English, as it does there. */
-async function schoolMessages(locale: string) {
-  return readMessages(await import(`../../../../apps/schools/messages/${locale}.po`));
+  return mergeMessages(readMessages(teams), readMessages(schools));
 }
 
 export default getRequestConfig(async ({ locale: asked }) => {
@@ -35,21 +36,17 @@ export default getRequestConfig(async ({ locale: asked }) => {
     asked ?? request.get("X-NEXT-INTL-LOCALE") ?? (await lang()),
   );
 
-  const [english, schools, studio] = await Promise.all([
-    schoolMessages(DEFAULT_LOCALE),
-    schoolMessages(locale),
-    studioMessages(locale),
+  const [english, apps, main, editor, studio] = await Promise.all([
+    appMessages(DEFAULT_LOCALE),
+    appMessages(locale),
+    getAllMessages(locale),
+    editorMessages(locale),
+    import(`../messages/${locale}.po`).then(readMessages),
   ]);
 
   return {
     locale: getFormattingLocale(locale),
-    messages: mergeMessages(
-      english,
-      schools,
-      await getAllMessages(locale),
-      await editorMessages(locale),
-      studio,
-    ),
+    messages: mergeMessages(english, apps, main, editor, studio),
     timeZone: "UTC",
   };
 });

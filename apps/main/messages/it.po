@@ -7928,3 +7928,10 @@ msgstr "Principiante"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Intermedio"
+
+#. [profiles] The people who work at a company, each with their own page.
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/components/brands/profile-page.tsx
+msgctxt "profiles"
+msgid "People"
+msgstr "Persone"

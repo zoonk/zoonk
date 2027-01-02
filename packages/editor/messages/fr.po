@@ -2634,3 +2634,169 @@ msgstr "Continuer à modifier"
 msgctxt "zw38D7"
 msgid "Try it anyway"
 msgstr "Essayer quand même"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "Le dernier exercice reste en place."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "La leçon a besoin de cet écran."
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "Remettre"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xinieF"
+msgid "Screen {number}: {words}"
+msgstr "Écran {number} : {words}"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr "Écran {number}"
+
+#. The last screen of a lesson: a map of what it taught.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "JnkeAS"
+msgid "What it taught"
+msgstr "Ce que la leçon a appris"
+
+#. Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "CpsQ0l"
+msgid "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}"
+msgstr "{count, plural, =1 {La leçon a changé, donc une de tes modifications a disparu.} one {La leçon a changé, donc # de tes modifications a disparu.} other {La leçon a changé, donc # de tes modifications ont disparu.}}"
+
+#. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "S-McaH"
+msgid "“{words}” doesn’t fit on the picture. Say it in fewer words."
+msgstr "« {words} » ne tient pas sur l’image. Dis-le en moins de mots."
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "dBIHPQ"
+msgid "What the button says"
+msgstr "Le texte du bouton"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "wvWY-O"
+msgid "One or two words"
+msgstr "Un ou deux mots"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "uvhYq0"
+msgid "What came out"
+msgstr "Le résultat obtenu"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr "Quoi faire"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "Ce qui est écrit"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Titre"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "Pourquoi"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "Y3gdBy"
+msgid "What people see first"
+msgstr "Ce qu’on voit en premier"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "88ChWn"
+msgid "What comes out"
+msgstr "Le résultat"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/number-left.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "L’image montre encore {number}. Demande une modification et elle sera redessinée avec le nouveau nombre."
+
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "RkzGRZ"
+msgid "Words on the picture"
+msgstr "Mots sur l’image"
+
+#. [picture-words] A button over words drawn on a lesson's picture, for somebody who edits the lesson. {words} is what they say.
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "DqCcpJ"
+msgid "Change “{words}” on the picture"
+msgstr "Modifier « {words} » sur l’image"
+
+#. Adds a row under a command: what it may say when something goes wrong, and what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "RG51tj"
+msgid "If it goes wrong"
+msgstr "En cas de problème"
+
+#. Over the address a button opens.
+#: src/page-lesson/end-screen.tsx
+msgctxt "mBXwAK"
+msgid "Opens"
+msgstr "Ouvre"
+
+#. [video-moment] The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "videoStartsAt"
+msgid "Starts at"
+msgstr "Commence à"
+
+#. [video-moment] The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "videoEndsAt"
+msgid "Ends at"
+msgstr "Se termine à"
+
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
+#: src/page-lesson/which-screen.tsx
+msgctxt "undatedPicture"
+msgid "No date"
+msgstr "Sans date"
+
+#. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
+#: src/preview/edit-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Modifier"
+
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
+#: src/preview/preview-player.tsx
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "Avec un compte, tu peux poser toutes tes questions sur cet écran."
+
+#: src/preview/preview-player.tsx
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "On peut poser n’importe quelle question sur cet écran. Cet aperçu contient seulement les réponses déjà écrites pour celui-ci."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "Compare-la avec celle-ci"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "Les réponses de chacun sont vérifiées. Cet aperçu ne peut pas vérifier ce qu’une personne écrit ou dit."

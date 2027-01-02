@@ -13,8 +13,8 @@ import { listOpenLanguages } from "@zoonk/core/brands/draft-asks/get-draft-asks"
 import { getLessonDraft } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { Page } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceBack } from "@zoonk/learn/shell/place-back";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { PageTopBar } from "@zoonk/ui/components/page-top";

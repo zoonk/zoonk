@@ -25,11 +25,11 @@ type SendEmailParams = {
   textBody?: string;
   replyTo?: string;
   headers?: Record<string, string>;
+  /** Ours for this email, to find it by in their log. It doesn't keep a second one from leaving. */
+  reference?: string;
   sender?: keyof typeof SENDERS;
   /** Whom it says it's from, over our own address: a school's families don't know Zoonk. */
   fromName?: string;
-  /** Our own id for it, which ZeptoMail sends back with each report about it. */
-  reference?: string;
   /** Gives up after this long, not knowing whether it went. */
   timeoutMs?: number;
 };

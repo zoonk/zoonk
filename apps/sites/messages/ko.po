@@ -4262,3 +4262,44 @@ msgstr "소유자임을 확인한 뒤에는 한 문장이나 파일만으로도 
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr "{website} 페이지는 소유자만 만들 수 있어요"
+
+#. Read by screen readers: a lesson of a course that can be published.
+#: src/components/dashboard/courses/lesson-mark.tsx
+msgctxt "IZFEUg"
+msgid "Ready"
+msgstr "게시할 준비 완료"
+
+#. [free-price] Where a price goes, for the first one.
+#: src/components/dashboard/lessons/drafted/draft-price.tsx
+msgctxt "freePrice"
+msgid "Free"
+msgstr "무료"
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "sCBCDq"
+msgid "Stop recording"
+msgstr "녹화 중지"
+
+#. [see-lesson] Opens the lesson as visitors see it.
+#: src/components/dashboard/lessons/published-drawer.tsx
+msgctxt "seeLesson"
+msgid "See it"
+msgstr "미리 보기"
+
+#. [sent-picture] Beside a picture their AI already has.
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "sentPicture"
+msgid "Sent"
+msgstr "전송됨"
+
+#. [our-reading] Reads a company's other website, to find what its page doesn't have yet.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "readWebsite"
+msgid "Read it"
+msgstr "읽기"
+
+#. Sends the files of a typeface the company has, for its page.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "3fmIfj"
+msgid "Add your own"
+msgstr "직접 추가"

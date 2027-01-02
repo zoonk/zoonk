@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatChapterLessons } from "../_utils/chapter-lessons";
+import { type HouseWords, formatHouseWords } from "../_utils/house-words";
 import { type LessonCurriculum, formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { formatLessonExams } from "../_utils/lesson-exams";
@@ -111,12 +112,16 @@ export type LessonBriefParams = Pick<
     /** What a school's official curriculum expects of it. */
     curriculum?: LessonCurriculum;
     fallbackModels?: readonly string[];
+    /** The words that company uses and avoids. */
+    houseWords?: HouseWords;
     libraryInput: boolean;
     model?: string;
     reasoning?: Reasoning;
     serviceTier?: ServiceTier;
     /** The age it's written for. Null for teens and adults. */
     stage?: ContentStage | null;
+    /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
+    team?: string;
     /** The tools a lesson can be practiced on, with what a learner does on each. */
     tools: readonly { description: string; id: string }[];
     useFallback?: boolean;
@@ -128,7 +133,7 @@ function formatInput(params: Omit<LessonBriefParams, "libraryInput" | "tools">):
   return `LANGUAGE: ${getPromptLanguageName({ language, region: country })}
 VERB_FORM: ${getVerbForm(language)}
 LEVEL: ${params.level}
-${formatReadersKnow(params.readersKnow)}COURSE_TITLE: ${params.courseTitle}
+${formatReadersKnow(params.readersKnow)}${params.team ? `TEAM: ${params.team}\n${formatHouseWords(params.houseWords)}` : ""}COURSE_TITLE: ${params.courseTitle}
 CHAPTER_TITLE: ${params.chapterTitle}
 LESSON_TITLE: ${params.lessonTitle}
 LESSON_DESCRIPTION: ${params.lessonDescription}
@@ -167,8 +172,9 @@ function hasNeeds({
   lens,
   material,
   secondTake,
+  team,
 }: LessonBriefParams): boolean {
-  return [curriculum, deepening, lens?.length, material, secondTake].some(Boolean);
+  return [curriculum, deepening, lens?.length, material, secondTake, team].some(Boolean);
 }
 
 /** Decides a lesson's one idea, what's true about it, and whether a drawing or a tool teaches it. */
@@ -205,13 +211,15 @@ export async function briefLesson(params: LessonBriefParams) {
           curriculum: Boolean(params.curriculum),
           exams: (params.exams?.length ?? 0) > 0,
           lens: (params.lens?.length ?? 0) > 0,
-          material: Boolean(params.material),
+          material: Boolean(params.material) && !params.team,
           needs,
+          pages: Boolean(params.material),
           practitioner: Boolean(params.practitioner),
           readersKnow: Boolean(params.readersKnow),
           single,
           sources: Boolean(params.sources),
           stage: Boolean(params.stage),
+          team: Boolean(params.team),
         },
       }),
     }),
@@ -243,15 +251,22 @@ export async function briefLesson(params: LessonBriefParams) {
     }),
   }));
 
-  const problem = getKindTitleProblem(params, briefed);
+  // Another lesson would be one nobody saw before paying, and one less would lose its rules.
+  const problem =
+    params.team && briefed.length > 1
+      ? `A company's lesson came back as ${briefed.length}.`
+      : getKindTitleProblem(params, briefed);
 
   if (problem) {
     throw new Error(problem);
   }
 
-  const lessons = params.quick
-    ? briefed.map((lesson) => ({ ...lesson, needs: [...(lesson.needs ?? []), QUICK_NEEDS] }))
-    : briefed;
+  const lessons = briefed.map((lesson) => ({
+    ...lesson,
+    ...(params.quick && { needs: [...(lesson.needs ?? []), QUICK_NEEDS] }),
+    // The company picked it by this name, and its picture was picked for it.
+    ...(params.team && { title: params.lessonTitle }),
+  }));
 
   return {
     data: { lessons, made: result.output.made },

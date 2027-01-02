@@ -17,7 +17,7 @@ export function getBuildEnv({ saves }: { saves: boolean }): Record<string, strin
 /**
  * `fromNothing`: not even a repeat preview continues from the one before. Turbopack holds the saved
  * build's work in memory beside its own, and with days of changes between the two, Sites runs out
- * of it. Brands and People compile in seconds, so they have nothing to gain.
+ * of it. Teams is as big as Sites, and Brands and People compile in seconds, so they have nothing to gain.
  */
 export const PROJECTS = [
   {
@@ -96,6 +96,17 @@ export const PROJECTS = [
     name: "zoonk-people",
     productionDomain: "people.zoonk.me",
     stagingDomain: "people.zoonk.dev",
+  },
+  {
+    app: "teams",
+    database: true,
+    fromNothing: true,
+    get id() {
+      return requiredEnv("VERCEL_PROJECT_ID_TEAMS");
+    },
+    name: "zoonk-teams",
+    productionDomain: "teams.zoonk.com",
+    stagingDomain: "teams.zoonk.dev",
   },
 ] as const;
 

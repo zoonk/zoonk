@@ -118,22 +118,26 @@ async function signInWithCode({
   }
 }
 
-/** Sites and Schools bring the session over from the API through their own login route. */
+/** These apps have no sign-in of their own: their `/login` brings the session over from the API, and on to this page. */
+const AFTER_LOGIN = new Map([
+  ["schools", "/today"],
+  ["sites", "/dashboard"],
+  ["teams", "/c"],
+]);
+
 async function openAppSession({
-  app,
   baseUrl,
+  next,
   storageState,
 }: {
-  app: string;
   baseUrl: string;
+  next: string;
   storageState: StorageState;
 }): Promise<StorageState> {
   const context = await request.newContext({ storageState });
 
   try {
-    const response = await context.get(
-      new URL(app === "schools" ? "/login?next=/today" : "/login?next=/dashboard", baseUrl).href,
-    );
+    const response = await context.get(new URL(`/login?next=${next}`, baseUrl).href);
 
     // A login that fails stays on the API's own pages.
     if (!response.ok() || new URL(response.url()).origin !== new URL(baseUrl).origin) {
@@ -172,7 +176,9 @@ export async function signIn({
 
   const mailboxUrl = getMailboxCaptureUrl(serviceUrl("mailbox"));
 
-  if (app !== "sites" && app !== "schools") {
+  const next = AFTER_LOGIN.get(app);
+
+  if (!next) {
     return signInWithCode({ app, baseUrl, email, mailboxUrl });
   }
 
@@ -215,6 +221,6 @@ export async function signIn({
 
   return {
     learner: { ...learner, schoolNames: school?.names, schools: school?.schools },
-    storageState: await openAppSession({ app, baseUrl, storageState }),
+    storageState: await openAppSession({ baseUrl, next, storageState }),
   };
 }

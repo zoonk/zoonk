@@ -42,6 +42,7 @@ export function PictureCards({
   beside,
   className,
   fill = false,
+  most,
   style,
   ...props
 }: React.ComponentProps<"ul"> & {
@@ -49,9 +50,11 @@ export function PictureCards({
   beside?: number;
   /** A few share the whole row. */
   fill?: boolean;
+  /** How many share a row at most, so a few are large and one more moves none of them. */
+  most?: number;
 }) {
   const shelf: CSSPropertiesWithVariables = {
-    ...pictureColumns({ fill, least: CARD_LEAST, whole: WHOLE_ROW }),
+    ...pictureColumns({ fill, least: CARD_LEAST, most, whole: WHOLE_ROW }),
     "--fill-inset": `${cardSize({ card: 0, row: 0.125 })} max(-10px, (var(--cover-room, 1rem) - 1rem) * 999)`,
     "--fill-radius": "calc(var(--radius) + min(4px, var(--cover-room, 1rem) * 999))",
     "--row-picture": 2.75,

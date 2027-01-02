@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient, db, sql } from "@zoonk/db";
+import { LAW_IDENTITY_PREFIX } from "../../requirements/law-identity";
 import { INSTRUMENT_IDENTITY_PREFIX } from "../instruments/contract";
 
 /** Every try claims one, a step's retries included, so two runs' tries end a failure no retry fixes. */
@@ -7,11 +8,12 @@ export const MAX_COVER_ATTEMPTS = 8;
 
 /**
  * A cover is written from its whole chapter, so a lesson everyone reads never gets it from a private
- * chapter that reuses it: its own chapter writes it. Code gives an instrument's lessons theirs.
+ * chapter that reuses it: its own chapter writes it. Code gives an instrument's lessons and a law's theirs.
  */
 export const OWES_COVER = sql`
   lesson.cover_line IS NULL AND lesson.set_aside_at IS NULL
   AND NOT starts_with(lesson.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
+  AND NOT starts_with(lesson.identity_key, ${LAW_IDENTITY_PREFIX})
   AND lesson.visibility = chapter.visibility
   AND lesson.organization_id IS NOT DISTINCT FROM chapter.organization_id
   AND (lesson.visibility = 'public' OR lesson.owner_id IS NOT DISTINCT FROM chapter.owner_id)
@@ -36,10 +38,22 @@ export async function findChaptersOwingCovers(lessonIds: readonly string[]): Pro
   return [...new Set(rows.map((row) => row.chapterId))];
 }
 
-/** Its description and its drawing show until the cover is written again. */
+/** What's owed of one course, which a company's gets as soon as its lessons are named. */
+export async function findCourseChaptersOwingCovers(courseId: string): Promise<string[]> {
+  const placed = await db.query.chapterLessons.findMany({
+    columns: { lessonId: true },
+    orderBy: { lessonId: "asc" },
+    where: { chapter: { courses: { courseId } } },
+  });
+
+  return findChaptersOwingCovers(placed.map(({ lessonId }) => lessonId));
+}
+
+/** Its description and its drawing show until the cover is written again. A law's lesson keeps its picture, which no cover gives it. */
 export async function dropLessonCover(tx: TransactionClient, lessonId: string): Promise<void> {
   await tx.execute<never>(sql`
-    UPDATE library_lessons SET cover_line = NULL, icon_id = NULL, set_title = NULL
+    UPDATE library_lessons SET cover_line = NULL, set_title = NULL,
+      icon_id = CASE WHEN starts_with(identity_key, ${LAW_IDENTITY_PREFIX}) THEN icon_id END
     WHERE id = ${lessonId}::uuid
   `);
 }

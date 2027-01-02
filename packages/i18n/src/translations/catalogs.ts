@@ -44,8 +44,8 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
 const PACKAGE_ROOTS: Record<PackageName, string> = {
   api: "apps/api",
-  "brand-prices": "packages/brand-prices",
   brands: "apps/brands",
+  "company-prices": "packages/company-prices",
   editor: "packages/editor",
   learn: "packages/learn",
   "learner-web": "packages/learner-web",
@@ -55,6 +55,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   player: "packages/player",
   schools: "apps/schools",
   sites: "apps/sites",
+  teams: "apps/teams",
 };
 
 export const TARGET_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);

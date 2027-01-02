@@ -993,13 +993,13 @@ msgstr "{total, plural, other {#명}} 중 {done, number}명 완료"
 #: src/_components/people-meter.tsx
 msgctxt "V1zt2d"
 msgid ", {count, number} under way"
-msgstr ", 듣는 중 {count, number}명"
+msgstr ", {count, number}명 진행 중"
 
 #. Read aloud right after a person's name: they've started a course and haven't finished it.
 #: src/_components/person-face.tsx
 msgctxt "iqrQX3"
 msgid ", under way"
-msgstr ", 듣는 중"
+msgstr ", 진행 중"
 
 #. Read aloud after a few people's names, as the last item of the list: how many more there are.
 #: src/_components/person-face.tsx
@@ -5479,13 +5479,12 @@ msgctxt "XOvOCR"
 msgid "The call didn’t start. Try again in a moment."
 msgstr "대화를 시작하지 못했어요. 잠시 후 다시 시도해 보세요."
 
-#. [practice-call] Starts a live practice call with the lesson's character.
-#. [practice-call] A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
-#: src/language/conversation/call-intro-footer.tsx
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/call-intro-footer.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "{name}와(과) 대화하기"
+msgstr "{name}에 전화하기"
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "dCb7CD"
@@ -12668,7 +12667,7 @@ msgstr "로그아웃"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr "{name}님 계정"
+msgstr "{name}님, 계정"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
@@ -12857,7 +12856,7 @@ msgstr "계속 대화하기"
 #: src/skill-test/skill-test-paused.tsx
 msgctxt "RTVXrA"
 msgid "Go on"
-msgstr "계속 진행하기"
+msgstr "계속하기"
 
 #. Over the minutes left in a test that a problem on our side interrupted. Nothing they did is lost.
 #: src/skill-test/skill-test-paused.tsx
@@ -14147,3 +14146,87 @@ msgstr "필요한 {minimum}점보다 높을 가능성이 높아요"
 msgctxt "YUavTi"
 msgid "Can’t say yet whether this reaches the {minimum} points needed"
 msgstr "필요한 {minimum}점에 도달할지 아직 알 수 없어요"
+
+#: src/_components/cap-words.ts
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "지금은 일시 중지됐어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "새 레슨이 지금은 일시 중지됐어요"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "새 레슨을 다시 시작할 수 있어요"
+
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "{item} 항목을 {place} 자리에 놓았어요."
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "{item} 항목이 {place} 위에 있어요."
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "{item} 항목을 집었어요."
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "{item} 이동"
+
+#: src/_components/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "PDF, Word, PowerPoint, 텍스트 또는 이미지 파일을 사용해 주세요. 파일은 20MB 이하여야 해요."
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "도움말"
+
+#: src/live-call/call-control.tsx
+msgctxt "dPEkC0"
+msgid "{name} is hanging up"
+msgstr "{name}의 대화가 곧 끝나요"
+
+#: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "지금은 일시 중지됐어요"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "비용은 {company}에서 내지만 내용은 볼 수 없어요"
+
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "닫기"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "이동"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "열기"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "더 보기"

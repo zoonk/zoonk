@@ -68,7 +68,7 @@ export function TryScreen({
                 <Input
                   aria-invalid={wrong ? true : undefined}
                   aria-label={t({
-                    description: "[answer-option] One of the answers of a question.",
+                    description: "[answer-number] One of the answers to a question, by its number.",
                     message: "Answer {place}",
                     values: { place },
                   })}

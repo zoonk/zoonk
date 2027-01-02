@@ -1,6 +1,6 @@
 import { type LearnerWord } from "@zoonk/db";
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, toUTCMidnight } from "@zoonk/utils/date";
-import { addDays, daysBetween } from "../../plans/path/plan-date";
 
 const MONTH = 30;
 const FOUR_MONTHS = 120;

@@ -2,14 +2,13 @@ import { BILLING_CURRENCIES, getMinorDigits } from "@zoonk/utils/currency";
 
 const OTHERS = ["cop", "pen", "ars", "crc", "pab", "gtq", "dop", "bob", "pyg", "ngn", "kes", "zar"];
 
-/** Every currency a customer of ours is likely to sign in, the ones we price in first. */
 export const CONTRACT_CURRENCIES = [...new Set([...BILLING_CURRENCIES, ...OTHERS])].map((code) =>
   code.toUpperCase(),
 );
 
 /**
- * What staff typed, in the currency's smallest unit: "108,000" or "108000.50". Null for anything that isn't
- * an amount, so a comma meant as a decimal is asked about instead of read as thousands.
+ * Null for anything that isn't an amount, so a comma meant as a decimal is asked about instead of
+ * read as thousands.
  */
 export function parseAmount(typed: string, currency: string): number | null {
   const text = typed.trim();

@@ -10,7 +10,7 @@ msgstr ""
 #: src/api/auth-callback-route.ts
 msgctxt "XYaSLa"
 msgid "We couldn’t sign you in."
-msgstr "Die Anmeldung hat nicht geklappt."
+msgstr "Wir konnten dich nicht anmelden."
 
 #: src/api/auth-callback-route.ts
 #: src/components/course-start/course-start-failure.tsx
@@ -1309,7 +1309,7 @@ msgstr "Zu deiner Seite hinzufügen"
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "Hier arbeitet noch niemand"
+msgstr "Noch niemand hier"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
@@ -3307,3 +3307,34 @@ msgstr "{language} {level}"
 msgctxt "6i9xFK"
 msgid "The lessons you finish and save, ready to do again anytime."
 msgstr "Abgeschlossene und gespeicherte Lektionen kannst du jederzeit wiederholen."
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Logo ändern"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Logo hinzufügen"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Dieses Bild ist zu klein, um scharf zu wirken. Wähle ein größeres aus."
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Dieses Bild ließ sich nicht öffnen. Versuch es mit PNG oder JPEG."
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Dieses Bild ist größer als 4 MB. Wähle ein kleineres aus."
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Entfernen"

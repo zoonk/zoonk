@@ -9,6 +9,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import {
   type TypedContract,
+  getMonthPrice,
   getPriceEach,
   getYearEnd,
   isTrial,
@@ -65,29 +66,30 @@ function PickField({
   );
 }
 
-/** What they get, for how many, and on which days. */
 export function PlanFields({
+  firstStart,
   onType,
   people,
   plans,
   typed,
-}: FieldsProps & { plans: readonly ContractPlan[] }) {
+}: FieldsProps & { firstStart: string | undefined; plans: readonly ContractPlan[] }) {
   const { endsOn, startsOn } = typed;
 
   function start(next: string) {
-    // A year follows its start until staff pick another end.
     const isWholeYear = Boolean(startsOn) && endsOn === getYearEnd(startsOn);
     onType({ startsOn: next, ...(next && isWholeYear && { endsOn: getYearEnd(next) }) });
   }
 
   return (
     <>
-      <PickField
-        label="Plan"
-        onPick={(value) => onType({ plan: plans.find((plan) => plan === value) })}
-        options={plans.map((plan) => ({ label: PLAN_LABELS[plan], value: plan }))}
-        value={typed.plan}
-      />
+      {plans.length > 1 && (
+        <PickField
+          label="Plan"
+          onPick={(value) => onType({ plan: plans.find((plan) => plan === value) })}
+          options={plans.map((plan) => ({ label: PLAN_LABELS[plan], value: plan }))}
+          value={typed.plan}
+        />
+      )}
 
       <LabeledField label={people.many}>
         {(id) => (
@@ -107,6 +109,7 @@ export function PlanFields({
         {(id) => (
           <Input
             id={id}
+            min={firstStart}
             onChange={(event) => start(event.target.value)}
             required
             type="date"
@@ -131,9 +134,18 @@ export function PlanFields({
   );
 }
 
+function toPriceLabel({ endsOn, startsOn, unit }: TypedContract): string {
+  if (unit === "personMonth") {
+    return "Price each, a month";
+  }
+
+  return startsOn && endsOn ? `Price ${periodWords({ endsOn, startsOn })}` : "Price";
+}
+
 function PriceField({ onType, people, typed }: FieldsProps) {
-  const { currency, endsOn, price, startsOn } = typed;
+  const { currency, price } = typed;
   const each = getPriceEach(typed);
+  const month = getMonthPrice(typed);
 
   function tidy() {
     const amount = parseAmount(price, currency);
@@ -145,8 +157,12 @@ function PriceField({ onType, people, typed }: FieldsProps) {
 
   return (
     <LabeledField
-      label={startsOn && endsOn ? `Price ${periodWords({ endsOn, startsOn })}` : "Price"}
-      note={each === null ? null : `${formatMoney(each, currency)} a ${people.one}`}
+      label={toPriceLabel(typed)}
+      note={
+        (each !== null && `${formatMoney(each, currency)} a ${people.one}`) ||
+        (month !== null && `${formatMoney(month, currency)} a month`) ||
+        null
+      }
     >
       {(id) => (
         <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
@@ -177,7 +193,57 @@ function PriceField({ onType, people, typed }: FieldsProps) {
   );
 }
 
-/** Any price and way to pay. With no price it's a trial, and there's nothing to say about paying. */
+const ON_THEIR_BILL = "bill";
+const IN_THE_PRICE = "price";
+
+export function UseFields({ onType, people, typed }: FieldsProps) {
+  const { aiInside, aiUpTo, currency, unit } = typed;
+
+  if (aiInside === null) {
+    return null;
+  }
+
+  return (
+    <>
+      <PickField
+        disabled={isTrial(typed)}
+        label="Priced"
+        onPick={(picked) => onType({ unit: picked === "everyone" ? "everyone" : "personMonth" })}
+        options={[
+          { label: `For each ${people.one}, a month`, value: "personMonth" },
+          { label: "One amount for everybody", value: "everyone" },
+        ]}
+        value={unit}
+      />
+
+      <PickField
+        label="The AI they use"
+        onPick={(picked) => onType({ aiInside: picked === IN_THE_PRICE })}
+        options={[
+          { label: "On their bill", value: ON_THEIR_BILL },
+          { label: "In the price", value: IN_THE_PRICE },
+        ]}
+        value={aiInside ? IN_THE_PRICE : ON_THEIR_BILL}
+      />
+
+      {aiInside && (
+        <LabeledField label={`Up to, a month (${currency})`}>
+          {(id) => (
+            <Input
+              autoComplete="off"
+              id={id}
+              inputMode="decimal"
+              onChange={(event) => onType({ aiUpTo: event.target.value })}
+              required
+              value={aiUpTo}
+            />
+          )}
+        </LabeledField>
+      )}
+    </>
+  );
+}
+
 export function PriceFields({ onType, people, typed }: FieldsProps) {
   return (
     <>

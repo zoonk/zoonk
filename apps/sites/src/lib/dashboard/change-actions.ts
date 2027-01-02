@@ -4,6 +4,7 @@ import {
   rejectBrandChanges,
   withdrawBrandChanges,
 } from "@zoonk/core/brands/changes/decide-brand-changes";
+import { deleteExplanations } from "@zoonk/core/brands/changes/delete-explanations";
 import { type PublishAnswer, toPublishAnswer } from "@zoonk/core/brands/changes/publish-answer";
 import {
   publishBrandChanges,
@@ -11,26 +12,15 @@ import {
   undoBrandChanges,
 } from "@zoonk/core/brands/changes/publish-brand-changes";
 import { type SeenEdit, publishEdits } from "@zoonk/core/brands/changes/publish-edits";
+import { refreshWhenNew } from "@zoonk/core/brands/changes/refresh-when-new";
 import { type LessonDraft } from "@zoonk/core/brands/courses/lesson-draft-contract";
 import { publishLesson } from "@zoonk/core/brands/courses/publish-lesson";
 import { publishBrandPage } from "@zoonk/core/brands/pages/publish-brand-page";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
-
-/**
- * The page a change shows on is read again in the answer that says it's live, or that someone else
- * changed it first.
- */
-function refreshWhenNew(answer: PublishAnswer): PublishAnswer {
-  if (answer.status === "published" || answer.status === "changed") {
-    showChange();
-  }
-
-  return answer;
-}
 
 /** Changes something that's there, with what the person saw in it, so nobody's newer edit is lost. */
 export async function publishEditAction(edit: Unchecked<SeenEdit>) {
@@ -55,7 +45,10 @@ export async function publishPagePartAction(
   }
 
   const answer = await publishEdits({ asOne: parsed.data.asOne, edits: parsed.data.edits });
-  return refreshWhenNew(answer.status === "invalid" ? { status: "changed" } : answer);
+
+  return refreshWhenNew<PublishAnswer>(
+    answer.status === "invalid" ? { status: "changed" } : answer,
+  );
 }
 
 /** Adds, archives, brings back, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
@@ -75,11 +68,8 @@ export async function publishChangeAction(
   return refreshWhenNew(toPublishAnswer(result));
 }
 
-/** What our AI explained for answers people typed goes for good, so it isn't part of a lesson's draft. */
 export async function deleteExplanationsAction(placeId: Unchecked<string>) {
-  const change = { forget: true, id: placeId, model: "AnswerExplanation" };
-  const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });
-  return refreshWhenNew(toPublishAnswer(result));
+  return refreshWhenNew(await deleteExplanations({ placeId }));
 }
 
 export async function publishLessonAction(input: Unchecked<LessonDraft>) {

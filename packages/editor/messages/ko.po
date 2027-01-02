@@ -1427,13 +1427,14 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr "저장"
 
-#. [screen] Takes a screen out of a lesson.
+#. Takes a screen out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
 #: src/page-lesson/screen-drawer.tsx
 #: src/page-lesson/screen-menu.tsx
 #: src/page-lesson/sort-screen.tsx
 msgctxt "xw6vdR"
 msgid "Take it out"
-msgstr "레슨에서 빼기"
+msgstr "빼기"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -2634,3 +2635,169 @@ msgstr "계속 수정하기"
 msgctxt "zw38D7"
 msgid "Try it anyway"
 msgstr "그래도 체험하기"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "마지막 연습은 남겨 둬야 해요."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "이 레슨에 꼭 필요한 화면이에요."
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "되돌리기"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xinieF"
+msgid "Screen {number}: {words}"
+msgstr "화면 {number}: {words}"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr "화면 {number}"
+
+#. The last screen of a lesson: a map of what it taught.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "JnkeAS"
+msgid "What it taught"
+msgstr "배운 내용"
+
+#. Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "CpsQ0l"
+msgid "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}"
+msgstr "{count, plural, =1 {레슨이 변경되어 내가 수정한 내용 중 하나가 사라졌어요.} other {레슨이 변경되어 내가 수정한 내용 중 #개가 사라졌어요.}}"
+
+#. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "S-McaH"
+msgid "“{words}” doesn’t fit on the picture. Say it in fewer words."
+msgstr "“{words}”: 그림에 넣기에는 너무 길어요. 더 짧게 써 보세요."
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "dBIHPQ"
+msgid "What the button says"
+msgstr "버튼에 표시할 말"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "wvWY-O"
+msgid "One or two words"
+msgstr "한두 단어"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "uvhYq0"
+msgid "What came out"
+msgstr "나온 결과"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr "할 일"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "표시할 내용"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "제목"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "이유"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "Y3gdBy"
+msgid "What people see first"
+msgstr "처음에 보이는 화면"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "88ChWn"
+msgid "What comes out"
+msgstr "나오는 결과"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/number-left.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "그림에는 아직 {number}(으)로 나와 있어요. 수정을 요청하면 새 숫자에 맞춰 그림을 다시 그려요."
+
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "RkzGRZ"
+msgid "Words on the picture"
+msgstr "그림 속 글"
+
+#. [picture-words] A button over words drawn on a lesson's picture, for somebody who edits the lesson. {words} is what they say.
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "DqCcpJ"
+msgid "Change “{words}” on the picture"
+msgstr "그림 속 “{words}” 바꾸기"
+
+#. Adds a row under a command: what it may say when something goes wrong, and what to do then.
+#: src/page-lesson/code-screen.tsx
+msgctxt "RG51tj"
+msgid "If it goes wrong"
+msgstr "오류가 나면"
+
+#. Over the address a button opens.
+#: src/page-lesson/end-screen.tsx
+msgctxt "mBXwAK"
+msgid "Opens"
+msgstr "열리는 곳"
+
+#. [video-moment] The moment of a video where the part a lesson plays starts.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "videoStartsAt"
+msgid "Starts at"
+msgstr "시작 시간"
+
+#. [video-moment] The moment of a video where the part a lesson plays ends.
+#: src/page-lesson/video-drawer.tsx
+msgctxt "videoEndsAt"
+msgid "Ends at"
+msgstr "종료 시간"
+
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
+#: src/page-lesson/which-screen.tsx
+msgctxt "undatedPicture"
+msgid "No date"
+msgstr "날짜 없음"
+
+#. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
+#: src/preview/edit-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "수정"
+
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
+#: src/preview/preview-player.tsx
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "계정이 있으면 이 화면에 대해 무엇이든 질문할 수 있어요."
+
+#: src/preview/preview-player.tsx
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "학습자는 이 화면에 대해 무엇이든 질문할 수 있어요. 이 미리보기에서는 미리 작성된 답변만 볼 수 있어요."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "이 답과 비교해 보세요"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "실제 레슨에서는 학습자의 답을 확인해 줘요. 이 미리보기에서는 직접 쓰거나 말한 답을 확인할 수 없어요."

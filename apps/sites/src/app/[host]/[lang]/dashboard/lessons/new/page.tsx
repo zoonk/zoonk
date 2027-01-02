@@ -6,8 +6,8 @@ import { getNewLesson } from "@zoonk/core/brands/lesson-drafts/get-new-lesson";
 import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

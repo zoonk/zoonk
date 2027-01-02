@@ -113,6 +113,7 @@ export async function courseOutlineWorkflow(
 
   const { workflowRunId } = getWorkflowMetadata();
   let handedOn = false;
+  let isMade = false;
 
   try {
     const { conflict } = await claimRunToken(
@@ -132,6 +133,7 @@ export async function courseOutlineWorkflow(
 
     const result = await outlineCourse({ conflict, context: { ...input, workflowRunId }, input });
     handedOn = Boolean("nextRunId" in result && result.nextRunId);
+    isMade = !handedOn;
     await courseOutlineProgressStep(getLastEvent(result), { last: true });
     await finishCourseAhead({ input, status: result.status });
     await startCovers({ handedOn, input });
@@ -145,7 +147,7 @@ export async function courseOutlineWorkflow(
     throw error;
   } finally {
     if (input.ask && !handedOn) {
-      await endSkillOutlineAskStep(input.ask);
+      await endSkillOutlineAskStep({ ask: input.ask, holdId: input.analytics?.holdId, isMade });
     }
   }
 }

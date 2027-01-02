@@ -4,10 +4,11 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { formatSkillBullets } from "../_utils/skill-bullets";
 import { normalizeResearchPlan, toDomain } from "../research/research-plan";
-import systemPrompt from "./lesson-laws.prompt.md";
+import promptTemplate from "./lesson-laws.prompt.md";
 
 /**
  * In its eval, Luna scored as well as Terra for far less. Haiku 5.5 missed an article, and Flash
@@ -63,6 +64,8 @@ export type LessonSources = { guidelines: LessonGuideline[]; laws: LessonLaw[] }
 
 export type LessonLawsParams = {
   chapterTitle: string;
+  /** Where a company's people work, ISO 3166-1 alpha-2. Only for a lesson a company gives its team. */
+  country?: string | null;
   courseTitle: string;
   language: string;
   lessonCanDo?: string;
@@ -80,6 +83,7 @@ export type LessonLawsParams = {
 function buildUserPrompt(params: LessonLawsParams): string {
   return [
     `LANGUAGE: ${getPromptLanguageName({ language: params.language })}`,
+    ...(params.country ? [`COUNTRY: ${params.country}`] : []),
     `COURSE_TITLE: ${params.courseTitle}`,
     `CHAPTER_TITLE: ${params.chapterTitle}`,
     `LESSON_TITLE: ${params.lessonTitle}`,
@@ -204,6 +208,11 @@ function mergeRepeatedGuidelines(guidelines: readonly LessonGuideline[]): Lesson
 export async function generateLessonLaws(params: LessonLawsParams) {
   const { analytics, isPrivate, model = defaultModel, reasoning, useFallback = true } = params;
   const userPrompt = buildUserPrompt(params);
+
+  const systemPrompt = selectPromptVariants({
+    template: promptTemplate,
+    variants: { workplace: Boolean(params.country) },
+  });
 
   const { provenance, result } = await runObjectTask({
     analytics,

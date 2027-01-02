@@ -74,6 +74,13 @@ enum HelpLimit: Hashable, Sendable {
     return false
   }
 
+  /// The company that pays for the learner has no room, so they used nothing up: it's only paused
+  /// until its day. Call time isn't read this way, since the learner's own Plus counts it over a
+  /// month too.
+  var isPaused: Bool {
+    isMonthly && tier == .plus
+  }
+
   /// When a monthly cap's next use comes back.
   var availableAt: Date? {
     if case .usedUp(_, let availableAt) = self {

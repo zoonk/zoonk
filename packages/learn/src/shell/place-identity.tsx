@@ -1,7 +1,7 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { LearnLink } from "../learn-link";
 
-/** Whose place this is, by its mark (at `size-7`) and name; it opens the first page. */
+/** `mark` is at `size-7`. */
 export function PlaceIdentity({
   href,
   mark,

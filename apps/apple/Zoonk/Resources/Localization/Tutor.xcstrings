@@ -94,7 +94,9 @@
     "Apply" : {
       "comment" : "[setting] Turns on what the tutor suggested."
     },
-    "Ask %@" : {},
+    "Ask %@" : {
+      "comment" : "[buddy] Opens the chat with the learner's buddy"
+    },
     "Ask %@ about this call" : {},
     "Ask %@ about this chapter" : {},
     "Ask %@ about this mock exam" : {},

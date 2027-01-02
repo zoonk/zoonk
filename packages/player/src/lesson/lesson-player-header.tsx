@@ -96,6 +96,7 @@ function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
       <UnsavedAnswers />
       {slots.renderHeaderItem?.(screen.step)}
       {saves && <LessonBookmark saves={saves} />}
+      {slots.headerAction?.({ stepId: screen.step?.id ?? null })}
       <LessonScreenMenu />
       {slots.headerEnd && <span className="ms-2 flex">{slots.headerEnd}</span>}
     </>

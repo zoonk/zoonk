@@ -1,0 +1,1 @@
+ALTER TABLE "brand_periods" ADD COLUMN "unpaid_since" timestamp(3);

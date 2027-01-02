@@ -22,6 +22,9 @@ import {
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
+import { closeLeftPractice } from "@zoonk/core/practice/close-left-practice";
+import { forgetOldPractice } from "@zoonk/core/practice/forget-old-practice";
+import { writeTeamTopics } from "@zoonk/core/practice/team-topics";
 import { forgetDueLists } from "@zoonk/core/schools/imports/forget-list";
 import { tellCostlySchools } from "@zoonk/core/schools/staff/ai-month";
 import { countSchoolsUse, listSchoolsToCount } from "@zoonk/core/schools/staff/count-school-use";
@@ -29,6 +32,7 @@ import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
 } from "@zoonk/core/spoken-takes/spoken-take-sweeps";
+import { forgetOldLists } from "@zoonk/core/teams/joining/forget-old-lists";
 
 export async function sweepHandoversStep(): Promise<number> {
   "use step";
@@ -73,6 +77,34 @@ export async function forgetSchoolListsStep(): Promise<boolean> {
   "use step";
 
   return forgetDueLists();
+}
+
+/** What's hard for each team at work, on Mondays. */
+export async function writeTeamTopicsStep(): Promise<number> {
+  "use step";
+
+  return writeTeamTopics({ now: new Date() });
+}
+
+/** A practice somebody left by closing the page ends, and counts when it was long enough. */
+export async function closeLeftPracticeStep(): Promise<number> {
+  "use step";
+
+  return closeLeftPractice({ now: new Date() });
+}
+
+/** What people said in a practice at work goes after 30 days. */
+export async function forgetOldPracticeStep(): Promise<number> {
+  "use step";
+
+  return forgetOldPractice({ now: new Date() });
+}
+
+/** The names and emails of a company's list go once it can't be undone. */
+export async function forgetOldListsStep(): Promise<number> {
+  "use step";
+
+  return forgetOldLists({ now: new Date() });
 }
 
 export async function purgeMemoryFactsStep(): Promise<number> {

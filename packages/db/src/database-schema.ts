@@ -5,7 +5,7 @@ import * as enums from "./enums";
 import { MODEL_NAMES } from "./model-names";
 import { relations } from "./tables/relations";
 
-type TableName = keyof typeof relations;
+type TableName = keyof typeof MODEL_NAMES;
 
 export type DatabaseField = {
   isId: boolean;

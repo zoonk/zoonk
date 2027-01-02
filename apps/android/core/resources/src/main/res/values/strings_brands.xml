@@ -37,7 +37,7 @@
     <!-- A tab on a company's page: what it makes. -->
     <string name="brands_products_tab">Products</string>
     <string name="brands_jobs">Jobs</string>
-    <!-- [on-zoonk] A tab on the page of a company or a product: who works there. -->
+    <!-- [profiles] A tab on the page of a company or a product: who works there. -->
     <string name="brands_people">People</string>
     <!-- A tab on a product's page: what's new in it. -->
     <string name="brands_updates">Updates</string>
@@ -45,7 +45,7 @@
     <string name="brands_verified">Verified</string>
     <!-- On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name. -->
     <string name="brands_courses_by_zoonk">Courses by Zoonk</string>
-    <!-- On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over. -->
+    <!-- [claim-company] On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over. -->
     <string name="brands_is_yours">Is this your company?</string>
     <!-- [support] A link on a product's page to its maker's help. -->
     <string name="brands_help">Help</string>
@@ -79,7 +79,7 @@
     <string name="brands_ask_title">Looking for something else?</string>
     <!-- Sends a company what a visitor of its page wants to know or do, in the words they typed. %1$s is its name. -->
     <string name="brands_ask_send">Send this to %1$s</string>
-    <!-- [was-sent] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. %1$s is its name. -->
+    <!-- [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. %1$s is its name. -->
     <string name="brands_ask_sent">Sent to %1$s</string>
     <string name="brands_ask_failed">That didn’t go through. Try again.</string>
     <!-- Names the row of topics a company's lessons can be narrowed to. -->

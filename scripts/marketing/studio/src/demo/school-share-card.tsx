@@ -1,5 +1,5 @@
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { Headline, em } from "@zoonk/ui/components/poster-field";
+import { em } from "@zoonk/ui/components/poster-field";
 import { useExtracted } from "next-intl";
 import { ShareCard } from "./share-card";
 import { SharePhone } from "./share-phone";
@@ -17,20 +17,19 @@ export function SchoolShareCard() {
 
   return (
     <ShareCard
-      site={t({
+      headline={t.rich({
+        description:
+          "The schools' site's headline: what a school does with it. <em> marks the part on its own line.",
+        message: "Lessons ready. <em>Tests graded.</em>",
+        values: { em },
+      })}
+      headlineClassName="w-[520px]"
+      service={t({
         description:
           "Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.",
         message: "for schools",
       })}
     >
-      <Headline as="p" className="absolute bottom-14 left-16 w-[520px] text-[84px]!">
-        {t.rich({
-          description:
-            "The schools' site's headline: what a school does with it. <em> marks the part on its own line.",
-          message: "Lessons ready. <em>Tests graded.</em>",
-          values: { em },
-        })}
-      </Headline>
       <SharePhone className="top-20 right-60 -rotate-6">
         <AppScreen name="school-teacher" />
       </SharePhone>

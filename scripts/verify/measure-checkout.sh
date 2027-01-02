@@ -15,9 +15,9 @@ pnpm exec playwright install --with-deps chromium
 env -u CI pnpm db:setup
 mkdir -p "$out"
 
-# A company's page and a school's sign in through the API.
+# A company's page, a school's and Teams sign in through the API.
 services=("$app")
-if [ "$app" = sites ] || [ "$app" = schools ]; then services=(api "$app"); fi
+if [ "$app" = sites ] || [ "$app" = schools ] || [ "$app" = teams ]; then services=(api "$app"); fi
 
 # In CI, Turbo holds a task's output until it ends, and a server never ends.
 TURBO_LOG_ORDER=stream ZOONK_QUERY_LOG="$out/queries.jsonl" \

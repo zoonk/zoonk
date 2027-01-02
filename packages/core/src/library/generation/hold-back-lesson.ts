@@ -9,6 +9,7 @@ import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-chang
 import { toPlanChangePayload } from "../../plans/_utils/plan-change-payload";
 import { PLAN_REFRESHES_AT_ONCE } from "../../plans/plan-refresh-waves";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
+import { goOnWithout } from "../../teams/lessons/go-on-without";
 import { type HeldBackDraft, getLessonDraftLimit, parseHeldBackDrafts } from "./held-back-drafts";
 
 class LessonClaimLostError extends Error {
@@ -162,6 +163,10 @@ export async function holdBackLessonDraft({
 
       if (!rowCount) {
         throw new LessonClaimLostError();
+      }
+
+      if (setAside) {
+        await goOnWithout(tx, lessonId);
       }
 
       return {

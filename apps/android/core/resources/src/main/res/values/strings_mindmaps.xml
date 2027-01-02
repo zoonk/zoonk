@@ -136,7 +136,7 @@
     <!-- [display-mode] The study screen's switch: shows a map as text. -->
     <string name="mindmaps_shown_text">Text</string>
     <string name="mindmaps_zoom_hint">Tap the map to zoom in</string>
-    <!-- [own-maps] A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
+    <!-- [your-maps] A tab's label, short for "Your mind maps": the maps the learner made from their own words or files, beside the chapters' maps. Agrees in gender and number with the language's word for "mind maps". -->
     <string name="mindmaps_tab_yours">Yours</string>
     <string name="mindmaps_new_map">New map</string>
     <!-- The mind map maker's box reads as one sentence: "A mind map of [photosynthesis]". -->

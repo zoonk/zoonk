@@ -48,7 +48,7 @@ struct SendToCompany: View {
         let sent = String(
           localized: "Sent to \(brand.name)", table: "Brands",
           comment:
-            "[was-sent] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
+            "[sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
         )
         HStack(spacing: 8) {
           StatusMark(status: .done)

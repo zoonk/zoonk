@@ -1102,11 +1102,11 @@ msgctxt "PlRdRn"
 msgid "{amounts} an hour"
 msgstr "{amounts}/時"
 
-#. [pay] What a job pays. {amounts} is money, one amount or from one to another.
+#. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
-msgstr "{amounts}/月"
+msgstr "月額{amounts}"
 
 #. What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
@@ -1309,7 +1309,7 @@ msgstr "ページに追加"
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "利用者はまだいません"
+msgstr "まだメンバーがいません"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
@@ -3307,3 +3307,34 @@ msgstr "{language} {level}"
 msgctxt "6i9xFK"
 msgid "The lessons you finish and save, ready to do again anytime."
 msgstr "完了して保存したレッスンは、いつでももう一度学べます。"
+
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "ロゴを変更"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "ロゴを追加"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "この画像は鮮明に表示するには小さすぎます。サイズの大きい画像を選んでください。"
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "この画像を開けませんでした。PNGまたはJPEGをお試しください。"
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "この画像は4MBを超えています。サイズの小さい画像を選んでください。"
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "削除"

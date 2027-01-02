@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { getBrandMonth } from "@zoonk/brand-prices/amounts";
+import { getBrandMonth } from "@zoonk/company-prices/brand-amounts";
 import { DEFAULT_CURRENCY, formatPrice } from "@zoonk/utils/currency";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -42,7 +42,7 @@ export function BillCard() {
           stops={STOPS}
         />
       </div>
-      <dl className="brands-lines brands-bill">
+      <dl className="st-plan-lines st-plan-bill">
         <div>
           <dt>
             {t({
@@ -52,7 +52,7 @@ export function BillCard() {
           </dt>
           <dd>{price(month.page)}</dd>
         </div>
-        <div className="brands-bill-total">
+        <div className="st-plan-total">
           <dt>
             {t({
               description: "On an example bill, beside the month's total.",

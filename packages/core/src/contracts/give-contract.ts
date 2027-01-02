@@ -9,68 +9,50 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
-import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { z } from "zod";
+import { fetchAiPriceMicros } from "../brands/billing/_utils/company-price";
+import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import {
-  type PlanFamily,
-  claimPlanDays,
-  findCutOnDays,
-  findPlansOnDays,
-  leavesOthers,
-} from "./claim-plan-days";
+import { type Signer, checkPlans } from "./check-plans";
+import { PRODUCT_CONTRACTS } from "./contract";
 import {
   CONTRACT_PLANS,
   type ContractInput,
   type ContractTerms,
   contractInputSchema,
 } from "./contract-terms";
-import { readHeldPlans } from "./find-plans";
-import { listPayments } from "./payment-days";
-import { type HeldPlan, toMoments } from "./plan-days";
-import { moveLastDays } from "./replace-contracts";
+import { lockPlanDays, readHeldPlans } from "./held-plans";
+import { listInstallments } from "./payment-days";
+import { type HeldPlan, findChanged } from "./plan-changes";
 
 export type GiveContractResult =
   | StaffSessionRefusal
   | StaffWriteHold
   | { message: string; status: "invalid" }
   /**
-   * Plans already on those days that `stops` didn't name. One paid by card is stopped in Stripe, and one
-   * somebody else signed for more places than this is theirs to change.
+   * Plans it would change that `stops` didn't name. One paid by card is stopped in Stripe, unless the product
+   * stops it by itself, and one somebody else signed for more places than this is theirs to change.
    */
   | { plans: HeldPlan[]; status: "coversOthers" | "hasPlan" | "paidByCard" }
   | { contractId: string; status: "given" }
   | { status: "notFound" };
 
-type Signer = PlanFamily & { timeZone: string };
-
-function checkPlans({
-  asked,
-  family,
-  plans,
-  stops,
-}: {
-  asked: Pick<HeldPlan, "coveredIds" | "referenceId">;
-  family: PlanFamily;
-  plans: HeldPlan[];
-  stops: readonly string[];
-}) {
-  if (plans.some(({ provider }) => provider !== "zoonk")) {
-    return { plans, status: "paidByCard" as const };
-  }
-
-  if (plans.some((plan) => leavesOthers({ asked, family, plan }))) {
-    return { plans, status: "coversOthers" as const };
-  }
-
-  return plans.some(({ id }) => !stops.includes(id)) ? { plans, status: "hasPlan" as const } : null;
+function toDay(day: string): Date {
+  return new Date(`${day}T00:00:00Z`);
 }
 
-function toPrice({ price }: ContractTerms) {
+function isPlanOf(product: ContractProduct, plan: string): boolean {
+  const names: readonly string[] = CONTRACT_PLANS[product];
+  return names.includes(plan);
+}
+
+function toPrice({ ai, price }: ContractTerms) {
   return {
+    aiInside: ai?.inside ?? null,
+    aiInsideUpTo: ai?.upTo ? BigInt(ai.upTo) : null,
     currency: price?.currency ?? null,
     payEveryMonths: price?.payEveryMonths ?? null,
     payHow: price?.payHow ?? null,
@@ -79,7 +61,6 @@ function toPrice({ price }: ContractTerms) {
   };
 }
 
-/** A request this plan can answer: one from nobody we knew yet, or from this same organization. */
 function findableRequest({
   organizationId,
   product,
@@ -98,30 +79,28 @@ function findableRequest({
 }
 
 async function saveContract({
+  aiPriceMicros,
   input: { coveredIds, facts, requestId, terms },
   organizationId,
   product,
   replacesIds,
-  signer,
   staffId,
   tx,
 }: {
+  aiPriceMicros: number;
   input: ContractInput;
   organizationId: string;
   product: ContractProduct;
   replacesIds: string[];
-  signer: Signer;
   staffId: string;
   tx: TransactionClient;
 }): Promise<string> {
-  const { endsAt, startsAt } = toMoments({ ...terms, timeZone: signer.timeZone });
-
+  // Its days are the contract's to say, so none is written here.
   const { id: subscriptionId } = foundRow(
     await tx
       .insert(tables.subscriptions)
       .values({
-        periodEnd: endsAt,
-        periodStart: startsAt,
+        aiPriceMicros,
         plan: terms.plan,
         provider: "zoonk",
         referenceId: organizationId,
@@ -134,14 +113,14 @@ async function saveContract({
     ...facts,
     ...toPrice(terms),
     coveredIds,
-    endsOn: parseIsoDay(terms.endsOn),
+    endsOn: toDay(terms.endsOn),
     givenAt: new Date(),
     givenById: staffId,
     organizationId,
     people: terms.people,
     product,
     replacesIds,
-    startsOn: parseIsoDay(terms.startsOn),
+    startsOn: toDay(terms.startsOn),
     state: "agreed" as const,
     subscriptionId,
   };
@@ -161,10 +140,11 @@ async function saveContract({
         .returning({ id: tables.organizationContracts.id })
         .then(foundRow));
 
-  const rows = listPayments(terms).map(({ amount, dueOn }) => ({
-    amount: amount === null ? null : BigInt(amount),
+  const rows = listInstallments(terms).map(({ amount, dueOn }) => ({
+    amount: BigInt(amount),
     contractId: id,
-    dueOn: parseIsoDay(dueOn),
+    dueOn: toDay(dueOn),
+    kind: "agreed" as const,
   }));
 
   if (rows.length > 0) {
@@ -174,24 +154,51 @@ async function saveContract({
   return id;
 }
 
+async function takeBack(
+  tx: TransactionClient,
+  { plans, staffId }: { plans: readonly HeldPlan[]; staffId: string },
+): Promise<void> {
+  if (plans.length > 0) {
+    await tx
+      .update(tables.organizationContracts)
+      .set({ endedAt: new Date(), endedById: staffId, state: "takenBack" })
+      .where(
+        matching.organizationContracts({
+          state: "agreed",
+          subscriptionId: { in: plans.map(({ id }) => id) },
+        }),
+      );
+  }
+}
+
 /**
- * What was agreed by phone or on paper becomes a plan, open from its first day whether it's paid or not.
+ * The plan is open from its first day whether it's paid or not. It writes which ones it takes the place of, and
+ * nothing on those: what was agreed for them stays, and they get their days again if this one is taken back.
  *
- * `findSigner` reads, for one product, everyone whose plan days could meet these: a company alone, or a
- * network with its schools. It answers null for an organization that product doesn't know, and is asked again
- * once no other plan can come in, in case that one is being deleted.
+ * `endsCards` is for a product that ends a card's plan by itself on the contract's first day, so our team agrees
+ * on one day and presses once. `onGiven` is what the product does in the same write.
+ *
+ * `findSigner` reads everyone whose plan days could meet these: a company alone, or a network with its
+ * schools. It answers null for an organization that product doesn't know.
  */
 export async function giveContract({
   approval,
+  endsCards = false,
   findSigner,
+  onGiven,
   organizationId,
   product,
+  refuse,
   sent,
 }: {
   approval?: PasskeyAssertion;
-  findSigner: (organizationId: string, client?: TransactionClient) => Promise<Signer | null>;
+  endsCards?: boolean;
+  findSigner: (organizationId: string) => Promise<Signer | null>;
+  onGiven?: (tx: TransactionClient) => Promise<void>;
   organizationId: string;
   product: ContractProduct;
+  /** Why it can have no contract at all now, for our team. */
+  refuse?: (tx: TransactionClient) => Promise<string | null>;
   sent: unknown;
 }): Promise<GiveContractResult> {
   const staff = await getStaffSessionUser();
@@ -208,7 +215,6 @@ export async function giveContract({
 
   const input = parsed.data;
   const { coveredIds, requestId, stops, terms } = input;
-  const plans: readonly string[] = CONTRACT_PLANS[product];
   const signer = await findSigner(organizationId);
 
   if (!signer) {
@@ -216,10 +222,17 @@ export async function giveContract({
   }
 
   if (
-    !plans.includes(terms.plan) ||
+    !isPlanOf(product, terms.plan) ||
     coveredIds.some((id) => organizationId !== signer.headId || !signer.memberIds.includes(id))
   ) {
     return { message: "That plan or one of the places it covers isn't theirs.", status: "invalid" };
+  }
+
+  if (terms.price?.unit === "personMonth" && !PRODUCT_CONTRACTS[product].countsPeople) {
+    return {
+      message: "Nobody counts its people each month. Agree on one price.",
+      status: "invalid",
+    };
   }
 
   if (
@@ -233,24 +246,39 @@ export async function giveContract({
   }
 
   const asked = {
-    ...toMoments({ ...terms, timeZone: signer.timeZone }),
     coveredIds,
+    endsOn: toDay(terms.endsOn),
     referenceId: organizationId,
+    startsOn: toDay(terms.startsOn),
+  };
+
+  const readPlans = (client: TransactionClient) =>
+    readHeldPlans({ db: client, family: signer, now: new Date(), product });
+
+  const check = async (tx: TransactionClient) => {
+    const why = await refuse?.(tx);
+
+    return why
+      ? { message: why, status: "invalid" as const }
+      : checkPlans({
+          asked,
+          endsCards,
+          family: signer,
+          plans: await readPlans(tx),
+          product,
+          stops,
+        });
   };
 
   // Asked before the passkey too, so nobody signs what's about to be refused.
-  const held = await readHeldPlans({ organizationIds: signer.memberIds, product });
-
-  const early = checkPlans({
-    asked,
-    family: signer,
-    plans: findPlansOnDays({ asked, family: signer, plans: held }),
-    stops,
-  });
+  const early = await check(db);
 
   if (early) {
     return early;
   }
+
+  // Kept for the contract's life. Asked before the passkey too, since nothing can be given without it.
+  const aiPriceMicros = await fetchAiPriceMicros();
 
   const gate = await approveStaffWrite({
     approval,
@@ -266,33 +294,36 @@ export async function giveContract({
   }
 
   return db.transaction(async (tx) => {
-    const onDays = await claimPlanDays({ asked, family: signer, product, tx });
-
-    if (!(await findSigner(organizationId, tx))) {
-      return { status: "notFound" as const };
-    }
-
-    const refused = checkPlans({ asked, family: signer, plans: onDays, stops });
+    // First, as whoever saves a card's plan does, so no month closes while its days are being given away.
+    await lockBill(tx, organizationId);
+    await lockPlanDays(tx, { headId: signer.headId, product });
+    const refused = await check(tx);
 
     if (refused) {
       return refused;
     }
 
-    const alreadyCut = await findCutOnDays({ asked, family: signer, product, tx });
-    const replacesIds = [...new Set([...onDays, ...alreadyCut].map(({ id }) => id))];
+    const { stops: stopped, takesBack } = findChanged({
+      asked,
+      family: signer,
+      plans: await readPlans(tx),
+    });
+
+    // A card's last day follows from this contract's first one, and needs nobody to name it.
+    const replacesIds = stopped.filter(({ isCard }) => !isCard).map(({ id }) => id);
+    await takeBack(tx, { plans: takesBack, staffId: gate.userId });
 
     const contractId = await saveContract({
+      aiPriceMicros,
       input,
       organizationId,
       product,
       replacesIds,
-      signer,
       staffId: gate.userId,
       tx,
     });
 
-    await moveLastDays(replacesIds, { staffId: gate.userId, timeZone: signer.timeZone, tx });
-
+    await onGiven?.(tx);
     return { contractId, status: "given" as const };
   });
 }

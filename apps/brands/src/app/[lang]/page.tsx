@@ -14,12 +14,20 @@ import { HOW_ID, WEBSITE_ID } from "@/components/section-ids";
 import { SitePage } from "@/components/site-page";
 import { WebsiteBox } from "@/components/website-box";
 import { getPageMetadata } from "@/lib/page-metadata";
-import { JsonLd, siteJsonLd } from "@zoonk/ui/components/json-ld";
+import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
-import { BRANDS_URL } from "@zoonk/utils/url";
+import { BRANDS_URL, SITE_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
+
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Zoonk for Brands",
+  publisher: { "@type": "Organization", name: "Zoonk", url: `${SITE_URL}/` },
+  url: `${BRANDS_URL}/`,
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -45,7 +53,7 @@ export default async function HomePage() {
 
   return (
     <SitePage tone="blue">
-      <JsonLd items={[siteJsonLd({ name: "Zoonk for Brands", url: BRANDS_URL })]} />
+      <JsonLd items={[SITE_JSON_LD]} />
       <SplitHero
         clip
         lead={t({

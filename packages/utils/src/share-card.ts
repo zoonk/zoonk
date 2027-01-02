@@ -1,18 +1,22 @@
-/** What a page's metadata says to show for a link to it: the site's card in `locale`, or in English. */
+import { DEFAULT_LOCALE } from "./locale";
+
+/** The size every app that unfurls a link draws whole. */
+export const SHARE_CARD_SIZE = { height: 630, width: 1200 };
+
+/** The picture a shared link shows, for a page's metadata. English until the visitor's language has one in `cards`. */
 export function getShareCard({
   alt,
   cards,
   locale,
 }: {
   alt: string;
-  /** Each language's picture, as `marketing:site-stills` wrote them in the site's `pieces.json`. */
   cards: Readonly<Record<string, string>>;
   locale: string;
 }) {
+  const url = cards[locale] ?? cards[DEFAULT_LOCALE] ?? "";
+
   return {
-    openGraph: {
-      images: [{ alt, height: 630, url: cards[locale] ?? cards.en ?? "", width: 1200 }],
-    },
+    openGraph: { images: [{ ...SHARE_CARD_SIZE, alt, url }] },
     twitter: { card: "summary_large_image" as const },
   };
 }

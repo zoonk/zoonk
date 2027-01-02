@@ -177,7 +177,7 @@ export function usePaletteGroups({
     {
       id: "people",
       items: results.people.map((person) => createPersonPaletteItem(person)),
-      label: t({ id: "peopleOnZoonk", message: "People" }),
+      label: t({ id: "profiles", message: "People" }),
     },
     { id: "brands", items: createBrandPaletteItems(results.brands), label: t("Brands") },
     {

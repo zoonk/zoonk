@@ -1,8 +1,8 @@
 import { Field, Headline, type HeadlineSize, type Tone } from "@zoonk/ui/components/poster-field";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DEFAULT_LOCALE, type SupportedLocale } from "@zoonk/utils/locale";
-import { type ComponentProps, type ReactNode } from "react";
+import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
+import { type ReactNode } from "react";
 
 /** The width every screen is captured at. */
 const SHOT_WIDTH = 360;
@@ -82,11 +82,56 @@ function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
 }
 
 type ShotFile = { height: number; src: string; width: number };
-type Shots = { dark: ShotFile; light: ShotFile };
+
+type Shots = {
+  dark: ShotFile;
+  /** Where nothing is drawn, from the top down, as a start and an end for each, at the screen's own 360 width. */
+  gaps?: readonly number[];
+  light: ShotFile;
+};
+
+/** A site's `pieces.json`, which `marketing:stills` and `marketing:site-stills` write. A tool has no words in it. */
+export type Pieces = {
+  screens: Readonly<Record<string, Partial<Record<string, Shots>>>>;
+  tools?: Readonly<Record<string, Shots>>;
+};
+
+/** English until the visitor's language has a picture. */
+export function findShots(
+  { screens, tools }: Pieces,
+  { locale, name }: { locale: string; name: string },
+): Shots {
+  const shots = tools?.[name] ?? screens[name]?.[locale] ?? screens[name]?.[DEFAULT_LOCALE];
+
+  if (!shots) {
+    throw new Error(`No picture of ${name}: capture the site's stills`);
+  }
+
+  return shots;
+}
+
+/** Room under the last line, in a gap that's taller than two of it. */
+const ROOM_UNDER = 20;
+
+/** One language's words take more lines than another's, so the end moves to the nearest place between two lines. */
+function findEnd(cut: number, gaps: readonly number[] = []): number {
+  const ends = gaps.flatMap((from, index) => {
+    const to = gaps[index + 1];
+
+    if (index % 2 > 0 || to === undefined) {
+      return [];
+    }
+
+    const room = Math.min((to - from) / 2, ROOM_UNDER);
+    return [Math.min(Math.max(cut, from + room), to - room)];
+  });
+
+  return ends.toSorted((one, other) => Math.abs(one - cut) - Math.abs(other - cut))[0] ?? cut;
+}
 
 /**
  * A real product screen as a card on the field, dark on a dark device. `alt` says what the screen
- * shows; one that only repeats another beside it leaves it out. `cut` ends a tall one at that height,
+ * shows; one that only repeats another beside it leaves it out. `cut` ends a tall one about there,
  * counted at the screen's own 360 width. `device` draws the phone around a whole screen, where the
  * page is about the phone itself.
  */
@@ -95,7 +140,7 @@ export function Shot({
   cut,
   device,
   eager,
-  shots: { dark, light },
+  shots: { dark, gaps, light },
   ...placed
 }: Placed & {
   alt?: string;
@@ -104,7 +149,8 @@ export function Shot({
   eager?: boolean;
   shots: Shots;
 }) {
-  const shown = Math.min(light.height, ((cut ?? Infinity) * light.width) / SHOT_WIDTH);
+  const end = cut === undefined ? Infinity : findEnd(cut, gaps);
+  const shown = Math.min(light.height, (end * light.width) / SHOT_WIDTH);
 
   return (
     <div
@@ -129,32 +175,6 @@ export function Shot({
       </picture>
     </div>
   );
-}
-
-/** What `marketing:site-stills` wrote in a site's `pieces.json`: each screen, in the languages it's captured in. */
-type Screens = Readonly<Record<string, Partial<Record<string, Shots>>>>;
-
-type CastPose<Name extends string> = Placed & { eager?: boolean; name: Name };
-
-/** Which of a site's screens to draw, by its name in the site's `pieces.ts`, and where. */
-export type SitePiece<Name extends string> = Omit<ComponentProps<typeof Shot>, "shots"> & {
-  name: Name;
-};
-
-/** One of a site's screens, in the reader's language when it's captured in it. */
-export function SiteShot({
-  locale,
-  name,
-  screens,
-  ...shot
-}: SitePiece<string> & { locale: SupportedLocale; screens: Screens }) {
-  const shots = screens[name]?.[locale] ?? screens[name]?.[DEFAULT_LOCALE];
-
-  if (!shots) {
-    throw new Error(`No picture of ${name}: run marketing:site-stills`);
-  }
-
-  return <Shot shots={shots} {...shot} />;
 }
 
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
@@ -196,11 +216,6 @@ export function Play({
       {children}
     </div>
   );
-}
-
-/** One of the characters every site has under `public/marketing/cast`, by its pose's name. */
-export function CastFigure<Name extends string>({ name, ...figure }: CastPose<Name>) {
-  return <Figure src={`/marketing/cast/${name}.svg`} {...figure} />;
 }
 
 /**
@@ -292,25 +307,6 @@ export function StillPoster({
         {children}
       </Scene>
     </li>
-  );
-}
-
-/** A rail's poster that opens nothing: a goal, and the picture of it that `children` draws. */
-export function RailPoster({
-  children,
-  title,
-  tone,
-  width,
-}: Pick<Parameters<typeof posterProps>[0], "tone" | "width"> & {
-  children: ReactNode;
-  title: ReactNode;
-}) {
-  return (
-    <div {...posterProps({ tone, width })}>
-      <PosterBody size="goal" title={title} width={width}>
-        {children}
-      </PosterBody>
-    </div>
   );
 }
 

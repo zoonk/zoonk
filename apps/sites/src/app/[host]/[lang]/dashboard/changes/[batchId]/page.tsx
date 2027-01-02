@@ -5,8 +5,9 @@ import {
   type BrandChangeReview,
   getBrandChangeReview,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
-import { getBrandReviewUrl } from "@zoonk/core/brands/changes/review-url";
+import { getReviewUrl } from "@zoonk/core/brands/changes/review-url";
 import { UndoChange } from "@zoonk/editor/changes/undo-change";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import {
   ProposedBy,
@@ -15,7 +16,6 @@ import {
   getReviewTitle,
   isMakingMedia,
 } from "@zoonk/learner-web/brands/reviewed-changes";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { needsBoard } from "@zoonk/review/lesson-board";
 import { getExtracted } from "next-intl/server";
@@ -68,7 +68,7 @@ async function Review({ params }: Props) {
         isOpen &&
         (canApprove || isYours) && (
           <ChangeDecision
-            approveUrl={canApprove ? getBrandReviewUrl(batchId) : null}
+            approveUrl={canApprove ? getReviewUrl({ batchId, product: "brands" }) : null}
             batchId={batchId}
             canReject={canApprove}
             waiting={hold}

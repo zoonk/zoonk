@@ -1,9 +1,9 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { explainSpokenAnswer } from "@zoonk/ai/tasks/language/explain-spoken-answer";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { getBaseLanguage } from "@zoonk/utils/languages";
 import { reportFailure } from "@zoonk/utils/logger";
+import { sha256 } from "@zoonk/utils/sha256";
 import { findAnswerExplanation, saveAnswerExplanation } from "../../items/answer-explanations";
 import { type SpokenPracticeWord } from "./practice-words";
 
@@ -61,7 +61,7 @@ export async function getSpokenAnswerExplanation({
     respelling,
   ]);
 
-  const answer = { spoken: createHash("sha256").update(JSON.stringify(evidence)).digest("hex") };
+  const answer = { spoken: sha256(JSON.stringify(evidence)) };
 
   const stored = cache ? await findAnswerExplanation({ answer, language, target }) : null;
 

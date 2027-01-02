@@ -1,6 +1,14 @@
 import { schoolModels } from "@zoonk/db/school-models";
 
-const excludedModels = [
+import { databaseSchema } from "@zoonk/db/database-schema";
+import { isTeamsTable } from "@zoonk/db/teams-tables";
+
+/** What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin. */
+const teamsModels = databaseSchema.models
+  .filter(({ table }) => isTeamsTable(table))
+  .map(({ name }) => name);
+
+const excludedModels: readonly string[] = [
   "Verification",
   "RestoreKey",
   "OauthClient",
@@ -17,6 +25,7 @@ const excludedModels = [
   "SpokenTake",
   // A school's records belong to the school, lookup tables included. Our staff see its counts in Admin.
   ...schoolModels.map((model) => model.name),
+  ...teamsModels,
 ];
 
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
@@ -67,6 +76,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   FollowUp: ["key"],
   Item: ["sourceHash"],
   LanguageSkillGraph: ["promptKey"],
+  LawText: ["textHash"],
   LearnerMindMap: ["clientKey", "inputHash"],
   Lesson: ["identityKey"],
   LessonQuestionThread: ["subjectKey"],

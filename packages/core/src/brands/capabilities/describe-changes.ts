@@ -39,22 +39,24 @@ export const describeChanges = defineCapability({
     models: z.array(z.object({ model: z.string(), operations: z.array(operationSchema) })),
   }),
   path: "/change-options",
+  products: ["brands", "teams"],
   role: "member",
-  run: async (_actor, { guide, models }) => {
+  run: async ({ product }, { guide, models }) => {
+    const changeable = COMPANY_MODELS[product];
     const asked = models?.split(",").map((model) => model.trim());
-    const unknown = asked?.find((model) => !COMPANY_MODELS.has(model));
+    const unknown = asked?.find((model) => !changeable.has(model));
 
     if (unknown !== undefined) {
-      const known = [...COMPANY_MODELS.keys()].toSorted().join(", ");
+      const known = [...changeable.keys()].toSorted().join(", ");
       return { message: `No model ${unknown}. There's ${known}.`, status: "invalid" };
     }
 
-    const shown = asked ?? (guide ? [] : [...COMPANY_MODELS.keys()]);
+    const shown = asked ?? (guide ? [] : [...changeable.keys()]);
 
     return {
       data: {
-        ...(guide && { guide: GUIDES[guide] }),
-        models: [...COMPANY_MODELS]
+        ...(guide && { guide: GUIDES[product === "teams" ? "lesson" : guide] }),
+        models: [...changeable]
           .filter(([model]) => shown.includes(model))
           .map(([model, operations]) => ({ model, operations })),
       },
@@ -62,5 +64,7 @@ export const describeChanges = defineCapability({
     };
   },
   summary: "What can change, and how",
+  teamsDescription:
+    "Everything that can be changed, by model: each operation's rules, fields and an example. A lesson's screen is a Step, and its practice question an Item. Before writing a lesson's screens, ask for guide: lesson, which says how with a whole example. Read the models you need before check_changes or propose_changes. In your company's lessons, new pictures, recordings and icons are made only once an admin asks for them, and a changed screen keeps the example box that still fits: `remark` isn't available.",
   title: "What can change",
 });

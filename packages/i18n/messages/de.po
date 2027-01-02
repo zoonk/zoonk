@@ -3236,3 +3236,60 @@ msgstr "Woche"
 msgctxt "zzI7ot"
 msgid "Manage App Store subscription"
 msgstr "App-Store-Abo verwalten"
+
+#. Shows the melody as music notes on five lines, rather than numbered guitar frets.
+msgctxt "24okiA"
+msgid "Notes"
+msgstr "Noten"
+
+#. The red belt's color, under it on the belt rack
+msgctxt "BqFECA"
+msgid "Red"
+msgstr "Rot"
+
+#. VoiceOver description of a rhythm's grid
+#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
+msgctxt "HW0G5P"
+msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
+msgstr "Ein Rhythmus mit {count, plural, one {{arg1} Schritt} other {{arg1} Schritten}} und einem Schlag alle {arg2} Schritte. Tippe bei den Schritten {arg3} mit, während bei jedem Schlag ein Klick ertönt."
+
+#. A few of a unit's words, then how many more it teaches
+#. A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more".
+msgctxt "MFGexb"
+msgid "{arg1} and {arg2} more"
+msgstr "{arg1} und {arg2} weitere"
+
+#. Score chart axis: a week
+msgctxt "P6a1jp"
+msgid "Week"
+msgstr "Woche"
+
+#. The gray belt's color, under it on the belt rack
+msgctxt "QqhI5T"
+msgid "Gray"
+msgstr "Grau"
+
+#. A likely mistake, before the hint for it, like "Matches extra digits:".
+msgctxt "WTizLm"
+msgid "{arg1}:"
+msgstr "{arg1}:"
+
+#. VoiceOver action moving a calendar's picked day a week earlier
+msgctxt "Z3bV8z"
+msgid "Previous week"
+msgstr "Vorherige Woche"
+
+#. VoiceOver action moving a calendar's picked day a week later
+msgctxt "dHH8cn"
+msgid "Next week"
+msgstr "Nächste Woche"
+
+#. The yellow belt's color, under it on the belt rack
+msgctxt "hhQZrN"
+msgid "Yellow"
+msgstr "Gelb"
+
+#. The purple belt's color, under it on the belt rack
+msgctxt "v2Hdvd"
+msgid "Purple"
+msgstr "Lila"

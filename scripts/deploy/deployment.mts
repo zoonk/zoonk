@@ -361,6 +361,7 @@ export async function deploy(target: Target): Promise<void> {
     peopleAppUrl: getUrlOf("people"),
     schoolsAppUrl: getUrlOf("schools"),
     sitesAppUrl: getUrlOf("sites"),
+    teamsAppUrl: getUrlOf("teams"),
   };
 
   const deployments = await finishAll({

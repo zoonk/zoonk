@@ -1,12 +1,20 @@
 import { join } from "node:path";
-import { getSheetList, writeSheetSources } from "@zoonk/ui/sheet-sources";
+import { writeSheetSources } from "@zoonk/ui/sheet-sources";
 
-const app = join(import.meta.dirname, "src/app");
-const sheet = join(app, "site.css");
-
-export const siteSheetList = getSheetList(sheet);
+const source = join(import.meta.dirname, "src/app");
+const full = join(source, "learner.css");
+const sheet = join(source, "site.css");
 
 /** A company's own page blocks on `site.css`, which generates only the classes that page can draw. */
-export function writeSiteSheetSources({ everything }: { everything?: boolean } = {}) {
-  return writeSheetSources({ app, everything, full: join(app, "learner.css"), sheet });
+export function writeSiteSheetSources({ everything = false }: { everything?: boolean } = {}) {
+  const found = writeSheetSources({
+    app: source,
+    everything,
+    full,
+    scans: join(source, "sources.css"),
+    sheet,
+    to: join(source, "site.sources.css"),
+  });
+
+  return { ...found, full, sheet };
 }

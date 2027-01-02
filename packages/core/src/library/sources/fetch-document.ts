@@ -145,6 +145,17 @@ async function fetchSecureFirst({ signal, url }: { signal: AbortSignal; url: str
   return error ? fetchPublicUrl({ redirects: 0, signal, url }) : data;
 }
 
+const ACCEPTED = 202;
+
+/** A site that asks whether we're a person answers as if all went well, with a puzzle or nothing in the page's place. */
+function isChallenge({ headers, status }: Response): boolean {
+  return (
+    status === ACCEPTED ||
+    headers.has("x-amzn-waf-action") ||
+    headers.get("cf-mitigated") === "challenge"
+  );
+}
+
 /**
  * Throws on failed HTTP status so the workflow step can retry. A read someone watches passes a
  * shorter `deadlineMs`.
@@ -162,6 +173,14 @@ export async function fetchDocument(
   const fetched = allowRedirect
     ? await fetchPublicUrl({ allowRedirect, redirects: 0, signal, url })
     : await fetchSecureFirst({ signal, url });
+
+  if (isChallenge(fetched.response)) {
+    await fetched.response.body?.cancel();
+
+    throw new PermanentDocumentError(`${fetched.url} only answers to a person`, {
+      cause: fetched.response.status,
+    });
+  }
 
   if (!fetched.response.ok) {
     await fetched.response.body?.cancel();

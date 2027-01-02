@@ -4262,3 +4262,44 @@ msgstr "Une fois que tu as montré que le site t’appartient, une phrase ou un 
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr "La page de {website} ne peut être créée que par son propriétaire"
+
+#. Read by screen readers: a lesson of a course that can be published.
+#: src/components/dashboard/courses/lesson-mark.tsx
+msgctxt "IZFEUg"
+msgid "Ready"
+msgstr "Prêt"
+
+#. [free-price] Where a price goes, for the first one.
+#: src/components/dashboard/lessons/drafted/draft-price.tsx
+msgctxt "freePrice"
+msgid "Free"
+msgstr "Gratuit"
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "sCBCDq"
+msgid "Stop recording"
+msgstr "Arrêter l’enregistrement"
+
+#. [see-lesson] Opens the lesson as visitors see it.
+#: src/components/dashboard/lessons/published-drawer.tsx
+msgctxt "seeLesson"
+msgid "See it"
+msgstr "Voir"
+
+#. [sent-picture] Beside a picture their AI already has.
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "sentPicture"
+msgid "Sent"
+msgstr "Envoyée"
+
+#. [our-reading] Reads a company's other website, to find what its page doesn't have yet.
+#: src/components/dashboard/sources/add-source.tsx
+msgctxt "readWebsite"
+msgid "Read it"
+msgstr "Lire le site"
+
+#. Sends the files of a typeface the company has, for its page.
+#: src/components/dashboard/your-page/face-field.tsx
+msgctxt "3fmIfj"
+msgid "Add your own"
+msgstr "Ajouter la tienne"

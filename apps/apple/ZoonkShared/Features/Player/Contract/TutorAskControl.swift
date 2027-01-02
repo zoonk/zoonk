@@ -20,7 +20,8 @@ struct TutorAskControl: View {
 
   var body: some View {
     let name = buddy?.name ?? ""
-    let ask = Text("Ask \(name)", tableName: "Tutor")
+    let ask = Text(
+      "Ask \(name)", tableName: "Tutor", comment: "[buddy] Opens the chat with the learner's buddy")
     let title =
       offers
       ? Text(

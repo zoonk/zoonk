@@ -944,7 +944,9 @@
     },
     "Archive goal" : {},
     "Archive this goal?" : {},
-    "Ask %@" : {},
+    "Ask %@" : {
+      "comment" : "[buddy] Opens the chat with the learner's buddy"
+    },
     "Asked a lot" : {
       "comment" : "A topic past exams asked often"
     },

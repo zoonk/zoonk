@@ -2,9 +2,9 @@
 
 import { assertAdmin } from "@/lib/admin-guard";
 import { changeContractError } from "@/lib/contracts/contract-outcome";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { recordContractPayment } from "@zoonk/core/contracts/change-contract";
 import { parseFormField } from "@zoonk/utils/form";
-import { revalidatePath } from "next/cache";
 
 /** Without a day it's no longer paid. */
 export async function recordPaymentAction(formData: FormData): Promise<{ error: string | null }> {
@@ -17,6 +17,6 @@ export async function recordPaymentAction(formData: FormData): Promise<{ error: 
     }),
   );
 
-  revalidatePath("/schools", "layout");
+  showChange();
   return { error };
 }

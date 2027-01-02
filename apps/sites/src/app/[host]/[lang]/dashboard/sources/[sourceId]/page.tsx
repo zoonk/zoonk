@@ -15,8 +15,8 @@ import {
 } from "@zoonk/core/brands/documents/list-brand-documents";
 import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";

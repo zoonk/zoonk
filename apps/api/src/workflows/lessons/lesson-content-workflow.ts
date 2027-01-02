@@ -12,24 +12,23 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, startOnce } from "../_shared/run-token";
-import { holdLesson, payLesson } from "../brands/pay-lesson";
+import { type LessonPayer, holdLesson, payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { waitForLessonBefore, writeLessonAfter } from "./chapter-order";
-import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
 import { startGoalCovers } from "./lesson-covers-workflow";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
 import { startLanguageLessonRuns } from "./start-language-lesson-runs";
-import { loadBriefedRunStep } from "./steps/briefed-lesson-steps";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
 import { failLessonContentStep } from "./steps/fail-lesson-content-step";
 import { isHeardLessonStep } from "./steps/heard-lesson-steps";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
 import { completeLessonContentStep } from "./steps/lesson-ready-steps";
 import { readLessonStatusStep } from "./steps/read-lesson-status-step";
+import { isTranslationStep } from "./steps/translate-lesson-steps";
 import { type LessonWriteOutcome } from "./steps/write-lesson-content-step";
 import {
   judgeLessonPictureStep,
@@ -37,8 +36,9 @@ import {
   planLessonSpecStep,
   saveLessonSpecStep,
 } from "./steps/write-lesson-spec-step";
+import { translateTwin } from "./translate-lesson";
+import { writeFromBrief } from "./write-from-brief";
 import { drawAndVoice } from "./write-heard-lesson";
-import { writeToolLesson } from "./write-tool-lesson";
 import { writeHeardUntilPublished, writeUntilPublished } from "./write-until-published";
 
 export type LessonContentInput = {
@@ -53,8 +53,8 @@ export type LessonContentInput = {
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
-  /** What a company set aside to have its own lesson written again. */
-  upkeepHoldId?: string;
+  /** Named by whoever asked, so nobody works it out from a goal. */
+  payer?: LessonPayer;
   wait?: CallWait;
 };
 
@@ -151,24 +151,6 @@ async function orEndFailed<T>(
   }
 }
 
-/** Null for a lesson that's planned screen by screen. A drawing that fails leaves the same brief to a tool. */
-async function writeFromBrief({
-  input,
-  workflowRunId,
-}: LessonRun): Promise<LessonWriteOutcome | null> {
-  const writeInput = { ...input, workflowRunId };
-  const run = await loadBriefedRunStep(writeInput);
-
-  if (!run) {
-    return null;
-  }
-
-  const making = { input: writeInput, run };
-
-  const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
-  return drawn ?? writeToolLesson(making);
-}
-
 function orderIn(input: LessonContentInput) {
   return {
     input,
@@ -193,7 +175,13 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
     return writeHeardUntilPublished({ analytics, curriculum, lessonId, workflowRunId });
   }
 
-  await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
+  const isTranslation = await isTranslationStep(lessonId);
+
+  // It says what the first one says, so it looks nothing up.
+  if (!isTranslation) {
+    await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
+  }
+
   const spec = await planWhenFree({ input, workflowRunId });
 
   if (spec !== "ready") {
@@ -201,8 +189,12 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
     return { status: "notWritten" };
   }
 
+  if (isTranslation) {
+    return translateTwin({ ...input, workflowRunId });
+  }
+
   const outcome =
-    (await writeFromBrief({ input, workflowRunId })) ??
+    (await writeFromBrief({ ...input, workflowRunId })) ??
     (await writeUntilPublished({ ...input, workflowRunId }));
 
   if (outcome.status === "heldBack") {
@@ -258,7 +250,11 @@ export async function lessonContentWorkflow(
 
   const holdId = await orEndFailed(run, () => holdLesson(asked));
 
-  return payLesson({ asked, holdId, write: (input) => writeAndPublish({ input, workflowRunId }) });
+  return payLesson({
+    asked,
+    holdId,
+    write: (input, onMade) => writeAndPublish({ input, onMade, workflowRunId }),
+  });
 }
 
 async function openLesson({
@@ -278,11 +274,13 @@ async function openLesson({
     await (isMarked ? drawMarkedLesson : markAndDraw)({ analytics, imageScope, lessonId, wait });
   }
 
-  return completeLessonContentStep({ lessonId, workflowRunId });
+  return completeLessonContentStep({ holdId: analytics?.holdId, lessonId, workflowRunId });
 }
 
+type PaidRun = LessonRun & { onMade: (runIds?: readonly string[]) => void };
+
 /** Planning it can split it into several lessons or rename it, whether its writing then ends well. */
-async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+async function writeAndPublish(run: PaidRun): Promise<LessonContentResult> {
   const { analytics, planGoalId } = run.input;
 
   try {
@@ -294,7 +292,7 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
   }
 }
 
-async function publishLesson(run: LessonRun): Promise<LessonContentResult> {
+async function publishLesson({ onMade, ...run }: PaidRun): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 
@@ -308,15 +306,26 @@ async function publishLesson(run: LessonRun): Promise<LessonContentResult> {
     openLesson({ ...run, imageScope, isHeard, isMarked }),
   );
 
+
+  if (opened) {
+    onMade();
+  }
+
   const ready = await finish({ lessonId, status: opened ? "ready" : "missing" });
 
+  const spoken = isLanguage ? await startLanguageLessonRuns({ analytics, lessonId }) : [];
+
   if (isLanguage) {
-    await startLanguageLessonRuns({ analytics, lessonId });
     await writeLessonAfter(orderIn(run.input));
   }
 
-  if (check && (check.review || check.cite)) {
-    await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }]);
+  const checking =
+    check && (check.review || check.cite)
+      ? [await start(lessonCheckWorkflow, [{ analytics, forExam, lessonId, plan: check }])]
+      : [];
+
+  if (opened) {
+    onMade([...spoken, ...checking.map(({ runId }) => runId)]);
   }
 
   return ready;

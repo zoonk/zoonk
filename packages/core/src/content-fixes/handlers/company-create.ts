@@ -55,6 +55,8 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
   row: z.ZodType<Row>;
   rules: string;
   table: string;
+  /** Its rules at a company that trains its people. */
+  teams?: { example?: Json; rules: string };
   toFields: (row: Row) => Fields;
   undo: (
     db: TransactionClient,
@@ -156,6 +158,7 @@ export function createHandler<Model extends string, Fields, Row>(spec: {
           fields: spec.fields.parse(value.create),
           id: idSchema.optional().parse(value.id),
         })),
+      teams: spec.teams,
     },
     resolve,
     revert: (db, stored, _context, scope) => spec.undo(db, stored.id, scope, stored.row),

@@ -6,8 +6,11 @@ import { parseAmount, writeAmount } from "./contract-money";
 const YEAR_LENGTH = "YYYY".length;
 const ALL_AT_ONCE = "once";
 
-/** What the form opens with: a request's contact, a plan's own terms to change, or nothing yet. */
+type PriceUnit = "everyone" | "personMonth";
+
 export type ContractDraft = {
+  /** Left out for a product whose AI isn't sold apart. */
+  ai?: { inside: boolean; upTo: number | null };
   amount: number | null;
   coveredIds: string[];
   currency: string;
@@ -18,26 +21,27 @@ export type ContractDraft = {
   people: number | null;
   plan: ContractPlan;
   startsOn: string;
+  /** Left out, one amount for everybody. */
+  unit?: PriceUnit;
 };
 
-/** The same as it's being typed. */
 export type TypedContract = {
-  /** Null for all of them, which isn't the same as none picked yet. */
-  coveredIds: string[] | null;
+  aiInside: boolean | null;
+  aiUpTo: string;
+  coveredIds: string[];
   currency: string;
   endsOn: string;
   file: AttachedFile | null;
   orderNumber: string;
-  /** Months, or all at once. */
   payEvery: string;
   payHow: string;
   people: string;
   plan: ContractPlan;
   price: string;
   startsOn: string;
+  unit: PriceUnit;
 };
 
-/** A year that ends the day before it would start again. */
 export function getYearEnd(startsOn: string): string {
   const year = Number(startsOn.slice(0, YEAR_LENGTH)) + 1;
   const next = `${year}${startsOn.slice(YEAR_LENGTH)}`.replace("-02-29", "-03-01");
@@ -49,23 +53,26 @@ export function toPayEvery(months: number | null): string {
 }
 
 export function toTyped({
+  ai,
   amount,
-  coveredIds,
   currency,
   facts,
   payEveryMonths,
   people,
+  unit = "everyone",
   ...draft
 }: ContractDraft) {
   return {
     ...draft,
-    coveredIds: coveredIds.length > 0 ? coveredIds : null,
+    aiInside: ai?.inside ?? null,
+    aiUpTo: ai?.upTo ? writeAmount(ai.upTo, currency) : "",
     currency,
     file: null,
     orderNumber: facts.orderNumber ?? "",
     payEvery: toPayEvery(payEveryMonths),
     people: people === null ? "" : String(people),
     price: amount === null ? "" : writeAmount(amount, currency),
+    unit,
   } satisfies TypedContract;
 }
 
@@ -73,18 +80,33 @@ export function isTrial({ price }: TypedContract): boolean {
   return price.trim() === "";
 }
 
-/** The price for one of them, worked out as staff type. */
-export function getPriceEach({ currency, people, price }: TypedContract): number | null {
+export function getPriceEach({ currency, people, price, unit }: TypedContract): number | null {
+  if (unit === "personMonth") {
+    return null;
+  }
+
   const amount = parseAmount(price, currency);
   return amount !== null && Number(people) > 0 ? Math.round(amount / Number(people)) : null;
 }
 
-/** "Only some" with none of them picked, which would cover nobody. */
-export function coversNone({ coveredIds }: TypedContract): boolean {
-  return coveredIds?.length === 0;
+export function getMonthPrice({ currency, people, price, unit }: TypedContract): number | null {
+  const amount = parseAmount(price, currency);
+
+  return unit === "personMonth" && amount !== null && Number(people) > 0
+    ? amount * Number(people)
+    : null;
 }
 
-/** What core reads, or null while the price isn't an amount or it covers nobody. Core's empty list is all of them. */
+/** Null when it isn't asked, `undefined` while the amount isn't one. */
+function toAi({ aiInside, aiUpTo, currency }: TypedContract) {
+  if (aiInside === null) {
+    return null;
+  }
+
+  const upTo = aiInside ? parseAmount(aiUpTo, currency) : null;
+  return aiInside && upTo === null ? undefined : { inside: aiInside, upTo };
+}
+
 export function toContractInput({
   facts,
   requestId,
@@ -110,13 +132,14 @@ export function toContractInput({
   } = typed;
 
   const amount = parseAmount(typed.price, currency);
+  const ai = toAi(typed);
 
-  if (coversNone(typed) || (amount === null && !isTrial(typed))) {
+  if (ai === undefined || (amount === null && !isTrial(typed))) {
     return null;
   }
 
   return {
-    coveredIds: coveredIds ?? [],
+    coveredIds,
     facts: {
       ...facts,
       fileName: file?.fileName ?? null,
@@ -126,6 +149,7 @@ export function toContractInput({
     requestId,
     stops,
     terms: {
+      ai,
       endsOn,
       people: Number(people),
       plan,
@@ -134,7 +158,7 @@ export function toContractInput({
         currency,
         payEveryMonths: payEvery === ALL_AT_ONCE ? null : Number(payEvery),
         payHow,
-        unit: "everyone",
+        unit: typed.unit,
       },
       startsOn,
     },

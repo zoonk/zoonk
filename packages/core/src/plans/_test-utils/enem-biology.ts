@@ -2,6 +2,7 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { skillPrerequisiteFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { blueprintStructure } from "../../library/exams/_test-utils/exam-structure";
 import { type PlanGraph } from "../path/plan-state";
 import { planClock } from "./plan-clock";
@@ -10,7 +11,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "./plan-library";
 export const { day, setClock } = planClock(new Date("2026-10-09T00:00:00Z"));
 
 export function isoDay(offset: number): string {
-  return day(offset).toISOString().slice(0, 10);
+  return toIsoDay(day(offset));
 }
 
 export const TOPICS = ["Células", "Seres vivos", "Ecologia", "Água"];

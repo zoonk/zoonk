@@ -54,7 +54,7 @@ export function useDashboardPages(): FramePlace[] {
       href: "/dashboard/people",
       icon: UsersIcon,
       label: t({
-        description: "[site] Everyone who learned on a company's site.",
+        description: "[brand-learners] The page of everybody who learns on a brand's page.",
         message: "People",
       }),
       tab: true,
@@ -75,7 +75,6 @@ export function useSettingsPage(): FramePlace {
   };
 }
 
-/** The company's page as its visitors see it. */
 export function useYourPage() {
   const t = useExtracted();
 

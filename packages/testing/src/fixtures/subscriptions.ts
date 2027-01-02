@@ -1,8 +1,8 @@
 import { type Subscription, db, foundRow, tables } from "@zoonk/db";
 import { type FixtureAttrs } from "./_utils/fixture-attrs";
 
-/** An invented price: two dollars for each dollar of our AI. */
-export const TEST_AI_PRICE = 2;
+/** An invented price, which every plan in a test is given. */
+export const TEST_AI_PRICE = 5;
 
 const MICROS_PER_DOLLAR = 1_000_000;
 

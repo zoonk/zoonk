@@ -25,6 +25,7 @@ export const BLOG_URL = "https://blog.zoonk.com";
 export const SITE_URL = "https://www.zoonk.com";
 export const BRANDS_URL = "https://brands.zoonk.com";
 export const SCHOOLS_URL = "https://schools.zoonk.com";
+export const TEAMS_URL = "https://teams.zoonk.com";
 
 /** Where a company's team signs in without naming their page. */
 export const BRAND_LOGIN_URL = "https://www.zoonk.app/login";

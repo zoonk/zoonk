@@ -1,5 +1,5 @@
 import { type RegionRule } from "./compose-regions";
-import { BRAZIL_STATES } from "./map-names";
+import { BRAZIL_STATE_LABELS } from "./map-names";
 
 export const BRAZIL_REGION_STATES = {
   centralWest: ["DF", "GO", "MS", "MT"],
@@ -19,7 +19,7 @@ const REGIONS = [
 
 export const BRAZIL_REGION_RULES: readonly RegionRule[] = REGIONS.map(([id, name, states]) => ({
   id,
-  members: states.map((state) => BRAZIL_STATES[state] ?? state),
+  members: states.map((state) => BRAZIL_STATE_LABELS[state] ?? state),
   name,
   tone: "focus",
 }));

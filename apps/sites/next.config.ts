@@ -1,6 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { EMBED_PLACE } from "@zoonk/core/brands/lessons/embed/embed-path";
-import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
@@ -77,4 +77,4 @@ const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   project: "zoonk-sites",
 });
 
-export default learner.withSiteSheet(config, writeSiteSheetSources);
+export default withSiteSheet(config, writeSiteSheetSources);

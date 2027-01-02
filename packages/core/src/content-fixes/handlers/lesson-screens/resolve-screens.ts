@@ -64,6 +64,9 @@ export async function resolveScreenList(
 ): Promise<{ problems: string[]; written: Written }> {
   const { before } = lesson;
 
+  /** Ours goes to companies too, so it's held to what theirs are and nobody pays for an answer to it. */
+  const byCompany = scope.kind === "company" || lesson.goesToCompanies;
+
   const problems =
     list.version === before.version
       ? []
@@ -75,14 +78,14 @@ export async function resolveScreenList(
 
   const { newItems, screens, summary } = buildScreens({
     allocated,
-    byCompany: scope.kind === "company",
+    byCompany,
     lesson,
     list,
     problems,
     vocabulary,
   });
 
-  if (scope.kind === "company") {
+  if (byCompany) {
     problems.push(
       ...companyScreenProblems({ lesson, list, screens }),
       ...(lesson.page

@@ -85,7 +85,6 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
                 className="w-full lg:w-auto"
                 disabled={!isComplete}
                 form={FORM_ID}
-                size="lg"
                 type="submit"
               >
                 {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
@@ -94,7 +93,6 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           </BottomBar>
         )
       }
-      className="gap-10"
       measure="column"
       title={<span className="wrap-anywhere">{product.name}</span>}
     >

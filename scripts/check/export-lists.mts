@@ -50,8 +50,9 @@ export function exportListProblems(
 
 /** Sorted by key, so two branches rarely add an export at the same line. */
 function sortExports(path: string): string[] {
-  const file = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(path, "utf8")));
-  const { exports, name } = manifestSchema.parse(file);
+  // The schema puts the keys it knows first, so what's written back is the file's own order.
+  const written = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(path, "utf8")));
+  const manifest = manifestSchema.parse(written);
 
   if (!exports) {
     return [];
@@ -61,8 +62,8 @@ function sortExports(path: string): string[] {
   const sorted = keys.toSorted();
 
   if (keys.some((key, index) => key !== sorted[index])) {
-    const listed = Object.fromEntries(sorted.map((key) => [key, exports[key]]));
-    writeFileSync(path, `${JSON.stringify({ ...file, exports: listed }, null, 2)}\n`);
+    const exports = Object.fromEntries(sorted.map((key) => [key, manifest.exports?.[key]]));
+    writeFileSync(path, `${JSON.stringify({ ...written, exports }, null, 2)}\n`);
   }
 
   return exportListProblems({ exports, name }, (target) => isFile(join(path, "..", target)));

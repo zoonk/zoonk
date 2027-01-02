@@ -1,5 +1,6 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { awaitsReturn, isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { omitKeys, pickKeys } from "@zoonk/utils/records";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
 import { finishScreens, isAtEnd } from "./lesson-end";
@@ -8,7 +9,6 @@ import { restorePlace } from "./lesson-place";
 import { fromRunAnswer } from "./lesson-results";
 import { canSelfCorrect } from "./lesson-steps";
 import { readSecondTurn, returnsAs } from "./missed-steps";
-import { omitKeys, pickKeys } from "./records";
 
 type ShownAnswer = { answer: LessonRunAnswers[number]; step: PlayableLibraryStep };
 

@@ -60,6 +60,7 @@ export async function loadLessonRun({
       exams,
       fromSchoolFile,
       ...brief,
+      houseWords: inputs.houseWords,
       language,
       level,
       ownPictures: isShared,

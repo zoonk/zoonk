@@ -1,5 +1,5 @@
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceRootPage } from "@zoonk/learn/shell/place-page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { DashboardBarAccount } from "./dashboard-account";
 import { DashboardCompany } from "./dashboard-company";
 

@@ -1,5 +1,6 @@
 import { type z } from "zod";
-import { type BrandRefusal, getBrandEditor } from "./brand-actor";
+import { getCompanyEditor } from "../../companies/get-company-editor";
+import { type BrandRefusal } from "./brand-actor";
 
 export async function readTeamAsk<Ask>({
   ask,
@@ -14,7 +15,7 @@ export async function readTeamAsk<Ask>({
   | { asked: Ask; organizationId: string; status: "ready"; userId: string }
   | { status: "invalid" | "subscriptionNeeded" }
 > {
-  const editor = await getBrandEditor({ organizationId, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;

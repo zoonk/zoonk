@@ -1,17 +1,17 @@
 import { gradeWritingEvidence } from "@zoonk/ai/tasks/grading/grade-essay";
+import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import {
   createGeminiLiveSession,
   isGeminiLiveAvailable,
-} from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
+} from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
 import {
   createGptLiveSession,
   isGptLiveAvailable,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import {
   type HeardSpeech,
   listenToGptLiveSession,
-} from "@zoonk/ai/tasks/language/gpt-live/gpt-live-sideband";
-import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
+} from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-sideband";
 import { type LiveCallConnection, type SkillTest, db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
@@ -28,7 +28,7 @@ import { getLongestCallSeconds } from "../entitlements/limits";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
 import { redeemGptLiveSdp } from "../language/conversations/gpt-live/gpt-live-calls";
-import { redeemLiveCallSdp } from "../language/conversations/redeem-live-call-sdp";
+import { redeemLanguageCallSdp } from "../language/conversations/redeem-language-call-sdp";
 import { hearTestCall } from "./heard-calls";
 import { saveLanguageQuestions } from "./language-bank";
 import { pickBank } from "./question-bank";
@@ -150,7 +150,7 @@ async function connectionOf(conversationId: string) {
 
 /** What the app gets for its offer. */
 function answered(conversationId: string, connectionId: string) {
-  return redeemLiveCallSdp({
+  return redeemLanguageCallSdp({
     connectionId,
     conversationId,
     hearCall: async () => null,

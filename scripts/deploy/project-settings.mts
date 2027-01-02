@@ -12,7 +12,7 @@ type Target = "production" | "staging";
  */
 const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction?: boolean }[] = [
   {
-    apps: ["admin", "api", "main", "schools", "sites"],
+    apps: ["admin", "api", "main", "schools", "sites", "teams"],
     names: [
       "APP_CACHE_SECRET",
       "APP_FOLLOW_UP_SECRET",
@@ -26,6 +26,8 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
   // Sites asks the API for what needs Stripe, so a key that moves money stays out of it.
   { apps: ["admin", "api", "main", "schools"], names: ["STRIPE_SECRET_KEY"] },
   { apps: ["api", "brands"], names: ["BRAND_PAGES_SECRET"] },
+  // Teams starts practice calls and the API ends the ones nobody hung up.
+  { apps: ["api", "teams"], names: ["OPENAI_API_KEY"], onlyProduction: true },
   {
     apps: ["api", "main", "sites"],
     names: [
@@ -46,7 +48,7 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
     onlyProduction: true,
   },
   {
-    apps: ["api", "brands", "main", "people", "schools", "sites"],
+    apps: ["api", "brands", "main", "people", "schools", "sites", "teams"],
     names: ["NEXT_PUBLIC_SENTRY_DSN", "SENTRY_AUTH_TOKEN"],
     onlyProduction: true,
   },

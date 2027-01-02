@@ -124,12 +124,18 @@ export function usePublish(actions: ChangeActions) {
     onUndone?: () => void;
     /** Shows the edit before the server answers. */
     onStart?: () => void;
-    /** `keyOf` names what it adds, for the server to add it once however often it's sent. */
-    save: (keyOf: (sends: object) => string) => Promise<PublishAnswer>;
+    /** `told`: what stopped it is said where it is, so nothing else is. `keyOf` names what it adds, for the server to add it once however often it's sent. */
+    save: (keyOf: (sends: object) => string) => Promise<PublishAnswer | { status: "told" }>;
   }) {
     startTransition(async () => {
       onStart?.();
       const { data } = await safeAsync(() => save(keyOf));
+
+      if (data?.status === "told") {
+        forget();
+        return;
+      }
+
       setPreparing(data?.status === "preparing");
       const answer = data && (await finish(actions, data));
       setPreparing(false);

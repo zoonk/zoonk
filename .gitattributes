@@ -12,6 +12,7 @@ apps/evals/eval-results/**/*.md !filter !diff !merge !text !linguist-generated
 apps/brands/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 apps/main/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 apps/schools/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
+apps/teams/public/marketing/stills/** filter=lfs diff=lfs merge=lfs -text
 
 # The App Store's pictures. A release places them by the hash in their pointer, without downloading them.
 apps/apple/store-listing/*/pictures/** filter=lfs diff=lfs merge=lfs -text
@@ -26,6 +27,9 @@ apps/apple/ZoonkSchool/Resources/Localization/*.xcstrings linguist-generated=tru
 
 # Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
 apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
+
+# The sample companies' lessons as `seed:draw` lays them out.
+packages/core/src/teams/seed/drawn/*.json linguist-generated=true
 
 # API contract exported by pnpm openapi:generate, which both native clients are generated from.
 apps/api/contract/openapi.json linguist-generated=true

@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5dd2848c-2c65-40d4-9f34-7e292004d084",
+  "prevIds": ["0be6d62f-25f0-4136-8019-3147a5adce0f"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_assignments", "law_group"],
+      "writes": [
+        "s|col|public.teams_assignments.law_group",
+        "n|col|public.teams_assignments.law_group",
+        "e|col|public.teams_assignments.law_group"
+      ],
+      "reads": ["n|tbl|public.teams_assignments", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_assignments",
+        "name": "law_group",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

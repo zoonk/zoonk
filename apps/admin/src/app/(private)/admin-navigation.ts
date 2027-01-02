@@ -11,8 +11,10 @@ import {
   FileWarningIcon,
   FlagIcon,
   GraduationCapIcon,
+  HandshakeIcon,
   HomeIcon,
   ImageIcon,
+  LandmarkIcon,
   LayersIcon,
   ListChecksIcon,
   type LucideIcon,
@@ -72,6 +74,7 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
         queue: "accountDeletions",
         url: "/account-deletions",
       },
+      { icon: LandmarkIcon, label: "Law changes", queue: "lawChanges", url: "/law-changes" },
       { icon: ScaleIcon, label: "Page disputes", queue: "pageDisputes", url: "/page-disputes" },
       { icon: FlagIcon, label: "Reported pages", queue: "reports", url: "/reports" },
     ],
@@ -80,6 +83,7 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
   {
     items: [
       { icon: SchoolIcon, label: "Schools", queue: "schools", url: "/schools" },
+      { icon: HandshakeIcon, label: "Teams", queue: "teams", url: "/teams" },
       { icon: Building2Icon, label: "Company pages", url: "/companies" },
     ],
     label: "Customers",

@@ -1,6 +1,6 @@
 import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import {
   type ContentFix,
   type ContentFixStatus,
@@ -13,12 +13,14 @@ import {
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { getCompanyEditor } from "../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../companies/name-authors";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { type StoredChange, contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
-import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
-import { toNamedPerson } from "../_utils/person-name";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
@@ -30,6 +32,7 @@ import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
+import { getReviewUrl } from "./review-url";
 
 export type { NewMedia } from "./_utils/new-media";
 export type { LookSampleWords, ReviewItem, ReviewPart, ScreenPicture } from "./_utils/review-item";
@@ -176,7 +179,7 @@ export async function getBrandChangeReview({
         orderBy: { id: "asc" },
         where: { batchId, organizationId: { isNotNull: true } },
         with: {
-          proposer: { columns: { email: true, image: true, name: true } },
+          proposer: { ...AUTHOR },
           revertedBy: { columns: { id: true }, where: { status: "applied" } },
         },
       })
@@ -189,7 +192,7 @@ export async function getBrandChangeReview({
     return findRefusal();
   }
 
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,
@@ -212,7 +215,7 @@ export async function getBrandChangeReview({
     changes: contentFixChangesSchema.parse(fix.changes),
   }));
 
-  const [names, company, passkeys, client] = await Promise.all([
+  const [names, company, passkeys, client, authors] = await Promise.all([
     loadReviewNames({
       changes: parsed.flatMap((fix) => fix.changes),
       organizationId,
@@ -233,6 +236,7 @@ export async function getBrandChangeReview({
           columns: { name: true },
           where: { clientId: first.proposerClientId },
         }),
+    nameAuthors(actor, [first.proposer]),
   ]);
 
   const rewrites = parsed
@@ -248,7 +252,8 @@ export async function getBrandChangeReview({
   );
 
   return {
-    canApprove: holdsRole(actor.role, "admin"),
+    // A team's changes are approved with who gets them, on another page.
+    canApprove: actor.product === "brands" && holdsRole(actor.role, "admin"),
     canUndo:
       parsed.every((fix) => fix.status === "applied" && canGoBack(fix.changes)) &&
       fixes.some((fix) => fix.revertedBy.length === 0),
@@ -273,9 +278,12 @@ export async function getBrandChangeReview({
     mediaCents,
     newLessonsCents: priceNewLessons(parsed, mediaCents),
     organizationId,
-    proposer: first.proposer && toNamedPerson(first.proposer),
+    proposer: authors.get(first.proposerId) ?? null,
     reason: first.reason,
-    returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
+    returnTo:
+      actor.product === "teams"
+        ? getReviewUrl({ ...actor, batchId })
+        : siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),
     status: "ready",
     undone: fixes.every((fix) => fix.revertedBy.length > 0),

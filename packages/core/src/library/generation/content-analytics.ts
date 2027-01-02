@@ -1,3 +1,4 @@
+import { type SpentOn } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CurriculumAnalytics } from "../curriculum/curriculum-scope";
 import { type PrivateScope, isPrivateScope } from "../private-to";
 
@@ -8,6 +9,7 @@ export type ContentAnalytics = {
   holdId?: string;
   /** The school whose plan has it written. */
   schoolId?: string;
+  spentOn?: SpentOn;
   /** The `ContentWriting` it's part of. */
   writingId?: string;
 };

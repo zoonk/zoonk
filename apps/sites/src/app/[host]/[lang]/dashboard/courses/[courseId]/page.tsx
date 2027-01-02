@@ -3,8 +3,8 @@ import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandCourse } from "@zoonk/core/brands/courses/get-brand-course";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getExtracted } from "next-intl/server";
@@ -40,7 +40,6 @@ async function CourseSkeleton() {
   return (
     <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
-      className="gap-10"
       measure="column"
       title={<PendingTitle />}
     >

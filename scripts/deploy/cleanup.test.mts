@@ -52,6 +52,7 @@ function previewOf(pr: number, branchId: string) {
     `api.vercel.com/v2/aliases/id-of-zoonk-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-schools-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-sites-pr-${pr}-zoonk.vercel.app`,
+    `api.vercel.com/v2/aliases/id-of-zoonk-teams-pr-${pr}-zoonk.vercel.app`,
     `${NEON_BRANCHES}/${branchId}`,
   ];
 }

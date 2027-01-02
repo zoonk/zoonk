@@ -1,4 +1,4 @@
-import { type Filter, type LibraryVisibility, sameAs, sql } from "@zoonk/db";
+import { type Filter, type LibraryVisibility, type Organization, sameAs, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 
 /**
@@ -43,6 +43,23 @@ export function getContentOwner({
   visibility: LibraryVisibility;
 }): ContentOwner {
   return { organizationId, teamOnly: ownerId === null && isTeamOnly(organizationId, visibility) };
+}
+
+/** A lesson for a company's page or its team there, which its people change line by line. Never one of a Teams company. */
+export function isBrandLesson({
+  chapter,
+  lesson,
+}: {
+  chapter:
+    | { homeCourse: { organization: Pick<Organization, "kind"> | null } | null }
+    | null
+    | undefined;
+  lesson: Parameters<typeof getContentOwner>[0];
+}): boolean {
+  return (
+    getContentOwner(lesson).organizationId !== null &&
+    chapter?.homeCourse?.organization?.kind !== "teams"
+  );
 }
 
 /** Rows of the organizations whose team the viewer is on. */

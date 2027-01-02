@@ -7,6 +7,8 @@ const LARGE_WIDTH = 256;
 export type LessonIconProps = {
   className?: string;
   icon: LessonIcon;
+  /** `lazy` for one far down a public page, or hidden until somebody picks it. */
+  loading?: "lazy";
   size: number;
   /** For one drawn smaller on some screens, which can load the small file there. */
   sizes?: string;
@@ -16,6 +18,7 @@ export type LessonIconProps = {
 export function LessonIconImage({
   className,
   icon,
+  loading,
   size,
   sizes = `${String(size)}px`,
 }: LessonIconProps) {
@@ -29,6 +32,7 @@ export function LessonIconImage({
       decoding="async"
       draggable={false}
       height={size}
+      loading={loading}
       sizes={sizes}
       src={icon.smallUrl}
       srcSet={`${icon.smallUrl} ${String(SMALL_WIDTH)}w, ${icon.url} ${String(LARGE_WIDTH)}w`}

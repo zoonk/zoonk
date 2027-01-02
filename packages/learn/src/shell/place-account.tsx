@@ -16,34 +16,50 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { type BuddyKind } from "@zoonk/utils/buddy";
 import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { PersonFace } from "../_components/person-face";
 
 type AccountProps = {
-  /** The app's own links, as `DropdownMenuItem`s. */
   children?: React.ReactNode;
   onLogout: () => void;
-  /** A child has no address. */
   person: Person;
 };
 
 type Person = {
   /** A student's own, which is their face in their own app. */
   buddy?: { kind: BuddyKind } | null;
+  /** A child has none. */
   email: string | null;
+  /** With an `id`, they wear the face people know them by here. */
+  id?: string;
   image?: string | null;
   name: string;
 };
 
-function AccountFace({ person, size = "sm" }: { person: Person; size?: "default" | "sm" }) {
-  return person.buddy ? (
-    <Buddy
-      beltColor="black"
-      className={cn(size === "sm" ? "size-6" : "size-8")}
-      energy={null}
-      kind={person.buddy.kind}
-      view="face"
-    />
+const FACE_SIZE = { default: 32, sm: 24 } as const;
+
+function AccountFace({
+  person: { buddy, id, image, name },
+  size = "sm",
+}: {
+  person: Person;
+  size?: keyof typeof FACE_SIZE;
+}) {
+  if (buddy) {
+    return (
+      <Buddy
+        beltColor="black"
+        className={cn(size === "sm" ? "size-6" : "size-8")}
+        energy={null}
+        kind={buddy.kind}
+        view="face"
+      />
+    );
+  }
+
+  return id ? (
+    <PersonFace isNamed person={{ id, image, name }} size={FACE_SIZE[size]} />
   ) : (
-    <PersonAvatar person={person} size={size} />
+    <PersonAvatar person={{ image, name }} size={size} />
   );
 }
 

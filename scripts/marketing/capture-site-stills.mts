@@ -1,10 +1,10 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
- * Captures the pictures of the companies' site or the schools': every screen in its `pieces.ts` once
- * per language and theme, its share card in every language, and the characters it borrows from the
- * web app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
+ * Captures the pictures of the companies' site, the teams' or the schools': every screen in its
+ * `pieces.ts` once per language and theme, its share card in every language, and the characters it
+ * borrows from the web app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
  *
- * pnpm --filter studio marketing:site-stills --site <brands|schools> --base <studio URL> [--piece <name>] [--locale <code>]
+ * pnpm --filter studio marketing:site-stills --site <brands|schools|teams> --base <studio URL> [--piece <name>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -13,25 +13,22 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import {
-  CAST as BRANDS_CAST,
-  PIECES as BRANDS_PIECES,
-  ENDS_WITH_ITS_WORDS,
-} from "../../apps/brands/src/lib/pieces.ts";
-import {
-  CAST as SCHOOLS_CAST,
-  PIECES as SCHOOLS_PIECES,
-} from "../../apps/schools/src/lib/pieces.ts";
+import { CAST as BRANDS_CAST, ENDS_WITH_ITS_WORDS, PIECES as BRANDS_PIECES } from "../../apps/brands/src/lib/pieces.ts";
+import { CAST as SCHOOLS_CAST, PIECES as SCHOOLS_PIECES } from "../../apps/schools/src/lib/pieces.ts";
+import { PIECES as TEAMS_PIECES } from "../../apps/teams/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
-import { type Theme, openScreen, runJobs, save, sorted } from "./still-capture.mts";
+import { type Theme, measureGaps, openScreen, runJobs, save, sorted } from "./still-capture.mts";
 import { measureLines } from "./still-crops.mts";
 
+const listCast = (cast: readonly string[]) => cast.map((name) => `cast/${name}.svg`);
+
 const SITES = {
-  brands: { cast: BRANDS_CAST, pieces: BRANDS_PIECES, shareCard: "brand-share-card" },
-  schools: { cast: SCHOOLS_CAST, pieces: SCHOOLS_PIECES, shareCard: "school-share-card" },
+  brands: { art: listCast(BRANDS_CAST), pieces: BRANDS_PIECES, shareCard: "brand-share-card" },
+  schools: { art: listCast(SCHOOLS_CAST), pieces: SCHOOLS_PIECES, shareCard: "school-share-card" },
+  teams: { art: [], pieces: TEAMS_PIECES, shareCard: "team-share-card" },
 };
 
-const MAIN_CAST = resolve(import.meta.dirname, "../../apps/main/public/marketing/cast");
+const MAIN_ART = resolve(import.meta.dirname, "../../apps/main/public/marketing");
 const AT_ONCE = 6;
 const SCREEN = { height: 780, width: 360 };
 const MARGIN = 20;
@@ -41,11 +38,14 @@ const SHARE_CARD_NAME = "shareCard";
 
 const fileSchema = z.object({ height: z.number(), src: z.string(), width: z.number() });
 
+const shotsSchema = z.object({
+  dark: fileSchema,
+  gaps: z.array(z.number()).optional(),
+  light: fileSchema,
+});
+
 const manifestSchema = z.object({
-  screens: z.record(
-    z.string(),
-    z.record(z.string(), z.object({ dark: fileSchema, light: fileSchema })),
-  ),
+  screens: z.record(z.string(), z.record(z.string(), shotsSchema)),
   shareCards: z.record(z.string(), z.string()),
 });
 
@@ -78,8 +78,9 @@ async function capture({
   const end = Math.max(...lines.map(({ bottom }) => bottom)) + MARGIN;
   const height = isWhole ? size.height : Math.min(size.height, end);
   const image = await screenshot({ clip: { height, width: size.width, x: 0, y: 0 } });
+  const gaps = await measureGaps(page);
   await context.close();
-  return image;
+  return { gaps, image };
 }
 
 async function main() {
@@ -89,11 +90,11 @@ async function main() {
     throw new Error("Pass --base with the running studio URL.");
   }
 
-  if (site !== "brands" && site !== "schools") {
-    throw new Error("Pass --site brands or --site schools.");
+  if (site !== "brands" && site !== "schools" && site !== "teams") {
+    throw new Error("Pass --site brands, --site schools or --site teams.");
   }
 
-  const { cast, pieces, shareCard } = SITES[site];
+  const { art, pieces, shareCard } = SITES[site];
   const root = resolve(import.meta.dirname, "../../apps", site);
   const manifestFile = join(root, "src/lib/pieces.json");
 
@@ -108,7 +109,7 @@ async function main() {
     .flatMap(([name, screen]) =>
       locales.map((locale) => async () => {
         const shoot = async (theme: Theme) => {
-          const image = await capture({
+          const { gaps, image } = await capture({
             base,
             browser,
             isWhole: !ENDS_WITH_ITS_WORDS.has(name),
@@ -119,18 +120,24 @@ async function main() {
             theme,
           });
 
-          return save({ image, name: `${name}/${locale}-${theme}`, root });
+          const file = await save({ image, name: `${name}/${locale}-${theme}`, root });
+          return { file, gaps };
         };
 
         const [light, dark] = await Promise.all([shoot("light"), shoot("dark")]);
-        manifest.screens[name] = { ...manifest.screens[name], [locale]: { dark, light } };
+
+        manifest.screens[name] = {
+          ...manifest.screens[name],
+          [locale]: { dark: dark.file, gaps: light.gaps, light: light.file },
+        };
+
         console.log(`${name} ${locale}`);
       }),
     );
 
   const shareCards = wanted(SHARE_CARD_NAME)
     ? locales.map((locale) => async () => {
-        const image = await capture({
+        const { image } = await capture({
           base,
           browser,
           locale,
@@ -156,11 +163,12 @@ async function main() {
 
   await browser.close();
 
-  const castFolder = join(root, "public/marketing/cast");
-  await mkdir(castFolder, { recursive: true });
-
   await Promise.all(
-    cast.map((name) => copyFile(join(MAIN_CAST, `${name}.svg`), join(castFolder, `${name}.svg`))),
+    art.map(async (name) => {
+      const file = join(root, "public/marketing", name);
+      await mkdir(dirname(file), { recursive: true });
+      await copyFile(join(MAIN_ART, name), file);
+    }),
   );
 
   await writeFile(

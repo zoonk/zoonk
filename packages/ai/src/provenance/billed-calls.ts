@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type LanguageModelMiddleware, type LanguageModelUsage } from "ai";
+import { type SpentOn } from "./ai-generation-event";
 import { type GenerationStep, describeStep } from "./task-provenance";
 
 type WrapGenerate = NonNullable<LanguageModelMiddleware["wrapGenerate"]>;
@@ -12,10 +13,16 @@ type StreamPart = ProviderStream extends ReadableStream<infer Part> ? Part : nev
 export type BilledCall = ReturnType<typeof describeStep> & { extra: boolean };
 
 /** Each list belongs to the innermost run or meter around the call, so a nested one keeps its own. */
-type Run = { start: (model: string) => Promise<void>; steps: GenerationStep[] };
+type Run = { spentOn?: SpentOn; start: (model: string) => Promise<void>; steps: GenerationStep[] };
+
 type Listeners = { extra?: boolean; meter?: BilledCall[]; run?: Run };
 
 const listeners = new AsyncLocalStorage<Listeners>();
+
+/** Of the run around a call, for whatever sends it. */
+export function getSpentOn(): SpentOn | undefined {
+  return listeners.getStore()?.run?.spentOn;
+}
 
 function toLanguageModelUsage({ inputTokens, outputTokens }: ProviderResult["usage"]) {
   return {

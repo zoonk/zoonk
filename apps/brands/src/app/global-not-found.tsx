@@ -1,10 +1,11 @@
 import { NotFoundPage } from "@/components/not-found-page";
 import { getAppLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
-import { NotFoundDocument } from "@zoonk/ui/components/not-found-document";
+import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getExtracted } from "next-intl/server";
+import { Suspense } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = { robots: { follow: false, index: false } };
@@ -25,8 +26,12 @@ async function LocalizedNotFound() {
 
 export default function GlobalNotFound() {
   return (
-    <NotFoundDocument lang={routing.defaultLocale}>
-      <LocalizedNotFound />
-    </NotFoundDocument>
+    <html className={FONT_VARIABLES} lang={routing.defaultLocale}>
+      <body className="font-sans antialiased">
+        <Suspense fallback={<div className="min-h-dvh" />}>
+          <LocalizedNotFound />
+        </Suspense>
+      </body>
+    </html>
   );
 }

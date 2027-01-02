@@ -6,8 +6,8 @@ import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewe
 import { getCallTimeLeft } from "../entitlements/_utils/evaluate-usage";
 import { countUsage } from "../entitlements/_utils/usage-counts";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
-import { getLiveCallReservationMicros } from "../entitlements/limits";
 import { conversationScenarioSchema } from "../language/conversations/conversation-contract";
+import { getLiveCallReservationMicros } from "../live-calls/live-call-limits";
 import { type SkillTestTarget, passRules } from "./skill-test-contract";
 
 async function contentFor(tx: TransactionClient, id: string) {

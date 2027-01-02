@@ -987,7 +987,7 @@ msgstr "Rolar para a direita"
 #: src/_components/people-meter.tsx
 msgctxt "2AloPe"
 msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
-msgstr "{done, number} de {total, plural, one {# pessoa concluiu} other {# pessoas concluíram}}"
+msgstr "Concluído por {done, number} de {total, plural, one {# pessoa} other {# pessoas}}"
 
 #. Read aloud right after how many people have finished a course: how many more have started it.
 #: src/_components/people-meter.tsx
@@ -5479,13 +5479,12 @@ msgctxt "XOvOCR"
 msgid "The call didn’t start. Try again in a moment."
 msgstr "A conversa não começou. Tente de novo em instantes."
 
-#. [practice-call] Starts a live practice call with the lesson's character.
-#. [practice-call] A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
-#: src/language/conversation/call-intro-footer.tsx
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
 #: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/call-intro-footer.tsx
 msgctxt "7YNWfY"
 msgid "Call {name}"
-msgstr "Conversar com {name}"
+msgstr "Ligar para {name}"
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "dCb7CD"
@@ -12668,7 +12667,7 @@ msgstr "Sair"
 #: src/shell/place-account.tsx
 msgctxt "fU-RHj"
 msgid "{name}, account"
-msgstr "Conta de {name}"
+msgstr "{name}, conta"
 
 #: src/shell/place-frame.tsx
 msgctxt "ZKtRoA"
@@ -14147,3 +14146,87 @@ msgstr "Provavelmente acima da pontuação mínima de {minimum}"
 msgctxt "YUavTi"
 msgid "Can’t say yet whether this reaches the {minimum} points needed"
 msgstr "Ainda não dá para dizer se alcança a pontuação mínima de {minimum}"
+
+#: src/_components/cap-words.ts
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "As novas aulas estão em pausa por enquanto"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "As novas aulas estão de volta"
+
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "Você soltou {item} em {place}."
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "{item} está sobre {place}."
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "Você pegou {item}."
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "Mover {item}"
+
+#: src/_components/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "Use um arquivo PDF, Word, PowerPoint, de texto ou de imagem de até 20 MB."
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/live-call/call-control.tsx
+msgctxt "dPEkC0"
+msgid "{name} is hanging up"
+msgstr "{name} está desligando"
+
+#: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "Isso está em pausa por enquanto"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "{company} paga por isso, mas não consegue ver"
+
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "fechar"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "mover"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "abrir"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "Mais"

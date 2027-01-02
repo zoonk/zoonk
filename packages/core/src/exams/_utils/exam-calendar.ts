@@ -1,4 +1,5 @@
 import { type ExamBlueprint, type Goal } from "@zoonk/db";
+import { daysBetween } from "@zoonk/utils/calendar-day";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
@@ -7,7 +8,7 @@ import {
   type ExamEdition,
   examEditionSchema,
 } from "../../library/exams/blueprint-contract";
-import { daysBetween, fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
+import { fromIsoDate, toIsoDate } from "../../plans/path/plan-date";
 import { isBookedExam } from "../../view-models/onboarding/onboarding-steps";
 import { type ExamDay } from "../view/exam-view-contract";
 import {
@@ -213,7 +214,11 @@ export function getExamCalendar({
   goal: Pick<Goal, "createdAt" | "details" | "targetDate" | "timezone">;
 }): ExamCalendar {
   const { edition, sittingDays } = readTimetable(blueprint);
-  const startedOn = toIsoDate(getGoalStartDate(goal));
+
+  const startedOn = toIsoDate(
+    getDateInTimeZone({ date: goal.createdAt, timeZone: getAnswerTimeZone({ goal }) }),
+  );
+
   const goalDate = goal.targetDate ? toIsoDate(goal.targetDate) : null;
 
   const { days, estimated } = getExamEditionDays({
@@ -372,8 +377,4 @@ export function toExamDates(calendar: ExamCalendar): Date[] {
 /** The confirmed days, as `toExamDates` writes them, for what only the exam's real day may start. */
 export function toStageDates(calendar: ExamCalendar): Date[] {
   return calendar.stageDays.map((day) => fromIsoDate(day.date));
-}
-
-function getGoalStartDate(goal: Pick<Goal, "createdAt" | "timezone">): Date {
-  return getDateInTimeZone({ date: goal.createdAt, timeZone: getAnswerTimeZone({ goal }) });
 }

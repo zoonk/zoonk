@@ -106,8 +106,6 @@ export type LessonSpecParams = LessonKindParams & {
   chapterLessons?: ChapterLesson[];
   activityTemplates: ActivityTemplateOption[];
   material?: string;
-  /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
-  team?: string;
   sources?: string;
   data?: readonly ConfirmedDataTable[];
   exams?: LessonExam[];
@@ -154,7 +152,6 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
-      team: Boolean(params.team),
     },
   });
 }
@@ -179,7 +176,7 @@ ${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material }
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
 ${formatReadersKnow(params.readersKnow)}    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
-    ${params.team ? `TEAM: ${params.team}\n    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
+    CHAPTER_TITLE: ${params.chapterTitle}
 ${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}

@@ -36,14 +36,13 @@ function mix({ blue, green, red }: Channels, axis: "a" | "b" | "lightness"): num
   );
 }
 
-const COLOR = /^#[\da-f]{6}$/iu;
-
 /** A `#rrggbb` in OKLab; null for anything else. */
 export function readOklab(color: string): { a: number; b: number; lightness: number } | null {
-  if (!COLOR.test(color)) {
+  const channels = toLight(color);
+
+  if (Number.isNaN(channels.red)) {
     return null;
   }
 
-  const light = toLight(color);
-  return { a: mix(light, "a"), b: mix(light, "b"), lightness: mix(light, "lightness") };
+  return { a: mix(channels, "a"), b: mix(channels, "b"), lightness: mix(channels, "lightness") };
 }

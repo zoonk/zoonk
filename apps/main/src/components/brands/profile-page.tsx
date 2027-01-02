@@ -72,8 +72,9 @@ export async function ProfilePage({
             {
               href: `${path}/people`,
               label: t({
-                description: "[on-zoonk] A tab on a company's page: who works there.",
-                id: "peopleOnZoonk",
+                description:
+                  "[profiles] The people who work at a company, each with their own page.",
+                id: "profiles",
                 message: "People",
               }),
               segment: "people",

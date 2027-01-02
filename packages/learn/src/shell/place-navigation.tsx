@@ -100,7 +100,7 @@ export function PlaceTabBar({
   );
 }
 
-/** The bar's own room before it's known what goes in it, so a button over it doesn't jump when it comes. */
+/** A page's main button rests on the bar, so the bar takes its place before its tabs are known. */
 export function PlaceTabBarSkeleton() {
   return <TabBar aria-hidden="true" />;
 }

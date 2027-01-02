@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { SENTRY_HOOK_ALIAS } from "@zoonk/core/analytics/sentry-next-config";
 import { LOOK_FILES } from "@zoonk/core/brands/look/next-config";
 import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
@@ -118,9 +119,9 @@ const authLocaleCookies = [
 const e2eAliases: Record<string, string> = isE2E
   ? {
       "@zoonk/ai/_utils/block-test-gateway-fetch": "./e2e/gateway-fetch.ts",
-      "@zoonk/ai/tasks/language/gemini-live/gemini-live-session":
+      "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
-      "@zoonk/ai/tasks/language/gpt-live/gpt-live-session":
+      "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session":
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
@@ -181,12 +182,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
     "/internal/company-look": DRAWING_RUNTIME,
+    // A company's words on a lesson's drawing are laid out again as they're published, or suggested by its AI.
+    "/internal/drawn-lessons": DRAWING_RUNTIME,
+    "/mcp": DRAWING_RUNTIME,
     // Report cards and class diaries are printed by a browser of our own.
     "/internal/school-diaries": PAPER_FILES,
     "/internal/school-papers": PAPER_FILES,
     // A staff person's edited drawing runs and is laid out as they check and propose it.
     "/staff/content-fixes/**": DRAWING_RUNTIME,
     "/staff/drawn-lessons/**": DRAWING_RUNTIME,
+    "/v1/companies/**": DRAWING_RUNTIME,
   },
   partialPrefetching: true,
   reactCompiler: true,
@@ -206,6 +211,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),
+      ...SENTRY_HOOK_ALIAS,
       "@zoonk/ai/_utils/no-ai-spend-gateway-fetch": "./src/lib/no-ai-spend-gateway-fetch.ts",
       ...e2eAliases,
     },

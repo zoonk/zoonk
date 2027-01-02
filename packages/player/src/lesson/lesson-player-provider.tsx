@@ -4,17 +4,19 @@ import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contrac
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
-import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { use, useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { useSavedSwitch } from "../_utils/use-saved-switch";
 import { useDeferredPractice } from "../activities/speak/use-practice";
 import { type PlayerLinkComponent } from "../player-context";
 import { showAttemptInView } from "./_utils/lesson-attempts";
+import { lessonDetails } from "./_utils/lesson-details";
 import { addHeldAnswers } from "./_utils/lesson-resume";
 import { createStartingState } from "./_utils/starting-state";
 import {
   type CompanyScreens,
+  LEARNER_RULES,
   LessonPlayerConfigContext,
+  type LessonPlayerRules,
   LessonPlayerRuntimeContext,
   type LessonPlayerSlots,
 } from "./lesson-player-context";
@@ -59,7 +61,7 @@ export type LessonPlayerProviderProps = {
   resume?: LessonRunAnswers;
   saved?: boolean;
   routes: LessonPlayerRoutes;
-  showsStreak?: boolean;
+  rules?: LessonPlayerRules;
   slots?: LessonPlayerSlots;
   soundsEnabled?: boolean;
   track?: TrackEvent;
@@ -76,7 +78,6 @@ const NO_SLOTS: LessonPlayerSlots = {};
 const NO_ANSWERS: LessonRunAnswers = [];
 const NO_STEP_IDS: readonly string[] = [];
 const NO_OPENERS: readonly PlayableLibraryStep[] = [];
-const NO_SCRIPT_CHOICES: ScriptChoice[] = [];
 
 export function LessonPlayerProvider({
   adapters,
@@ -94,7 +95,7 @@ export function LessonPlayerProvider({
   resume = NO_ANSWERS,
   saved = false,
   routes,
-  showsStreak,
+  rules = LEARNER_RULES,
   slots = NO_SLOTS,
   soundsEnabled = false,
   takeNavigationStart,
@@ -176,7 +177,7 @@ export function LessonPlayerProvider({
   const kept = use(KeptChoicesContext);
 
   const onOpen = useEffectEvent(() => {
-    if (isChosenToday(CANT_WRITE_TODAY, kept)) {
+    if (!rules.asksEverything && isChosenToday(CANT_WRITE_TODAY, kept)) {
       dispatch({ opening: true, type: "skipWriting" });
     }
 
@@ -216,10 +217,10 @@ export function LessonPlayerProvider({
     outline,
     practiceTakes,
     routes,
+    rules,
     saved,
     savingSounds: sounds.isSaving,
     setSoundsEnabled: sounds.change,
-    showsStreak,
     slots,
     soundsEnabled: sounds.isOn,
     track,
@@ -259,18 +260,4 @@ async function startAfter(recovering: Promise<void> | undefined, start: () => vo
   }
 
   start();
-}
-
-function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {
-  return {
-    drawing: lesson.drawing,
-    icons: lesson.icons,
-    id: lesson.id,
-    language: lesson.language,
-    readingScript: lesson.readingScript ?? null,
-    scriptChoices: lesson.scriptChoices ?? NO_SCRIPT_CHOICES,
-    summary: lesson.summary,
-    targetLanguage: lesson.targetLanguage,
-    title: lesson.title,
-  };
 }

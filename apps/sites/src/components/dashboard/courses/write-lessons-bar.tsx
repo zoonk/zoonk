@@ -1,8 +1,8 @@
 "use client";
 
 import { askForLessonsAction } from "@/lib/dashboard/draft-ask-actions";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { type OutlineLesson } from "@zoonk/core/brands/courses/get-brand-course";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

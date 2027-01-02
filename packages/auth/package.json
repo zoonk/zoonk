@@ -62,6 +62,7 @@
     "./school-ask-email": "./src/school-ask-email.ts",
     "./school-emails": "./src/school-emails.ts",
     "./session-hint": "./src/session-hint.ts",
+    "./session-reader": "./src/session-reader.ts",
     "./site-login": "./src/site-login.ts",
     "./stripe/client": "./src/stripe/client.ts",
     "./stripe/company-events": "./src/stripe/company-events.ts",

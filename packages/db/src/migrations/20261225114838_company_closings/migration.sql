@@ -1,0 +1,1 @@
+ALTER TABLE "teams_companies" ADD COLUMN "closings" timestamp(3)[] DEFAULT '{}'::timestamp(3)[] NOT NULL;

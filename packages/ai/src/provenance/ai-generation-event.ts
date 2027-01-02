@@ -1,3 +1,7 @@
+/** What Zoonk pays for that `pnpm ai:spend` shows apart from everything else. */
+export const SPENT_ON = ["teams-law-course"] as const;
+export type SpentOn = (typeof SPENT_ON)[number];
+
 export type AiGenerationContext = {
   /** Omit it for system work no learner triggered. */
   distinctId?: string;
@@ -10,5 +14,6 @@ export type AiGenerationContext = {
   writingId?: string;
   /** Defaults to shared. */
   contentScope?: "personal" | "shared";
+  spentOn?: SpentOn;
   traceId?: string;
 };

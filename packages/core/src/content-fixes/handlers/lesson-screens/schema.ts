@@ -182,7 +182,7 @@ export const drawingFields = {
 export const drawingProposalSchema = z.strictObject({
   id: idSchema,
   model: z.literal("Lesson"),
-  setDrawing: z.strictObject({ ...drawingFields, version: z.int().positive() }),
+  setDrawing: z.strictObject({ ...drawingFields, version: z.int().nonnegative() }),
 });
 
 const provenance = z

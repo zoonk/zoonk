@@ -14,8 +14,18 @@ const cleanups: (() => void)[] = [];
 
 type Sent = { body: string; method?: string; url?: string };
 
+type Listed = { id: string; product: "brands" | "teams"; slug: string };
+
+function page(slug: string): Listed {
+  return { id: `page-${slug}`, product: "brands", slug };
+}
+
+function team(slug: string): Listed {
+  return { id: `team-${slug}`, product: "teams", slug };
+}
+
 /** The real command in its own process, logged in to an API that knows these companies. */
-async function companyLine(slugs: string[]) {
+async function companyLine(companies: Listed[]) {
   const sent: Sent[] = [];
   const gotLogin: string[] = [];
   const home = mkdtempSync(join(tmpdir(), "zoonk-company-"));
@@ -32,8 +42,8 @@ async function companyLine(slugs: string[]) {
         gotLogin.push(url ?? "");
       }
 
-      const companies = slugs.map((slug) => ({ slug }));
       response.setHeader("content-type", "application/json");
+      const [path = "", query] = (url ?? "").split("?product=");
 
       const place = {
         headers: { "x-store": "private" },
@@ -42,11 +52,11 @@ async function companyLine(slugs: string[]) {
       };
 
       const answers: Partial<Record<string, object>> = {
-        "/v1/companies": { companies },
+        "/v1/companies": { companies: companies.filter(({ product }) => product === query) },
         "/v1/companies/halden-bikes/pictures/uploads": place,
       };
 
-      response.end(JSON.stringify(answers[url ?? ""] ?? { ok: true }));
+      response.end(JSON.stringify(answers[path] ?? { ok: true }));
     });
   });
 
@@ -71,7 +81,7 @@ async function companyLine(slugs: string[]) {
   const run = (...args: string[]) =>
     new Promise<{ code: number | null; error: string }>((resolve) => {
       const child = spawn(process.execPath, [MAIN, ...args, "--api", origin], {
-        env: { ...process.env, XDG_CONFIG_HOME: home, ZOONK_BRAND: "" },
+        env: { ...process.env, XDG_CONFIG_HOME: home, ZOONK_BRAND: "", ZOONK_TEAM: "" },
       });
 
       const errors: Buffer[] = [];
@@ -82,7 +92,7 @@ async function companyLine(slugs: string[]) {
   return { gotLogin, home, run, sent };
 }
 
-describe("zoonk brand", () => {
+describe("zoonk", () => {
   afterEach(() => {
     for (const cleanup of cleanups.splice(0)) {
       cleanup();
@@ -90,7 +100,8 @@ describe("zoonk brand", () => {
   });
 
   it("asks which company instead of guessing one", async () => {
-    const { home, run, sent } = await companyLine(["halden-bikes", "marlow-coffee"]);
+    const mine = [page("halden-bikes"), page("marlow-coffee"), team("finch-home")];
+    const { home, run, sent } = await companyLine(mine);
     const file = join(home, "change.json");
     writeFileSync(file, JSON.stringify({ fixes: [] }));
 
@@ -99,7 +110,7 @@ describe("zoonk brand", () => {
       error: expect.stringContaining("halden-bikes, marlow-coffee"),
     });
 
-    expect(sent.map(({ url }) => url)).toStrictEqual(["/v1/companies"]);
+    expect(sent.map(({ url }) => url)).toStrictEqual(["/v1/companies?product=brands"]);
 
     await run("brand", "changes", "propose", file, "--brand", "marlow-coffee");
 
@@ -111,7 +122,7 @@ describe("zoonk brand", () => {
   });
 
   it("sends what was typed, and nothing when it can't be right", async () => {
-    const { run, sent } = await companyLine(["halden-bikes"]);
+    const { run, sent } = await companyLine([page("halden-bikes")]);
 
     await run("brand", "problems", "--page", "2", "--answered=false");
 
@@ -126,8 +137,32 @@ describe("zoonk brand", () => {
     expect(sent).toHaveLength(before);
   });
 
+  it("asks for the company that trains its people, never the page with the same name", async () => {
+    const { run, sent } = await companyLine([page("marlow-coffee"), team("marlow-coffee")]);
+
+    await run("team", "trainings");
+
+    expect(sent.at(-1)?.url).toBe("/v1/companies/team-marlow-coffee/trainings");
+
+    await run("team", "changes", "--team", "marlow-coffee");
+
+    expect(sent.at(-1)?.url).toBe("/v1/companies/team-marlow-coffee/changes");
+  });
+
+  it("says where to start, in its own words, to somebody who only has a page", async () => {
+    const { run } = await companyLine([page("marlow-coffee")]);
+
+    await expect(run("team", "show")).resolves.toMatchObject({
+      code: 1,
+      error: "You're not in any company yet. Open one at https://teams.zoonk.com\n",
+    });
+
+    await expect(run("team", "problems")).resolves.toMatchObject({ code: 2 });
+    await expect(run("brand", "trainings")).resolves.toMatchObject({ code: 2 });
+  });
+
   it("sends a monthly limit as a number, and never reads a blank one as no limit", async () => {
-    const { run, sent } = await companyLine(["halden-bikes"]);
+    const { run, sent } = await companyLine([page("halden-bikes")]);
 
     await run("brand", "limit", "--limit-cents", "7500");
 
@@ -156,7 +191,7 @@ describe("zoonk brand", () => {
   });
 
   it("sends a picture to our storage without the person's login", async () => {
-    const { gotLogin, home, run, sent } = await companyLine(["halden-bikes"]);
+    const { gotLogin, home, run, sent } = await companyLine([page("halden-bikes")]);
     const file = join(home, "shot.png");
     writeFileSync(file, "a picture");
 

@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -16,7 +17,8 @@ const withIntl = createNextIntlPlugin({
         "./messages",
         "../../../apps/main/messages",
         "../../../apps/schools/messages",
-        "../../../packages/brand-prices/messages",
+        "../../../apps/teams/messages",
+        "../../../packages/company-prices/messages",
         "../../../packages/editor/messages",
         "../../../packages/learner-web/messages",
         "../../../packages/player/messages",
@@ -25,7 +27,12 @@ const withIntl = createNextIntlPlugin({
       precompile: false,
       sourceLocale: "en",
     },
-    srcPath: ["./src", "../../../apps/main/src", "../../../apps/schools/src"],
+    srcPath: [
+      "./src",
+      "../../../apps/main/src",
+      "../../../apps/schools/src",
+      "../../../apps/teams/src",
+    ],
   },
   requestConfig: "./src/request.ts",
 });
@@ -39,9 +46,8 @@ export default withIntl({
     rules: {
       ...tailwindRules,
       "*.ts": {
-        condition: { all: [{ path: /apps\/schools\/src\//u }, { content: /^"use server"/u }] },
-        loaders: ["./no-actions.mts"],
-        type: "ecmascript",
+        condition: { content: /^"use server"/u },
+        loaders: [resolve(import.meta.dirname, "still-actions.mjs")],
       },
     },
   },

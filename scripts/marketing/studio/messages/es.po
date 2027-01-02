@@ -3155,3 +3155,15 @@ msgstr "18 de 24 estudiantes van a pie a la escuela. ¿Qué porcentaje es?"
 msgctxt "schoolDemo.C9TCI5"
 msgid "A test"
 msgstr "Un examen"
+
+#. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.1zzjMF"
+msgid "Train your team <em>on anything.</em>"
+msgstr "Capacita a tu equipo <em>en cualquier tema.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.Z2k88g"
+msgid "for teams"
+msgstr "para equipos"

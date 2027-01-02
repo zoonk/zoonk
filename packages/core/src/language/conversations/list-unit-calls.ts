@@ -52,7 +52,7 @@ export async function listUnitCalls({
   const [{ current, earlier }, level, { call }, personal, finished] = await Promise.all([
     studiedUnits({ goalId: goal.id, userId }),
     getSpeakingLevel({ goal, targetLanguage, userId }),
-    readCallAvailability(),
+    readCallAvailability(goal.id),
     db.query.learnerCallScenarios.findFirst({
       columns: { scenarioId: true, situation: true },
       orderBy: (row) => [desc(row.createdAt), desc(row.id)],

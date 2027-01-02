@@ -99,6 +99,8 @@ export type LessonPlayerSlots = {
   completionActions?: (props: LessonCompletionSlotProps & { back: ReactNode }) => ReactNode;
   /** More under a saved lesson's end, above its bar. */
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
+  /** Before the header's "…", about the screen in sight. Null on one that asks nothing, such as the lesson's map. */
+  headerAction?: (screen: { stepId: string | null }) => ReactNode;
   /**
    * The header's last control: after its menu on every screen, and in a company's lesson, which has no menu, while
    * nothing is beside it.
@@ -120,6 +122,15 @@ export type LessonPlayerSlots = {
   /** Why an answer wasn't checked, where the host checks none of its kind instead of too many today. */
   uncheckedReason?: string;
 };
+
+export type LessonPlayerRules = {
+  /** Every screen is answered: nothing is skipped, and nobody ends it by knowing it already. */
+  asksEverything?: boolean;
+  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
+  showsStreak?: boolean;
+};
+
+export const LEARNER_RULES: LessonPlayerRules = {};
 
 export type CompanyScreens = {
   /** At a desk, every screen of the lesson beside the open one. */
@@ -152,8 +163,7 @@ type LessonPlayerConfig = {
   routes: LessonPlayerRoutes;
   savingSounds?: boolean;
   setSoundsEnabled: (enabled: boolean) => void;
-  /** Right answers in a row, beside a verdict. A host that ranks nobody leaves it out. */
-  showsStreak?: boolean;
+  rules?: LessonPlayerRules;
   slots: LessonPlayerSlots;
   soundsEnabled: boolean;
   track: TrackEvent;
@@ -178,6 +188,11 @@ export function useLessonPlayerConfig(): LessonPlayerConfig {
   }
 
   return config;
+}
+
+export function useShowsWritingAlternatives(): boolean {
+  const { rules, showWritingAlternatives = true } = useLessonPlayerConfig();
+  return showWritingAlternatives && !rules?.asksEverything;
 }
 
 export function useLessonPlayer(): LessonPlayerRuntime {

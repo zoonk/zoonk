@@ -1,6 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
-import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
+import { createLearnerNextConfig, withSiteSheet } from "@zoonk/learner-web/next-config";
 import { getMarkdownHeaders, getMarkdownRewrites } from "@zoonk/page-markdown/next-config";
 import { BUILD_ADAPTER_PATH, SENTRY_BUILD_OPTIONS } from "@zoonk/utils/build-options";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
@@ -42,4 +42,4 @@ const config = withSentryConfig(learner.withNextIntl(nextConfig), {
   project: "zoonk-schools",
 });
 
-export default learner.withSiteSheet(config, writeSiteSheetSources);
+export default withSiteSheet(config, writeSiteSheetSources);

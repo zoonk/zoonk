@@ -54,7 +54,7 @@ struct ProductScreen: View {
           Text("Updates", tableName: "Brands", comment: "What’s new in the product.").tag(
             ProductTab.updates)
           Text("Jobs", tableName: "Brands").tag(ProductTab.jobs)
-          Text("People", tableName: "Brands", comment: "[on-zoonk] People at a company.").tag(
+          Text("People", tableName: "Brands", comment: "[profiles] People at a company.").tag(
             ProductTab.people)
         }
       }

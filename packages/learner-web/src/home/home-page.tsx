@@ -146,7 +146,9 @@ async function FirstGoal({
     readReadyLessons(),
   ]);
 
-  const { allowance, buddy, canAttach, draft, goalLimit, hasSession, needsAccount } = start;
+  const { allowance, buddy, canAttach, coveredBy, draft, goalLimit, hasSession, needsAccount } =
+    start;
+
   const Client = draft?.status === "understood" ? LazyStartClientOnRead : LazyStartClient;
 
   return (
@@ -154,6 +156,7 @@ async function FirstGoal({
       allowance={allowance}
       learnerBuddy={buddy}
       canAttach={canAttach}
+      coveredBy={coveredBy}
       defaultGoal=""
       embedded
       entryNotice={unfinished}

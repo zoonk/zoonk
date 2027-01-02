@@ -4,7 +4,7 @@ import {
   type GradeTypedAnswerParams,
   type TypedAnswerGrade,
 } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { readSharedGrade } from "../shared-grade-schema";
 import { type AnsweredQuestion } from "./model-grading";
@@ -64,6 +64,21 @@ export async function findSharedGrade({
   return row ? readSharedGrade(row.grade) : null;
 }
 
+/** What people type at the company they work for stays there, whoever asked for the grade. */
+async function isWorkplaces(tx: TransactionClient, question: AnsweredQuestion): Promise<boolean> {
+  const organization = { kind: "teams" } as const;
+
+  const count =
+    "itemId" in question
+      ? await tx.$count(tables.items, matching.items({ id: question.itemId, organization }))
+      : await tx.$count(
+          tables.steps,
+          matching.steps({ id: question.stepId, lesson: { organization } }),
+        );
+
+  return count > 0;
+}
+
 /** Holds the question until its grade is saved. One replayed from a notebook may be deleted by now. */
 async function holdsQuestion(tx: TransactionClient, question: AnsweredQuestion): Promise<boolean> {
   const rows =
@@ -106,7 +121,7 @@ export async function gradeForEveryone({
 
   if (provenance && answer) {
     await db.transaction(async (tx) => {
-      if (await holdsQuestion(tx, question)) {
+      if ((await holdsQuestion(tx, question)) && !(await isWorkplaces(tx, question))) {
         await tx
           .insert(tables.sharedGrades)
           .values({

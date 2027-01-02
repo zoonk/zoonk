@@ -1,13 +1,18 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useBrandPriceLines, useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { em } from "@zoonk/ui/components/poster-field";
-import { PlanLines, PlanPrice, SitePrices } from "@zoonk/ui/components/site-prices";
+import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BillCard } from "./bill-card";
 import { WEBSITE_AGAIN_ID } from "./section-ids";
 import { StartLink } from "./start-link";
+
+/** “$49” or “49 $”: a longer one, such as “US$ 49”, leaves no room for the word beside it. */
+const SHORT_PRICE = 4;
 
 function PriceCard() {
   const t = useExtracted();
@@ -75,16 +80,10 @@ function PriceCard() {
 
   return (
     <div className="st-card st-plan">
-      <PlanPrice amount={month.price} per={month.per} />
-      <dl className="brands-lines">
-        {[lesson, draft].map((line) => (
-          <div key={line.name}>
-            <dt>{line.name}</dt>
-            <dd>{line.price}</dd>
-            <dd className="brands-note">{line.note}</dd>
-          </div>
-        ))}
-      </dl>
+      <SitePrice isLong={month.price.length > SHORT_PRICE} per={month.per}>
+        <b>{month.price}</b>
+      </SitePrice>
+      <SitePriceLines lines={[lesson, draft]} />
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:
@@ -93,7 +92,14 @@ function PriceCard() {
           message: "Start",
         })}
       </StartLink>
-      <PlanLines lines={included} />
+      <ul className="st-plan-inc">
+        {included.map((line) => (
+          <li className="flex gap-3" key={line}>
+            <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+            {line}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -103,19 +109,19 @@ export function Prices({ first = false }: { first?: boolean }) {
   const t = useExtracted();
 
   return (
-    <SitePrices
+    <SitePricesField
       first={first}
-      title={t.rich({
+      headline={t.rich({
         description:
           "Over what a company pays: mostly when people finish lessons. <em> marks the part on its own line.",
         message: "Pay as <em>they learn.</em>",
         values: { em },
       })}
     >
-      <div className="brands-plans">
+      <div className="st-two-plans">
         <PriceCard />
         <BillCard />
       </div>
-    </SitePrices>
+    </SitePricesField>
   );
 }

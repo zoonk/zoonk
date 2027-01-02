@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0be6d62f-25f0-4136-8019-3147a5adce0f",
+  "prevIds": ["c7e56aa8-7f6e-4eba-851c-c76581f51206"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_people", "apart_from"],
+      "writes": [
+        "s|col|public.teams_people.apart_from",
+        "n|col|public.teams_people.apart_from",
+        "e|col|public.teams_people.apart_from"
+      ],
+      "reads": ["n|tbl|public.teams_people", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_people",
+        "name": "apart_from",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

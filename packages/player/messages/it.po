@@ -3349,3 +3349,25 @@ msgstr "Cosa mi chiede questa domanda?"
 msgctxt "1B46Ux"
 msgid "What idea is this question about?"
 msgstr "A quale concetto si riferisce questa domanda?"
+
+#. Under the help of a lesson at work, before somebody asks anything.
+#: src/questions/use-tutor-words.ts
+msgctxt "WoU9LJ"
+msgid "AI answers from this lesson and your company’s rules, and can make mistakes. Nobody sees what you ask, and it isn’t kept."
+msgstr "L’IA risponde in base a questa lezione e alle regole della tua azienda, e può sbagliare. Nessuno vede quello che chiedi e le tue domande non vengono conservate."
+
+#: src/questions/use-tutor-words.ts
+msgctxt "mjF9wM"
+msgid "This can be explained another way"
+msgstr "Si può spiegare in un altro modo"
+
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/questions/use-tutor-words.ts
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "Aiuto"
+
+#: src/questions/use-tutor-words.ts
+msgctxt "hX85Fp"
+msgid "Your questions"
+msgstr "Le tue domande"

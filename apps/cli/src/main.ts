@@ -14,6 +14,7 @@ import {
   UNAUTHORIZED,
   unexpectedResponse,
 } from "./http.ts";
+import { runLawLessons } from "./law-lessons.ts";
 import { runLessonActivities } from "./lesson-activities.ts";
 import { runLoadSchools } from "./load-schools.ts";
 import { logIn, logOut } from "./login.ts";
@@ -169,6 +170,14 @@ async function run(argv: string[]) {
       print: printJson,
       send: (request) => sendJson({ file, origin, request }),
     });
+
+    return;
+  }
+
+  if (command.name === "lawLessons") {
+    printJson(
+      await runLawLessons({ command, send: (request) => sendJson({ file, origin, request }) }),
+    );
 
     return;
   }

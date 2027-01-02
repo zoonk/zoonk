@@ -48,8 +48,8 @@ export function LessonLinkDrawer({
             target="_blank"
           >
             {t({
-              description: "[as-visitors] Opens the lesson as visitors see it.",
-              id: "seeAsVisitors",
+              description: "[see-lesson] Opens the lesson as visitors see it.",
+              id: "seeLesson",
               message: "See it",
             })}
           </a>

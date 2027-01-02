@@ -6,7 +6,7 @@ import { type SavedStepMarks, readSavedStepMarks } from "../../../library/marks/
 import { listOptionPictures, readProduct, toScreenPicture, withoutShown } from "./product-screen";
 import { type LessonItem, type ReviewItem } from "./review-item";
 import { type ReviewNames } from "./review-names";
-import { changesLine, readScreen, readScreenTexts } from "./screen-lines";
+import { changesLine, readScreen, readScreenTexts, toRead } from "./screen-lines";
 
 type ScreenItem = Extract<ReviewItem, { kind: "screen" }>;
 
@@ -190,7 +190,7 @@ function showsTheSame(from: SnapshotScreen, screen: SnapshotScreen): boolean {
   return (
     from.mediaAssetId === screen.mediaAssetId &&
     isDeepStrictEqual(from.optionPictures, screen.optionPictures) &&
-    isDeepStrictEqual(from.content, screen.content)
+    isDeepStrictEqual(toRead(from.content), toRead(screen.content))
   );
 }
 
@@ -218,7 +218,7 @@ function lessonPartItems(change: ScreensChange): LessonItem[] {
     answers.length > 0 ? [{ hasUnseen: false, kind: "lesson", lines: answers, of: "answers" }] : [];
 
   const items = parts.flatMap(({ of, ...part }): LessonItem[] => {
-    if (isDeepStrictEqual(part.after, part.before)) {
+    if (isDeepStrictEqual(toRead(part.after), toRead(part.before))) {
       return [];
     }
 

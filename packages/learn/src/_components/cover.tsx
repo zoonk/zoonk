@@ -298,9 +298,17 @@ export function CoverBody({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export function CoverTitle({ children, className, ...props }: React.ComponentProps<"h2">) {
+export function CoverTitle({
+  as: Heading = "h2",
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"h2"> & {
+  /** `h1` where the cover is the whole page, whose name this is then. */
+  as?: "h1" | "h2";
+}) {
   return (
-    <h2
+    <Heading
       className={cn(
         "long-words max-w-lg text-lg leading-snug font-semibold tracking-tight text-balance wrap-anywhere @min-[32rem]/cover:text-2xl @min-[32rem]/cover:leading-tight",
         className,
@@ -309,7 +317,7 @@ export function CoverTitle({ children, className, ...props }: React.ComponentPro
       {...props}
     >
       {children}
-    </h2>
+    </Heading>
   );
 }
 
@@ -345,7 +353,7 @@ export function CoverActions({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-2 *:min-w-fit *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start",
+        "flex flex-wrap gap-2 *:min-w-fit *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start @min-[32rem]/cover:*:min-w-max",
         className,
       )}
       data-slot="cover-actions"

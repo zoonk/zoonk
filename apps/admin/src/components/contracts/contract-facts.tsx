@@ -8,7 +8,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { MailIcon, PhoneIcon } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { changeFactsAction } from "./_actions/change-facts";
 import { type AttachedFile, ContractFileField } from "./contract-file-field";
 import { LabeledField } from "./labeled-field";
@@ -16,7 +16,7 @@ import { LabeledField } from "./labeled-field";
 function EditFacts({ contractId, facts }: { contractId: string; facts: ContractFacts }) {
   const [open, setOpen] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [isSendingFile, startSendingFile] = useTransition();
+  const [isSending, setIsSending] = useState(false);
   // React resets uncontrolled fields after a form action, and a failed save keeps what was typed.
   const [typed, setTyped] = useState(facts);
 
@@ -54,7 +54,7 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
       </Button>
       <AdminConfirmDialog
         action={changeFactsAction}
-        confirmDisabled={isSendingFile}
+        confirmDisabled={isSending}
         confirmLabel="Save"
         description={fileError ?? "None of this changes the plan."}
         onOpenChange={setOpen}
@@ -86,10 +86,10 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
               <ContractFileField
                 file={file}
                 id={id}
+                isSending={isSending}
                 onChange={setFile}
                 onError={setFileError}
-                sending={isSendingFile}
-                startSending={startSendingFile}
+                onSending={setIsSending}
               />
             )}
           </LabeledField>
@@ -99,7 +99,7 @@ function EditFacts({ contractId, facts }: { contractId: string; facts: ContractF
   );
 }
 
-/** Who to call about it, and what we should remember. Only our team sees either. */
+/** Only our team sees either. */
 export function ContractContact({
   contractId,
   facts,

@@ -39,7 +39,8 @@ function useSectionTitles(): Record<JobSection, string> {
       message: "What they’ll do",
     }),
     offers: t({
-      description: "Over what a company gives whoever takes its job, read by the company.",
+      description:
+        "[job-offers] Over what a company gives whoever takes its job, read by the company.",
       message: "What they get",
     }),
     plus: t({
@@ -143,7 +144,6 @@ export function JobEditor({
               className="w-full lg:w-auto"
               disabled={!isChanged}
               form={formId}
-              size="lg"
               type="submit"
             >
               {job

@@ -9,8 +9,9 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { withoutBold } from "@zoonk/utils/bold-parts";
 import { useExtracted } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
+import { DrawnLessonEditor } from "../drawn-lesson/drawn-lesson-editor";
 import { type LessonMissing, findLessonMissing } from "./draft-checks";
 import { type DraftIdea, type LessonDraft, NO_DRAFT } from "./draft-schema";
 import {
@@ -26,6 +27,7 @@ import { LessonHistory } from "./lesson-history";
 import { LessonTopics } from "./lesson-topics";
 import { OtherWays } from "./other-ways";
 import { PracticeQuestions } from "./practice-questions";
+import { useAskedScreen } from "./screen-address";
 import { readScreenBlocks } from "./screen-layout";
 import { ScreenList } from "./screen-list";
 import { toSentLesson } from "./to-sent-lesson";
@@ -75,6 +77,21 @@ function useShowMissing(refusals: number) {
   }, [refusals]);
 
   return lesson;
+}
+
+/** Once, since each publish gives the screens new ids. */
+function useShowAsked(screens: BrandLessonDetail["screens"]) {
+  const asked = useAskedScreen();
+
+  const show = useEffectEvent(() => {
+    const screen = screens.find(({ id }) => id === asked);
+
+    if (screen) {
+      document.querySelector(`#${CSS.escape(screen.key)}`)?.scrollIntoView();
+    }
+  });
+
+  useEffect(() => show(), []);
 }
 
 /** What someone else changed first is told on its line, which may be far from the button. */
@@ -154,11 +171,13 @@ function useLessonPublish({
 function Editor({
   canEdit: mayEdit,
   coursePath,
+  hasReview,
   lesson,
   started,
 }: {
   canEdit: boolean;
   coursePath: string;
+  hasReview: boolean;
   lesson: BrandLessonDetail;
   started: LessonDraft;
 }) {
@@ -174,6 +193,7 @@ function Editor({
 
   const place = useShowMissing(refusals);
   useShowTheirs(publishing);
+  useShowAsked(lesson.screens);
   const questions = useQuestionParts(written);
   const askFor = useAskFor({ lesson, written });
   const toName = useScreenName();
@@ -205,7 +225,7 @@ function Editor({
             views={views}
             written={written}
           />
-          {views.length > 0 && (
+          {hasReview && views.length > 0 && (
             <PracticeQuestions
               answers={{ canEdit, draft, language, update }}
               askFor={askFor.question}
@@ -239,7 +259,7 @@ function Editor({
         <BottomBar note={preparing && t("Making the new pictures and audio. It takes a minute.")}>
           <BottomBarActions>
             {isChanged && !publishing && (
-              <Button onClick={discard} size="xl" variant="outline">
+              <Button onClick={discard} variant="outline">
                 {t({ description: "Throws away edits that aren't live yet.", message: "Discard" })}
               </Button>
             )}
@@ -255,18 +275,20 @@ function Editor({
 
 /**
  * A lesson as learners read it, whole on one page. Picking a part changes it in place, and
- * publishing puts every change live together. What this device kept from before opens with it.
+ * publishing puts every change live together. One on a drawing is read and changed a screen at a time. What this device kept from before opens with it.
  */
 export function LessonEditor({
   actions,
   canEdit,
   coursePath,
+  hasReview = true,
   lesson,
 }: {
   actions: LessonEditorActions;
   canEdit: boolean;
   /** Where the app shows the lesson's course; each lesson is one step below it, by its id. */
   coursePath: string;
+  hasReview?: boolean;
   lesson: BrandLessonDetail;
 }) {
   const isMounted = useIsMounted();
@@ -276,11 +298,29 @@ export function LessonEditor({
     [canEdit, isMounted, lesson.id],
   );
 
+  const { drawn } = lesson;
+  const { publishDrawn } = actions;
+
+  if (drawn && publishDrawn) {
+    return (
+      <LessonActionsContext value={actions}>
+        <DrawnLessonEditor
+          canEdit={canEdit}
+          detail={drawn}
+          isMounted={isMounted}
+          lesson={lesson}
+          publish={publishDrawn}
+        />
+      </LessonActionsContext>
+    );
+  }
+
   return (
     <LessonActionsContext value={actions}>
       <Editor
         canEdit={canEdit}
         coursePath={coursePath}
+        hasReview={hasReview}
         key={kept ? "kept" : "new"}
         lesson={lesson}
         started={kept ?? NO_DRAFT}

@@ -15,10 +15,6 @@ import {
   LearnSkipLink,
 } from "./learn-shell";
 
-/**
- * The learner's frame for an app whose people work in places: the same sidebar, bars and tabs, with
- * whose place it is (`identity`) at the top and the person at the foot.
- */
 export function PlaceFrame({
   account,
   bar,
@@ -30,14 +26,12 @@ export function PlaceFrame({
   tabs,
 }: {
   account: React.ReactNode;
-  /** Over every page, such as while a company's academy isn't live yet. */
+  /** Over every page, such as while a company's page isn't live yet. */
   bar?: React.ReactNode;
   children: React.ReactNode;
-  /** Links over the account. */
   foot?: React.ReactNode;
   identity: React.ReactNode;
   navigation: React.ReactNode;
-  /** The palette's field, over the places. */
   search?: React.ReactNode;
   tabs: React.ReactNode;
 }) {

@@ -1,20 +1,26 @@
 import "server-only";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { type ContractProduct, db, eq, matching, tables } from "@zoonk/db";
-import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
+import { lockBill } from "../brands/billing/_utils/lock-bill";
 import { keepUploadedBlob } from "../library/sources/upload-blob";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../staff/_utils/staff-session";
 import { approveStaffWrite } from "../staff/staff-write-approval";
 import { type StaffWriteHold } from "../staff/staff-write-hold";
-import { type PlanFamily, lockPlanDays } from "./claim-plan-days";
+import { getLastDays, isAhead } from "./contract";
 import { contractFactsSchema, contractFileSchema } from "./contract-terms";
-import { shortenContract } from "./shorten-contract";
+import { lockPlanDays } from "./held-plans";
+import { type PlanFamily } from "./plan-changes";
+import { readContracts } from "./read-contracts";
 
 type Changed = StaffSessionRefusal | { status: "done" | "invalid" | "notFound" };
 
-/** Ends a plan on its last day or before. Today is the earliest, since what was used was used. */
+/**
+ * One that didn't start yet is taken back, and whatever it was going to take the place of goes on as it was
+ * agreed. One that's over has nothing to end.
+ */
 export async function endContract({
   approval,
   contractId,
@@ -41,45 +47,45 @@ export async function endContract({
     return gate;
   }
 
-  const contract = isUuid(contractId)
-    ? await db.query.organizationContracts.findFirst({
-        columns: { subscriptionId: true },
-        where: { id: contractId, organizationId: { in: [...memberIds] }, product, state: "agreed" },
-      })
-    : null;
-
-  if (!contract?.subscriptionId) {
-    return { status: "notFound" };
-  }
-
-  const { subscriptionId } = contract;
-
-  if (
-    !why.trim() ||
-    !z.iso.date().safeParse(lastDay).success ||
-    lastDay < getIsoDay({ now: new Date(), timeZone })
-  ) {
+  if (!why.trim() || !z.iso.date().safeParse(lastDay).success) {
     return { status: "invalid" };
   }
 
-  const isShorter = await db.transaction(async (tx) => {
-    // The ones it gives their days back to can't be replaced by another meanwhile.
+  return db.transaction(async (tx) => {
+    // No month closes and no other contract comes in while this one's days change.
+    await lockBill(tx, headId);
     await lockPlanDays(tx, { headId, product });
+    const now = new Date();
+    const contracts = await readContracts({ db: tx, now, organizationIds: memberIds, product });
+    const contract = contracts.find(({ id }) => id === contractId);
 
-    return shortenContract({
-      lastDay,
-      staffId: gate.userId,
-      subscriptionId,
-      timeZone,
-      tx,
-      why: why.trim(),
-    });
+    if (!contract || !isAhead(contract)) {
+      return { status: "notFound" };
+    }
+
+    const isTakenBack = contract.stage === "upcoming";
+    const endedOn = new Date(lastDay);
+
+    const days = getLastDays(contract, getDateInTimeZone({ date: now, timeZone }));
+
+    if (!isTakenBack && (!days || endedOn < days.from || (days.to && endedOn > days.to))) {
+      return { status: "invalid" };
+    }
+
+    await tx
+      .update(tables.organizationContracts)
+      .set({
+        endedAt: now,
+        endedById: gate.userId,
+        endedWhy: why.trim(),
+        ...(isTakenBack ? { state: "takenBack" } : { endedOn }),
+      })
+      .where(eq(tables.organizationContracts.id, contractId));
+
+    return { status: "done" };
   });
-
-  return { status: isShorter ? "done" : "invalid" };
 }
 
-/** Who to call, the order number, the signed file and our notes. None of them changes a plan. */
 export async function changeContractFacts({
   contractId,
   sent,
@@ -115,8 +121,8 @@ export async function changeContractFacts({
 }
 
 /**
- * The day a payment came and who said so. `paidOn` null takes it back. It opens and closes nothing. One whose
- * amount isn't known yet can't have come.
+ * `paidOn` null takes it back. It opens and closes nothing. Only what's asked for can have come: never what's
+ * still being counted, nor an installment another contract leaves out.
  */
 export async function recordContractPayment({
   paidOn,
@@ -135,31 +141,52 @@ export async function recordContractPayment({
     return { status: "invalid" };
   }
 
-  // Only from the other state, so a second tap keeps the first day and name.
-  await db
-    .update(tables.contractPayments)
-    .set({ paidOn: paidOn ? parseIsoDay(paidOn) : null, saidById: paidOn ? staff.userId : null })
-    .where(
-      matching.contractPayments({
-        amount: { isNotNull: true },
-        id: paymentId,
-        paidOn: paidOn ? { isNull: true } : { isNotNull: true },
-      }),
-    );
-
-  const payment = await db.query.contractPayments.findFirst({
-    columns: { paidOn: true },
+  const found = await db.query.contractPayments.findFirst({
+    columns: {},
     where: { id: paymentId },
+    with: { contract: { columns: { organizationId: true, product: true } } },
   });
 
-  if (!payment) {
+  const organizationId = found?.contract?.organizationId;
+
+  if (!found?.contract || !organizationId) {
     return { status: "notFound" };
   }
 
-  return { status: Boolean(payment.paidOn) === Boolean(paidOn) ? "done" : "invalid" };
+  const { product } = found.contract;
+
+  return db.transaction(async (tx) => {
+    await lockBill(tx, organizationId);
+
+    const contracts = await readContracts({
+      db: tx,
+      now: new Date(),
+      organizationIds: [organizationId],
+      product,
+    });
+
+    const payment = contracts
+      .flatMap(({ payments }) => payments)
+      .find(({ id }) => id === paymentId);
+
+    if (Boolean(payment?.paidOn) === Boolean(paidOn)) {
+      // A second tap keeps the first day and name.
+      return { status: "done" };
+    }
+
+    if (paidOn && !payment?.mayBePaid) {
+      return { status: "invalid" };
+    }
+
+    await tx
+      .update(tables.contractPayments)
+      .set({ paidOn: paidOn ? new Date(paidOn) : null, saidById: paidOn ? staff.userId : null })
+      .where(eq(tables.contractPayments.id, paymentId));
+
+    return { status: "done" };
+  });
 }
 
-/** The invoice for one payment, which the customer can take. */
 export async function attachContractInvoice({
   paymentId,
   sent,
@@ -192,7 +219,6 @@ export async function attachContractInvoice({
   return { status: count === 1 ? "done" : "notFound" };
 }
 
-/** They asked to talk and it won't happen. Asking again makes a new request. */
 export async function declineContract({
   contractId,
   why,
@@ -206,14 +232,12 @@ export async function declineContract({
     return staff;
   }
 
-  if (!isUuid(contractId)) {
-    return { status: "notFound" };
-  }
+  const declined = isUuid(contractId)
+    ? await db
+        .update(tables.organizationContracts)
+        .set({ endedAt: new Date(), endedById: staff.userId, endedWhy: why, state: "declined" })
+        .where(matching.organizationContracts({ id: contractId, state: "asked" }))
+    : null;
 
-  const { rowCount } = await db
-    .update(tables.organizationContracts)
-    .set({ endedAt: new Date(), endedById: staff.userId, endedWhy: why, state: "declined" })
-    .where(matching.organizationContracts({ id: contractId, state: "asked" }));
-
-  return { status: rowCount === 1 ? "done" : "notFound" };
+  return { status: declined?.rowCount === 1 ? "done" : "notFound" };
 }

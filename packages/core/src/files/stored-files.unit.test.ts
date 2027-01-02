@@ -24,12 +24,12 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "brands/look/keep-font.ts": "a typeface a company's own website gives everyone",
   "brands/pages/change-brand-logo.ts": "the company's public logo",
   "brands/products/add-product-picture.ts": "a product's picture on the company's public page",
-  "contracts/contract-file.ts": "always private: a customer's signed contract or invoice",
+  "contracts/contract-file.ts": "always private",
   "images/upload-image.ts": "a helper: its caller picks the access",
   "images/upload-optimized-image.ts": "a helper for pictures anyone may see",
   "language/exam-speaking/_utils/speaking-photos.ts": "a public exam's own photos",
   "library/courses/course-icon.ts": "drawn for public courses only",
-  "library/icons/lesson-icon-library.ts": "a private lesson never adds an icon",
+  "library/icons/lesson-icon-library.ts": "a private lesson adds only what every lesson is offered",
   "library/listening/listening-audio-part.ts": "shared passages of a public exam",
   "library/listening/voice-listening-set.ts": "shared passages of a public exam",
   "library/media/_utils/save-image-asset.ts": "private when the lesson has a reader",
@@ -46,6 +46,9 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "schools/work/keep-file.ts": "always private: what a student handed in or a family sent",
   "spoken-takes/share-disputed-take.ts": "always private",
   "staff/missing-audio.ts": "words of the shared language library, recorded by staff",
+  "teams/company/change-logo.ts": "the company's public logo",
+  "teams/company/read-company-site.ts": "the logo of a public website",
+  "teams/proof/proof-files.ts": "always private",
 };
 
 function listStoringFiles(): string[] {

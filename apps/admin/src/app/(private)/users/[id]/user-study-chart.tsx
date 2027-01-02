@@ -4,6 +4,7 @@ import { listUserActivity } from "@/data/users/list-user-activity";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDay } from "@/lib/format";
 import { getRequestInstant } from "@zoonk/core/learner/facts/request-instant";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 
@@ -18,14 +19,14 @@ export async function UserStudyChart({ userId }: { userId: string }) {
 
   const start = new Date(today.getTime() - (DAYS - 1) * MS_PER_DAY);
   const rows = await listUserActivity(userId, start);
-  const byDay = new Map(rows.map((row) => [row.date.toISOString().slice(0, 10), row]));
+  const byDay = new Map(rows.map((row) => [toIsoDay(row.date), row]));
 
   const points = Array.from({ length: DAYS }, (_, index) => {
     const day = new Date(start.getTime() + index * MS_PER_DAY);
 
     return {
       label: formatDay(day, { year: false }),
-      value: byDay.get(day.toISOString().slice(0, 10))?.timeSpentSeconds ?? 0,
+      value: byDay.get(toIsoDay(day))?.timeSpentSeconds ?? 0,
     };
   });
 
