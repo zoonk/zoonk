@@ -1,7 +1,7 @@
 import { type PlaceWords } from "@/components/contracts/contract-places";
 import { type PeopleWords } from "@/components/contracts/contract-words";
 import { countryName } from "@/lib/country-name";
-import { formatCount, formatDate } from "@/lib/format";
+import { formatCount, formatDate, inDays } from "@/lib/format";
 import { type CustomerNeed, type SchoolCustomer } from "@zoonk/core/schools/staff/customer-row";
 
 export const STUDENTS: PeopleWords = { many: "Students", one: "student" };
@@ -12,14 +12,6 @@ const COUNTRY_CODE = 2;
 /** "Brazil", for a school in any region of it. */
 export function countryOf(place: string): string {
   return countryName(place.slice(0, COUNTRY_CODE));
-}
-
-function inDays(days: number): string {
-  if (days === 0) {
-    return "today";
-  }
-
-  return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
 export function describeNeed(need: CustomerNeed, { timeZone }: { timeZone: string }): string {

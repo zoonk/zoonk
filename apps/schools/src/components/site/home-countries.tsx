@@ -9,6 +9,7 @@ import { Piece } from "./pieces";
 
 const WIDTH = 387;
 
+// copied-on-purpose: each site draws pieces of its own.
 function Place({
   name,
   title,

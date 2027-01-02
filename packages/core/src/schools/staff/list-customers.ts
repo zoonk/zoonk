@@ -3,6 +3,7 @@ import { type Filter, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { io } from "next/cache";
 import { cache } from "react";
+import { countNeeds } from "../../contracts/contract-needs";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { readEveryContract } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -166,12 +167,5 @@ export async function listSchoolCustomers(search: Search) {
 
 /** Internal bridge for Admin's inbox, which checks staff itself. */
 export async function countSchoolsToDo(): Promise<{ count: number; oldest: Date | null }> {
-  const customers = await readCustomers();
-  const waiting = customers.filter(({ needs }) => needs.length > 0);
-
-  const [oldest] = waiting
-    .flatMap(({ needs }) => needs.flatMap((need) => ("since" in need ? [need.since] : [])))
-    .toSorted((a, b) => Number(a) - Number(b));
-
-  return { count: waiting.length, oldest: oldest ?? null };
+  return countNeeds(await readCustomers());
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { LabeledField } from "@/components/contracts/labeled-field";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { useState } from "react";
+import { LabeledField } from "./labeled-field";
 
 export function WhyField({ required }: { required: boolean }) {
   const [why, setWhy] = useState("");

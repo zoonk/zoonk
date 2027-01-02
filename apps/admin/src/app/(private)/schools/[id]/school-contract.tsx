@@ -1,5 +1,6 @@
 import { AdminDetailColumns } from "@/components/admin-detail";
 import { AdminSection, AdminSectionEmpty, AdminSectionSkeleton } from "@/components/admin-section";
+import { toFacts } from "@/components/contracts/contract-contact";
 import { ContractContact } from "@/components/contracts/contract-facts";
 import { ContractPayments } from "@/components/contracts/contract-payments";
 import { ContractTermsList } from "@/components/contracts/contract-terms-list";
@@ -12,7 +13,6 @@ import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-custome
 import { Suspense } from "react";
 import { STUDENTS } from "../school-words";
 import { ContentLimit } from "./content-use";
-import { toFacts } from "./plan-draft";
 
 function describeCovers({ coveredIds }: Contract, { school, schools }: SchoolCustomerDetail) {
   if (school.kind !== "network") {

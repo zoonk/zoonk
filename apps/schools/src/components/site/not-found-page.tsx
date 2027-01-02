@@ -6,6 +6,7 @@ import { SiteHeader } from "./site-header";
 export async function NotFoundPage() {
   const t = await getExtracted();
 
+  // copied-on-purpose: each site has a header and words of its own.
   return (
     <SiteNotFound
       header={<SiteHeader tone="blue" />}

@@ -56,6 +56,35 @@ export function useEndSession({ name, onEnded }: { name: string; onEnded: () => 
   return { end, isEnding };
 }
 
+/** Keeps whoever is signed in here, or ends their session by the button whose words are `children`. */
+export function StayOrLeaveBar({
+  busy,
+  children,
+  onLeave,
+}: {
+  busy: boolean;
+  children: React.ReactNode;
+  onLeave: () => void;
+}) {
+  const t = useExtracted();
+
+  return (
+    <BottomBar>
+      <BottomBarActions
+        secondary={
+          <LearnLink className={buttonVariants({ variant: "outline" })} href="/today">
+            {t("Stay logged in")}
+          </LearnLink>
+        }
+      >
+        <EnterButton busy={busy} onClick={onLeave}>
+          {children}
+        </EnterButton>
+      </BottomBarActions>
+    </BottomBar>
+  );
+}
+
 /** Whose session ends before a child signs in on this computer, and nobody's by surprise. */
 export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void }) {
   const t = useExtracted();
@@ -64,19 +93,9 @@ export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void
   return (
     <StepPage
       bar={
-        <BottomBar>
-          <BottomBarActions
-            secondary={
-              <LearnLink className={buttonVariants({ variant: "outline" })} href="/today">
-                {t("Stay logged in")}
-              </LearnLink>
-            }
-          >
-            <EnterButton busy={isEnding} onClick={end}>
-              {t("Log out")}
-            </EnterButton>
-          </BottomBarActions>
-        </BottomBar>
+        <StayOrLeaveBar busy={isEnding} onLeave={end}>
+          {t("Log out")}
+        </StayOrLeaveBar>
       }
       title={t("Log {name} out so a student can log in?", { name })}
     />

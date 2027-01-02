@@ -1,10 +1,10 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { DrawerFooter } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
-import { PlainSheet } from "../app/plain-sheet";
 import { type ForStudent, useSaveForStudent } from "../work/use-save-for-student";
 import { heardInPersonAction } from "../work/work-actions";
 
@@ -21,7 +21,7 @@ export function HeardInPerson({ assignmentId, enrollmentId, name, onClose }: For
   };
 
   return (
-    <PlainSheet onClose={onClose} title={name}>
+    <TitledSheet onClose={onClose} title={name}>
       <DrawerFooter>
         <EnterButton
           busy={isSaving}
@@ -35,6 +35,6 @@ export function HeardInPerson({ assignmentId, enrollmentId, name, onClose }: For
           })}
         </EnterButton>
       </DrawerFooter>
-    </PlainSheet>
+    </TitledSheet>
   );
 }

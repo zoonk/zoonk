@@ -126,6 +126,7 @@
     "./_components/task-header-menu": "./src/_components/task-header-menu.tsx",
     "./_components/task-header-menu-button": "./src/_components/task-header-menu-button.tsx",
     "./_components/task-layout": "./src/_components/task-layout.tsx",
+    "./_components/titled-sheet": "./src/_components/titled-sheet.tsx",
     "./_components/use-match-board": "./src/_components/use-match-board.ts",
     "./_components/use-readable-files": "./src/_components/use-readable-files.ts",
     "./_components/use-save": "./src/_components/use-save.ts",

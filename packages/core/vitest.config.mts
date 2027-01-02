@@ -57,6 +57,9 @@ const SERIAL_DATABASE_TESTS = [
   // Only a few things are written at once, whoever asks, so these first end what other files left being written.
   "src/schools/content/language-work.test.ts",
   "src/schools/library/ask-questions.test.ts",
+  // On a later day, every lesson's replaced screens are deleted, those another file's learner still plays too.
+  "src/schools/work/given-lesson.test.ts",
+  "src/teams/lessons/four-runs.test.ts",
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
   ...SHARED_LOCK_TESTS,

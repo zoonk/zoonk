@@ -22,7 +22,6 @@
     "e2e": "node ../../scripts/run-test-env.mts e2e playwright test"
   },
   "dependencies": {
-    "@vercel/analytics": "catalog:",
     "@zoonk/ai": "workspace:*",
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
@@ -33,6 +32,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/print": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
     "client-zip": "2.6.0",

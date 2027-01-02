@@ -3,11 +3,10 @@
 import { type PlanPrices, quoteMonth } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { SitePrice } from "@zoonk/ui/components/site-prices";
+import { SitePlanIncludes, SitePrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
@@ -64,14 +63,7 @@ function PlanCard({
           message: "Try it for 30 days",
         })}
       </a>
-      <ul className="st-plan-inc">
-        {lines.map((line) => (
-          <li className="flex gap-3" key={line}>
-            <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-            {line}
-          </li>
-        ))}
-      </ul>
+      <SitePlanIncludes lines={lines} />
     </div>
   );
 }

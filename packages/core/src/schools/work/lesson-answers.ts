@@ -4,6 +4,7 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { NOT_CHECKED, toCheckResult } from "../../lesson-player/_utils/check-results";
 import { type LessonAnswerVerdict } from "../../lesson-player/_utils/grade-lesson-answer";
+import { toPractice } from "../../lesson-player/_utils/practice-answers";
 import { restoreAnswers } from "../../lesson-player/_utils/restore-run-answers";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import {
@@ -189,23 +190,15 @@ export async function restoreWorkAnswers({
       })),
     completions: rows
       .filter((row) => row.verdict === "practice")
-      // copied-on-purpose: a school and a company each keep answers in a table of their own.
-      .flatMap((row) => {
-        const { answer } = readLessonAnswer(row);
-        const original = findOriginal(rows, row);
-
-        return answer
-          ? [
-              {
-                answer,
-                answeredAt: row.answeredAt.toISOString(),
-                id: row.id,
-                stepId: row.questionKey,
-                ...(original && { retryOf: original.id }),
-              },
-            ]
-          : [];
-      }),
+      .flatMap((row) =>
+        toPractice({
+          answer: readLessonAnswer(row).answer,
+          answeredAt: row.answeredAt,
+          id: row.id,
+          original: findOriginal(rows, row),
+          stepId: row.questionKey,
+        }),
+      ),
     lesson: { ...lesson, readingScript: null },
   });
 

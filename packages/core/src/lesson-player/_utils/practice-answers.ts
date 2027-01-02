@@ -4,7 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { writingFeedbackSchema } from "../../library/activities/activity-readings";
 import { sketchDetailsSchema } from "../../library/activities/sketch-contract";
-import { lessonStepAnswerSchema } from "../contract";
+import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 
 const completion = z.strictObject({
   answer: lessonStepAnswerSchema,
@@ -28,4 +28,30 @@ export function practiceAnswers(runs: readonly Pick<LearningEvent, "contentIds">
         contentIds.practiceAnswers.flatMap((answer) => completion.safeParse(answer).data ?? [])
       : [],
   );
+}
+
+/** An answer kept in a table of its own, as practice. Nothing when what was saved can't be read. */
+export function toPractice({
+  answer,
+  answeredAt,
+  original,
+  ...row
+}: {
+  answer: LessonStepAnswer | null;
+  answeredAt: Date;
+  id: string;
+  /** The first answer to the same question. */
+  original: { id: string } | null | undefined;
+  stepId: string;
+}): PracticeAnswer[] {
+  return answer
+    ? [
+        {
+          ...row,
+          answer,
+          answeredAt: answeredAt.toISOString(),
+          ...(original && { retryOf: original.id }),
+        },
+      ]
+    : [];
 }

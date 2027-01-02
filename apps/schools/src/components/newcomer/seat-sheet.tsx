@@ -3,9 +3,9 @@
 import { type Newcomer } from "@zoonk/core/schools/day/newcomer";
 import { FaceWall, FaceWallPerson } from "@zoonk/learn/_components/face-wall";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useTransition } from "react";
 import { seatNewcomerAction } from "./newcomer-actions";
@@ -41,25 +41,20 @@ export function SeatSheet({
     });
 
   return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent aria-busy={isSaving || undefined} className="pt-2">
-          <FaceWall aria-label={title} className="justify-between">
-            {classmates.map(({ enrollmentId: id, name, personId }) => (
-              <FaceWallPerson
-                isPicked={id === beside?.enrollmentId}
-                key={id}
-                label={name.short}
-                open={{ onClick: () => !isSaving && pick(id) }}
-                person={{ id: personId, name: name.full }}
-              />
-            ))}
-          </FaceWall>
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+    <TitledSheet onClose={onClose} title={title}>
+      <DrawerContent aria-busy={isSaving || undefined} className="pt-2">
+        <FaceWall aria-label={title} className="justify-between">
+          {classmates.map(({ enrollmentId: id, name, personId }) => (
+            <FaceWallPerson
+              isPicked={id === beside?.enrollmentId}
+              key={id}
+              label={name.short}
+              open={{ onClick: () => !isSaving && pick(id) }}
+              person={{ id: personId, name: name.full }}
+            />
+          ))}
+        </FaceWall>
+      </DrawerContent>
+    </TitledSheet>
   );
 }

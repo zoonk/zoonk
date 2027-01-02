@@ -78,3 +78,16 @@ export function listContractNeeds({ cards, contracts, people, today }: Asked): C
 export function getDayAfter(contract: Pick<Contract, "endsOn">): string | null {
   return contract.endsOn && addIsoDays({ day: toIsoDay(contract.endsOn), days: 1 });
 }
+
+/** How many customers need our team, and since when the first one waits. */
+export function countNeeds(
+  customers: readonly { needs: readonly (object | { since: Date })[] }[],
+): { count: number; oldest: Date | null } {
+  const waiting = customers.filter(({ needs }) => needs.length > 0);
+
+  const [oldest] = waiting
+    .flatMap(({ needs }) => needs.flatMap((need) => ("since" in need ? [need.since] : [])))
+    .toSorted((a, b) => Number(a) - Number(b));
+
+  return { count: waiting.length, oldest: oldest ?? null };
+}

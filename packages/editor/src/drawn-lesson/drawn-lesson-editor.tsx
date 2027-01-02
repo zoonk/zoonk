@@ -111,7 +111,11 @@ function Drop({
             description: "Brings back a screen somebody took out of a lesson.",
             message: "Put it back",
           })
-        : t({ description: "[screen] Takes a screen out of a lesson.", id: "takeScreenOut", message: "Take it out" })}
+        : t({
+            description: "[screen] Takes a screen out of a lesson.",
+            id: "takeScreenOut",
+            message: "Take it out",
+          })}
     </Button>
   );
 }

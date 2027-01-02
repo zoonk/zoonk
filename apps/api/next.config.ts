@@ -184,10 +184,10 @@ const nextConfig: NextConfig = {
     "/internal/company-look": DRAWING_RUNTIME,
     // A company's words on a lesson's drawing are laid out again as they're published, or suggested by its AI.
     "/internal/drawn-lessons": DRAWING_RUNTIME,
-    "/mcp": DRAWING_RUNTIME,
     // Report cards and class diaries are printed by a browser of our own.
     "/internal/school-diaries": PAPER_FILES,
     "/internal/school-papers": PAPER_FILES,
+    "/mcp": DRAWING_RUNTIME,
     // A staff person's edited drawing runs and is laid out as they check and propose it.
     "/staff/content-fixes/**": DRAWING_RUNTIME,
     "/staff/drawn-lessons/**": DRAWING_RUNTIME,

@@ -1,4 +1,5 @@
 import { type BrowserContext } from "@playwright/test";
+import { readSetCookies } from "@zoonk/e2e/session-cookies";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { SESSION_HINT, SESSION_HINT_COOKIE } from "../../../packages/auth/src/session-hint";
 import { auth } from "../../../packages/auth/src/testing";
@@ -28,15 +29,8 @@ export async function signInNewPerson({
   // Every way in proves it, and a password alone, which only a test has, doesn't.
   await db.update(tables.users).set({ emailVerified: true }).where(eq(tables.users.email, email));
 
-  const cookies = headers.getSetCookie().map((entry) => {
-    const [pair = ""] = entry.split(";");
-    const index = pair.indexOf("=");
-    const [cookie, value] = [pair.slice(0, index), pair.slice(index + 1)];
-    return { httpOnly: entry.includes("HttpOnly"), name: cookie, url: baseURL ?? "", value };
-  });
-
   // A login leaves this beside the session, and the pages lay themselves out by it.
   const hint = { name: SESSION_HINT_COOKIE, url: baseURL ?? "", value: SESSION_HINT };
-  await context.addCookies([...cookies, hint]);
+  await context.addCookies([...readSetCookies(headers, baseURL), hint]);
   return email;
 }

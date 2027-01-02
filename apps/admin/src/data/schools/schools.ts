@@ -1,11 +1,8 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { getRequestForStaff } from "@zoonk/core/contracts/get-request";
 import { getContentUse } from "@zoonk/core/schools/staff/content-use";
-import {
-  getContractRequest,
-  getCustomerUse,
-  getSchoolCustomer,
-} from "@zoonk/core/schools/staff/get-customer";
+import { getCustomerUse, getSchoolCustomer } from "@zoonk/core/schools/staff/get-customer";
 import { type CustomerView, listSchoolCustomers } from "@zoonk/core/schools/staff/list-customers";
 
 async function cachedListSchools(
@@ -43,7 +40,7 @@ export async function getRequest(id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return getContractRequest(id);
+  return getRequestForStaff(id, "schools");
 }
 
 /** What was written on its contract, and the most that may be. */

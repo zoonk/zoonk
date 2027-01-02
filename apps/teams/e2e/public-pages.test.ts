@@ -1,5 +1,6 @@
 import { COUNTED_VISITS, expectVisitCounted } from "@zoonk/e2e/counted-visits";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { watchTrouble } from "@zoonk/e2e/page-trouble";
 
 const PAGES = [
   { headline: "Train your team on anything.", path: "/" },
@@ -28,17 +29,7 @@ for (const { name, viewport } of SCREENS) {
   test(`a visitor on a ${name} opens every page, with nothing cut off, no error and no call to our API`, async ({
     page,
   }) => {
-    const calls: string[] = [];
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-
-    page.on("request", (request) => {
-      const { origin, pathname } = new URL(request.url());
-
-      if (origin !== process.env.E2E_BASE_URL || /^\/(?:api|v1)\//u.test(pathname)) {
-        calls.push(request.url());
-      }
-    });
+    const trouble = watchTrouble(page);
 
     await page.setViewportSize(viewport);
 
@@ -59,7 +50,7 @@ for (const { name, viewport } of SCREENS) {
       expect(past).toBeLessThanOrEqual(0);
     }
 
-    expect({ calls, errors }).toStrictEqual({ calls: [], errors: [] });
+    expect(trouble).toStrictEqual({ calls: [], errors: [] });
   });
 }
 

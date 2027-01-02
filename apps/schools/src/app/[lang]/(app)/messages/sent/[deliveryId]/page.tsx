@@ -3,12 +3,13 @@ import { ClassCircle } from "@/components/look/class-circle";
 import { KindPicture } from "@/components/look/picture";
 import { ThingHead } from "@/components/look/thing-head";
 import { AudienceName } from "@/components/messages/audience-name";
+import { MessagePending } from "@/components/messages/message-pending";
 import { SentMessage } from "@/components/messages/sent-message";
 import { getSentMessagePath } from "@/lib/family-paths";
 import { mustBeId } from "@/lib/must-be-id";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { getSentMessage } from "@zoonk/core/schools/messages/get-messages";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -55,19 +56,13 @@ async function Sent({ params }: Pick<Props, "params">) {
   );
 }
 
-export default async function SentPage({ params }: Props) {
-  const t = await getExtracted();
-
+export default function SentPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage
-          back={{ href: "/messages", label: t("Messages") }}
-          measure="column"
-          title={<PendingTitle />}
-        >
+        <MessagePending>
           <Skeleton aria-hidden="true" className="h-28 rounded-2xl" />
-        </PlaceChildPage>
+        </MessagePending>
       }
     >
       <Sent params={params} />

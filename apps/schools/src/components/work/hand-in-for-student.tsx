@@ -1,11 +1,11 @@
 "use client";
 
 import { PictureCard } from "@zoonk/learn/_components/picture-card";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
-import { PlainSheet } from "../app/plain-sheet";
 import { Doors } from "../look/doors";
 import { getKindPicture } from "../look/kind-stickers";
 import { SendingFiles } from "./sending-files";
@@ -35,7 +35,7 @@ export function HandInForStudent({ assignmentId, enrollmentId, name, onClose }: 
   };
 
   return (
-    <PlainSheet
+    <TitledSheet
       onClose={onClose}
       title={t({
         description: "Over the ways to hand in what a student did on paper. {name} is their name.",
@@ -81,6 +81,6 @@ export function HandInForStudent({ assignmentId, enrollmentId, name, onClose }: 
           </Doors>
         )}
       </DrawerContent>
-    </PlainSheet>
+    </TitledSheet>
   );
 }

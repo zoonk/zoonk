@@ -1,4 +1,5 @@
 import { SignInGate } from "@/components/app/sign-in-gate";
+import { MessagePending } from "@/components/messages/message-pending";
 import { NewMessage } from "@/components/messages/new-message";
 import { NobodyToWrite } from "@/components/messages/nobody-to-write";
 import { WhoIsItFor } from "@/components/messages/who-is-it-for";
@@ -7,7 +8,7 @@ import { getStudentPath } from "@/lib/school-paths";
 import { getClasses } from "@zoonk/core/schools/classes/get-classes";
 import { getRecipients, getTalks } from "@zoonk/core/schools/messages/get-messages";
 import { getMyAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
-import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -186,22 +187,16 @@ async function Writing({ searchParams }: Pick<Props, "searchParams">) {
   );
 }
 
-export default async function NewMessagePage({ searchParams }: Props) {
-  const t = await getExtracted();
-
+export default function NewMessagePage({ searchParams }: Props) {
   return (
     <Suspense
       fallback={
-        <PlaceChildPage
-          back={{ href: "/messages", label: t("Messages") }}
-          measure="column"
-          title={<PendingTitle />}
-        >
+        <MessagePending>
           <div aria-hidden="true" className="flex flex-col gap-6">
             <Skeleton className="h-10 w-72 max-w-full rounded-lg" />
             <Skeleton className="h-36 rounded-2xl" />
           </div>
-        </PlaceChildPage>
+        </MessagePending>
       }
     >
       <Writing searchParams={searchParams} />

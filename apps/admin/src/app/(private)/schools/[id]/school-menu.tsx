@@ -2,33 +2,15 @@
 
 import { AdminBarMenu } from "@/components/admin-bar-buttons";
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
+import { DeclineDialog, DeclineItem } from "@/components/contracts/decline-dialog";
 import { LabeledField } from "@/components/contracts/labeled-field";
+import { WhyField } from "@/components/contracts/why-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
-import { Textarea } from "@zoonk/ui/components/textarea";
-import { BanIcon, CalendarPlusIcon, XIcon } from "lucide-react";
+import { BanIcon, CalendarPlusIcon } from "lucide-react";
 import { useState } from "react";
-import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
 import { extendTrialAction } from "./_actions/extend-trial";
-
-function WhyField({ required }: { required: boolean }) {
-  const [why, setWhy] = useState("");
-
-  return (
-    <LabeledField label={required ? "Why" : "Why (optional)"}>
-      {(id) => (
-        <Textarea
-          id={id}
-          name="why"
-          onChange={(event) => setWhy(event.target.value)}
-          required={required}
-          value={why}
-        />
-      )}
-    </LabeledField>
-  );
-}
 
 type Running = { endsOn: string; id: string; isUpcoming: boolean };
 
@@ -139,12 +121,7 @@ export function SchoolMenu({
   return (
     <>
       <AdminBarMenu label={`More for ${name}`}>
-        {requestId && (
-          <DropdownMenuItem onClick={() => setDialog("decline")}>
-            <XIcon aria-hidden="true" />
-            Close the request
-          </DropdownMenuItem>
-        )}
+        {requestId && <DeclineItem onPick={() => setDialog("decline")} />}
         {trial && (
           <DropdownMenuItem onClick={() => setDialog("extend")}>
             <CalendarPlusIcon aria-hidden="true" />
@@ -159,16 +136,7 @@ export function SchoolMenu({
         )}
       </AdminBarMenu>
 
-      <AdminConfirmDialog
-        {...dialogOf("decline")}
-        action={declineRequestAction}
-        confirmLabel="Close it"
-        description="It leaves the list. They can ask again."
-        title={`Close ${name}’s request?`}
-      >
-        <input name="contractId" type="hidden" value={requestId ?? ""} />
-        <WhyField required={false} />
-      </AdminConfirmDialog>
+      <DeclineDialog {...dialogOf("decline")} name={name} product="schools" requestId={requestId} />
 
       <AdminConfirmDialog
         {...dialogOf("extend")}

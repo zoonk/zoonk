@@ -1,5 +1,6 @@
 import { AdminDetailColumns } from "@/components/admin-detail";
 import { AdminSection, AdminSectionEmpty } from "@/components/admin-section";
+import { toFacts } from "@/components/contracts/contract-contact";
 import { ContractContact } from "@/components/contracts/contract-facts";
 import { ContractPayments } from "@/components/contracts/contract-payments";
 import { ContractTermsList } from "@/components/contracts/contract-terms-list";
@@ -8,7 +9,6 @@ import { formatDay } from "@/lib/format";
 import { type Contract as TeamRequest, isAhead, isRunning } from "@zoonk/core/contracts/contract";
 import { type TeamsCustomerDetail } from "@zoonk/core/teams/staff/get-teams-customer";
 import { PEOPLE } from "../team-words";
-import { toFacts } from "./plan-draft";
 import { TakeBackButton } from "./take-back-button";
 import { MonthMoney } from "./team-use";
 

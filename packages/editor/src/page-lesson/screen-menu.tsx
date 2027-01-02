@@ -151,7 +151,11 @@ export function ScreenMenu({
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onRemove}>
             <Trash2Icon aria-hidden="true" />
-            {t({ description: "[screen] Takes a screen out of a lesson.", id: "takeScreenOut", message: "Take it out" })}
+            {t({
+              description: "[screen] Takes a screen out of a lesson.",
+              id: "takeScreenOut",
+              message: "Take it out",
+            })}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -12,6 +12,7 @@ import { mockAdminSession } from "../../_test-utils/mock-session";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { askForContract } from "../../contracts/ask-for-contract";
 import { type ContractInput } from "../../contracts/contract-terms";
+import { getRequestForStaff } from "../../contracts/get-request";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { inSchools } from "../access/in-schools";
 import { readSchoolFacts } from "../access/school-facts";
@@ -26,7 +27,7 @@ import { writeSchool } from "../seed/write-school";
 import { settleSchoolAgreement } from "./confirm-school";
 import { countSchoolsUse, listSchoolsToCount } from "./count-school-use";
 import { extendTrial } from "./extend-trial";
-import { getContractRequest, getCustomerUse, getSchoolCustomer } from "./get-customer";
+import { getCustomerUse, getSchoolCustomer } from "./get-customer";
 import { giveSchoolPlan } from "./give-school-plan";
 import { inviteSchoolLeaders } from "./invite-leaders";
 import { listSchoolCustomers } from "./list-customers";
@@ -170,14 +171,14 @@ describe("a school our team sells to", () => {
     // The team's email still links to the request.
     const settled = { organizationId: networkId, status: "opened" };
 
-    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+    await expect(getRequestForStaff(requestId, "schools")).resolves.toStrictEqual({
       ...settled,
       isWaiting: true,
     });
 
     await expect(give(networkId, plan({ requestId }))).resolves.toMatchObject({ status: "given" });
 
-    await expect(getContractRequest(requestId)).resolves.toStrictEqual({
+    await expect(getRequestForStaff(requestId, "schools")).resolves.toStrictEqual({
       ...settled,
       isWaiting: false,
     });

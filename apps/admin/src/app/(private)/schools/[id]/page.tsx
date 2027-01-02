@@ -1,13 +1,9 @@
-import {
-  AdminDetailBody,
-  AdminDetailColumns,
-  AdminDetailHeader,
-  AdminDetailHeaderSkeleton,
-  AdminDetailPage,
-} from "@/components/admin-detail";
+import { AdminDetailBody, AdminDetailHeader } from "@/components/admin-detail";
 import { AdminSectionSkeleton } from "@/components/admin-section";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { ContractContact } from "@/components/contracts/contract-facts";
+import { CustomerPage } from "@/components/contracts/customer-page";
+import { PlanButton } from "@/components/contracts/plan-sheet";
+import { RequestDetail, getRequestName } from "@/components/contracts/request-detail";
 import { getRequest, getSchool } from "@/data/schools/schools";
 import { formatCount } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
@@ -22,8 +18,8 @@ import { AddSchoolButton } from "../add-school";
 import { countryOf } from "../school-words";
 import { ContentCosts } from "./content-use";
 import { InviteSheet } from "./invite-sheet";
-import { toDraft, toFacts, withProposal } from "./plan-draft";
-import { PlanButton, PlanSheet } from "./plan-sheet";
+import { toDraft, withProposal } from "./plan-draft";
+import { PlanSheet } from "./plan-sheet";
 import { RequestSection, SchoolContract } from "./school-contract";
 import { SchoolHistory } from "./school-history";
 import { SchoolLeaders } from "./school-leaders";
@@ -148,36 +144,27 @@ function SchoolTab({ customer, tab }: { customer: SchoolCustomerDetail; tab: str
   );
 }
 
-/** Somebody who asked to talk before they had a school here. */
 function RequestPage({ request }: { request: Contract }) {
-  const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
+  const name = getRequestName(request);
 
   return (
-    <>
-      <AdminDetailHeader
-        actions={<AddSchoolButton request={{ id: request.id, name }} />}
-        facts={["Asked to talk", "Not here yet"]}
-        menu={
-          <SchoolMenu
-            name={name}
-            requestId={request.id}
-            running={null}
-            schoolId={null}
-            today={toIsoDay(request.createdAt)}
-            trial={null}
-          />
-        }
-        parents={PARENTS}
-        title={name}
-      />
-      <AdminDetailBody>
-        <AdminDetailColumns
-          aside={<ContractContact contractId={request.id} facts={toFacts(request)} />}
-        >
-          <RequestSection request={request} />
-        </AdminDetailColumns>
-      </AdminDetailBody>
-    </>
+    <RequestDetail
+      actions={<AddSchoolButton request={{ id: request.id, name }} />}
+      menu={
+        <SchoolMenu
+          name={name}
+          requestId={request.id}
+          running={null}
+          schoolId={null}
+          today={toIsoDay(request.createdAt)}
+          trial={null}
+        />
+      }
+      parents={PARENTS}
+      request={request}
+    >
+      <RequestSection request={request} />
+    </RequestDetail>
   );
 }
 
@@ -234,18 +221,8 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
 
 export default function SchoolPage(props: PageProps<"/schools/[id]">) {
   return (
-    <AdminDetailPage
-      fallback={
-        <>
-          <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
-          <AdminDetailBody>
-            <AdminSectionSkeleton rows={6} />
-            <AdminSectionSkeleton />
-          </AdminDetailBody>
-        </>
-      }
-    >
+    <CustomerPage parents={PARENTS}>
       <SchoolDetail {...props} />
-    </AdminDetailPage>
+    </CustomerPage>
   );
 }

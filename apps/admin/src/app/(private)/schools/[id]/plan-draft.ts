@@ -1,50 +1,11 @@
 import "server-only";
+import { isNearEnd, toNextFacts } from "@/components/contracts/contract-contact";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
 import { type Contract } from "@zoonk/core/contracts/contract";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
 import { readProposal } from "@zoonk/core/contracts/contract-proposal";
-import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
-import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getContentCurrency } from "@zoonk/utils/countries";
-
-/** This close to its end, a new plan is the next one and not a change to this one. */
-const RENEWAL_DAYS = 90;
-
-const NO_FACTS: ContractFacts = {
-  contactEmail: null,
-  contactName: null,
-  contactPhone: null,
-  contactRole: null,
-  fileName: null,
-  fileUrl: null,
-  notes: null,
-  orderNumber: null,
-};
-
-export function toFacts(contract: Contract): ContractFacts {
-  const {
-    contactEmail,
-    contactName,
-    contactPhone,
-    contactRole,
-    fileName,
-    fileUrl,
-    notes,
-    orderNumber,
-  } = contract;
-
-  return {
-    contactEmail,
-    contactName,
-    contactPhone,
-    contactRole,
-    fileName,
-    fileUrl,
-    notes,
-    orderNumber,
-  };
-}
 
 function getStart(running: Contract | null, today: string): string {
   const endsOn = running?.stopsOn;
@@ -53,15 +14,7 @@ function getStart(running: Contract | null, today: string): string {
     return today;
   }
 
-  const left = daysBetweenIsoDays({ from: today, to: toIsoDay(endsOn) });
-  return left >= 0 && left <= RENEWAL_DAYS ? (getDayAfter({ endsOn }) ?? today) : today;
-}
-
-/** Who to call and what to remember goes on. The order and the file are the other contract's. */
-function toNextFacts(contract: Contract | null): ContractFacts {
-  return contract
-    ? { ...toFacts(contract), fileName: null, fileUrl: null, orderNumber: null }
-    : NO_FACTS;
+  return isNearEnd(endsOn, today) ? (getDayAfter({ endsOn }) ?? today) : today;
 }
 
 /** What was written in the command line, over what the form would open with. */

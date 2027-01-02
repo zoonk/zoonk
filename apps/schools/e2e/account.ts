@@ -1,4 +1,5 @@
 import { type BrowserContext, type Page } from "@playwright/test";
+import { readSetCookies } from "@zoonk/e2e/session-cookies";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { auth } from "../../../packages/auth/src/testing";
 
@@ -7,14 +8,7 @@ const PASSWORD = "password123";
 type Device = { baseURL: string | undefined; context: BrowserContext };
 
 async function keepSession({ baseURL, context }: Device, headers: Headers) {
-  const cookies = headers.getSetCookie().map((entry) => {
-    const [pair = ""] = entry.split(";");
-    const index = pair.indexOf("=");
-    const [cookie, value] = [pair.slice(0, index), pair.slice(index + 1)];
-    return { httpOnly: entry.includes("HttpOnly"), name: cookie, url: baseURL ?? "", value };
-  });
-
-  await context.addCookies(cookies);
+  await context.addCookies(readSetCookies(headers, baseURL));
 }
 
 /** Signs a new person in on this app's own address, where only a one-time token does in production. */

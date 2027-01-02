@@ -119,6 +119,7 @@ export async function SchoolList({ searchParams }: { searchParams: SearchParams 
   const { limit, page, search } = parseSearchParams(params);
   const view = readView(params);
 
+  // copied-on-purpose: each list reads and draws customers of its own.
   const {
     customers,
     page: shownPage,

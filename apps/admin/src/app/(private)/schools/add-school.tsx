@@ -2,6 +2,7 @@
 
 import { AdminSheetForm } from "@/components/admin-sheet-form";
 import { LabeledField } from "@/components/contracts/labeled-field";
+import { TimeZoneField } from "@/components/contracts/time-zone-field";
 import { formatCount } from "@/lib/format";
 import { submitWithPasskey } from "@/lib/submit-with-passkey";
 import { type AdminActionState, useAdminActionState } from "@/lib/use-admin-action-state";
@@ -20,7 +21,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { openSchoolAction } from "./_actions/open-school";
 import { FoundSchools, useFoundSchools } from "./found-schools";
-import { SchoolNameField, TimeZoneField, TypedSchoolFields } from "./typed-school";
+import { SchoolNameField, TypedSchoolFields } from "./typed-school";
 
 const COUNTRY_CODE = 2;
 

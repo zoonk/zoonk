@@ -6,6 +6,7 @@ import { cache } from "react";
 import { listBillTerms } from "../../brands/billing/_utils/bill-terms";
 import { listHeld } from "../../brands/billing/_utils/held";
 import { getCeilingState } from "../../brands/billing/_utils/note-bill";
+import { countNeeds } from "../../contracts/contract-needs";
 import { readRequests } from "../../contracts/read-contracts";
 import { readPlans } from "../../contracts/read-plans";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
@@ -218,12 +219,5 @@ export async function listTeamsCustomers({
 
 /** Internal bridge for Admin's inbox, which checks staff itself. */
 export async function countTeamsToDo(): Promise<{ count: number; oldest: Date | null }> {
-  const customers = await readCustomers();
-  const waiting = customers.filter(({ needs }) => needs.length > 0);
-
-  const [oldest] = waiting
-    .flatMap(({ needs }) => needs.flatMap((need) => ("since" in need ? [need.since] : [])))
-    .toSorted((a, b) => Number(a) - Number(b));
-
-  return { count: waiting.length, oldest: oldest ?? null };
+  return countNeeds(await readCustomers());
 }

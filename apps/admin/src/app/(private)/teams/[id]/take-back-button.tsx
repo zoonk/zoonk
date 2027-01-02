@@ -1,10 +1,10 @@
 "use client";
 
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
+import { WhyField } from "@/components/contracts/why-field";
 import { ROW_BUTTON_CLASS } from "@/lib/row-button-class";
 import { Button } from "@zoonk/ui/components/button";
 import { endPlanAction } from "./_actions/end-plan";
-import { WhyField } from "./why-field";
 
 /** For a plan that didn't start yet. It ends today, so it never does. */
 export function TakeBackButton({

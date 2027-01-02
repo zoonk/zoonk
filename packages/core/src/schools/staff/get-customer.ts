@@ -7,7 +7,7 @@ import { io } from "next/cache";
 import { type Contract, getLastDays } from "../../contracts/contract";
 import { readHeldPlans } from "../../contracts/held-plans";
 import { type PlanFamily } from "../../contracts/plan-changes";
-import { readContracts, readRequest } from "../../contracts/read-contracts";
+import { readContracts } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { type HeldPlan, findPlan } from "../plans/find-plans";
 import { readLeaders } from "../roles/leaders";
@@ -215,31 +215,6 @@ export type SchoolCustomerDetail = Extract<
   Awaited<ReturnType<typeof getSchoolCustomer>>,
   { status: "ready" }
 >;
-
-/** Somebody who asked to talk before they had a school here. */
-export async function getContractRequest(id: string) {
-  const staff = await getStaffSessionUser();
-
-  if (staff.status !== "ready") {
-    return staff;
-  }
-
-  await io();
-
-  const request = isUuid(id)
-    ? await readRequest(id, { now: new Date(), product: "schools" })
-    : null;
-
-  if (!request) {
-    return { status: "notFound" as const };
-  }
-
-  const { organizationId, state } = request;
-
-  return organizationId
-    ? { isWaiting: state === "asked", organizationId, status: "opened" as const }
-    : { request, status: "ready" as const };
-}
 
 /** What each of a customer's schools did, month by month, and what its own AI cost, shared content left out. */
 export async function getCustomerUse({ id, months }: { id: string; months: number }) {

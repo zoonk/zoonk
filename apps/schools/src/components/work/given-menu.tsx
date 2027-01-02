@@ -5,6 +5,7 @@ import { takeBackWork } from "@/lib/undo";
 import { type NamedAssignment } from "@zoonk/core/schools/work/get-class-work";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
@@ -14,7 +15,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { FileTextIcon, MonitorIcon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { PlainSheet } from "../app/plain-sheet";
 import { TextFirst } from "../writing/text-first";
 
 /** What was asked of the class, as it reads it. */
@@ -29,7 +29,7 @@ function TaskSheet({
   task: Pick<NamedAssignment, "prompt" | "texts" | "title">;
 }) {
   return (
-    <PlainSheet onClose={onClose} title={title}>
+    <TitledSheet onClose={onClose} title={title}>
       <DrawerContent className="flex flex-col gap-4 pt-1">
         {(prompt || readAloud) && (
           <p className="leading-7 wrap-anywhere whitespace-pre-line">{prompt || readAloud}</p>
@@ -38,7 +38,7 @@ function TaskSheet({
           <TextFirst key={text.title} linksToSource text={text} />
         ))}
       </DrawerContent>
-    </PlainSheet>
+    </TitledSheet>
   );
 }
 

@@ -9,7 +9,6 @@ import { findCard } from "../../contracts/card";
 import { getLastDays } from "../../contracts/contract";
 import { listHeldPlans } from "../../contracts/held-plans";
 import { findFirstStart } from "../../contracts/plan-changes";
-import { readRequest } from "../../contracts/read-contracts";
 import { getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { readShownCeiling } from "../money/_utils/read-ceiling";
 import { countSoFar, readTeamMonths } from "../money/_utils/read-team-month";
@@ -171,25 +170,3 @@ export type TeamsCustomerDetail = Extract<
   Awaited<ReturnType<typeof getTeamsCustomer>>,
   { status: "ready" }
 >;
-
-export async function getTeamsRequest(id: string) {
-  const staff = await getStaffSessionUser();
-
-  if (staff.status !== "ready") {
-    return staff;
-  }
-
-  await io();
-
-  const request = isUuid(id) ? await readRequest(id, { now: new Date(), product: "teams" }) : null;
-
-  if (!request) {
-    return { status: "notFound" as const };
-  }
-
-  const { organizationId } = request;
-
-  return organizationId
-    ? { organizationId, status: "opened" as const }
-    : { request, status: "ready" as const };
-}

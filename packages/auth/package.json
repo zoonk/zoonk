@@ -7,6 +7,7 @@
     "./access-contract": "./src/access-contract.ts",
     "./account-deletion": "./src/account-deletion.ts",
     "./active-subscription": "./src/active-subscription.ts",
+    "./app-session-route": "./src/app-session-route.ts",
     "./auth-events": "./src/auth-events.ts",
     "./auth-secret": "./src/auth-secret.ts",
     "./authorization-server-metadata": "./src/authorization-server-metadata.ts",

@@ -43,6 +43,8 @@ function summary(catalogs: Catalog[]) {
   });
 }
 
+const away = (pt: string) => [{ english: "Away", translations: { pt } }];
+
 describe(checkCatalogs, () => {
   it("flags English prose in a single catalog while preserving code, names and ICU quotes", () => {
     const catalogs = [
@@ -180,7 +182,6 @@ describe(checkCatalogs, () => {
   });
 
   it("lets a school's app and a company's differ in words no other app says", () => {
-    const away = (pt: string) => [{ english: "Away", translations: { pt } }];
     const both = [catalog("schools", away("Faltou")), catalog("teams", away("Ausente"))];
 
     expect(summary(both)).toStrictEqual([]);

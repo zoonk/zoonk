@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
-import { getTeamsCustomer, getTeamsRequest } from "@zoonk/core/teams/staff/get-teams-customer";
+import { getRequestForStaff } from "@zoonk/core/contracts/get-request";
+import { getTeamsCustomer } from "@zoonk/core/teams/staff/get-teams-customer";
 import { type TeamsView, listTeamsCustomers } from "@zoonk/core/teams/staff/list-teams-customers";
 import { notFound } from "next/navigation";
 
@@ -33,5 +34,5 @@ export async function getTeam(id: string) {
 export async function getTeamRequest(id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
-  return getTeamsRequest(id);
+  return getRequestForStaff(id, "teams");
 }

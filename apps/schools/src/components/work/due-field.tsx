@@ -3,13 +3,13 @@
 import { showNearDay, showPastDay } from "@/lib/school-clock";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { ChoiceRows } from "@zoonk/learn/_components/choice-rows";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { CalendarIcon, ChevronsUpDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PlainSheet } from "../app/plain-sheet";
 import { TextField } from "../app/text-field";
 import { ON_COVER_CLASS } from "../look/school-cover";
 
@@ -37,7 +37,7 @@ function DueSheet({
   const isOther = dueOn !== null && !dueDays.includes(dueOn);
 
   return (
-    <PlainSheet onClose={onClose} title={t("By when?")}>
+    <TitledSheet onClose={onClose} title={t("By when?")}>
       <DrawerContent className="flex flex-col gap-6 pt-2">
         <ChoiceRows
           choices={[
@@ -63,7 +63,7 @@ function DueSheet({
           value={isOther ? dueOn : ""}
         />
       </DrawerContent>
-    </PlainSheet>
+    </TitledSheet>
   );
 }
 

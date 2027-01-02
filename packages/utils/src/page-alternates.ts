@@ -18,3 +18,24 @@ export function getPageAlternates<Locale extends string>({
     },
   };
 }
+
+/** Every page in each of its languages, as a sitemap lists them. */
+export function listSitemapPages<Locale extends string, Page>({
+  getAlternates,
+  locales,
+  pages,
+}: {
+  getAlternates: (page: {
+    href: Page;
+    locale: Locale;
+  }) => ReturnType<typeof getPageAlternates<Locale>>;
+  locales: readonly Locale[];
+  pages: readonly Page[];
+}) {
+  return locales.flatMap((locale) =>
+    pages.map((href) => {
+      const { canonical, languages } = getAlternates({ href, locale });
+      return { alternates: { languages }, url: canonical };
+    }),
+  );
+}

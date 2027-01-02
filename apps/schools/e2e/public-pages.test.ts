@@ -1,4 +1,6 @@
+import { COUNTED_VISITS, expectVisitCounted } from "@zoonk/e2e/counted-visits";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { watchTrouble } from "@zoonk/e2e/page-trouble";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 import { runInCore } from "./run-in-core";
 
@@ -33,17 +35,7 @@ const PUBLIC_PAGES = [
 test("a visitor reads every public page without a call to our API or an error", async ({
   page,
 }) => {
-  const calls: string[] = [];
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-
-  page.on("request", (request) => {
-    const { origin, pathname } = new URL(request.url());
-
-    if (origin !== process.env.E2E_BASE_URL || /^\/(?:api|v1)\//u.test(pathname)) {
-      calls.push(request.url());
-    }
-  });
+  const trouble = watchTrouble(page);
 
   for (const path of PUBLIC_PAGES) {
     // oxlint-disable-next-line no-await-in-loop -- One tab reads the pages one after another.
@@ -52,7 +44,7 @@ test("a visitor reads every public page without a call to our API or an error", 
     expect(response?.status()).toBe(200);
   }
 
-  expect({ calls, errors }).toStrictEqual({ calls: [], errors: [] });
+  expect(trouble).toStrictEqual({ calls: [], errors: [] });
 });
 
 test("a school sees the price of the country it's in, for its size", async ({
@@ -135,3 +127,11 @@ test("whoever searched a code reads its class without the answers, and finds no 
 
   expect(missing.status()).toBe(404);
 });
+
+// copied-on-purpose: Playwright runs only the tests written in a file of the app.
+for (const { country, isCounted } of COUNTED_VISITS) {
+  test(`a visit from ${country} is ${isCounted ? "" : "not "}counted before anybody is asked`, ({
+    baseURL,
+    browser,
+  }) => expectVisitCounted({ baseURL, browser, country, isCounted, next: "/safety" }));
+}

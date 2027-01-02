@@ -1,11 +1,10 @@
 "use client";
 
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
-import { useEndSession } from "../enter/adult-here";
+import { StayOrLeaveBar, useEndSession } from "../enter/adult-here";
 import { StepPage, type StepSchool } from "../setup/step-page";
 
 /** Whose account gets the children, when somebody is signed in here already. */
@@ -32,19 +31,9 @@ export function AccountHere({
     return (
       <StepPage
         bar={
-          <BottomBar>
-            <BottomBarActions
-              secondary={
-                <LearnLink className={buttonVariants({ variant: "outline" })} href="/today">
-                  {t("Stay logged in")}
-                </LearnLink>
-              }
-            >
-              <EnterButton busy={isEnding || busy} onClick={end}>
-                {t("Log out and open it")}
-              </EnterButton>
-            </BottomBarActions>
-          </BottomBar>
+          <StayOrLeaveBar busy={isEnding || busy} onLeave={end}>
+            {t("Log out and open it")}
+          </StayOrLeaveBar>
         }
         school={school}
         title={t("You’re already here as {name}", { name })}
