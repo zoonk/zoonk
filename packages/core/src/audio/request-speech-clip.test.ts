@@ -3,7 +3,9 @@ import { format } from "node:util";
 import { put } from "@vercel/blob";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -35,6 +37,11 @@ function voiceSucceeds() {
 
 function assistClaims(userId: string) {
   return db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId }));
+}
+
+async function clipOf(text: string, romanization: string) {
+  const result = await requestSpeechClip({ language: "he", romanization, text });
+  return result.status === "ready" ? result.clip.id : null;
 }
 
 describe(requestSpeechClip, () => {
@@ -97,6 +104,58 @@ describe(requestSpeechClip, () => {
 
     expect(generateLanguageAudio).not.toHaveBeenCalled();
     await expect(assistClaims(guest.id)).resolves.toBe(0);
+  });
+
+  it("keeps a clip for each way of saying a spelling a lesson marked, and one for any other text", async () => {
+    await signInLearner();
+    voiceSucceeds();
+    const marked = `מה ${randomUUID()}?`;
+
+    const [organization, lesson] = await Promise.all([
+      organizationFixture(),
+      libraryLessonFixture({ targetLanguage: "he" }),
+    ]);
+
+    const word = await db
+      .insert(tables.words)
+      .values({
+        organizationId: organization.id,
+        readingKey: "latin:ma shlomekh?",
+        romanization: "ma shlomekh?",
+        targetLanguage: "he",
+        word: marked,
+      })
+      .returning()
+      .then(foundRow);
+
+    await db
+      .insert(tables.lessonWords)
+      .values({
+        lessonId: lesson.id,
+        model: "test",
+        position: 0,
+        promptVersion: "test",
+        runId: "test",
+        translation: "How are you?",
+        wordId: word.id,
+      });
+
+    const line = `שלום, ${marked}`;
+    const toWoman = await clipOf(line, "shalom, ma shlomekh?");
+    const toMan = await clipOf(line, "shalom, ma shlomkha?");
+
+    expect(toWoman).not.toBeNull();
+    expect(toMan).not.toBe(toWoman);
+    await expect(clipOf(line, "Shalom ma shlomekh")).resolves.toBe(toWoman);
+
+    expect(generateLanguageAudio).toHaveBeenLastCalledWith(
+      expect.objectContaining({ reading: { romanization: "shalom, ma shlomkha?" }, text: line }),
+    );
+
+    const plain = `שלום ${randomUUID()}.`;
+    const first = await clipOf(plain, "shalom");
+
+    await expect(clipOf(plain, "shalóm")).resolves.toBe(first);
   });
 
   it("voices a new clip once, in its language, and shares it after that", async () => {

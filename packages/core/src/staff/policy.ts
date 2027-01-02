@@ -74,6 +74,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Product: ["releasesHash", "unreadableReleasesHash"],
   ProfileRole: ["lookupKey"],
   RateLimit: ["key"],
+  Sentence: ["readingKey"],
   SharedGrade: ["questionHash"],
   Skill: ["identityKey", "lessonOrderKey"],
   SkillTest: ["key"],

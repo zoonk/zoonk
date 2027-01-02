@@ -2,13 +2,25 @@ import AVFoundation
 import CryptoKit
 import Observation
 
+/// Text to say, with how it reads when the screen shows it: one spelling can be said more than one
+/// way.
+struct SpokenLine: Hashable, Sendable {
+  let text: String
+  let language: String
+  var romanization: String?
+}
+
 /// `personal` text is the learner's own words, read in a clip of theirs.
 enum SpokenSound: Hashable, Sendable {
   case recording(URL)
-  case text(String, language: String, personal: Bool = false)
+  case line(SpokenLine, personal: Bool = false)
 
-  static func word(_ text: String, recording: URL?, language: String) -> SpokenSound {
-    recording.map(SpokenSound.recording) ?? .text(text, language: language)
+  static func text(_ text: String, language: String, personal: Bool = false) -> SpokenSound {
+    .line(SpokenLine(text: text, language: language), personal: personal)
+  }
+
+  static func word(_ line: SpokenLine, recording: URL?) -> SpokenSound {
+    recording.map(SpokenSound.recording) ?? .line(line)
   }
 }
 
@@ -75,7 +87,7 @@ final class SpeechPlayer {
     _ sound: SpokenSound,
     rate: Float = 1,
     owner: AnyHashable,
-    fallback: (text: String, language: String)? = nil,
+    fallback: SpokenLine? = nil,
     autoplay: Bool = false
   ) async -> TimeInterval? {
     stopCurrent()
@@ -111,9 +123,7 @@ final class SpeechPlayer {
       }
 
       if case .recording = sound, let fallback {
-        return await play(
-          .text(fallback.text, language: fallback.language), rate: rate, owner: owner,
-          autoplay: autoplay)
+        return await play(.line(fallback), rate: rate, owner: owner, autoplay: autoplay)
       }
 
       current = (owner, .failed((error as? VoiceRefusal)?.limit))
@@ -197,8 +207,8 @@ final class SpeechPlayer {
     switch sound {
     case .recording(let url):
       return try await files.file(for: url, token: nil)
-    case .text(let text, let language, let personal):
-      let clip = try await clipURL(ClipKey(text: text, language: language, personal: personal))
+    case .line(let line, let personal):
+      let clip = try await clipURL(ClipKey(line: line, personal: personal))
       // A personal clip is the learner's private file: only the API's own origin gets the session.
       let token = personal ? session.authenticatedSession?.bearerToken : nil
       return try await files.file(for: clip, token: token)
@@ -228,7 +238,7 @@ final class SpeechPlayer {
     let api = api
     let task = Task {
       try await api.speechClip(
-        text: key.text, language: key.language, personal: key.personal, token: owner.bearerToken)
+        line: key.line, personal: key.personal, token: owner.bearerToken)
     }
 
     clips[key] = task
@@ -293,8 +303,7 @@ final class SpeechPlayer {
 }
 
 private struct ClipKey: Hashable {
-  let text: String
-  let language: String
+  let line: SpokenLine
   let personal: Bool
 }
 

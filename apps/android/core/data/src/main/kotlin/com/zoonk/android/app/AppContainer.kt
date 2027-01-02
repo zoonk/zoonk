@@ -367,8 +367,9 @@ class AppContainer private constructor(
     val voiceFiles = VoiceFiles(File(context.cacheDir, "voice-clips"), api.http, images::isPrivate, sessions)
     val speech =
         SpeechPlayer(
-            clips = { session, language, text, personal ->
-                val response = perform { api.clients(session).language.requestSpeechClip(SpeechClipRequest(language, text, personal)) }
+            clips = { session, language, spoken ->
+                val request = SpeechClipRequest(language, spoken.text.orEmpty(), spoken.personal, spoken.romanization)
+                val response = perform { api.clients(session).language.requestSpeechClip(request) }
                 SpeechClip(url = response.url.toString(), checking = response.checking)
             },
             files = voiceFiles,

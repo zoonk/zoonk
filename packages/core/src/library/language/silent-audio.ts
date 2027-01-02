@@ -84,13 +84,22 @@ function toWordRow(
   };
 }
 
-function toSentenceRow(row: SelectedRow & { sentence: string }): SilentRow {
+const sentenceSelect = {
+  columns: { ...select.columns, readingKey: true, romanization: true, sentence: true },
+  with: select.with,
+} as const;
+
+function toSentenceRow(
+  row: SelectedRow & { readingKey: string; romanization: string | null; sentence: string },
+): SilentRow {
   return {
     audioFailures: row.audioFailures,
     id: row.id,
     kind: "sentence",
     language: row.targetLanguage,
     orgSlug: row.organization.slug,
+    reading: wordReading(row),
+    readingKey: row.readingKey,
     text: row.sentence,
   };
 }
@@ -141,9 +150,8 @@ export async function listLessonSilentAudio({
       with: select.with,
     }),
     db.query.sentences.findMany({
-      columns: { ...select.columns, sentence: true },
+      ...sentenceSelect,
       where: { ...voiceable, id: { in: [...sentenceIds] } },
-      with: { ...select.with },
     }),
   ]);
 
@@ -164,11 +172,7 @@ export async function findSilentAudio({ id, kind }: SilentAudio): Promise<Silent
           })
           .then((word) => (word ? toWordRow(word) : null))
       : await db.query.sentences
-          .findFirst({
-            columns: { ...select.columns, sentence: true },
-            where,
-            with: { ...select.with },
-          })
+          .findFirst({ ...sentenceSelect, where })
           .then((sentence) => (sentence ? toSentenceRow(sentence) : null));
 
   return row && isTTSSupportedLanguage(row.language) ? row : null;

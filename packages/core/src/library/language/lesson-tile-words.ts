@@ -6,6 +6,7 @@ import {
   listVoicedBankWords,
   normalizeWordKey,
 } from "../../player/contracts/build-word-bank-options";
+import { findManyReadWords, listReadTiles } from "./_utils/many-read-words";
 import { saveBankWords } from "./_utils/shared-vocabulary";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
@@ -23,7 +24,7 @@ async function readLesson(lessonId: string) {
       with: {
         sentences: {
           columns: { distractors: true, sentenceId: true },
-          with: { sentence: { columns: { sentence: true } } },
+          with: { sentence: { columns: { romanization: true, sentence: true } } },
         },
         steps: { columns: { content: true, kind: true, sentenceId: true } },
         words: { columns: {}, with: { word: { columns: { word: true } } } },
@@ -66,15 +67,19 @@ export async function saveLessonTileWords({
   const bankWordIds = await saveBankWords({
     organizationId: organization.id,
     provenance: lesson,
+    readTiles: listReadTiles({
+      language: targetLanguage,
+      lines: lesson.sentences.map(({ sentence: { romanization, sentence } }) => ({
+        line: sentence,
+        romanization,
+      })),
+      manyRead: await findManyReadWords({ targetLanguage }),
+    }),
     targetLanguage,
     texts: listVoicedBankWords({ sentences, steps: lesson.steps }).filter(
       (word) => !lessonWordKeys.has(toKey(word)),
     ),
   });
 
-  return listLessonSilentAudio({
-    sentenceIds: [],
-    targetLanguage,
-    wordIds: [...new Set(bankWordIds.values())],
-  });
+  return listLessonSilentAudio({ sentenceIds: [], targetLanguage, wordIds: bankWordIds });
 }

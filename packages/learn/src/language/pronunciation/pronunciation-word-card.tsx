@@ -52,7 +52,11 @@ export function useSentenceListen({
     speak({
       rate: next === "slow" ? SLOW_RATE : 1,
       segments: [
-        { audioUrl: sentence.audioUrl, text: sentence.pieces.map((piece) => piece.text).join("") },
+        {
+          audioUrl: sentence.audioUrl,
+          romanization: sentence.romanization,
+          text: sentence.pieces.map((piece) => piece.text).join(""),
+        },
       ],
     });
   };

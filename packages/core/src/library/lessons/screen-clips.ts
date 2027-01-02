@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, db, desc, matching, tables } from "@zoonk/db";
 import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script";
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
+import { findLineReadingKey } from "../language/_utils/many-read-words";
 import { replyContentSchema } from "../steps/contract/language-exercises";
 
 /** A screen whose lines every voice failed this many runs stays silent until a learner taps one. */
@@ -65,10 +66,10 @@ async function readOwedSteps(lessonId: string): Promise<OwedStepRow[]> {
   );
 }
 
-async function listSilentLines({
-  content,
-  lesson,
-}: OwedStepRow): Promise<{ language: string; text: string }[]> {
+/** `romanization` and its key only on a line whose spelling can be said more than one way. */
+type SilentLine = { language: string; readingKey?: string; romanization?: string; text: string };
+
+async function listSilentLines({ content, lesson }: OwedStepRow): Promise<SilentLine[]> {
   const { targetLanguage: language } = lesson;
   const parsed = replyContentSchema.safeParse(content);
 
@@ -78,18 +79,30 @@ async function listSilentLines({
     return [];
   }
 
-  const texts = inEveryScript({ language, text: latest.text });
-  const silent = await listUnvoicedTexts({ language, texts });
-  return silent.map((text) => ({ language, text }));
+  const { romanization, text: line } = latest;
+
+  const readingKey = romanization ? await findLineReadingKey({ language, line, romanization }) : "";
+
+  const texts = inEveryScript({ language, text: line });
+  const silent = await listUnvoicedTexts({ language, readingKey, texts });
+
+  return silent.map((text) => ({
+    language,
+    ...(readingKey && romanization ? { readingKey, romanization } : {}),
+    text,
+  }));
 }
 
 /** Internal workflow bridge: the lesson's screens that owe clips, and each line still silent once. */
 export async function findOwedLessonClips(
   lessonId: string,
-): Promise<{ lines: { language: string; text: string }[]; steps: OwedClipStep[] }> {
+): Promise<{ lines: SilentLine[]; steps: OwedClipStep[] }> {
   const steps = await readOwedSteps(lessonId);
   const silent = await Promise.all(steps.map((step) => listSilentLines(step)));
-  const lines = new Map(silent.flat().map((line) => [`${line.language}\n${line.text}`, line]));
+
+  const lines = new Map(
+    silent.flat().map((line) => [`${line.language}\n${line.readingKey}\n${line.text}`, line]),
+  );
 
   return {
     lines: [...lines.values()],

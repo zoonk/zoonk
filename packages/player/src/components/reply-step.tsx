@@ -29,21 +29,22 @@ type ThreadLine = ReturnType<typeof parseStepContent<"reply">>["thread"][number]
 function useLineAudio({
   arrived,
   language,
-  text,
+  line: { romanization, text },
 }: {
   arrived: boolean;
   language: string;
-  text: string;
+  line: ThreadLine;
 }): PromptAudio | null {
   const { cancel, isAvailable, speak, state } = useSpokenAudio(language);
   const playedRef = useRef(!arrived);
+  const segments = useMemo(() => [{ audioUrl: null, romanization, text }], [romanization, text]);
 
   useEffect(() => {
     if (arrived && isAvailable && !playedRef.current) {
       playedRef.current = true;
-      speak({ segments: [text] });
+      speak({ segments });
     }
-  }, [arrived, isAvailable, speak, text]);
+  }, [arrived, isAvailable, segments, speak]);
 
   const playing = state.status === "playing" || state.status === "loading";
 
@@ -54,8 +55,8 @@ function useLineAudio({
   return {
     failed: state.status === "failed",
     playing: playing ? "normal" : null,
-    toggle: () => (playing ? cancel() : speak({ segments: [text] })),
-    toggleSlow: () => speak({ rate: SLOW_RATE, segments: [text] }),
+    toggle: () => (playing ? cancel() : speak({ segments })),
+    toggleSlow: () => speak({ rate: SLOW_RATE, segments }),
   };
 }
 
@@ -84,7 +85,7 @@ function TheirLine({
   const t = useExtracted();
   const bubbleRef = useRef<HTMLDivElement>(null);
   const hugRef = useHugLines<HTMLDivElement>();
-  const audio = useLineAudio({ arrived, language, text: line.text });
+  const audio = useLineAudio({ arrived, language, line });
 
   return (
     <div
