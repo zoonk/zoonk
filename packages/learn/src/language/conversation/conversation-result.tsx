@@ -10,6 +10,7 @@ import {
   CollapsibleTrigger,
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { Stage, StageObject, StageTitle } from "../../_components/stage";
@@ -19,6 +20,7 @@ import { StepCard, StepTitle } from "../../_components/step-card";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { ItemLine } from "../../questions/item-text";
 import { type StoryBeat } from "../../session/story/story-beats";
+import { TaughtText } from "../taught-text";
 import { CallResultSteps } from "./call-result-steps";
 import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
@@ -38,8 +40,8 @@ function PronunciationTip({
     <ResultRow>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span>
-          <span className="font-medium" data-slot="list-row-title" lang={language}>
-            {item.word}
+          <span className="font-medium" data-slot="list-row-title">
+            <TaughtText language={language}>{item.word}</TaughtText>
           </span>{" "}
           <span className="text-muted-foreground font-mono text-xs">{item.respelling}</span>
         </span>
@@ -73,13 +75,17 @@ function BetterWay({
                 message: "You said",
               })}
             </span>
-            <span lang={language}>{keepSpacedMarks(improve.said)}</span>
+            <span>
+              <TaughtText language={language}>{keepSpacedMarks(improve.said)}</TaughtText>
+            </span>
           </span>
         </ResultRow>
         <ResultRow className="px-4">
           <span className="flex min-w-0 flex-col gap-1 wrap-anywhere">
             <span className="text-muted-foreground text-xs">{t("Better")}</span>
-            <strong lang={language}>{keepSpacedMarks(improve.better)}</strong>
+            <strong>
+              <TaughtText language={language}>{keepSpacedMarks(improve.better)}</TaughtText>
+            </strong>
           </span>
           <SpeakButton language={language} personal text={improve.better} />
         </ResultRow>
@@ -108,15 +114,16 @@ function CorrectionRow({
     <ResultRow className="py-0">
       <Collapsible defaultOpen={first} className="w-full min-w-0">
         <CollapsibleTrigger className="flex min-h-11 w-full items-center gap-3 py-2 text-left">
-          <span
-            className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere in-aria-expanded:hidden"
-            lang={language}
-          >
-            <span className="text-muted-foreground">{keepSpacedMarks(example.said)}</span>
-            <span className="font-medium">{keepSpacedMarks(example.better)}</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5 wrap-anywhere in-aria-expanded:hidden">
+            <span className="text-muted-foreground">
+              <TaughtText language={language}>{keepSpacedMarks(example.said)}</TaughtText>
+            </span>
+            <span className="font-medium">
+              <TaughtText language={language}>{keepSpacedMarks(example.better)}</TaughtText>
+            </span>
           </span>
           <span className="hidden min-w-0 flex-1 wrap-anywhere in-aria-expanded:block">
-            {keepSpacedMarks(why)}
+            {isolateRightToLeft(keepSpacedMarks(why))}
           </span>
           {occurrences.length > 1 && (
             <span className="text-muted-foreground tabular-nums">{`×${occurrences.length}`}</span>
@@ -166,8 +173,8 @@ function ReviewStep({
       )}
       {corrections.length === 0 && strength && (
         <ResultGroup id="strength" label={t("What went well")}>
-          <q className="font-medium" lang={language}>
-            {keepSpacedMarks(strength)}
+          <q className="font-medium">
+            <TaughtText language={language}>{keepSpacedMarks(strength)}</TaughtText>
           </q>
         </ResultGroup>
       )}

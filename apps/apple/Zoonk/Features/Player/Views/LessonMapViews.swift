@@ -312,7 +312,7 @@ private struct LessonMindMapIdea: View {
             .foregroundStyle(.faint)
 
           if let label = idea.label {
-            Text(label.keepingWordsWhole)
+            Text(label.keepingWordsWhole.isolatingRightToLeft)
               .typeStyle(.body.weight(.semibold))
               .foregroundStyle(Color(.foreground))
           }

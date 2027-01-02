@@ -5,6 +5,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
 import { DoneMark } from "../_components/status-mark";
+import { TaughtText } from "./taught-text";
 
 export function ChecklistRows({ className, ...props }: React.ComponentProps<"ul">) {
   return (
@@ -48,8 +49,8 @@ export function ChecklistRow({
       </LineMarker>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="font-medium">
-          <span data-slot="list-row-title" lang={lang}>
-            {children}
+          <span data-slot="list-row-title">
+            {lang ? <TaughtText language={lang}>{children}</TaughtText> : children}
           </span>
           <span className="sr-only">{done ? t(", done") : t(", not yet")}</span>
         </span>

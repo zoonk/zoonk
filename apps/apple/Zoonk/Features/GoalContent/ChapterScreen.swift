@@ -329,7 +329,8 @@ struct LessonSummaries: View {
 
         ForEach(summary.ideas, id: \.self) { idea in
           Text(
-            (try? AttributedString(markdown: idea)) ?? AttributedString(idea),
+            ((try? AttributedString(markdown: idea)) ?? AttributedString(idea))
+              .isolatingRightToLeft,
             legibility: legibilityWeight
           )
           .typeStyle(.note)

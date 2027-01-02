@@ -2,10 +2,11 @@
 
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
-import { segmentLearnerWords } from "@zoonk/utils/string";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
+import { segmentLearnerWords, stripWrappingQuotes } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
-import { useLessonPlayerConfig } from "../lesson/lesson-player-context";
 import { type PromptAudio, usePromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { ArrangeWordsInteraction } from "./arrange-words";
@@ -19,12 +20,13 @@ import { RomanizationText } from "./romanization-text";
  */
 function AudioPrompt({
   audio,
+  language,
   sentence,
 }: {
   audio: PromptAudio | null;
+  language: string;
   sentence: NonNullable<SerializedStep["sentence"]>;
 }) {
-  const { lesson } = useLessonPlayerConfig();
   const t = useExtracted();
 
   return (
@@ -33,7 +35,7 @@ function AudioPrompt({
       {audio && <PromptAudioControls audio={audio} />}
       {audio?.failed && (
         <SpeechFailedNote
-          language={lesson.targetLanguage ?? lesson.language}
+          language={language}
           limit={null}
           onRetry={audio.toggle}
           retryLabel={t("Play again")}
@@ -50,13 +52,25 @@ function AudioPrompt({
   );
 }
 
-function TextPrompt({ romanization, sentence }: { romanization: string | null; sentence: string }) {
+function TextPrompt({
+  language,
+  romanization,
+  sentence,
+}: {
+  language: string;
+  romanization: string | null;
+  sentence: string;
+}) {
   const t = useExtracted();
 
   return (
     <div className="flex flex-col gap-2">
       <p className="sr-only">{t("Translate")}</p>
-      <QuestionText>{sentence}</QuestionText>
+      <QuestionText>
+        <TaughtText language={language}>
+          {keepSpacedMarks(stripWrappingQuotes(sentence))}
+        </TaughtText>
+      </QuestionText>
       <RomanizationText>{romanization}</RomanizationText>
     </div>
   );
@@ -64,12 +78,15 @@ function TextPrompt({ romanization, sentence }: { romanization: string | null; s
 
 export function ListeningStep({
   isLocked,
+  language,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
   isLocked: boolean;
+  /** The language the sentence is heard or read in. */
+  language: string;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -92,9 +109,13 @@ export function ListeningStep({
       wordBankOptions={step.wordBankOptions}
     >
       {audio || step.sentence.readsItself ? (
-        <AudioPrompt audio={audio} sentence={step.sentence} />
+        <AudioPrompt audio={audio} language={language} sentence={step.sentence} />
       ) : (
-        <TextPrompt romanization={step.sentence.romanization} sentence={step.sentence.sentence} />
+        <TextPrompt
+          language={language}
+          romanization={step.sentence.romanization}
+          sentence={step.sentence.sentence}
+        />
       )}
     </ArrangeWordsInteraction>
   );

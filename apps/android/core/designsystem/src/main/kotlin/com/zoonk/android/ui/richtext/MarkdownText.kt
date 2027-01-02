@@ -566,7 +566,7 @@ private class InlineWriter(
 
     fun write(block: Node): SpokenText {
         block.children().forEach(::inline)
-        return SpokenText(builder.toAnnotatedString(), if (hasMath) spoken.toString() else null)
+        return SpokenText(isolateRightToLeft(builder.toAnnotatedString()), if (hasMath) spoken.toString() else null)
     }
 
     private fun append(text: String) {

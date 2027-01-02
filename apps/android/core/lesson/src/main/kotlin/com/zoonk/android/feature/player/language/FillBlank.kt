@@ -35,6 +35,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.WordBankScene
 import com.zoonk.android.ui.components.missDip
+import com.zoonk.android.ui.richtext.inLanguage
 
 private const val BLANK = "[BLANK]"
 
@@ -76,7 +77,7 @@ internal fun FillBlankView(
             templateRomanization(content.romanizations?.get(first), content.romanizations?.get(sentence))
         }
     val segments = remember(content.template) { content.template.split(BLANK) }
-    val style = targetStyle(language, MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold))
+    val style = inLanguage(MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), language)
 
     // After the app was closed in the background, the saved blanks come back but the player's answer doesn't.
     LaunchedEffect(Unit) {

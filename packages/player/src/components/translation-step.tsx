@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { useExtracted } from "next-intl";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { useOptionAudio } from "../use-word-audio";
@@ -18,10 +19,18 @@ import {
 import { QuestionText } from "./question-text";
 import { RomanizationText } from "./romanization-text";
 
-function TranslationOptionContent({ word }: { word: TranslationOption }) {
+function TranslationOptionContent({
+  language,
+  word,
+}: {
+  language: string;
+  word: TranslationOption;
+}) {
   return (
     <>
-      <PlayerChoiceSceneOptionText>{word.word}</PlayerChoiceSceneOptionText>
+      <TaughtText language={language}>
+        <PlayerChoiceSceneOptionText>{word.word}</PlayerChoiceSceneOptionText>
+      </TaughtText>
       {word.romanization && <br />}
       <RomanizationText>{word.romanization}</RomanizationText>
     </>
@@ -30,12 +39,14 @@ function TranslationOptionContent({ word }: { word: TranslationOption }) {
 
 export function TranslationStep({
   definesWords = false,
+  language,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
   definesWords?: boolean;
+  language: string;
   onSelectAnswer: (answer: SelectedAnswer) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -77,7 +88,7 @@ export function TranslationStep({
           pickedCorrect={result?.result.isCorrect}
           onSelect={handleSelect}
           options={options.map((word) => ({
-            content: <TranslationOptionContent word={word} />,
+            content: <TranslationOptionContent language={language} word={word} />,
             isCorrect: word.id === correctWord.id,
             key: word.id,
           }))}

@@ -366,7 +366,7 @@ struct LanguageUnitContent: View {
           Text(
             "Say \(pronunciation.count) words again", tableName: "Plan",
             comment: "Mispronounced words due to be said again today"),
-          description: Text(pronunciation.words.formatted(.list(type: .and)))
+          description: Text(pronunciation.words.formatted(.list(type: .and)).isolatingRightToLeft)
         ) {
           RowSymbol("waveform")
         }
@@ -393,7 +393,8 @@ struct LanguageUnitContent: View {
                     GrammarTipSteps(tip: steps, size: .row)
                   } else {
                     Text(
-                      (try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text),
+                      ((try? AttributedString(markdown: tip.text)) ?? AttributedString(tip.text))
+                        .isolatingRightToLeft,
                       legibility: legibilityWeight
                     )
                     .typeStyle(.body)

@@ -1,0 +1,87 @@
+[
+  {
+    "name": "whole line",
+    "pieces": [{ "apart": false, "text": "מה שלומך?" }],
+    "drawn": ["⟦מה שלומך?⟧"]
+  },
+  {
+    "name": "whole line that starts with a number",
+    "pieces": [{ "apart": false, "text": "3 ילדים" }],
+    "drawn": ["⟦3 ילדים⟧"]
+  },
+  { "name": "words alone", "pieces": [{ "apart": false, "text": "שלום" }], "drawn": ["שלום"] },
+  {
+    "name": "each line of a text",
+    "pieces": [{ "apart": false, "text": "אני מאיה\nמה שלומך?" }],
+    "drawn": ["אני מאיה\n⟦מה שלומך?⟧"]
+  },
+  {
+    "name": "a quote",
+    "pieces": [{ "apart": false, "text": "“אפשר לקבל עזרה?” pede apoio." }],
+    "drawn": ["“⟦אפשר לקבל עזרה?⟧” pede apoio."]
+  },
+  {
+    "name": "two quotes",
+    "pieces": [{ "apart": false, "text": "Diga “שלום!”, “תודה”." }],
+    "drawn": ["Diga “⟦שלום!⟧”, “⟦תודה⟧”."]
+  },
+  {
+    "name": "a quote with brackets",
+    "pieces": [{ "apart": false, "text": "Use “מה שלומך (לגבר)?” com ele" }],
+    "drawn": ["Use “⟦מה שלומך (לגבר)?⟧” com ele"]
+  },
+  {
+    "name": "the sentence's own mark",
+    "pieces": [{ "apart": false, "text": "Você sabe dizer שלום?" }],
+    "drawn": ["Você sabe dizer ⟦שלום⟧?"]
+  },
+  {
+    "name": "an acronym",
+    "pieces": [{ "apart": false, "text": "צה\"ל é o exército" }],
+    "drawn": ["⟦צה\"ל⟧ é o exército"]
+  },
+  {
+    "name": "Arabic",
+    "pieces": [{ "apart": false, "text": "Peça “قهوة من فضلك.”" }],
+    "drawn": ["Peça “⟦قهوة من فضلك.⟧”"]
+  },
+  {
+    "name": "bold words or code",
+    "pieces": [
+      { "apart": false, "text": "Para saber: " },
+      { "apart": true, "text": "מה שלומך?" },
+      { "apart": false, "text": ": Como vai?" }
+    ],
+    "drawn": ["Para saber: ", "⟦מה שלומך?⟧", ": Como vai?"]
+  },
+  {
+    "name": "bold words at the end",
+    "pieces": [
+      { "apart": false, "text": "Diga " },
+      { "apart": true, "text": "מה שלומך?" }
+    ],
+    "drawn": ["Diga ", "⟦מה שלומך?⟧"]
+  },
+  {
+    "name": "a phrase bold in part",
+    "pieces": [
+      { "apart": false, "text": "Diga " },
+      { "apart": true, "text": "מה" },
+      { "apart": false, "text": " שלומך a ela" }
+    ],
+    "drawn": ["Diga ", "⟦מה", " שלומך⟧ a ela"]
+  },
+  {
+    "name": "a line bold in part",
+    "pieces": [
+      { "apart": true, "text": "מה" },
+      { "apart": false, "text": " שלומך?" }
+    ],
+    "drawn": ["⟦מה", " שלומך?⟧"]
+  },
+  {
+    "name": "left-to-right text",
+    "pieces": [{ "apart": false, "text": "¿Cómo estás? “Bien!”" }],
+    "drawn": ["¿Cómo estás? “Bien!”"]
+  }
+]

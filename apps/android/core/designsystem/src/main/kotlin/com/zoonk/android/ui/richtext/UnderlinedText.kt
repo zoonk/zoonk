@@ -52,7 +52,12 @@ fun UnderlinedText(
     )
 }
 
+/** Text in the language being learned, read and spoken in that language and in its own direction. */
 fun inLanguage(
     style: TextStyle,
     language: String?,
-): TextStyle = if (language == null) style else style.copy(localeList = LocaleList(language), textDirection = TextDirection.Content)
+): TextStyle {
+    if (language == null) return style
+    val direction = if (isRightToLeft(language)) TextDirection.Rtl else TextDirection.Ltr
+    return style.copy(localeList = LocaleList(language), textDirection = direction)
+}

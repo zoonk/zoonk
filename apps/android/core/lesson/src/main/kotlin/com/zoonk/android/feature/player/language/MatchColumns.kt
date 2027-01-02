@@ -25,6 +25,7 @@ import com.zoonk.android.feature.questions.MatchSpot
 import com.zoonk.android.feature.questions.MatchWork
 import com.zoonk.android.feature.questions.rememberMatchBoardState
 import com.zoonk.android.ui.richtext.SpokenText
+import com.zoonk.android.ui.richtext.isolateRightToLeft
 
 /**
  * Main's `MatchColumnsStep`: the shared match board on the activity's panel, each pair checked as it's made. A right
@@ -81,7 +82,9 @@ internal fun MatchColumnsView(
 
     // The verdict names the first misses from the board's saved work, so a recreated screen still shows them.
     val showMisses = LocalBoardMisses.current
-    val misses = @Composable { MatchMisses(work.misses) { side, index -> SpokenText(AnnotatedString(words(MatchSpot(side, index)))) } }
+    val misses = @Composable {
+        MatchMisses(work.misses) { side, index -> SpokenText(AnnotatedString(isolateRightToLeft(words(MatchSpot(side, index))))) }
+    }
     LaunchedEffect(board.isComplete, showMisses) {
         if (board.isComplete) showMisses?.value = misses
     }
@@ -116,7 +119,7 @@ internal fun MatchColumnsView(
                 pair = work.pairNumber(spot),
                 label = board.label(spot, partner),
                 cue = work.cue,
-            ) { Text(words(spot)) }
+            ) { Text(isolateRightToLeft(words(spot))) }
         }
         ActivityCanvas {
             MatchBoard(

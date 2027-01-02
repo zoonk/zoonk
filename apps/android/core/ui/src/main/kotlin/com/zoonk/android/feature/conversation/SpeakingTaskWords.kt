@@ -10,6 +10,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.isolateIn
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.api.models.SpeakingPaperTask
 import kotlin.math.roundToLong
@@ -106,8 +107,10 @@ private val TASK_ACTIVITIES =
         "weighProposals" to R.string.conversation_activity_weigh_proposals,
     )
 
-/** Words in the language the learner studies, so TalkBack reads them in that language. */
+/** Words in the language the learner studies, so TalkBack reads them in that language and they run the way it's read. */
 fun inLanguage(
     text: String,
     language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(keepWordsWhole(text)) } }
+) = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = LocaleList(language))) { append(isolateIn(language, keepWordsWhole(text))) }
+}

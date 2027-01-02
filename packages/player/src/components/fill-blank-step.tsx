@@ -5,6 +5,7 @@ import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
@@ -114,6 +115,7 @@ function TemplateText({
   blanks,
   hasResult,
   isLocked,
+  language,
   onRemoveWord,
   template,
   titled,
@@ -122,6 +124,7 @@ function TemplateText({
   blanks: (string | null)[];
   hasResult: boolean;
   isLocked: boolean;
+  language: string;
   onRemoveWord: (blankIndex: number) => void;
   template: string;
   /** Under the screen's own question, the sentence is what the learner works on, not a second title. */
@@ -138,37 +141,42 @@ function TemplateText({
       data-slot="word-answer"
       heading={false}
     >
-      {segments.map((segment, index) => (
-        // oxlint-disable-next-line react/no-array-index-key -- The template's segments are fixed and can repeat, so their place is their identity.
-        <span key={`seg-${segment}-${index}`}>
-          {index === 0 ? segment : splitMarkAtStart(segment).rest}
+      <TaughtText language={language}>
+        {segments.map((segment, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- The template's segments are fixed and can repeat, so their place is their identity.
+          <span key={`seg-${segment}-${index}`}>
+            {index === 0 ? segment : splitMarkAtStart(segment).rest}
 
-          {index < segments.length - 1 && (
-            <span className="inline-flex max-w-full items-baseline">
-              <BlankSlot
-                index={index}
-                isLocked={isLocked}
-                onRemove={() => onRemoveWord(index)}
-                resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
-                word={blanks[index] ?? null}
-              />
-              {splitMarkAtStart(segments[index + 1] ?? "").mark}
-            </span>
-          )}
-        </span>
-      ))}
+            {index < segments.length - 1 && (
+              <span className="inline-flex max-w-full items-baseline">
+                <BlankSlot
+                  index={index}
+                  isLocked={isLocked}
+                  onRemove={() => onRemoveWord(index)}
+                  resultState={hasResult ? getBlankResultState(index, blanks, answers) : null}
+                  word={blanks[index] ?? null}
+                />
+                {splitMarkAtStart(segments[index + 1] ?? "").mark}
+              </span>
+            )}
+          </span>
+        ))}
+      </TaughtText>
     </QuestionTitle>
   );
 }
 
 export function FillBlankStep({
   isLocked,
+  language,
   onSelectAnswer,
   result,
   selectedAnswer,
   step,
 }: {
   isLocked: boolean;
+  /** The language the sentence and its words are written in. */
+  language: string;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
@@ -233,6 +241,7 @@ export function FillBlankStep({
               blanks={blanks.map((tile) => tile?.word ?? null)}
               hasResult={hasResult}
               isLocked={isLocked}
+              language={language}
               titled={Boolean(content.question)}
               onRemoveWord={handleRemoveWord}
               template={content.template}
@@ -246,6 +255,7 @@ export function FillBlankStep({
           fillsAnswer={blanks.filter((tile) => tile === null).length <= 1}
           placed={blanks}
           disabled={isLocked}
+          language={language}
           onPlace={handlePlaceWord}
           options={step.fillBlankOptions}
         />
