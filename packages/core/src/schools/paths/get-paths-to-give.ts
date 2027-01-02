@@ -25,7 +25,7 @@ type Planned = {
 /** Null for a student whose grade nobody writes for. */
 function findReaders({
   classSubjectId,
-  needs: { subjects, teachingLanguage },
+  needs: { subjects },
   student: { age, gradeKey },
 }: {
   classSubjectId: string;
@@ -38,10 +38,9 @@ function findReaders({
     ? {
         age,
         askedItemIds: subject.askedItemIds,
-        curriculum: subject.curricula[gradeKey] ?? null,
+        followed: subject.followed[gradeKey] ?? null,
         givenLessonIds: subject.givenLessonIds,
         gradeKey,
-        language: teachingLanguage,
         ownLessonIds: subject.ownLessonIds,
       }
     : null;
@@ -171,6 +170,7 @@ async function findPaths({
 
   const library = await loadStops({
     goalIds: needs.goals.map(({ skillId }) => skillId),
+    language: needs.teachingLanguage,
     otherIds: needs.needs.map(({ skillId }) => skillId),
     readers,
   });

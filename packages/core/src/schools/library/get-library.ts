@@ -275,10 +275,9 @@ export async function getLibraryPage({
 
   const { asked, schoolId, tracks } = school;
 
-  const [found, plans, shared, tasks, made] = await Promise.all([
+  const [found, plans, tasks, made] = await Promise.all([
     readLibraryItem({ itemId, schoolId }),
     listItemPlans(itemId),
-    listItemLessons(itemId),
     listItemTasks(itemId),
     askSchool(listOwnLessons, { schoolId }),
   ]);
@@ -305,11 +304,14 @@ export async function getLibraryPage({
   const plan = pickPlan({ age, language, plans });
   const task = pickPlan({ age, language, plans: tasks });
 
-  const own = await listWrittenLessons(
-    made.data.lessons
-      .filter((lesson) => lesson.itemId === itemId)
-      .flatMap((lesson) => toLessonId(lesson) ?? []),
-  );
+  const [own, shared] = await Promise.all([
+    listWrittenLessons(
+      made.data.lessons
+        .filter((lesson) => lesson.itemId === itemId)
+        .flatMap((lesson) => toLessonId(lesson) ?? []),
+    ),
+    listItemLessons({ itemId, language }),
+  ]);
 
   const isAsked = tracks
     .flatMap((one) => one.planned)

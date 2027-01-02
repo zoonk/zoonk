@@ -8,8 +8,17 @@ import {
 } from "../../library/lessons/list-written-lessons";
 import { readSharedLibrary } from "../access/shared-library";
 
-/** The lessons a reviewer said teach this item, in teaching order: each is ready in its own time. */
-export async function listItemLessons(itemId: string): Promise<WrittenLesson[]> {
+/**
+ * The lessons a reviewer said teach this item to whoever is taught in a language, in teaching order: each is ready in
+ * its own time. Schools that teach in different languages share the item.
+ */
+export async function listItemLessons({
+  itemId,
+  language,
+}: {
+  itemId: string;
+  language: string;
+}): Promise<WrittenLesson[]> {
   "use cache";
   cacheLife("catalog");
   cacheTag(SCHOOL_LIBRARY_CACHE_TAG);
@@ -21,7 +30,7 @@ export async function listItemLessons(itemId: string): Promise<WrittenLesson[]> 
     }),
   );
 
-  return listWrittenLessons(await sortByTeaching(links.map(({ lessonId }) => lessonId)));
+  return listWrittenLessons(await sortByTeaching(links.map(({ lessonId }) => lessonId)), language);
 }
 
 /** The skills behind an item. */

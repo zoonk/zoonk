@@ -1,5 +1,6 @@
 import "server-only";
 import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
+import { listNearest } from "../library/skill-codes";
 import { isOldEnough, listStagesFor } from "../work/old-enough";
 import { pickPractice } from "../work/pick-practice";
 import { pickStage } from "../work/practice-to-give";
@@ -7,23 +8,22 @@ import { type PathReaders, type StopsLibrary, type TopicRow } from "./load-stops
 import { type FoundStop, type PathGoal } from "./path-contract";
 import { FEWEST_QUESTIONS, type WantedStop } from "./plan-path";
 
-/** The topics that ask a skill of these students: their own grade's, or the nearest grade's before it. */
+/** The topics that ask a skill of these students. */
 function listTopics({
   library: { topics },
-  readers: { curriculum, gradeKey },
+  readers: { followed },
   skillId,
 }: {
   library: StopsLibrary;
   readers: PathReaders;
   skillId: string;
 }): TopicRow[] {
-  const all = (topics.get(curriculum ?? "") ?? []).filter(({ skillIds }) =>
-    skillIds.includes(skillId),
-  );
+  const all = topics.get(followed?.framework ?? "") ?? [];
 
-  const inGrade = all.filter(({ gradeKeys }) => gradeKeys.includes(gradeKey));
-  // A curriculum lists its grades in order, so the last one is the nearest that came before.
-  return inGrade.length > 0 ? inGrade : all.slice(-1);
+  return listNearest({
+    grades: followed?.grades ?? [],
+    items: all.filter(({ skillIds }) => skillIds.includes(skillId)),
+  });
 }
 
 export function showGoal({

@@ -12,6 +12,7 @@ import { listItemSkills } from "../library/item-lessons";
 import { defineSchoolTask } from "../phone/define-school-task";
 import { getCourseUnits } from "../student/get-my-day";
 import { getPlan } from "../teaching/get-plan";
+import { getTeachingLanguage } from "../teaching/teaching-days";
 import { seeCardTest } from "../tests/see-card-test";
 import { FIRST_VERSION, type GivenQuestion } from "../work/assignment-content";
 import { makeVersion } from "../work/make-version";
@@ -247,8 +248,13 @@ export async function getRoom({
       const age = isHeardAt(youngest) ? null : youngest;
       const topics = await listTopicsNow(room);
 
+      const language = getTeachingLanguage(room.languages);
+
       const lessonIds = [
-        ...new Set([...(await listLessonsNow(room)), ...(await listTopicLessons(topics))]),
+        ...new Set([
+          ...(await listLessonsNow(room)),
+          ...(await listTopicLessons({ language, topics })),
+        ]),
       ];
 
       const [names, pictures, all] = await Promise.all([

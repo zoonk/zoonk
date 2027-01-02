@@ -64,7 +64,7 @@ describe("fixing what schools get", () => {
     );
 
     const readLessons = async () => {
-      const lessons = await listItemLessons(itemId);
+      const lessons = await listItemLessons({ itemId, language: "en" });
       return lessons.map((one) => one.id);
     };
 

@@ -347,7 +347,9 @@ describe("content schools need", () => {
       "lessons",
     ]);
 
-    await expect(listItemLessons(itemId)).resolves.toMatchObject([{ id: lesson.id }]);
+    await expect(listItemLessons({ itemId, language: "en" })).resolves.toMatchObject([
+      { id: lesson.id },
+    ]);
 
     const rows = await readRows([itemId]);
     await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });

@@ -85,7 +85,7 @@ async function findCandidates({
   topic: FoundTopic;
 }): Promise<TopicLesson[]> {
   const [ofItem, alike] = await Promise.all([
-    itemId ? listItemLessons(itemId) : [],
+    itemId ? listItemLessons({ itemId, language }) : [],
     findTopicLessonIds({ country, language, names: [name, title], stage }),
   ]);
 

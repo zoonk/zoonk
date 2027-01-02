@@ -195,7 +195,7 @@ async function beginQuestions({
       stage === "firstReaders"
         ? await findHeardLesson({
             lessonIds: asked.itemId
-              ? (await listItemLessons(asked.itemId)).map(({ id }) => id)
+              ? (await listItemLessons({ itemId: asked.itemId, language })).map(({ id }) => id)
               : [],
             skillId,
           })

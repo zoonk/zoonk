@@ -39,10 +39,18 @@ export async function listTopicsNow({
   });
 }
 
-/** The lessons somebody wrote about the topics a class is at. */
-export async function listTopicLessons(topics: readonly ListedItem[]): Promise<string[]> {
+/** The lessons somebody wrote about the topics a class is at, in the language it's taught in. */
+export async function listTopicLessons({
+  language,
+  topics,
+}: {
+  language: string;
+  topics: readonly ListedItem[];
+}): Promise<string[]> {
   const lessons = await Promise.all(
-    topics.slice(0, MOST_WITH_LESSONS).map(({ id }) => listItemLessons(id)),
+    topics
+      .slice(0, MOST_WITH_LESSONS)
+      .map(({ id: itemId }) => listItemLessons({ itemId, language })),
   );
 
   return lessons.flat().map(({ id }) => id);

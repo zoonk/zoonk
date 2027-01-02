@@ -12,6 +12,7 @@ import { listSkillLessons } from "../../library/skills/list-skill-lessons";
 import { type ItemState, readContentState } from "../content/content-state";
 import { listItemsOfSkills } from "../library/exam-lists";
 import { listItemLessons } from "../library/item-lessons";
+import { type Followed } from "../library/skill-codes";
 import { pictureSkills } from "../library/skill-pictures";
 import { pickStage } from "../work/old-enough";
 
@@ -22,10 +23,9 @@ const MOST_BEFORE = 3;
 export type PathReaders = {
   age: number;
   askedItemIds: readonly string[];
-  curriculum: string | null;
+  followed: Followed;
   gradeKey: string;
   givenLessonIds: readonly string[];
-  language: string;
   ownLessonIds: readonly string[];
 };
 
@@ -48,33 +48,33 @@ async function loadTopics({
   return new Map(found);
 }
 
-/** How far the lessons of each topic are, for each language and age asked for. */
+/** How far the lessons of each topic are in a language, for each age asked for. */
 async function loadStates({
   itemIds,
+  language,
   readers,
 }: {
   itemIds: string[];
+  language: string;
   readers: readonly PathReaders[];
 }): Promise<(itemId: string, asked: PathReaders) => ItemState["lessons"]> {
-  const keyOf = ({ age, language }: PathReaders) => `${language}:${pickStage(age) ?? ""}`;
-  const kinds = new Map(readers.map((one) => [keyOf(one), one]));
+  const stages = new Set(readers.map(({ age }) => pickStage(age)));
 
   const states = new Map(
     await Promise.all(
-      [...kinds].map(async ([key, { age, language }]) => {
-        const stage = pickStage(age);
-
-        return [
-          key,
-          stage === undefined
-            ? new Map<string, ItemState>()
-            : await readContentState({ itemIds, language, stage }),
-        ] as const;
-      }),
+      [...stages].map(
+        async (stage) =>
+          [
+            stage,
+            stage === undefined
+              ? new Map<string, ItemState>()
+              : await readContentState({ itemIds, language, stage }),
+          ] as const,
+      ),
     ),
   );
 
-  return (itemId, asked) => states.get(keyOf(asked))?.get(itemId)?.lessons ?? "none";
+  return (itemId, { age }) => states.get(pickStage(age))?.get(itemId)?.lessons ?? "none";
 }
 
 /** What each skill is built on, in the order somebody said it. */
@@ -96,10 +96,13 @@ async function loadBefore(skillIds: readonly string[]): Promise<Map<string, stri
 /** Everything the library has on what some students would work on, read once for all of them. */
 export async function loadStops({
   goalIds,
+  language,
   otherIds,
   readers,
 }: {
   goalIds: readonly string[];
+  /** What they're all taught in. */
+  language: string;
   /** Skills that only need a name and a picture, as what else could be a goal. */
   otherIds: readonly string[];
   readers: readonly PathReaders[];
@@ -107,7 +110,7 @@ export async function loadStops({
   const before = await loadBefore(toIdKey(goalIds));
   const skillIds = toIdKey([...goalIds, ...[...before.values()].flat()]);
   const namedIds = toIdKey([...skillIds, ...otherIds]);
-  const curricula = toIdKey(readers.map(({ curriculum }) => curriculum));
+  const curricula = toIdKey(readers.map(({ followed }) => followed?.framework));
   const ownLessonIds = toIdKey(readers.flatMap((one) => one.ownLessonIds));
 
   const [questions, links, ownLinks, topics, names, pictures] = await Promise.all([
@@ -124,8 +127,10 @@ export async function loadStops({
   const itemIds = toIdKey([...topics.values()].flat().map(({ id }) => id));
 
   const [topicLessons, stateOf] = await Promise.all([
-    Promise.all(itemIds.map(async (id) => [id, await listItemLessons(id)] as const)),
-    loadStates({ itemIds, readers }),
+    Promise.all(
+      itemIds.map(async (itemId) => [itemId, await listItemLessons({ itemId, language })] as const),
+    ),
+    loadStates({ itemIds, language, readers }),
   ]);
 
   const lessonsOfTopic = new Map(topicLessons);

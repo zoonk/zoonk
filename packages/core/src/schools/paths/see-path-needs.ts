@@ -7,6 +7,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { findFollowed } from "../classes/find-followed";
 import { nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
+import { followedSchema, toFollowed } from "../library/skill-codes";
 import { localizedSchema } from "../places/place-schema";
 import { SKILL_LEVELS } from "../skills/skill-level";
 import { getTeachingLanguage } from "../teaching/teaching-days";
@@ -56,8 +57,8 @@ const pathNeedsSchema = z.object({
     z.object({
       /** Official items whose lessons somebody at this school asked for. */
       askedItemIds: z.array(z.string()),
-      /** By grade, the curriculum it follows. */
-      curricula: z.record(z.string(), z.string().nullable()),
+      /** By grade, what it follows. */
+      followed: z.record(z.string(), followedSchema),
       /** Lessons somebody in this class was given. */
       givenLessonIds: z.array(z.string()),
       id: z.string(),
@@ -209,10 +210,14 @@ export const seePathNeeds = defineSchoolRead({
           askedItemIds: own.flatMap(({ isShared, itemId, lessonId }) =>
             isShared && !lessonId && itemId ? [itemId] : [],
           ),
-          curricula: Object.fromEntries(
+          followed: Object.fromEntries(
             schoolClass.gradeKeys.map((gradeKey) => [
               gradeKey,
-              findFollowed({ gradeKey, rules, subject }),
+              toFollowed({
+                curriculum: findFollowed({ gradeKey, rules, subject }),
+                gradeKey,
+                rules,
+              }),
             ]),
           ),
           givenLessonIds: lessonsGiven.flatMap(({ classSubjectId, lessonId }) =>
