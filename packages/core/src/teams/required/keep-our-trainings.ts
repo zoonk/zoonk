@@ -230,16 +230,20 @@ async function listMissing(
   });
 }
 
-/** For a write that can't wait for the day's round. */
+/** For a write that can't wait for the day's round. It answers how many languages it added. */
 export async function nameLawCourses(
   tx: TransactionClient,
   { cardIds, organizationId }: { cardIds: readonly string[]; organizationId: string },
-): Promise<void> {
+): Promise<number> {
   const cards = lawCourses.filter(({ id }) => cardIds.includes(id));
+  const missing = await listMissing(tx, { cards, organizationId });
+  let outlined = 0;
 
-  await inTurn(await listMissing(tx, { cards, organizationId }), (outline) =>
-    keepOutline(tx, outline),
-  );
+  await inTurn(missing, async (outline) => {
+    outlined += await keepOutline(tx, outline);
+  });
+
+  return outlined;
 }
 
 export type KeptTrainings = { opened: number; outlined: number };

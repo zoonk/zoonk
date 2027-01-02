@@ -127,7 +127,7 @@ export async function runLaw(
 
   await write(true);
   await write(false);
-  await settleWritten(next.courseId);
+  await settleWritten(next.requestId);
 
   const training = await systemDb(db, job.organizationId).query.teamsTrainings.findFirst({
     where: { id: job.trainingId },
