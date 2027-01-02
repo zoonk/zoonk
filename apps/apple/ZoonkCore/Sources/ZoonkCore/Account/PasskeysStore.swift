@@ -119,15 +119,7 @@ public final class PasskeysStore {
       return .codeNeeded
     }
 
-    let responseJson: String?
-
-    do {
-      responseJson = try await prompt.sign(requestJson: requestJson, onlyIfHere: false)
-    } catch .guidedAccess {
-      return .failed(.guidedAccess)
-    } catch {
-      responseJson = nil
-    }
+    let responseJson = try? await prompt.sign(requestJson: requestJson, onlyIfHere: false)
 
     guard session.authenticatedSession == owner else {
       return .dropped
