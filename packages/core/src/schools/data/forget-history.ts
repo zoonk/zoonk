@@ -17,7 +17,7 @@ async function changeHistory(
 
 /**
  * Nobody held is who it's about or who did it, or is in what it says of many at once, which names each by their own id
- * or by their place in a class.
+ * or by their place in a class. An answer to a message names only the copy it answers, so that's asked who it's about.
  */
 const isNobodyHeld = (heldIds: string[]) => sql`
   NOT COALESCE(person_id = ANY(${sql.param(heldIds)}::uuid[]), false)
@@ -28,6 +28,13 @@ const isNobodyHeld = (heldIds: string[]) => sql`
       UNION ALL SELECT id FROM enrollments WHERE person_id = ANY(${sql.param(heldIds)}::uuid[])
     ) AS held
     WHERE position(held.id::text IN before::text) > 0 OR position(held.id::text IN after::text) > 0
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM message_deliveries AS delivery
+    WHERE delivery.id = target_id AND (
+      delivery.person_id = ANY(${sql.param(heldIds)}::uuid[])
+      OR delivery.child_ids && ${sql.param(heldIds)}::uuid[]
+    )
   )`;
 
 type Which = Deleting & {

@@ -695,6 +695,63 @@ describe("records whose time is over", () => {
     );
   });
 
+  it("stay where a family answered a whole class about somebody held", async () => {
+    const { personId, schoolId } = world.home;
+    const [somebodyElse = ""] = world.others.classmate.ids;
+
+    const copies = await workInSchool(schoolId, async ({ db: database }) => {
+      const { deliveries } = await send(database, {
+        copies: [
+          { childIds: [personId], personId: world.staffId("homeroom") },
+          { childIds: [somebodyElse], personId: world.staffId("principal") },
+        ],
+        createdAt: DAY,
+        language: "en",
+        words: "Can they come?",
+      });
+
+      // Each changed its mind, so what it said first is only here.
+      await database
+        .insert(tables.schoolHistories)
+        .values(
+          deliveries.map(({ id }) => ({
+            action: "change" as const,
+            actorName: "Maya",
+            actorRole: "family",
+            after: { choice: "no", words: null },
+            area: "messages",
+            before: { choice: "yes", words: null },
+            capability: "answerMessage",
+            createdAt: DAY,
+            targetId: id,
+          })),
+        );
+
+      return deliveries;
+    });
+
+    await expect(
+      world.as("principal", () => changeSchool(holdRecords, hold(personId))),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await forgetOldRecords({ now: YEARS_LATER, schoolId });
+    await forgetOldHistory({ before: YEARS_LATER, now: YEARS_LATER, schoolId });
+
+    await expect(
+      workInSchool(schoolId, ({ db: database }) =>
+        database.query.schoolHistories.findMany({
+          columns: { before: true, targetId: true },
+          where: { capability: "answerMessage" },
+        }),
+      ),
+    ).resolves.toStrictEqual([
+      {
+        before: { choice: "yes", words: null },
+        targetId: copies?.find(({ childIds }) => childIds.includes(personId))?.id,
+      },
+    ]);
+  });
+
   it("are forgotten when a family asks, once the child left, and again on a restored backup", async () => {
     const { enrollmentId, personId, schoolId } = world.home;
     keepFiles(await writeLife(world.home, "CHILDWORD"));
