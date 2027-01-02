@@ -175,7 +175,6 @@ export function FillBlankStep({
   step,
 }: {
   isLocked: boolean;
-  /** The language the sentence and its words are written in. */
   language: string;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;

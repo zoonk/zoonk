@@ -85,7 +85,6 @@ export function ListeningStep({
   step,
 }: {
   isLocked: boolean;
-  /** The language the sentence is heard or read in. */
   language: string;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
