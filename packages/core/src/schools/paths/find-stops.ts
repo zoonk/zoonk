@@ -1,4 +1,5 @@
 import "server-only";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type WrittenLesson } from "../../library/lessons/list-written-lessons";
 import { listNearest } from "../library/skill-codes";
 import { isOldEnough, listStagesFor } from "../work/old-enough";
@@ -173,7 +174,7 @@ function findPracticeStop({
   };
 }
 
-/** What each activity would be made of, leaving out a lesson nobody can have. */
+/** What each activity would be made of, leaving out a lesson nobody can have, or that teaches two of these at once. */
 export function findStops({
   answered,
   library,
@@ -193,9 +194,11 @@ export function findStops({
 
   const besideLessonIds = [...lessons.values()].flatMap((stop) => stop?.lessonId ?? []);
 
-  return wanted.flatMap(({ kind, skillId }) =>
+  const stops = wanted.flatMap(({ kind, skillId }) =>
     kind === "lesson"
       ? (lessons.get(skillId) ?? [])
       : [findPracticeStop({ answered, besideLessonIds, library, readers, skillId })],
   );
+
+  return uniqueBy(stops, ({ key }) => key);
 }

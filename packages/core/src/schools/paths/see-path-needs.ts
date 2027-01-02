@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "@zoonk/db";
+import { ContentStage } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
@@ -34,6 +35,8 @@ const needSchema = z.object({
   skillId: z.string(),
 });
 
+const askedLessonSchema = z.object({ itemId: z.string(), stage: z.enum(ContentStage).nullable() });
+
 const pathNeedsSchema = z.object({
   /** The bank's questions each of them already answered on what they need. */
   answered: z.array(z.object({ itemId: z.string(), personId: z.string() })),
@@ -55,8 +58,8 @@ const pathNeedsSchema = z.object({
   ),
   subjects: z.array(
     z.object({
-      /** Official items whose lessons somebody at this school asked for. */
-      askedItemIds: z.array(z.string()),
+      /** Official items whose lessons somebody at this school asked for, and the readers each is for. */
+      asked: z.array(askedLessonSchema),
       /** By grade, what it follows. */
       followed: z.record(z.string(), followedSchema),
       /** Lessons somebody in this class was given. */
@@ -177,7 +180,14 @@ export const seePathNeeds = defineSchoolRead({
     });
 
     const ownLessons = await db.query.ownLessons.findMany({
-      columns: { id: true, isShared: true, itemId: true, lessonId: true, subjectKey: true },
+      columns: {
+        id: true,
+        isShared: true,
+        itemId: true,
+        lessonId: true,
+        stage: true,
+        subjectKey: true,
+      },
       where: {
         gradeKey: { in: schoolClass.gradeKeys },
         subjectKey: { in: subjects.map(({ subjectKey }) => subjectKey) },
@@ -207,8 +217,8 @@ export const seePathNeeds = defineSchoolRead({
         const own = ownLessons.filter(({ subjectKey }) => subjectKey === key);
 
         return {
-          askedItemIds: own.flatMap(({ isShared, itemId, lessonId }) =>
-            isShared && !lessonId && itemId ? [itemId] : [],
+          asked: own.flatMap(({ isShared, itemId, lessonId, stage }) =>
+            isShared && !lessonId && itemId ? [{ itemId, stage }] : [],
           ),
           followed: Object.fromEntries(
             schoolClass.gradeKeys.map((gradeKey) => [

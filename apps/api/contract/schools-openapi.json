@@ -13256,7 +13256,7 @@
                   "type": "string"
                 },
                 "itemIds": {
-                  "maxItems": 12,
+                  "maxItems": 60,
                   "type": "array",
                   "items": {
                     "type": "string",
@@ -13265,7 +13265,7 @@
                   }
                 },
                 "skillIds": {
-                  "maxItems": 12,
+                  "maxItems": 60,
                   "type": "array",
                   "items": {
                     "type": "string",

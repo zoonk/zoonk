@@ -5,6 +5,7 @@ import { type SchoolAnswer, withData } from "../access/school-answer";
 import { waitsForPlan } from "../content/get-item-wait";
 import { getQuestionStates } from "../library/questions-making";
 import { defineSchoolTask } from "../phone/define-school-task";
+import { pickStage } from "../work/old-enough";
 import { findStops, showGoal } from "./find-stops";
 import { type PathReaders, type StopsLibrary, loadStops } from "./load-stops";
 import { type FoundStop, type PathRow, type PathsToGive, pathsToGiveSchema } from "./path-contract";
@@ -37,7 +38,10 @@ function findReaders({
   return subject && age !== null
     ? {
         age,
-        askedItemIds: subject.askedItemIds,
+        // The same topic's lesson for readers of another age is no lesson of theirs.
+        askedItemIds: subject.asked.flatMap(({ itemId, stage }) =>
+          stage === pickStage(age) ? [itemId] : [],
+        ),
         followed: subject.followed[gradeKey] ?? null,
         givenLessonIds: subject.givenLessonIds,
         gradeKey,
