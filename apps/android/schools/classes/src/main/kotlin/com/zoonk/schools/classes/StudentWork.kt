@@ -106,7 +106,7 @@ internal fun StudentSkills(
                         SectionHeader(subject.name.readName(language, learning.languages))
                     }
                 }
-                FirstRows(subject.skills, MOST_SKILLS, mark = 20.dp) { skill ->
+                FirstRows(subject.skills, MOST_SKILLS) { skill ->
                     ListRow(
                         headline = { ItemLine(skill.name, style = MaterialTheme.typography.bodyLarge) },
                         onClick = if (subject.mayOpen) ({ onOpen(skill) }) else null,

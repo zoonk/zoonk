@@ -76,8 +76,8 @@ export function StudentPath({
       aria-label={goal.name}
       className="bg-success/15 flex flex-col gap-4 rounded-2xl p-4 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="pt-1.5 text-lg leading-6 font-semibold tracking-tight wrap-anywhere">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg leading-6 font-semibold tracking-tight wrap-anywhere">
           {goal.name}
         </h2>
         {mayChange && <ChangePath path={path} skillId={addSkillId} student={student} />}

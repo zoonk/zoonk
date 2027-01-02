@@ -128,8 +128,6 @@ fun <T> FirstCards(
 fun <T> FirstRows(
     rows: List<T>,
     most: Int = 5,
-    /** How wide the rows' marks are. */
-    mark: Dp = 44.dp,
     row: @Composable (T) -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -138,13 +136,14 @@ fun <T> FirstRows(
         for (index in 0 until count) row(rows[index])
         if (count < rows.size) {
             ListRow(
-                headline = { Text(stringResource(R.string.school_look_more, rows.size - count)) },
-                onClick = { expanded = true },
-                leading = {
-                    Box(Modifier.size(mark), contentAlignment = Alignment.Center) {
-                        MoreArt(minOf(mark, 32.dp), MaterialTheme.colorScheme.surfaceContainerHigh)
-                    }
+                headline = {
+                    Text(
+                        stringResource(R.string.school_look_more, rows.size - count),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 },
+                headlineStyle = MaterialTheme.typography.bodyLarge,
+                onClick = { expanded = true },
                 chevron = false,
             )
         }

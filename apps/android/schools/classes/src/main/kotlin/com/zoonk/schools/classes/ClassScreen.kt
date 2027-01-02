@@ -106,8 +106,8 @@ internal fun ClassScreen(
         state,
         onBack = { navigator.back() },
         actions = {
-            if (seen != null) {
-                if (!students && seen.may.seeAttendance && (taken != null || moment?.asksAttendance != true)) {
+            if (seen != null && !students) {
+                if (seen.may.seeAttendance && (taken != null || moment?.asksAttendance != true)) {
                     HereChip(taken) { navigator.open(AttendancePage(seen.id, roll?.day?.toString(), roll?.slot)) }
                 }
                 ClassMenu(seen, taken != null, navigator)

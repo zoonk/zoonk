@@ -14,13 +14,12 @@ struct StudentPathCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      AccessibilityStack(alignment: .top, spacing: 12) {
+      AccessibilityStack(spacing: 12) {
         Text(withSigns: path.goal.name)
           .typeStyle(.stepHeading)
           .wholeWords(path.goal.name, in: .stepHeading)
           .accessibilityAddTraits(.isHeader)
           .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.top, 4)
         if path.mayChange {
           Button(action: change) {
             Text(
