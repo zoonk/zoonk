@@ -10,7 +10,6 @@ import { readClassInYear } from "../day/read-class";
 import { toInstant } from "../day/school-time";
 import { type Followed, toFollowed } from "../library/skill-codes";
 import { findCurrentTerm, getTermSpan } from "../marks/term-days";
-import { listRecords } from "../people/person-ids";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { type YearRules } from "../places/year-schema";
@@ -93,8 +92,6 @@ async function listAskedSkills({
   from: Date;
   personIds: string[];
 }): Promise<ClassTerm["skills"]> {
-  const records = await listRecords(db, personIds);
-
   const { rows } = await db.execute<ClassTerm["skills"][number]>(sql`
     SELECT DISTINCT given.class_subject_id AS "classSubjectId", own.skill_id AS "skillId"
     FROM assignments given CROSS JOIN LATERAL (
@@ -103,7 +100,7 @@ async function listAskedSkills({
         AND answer.round = 1 AND answer.verdict IN ('right', 'wrong')
         AND answer.answered_at >= ${from}::timestamp
         AND (${after}::timestamp IS NULL OR answer.answered_at < ${after}::timestamp)
-        AND answer.person_id = ANY (${sql.param(records.map(({ id }) => id))}::uuid[])
+        AND answer.person_id = ANY (${sql.param(personIds)}::uuid[])
     ) own
     WHERE given.class_subject_id = ANY (${sql.param(classSubjectIds)}::uuid[])`);
 

@@ -1,4 +1,5 @@
 import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { addIsoDays, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
@@ -6,9 +7,9 @@ import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { holdYears } from "../years/saved-year";
 import {
+  type Place,
   endPlaces,
   holdPeople,
-  holdPerson,
   holdPlaces,
   isEnrollmentUsed,
   restoreEnd,
@@ -34,8 +35,45 @@ async function areRightsApart(db: SchoolsDb, childIds: readonly string[]): Promi
 }
 
 /**
- * Two records turn out to be one person. Each keeps its own history, and this one's page shows both. The
- * other's classes end today, so no roll expects them twice.
+ * Ends the other record's classes where the one that's kept has its own, so from today nobody expects them twice. What was
+ * written there today, on its first day, keeps that day.
+ */
+async function endDoubles({
+  db,
+  now,
+  own,
+  theirs,
+  today,
+}: {
+  db: SchoolsDb;
+  now: Date;
+  own: readonly Place[];
+  theirs: readonly Place[];
+  today: Date;
+}): Promise<void> {
+  const doubles = theirs.filter((place) =>
+    own.some((one) =>
+      one.kind === "main" && place.kind === "main"
+        ? one.schoolClass.year.id === place.schoolClass.year.id
+        : one.classId === place.classId,
+    ),
+  );
+
+  const dayBefore = parseIsoDay(addIsoDays({ day: toIsoDay(today), days: -1 }));
+
+  for (const place of doubles) {
+    // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
+    const hasToday = place.startsOn >= today && (await isEnrollmentUsed(db, place.id));
+
+    // oxlint-disable-next-line no-await-in-loop -- The same connection.
+    await endPlaces({ day: hasToday ? today : dayBefore, db, now, places: [place], why: "joined" });
+  }
+}
+
+/**
+ * Two records turn out to be one person. Every class the other had is this one's, with what was done in it, so whatever
+ * reads a student's work, marks or days finds all of it. What's about the person stays on its own record, which
+ * `listPersonIds` finds.
  */
 export const joinPeople = defineSchoolChange({
   alsoChanges,
@@ -73,29 +111,16 @@ export const joinPeople = defineSchoolChange({
     }
 
     const today = getSchoolDay({ now, timeZone: school.timeZone });
-    const own = await holdPlaces({ day: today, db, kind: "main", personId });
+    const own = await holdPlaces({ day: today, db, personId });
     const theirs = await holdPlaces({ day: today, db, personId: otherId });
-    const has = new Set(own.map(({ schoolClass }) => schoolClass.year.id));
 
-    await endPlaces({ day: today, db, now, places: theirs, why: "joined" });
+    await endDoubles({ db, now, own, theirs, today });
 
-    // In a year where only the other record had a class, that class is theirs now.
-    const rows = theirs
-      .filter(({ kind, schoolClass }) => kind === "main" && !has.has(schoolClass.year.id))
-      .map(({ classId, endsOn, gradeKey, number, startsOn, whyEnded }) => ({
-        classId,
-        createdAt: now,
-        endsOn,
-        gradeKey,
-        number,
-        personId,
-        startsOn: today > startsOn ? today : startsOn,
-        whyEnded,
-      }));
-
-    if (rows.length > 0) {
-      await db.insert(tables.enrollments).values(rows);
-    }
+    const moved = await db
+      .update(tables.enrollments)
+      .set({ personId })
+      .where(eq(tables.enrollments.personId, otherId))
+      .returning({ id: tables.enrollments.id });
 
     foundRow(
       await db
@@ -112,35 +137,21 @@ export const joinPeople = defineSchoolChange({
 
     return {
       after: { mergedIntoId: personId, otherId },
-      before: { mergedIntoId: null, otherId, places: theirs.map((place) => toEnd(place)) },
+      before: {
+        mergedIntoId: null,
+        moved: moved.map(({ id }) => id),
+        otherId,
+        places: theirs.map((place) => toEnd(place)),
+      },
       output: {},
     };
   },
   target: ({ personId }) => ({ person: personId }),
 });
 
-/** The class the join itself gave, at that very moment, unless something was written there since. */
-async function takeBackLent(
-  db: SchoolsDb,
-  lent: { classId: string; createdAt: Date; personId: string },
-): Promise<void> {
-  const row = await db.query.enrollments.findFirst({
-    where: { ...lent, createdAt: { eq: lent.createdAt } },
-  });
+const joinSchema = z.object({ moved: z.array(uuidSchema()), places: endsSchema });
 
-  if (row && !(await isEnrollmentUsed(db, row.id))) {
-    foundRow(
-      await db
-        .delete(tables.enrollments)
-        .where(eq(tables.enrollments.id, row.id))
-        .returning({ id: tables.enrollments.id }),
-    );
-  }
-}
-
-const joinSchema = z.object({ places: endsSchema });
-
-/** How the other record's classes were when the two were joined, a last day somebody had said too. */
+/** The other record's classes, and how they were when the two were joined, a last day somebody had said too. */
 async function readJoin(
   db: SchoolsDb,
   { otherId, personId }: { otherId: string; personId: string },
@@ -154,7 +165,7 @@ async function readJoin(
     },
   });
 
-  return joinSchema.safeParse(row?.before).data ?? { places: [] };
+  return joinSchema.safeParse(row?.before).data ?? { moved: [], places: [] };
 }
 
 /** They were two people after all: the other gets its record and its classes back. */
@@ -181,9 +192,14 @@ export const splitPeople = defineSchoolChange({
       return refuse("notFound");
     }
 
-    await holdPerson(db, personId);
+    await holdPeople(db, [personId, otherId]);
 
-    const { places } = await readJoin(db, { otherId, personId });
+    const { moved, places } = await readJoin(db, { otherId, personId });
+
+    await db
+      .update(tables.enrollments)
+      .set({ personId: otherId })
+      .where(matching.enrollments({ id: { in: moved }, personId }));
 
     const ended = await db.query.enrollments.findMany({
       where: { personId: otherId, whyEnded: "joined" },
@@ -192,7 +208,7 @@ export const splitPeople = defineSchoolChange({
 
     const states = await holdYears(db, [...new Set(ended.map((row) => row.schoolClass.year.id))]);
 
-    for (const { classId, id, schoolClass, updatedAt } of ended) {
+    for (const { id, schoolClass } of ended) {
       const state = states.get(schoolClass.year.id);
       const was = places.find((place) => place.id === id);
       // A draft's places have its last day until it opens, and nothing else ends without a reason.
@@ -200,9 +216,6 @@ export const splitPeople = defineSchoolChange({
 
       if (state !== "closed") {
         // oxlint-disable-next-line no-await-in-loop -- One transaction has one connection.
-        await takeBackLent(db, { classId, createdAt: updatedAt, personId });
-
-        // oxlint-disable-next-line no-await-in-loop -- The same connection.
         await restoreEnd(db, {
           endsOn: was?.whyEnded && was.endsOn ? new Date(was.endsOn) : usual,
           id,

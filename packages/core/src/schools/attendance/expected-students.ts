@@ -98,7 +98,5 @@ export async function listClassmates({
     name: nameOf({ ...person, number }),
     number,
     personId: person.id,
-    /** The record they're kept under, when this one was joined to another. */
-    wholeId: person.mergedIntoId ?? person.id,
   }));
 }

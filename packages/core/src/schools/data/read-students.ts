@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
+import { compareStays } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { unseal } from "../access/seal";
 import { workInSchool } from "../access/work-in-school";
@@ -58,6 +59,12 @@ export type StudentRecord = {
   }[];
 };
 
+/** What's about a person and no class of theirs, which a record joined to theirs keeps. */
+const ABOUT_THEM = {
+  adults: { with: { adult: { with: { contacts: true } } } },
+  notes: true,
+} as const;
+
 function readBatch(
   db: SchoolsDb,
   { after, asked }: { after: string | null; asked: StudentsAsked },
@@ -72,11 +79,7 @@ function readBatch(
       schoolId,
       ...(personId ? { id: personId } : after && { id: { gt: after } }),
     },
-    with: {
-      adults: { with: { adult: { with: { contacts: true } } } },
-      merged: { columns: { id: true } },
-      notes: { orderBy: { happenedOn: "desc" } },
-    },
+    with: { ...ABOUT_THEM, merged: { columns: { id: true }, with: ABOUT_THEM } },
   });
 }
 
@@ -181,13 +184,17 @@ function toYear({
 
 /** The last class of each year answers for all of that year's marks, and an extra one for its own. */
 function answersForYear(row: EnrolledRow, enrollments: readonly EnrolledRow[]): boolean {
-  const same = enrollments.find(
-    ({ classId, endsOn, kind, personId, schoolClass, startsOn }) =>
-      personId === row.personId &&
-      (endsOn === null || endsOn >= startsOn) &&
-      kind === row.kind &&
-      (kind === "main" ? schoolClass.year.id === row.schoolClass.year.id : classId === row.classId),
-  );
+  const same = enrollments
+    .toSorted(compareStays)
+    .findLast(
+      ({ classId, endsOn, kind, personId, schoolClass, startsOn }) =>
+        personId === row.personId &&
+        (endsOn === null || endsOn >= startsOn) &&
+        kind === row.kind &&
+        (kind === "main"
+          ? schoolClass.year.id === row.schoolClass.year.id
+          : classId === row.classId),
+    );
 
   return same?.id === row.id;
 }
@@ -242,23 +249,29 @@ function toRecord({
   person: Person;
   years: Awaited<ReturnType<typeof readYears>>;
 }): StudentRecord {
-  const ids = new Set([person.id, ...person.merged.map(({ id }) => id)]);
+  const records = [person, ...person.merged];
+  const ids = new Set(records.map(({ id }) => id));
+  const links = records.flatMap(({ adults }) => adults);
 
   return {
     // One adult's phone, or that there is one, isn't the other's to have.
     adults: isForFamily
       ? []
-      : person.adults.map(({ adult, relation }) => ({
-          contacts: adult.contacts.map(({ address }) => address),
-          name: getFullName(adult),
-          relation,
-        })),
+      : [...new Map(links.map((link) => [link.adultId, link])).values()].map(
+          ({ adult, relation }) => ({
+            contacts: adult.contacts.map(({ address }) => address),
+            name: getFullName(adult),
+            relation,
+          }),
+        ),
     birthDate: person.birthDate && toIsoDay(person.birthDate),
     homeAddress: !isForFamily && person.homeAddress ? unseal(person.homeAddress) : null,
     id: person.id,
     name: getFullName(person),
-    notes: person.notes
+    notes: records
+      .flatMap(({ notes }) => notes)
       .filter(({ familySees }) => familySees || !isForFamily)
+      .toSorted((a, b) => b.happenedOn.getTime() - a.happenedOn.getTime())
       .map(({ happenedOn, kind, words }) => ({
         kind,
         on: toIsoDay(happenedOn),

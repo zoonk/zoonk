@@ -1,7 +1,7 @@
 import "server-only";
 import { type Filter, asc, sql } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
-import { getSchoolDay } from "../access/school-day";
+import { compareStays, getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { readClassInYear } from "../day/read-class";
 import { NOT_ON_A_PATH } from "../paths/path-shape";
@@ -21,10 +21,9 @@ export type BookAsked = {
   school: Pick<SchoolFacts, "id" | "place" | "settings" | "timeZone">;
 };
 
-/** Every place someone has had in a class, unless they left before day one. */
-function readPlaces(db: SchoolsDb, where: Filter<"enrollments">) {
-  return db.query.enrollments.findMany({
-    orderBy: { startsOn: "asc" },
+/** Every place someone has had in a class, the last one last, unless they left before day one. */
+async function readPlaces(db: SchoolsDb, where: Filter<"enrollments">) {
+  const places = await db.query.enrollments.findMany({
     where: {
       ...where,
       OR: [
@@ -34,6 +33,8 @@ function readPlaces(db: SchoolsDb, where: Filter<"enrollments">) {
     },
     with: { person: true, schoolClass: { columns: {}, with: { subjects: true } } },
   });
+
+  return places.toSorted(compareStays);
 }
 
 export type Place = Awaited<ReturnType<typeof readPlaces>>[number];
@@ -122,9 +123,7 @@ async function readYearPlaces({ classId, db }: Pick<BookAsked, "classId" | "db">
 
   const others = elsewhere.filter(({ personId }) => !inExtra.has(personId));
 
-  const every = [...places, ...others].toSorted(
-    (a, b) => a.startsOn.getTime() - b.startsOn.getTime(),
-  );
+  const every = [...places, ...others].toSorted(compareStays);
 
   return { others, places, placesOf: Map.groupBy(every, ({ personId }) => personId) };
 }

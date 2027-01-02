@@ -1213,7 +1213,13 @@ describe("moving language classes from Duolingo", () => {
       client.query.schoolImports.findFirst({ where: { id: importId } }).then(foundRow),
     );
 
-    expect(JSON.stringify(openContent(stored.content))).not.toMatch(/discardme|5352|1h 00m/u);
+    const kept = openContent(stored.content).duolingo ?? [];
+
+    expect(new Set(kept.flatMap((line) => Object.keys(line)))).toStrictEqual(
+      new Set(["account", "language", "line", "name", "room"]),
+    );
+
+    expect(JSON.stringify(kept)).not.toMatch(/discardme|5352|1h 00m/u);
     expect(saved).toMatchObject({ data: { classes: 4, people: 6 }, status: "ready" });
 
     await expect(readLanguageClasses(schoolId)).resolves.toStrictEqual(

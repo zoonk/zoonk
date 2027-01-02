@@ -45,20 +45,21 @@ export function whereDone(runOut: readonly string[]): SQL {
 }
 
 /**
- * When a student ended a piece of work, for a query that picks or sorts assignments by it. Null while `findWorkState`
- * would say they haven't: of a test only the latest try counts, and of anything else the one they ended last stands
- * while they have another go by themselves. `runOut` comes from `listRunOut`.
+ * When a student ended a piece of work in any of their places in its class, for a query that picks or sorts assignments
+ * by it. Null while `findWorkState` would say they haven't: of a test only the latest try counts, and of anything else
+ * the one they ended last stands while they have another go by themselves. `runOut` comes from `listRunOut`.
  */
 export function whenDone({
   assignment: { id, kind },
-  enrollmentId,
+  enrollmentIds,
   runOut,
 }: {
   assignment: Pick<typeof tables.assignments, "id" | "kind">;
-  enrollmentId: string;
+  enrollmentIds: readonly string[];
   runOut: readonly string[];
 }): SQL<Date | null> {
-  const own = sql`work.assignment_id = ${id} AND work.enrollment_id = ${enrollmentId}::uuid`;
+  const own = sql`work.assignment_id = ${id}
+    AND work.enrollment_id = ANY (${sql.param([...enrollmentIds])}::uuid[])`;
 
   return sql`(
     SELECT COALESCE(ended.finished_at, ended.updated_at, latest.finished_at, latest.updated_at)

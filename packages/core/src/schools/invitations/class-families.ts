@@ -83,7 +83,11 @@ export const seeClassFamilies = defineSchoolRead({
       where: await readInClassNow({ classId, db, now, school }),
     });
 
-    const adults = await listAdults({ childIds: students.map(({ wholeId }) => wholeId), db, now });
+    const adults = await listAdults({
+      childIds: students.map(({ personId }) => personId),
+      db,
+      now,
+    });
 
     const out = [
       ...new Map(adults.filter(({ isIn }) => !isIn).map(({ adult }) => [adult.id, adult])).values(),
@@ -97,9 +101,9 @@ export const seeClassFamilies = defineSchoolRead({
 
     const handedOver = await listHandedOver(db, out);
 
-    return students.map(({ name, wholeId }) => ({
+    return students.map(({ name, personId }) => ({
       adults: adults
-        .filter(({ childId }) => childId === wholeId)
+        .filter(({ childId }) => childId === personId)
         .map(({ adult, isIn, relation }) => ({
           goesHome: !handedOver.has(adult.id),
           hasContact: adult.contacts.some(({ stoppedAt }) => stoppedAt === null),
@@ -112,7 +116,7 @@ export const seeClassFamilies = defineSchoolRead({
           until: untilOf.get(adult.id)?.toISOString() ?? null,
         })),
       name: name.full,
-      personId: wholeId,
+      personId,
     }));
   },
   target: ({ classId }) => ({ class: classId }),

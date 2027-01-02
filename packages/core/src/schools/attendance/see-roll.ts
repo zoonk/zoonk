@@ -157,7 +157,7 @@ export const seeRoll = defineSchoolRead({
         classId,
         day: date,
         db,
-        personIds: students.map(({ wholeId }) => wholeId),
+        personIds: students.map(({ personId }) => personId),
         rules,
         slot: slot?.slot ?? 1,
         timeZone: school.timeZone,
@@ -193,7 +193,7 @@ export const seeRoll = defineSchoolRead({
       slot: slot && toSlot(slot),
       slots: slots.map((one) => toSlot(one)),
       students: students.map((student) => {
-        const { code, found, told } = startOf(student.wholeId);
+        const { code, found, told } = startOf(student.personId);
 
         return {
           ...student,

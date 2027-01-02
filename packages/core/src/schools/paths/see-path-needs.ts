@@ -9,7 +9,6 @@ import { findFollowed } from "../classes/find-followed";
 import { nameCourses } from "../classes/name-courses";
 import { shownNameSchema } from "../day/see-class";
 import { followedSchema, toFollowed } from "../library/skill-codes";
-import { readOwners } from "../people/person-ids";
 import { localizedSchema } from "../places/place-schema";
 import { SKILL_LEVELS } from "../skills/skill-level";
 import { getTeachingLanguage } from "../teaching/teaching-days";
@@ -86,18 +85,14 @@ async function listAnswered({
   personIds: readonly string[];
   skillIds: readonly string[];
 }) {
-  if (personIds.length === 0 || skillIds.length === 0) {
-    return [];
-  }
-
-  const { ids, toOwner } = await readOwners(db, personIds);
-
-  const { rows } = await db.execute<{ itemId: string; personId: string }>(sql`
-    SELECT DISTINCT person_id AS "personId", item_id AS "itemId" FROM work_answers
-    WHERE person_id = ANY(${sql.param(ids)}::uuid[])
-      AND skill_id = ANY(${sql.param([...skillIds])}::uuid[]) AND item_id IS NOT NULL`);
-
-  return rows.map((row) => toOwner(row));
+  return personIds.length === 0 || skillIds.length === 0
+    ? []
+    : (
+        await db.execute<{ itemId: string; personId: string }>(sql`
+      SELECT DISTINCT person_id AS "personId", item_id AS "itemId" FROM work_answers
+      WHERE person_id = ANY(${sql.param([...personIds])}::uuid[])
+        AND skill_id = ANY(${sql.param([...skillIds])}::uuid[]) AND item_id IS NOT NULL`)
+      ).rows;
 }
 
 /** What a skill somebody picked is for each of these students, in the subject that asked them about it last. */

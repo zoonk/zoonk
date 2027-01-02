@@ -92,15 +92,15 @@ async function readUntold({
   students: Awaited<ReturnType<typeof listClassmates>>;
 }): Promise<{ reasons: RollMark[]; uncounted: Set<string> }> {
   const { timeZone } = school;
-  const personIds = students.map(({ wholeId }) => wholeId);
+  const personIds = students.map(({ personId }) => personId);
   const startOf = await readStarts({ classId, day, db, personIds, rules, slot, timeZone });
   const shown = new Set(seen.students);
 
   const wasMarked = new Set(seen.marks.map(({ enrollmentId }) => enrollmentId));
   const marked = new Map(mine.map(({ code, enrollmentId }) => [enrollmentId, code]));
 
-  const starts = students.flatMap(({ enrollmentId, wholeId }) => {
-    const { code } = startOf(wholeId);
+  const starts = students.flatMap(({ enrollmentId, personId }) => {
+    const { code } = startOf(personId);
     return code && !wasMarked.has(enrollmentId) ? [{ code, enrollmentId }] : [];
   });
 

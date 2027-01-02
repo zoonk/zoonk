@@ -102,6 +102,16 @@ export function openOn({
 
 type Stay = Pick<Enrollment, "endsOn" | "startsOn">;
 
+const toEndTime = ({ endsOn }: Stay) => endsOn?.getTime() ?? Number.MAX_SAFE_INTEGER;
+
+/**
+ * Somebody's places in order, the one that ends last at the end. Whoever left and came back has one after the other, and a
+ * record joined to theirs can leave two at once, where the one that goes on is theirs.
+ */
+export function compareStays(a: Stay, b: Stay): number {
+  return toEndTime(a) - toEndTime(b) || a.startsOn.getTime() - b.startsOn.getTime();
+}
+
 /**
  * Of the places `openOn` finds of one person, the one they're in: next year's is open from when an office opens it,
  * weeks before this one ends. On holidays it's still last year's, whose marks and days are what there is to see.

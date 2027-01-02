@@ -123,7 +123,8 @@ const RIGHT_ANSWERS = {
 
 type Reading = {
   db: SchoolsDb;
-  enrollmentId: string;
+  /** Every place they had in the class: somebody who left and came back has two. */
+  enrollmentIds: readonly string[];
   now: Date;
   subjects: StudentReach["subjects"];
   teaches: boolean;
@@ -133,22 +134,23 @@ type Reading = {
 /** The newest pieces they ended, by id. Nothing of one that's left out is read. */
 async function listNewestDone({
   db,
-  enrollmentId,
+  enrollmentIds,
   now,
   subjects,
-}: Pick<Reading, "db" | "enrollmentId" | "now" | "subjects">): Promise<string[]> {
-  const runOut = await listRunOut({ db, now, where: { works: { enrollmentId } } });
+}: Pick<Reading, "db" | "enrollmentIds" | "now" | "subjects">): Promise<string[]> {
+  const theirs = { enrollmentId: { in: [...enrollmentIds] } };
+  const runOut = await listRunOut({ db, now, where: { works: theirs } });
   const { assignments } = tables;
 
   const isTheirs = matching.assignments({
     ...IS_WORK,
     classSubjectId: { in: subjects.map(({ id }) => id) },
-    works: { enrollmentId },
+    works: theirs,
   });
 
   const { rows } = await db.execute<{ id: string }>(sql`
     SELECT id FROM (
-      SELECT ${assignments.id}, ${whenDone({ assignment: assignments, enrollmentId, runOut })} AS at
+      SELECT ${assignments.id}, ${whenDone({ assignment: assignments, enrollmentIds, runOut })} AS at
       FROM ${assignments} WHERE ${isTheirs}
     ) done
     WHERE at IS NOT NULL ORDER BY at DESC, id DESC LIMIT ${MOST_DONE}`);
@@ -158,13 +160,13 @@ async function listNewestDone({
 
 async function listDone({
   db,
-  enrollmentId,
+  enrollmentIds,
   now,
   subjects,
   teaches,
   timeZone,
 }: Reading): Promise<DoneWork[]> {
-  const ids = await listNewestDone({ db, enrollmentId, now, subjects });
+  const ids = await listNewestDone({ db, enrollmentIds, now, subjects });
 
   const given = await db.query.assignments.findMany({
     columns: { content: false },
@@ -175,7 +177,7 @@ async function listDone({
         ...WORK_STATE_FIELDS,
         columns: { ...WORK_STATE_FIELDS.columns, finishedAt: true, updatedAt: true, variant: true },
         extras: { ...WORK_STATE_FIELDS.extras, ...RIGHT_ANSWERS },
-        where: { enrollmentId },
+        where: { enrollmentId: { in: [...enrollmentIds] } },
       },
     },
   });
@@ -265,6 +267,7 @@ export const seeStudentWork = defineSchoolRead({
 
     const { classId, id: enrollmentId, schoolClass } = place;
     const { timeZone } = school;
+    const stays = await db.query.enrollments.findMany({ where: { classId, personId } });
 
     const { subjects } = await readStudentReach({ actor, classId, db, may, now, personId, school });
 
@@ -290,7 +293,14 @@ export const seeStudentWork = defineSchoolRead({
 
     return {
       classId,
-      done: await listDone({ db, enrollmentId, now, subjects, teaches, timeZone }),
+      done: await listDone({
+        db,
+        enrollmentIds: stays.map(({ id }) => id),
+        now,
+        subjects,
+        teaches,
+        timeZone,
+      }),
       paths: shown.map(({ answerIds, classSubjectId, finishedAt, goalSkillId, id, stops }) => ({
         classSubjectId,
         goal: { id: goalSkillId, name: "" },

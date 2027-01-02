@@ -1,5 +1,4 @@
 import "server-only";
-import { eq, matching, tables } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay, openOn, pickPlacesNow } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
@@ -11,27 +10,12 @@ export async function listStudentPlaces(
   db: SchoolsDb,
   { now, school }: Asked,
 ): Promise<{ classId: string; gradeKey: string; personId: string }[]> {
-  const { enrollments, schoolPeople } = tables;
+  const places = await db.query.enrollments.findMany({
+    columns: { classId: true, endsOn: true, gradeKey: true, personId: true, startsOn: true },
+    where: { AND: [openOn({ now, schools: [school] })], kind: "main" },
+  });
 
-  const places = await db
-    .select({
-      classId: enrollments.classId,
-      endsOn: enrollments.endsOn,
-      gradeKey: enrollments.gradeKey,
-      mergedIntoId: schoolPeople.mergedIntoId,
-      personId: enrollments.personId,
-      startsOn: enrollments.startsOn,
-    })
-    .from(enrollments)
-    .innerJoin(schoolPeople, eq(schoolPeople.id, enrollments.personId))
-    .where(matching.enrollments({ AND: [openOn({ now, schools: [school] })], kind: "main" }));
-
-  const theirs = places.map(({ mergedIntoId, ...place }) => ({
-    ...place,
-    personId: mergedIntoId ?? place.personId,
-  }));
-
-  return pickPlacesNow(theirs, getSchoolDay({ now, timeZone: school.timeZone }));
+  return pickPlacesNow(places, getSchoolDay({ now, timeZone: school.timeZone }));
 }
 
 /** Who studies at a school on a day, each once. */
