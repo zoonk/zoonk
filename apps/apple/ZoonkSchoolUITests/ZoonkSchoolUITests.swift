@@ -61,7 +61,7 @@ struct ZoonkSchoolUITests {
     #expect(app.staticTexts["Birch Middle School"].firstMatch.waitForExistence(timeout: 30))
     #expect(app.buttons["See the school"].exists)
     let test = NSPredicate(format: "label CONTAINS %@", "3 of 7 classes")
-    #expect(app.buttons.matching(test).firstMatch.exists)
+    #expect(app.links.matching(test).firstMatch.exists)
     look("town-1-schools")
 
     try pick("Alder Elementary")
