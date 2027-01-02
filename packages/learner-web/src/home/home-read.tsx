@@ -15,7 +15,7 @@ export function HomeReadProvider({ children, ...read }: HomeRead & { children: R
   return <HomeReadContext value={read}>{children}</HomeReadContext>;
 }
 
-/** The browser can keep a read from before the plan was built beside a page from after it. */
+/** The browser can keep a read from before the plan was built, or of another goal, beside a newer page. */
 function HomeReadAgain() {
   const router = useRouter();
   const refresh = useEffectEvent(() => router.refresh());
@@ -27,11 +27,14 @@ function HomeReadAgain() {
   return <HomeShell />;
 }
 
-export function HomeFromRead(props: Pick<HomeProps, "banner" | "picked">) {
+export function HomeFromRead({
+  goalId,
+  ...props
+}: Pick<HomeProps, "banner" | "picked"> & { goalId: string }) {
   const read = use(HomeReadContext);
 
-  return read ? (
-    <LazyHomeClient {...read} {...props} key={read.data.learn.goal.id} />
+  return read?.data.learn.goal.id === goalId ? (
+    <LazyHomeClient {...read} {...props} key={goalId} />
   ) : (
     <HomeReadAgain />
   );

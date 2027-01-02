@@ -249,14 +249,12 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
   if (admission.status === "admitted") {
-    const picked = await loadPickedStage({
-      goalId: admission.goalId,
-      stageId: readStageParam(query),
-    });
+    const { goalId } = admission;
+    const picked = await loadPickedStage({ goalId, stageId: readStageParam(query) });
 
     return (
       <Suspense fallback={<HomeShell />}>
-        <HomeFromRead banner={reminder} picked={picked} />
+        <HomeFromRead banner={reminder} goalId={goalId} picked={picked} />
       </Suspense>
     );
   }
