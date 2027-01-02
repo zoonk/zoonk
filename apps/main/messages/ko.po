@@ -4103,9 +4103,9 @@ msgid "Conversation practice"
 msgstr "대화 연습"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.HRRpR1"
-msgid "Watch it move, then move it yourself"
-msgstr "움직임을 보고 직접 움직여 보기"
+msgctxt "marketing.aQPxil"
+msgid "See how it works, then try it yourself"
+msgstr "작동 방식을 살펴보고 직접 해보기"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tfYhLX"
@@ -4595,15 +4595,15 @@ msgid "practice public speaking"
 msgstr "대중 앞에서 말하기 연습"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.pMvkyL"
-msgid "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
-msgstr "움직이는 그림으로 원리를 보고 직접 움직여 보세요. 내 기타나 피아노를 연주하고, 발표를 연습하고, 이야기를 쓰거나 대화를 나눠 보세요. 무료로 시작해 보세요."
+msgctxt "marketing.WNQYdO"
+msgid "See how something works, then try it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
+msgstr "작동 방식을 살펴본 다음 직접 해 보세요. 기타나 피아노를 연주하고, 사람들 앞에서 말하는 연습을 하고, 이야기를 쓰거나 대화를 나눠 보세요. 무료로 시작하세요."
 
-#. Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.
+#. Under the Hands-on practice page's headline “Try it yourself”, over an interactive drawing from a lesson on tides.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.uw3ksD"
-msgid "Lessons show you how things work, then let you move them. Start with the tides."
-msgstr "레슨에서 원리를 보고 직접 움직여 보세요. 밀물과 썰물부터 시작해요."
+msgctxt "marketing.Pglxgj"
+msgid "Each lesson shows you how something works, then you practice it. Start with the tides."
+msgstr "레슨마다 작동 원리를 배우고 직접 연습해요. 먼저 조석 현상부터 살펴보세요."
 
 #. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4622,9 +4622,9 @@ msgid "What if I get stuck?"
 msgstr "막히면 어떻게 하죠?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.eKJsS7"
-msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
-msgstr "대부분의 레슨은 누르고 움직이는 그림 하나로 한 가지를 가르쳐요. 직접 해 봐야만 배울 수 있는 것은 레슨에서 악기를 연주하고, 코드를 쓰고, 글을 쓰거나 소리 내어 말하며 배워요."
+msgctxt "marketing.lTiSxs"
+msgid "Most lessons teach one idea with an interactive drawing. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "대부분의 레슨에서는 인터랙티브 그림으로 한 가지 개념을 배워요. 직접 해 봐야 배울 수 있는 것도 있어요. 그런 레슨에서는 악기를 연주하고, 코드를 작성하고, 글을 쓰거나 소리 내어 말해요."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.t5EJF8"
@@ -4779,11 +4779,11 @@ msgctxt "marketing.ZkbR0m"
 msgid "From soccer <em>to physics.</em>"
 msgstr "축구부터 <em>물리학까지.</em>"
 
-#. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
+#. On the Hands-on practice page, over drawings from lessons on many subjects.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.A5ypM6"
-msgid "In a lesson, each idea has its own drawing for you to press and move."
-msgstr "레슨에서는 개념마다 눌러서 움직일 수 있는 그림이 있어요."
+msgctxt "marketing.rUCT6H"
+msgid "In a lesson, each idea has its own interactive drawing."
+msgstr "레슨에서는 각 개념을 보여 주는 인터랙티브 그림을 볼 수 있어요."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

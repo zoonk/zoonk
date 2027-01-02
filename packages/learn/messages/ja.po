@@ -5123,9 +5123,9 @@ msgid "Earn a certificate"
 msgstr "証明書を手に入れる"
 
 #: src/how-it-works/beats.ts
-msgctxt "AkS7Mn"
-msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
-msgstr "動画は見るだけですが、レッスンでは物を動かしたり、問題に答えたり、自分で試したりできます。"
+msgctxt "bKM2FI"
+msgid "With videos, you only watch. In our lessons, you answer questions and practice as you go."
+msgstr "動画では見るだけです。レッスンでは、問題に答えながら練習できます。"
 
 #: src/how-it-works/beats.ts
 msgctxt "Jn3edD"
@@ -5163,11 +5163,11 @@ msgctxt "cNSoTH"
 msgid "Get a mind map of each chapter"
 msgstr "各章のマインドマップを見る"
 
-#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
+#. Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.
 #: src/how-it-works/beats.ts
-msgctxt "q6IFW1"
-msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
-msgstr "サブスクリプションに登録すると、試験の科目と時間制限付きで模試に取り組めます。その後、何を復習すればよいか確認できます。"
+msgctxt "FIsf7e"
+msgid "Practice your exam’s subjects with a timer. Then see what to study again."
+msgstr "試験の科目を時間を計りながら練習できます。その後、復習する内容を確認できます。"
 
 #: src/how-it-works/beats.ts
 msgctxt "BkWef3"

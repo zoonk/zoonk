@@ -4103,9 +4103,9 @@ msgid "Conversation practice"
 msgstr "Pratique de la conversation"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.HRRpR1"
-msgid "Watch it move, then move it yourself"
-msgstr "Regarde-le bouger, puis bouge-le toi-même"
+msgctxt "marketing.aQPxil"
+msgid "See how it works, then try it yourself"
+msgstr "Vois comment ça marche, puis essaie par toi-même"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tfYhLX"
@@ -4595,15 +4595,15 @@ msgid "practice public speaking"
 msgstr "m’exercer à la prise de parole en public"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.pMvkyL"
-msgid "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
-msgstr "Vois comment les choses fonctionnent sur un dessin qui bouge, puis bouge-le toi-même. Joue sur ta propre guitare ou ton piano, entraîne-toi à parler en public, écris une histoire ou discute. Commence gratuitement."
+msgctxt "marketing.WNQYdO"
+msgid "See how something works, then try it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
+msgstr "Vois comment ça marche, puis essaie par toi-même. Joue de ta guitare ou de ton piano, entraîne-toi à parler en public, écris une histoire ou discute. Commence gratuitement."
 
-#. Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.
+#. Under the Hands-on practice page's headline “Try it yourself”, over an interactive drawing from a lesson on tides.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.uw3ksD"
-msgid "Lessons show you how things work, then let you move them. Start with the tides."
-msgstr "Les leçons te montrent comment les choses fonctionnent, puis c’est toi qui les bouges. Commence par les marées."
+msgctxt "marketing.Pglxgj"
+msgid "Each lesson shows you how something works, then you practice it. Start with the tides."
+msgstr "Chaque leçon t’explique comment ça marche, puis tu t’entraînes. Commence par les marées."
 
 #. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4622,9 +4622,9 @@ msgid "What if I get stuck?"
 msgstr "Et si je bloque ?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.eKJsS7"
-msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
-msgstr "La plupart des leçons enseignent une idée sur un dessin que tu lances et que tu bouges. Certaines choses ne s’apprennent qu’en les faisant : dans ces leçons, tu joues d’un instrument, tu écris du code ou un texte, ou tu parles à voix haute."
+msgctxt "marketing.lTiSxs"
+msgid "Most lessons teach one idea with an interactive drawing. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "La plupart des leçons expliquent une idée à l’aide d’un dessin interactif. Certaines choses s’apprennent seulement en les pratiquant : dans ces leçons, tu joues d’un instrument, écris du code, rédiges un texte ou parles à voix haute."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.t5EJF8"
@@ -4779,11 +4779,11 @@ msgctxt "marketing.ZkbR0m"
 msgid "From soccer <em>to physics.</em>"
 msgstr "Du football <em>à la physique.</em>"
 
-#. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
+#. On the Hands-on practice page, over drawings from lessons on many subjects.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.A5ypM6"
-msgid "In a lesson, each idea has its own drawing for you to press and move."
-msgstr "Dans une leçon, chaque idée a son propre dessin que tu peux déplacer."
+msgctxt "marketing.rUCT6H"
+msgid "In a lesson, each idea has its own interactive drawing."
+msgstr "Dans une leçon, chaque idée a son propre dessin interactif."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

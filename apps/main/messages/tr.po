@@ -4103,9 +4103,9 @@ msgid "Conversation practice"
 msgstr "Konuşma pratiği"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.HRRpR1"
-msgid "Watch it move, then move it yourself"
-msgstr "Hareketini izle, sonra kendin oynat"
+msgctxt "marketing.aQPxil"
+msgid "See how it works, then try it yourself"
+msgstr "Nasıl çalıştığını gör, sonra kendin dene"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tfYhLX"
@@ -4595,15 +4595,15 @@ msgid "practice public speaking"
 msgstr "Topluluk önünde konuşma pratiği yapmak"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.pMvkyL"
-msgid "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
-msgstr "Bir şeyin nasıl işlediğini hareketli bir çizimde gör, sonra kendin oynat. Kendi gitarını ya da piyanonu çal, topluluk önünde konuşma pratiği yap, hikâye yaz ya da sohbet et. Ücretsiz başla."
+msgctxt "marketing.WNQYdO"
+msgid "See how something works, then try it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
+msgstr "Nasıl çalıştığını gör, sonra kendin dene. Gitarını ya da piyanonu çal, topluluk önünde konuşma pratiği yap, bir hikâye yaz ya da biriyle sohbet et. Ücretsiz başla."
 
-#. Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.
+#. Under the Hands-on practice page's headline “Try it yourself”, over an interactive drawing from a lesson on tides.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.uw3ksD"
-msgid "Lessons show you how things work, then let you move them. Start with the tides."
-msgstr "Dersler bir şeyin nasıl işlediğini gösterir, sonra onu sen oynatırsın. Gelgitle başla."
+msgctxt "marketing.Pglxgj"
+msgid "Each lesson shows you how something works, then you practice it. Start with the tides."
+msgstr "Her derste bir şeyin nasıl çalıştığını görür, sonra kendin denersin. Gelgitlerle başlayalım."
 
 #. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4622,9 +4622,9 @@ msgid "What if I get stuck?"
 msgstr "Takılırsam ne olur?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.eKJsS7"
-msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
-msgstr "Derslerin çoğu tek bir kavramı, başlatıp oynattığın bir çizimle öğretir. Bazı şeyler ancak yaparak öğrenilir; o derslerde enstrüman çalar, kod yazar, metin yazar ya da sesli konuşursun."
+msgctxt "marketing.lTiSxs"
+msgid "Most lessons teach one idea with an interactive drawing. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "Derslerin çoğunda bir kavram etkileşimli bir çizimle anlatılır. Bazı şeyleri ancak yaparak öğrenirsin; bu derslerde bir enstrüman çalar, kod yazar, bir metin yazar ya da sesli konuşursun."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.t5EJF8"
@@ -4779,11 +4779,11 @@ msgctxt "marketing.ZkbR0m"
 msgid "From soccer <em>to physics.</em>"
 msgstr "Futboldan <em>fiziğe.</em>"
 
-#. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
+#. On the Hands-on practice page, over drawings from lessons on many subjects.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.A5ypM6"
-msgid "In a lesson, each idea has its own drawing for you to press and move."
-msgstr "Bir derste her kavramın üzerine basıp hareket ettirebileceğin kendine ait bir çizimi var."
+msgctxt "marketing.rUCT6H"
+msgid "In a lesson, each idea has its own interactive drawing."
+msgstr "Bir derste her kavramın kendine ait etkileşimli bir çizimi vardır."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx

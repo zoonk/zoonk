@@ -168,7 +168,7 @@
     "Test yourself in a duel" : {
       "comment" : "A title on a screen that tells what a study plan comes with."
     },
-    "Videos only show you. In our lessons, you move things, answer questions and try it yourself." : {
+    "With videos, you only watch. In our lessons, you answer questions and practice as you go." : {
       "comment" : "Under “Learn by doing”, on a screen that tells what a study plan comes with."
     },
     "We read your exam’s official documents and put the subjects worth the most first." : {
@@ -195,8 +195,8 @@
     "Along the way, the Trickster asks you about what you learned. Answer right to win." : {
       "comment" : "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons."
     },
-    "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again." : {
-      "comment" : "Under “Take mock exams like the real one”. Only learners who subscribe have them."
+    "Practice your exam’s subjects with a timer. Then see what to study again." : {
+      "comment" : "Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with."
     },
     "Don’t study what you already know" : {
       "comment" : "A title on a screen that tells what a study plan comes with."

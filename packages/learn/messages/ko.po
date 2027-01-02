@@ -5123,9 +5123,9 @@ msgid "Earn a certificate"
 msgstr "인증서 받기"
 
 #: src/how-it-works/beats.ts
-msgctxt "AkS7Mn"
-msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
-msgstr "영상은 보여 주기만 해요. 레슨에서는 직접 움직이고, 문제에 답하고, 해 볼 수 있어요."
+msgctxt "bKM2FI"
+msgid "With videos, you only watch. In our lessons, you answer questions and practice as you go."
+msgstr "영상은 보기만 해요. 레슨에서는 문제를 풀고 배우면서 바로 연습해요."
 
 #: src/how-it-works/beats.ts
 msgctxt "Jn3edD"
@@ -5163,11 +5163,11 @@ msgctxt "cNSoTH"
 msgid "Get a mind map of each chapter"
 msgstr "챕터마다 마인드맵 만들기"
 
-#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
+#. Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.
 #: src/how-it-works/beats.ts
-msgctxt "q6IFW1"
-msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
-msgstr "구독하면 모의고사에서 시험 과목별로 시간을 재며 연습할 수 있어요. 그런 다음 다시 공부할 내용을 확인해 보세요."
+msgctxt "FIsf7e"
+msgid "Practice your exam’s subjects with a timer. Then see what to study again."
+msgstr "시간을 재면서 시험 과목을 연습해 보세요. 그런 다음 다시 공부할 내용을 확인해 보세요."
 
 #: src/how-it-works/beats.ts
 msgctxt "BkWef3"

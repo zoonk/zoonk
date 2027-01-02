@@ -111,7 +111,7 @@ enum PlanBeat: String, CaseIterable {
       )
     case .doing:
       LocalizedStringResource(
-        "Videos only show you. In our lessons, you move things, answer questions and try it yourself.",
+        "With videos, you only watch. In our lessons, you answer questions and practice as you go.",
         table: "HowItWorks",
         comment: "Under “Learn by doing”, on a screen that tells what a study plan comes with.")
     case .duel:
@@ -135,9 +135,10 @@ enum PlanBeat: String, CaseIterable {
       )
     case .mock:
       LocalizedStringResource(
-        "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again.",
+        "Practice your exam’s subjects with a timer. Then see what to study again.",
         table: "HowItWorks",
-        comment: "Under “Take mock exams like the real one”. Only learners who subscribe have them."
+        comment:
+          "Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with."
       )
     case .order:
       LocalizedStringResource(

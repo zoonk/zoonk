@@ -5123,9 +5123,9 @@ msgid "Earn a certificate"
 msgstr "Obtener un certificado"
 
 #: src/how-it-works/beats.ts
-msgctxt "AkS7Mn"
-msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
-msgstr "Los videos solo te muestran las cosas. En nuestras lecciones, mueves elementos, respondes preguntas y lo intentas por tu cuenta."
+msgctxt "bKM2FI"
+msgid "With videos, you only watch. In our lessons, you answer questions and practice as you go."
+msgstr "Con los videos, solo miras. En nuestras lecciones, respondes preguntas y practicas mientras avanzas."
 
 #: src/how-it-works/beats.ts
 msgctxt "Jn3edD"
@@ -5163,11 +5163,11 @@ msgctxt "cNSoTH"
 msgid "Get a mind map of each chapter"
 msgstr "Obtener un mapa mental de cada capítulo"
 
-#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
+#. Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.
 #: src/how-it-works/beats.ts
-msgctxt "q6IFW1"
-msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
-msgstr "Con una suscripción, practica con las materias de tu examen y un temporizador. Luego, descubre qué debes volver a estudiar."
+msgctxt "FIsf7e"
+msgid "Practice your exam’s subjects with a timer. Then see what to study again."
+msgstr "Practica las materias de tu examen con un temporizador. Luego, revisa qué estudiar otra vez."
 
 #: src/how-it-works/beats.ts
 msgctxt "BkWef3"

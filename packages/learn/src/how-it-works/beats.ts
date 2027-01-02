@@ -61,7 +61,7 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
     },
     do: {
       text: t(
-        "Videos only show you. In our lessons, you move things, answer questions and try it yourself.",
+        "With videos, you only watch. In our lessons, you answer questions and practice as you go.",
       ),
       title: t("Learn by doing"),
     },
@@ -85,9 +85,8 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
     mock: {
       text: t({
         description:
-          "Under “Take mock exams like the real one”. Only learners who subscribe have them.",
-        message:
-          "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again.",
+          "Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with.",
+        message: "Practice your exam’s subjects with a timer. Then see what to study again.",
       }),
       title: t("Take mock exams like the real one"),
     },
