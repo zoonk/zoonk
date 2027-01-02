@@ -2284,7 +2284,7 @@ msgstr "Twoja szkoła włącza AI."
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "zdI5ha"
 msgid "Until then, nothing answers a student or reads their work. Only speaking exercises listen from the start, and we keep no recording. A family can say no for their child."
-msgstr "Do tego czasu nic nie odpowiada uczniom ani nie czyta ich prac. Od początku nasłuchują tylko ćwiczenia z mówienia i nie przechowujemy żadnych nagrań. Rodzina może odmówić włączenia AI dla swojego dziecka."
+msgstr "Do tego czasu nic nie odpowiada uczniom ani nie czyta ich prac. Od początku nasłuchują tylko ćwiczenia z mówienia i nie przechowujemy żadnych nagrań. Rodzina może odmówić włączenia AI dla swojego dziecka."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -2388,7 +2388,7 @@ msgstr "Co zapisuje kamera?"
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "bX1Qv3"
 msgid "Only one a student records to hand in, as their work. When they read aloud or speak in a language lesson, the sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read. If your school or a family turns listening off, students still do the exercises and hear themselves on their own device."
-msgstr "Tylko nagranie, które uczeń oddaje jako swoją pracę. Gdy czyta na głos lub mówi na lekcji języka, dźwięk jest używany przez kilka sekund, a potem znika. Zostają słowa i tempo czytania. Jeśli szkoła lub rodzina wyłączy nasłuchiwanie, uczniowie nadal wykonują ćwiczenia i słuchają siebie na własnym urządzeniu."
+msgstr "Tylko nagranie, które uczeń oddaje jako swoją pracę. Gdy czyta na głos lub mówi na lekcji języka, dźwięk jest używany przez kilka sekund, a potem znika. Zostają słowa i tempo czytania. Jeśli szkoła lub rodzina wyłączy nasłuchiwanie, uczniowie nadal wykonują ćwiczenia i słuchają siebie na własnym urządzeniu."
 
 #. A parent asks what happens to their child's voice when they read aloud, speak in a lesson or hand in a recording.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -13523,7 +13523,7 @@ msgstr "{grades}: wyłączone z mocy prawa."
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "NihHzj"
 msgid "In {grades}, only with the teacher, by law."
-msgstr "Na poziomach {grades} urządzenie nasłuchuje tylko przy nauczycielu, zgodnie z prawem."
+msgstr "Na poziomach {grades} urządzenie nasłuchuje tylko przy nauczycielu, zgodnie z prawem."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "Dv9UhI"
@@ -13534,7 +13534,7 @@ msgstr "Odczytuje pismo ręczne"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "fz8XeS"
 msgid "We keep no recording. When it’s off, students still speak, and check themselves by ear."
-msgstr "Nie przechowujemy nagrań. Gdy nasłuchiwanie jest wyłączone, uczniowie nadal mówią i sami sprawdzają, jak brzmią."
+msgstr "Nie przechowujemy nagrań. Gdy nasłuchiwanie jest wyłączone, uczniowie nadal mówią i sami sprawdzają, jak brzmią."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "lKch7T"
@@ -13576,7 +13576,7 @@ msgstr "Tłumaczy wiadomości z rodzinami"
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "5O4arP"
 msgid "Speaking and reading aloud"
-msgstr "Mówienie i czytanie na głos"
+msgstr "Mówienie i czytanie na głos"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "7blPqk"
