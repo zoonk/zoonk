@@ -129,6 +129,8 @@ struct StudentNow<First: View, After: View>: View {
         failure: opener.hasFailed(now) ? NotSavedLine.words : nil
       ) {
         StartButton(item: now, opener: opener).buttonStyle(.mainAction)
+      } chip: {
+        if let path = now.path { PathDots(done: path.done, of: path.of) }
       }
       // Its first screen is there before it's pressed.
       .task(id: now.key) { await dependencies.student.prepare(now) }
@@ -236,6 +238,10 @@ struct StudentNow<First: View, After: View>: View {
 
   /// A day that passed isn't shown: something late is simply next.
   private func dueLine(_ item: StudentItem) -> String? {
+    // A path has no day. It says what comes next on it.
+    if item.path != nil {
+      return item.kind == .practice ? StopKind.practice.words : StopKind.lesson.words
+    }
     if item.hasWords { return Self.checked }
     // A test is on its days, and anything else is done by its own.
     if item.kind == .test { return testLine(item) }

@@ -77,6 +77,8 @@ final class StudentStore {
   // What a student does on these pages is written into the read as the school saves it, and each
   // opening asks again, so one opened again is as they left it, with no signal too.
   @ObservationIgnored let practice: ReadsByID<String, SchoolPractice>
+  /// Read as an activity opens, so its end knows at once.
+  @ObservationIgnored let nextOnPath: ReadsByID<String, NextOnPath>
   @ObservationIgnored let handIn: ReadsByID<String, OwnWork>
   @ObservationIgnored let reading: ReadsByID<String, TextToReadAloud>
   @ObservationIgnored let test: ReadsByID<String, TestRead>
@@ -168,6 +170,11 @@ final class StudentStore {
     practice = ReadsByID { id in
       cache.resource(audience: .signedIn, domains: [.ownWork], maxAge: .zero) { session in
         try await SchoolPracticeAPI.read(id, client: client, session)
+      }
+    }
+    nextOnPath = ReadsByID { id in
+      cache.resource(audience: .signedIn, domains: [.ownWork]) { session in
+        try await NextOnPath.read(id, client: client, session)
       }
     }
     handIn = ReadsByID { id in

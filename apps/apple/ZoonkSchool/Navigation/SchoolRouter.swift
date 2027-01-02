@@ -10,6 +10,8 @@ final class SchoolRouter {
   private(set) var tasks: [AnySchoolPage] = []
   private var paths: [SchoolPlace: [AnySchoolPage]] = [:]
   private var shownSheet: AnySchoolPage?
+  /// What a page that closed by itself did, for the one under it to say.
+  var said: LocalizedStringResource?
 
   func path(of place: SchoolPlace) -> Binding<[AnySchoolPage]> {
     Binding(get: { self.paths[place] ?? [] }, set: { self.paths[place] = $0 })
@@ -52,6 +54,13 @@ final class SchoolRouter {
     open(page)
   }
 
+  /// Closes the page somebody is done with. The one under it says what came of it (`saysWhatWasDone`).
+  func goBack(saying words: LocalizedStringResource) {
+    shownSheet = nil
+    if paths[place]?.isEmpty == false { paths[place]?.removeLast() }
+    said = words
+  }
+
   func show(sheet: some SchoolPage) {
     shownSheet = AnySchoolPage(sheet)
   }
@@ -73,5 +82,24 @@ final class SchoolRouter {
 
   private static func going(to page: AnySchoolPage, in pages: [AnySchoolPage]) -> [AnySchoolPage] {
     pages.firstIndex(of: page).map { Array(pages[...$0]) } ?? pages + [page]
+  }
+}
+
+extension View {
+  /// Says for a few seconds what the page over this one did before it closed.
+  func saysWhatWasDone() -> some View { modifier(SaysWhatWasDone()) }
+}
+
+private struct SaysWhatWasDone: ViewModifier {
+  @Environment(SchoolRouter.self) private var router
+
+  func body(content: Content) -> some View {
+    content
+      .bottomBar(note: router.said.map { BarNote($0, tone: .status, reports: nil) }) {}
+      .task(id: router.said != nil) {
+        guard router.said != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
+        router.said = nil
+      }
+      .onVisitEnd { router.said = nil }
   }
 }

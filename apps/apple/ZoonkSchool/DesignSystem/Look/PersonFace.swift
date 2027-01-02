@@ -43,23 +43,31 @@ extension UIColor {
   }
 }
 
-/// A person as their initials. A check is done, a blue ring how far they are and a black dot that
-/// something waits; each stands outside the face, so faces with and without one line up. Their name is
-/// beside it, so VoiceOver hears nothing: whoever draws a mark says it there.
+/// A person as their initials. A check is done, a blue ring how far they are and a dot that something
+/// waits; each stands outside the face, so faces with and without one line up. Their name is beside it,
+/// so VoiceOver hears nothing: whoever draws a mark says it there.
 struct PersonFace: View {
+  /// Black is something new from them, and amber somebody who needs whoever is looking.
+  enum DotTone {
+    case needed, new
+  }
+
   let person: FacePerson
   var size: CGFloat = 40
   /// From 0 to 1, drawn as the ring. A whole one is a check.
   var share: Double?
+  /// A whole ring when it's full, where a check would say there's nothing left to do for them.
+  var keepsRing = false
   var isDone = false
   var hasDot = false
+  var dotTone = DotTone.new
   /// Chosen among others.
   var isPicked = false
   /// A class picked whole would be a wall of black: each keeps their ground, and the check says it.
   var keepsGround = false
 
   private var isFilled: Bool { isPicked && !keepsGround }
-  private var done: Bool { isDone || (share ?? 0) >= 1 }
+  private var done: Bool { !keepsRing && (isDone || (share ?? 0) >= 1) }
 
   var body: some View {
     Text(verbatim: person.initials)
@@ -74,7 +82,7 @@ struct PersonFace: View {
       }
       .overlay(alignment: .topTrailing) {
         if hasDot {
-          Circle().fill(Color(.foreground))
+          Circle().fill(dotTone == .needed ? .warning : Color(.foreground))
             .frame(width: max(8, size * 0.2), height: max(8, size * 0.2))
             .background { Circle().fill(Color(.background)).padding(-2) }
         }
@@ -119,12 +127,23 @@ struct FaceStack: View {
   let people: [FacePerson]
   var most = 3
   let size: CGFloat
+  /// How many more there are, where nothing beside them says it.
+  var countsRest = false
 
   var body: some View {
     // Any more and a face covers the last letter of the one before it.
     HStack(spacing: -size * 0.2) {
       ForEach(people.prefix(most)) { person in
         PersonFace(person: person, size: size)
+          .background { Circle().fill(Color(.background)).padding(-2) }
+      }
+      if countsRest, people.count > most {
+        Text(people.count - most, format: .number.sign(strategy: .always()))
+          .typeStyle(TypeStyle(size: size * 0.3, relativeTo: .body, weight: .medium))
+          .dynamicTypeSize(.large)
+          .foregroundStyle(.mutedForeground)
+          .frame(width: size, height: size)
+          .background(Color.muted, in: .circle)
           .background { Circle().fill(Color(.background)).padding(-2) }
       }
     }

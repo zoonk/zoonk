@@ -28,7 +28,8 @@ private struct PracticeScreen: View {
     Group {
       if let played {
         PlayedPractice(
-          practice: played.practice, run: played.run, signing: signing, onReread: reread
+          practice: played.practice, run: played.run, signing: signing,
+          onPath: dependencies.student.nextOnPath[assignmentID].value, onReread: reread
         ) {
           var again = played.practice
           again.startOver()
@@ -40,6 +41,7 @@ private struct PracticeScreen: View {
       }
     }
     .loads(read, refreshable: false)
+    .task { await dependencies.student.nextOnPath[assignmentID].prepare() }
     .onChange(of: read.value, initial: true) { _, practice in
       if played?.run.isUnderWay != true, let practice { play(practice) }
     }
@@ -71,6 +73,7 @@ typealias SchoolPracticeRun = PracticeRun<PracticeAnswer, SchoolFeedback>
 private struct PlayedPractice: View {
   private static let labels = PracticeTrueFalseLabels.trueFalse
 
+  @Environment(SchoolRouter.self) private var router
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @State private var isExplaining = false
@@ -79,6 +82,7 @@ private struct PlayedPractice: View {
   let practice: SchoolPractice
   @Bindable var run: SchoolPracticeRun
   let signing: SigningChoice
+  let onPath: NextOnPath?
   let onReread: () async -> Void
   /// Once more from the start, in a try of its own that its first answer opens.
   let onAgain: () -> Void
@@ -123,9 +127,13 @@ private struct PlayedPractice: View {
                 .buttonStyle(.outline)
               }
               Button {
-                dismiss()
+                if case .stop(let stop) = onPath { router.openNext(stop) } else { dismiss() }
               } label: {
-                StudyLabel(words: DoneLabel.words, mark: "house", isHeard: isHeard)
+                if case .stop = onPath {
+                  StudyLabel(words: NextLabel.words, mark: "arrow.right", isHeard: isHeard)
+                } else {
+                  StudyLabel(words: DoneLabel.words, mark: "house", isHeard: isHeard)
+                }
               }
               .buttonStyle(.mainAction)
               .keyboardShortcut(.defaultAction)

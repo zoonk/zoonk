@@ -8,8 +8,10 @@ struct FaceWall: View {
     let id: String
     let name: ShownName
     var share: Double?
+    var keepsRing = false
     var isDone = false
     var hasDot = false
+    var dotTone = PersonFace.DotTone.new
     /// Nil where a press opens them.
     var isPicked: Bool?
     var keepsGround = false
@@ -52,8 +54,9 @@ struct FaceWall: View {
     VStack(spacing: 8) {
       PersonFace(
         person: FacePerson(id: person.id, initials: person.name.initials), size: 52,
-        share: person.share, isDone: person.isDone, hasDot: person.hasDot,
-        isPicked: person.isPicked == true, keepsGround: person.keepsGround)
+        share: person.share, keepsRing: person.keepsRing, isDone: person.isDone,
+        hasDot: person.hasDot, dotTone: person.dotTone, isPicked: person.isPicked == true,
+        keepsGround: person.keepsGround)
       VStack(spacing: 2) {
         Text(verbatim: person.name.short)
           .typeStyle(.meta.weight(.medium))

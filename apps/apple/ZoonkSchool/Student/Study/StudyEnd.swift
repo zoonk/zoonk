@@ -101,6 +101,8 @@ struct StudyEndMarks: View {
         ForEach(0..<mark.count, id: \.self) { index in
           Image(systemName: mark.symbol)
             .typeStyle(.note.weight(.bold))
+            // Its circle keeps its size, and VoiceOver says how many.
+            .dynamicTypeSize(.large)
             .foregroundStyle(Color(.background))
             .frame(width: 28, height: 28)
             .background(mark.color, in: .circle)

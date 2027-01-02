@@ -57,11 +57,15 @@ private struct ClassWorkScreen: View {
     let subject = all.subjects.first { $0.id == picked }?.id
     let current = isLong ? subject : nil
     let shown = all.work.filter { current == nil || $0.classSubjectId == current }
+    let onPaths = Set(
+      all.paths.filter { current == nil || $0.classSubjectId == current }.flatMap(\.personIds)
+    ).count
+    let hasWork = !shown.isEmpty || onPaths > 0
 
     return ZoonkList {
       Section {
         PageHeader(ClassWorkPage.title(all.hasLessons)) {
-          if all.mayGive, !shown.isEmpty {
+          if all.mayGive, hasWork {
             WebPageButton(
               words: Text(GiveWork.words(all.hasLessons)),
               page: giveAddress(subject)
@@ -77,7 +81,7 @@ private struct ClassWorkScreen: View {
       }
 
       Section {
-        if shown.isEmpty {
+        if !hasWork {
           SchoolShelf {
             SchoolCover(
               .kind(all.hasLessons ? .giveWork : .test),
@@ -95,8 +99,11 @@ private struct ClassWorkScreen: View {
           }
           .listBlock()
         } else {
-          GivenList(work: shown, today: all.today, open: open)
-            .listBlock()
+          GivenList(
+            work: shown, onPaths: onPaths, today: all.today,
+            openPaths: { router.open(StudentsPage(classID: page.classID)) }, open: open
+          )
+          .listBlock()
         }
       }
     }
@@ -173,7 +180,10 @@ private struct GivenList: View {
   @Environment(\.stacksContent) private var isStacked
 
   let work: [Given]
+  /// How many students are on a path of their own.
+  let onPaths: Int
   let today: String
+  let openPaths: () -> Void
   let open: (Given) -> Void
 
   var body: some View {
@@ -183,14 +193,54 @@ private struct GivenList: View {
     if sizeClass == .regular {
       FirstDoors(waiting + rest, id: \.id, most: waiting.count + mostFirstRows) {
         card($0)
+      } first: {
+        if onPaths > 0 { pathsCard }
       }
     } else {
       VStack(spacing: 0) {
+        if onPaths > 0 { pathsRow }
         ForEach(waiting, id: \.id) { row($0) }
         FirstRows(rest, id: \.id) { row($0) }
       }
     }
   }
+
+  // MARK: Everybody's paths, as one
+
+  private var students: Text { Text("\(onPaths) students", tableName: "Teacher") }
+
+  private var pathsRow: some View {
+    Button(action: openPaths) {
+      HStack(spacing: 12) {
+        ArtView(art: .kind(.goal), side: 44)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(PathsPage.title).typeStyle(.rowTitle)
+          students.typeStyle(.meta).foregroundStyle(.mutedForeground)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .padding(.vertical, 8)
+      .disclosureChevron()
+    }
+    .buttonStyle(.press)
+    .accessibilityElement(children: .combine)
+  }
+
+  private var pathsCard: some View {
+    Button(action: openPaths) {
+      PictureCard(name: String(localized: PathsPage.title)) { side in
+        ArtView(art: .kind(.goal), side: side)
+      } corner: {
+        EmptyView()
+      } foot: {
+        students.typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+    }
+    .buttonStyle(.press)
+    .accessibilityElement(children: .combine)
+  }
+
+  // MARK: Everything else
 
   private func art(_ one: Given) -> Art { .topic(one.picture, kind: one.kind.picture) }
 

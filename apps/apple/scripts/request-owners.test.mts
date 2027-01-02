@@ -286,6 +286,12 @@ const OWNERS: Record<string, string> = {
     "The note's sheet, over any pane: closing it is leaving, and the note itself still saves.",
   "Teacher/Classes/QuickNote.swift: notes.removing":
     "A class's or a student's page, with no split: the undo itself still goes on.",
+  "Teacher/Paths/ChangePathSheet.swift: change":
+    "a sheet its page presents from above its list; OneChange still saves what was sent",
+  "Teacher/Paths/EditPathSheet.swift: finding":
+    "a sheet its page presents from above its list, and what was being looked for is for that sheet alone",
+  "Teacher/Paths/PathsScreen.swift: giving, making":
+    "the page's own, which has no split; OneChange still gives and asks for what was sent",
   "Teacher/Writing/MeetingsScreen.swift: cancelling":
     "The meetings' page, with no split: a time that was taken out stays out.",
   "Teacher/Writing/MeetingsScreen.swift: offering":

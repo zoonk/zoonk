@@ -768,6 +768,18 @@
       "body": { "data": { "languages": ["en"], "subjects": [] } }
     },
     {
+      "operation": "seeStudentWork",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": {
+        "data": {
+          "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+          "done": [],
+          "paths": [],
+          "today": "2026-12-28"
+        }
+      }
+    },
+    {
       "operation": "seeWritingRoad",
       "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
       "body": { "data": null }

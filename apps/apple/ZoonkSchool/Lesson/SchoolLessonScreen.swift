@@ -19,14 +19,19 @@ struct SchoolLessonScreen: View {
   }
 
   var body: some View {
-    LessonPlayerView(store: store, app: LessonAppViews(store: store, signing: signing))
-      .environment(\.activityRenderers, .app)
-      .environment(\.spokenAnswerRecording, .school(visit))
-      .signed(signing, words: words)
-      .measuresWindow()
-      .onChange(of: student.lessonFacts[work.lesson]?.signing, initial: true) { _, offer in
-        signing.take(offer, student)
-      }
+    LessonPlayerView(
+      store: store,
+      app: LessonAppViews(
+        store: store, signing: signing, assignmentID: work.lesson.assignmentID)
+    )
+    .environment(\.activityRenderers, .app)
+    .environment(\.spokenAnswerRecording, .school(visit))
+    .signed(signing, words: words)
+    .measuresWindow()
+    .task { await student.nextOnPath[work.lesson.assignmentID].prepare() }
+    .onChange(of: student.lessonFacts[work.lesson]?.signing, initial: true) { _, offer in
+      signing.take(offer, student)
+    }
   }
 
   /// Of the screen they're on, while there's one to answer or read.

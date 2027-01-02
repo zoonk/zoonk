@@ -176,10 +176,15 @@ private struct SeenClassPage: View {
   var body: some View {
     let learned = (seen.may.seeLearning ? seen.subjects.filter(\.hasWork) : [])
       .map { dependencies.teacher.classes.learning[$0.id] }
+    // Whoever gives reads who has no path yet, and anybody else who's stuck.
+    let paths =
+      seen.hasLessons && seen.may.seeLearning && seen.may.giveWork
+      ? dependencies.teacher.paths.shares[seen.id] : nil
     let own = own
     let subject = subject(own)
     let reads: [any CachedResource] =
-      learned + (seen.isTaughtByReader ? [dependencies.today.teacher] : [])
+      (paths.map { [$0] } ?? learned)
+      + (seen.isTaughtByReader ? [dependencies.today.teacher] : [])
 
     ZoonkList {
       Section {
@@ -206,7 +211,9 @@ private struct SeenClassPage: View {
         }
       }
 
-      Section { doors(stuck: stuck(learned), subjectID: subject?.id, own: own).listBlock() }
+      Section {
+        doors(stuck: stuck(paths, learned), subjectID: subject?.id, own: own).listBlock()
+      }
     }
     .loads(reads, refreshable: false)
     .onVisitEnd { dependencies.today.questions.leave() }
@@ -231,8 +238,11 @@ private struct SeenClassPage: View {
   }
 
   /// How many of the class need a hand with something, each counted once.
-  private func stuck(_ learned: [Resource<ClassLearning>]) -> Int {
-    Set(learned.compactMap(\.value).flatMap(\.needs.additionalProperties.keys)).count
+  private func stuck(_ paths: Resource<ClassPaths>?, _ learned: [Resource<ClassLearning>]) -> Int {
+    guard !seen.may.giveWork else {
+      return Set(paths?.value?.needs.flatMap(\.personIds) ?? []).count
+    }
+    return Set(learned.compactMap(\.value).flatMap(\.needs.additionalProperties.keys)).count
   }
 
   /// Who's here today, by what this phone just took before what the school says. The cover asks for it
