@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { foundRow, sql, tables } from "@zoonk/db";
+import { eq, foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -14,6 +14,7 @@ import { forgetOldRecords } from "../data/forget-old-records";
 import { takeRecords } from "../data/take-records";
 import { listChildren } from "../families/list-children";
 import { seeGrades } from "../marks/see-grades";
+import { isStillHere } from "../messages/may-answer";
 import { saveNote, seeNotes } from "../notes/person-notes";
 import { seeStudentWork } from "../paths/see-student-work";
 import { readSkillLevels } from "../skills/read-skill-levels";
@@ -290,6 +291,29 @@ describe("a student in two records", () => {
     await ready(changeSchool(splitPeople, both()));
 
     await expect(seeAsMother()).resolves.toStrictEqual([[otherId, "6A"]]);
+  });
+
+  it("is still heard from, whichever record came to the class last", async () => {
+    await school.within((db) =>
+      db
+        .update(tables.enrollments)
+        .set({ startsOn: new Date("2026-09-08") })
+        .where(eq(tables.enrollments.id, school.enrollmentId(AVA_M))),
+    );
+
+    await ready(changeSchool(joinPeople, both()));
+    const now = new Date("2026-10-02T15:00:00Z");
+
+    await expect(
+      school.within((db) =>
+        isStillHere({
+          childIds: [school.personId(AVA)],
+          db,
+          now,
+          school: { timeZone: "America/Chicago" },
+        }),
+      ),
+    ).resolves.toBe(true);
   });
 
   it("is found, with whom to call, when both records were away on one day", async () => {

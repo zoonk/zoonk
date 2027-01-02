@@ -1,5 +1,5 @@
 import { randomUUIDv7 } from "node:crypto";
-import { eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { desc, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
 import { addIsoDays, parseIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -82,7 +82,7 @@ export const moveStudent = defineSchoolChange({
     );
 
     const was = await db.query.enrollments.findFirst({
-      orderBy: { startsOn: "desc" },
+      orderBy: (row) => [desc(row.endsOn), desc(row.startsOn)],
       where: {
         ...goingPast(new Date(0)),
         kind: "main",

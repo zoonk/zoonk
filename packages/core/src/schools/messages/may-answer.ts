@@ -56,8 +56,11 @@ export async function isStillHere({ childIds, db, now, school }: AtSchool): Prom
     },
   });
 
-  // The last one of each.
-  const last = Map.groupBy(enrollments, ({ personId }) => personId);
+  // The last one of each, where their own class goes on after another record was joined to theirs.
+  const last = Map.groupBy(
+    enrollments.filter(({ whyEnded }) => whyEnded !== "joined"),
+    ({ personId }) => personId,
+  );
 
   return [...last.values()].some(([enrollment]) => {
     const { endsOn, whyEnded } = enrollment ?? {};

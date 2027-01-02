@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, tables } from "@zoonk/db";
+import { db, desc, tables } from "@zoonk/db";
 import { workInSchool } from "../access/work-in-school";
 import { ensureKeys } from "../keys/live-keys";
 import { digestToken } from "../sessions/school-session-token";
@@ -20,7 +20,7 @@ async function openCard({
   const id = await workInSchool(schoolId, async ({ db: client, school }) => {
     const enrollment = school.keepsRecords
       ? await client.query.enrollments.findFirst({
-          orderBy: { startsOn: "desc" },
+          orderBy: (row) => [desc(row.endsOn), desc(row.startsOn)],
           where: { kind: "main", personId },
         })
       : null;
