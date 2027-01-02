@@ -134,6 +134,12 @@ describe(findQuotedEntries, () => {
     expect(findQuotedEntries({ names, passage: "Algebra | 80%", text })).toStrictEqual([
       { entry: `algebra | ${skills} | 80`, name: "Algebra" },
     ]);
+
+    const countFirst = `| 10 | Algebra | ${skills} |  | 30 | Geometry | circles |`;
+
+    expect(findQuotedEntries({ names, passage: "Algebra | 30", text: countFirst })).toStrictEqual(
+      [],
+    );
   });
 
   it("reads only the quoted occurrence of a heading on a long line", () => {
