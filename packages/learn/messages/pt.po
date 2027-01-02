@@ -5125,7 +5125,7 @@ msgstr "Ganhe um certificado"
 #: src/how-it-works/beats.ts
 msgctxt "bKM2FI"
 msgid "With videos, you only watch. In our lessons, you answer questions and practice as you go."
-msgstr "Nos vídeos, você só assiste. Nas nossas aulas, você responde perguntas e pratica enquanto aprende."
+msgstr "Nos vídeos, você só assiste. Aqui, você responde perguntas e pratica enquanto aprende."
 
 #: src/how-it-works/beats.ts
 msgctxt "Jn3edD"
