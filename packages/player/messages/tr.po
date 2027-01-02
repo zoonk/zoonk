@@ -2624,6 +2624,11 @@ msgctxt "IeBejt"
 msgid "Table"
 msgstr "Tablo"
 
+#: src/lesson/steps/hear-yourself.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "Tekrar söyle"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -2640,18 +2645,6 @@ msgstr "{language} dilinde yaz"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Cevabını yaz"
-
-#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "3FmuTv"
-msgid "Allow the microphone in your browser settings, then press Record."
-msgstr "Tarayıcı ayarlarından mikrofona izin ver, ardından Kaydet’e bas."
-
-#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "VgCgdp"
-msgid "We can’t use your microphone. Check it, then press Record."
-msgstr "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
@@ -2673,6 +2666,18 @@ msgstr "Cümleyi göster"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, other {Bu dersten aklında kalacak # kavram}}"
+
+#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Tarayıcı ayarlarından mikrofona izin ver, ardından Kaydet’e bas."
+
+#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

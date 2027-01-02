@@ -49,6 +49,16 @@ const SAID: GradedStepAnswer = {
   isCorrect: false,
 };
 
+function gradeSaid(step: PlayableLibraryStep): GradedStepAnswer | null {
+  if (step.kind === "spokenAnswer") {
+    return SAID;
+  }
+
+  return step.kind === "activity" && step.content.template === "speak"
+    ? { ...SAID, readings: { kind: "speak", transcript: "" } }
+    : null;
+}
+
 type Grade<TAnswer extends LessonStepAnswer["kind"]> = {
   answer: Extract<LessonStepAnswer, { kind: TAnswer }>;
 };
@@ -257,7 +267,7 @@ export function gradeStepAnswer({
   const step = toAnsweredStep({ answer, step: asked });
 
   if (answer.kind === "said") {
-    return step.kind === "spokenAnswer" ? SAID : null;
+    return gradeSaid(step);
   }
 
   if (step.kind === "check") {

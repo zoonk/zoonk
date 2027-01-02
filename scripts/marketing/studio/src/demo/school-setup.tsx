@@ -128,7 +128,7 @@ export function AiSettings() {
               grades: grades.map((grade) => ({
                 help: "off" as const,
                 key: grade.key,
-                listens: "on",
+                listens: "on" as const,
                 most: "on" as const,
                 name: grade.name,
               })),
@@ -142,7 +142,7 @@ export function AiSettings() {
               messages: true,
               plansAndTests: true,
               questions: true,
-              readAloud: false,
+              readAloud: true,
               writing: false,
             },
           }}

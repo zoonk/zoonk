@@ -1,6 +1,7 @@
 "use client";
 
 import { SchoolLink } from "@/components/app/school-link";
+import { withOwnVoice } from "@/lib/lesson/own-voice";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { type GivenLessonRun } from "@zoonk/core/schools/work/start-lesson";
 import {
@@ -58,9 +59,14 @@ export function SchoolLessonVisit({
     [completion, headerEnd, renderHeaderItem, renderSettingItem, reportMenuItem],
   );
 
+  const own = useMemo(
+    () => withOwnVoice({ adapters, steps: lesson.steps }),
+    [adapters, lesson.steps],
+  );
+
   return (
     <LessonPlayerProvider
-      adapters={adapters}
+      adapters={own}
       lesson={lesson}
       linkComponent={SchoolLink}
       optionalStepIds={run?.optionalStepIds}

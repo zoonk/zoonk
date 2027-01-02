@@ -2277,14 +2277,14 @@ msgid "What a student writes, says or gets wrong never teaches a model."
 msgstr "Lo que un estudiante escribe, dice o contesta mal nunca le enseña a un modelo."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "XE3EXZ"
-msgid "For students, AI is off to start."
-msgstr "Para los estudiantes, la IA empieza apagada."
+msgctxt "uM9niu"
+msgid "Your school turns AI on."
+msgstr "Tu escuela activa la IA."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "NBk8Cj"
-msgid "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child."
-msgstr "Nada le responde a un estudiante ni lee sus trabajos hasta que tu escuela la activa. Una familia puede decir que no para su hijo."
+msgctxt "zdI5ha"
+msgid "Until then, nothing answers a student or reads their work. Only speaking exercises listen from the start, and we keep no recording. A family can say no for their child."
+msgstr "Hasta entonces, nada responde a los estudiantes ni lee sus trabajos. Desde el principio, solo escuchan los ejercicios de expresión oral, y no guardamos ninguna grabación. La familia puede decir que no por su estudiante."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -2386,9 +2386,9 @@ msgstr "¿Qué guarda la cámara?"
 
 #. Answers “Do you keep recordings of children?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "cc6IxX"
-msgid "Only one a student records to hand in, as their work. When your school turns it on, we also listen to students read aloud or speak in a language lesson. That sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read."
-msgstr "Solo la que un estudiante graba para entregar, como su tarea. Cuando tu escuela lo activa, también escuchamos a los estudiantes leer en voz alta o hablar en una lección de idiomas. Ese sonido se usa unos segundos y desaparece. Lo que queda son las palabras y qué tan rápido leen."
+msgctxt "bX1Qv3"
+msgid "Only one a student records to hand in, as their work. When they read aloud or speak in a language lesson, the sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read. If your school or a family turns listening off, students still do the exercises and hear themselves on their own device."
+msgstr "Solo se conserva una grabación: la que un estudiante hace para entregar como trabajo. Cuando lee en voz alta o habla en una lección de idiomas, el audio se usa unos segundos y luego se elimina. Lo que se conserva son las palabras y la velocidad de lectura. Si la escuela o una familia desactiva la escucha, los estudiantes siguen haciendo los ejercicios y pueden escucharse en su propio dispositivo."
 
 #. A parent asks what happens to their child's voice when they read aloud, speak in a lesson or hand in a recording.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -5704,7 +5704,7 @@ msgstr "Qué es del niño o la niña"
 #: src/components/family/ai-choice.tsx
 msgctxt "9Zj_d_"
 msgid "{name} does the same work, without AI’s help. It counts the same."
-msgstr "{name} hace la misma tarea, sin ayuda de la IA. Cuenta igual."
+msgstr "{name} hace la misma tarea, sin la ayuda de la IA. Cuenta igual."
 
 #: src/components/family/ai-choice.tsx
 msgctxt "euuENI"
@@ -7067,9 +7067,9 @@ msgid "Message taken back"
 msgstr "Mensaje retirado"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "r8Fpl2"
-msgid "Families told about reading aloud"
-msgstr "Aviso a las familias sobre la lectura en voz alta"
+msgctxt "Hbt3bZ"
+msgid "Families told that a device listens"
+msgstr "Se informó a las familias que un dispositivo escucha"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "CN_vCO"
@@ -13507,6 +13507,7 @@ msgid "Your country’s rules for each grade"
 msgstr "Las reglas de tu país para cada grado"
 
 #. Tools for students do nothing yet: their school let no grade use AI.
+#. No device listens to these students, and the school can't change it.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "fRAV7V"
 msgid "Off in every grade."
@@ -13518,16 +13519,22 @@ msgctxt "AKTZdO"
 msgid "Off in {grades}, by law."
 msgstr "Desactivada en {grades}, por ley."
 
+#. {grades} is a run of grades, such as Grade 1 – Grade 5: a device listens to them only while their teacher has the class open.
+#: src/components/settings/ai-tool-switches.tsx
+msgctxt "NihHzj"
+msgid "In {grades}, only with the teacher, by law."
+msgstr "En los grados {grades}, solo con el docente, por ley."
+
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "Dv9UhI"
 msgid "Reads handwriting"
 msgstr "Lee letra a mano"
 
-#. Under the switch that lets AI listen to students read. It's true of our tests.
+#. Under the switch that lets a device listen to students speak.
 #: src/components/settings/ai-tool-switches.tsx
-msgctxt "4TM_HK"
-msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr "En prueba. La probamos con voces de adultos, no de niños."
+msgctxt "fz8XeS"
+msgid "We keep no recording. When it’s off, students still speak, and check themselves by ear."
+msgstr "No guardamos ninguna grabación. Cuando está desactivada, los estudiantes siguen hablando y se escuchan para comprobar cómo les salió."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "lKch7T"
@@ -13565,6 +13572,11 @@ msgstr "Lee las preguntas sobre la escuela"
 msgctxt "4Vg0RQ"
 msgid "Translates messages with families"
 msgstr "Traduce los mensajes con las familias"
+
+#: src/components/settings/ai-tool-switches.tsx
+msgctxt "5O4arP"
+msgid "Speaking and reading aloud"
+msgstr "Expresión oral y lectura en voz alta"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "7blPqk"
@@ -14020,6 +14032,17 @@ msgid "No family gets messages here yet. Copy it and send it your way."
 msgstr "Aquí ninguna familia recibe mensajes aún. Cópialo y envíalo a tu manera."
 
 #: src/components/settings/tell-families.tsx
+msgctxt "jU6Adf"
+msgid "Sent {day}"
+msgstr "Se envió el {day}"
+
+#. A row, and the sheet it opens: a short notice for a school to send to families.
+#: src/components/settings/tell-families.tsx
+msgctxt "SCbz1_"
+msgid "Tell families"
+msgstr "Avisar a las familias"
+
+#: src/components/settings/tell-families.tsx
 msgctxt "ZbdGsL"
 msgid "Couldn’t copy it"
 msgstr "No se pudo copiar"
@@ -14029,27 +14052,10 @@ msgctxt "p556q3"
 msgid "Copied"
 msgstr "Copiado"
 
-#. Over a short notice for a school to send to its students' families.
-#: src/components/settings/tell-families.tsx
-msgctxt "-U4gZI"
-msgid "Tell families first"
-msgstr "Primero, avisa a las familias"
-
-#: src/components/settings/tell-families.tsx
-msgctxt "jU6Adf"
-msgid "Sent {day}"
-msgstr "Se envió el {day}"
-
 #: src/components/settings/tell-families.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "Copiar"
-
-#. [button] Turns a tool on for a school.
-#: src/components/settings/tell-families.tsx
-msgctxt "2Oo53q"
-msgid "Turn it on"
-msgstr "Activar"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "p1PlC0"

@@ -23,7 +23,7 @@
     "@eloqnt/format-android-xml": "catalog:",
     "@eloqnt/format-apple-xcstrings": "catalog:",
     "@eloqnt/format-po": "0.1.3",
-    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "@formatjs/icu-messageformat-parser": "3.5.24",
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
     "ai-sdk-provider-codex-cli": "2.4.0",

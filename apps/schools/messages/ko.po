@@ -2277,14 +2277,14 @@ msgid "What a student writes, says or gets wrong never teaches a model."
 msgstr "학생이 쓰고 말하고 틀린 내용은 절대 AI를 가르치는 데 쓰지 않아요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "XE3EXZ"
-msgid "For students, AI is off to start."
-msgstr "학생에게는 처음에 AI가 꺼져 있어요."
+msgctxt "uM9niu"
+msgid "Your school turns AI on."
+msgstr "학교에서 AI를 사용하도록 설정해요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "NBk8Cj"
-msgid "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child."
-msgstr "학교가 켜기 전까지 AI는 학생에게 답하지도, 학생의 과제를 읽지도 않아요. 가정에서 자녀에 대해 거절할 수도 있어요."
+msgctxt "zdI5ha"
+msgid "Until then, nothing answers a student or reads their work. Only speaking exercises listen from the start, and we keep no recording. A family can say no for their child."
+msgstr "그때까지는 어떤 기기도 학생에게 답을 하거나 과제를 읽지 않아요. 말하기 연습에서만 처음부터 소리를 듣고, 녹음은 저장하지 않아요. 가정에서는 자녀의 AI 사용에 동의하지 않을 수 있어요."
 
 #: src/app/[lang]/(site)/safety/page.tsx
 msgctxt "rJEYQS"
@@ -2386,9 +2386,9 @@ msgstr "카메라로 찍은 것은 무엇이 남나요?"
 
 #. Answers “Do you keep recordings of children?”
 #: src/app/[lang]/(site)/safety/page.tsx
-msgctxt "cc6IxX"
-msgid "Only one a student records to hand in, as their work. When your school turns it on, we also listen to students read aloud or speak in a language lesson. That sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read."
-msgstr "학생이 과제로 제출하려고 녹음한 것만 보관해요. 학교가 켜면 학생이 소리 내어 읽거나 언어 레슨에서 말하는 소리도 들어요. 그 소리는 몇 초 동안만 쓰고 사라져요. 남는 것은 말한 내용과 읽는 속도예요."
+msgctxt "bX1Qv3"
+msgid "Only one a student records to hand in, as their work. When they read aloud or speak in a language lesson, the sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read. If your school or a family turns listening off, students still do the exercises and hear themselves on their own device."
+msgstr "학생이 과제로 제출하려고 직접 녹음한 것만 보관해요. 언어 레슨에서 소리 내어 읽거나 말할 때는 소리를 몇 초 동안만 사용한 뒤 삭제해요. 읽은 내용과 읽는 속도는 저장돼요. 학교나 가정에서 듣기 기능을 꺼도 학생들은 계속 연습하고, 자기 기기에서 자신의 소리를 들을 수 있어요."
 
 #. A parent asks what happens to their child's voice when they read aloud, speak in a lesson or hand in a recording.
 #: src/app/[lang]/(site)/safety/page.tsx
@@ -5704,7 +5704,7 @@ msgstr "자녀와의 관계"
 #: src/components/family/ai-choice.tsx
 msgctxt "9Zj_d_"
 msgid "{name} does the same work, without AI’s help. It counts the same."
-msgstr "{name} 학생은 AI의 도움 없이 같은 과제를 합니다. 평가도 똑같습니다."
+msgstr "{name}도 AI의 도움 없이 같은 과제를 해요. 평가에도 똑같이 반영돼요."
 
 #: src/components/family/ai-choice.tsx
 msgctxt "euuENI"
@@ -7067,9 +7067,9 @@ msgid "Message taken back"
 msgstr "메시지 회수"
 
 #: src/components/history/use-family-history-words.ts
-msgctxt "r8Fpl2"
-msgid "Families told about reading aloud"
-msgstr "소리 내어 읽기에 대해 가정에 알림"
+msgctxt "Hbt3bZ"
+msgid "Families told that a device listens"
+msgstr "기기가 소리를 듣는다고 안내받은 가정"
 
 #: src/components/history/use-family-history-words.ts
 msgctxt "CN_vCO"
@@ -13507,6 +13507,7 @@ msgid "Your country’s rules for each grade"
 msgstr "학년마다 적용되는 국가 규정"
 
 #. Tools for students do nothing yet: their school let no grade use AI.
+#. No device listens to these students, and the school can't change it.
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "fRAV7V"
 msgid "Off in every grade."
@@ -13518,16 +13519,22 @@ msgctxt "AKTZdO"
 msgid "Off in {grades}, by law."
 msgstr "{grades}: 법에 따라 꺼져 있어요."
 
+#. {grades} is a run of grades, such as Grade 1 – Grade 5: a device listens to them only while their teacher has the class open.
+#: src/components/settings/ai-tool-switches.tsx
+msgctxt "NihHzj"
+msgid "In {grades}, only with the teacher, by law."
+msgstr "법에 따라 {grades}에서는 교사가 수업을 열어 둔 동안에만 기기가 소리를 들어요."
+
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "Dv9UhI"
 msgid "Reads handwriting"
 msgstr "손글씨 읽기"
 
-#. Under the switch that lets AI listen to students read. It's true of our tests.
+#. Under the switch that lets a device listen to students speak.
 #: src/components/settings/ai-tool-switches.tsx
-msgctxt "4TM_HK"
-msgid "Being tested. We’ve tried it on adults’ voices, not on children’s."
-msgstr "시험해 보는 중이에요. 어른 목소리로는 해 봤지만, 아이 목소리로는 아직이에요."
+msgctxt "fz8XeS"
+msgid "We keep no recording. When it’s off, students still speak, and check themselves by ear."
+msgstr "녹음은 저장하지 않아요. 이 기능을 꺼도 학생들은 계속 소리 내어 말하고, 직접 들어 보며 확인할 수 있어요."
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "lKch7T"
@@ -13565,6 +13572,11 @@ msgstr "학교에 대한 질문 읽기"
 msgctxt "4Vg0RQ"
 msgid "Translates messages with families"
 msgstr "가정과 주고받는 메시지 번역하기"
+
+#: src/components/settings/ai-tool-switches.tsx
+msgctxt "5O4arP"
+msgid "Speaking and reading aloud"
+msgstr "말하기와 소리 내어 읽기"
 
 #: src/components/settings/ai-tool-switches.tsx
 msgctxt "7blPqk"
@@ -14020,6 +14032,17 @@ msgid "No family gets messages here yet. Copy it and send it your way."
 msgstr "아직 여기서 메시지를 받는 가정이 없어요. 복사해서 쓰시던 방법으로 보내세요."
 
 #: src/components/settings/tell-families.tsx
+msgctxt "jU6Adf"
+msgid "Sent {day}"
+msgstr "{day}에 보냄"
+
+#. A row, and the sheet it opens: a short notice for a school to send to families.
+#: src/components/settings/tell-families.tsx
+msgctxt "SCbz1_"
+msgid "Tell families"
+msgstr "가정에 안내하기"
+
+#: src/components/settings/tell-families.tsx
 msgctxt "ZbdGsL"
 msgid "Couldn’t copy it"
 msgstr "복사하지 못했어요"
@@ -14029,27 +14052,10 @@ msgctxt "p556q3"
 msgid "Copied"
 msgstr "복사됨"
 
-#. Over a short notice for a school to send to its students' families.
-#: src/components/settings/tell-families.tsx
-msgctxt "-U4gZI"
-msgid "Tell families first"
-msgstr "먼저 가정에 알리기"
-
-#: src/components/settings/tell-families.tsx
-msgctxt "jU6Adf"
-msgid "Sent {day}"
-msgstr "{day}에 보냄"
-
 #: src/components/settings/tell-families.tsx
 msgctxt "4l6vz1"
 msgid "Copy"
 msgstr "복사"
-
-#. [button] Turns a tool on for a school.
-#: src/components/settings/tell-families.tsx
-msgctxt "2Oo53q"
-msgid "Turn it on"
-msgstr "켜기"
 
 #: src/components/settings/tell-families.tsx
 msgctxt "p1PlC0"

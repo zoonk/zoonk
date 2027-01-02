@@ -12,6 +12,7 @@ import {
 import { type GivenScreens } from "./given-lesson";
 import { holdGivenLesson } from "./hold-work";
 import { type LessonAnswerRow, isScored } from "./lesson-answers";
+import { isTalk } from "./plays-in-school";
 import { saveWork } from "./save-work";
 import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
@@ -76,9 +77,13 @@ export function tallyLessonTry({
     runStartedAt: openedAt,
     screens,
     skippedWritingStepIds,
-    unplayableStepIds: screens.steps
-      .filter(({ id, kind }) => unplayableStepIds?.includes(id) && KINDS_OLD_APPS_LACK.has(kind))
-      .map(({ id }) => id),
+    unplayableStepIds: [
+      ...screens.steps.filter(
+        ({ id, kind }) => unplayableStepIds?.includes(id) && KINDS_OLD_APPS_LACK.has(kind),
+      ),
+      // Whoever can't talk now goes on without it, as without a line to say.
+      ...screens.rows.filter((row) => isTalk(row)),
+    ].map(({ id }) => id),
   });
 
   if (!toFinish) {

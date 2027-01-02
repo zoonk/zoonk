@@ -110,7 +110,8 @@ export function AiToolSwitches({
     {
       description: t({
         description: "Under the switch that lets a device listen to students speak.",
-        message: "Off, they still do the exercises and compare by ear. We never keep a recording.",
+        message:
+          "We keep no recording. When it’s off, students still speak, and check themselves by ear.",
       }),
       icon: <MicIcon />,
       label: t("Listen to students read and speak"),
