@@ -617,7 +617,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-podcasts-and-trip-b2", {
     expected: {
-      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      goals: [{ kind: "language", noLevel: true, targetLanguage: "de", targetScore: /^B2$/u }],
       route: "goals",
     },
     goal: "I studied German before and want to understand podcasts, plus travel to Berlin",
@@ -880,7 +880,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("en-learn-refresh-weekdays", {
-    expected: { goals: [{ kind: "learn", purpose: "refresh" }], route: "goals" },
+    expected: { goals: [{ kind: "learn", noLevel: true, purpose: "refresh" }], route: "goals" },
     goal: "refresh the calculus I studied in college, on weekdays after dinner",
     language: "en",
   }),

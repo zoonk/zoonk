@@ -82,7 +82,7 @@ Fields for each goal (when the text doesn't say, text and lists are empty, and a
 {{/material}}
 - `nativeLanguage`: the code of the language the learner already speaks, only for `language` goals and only when they say it ("from Spanish" is `es`).
 - `level`: where the learner is today, in their own terms, when they say it ("A2", "beginner", "I studied it in college"){{#wordsOnly}}, or for a language what they say they can or can't do with it ("I order food and ask the way", "I talk about my work"){{/wordsOnly}}. Never the level they want to reach, or the level of what they want to learn.
-- `ownLevel`: the same level as one of `none` (starting from nothing: "from scratch", "I know nothing about it"), `basic`, `intermediate` or `advanced`. Null only when `level` is empty. A `language` goal also takes `conversational`, and what they say they can do decides it:
+- `ownLevel`: the same level as one of `none` (starting from nothing: "from scratch", "I know nothing about it"), `basic`, `intermediate` or `advanced`. Null only when `level` is empty or says only that they studied it before, not how much they still know. A `language` goal also takes `conversational`, and what they say they can do decides it:
   - `basic`: a few words or phrases, a few weeks of lessons, or lessons they forgot. No conversation yet.
   - `conversational`: they get through a simple conversation, understand and answer simple things, or manage on a trip, or they say A2.
   - `intermediate`: they talk about most everyday things, tell stories, give opinions or discuss topics such as the news or sports, even with many mistakes, or they say B1 or B2.
