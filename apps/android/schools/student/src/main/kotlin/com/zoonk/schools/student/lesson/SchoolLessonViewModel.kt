@@ -15,11 +15,17 @@ import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.LessonRunViewModel
 import com.zoonk.android.feature.player.TodayChoices
+import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.PlayableLesson
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.api.models.CompletedLanguageConversationReached
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonStepCheckInput
+import com.zoonk.api.models.LessonStepCheckInput.PracticeAction
+import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.LessonStepCheckResult.PracticeStatus
 import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunHyperdrive
@@ -34,6 +40,7 @@ import com.zoonk.schools.data.SchoolSpeech
 import com.zoonk.schools.data.StudentStore
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** A lesson a class was given. It's the same lesson as anywhere, on the school's own record: nothing is won, counted or sold. */
 class SchoolLessonViewModel(
@@ -110,7 +117,17 @@ class SchoolLessonViewModel(
         session: AuthenticatedSession,
         stepId: String,
         input: LessonStepCheckInput,
-    ) = lessons.api.check(session, UUID.fromString(stepId), input)
+    ): LessonStepCheckResult {
+        val step = given.lesson.steps.find { it.id == stepId }
+        if ((step?.content as? StepContent.Activity)?.content !is SpeakContent) {
+            return lessons.api.check(session, UUID.fromString(stepId), input)
+        }
+        return when (input.practiceAction) {
+            PracticeAction.RECORD -> lessons.api.check(session, UUID.fromString(stepId), input.asSaid())
+            PracticeAction.DEFER -> talkResult(PracticeStatus.DEFERRED)
+            else -> talkResult(PracticeStatus.READY)
+        }
+    }
 
     override suspend fun sendWhy(
         session: AuthenticatedSession,
@@ -173,6 +190,25 @@ class SchoolLessonViewModel(
         }
     }
 }
+
+/** Nobody at a school scores a talk to somebody, so only that they said it is sent, and the recording stays on their device. */
+private fun LessonStepCheckInput.asSaid() =
+    copy(answer = checkNotNull(LessonAnswer.Said.toApi()), practiceAction = null, recording = null, retryRound = null)
+
+private fun talkResult(status: PracticeStatus) =
+    LessonStepCheckResult(
+        checked = false,
+        correctAnswer = null,
+        corrections = emptyList(),
+        expected = null,
+        feedback = null,
+        isCorrect = false,
+        keyPoints = null,
+        savedMistake = false,
+        score = null,
+        spelling = null,
+        practiceStatus = status,
+    )
 
 /** What the shared player reads at a lesson's end: everything Zoonk would celebrate is empty, and our own end says what was done. */
 private fun FinishLessonOutputFinished.toCompletion() =

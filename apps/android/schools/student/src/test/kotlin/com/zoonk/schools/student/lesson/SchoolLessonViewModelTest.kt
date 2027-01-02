@@ -18,15 +18,22 @@ import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.explanationStep
+import com.zoonk.android.feature.player.model.ActivityFrame
+import com.zoonk.android.feature.player.model.ActivityStepContent
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.playable
 import com.zoonk.android.feature.player.spokenStep
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepCheckInput
+import com.zoonk.api.models.LessonStepCheckInput.PracticeAction
 import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.LessonStepCheckResult.PracticeStatus
 import com.zoonk.schools.api.models.GivenLessonRun
 import com.zoonk.schools.api.models.KeptLesson
 import com.zoonk.schools.api.models.StartLessonOutput
@@ -38,6 +45,7 @@ import com.zoonk.schools.data.SchoolsClients
 import com.zoonk.schools.data.StudentStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -73,6 +81,15 @@ private fun given(
     isHeard = false,
     lesson = playable(steps),
 )
+
+private fun talkStep(id: String): LessonStep {
+    val check = """{"kind":"explore","explanation":"Clear and kind."}"""
+    val content =
+        """{"template":"speak","prompt":"Ask for help out loud.","check":$check,
+        "fields":{"situation":"You need help.","sample":"Could you help me?"}}"""
+    val frame = ActivityFrame("speak", "Ask for help out loud.", ApiJson.decodeFromString(ActivityCheck.serializer(), check))
+    return LessonStep(id, null, StepContent.Activity(ApiJson.decodeFromString(ActivityStepContent.serializer(), content), frame))
+}
 
 /** An assignment's work, one for each. */
 private fun workOf(assignmentId: UUID) = UUID(1, assignmentId.leastSignificantBits)
@@ -238,6 +255,30 @@ class SchoolLessonViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf(workOf(HOMEWORK) to UUID.fromString(LINE)), api.checks)
             assertEquals(listOf(LessonAnswer.Said), api.answers)
+            lesson.viewModelScope.cancel()
+        }
+
+    @Test
+    fun `a talk to somebody asks the school nothing until it's said, and then sends only that it was`() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            val lesson = open(HOMEWORK, drafts, given(HOMEWORK, listOf(talkStep(LINE), explanationStep(READING))))
+            val ask = { action: PracticeAction -> async { lesson.submitPractice(LINE, action, null, null, helped = false) } }
+
+            val prepared = ask(PracticeAction.PREPARE)
+            settle { prepared.isCompleted }
+            assertEquals(PracticeStatus.READY, prepared.await()?.practiceStatus)
+            assertEquals(emptyList<Any>(), api.checks)
+
+            val said = ask(PracticeAction.RECORD)
+            settle { said.isCompleted }
+            assertEquals(listOf(LessonAnswer.Said), api.answers)
+
+            val deferred = ask(PracticeAction.DEFER)
+            settle { deferred.isCompleted }
+            assertEquals(1, api.checks.size)
+            assertEquals(READING, lesson.shown.currentStep?.id)
             lesson.viewModelScope.cancel()
         }
 }
