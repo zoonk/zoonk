@@ -87,7 +87,7 @@ describe(listReadyLessons, () => {
   });
 
   it("lists only the lessons that teach a language for a page about languages", async () => {
-    const language = "nso";
+    const language = "nr";
 
     await Promise.all([
       openingCourseFixture({
