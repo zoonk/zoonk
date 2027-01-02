@@ -78,18 +78,13 @@ class UnderstoodRowsTest {
         assertNull(rows.rows(unnamed).firstOrNull { it.id == "readingScript" })
     }
 
-    @Test fun aPastExamDateNeverShowsNegativeDaysLeft() {
-        val row = dateRow(understanding(goalsUnderstanding(examDates = "[${day("2026-10-20")}]", targetDate = "2026-10-20")))
-        assertNull(row.note)
-    }
-
     @Test
-    fun anOfficialDateCountsDownWithItsSource() {
+    fun anOfficialDateShowsItsSource() {
         val row = dateRow(understanding(goalsUnderstanding(examDates = "[${day("2026-11-08")}]", targetDate = "2026-11-08")))
 
         assertEquals("Exam date", row.label)
         assertEquals("Nov\u00a08,\u00a02026", row.value)
-        assertEquals("11 days left", row.note)
+        assertNull(row.note)
         assertEquals(RowSource("Edital 2026", "https://exam.gov/edital.pdf"), row.source)
         assertNull(row.suggestedDate)
     }

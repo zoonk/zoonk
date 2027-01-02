@@ -32,7 +32,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.text.Normalizer
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 enum class EditorKind { Text, Instrument, Date, Region, Script, Country, Focus, Purpose }
@@ -499,7 +498,7 @@ class UnderstoodRows(
             id = "examDates",
             label = text(if (sitting.size == 1) R.string.onboarding_row_exam_date else R.string.onboarding_row_exam_dates),
             value = examDaysText(sitting),
-            note = if (estimated) text(R.string.onboarding_row_dates_estimated) else daysLeft(day.day),
+            note = if (estimated) text(R.string.onboarding_row_dates_estimated) else null,
             source = if (estimated) null else day.source?.let { RowSource(it.title, it.url) },
             editable = EditableField.TargetDate,
             editDefault = day.day.toString(),
@@ -521,13 +520,11 @@ class UnderstoodRows(
                     .meantDay(examDates, draft.details, today, targetDate)
                     ?.takeUnless { day -> day.estimated || examDates.any { it.day == targetDate } }
             }
-        val note = official?.let { daysLeft(it.day) } ?: suggested?.let { noticeDayText(it.day) }
-
         return UnderstoodRow(
             id = "targetDate",
             label = text(R.string.onboarding_row_exam_date),
             value = formatDate(targetDate, locale, DateStyle.Short, today),
-            note = note,
+            note = suggested?.let { noticeDayText(it.day) },
             source = (official ?: suggested)?.source?.let { RowSource(it.title, it.url) },
             editable = EditableField.TargetDate,
             suggestedDate = suggested?.day,
@@ -587,12 +584,6 @@ class UnderstoodRows(
     }
 
     private fun noticeDayText(date: LocalDate) = text(R.string.onboarding_row_notice_says, formatDate(date, locale, DateStyle.Long, today))
-
-    private fun daysLeft(date: LocalDate): String? {
-        val days = ChronoUnit.DAYS.between(today, date).toInt()
-        if (days < 0) return null
-        return resources.getQuantityString(R.plurals.onboarding_row_days_left, days, days)
-    }
 
     private fun toBeConfirmed(
         month: Int?,
