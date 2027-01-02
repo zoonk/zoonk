@@ -517,7 +517,13 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
     // Item 10.2's table counts these eight disciplines, so each is a heading over the sentences its
     // numbered paragraph lists: read as items, they left the profile eight topics.
     expected: {
-      absent: ["fundamentos, arquitetura, modelagem", "gestao de ameacas", "microeconomia"],
+      absent: [
+        "fundamentos, arquitetura, modelagem",
+        "gestao de ameacas",
+        "microeconomia",
+        // Two sentences the notice runs together without a space.
+        "projetos.testes",
+      ],
       headings: BCB_2026_DATA_DISCIPLINES.map((name) => normalizeString(name)),
       minTopics: 50,
       present: [
@@ -545,8 +551,13 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
     expected: {
       absent: [
         "macroeconomia",
+        "^administrativo$",
+        "administrativo: 1",
         "comercial e empresarial",
+        "^penal$",
         "penal: 1",
+        "constituicao. objeto",
+        "conceito. regime juridico",
         "conceito, principios. caracteristicas",
         "crime. conceito",
       ],

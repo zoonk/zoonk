@@ -51,32 +51,52 @@ function toReadableTopic(topic: string): string {
   return topic
     .slice(0, cut)
     .replaceAll(PRIVATE_GLYPH, "")
-    .replaceAll(CONTROL_CHARACTERS, "")
     .replaceAll(/\s+/gu, " ")
+    .replaceAll(CONTROL_CHARACTERS, "")
     .replace(/[\s,;:]+$/u, "")
     .trim();
 }
 
-/** An item and its first sub-item written as one topic: "2. Contratos: 2.1 Formação". */
-const FIRST_SUB_ITEM =
-  /^(?<number>\d+(?:\.\d+)*)(?<item>[.)]?\s.+?)[.:]\s+(?<rest>\k<number>\.1\s.+)$/u;
+const FIRST_NUMBER = /^(?<number>\d+(?:\.\d+)*)[.)]?\s/u;
+const LATER_NUMBER = /[.:]\s+(?=(?<number>\d+(?:\.\d+)*)(?<mark>[.)]?)\s+\S)/gu;
+
+/** "3" after "2", "5.2" after "5.1". */
+function toNextNumber(number: string): string {
+  const parts = number.split(".");
+  return [...parts.slice(0, -1), Number(parts.at(-1)) + 1].join(".");
+}
 
 /**
- * An item and its first sub-item are two topics a learner ticks off apart, even when the syllabus
- * writes them on one line, and both halves are still found in it word for word.
+ * An item and the one after it, its first sub-item ("2. Contratos: 2.1 Formação") or the next in its
+ * list ("2. Mercado de capitais: 3. Sociedades"), are two topics a learner ticks off apart, even when
+ * the syllabus writes them on one line, and both halves are still found in it word for word.
  */
-function splitFirstSubItem(topic: string): string[] {
-  const groups = FIRST_SUB_ITEM.exec(topic)?.groups;
+function splitNextItem(topic: string): string[] {
+  const number = FIRST_NUMBER.exec(topic)?.groups?.number;
 
-  if (!groups?.number || !groups.item || !groups.rest) {
+  if (!number) {
     return [topic];
   }
 
-  return [`${groups.number}${groups.item}`, ...splitFirstSubItem(groups.rest)];
+  const end = [...topic.matchAll(LATER_NUMBER)].find(
+    ({ groups }) =>
+      groups?.number === `${number}.1` ||
+      (groups?.number === toNextNumber(number) && groups.mark !== ""),
+  );
+
+  return end
+    ? [topic.slice(0, end.index), ...splitNextItem(topic.slice(end.index + end[0].length))]
+    : [topic];
 }
 
+/** Two sentences a notice runs together without a space: "documentação de projetos.Testes unitários". */
+const UNSPACED_SENTENCES = /(?<=\p{Ll}{4})\.(?=\p{Lu}\p{Ll}{3})/u;
+
 function toTopics(topic: string): string[] {
-  return splitFirstSubItem(topic).map((part) => toReadableTopic(part));
+  return topic
+    .split(UNSPACED_SENTENCES)
+    .flatMap((sentence) => splitNextItem(sentence))
+    .map((part) => toReadableTopic(part));
 }
 
 export function toReadableTopics(read: SubjectTopics): SubjectTopics {
