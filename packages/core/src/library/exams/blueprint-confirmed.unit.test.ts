@@ -64,6 +64,19 @@ describe(listConfirmedIds, () => {
     );
   });
 
+  it("settles the same once the stored reading's other job's notice is left out", () => {
+    const own = documents("annex-hash");
+    const mixed = { ...confirmed, annexHashes: { annex: "annex-hash", otherJob: "other-hash" } };
+
+    expect(listConfirmedIds({ confirmed: mixed, documents: own, extraction })).toStrictEqual(
+      listConfirmedIds({ confirmed, documents: own, extraction }),
+    );
+
+    const added = [...own, { contentHash: "new-hash", sourceId: "new", text: "" }];
+
+    expect(listConfirmedIds({ confirmed, documents: added, extraction })).toStrictEqual(new Set());
+  });
+
   it("settles nothing once a document changed or the stored reading didn't record its annexes", () => {
     const same = documents("annex-hash");
 
@@ -78,6 +91,23 @@ describe(listConfirmedIds, () => {
         extraction,
       }),
     ).toStrictEqual(new Set());
+  });
+
+  it("settles a written task read on the stored one's subjects, never on others", () => {
+    const essay = { ...confirmed, taskSubjects: [["Química", "Premedicina"]] };
+
+    const read = (subjects: string[]) =>
+      listConfirmedIds({
+        confirmed: essay,
+        documents: documents("annex-hash"),
+        extraction: {
+          ...extraction,
+          mock: { sections: [{ tasks: [{ subjects }] }] },
+        } as unknown as BlueprintExtraction,
+      });
+
+    expect(read([GROUP])).toContain("mock.sections.0.tasks.0.subjects");
+    expect(read(["Química"])).not.toContain("mock.sections.0.tasks.0.subjects");
   });
 
   it("checks again a module now read as compulsory, as a choice of one, or quoted from nowhere", () => {
