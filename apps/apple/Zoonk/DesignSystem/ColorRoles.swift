@@ -63,11 +63,13 @@ extension ShapeStyle where Self == Color {
 /// The surface the view stands on: a page is black in dark, as the system paints a plain list's
 /// rows, and main's `background` in light and more contrast. A sheet is main's `background`.
 struct PageStyle: ShapeStyle {
-  func resolve(in environment: EnvironmentValues) -> Color {
-    environment.isInSheet ? Color(.background) : Color(.systemBackground)
-  }
+  func resolve(in environment: EnvironmentValues) -> Color { environment.pageColor }
 }
 
 extension ShapeStyle where Self == PageStyle {
   static var page: PageStyle { PageStyle() }
+}
+
+extension EnvironmentValues {
+  @Entry var pageColor = Color(.systemBackground)
 }
