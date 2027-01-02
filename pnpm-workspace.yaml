@@ -93,7 +93,7 @@ overrides:
   "@better-auth/passkey>@simplewebauthn/server": 14.2.1
   # drizzle-kit loads oxc-parser only to compile procedure() declarations, which our tables don't use, and rc.6 asks for ^0.157.0 while the design checks need the current one.
   "drizzle-kit>oxc-parser:peer": 0.165.1
-  # Audit remediation (Sentry's bundler plugins 11.30.0 and Neon CLI 9.26.0's file tracer, @vercel/nft, ask for ^14): 15.0.14 applies ignore patterns to literal path prefixes (GHSA-w4g8-mp59-hhc3); both only call glob(), which 15 keeps.
+  # Audit remediation (Sentry's bundler plugins 11.30.0 and Neon CLI 9.26.0's file tracer, @vercel/nft, ask for ^14): 15.0.14 applies ignore patterns to literal path prefixes (GHSA-w4g8-mp59-hhc3); both call glob(), which 15 keeps. Sentry's upload filter throws on 15 (https://github.com/getsentry/sentry-javascript/issues/28048), but only webpack builds reach it: Turbopack's upload passes prepareArtifacts: false.
   glob@>=9.2.0 <15.0.14: ^15.0.14
   # Audit remediation (Workflow's queue client (@vercel/queue) and CLI (@oclif/core) ask for ^10.2): 11.0.8 fixes the globparts DoS, the pattern-cache memory exhaustion and the proto-key cache bypass; these callers only use minimatch(), which 11 keeps.
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
