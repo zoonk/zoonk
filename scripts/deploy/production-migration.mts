@@ -6,7 +6,7 @@ const servedDeploymentSchema = z
   .object({
     createdAt: z.number(),
     id: z.string(),
-    meta: z.object({ githubCommitSha: z.string() }),
+    meta: z.object({ githubCommitSha: z.string().optional() }),
   })
   .nullable();
 
@@ -24,18 +24,15 @@ export async function prepareProductionMigration(): Promise<void> {
     })),
   );
 
-  const served = apps.flatMap(({ deployment, project }) =>
-    deployment ? [{ deployment, project }] : [],
-  );
+  const released = apps.flatMap(({ deployment, project }) => {
+    const commit = deployment?.meta.githubCommitSha;
+    return deployment && commit ? [{ commit, deployment, project }] : [];
+  });
 
-  const behind = served.filter(
-    ({ deployment }) => deployment.meta.githubCommitSha !== requiredEnv("DEPLOY_SHA"),
-  );
+  const behind = released.filter(({ commit }) => commit !== requiredEnv("DEPLOY_SHA"));
 
-  if (new Set(behind.map(({ deployment }) => deployment.meta.githubCommitSha)).size > 1) {
-    const releases = behind
-      .map(({ deployment, project }) => `${project.app} ${deployment.meta.githubCommitSha}`)
-      .join(", ");
+  if (new Set(behind.map(({ commit }) => commit)).size > 1) {
+    const releases = behind.map(({ commit, project }) => `${project.app} ${commit}`).join(", ");
 
     throw new Error(
       `Production runs more than one release (${releases}); deploy the last release to every app before migrating`,
@@ -43,7 +40,7 @@ export async function prepareProductionMigration(): Promise<void> {
   }
 
   await Promise.all(
-    served.map(async ({ deployment, project }) => {
+    released.map(async ({ deployment, project }) => {
       await vercel({
         body: { skewProtectionBoundaryAt: deployment.createdAt },
         method: "PATCH",
