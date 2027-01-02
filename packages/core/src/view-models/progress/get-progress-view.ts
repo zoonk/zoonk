@@ -4,7 +4,7 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readPlanHead } from "../../learner/facts/saved-plan";
 import { listCurrentUserSkills } from "../../learner/list-current-user-skills";
 import { countGoalMistakes } from "../../mistakes/count-goal-mistakes";
 import { parsePlanGraph } from "../../plans/path/plan-state";
@@ -37,7 +37,7 @@ async function loadPreparation(goal: Goal): Promise<PathProgressView["preparatio
 async function loadStillNeeded(goal: Goal): Promise<PathProgressView["stillNeeded"] | null> {
   const [skills, saved] = await Promise.all([
     listCurrentUserSkills({ goalId: goal.id }),
-    readSavedPlan(goal.userId, goal.id),
+    readPlanHead(goal.userId, goal.id),
   ]);
 
   if (skills.status !== "ready") {
@@ -53,8 +53,18 @@ async function loadStillNeeded(goal: Goal): Promise<PathProgressView["stillNeede
   });
 }
 
+export type PathPreparation = Omit<NonNullable<PathProgressView["preparation"]>, "areas">;
+
+function withoutAreas({
+  areas: _areas,
+  ...preparation
+}: NonNullable<PathProgressView["preparation"]>): PathPreparation {
+  return preparation;
+}
+
+/** How prepared the learner is, without each area's own reading, which an exam's page doesn't draw. */
 export async function getPathPreparation(): Promise<
-  ProgressUnavailable | { preparation: PathProgressView["preparation"]; status: "ready" }
+  ProgressUnavailable | { preparation: PathPreparation | null; status: "ready" }
 > {
   "use cache: private";
 
@@ -65,14 +75,14 @@ export async function getPathPreparation(): Promise<
   }
 
   const { goal } = resolved;
-  const preparation = await loadPreparation(goal);
+  const loaded = await loadPreparation(goal);
 
-  if (preparation === undefined) {
+  if (loaded === undefined) {
     return { status: "notFound" };
   }
 
   return inLearnerScript(
-    { preparation, status: "ready" as const },
+    { preparation: loaded && withoutAreas(loaded), status: "ready" as const },
     { language: getGoalContentLanguage(goal), userId: goal.userId },
   );
 }

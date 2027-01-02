@@ -19,6 +19,20 @@ export function loadSavedPlan(goalId: string, client: TransactionClient = db) {
 
 export type SavedPlan = NonNullable<Awaited<ReturnType<typeof loadSavedPlan>>>;
 
+export type PlanHead = Omit<SavedPlan, "items">;
+
+/**
+ * GET-only fact after ownership authorization, for a reader of the plan's graph or settings: an exam's
+ * plan can have thousands of rows, and every reader of a cached plan decodes them all.
+ */
+export async function readPlanHead(userId: string, goalId: string): Promise<PlanHead | null> {
+  "use cache: private";
+
+  cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
+
+  return db.query.plans.findFirst({ where: { goalId } }).then((row) => row ?? null);
+}
+
 /** Flight decodes every nested skill on every cache hit. Keep the JSON column together until use. */
 async function readPlanRow(userId: string, goalId: string) {
   "use cache: private";

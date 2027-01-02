@@ -15,8 +15,6 @@ import { getStudyTimeZone } from "../lib/learner/learner-clock";
 export type HomeData = {
   buddy: LearnerBuddy;
   learn: GoalLearnView;
-  /** Another stage, opened from the road or from all of them. */
-  picked: PickedStage | null;
   pronunciation: LanguageTodayView["pronunciation"];
 };
 
@@ -34,28 +32,25 @@ async function loadPronunciation({ goal, quiet }: GoalLearnView) {
   return result.status === "ready" ? result.today.pronunciation : null;
 }
 
-/** An address that names the learner's own stage, or one their plan doesn't have, is Learn itself. */
-async function loadPickedStage({
-  learn: { goal, road },
+/** Another stage, opened from the road or from Full plan; null for one their plan doesn't have. */
+export async function loadPickedStage({
+  goalId,
   stageId,
-  timeZone,
 }: {
-  learn: GoalLearnView;
+  goalId: string;
   stageId: number | null;
-  timeZone?: string;
 }): Promise<PickedStage | null> {
-  if (stageId === null || stageId === road?.current?.id) {
+  if (stageId === null) {
     return null;
   }
 
-  const result = await getGoalStage({ goalId: goal.id, stageId, timeZone });
+  const result = await getGoalStage({ goalId, stageId, timeZone: await getStudyTimeZone() });
   return result.status === "ready" ? result.picked : null;
 }
 
 /** Only reads: a stop that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
-export async function loadHome(stageId: number | null): Promise<HomeResult> {
-  const timeZone = await getStudyTimeZone();
-  const result = await getLearn({ timeZone });
+export async function loadHome(): Promise<HomeResult> {
+  const result = await getLearn({ timeZone: await getStudyTimeZone() });
 
   if (result.status !== "ready") {
     return result;
@@ -63,12 +58,11 @@ export async function loadHome(stageId: number | null): Promise<HomeResult> {
 
   const { learn } = result;
 
-  const [buddy, readAt, picked, pronunciation] = await Promise.all([
+  const [buddy, readAt, pronunciation] = await Promise.all([
     getLearnerBuddy(),
     getReadAt(),
-    loadPickedStage({ learn, stageId, timeZone }),
     loadPronunciation(learn),
   ]);
 
-  return { data: { buddy, learn, picked, pronunciation }, readAt, status: "ready" };
+  return { data: { buddy, learn, pronunciation }, readAt, status: "ready" };
 }

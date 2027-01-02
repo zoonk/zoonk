@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { readGoalPathContext, readStudyZone } from "../learner/facts/goal-next";
+import { loadGoalPathContext, readStudyZone } from "../learner/facts/goal-next";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { isCloser } from "../plans/path/path-item";
 import { getCloserKind } from "../plans/path/path-stages";
@@ -23,7 +23,7 @@ async function readActivePath({ goalId, timeZone }: GoalInput) {
 
   const { userId } = owned;
   const zone = await readStudyZone(userId, goalId, timeZone);
-  const context = await readGoalPathContext(userId, goalId, zone);
+  const context = await loadGoalPathContext(userId, goalId, zone);
 
   return context && { ...context, userId };
 }

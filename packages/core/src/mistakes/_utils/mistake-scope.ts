@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, type Goal, type Mistake } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { readNotebookSkillIds } from "../../learner/facts/notebook-skills";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readPlanHead } from "../../learner/facts/saved-plan";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
 import { type MistakeListInput } from "../contract";
@@ -51,7 +51,7 @@ export async function readMistakeStructure(goal: Goal | null) {
 
   const [blueprint, plan] = await Promise.all([
     readGoalBlueprint(goal),
-    readSavedPlan(goal.userId, goal.id),
+    readPlanHead(goal.userId, goal.id),
   ]);
 
   return loadExamStructure(goal, { blueprint, picks: readExamPicks(plan?.settings) });

@@ -3,7 +3,7 @@
 import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
-import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathPreparation } from "@zoonk/core/view-models/progress/get-progress-view";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
@@ -21,7 +21,7 @@ export type GoalStanding =
       kind: "lessons";
       lessons: SyllabusView["lessons"] | null;
       next: GoalStop | null;
-      preparation: NonNullable<PathProgressView["preparation"]>;
+      preparation: PathPreparation;
     }
   | {
       kind: "language";

@@ -8,7 +8,7 @@ import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readPlanHead } from "../../learner/facts/saved-plan";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { notebookOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
@@ -109,7 +109,7 @@ type PlanSetup = NonNullable<PlanScopeContext["setup"]>;
 
 /** The plan's areas list only what lessons teach, so a learner's "take the essay out" needs these. */
 async function loadWrittenTests(goal: Goal): Promise<PlanSetup["writtenTests"]> {
-  const plan = goal.kind === "exam" ? await readSavedPlan(goal.userId, goal.id) : null;
+  const plan = goal.kind === "exam" ? await readPlanHead(goal.userId, goal.id) : null;
 
   if (!plan) {
     return undefined;

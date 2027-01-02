@@ -61,14 +61,12 @@ export async function readSharedExams(
     return NONE;
   }
 
-  const [plan, others] = await Promise.all([
-    readSavedPlan(goal.userId, goal.id),
-    readOtherExamGoals(goal.userId, goal.id),
-  ]);
+  const others = await readOtherExamGoals(goal.userId, goal.id);
 
-  if (!plan || others.length === 0) {
+  if (others.length === 0) {
     return NONE;
   }
 
-  return findSharedExams({ others, plan });
+  const plan = await readSavedPlan(goal.userId, goal.id);
+  return plan ? findSharedExams({ others, plan }) : NONE;
 }

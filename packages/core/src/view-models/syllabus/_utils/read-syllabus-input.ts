@@ -1,10 +1,9 @@
 import "server-only";
 import { readClaimEvents } from "../../../learner/facts/claim-events";
 import { readAdmittedGoal } from "../../../learner/facts/owned-goal";
-import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { toIdKey } from "../../../library/_utils/shared-rows";
 import { readGoalBlueprint } from "../../../library/exams/read-exam-blueprint";
-import { readPathItems } from "../../../plans/path/path-items";
+import { readPlanPath } from "../../../plans/path/path-items";
 import { tagViewGoalReads } from "../../_utils/resolve-view-goal";
 import { loadSyllabusInput } from "./load-syllabus";
 
@@ -15,10 +14,9 @@ export async function readSyllabusInput(userId: string, goalId: string) {
   tagViewGoalReads(userId);
 
   // The plan is read beside the goal and used only once the goal is the learner's.
-  const [goal, savedPlan, path] = await Promise.all([
+  const [goal, { path, plan: savedPlan }] = await Promise.all([
     readAdmittedGoal(userId, goalId),
-    readSavedPlan(userId, goalId),
-    readPathItems(userId, goalId),
+    readPlanPath(userId, goalId),
   ]);
 
   if (!goal || !savedPlan) {

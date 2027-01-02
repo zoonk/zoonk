@@ -11,13 +11,14 @@ import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-v
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import {
-  type PathProgressView,
+  type PathPreparation,
   getPathPreparation,
 } from "@zoonk/core/view-models/progress/get-progress-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { listPlanChapters } from "@zoonk/learn/stages/plan-chapters";
+import { toSentStageRow } from "@zoonk/learn/stages/stage-rows";
 import { type StageFilter } from "@zoonk/learn/stages/stages-screen";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -134,7 +135,7 @@ function getLessonsStanding({
   syllabus,
 }: {
   next: GoalStop | null;
-  preparation: PathProgressView["preparation"];
+  preparation: PathPreparation | null;
   syllabus: SyllabusView | null;
 }) {
   return preparation
@@ -311,7 +312,10 @@ async function StagesContent({ searchParams }: Props) {
       plan={{ ...plan, stages: [] }}
       readAt={readAt}
       shareHref={`/plan-link/${plan.planId}`}
-      stages={stages}
+      stages={{
+        progress: stages.progress,
+        rows: stages.stages.map((stage) => toSentStageRow(stage)),
+      }}
       startNextLevel={continueNextLevelAction.bind(null, goal.id)}
       week={week}
     />

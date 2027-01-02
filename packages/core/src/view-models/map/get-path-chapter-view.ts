@@ -5,10 +5,9 @@ import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { type PathItem } from "../../plans/path/path-item";
-import { readPathItems } from "../../plans/path/path-items";
+import { readPlanPath } from "../../plans/path/path-items";
 import { isPathLesson } from "../../plans/path/path-stages";
 import { resolveViewGoal } from "../_utils/resolve-view-goal";
 import { type ChapterViewResult, buildChapterView } from "../chapter/_utils/build-chapter-view";
@@ -129,11 +128,10 @@ export async function getPathChapterView({
 
   const { goal } = resolved;
 
-  const [path, plan, now, saved] = await Promise.all([
-    readPathItems(goal.userId, goal.id),
+  const [{ path, plan: saved }, plan, now] = await Promise.all([
+    readPlanPath(goal.userId, goal.id),
     readGoalPlan(goal.id),
     getRequestInstant(),
-    readSavedPlan(goal.userId, goal.id),
   ]);
 
   const items = (path ?? []).filter((item) => isPathLesson(item));

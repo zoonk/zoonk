@@ -8,7 +8,7 @@ import { loadSpeakingPaper } from "../../language/exam-speaking/_utils/exam-spea
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { type PlanHead, readPlanHead, readSavedPlan } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPassMarks } from "../../library/exams/pass-marks";
@@ -54,13 +54,11 @@ export type ExamViewResult =
 async function loadMap({
   blueprint,
   goalId,
-  plan,
   structure,
   userId,
 }: {
   blueprint: LearnerExamBlueprint | null;
   goalId: string;
-  plan: SavedPlan | null;
   structure: ExamStructure | null;
   userId: string;
 }): Promise<ExamMap | null> {
@@ -69,6 +67,7 @@ async function loadMap({
   }
 
   const content = readLearnerExamContent(blueprint);
+  const plan = await readSavedPlan(userId, goalId);
   const areas = await loadSkillAreas(goalId, plan ?? undefined);
 
   const learnerSkills = await db.query.learnerSkills.findMany({
@@ -90,7 +89,7 @@ function readLearnerStructure({
   plan,
   structure,
 }: {
-  plan: SavedPlan | null;
+  plan: PlanHead | null;
   structure: ExamStructure | null;
 }): ExamStructure | null {
   return structure ? toChosenStructure({ picks: readExamPicks(plan?.settings), structure }) : null;
@@ -104,7 +103,7 @@ function loadExamNoticeDates({
 }: {
   blueprint: LearnerExamBlueprint | null;
   goal: Pick<Goal, "details" | "examBlueprintId" | "id" | "kind" | "targetDate">;
-  plan: SavedPlan | null;
+  plan: PlanHead | null;
   today: Date;
 }): Promise<NoticeDates> {
   return loadNoticeDates({
@@ -173,7 +172,7 @@ export async function getExamView({
   const [blueprint, now, plan] = await Promise.all([
     readGoalBlueprint(goal),
     getRequestInstant(),
-    readSavedPlan(userId, goalId),
+    readPlanHead(userId, goalId),
   ]);
 
   const calendar = getExamCalendar({ blueprint, goal });
@@ -210,7 +209,7 @@ export async function getExamView({
     speaking,
     sessionsDone,
   ] = await Promise.all([
-    loadMap({ blueprint, goalId, plan, structure, userId }),
+    loadMap({ blueprint, goalId, structure, userId }),
     loadExamHistory({ goalId, nameOf }),
     loadGoalEstimates({
       blueprint,

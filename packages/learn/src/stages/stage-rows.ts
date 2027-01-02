@@ -14,6 +14,52 @@ export type StageRow = Pick<
   | "title"
 > & { closer: Pick<StageCloser, "kind" | "planItemId" | "state"> | null; id: number };
 
+/** A row as a page sends it: a plan can have a thousand, so each says only what sets it apart. */
+export type SentStageRow = Pick<StageRow, "id" | "number" | "title"> & Partial<StageRow>;
+
+export function toSentStageRow({
+  closer,
+  id,
+  lastNumber,
+  lessonsDone,
+  lessonsTotal,
+  number,
+  picture,
+  state,
+  subject,
+  title,
+  ...marks
+}: StageRow): SentStageRow {
+  return {
+    ...marks,
+    id,
+    number,
+    title,
+    ...(closer && {
+      closer: { kind: closer.kind, planItemId: closer.planItemId, state: closer.state },
+    }),
+    ...(lastNumber !== number && { lastNumber }),
+    // Only the learner's own stage says how much of it is done.
+    ...(state === "current" && { lessonsDone, lessonsTotal }),
+    ...(picture && { picture }),
+    ...(state !== "todo" && { state }),
+    ...(subject && { subject }),
+  };
+}
+
+export function readSentStageRow(row: SentStageRow): StageRow {
+  return {
+    closer: null,
+    lastNumber: row.number,
+    lessonsDone: 0,
+    lessonsTotal: 0,
+    picture: null,
+    state: "todo",
+    subject: null,
+    ...row,
+  };
+}
+
 /** One place on the line, in order: a stage (or a run of them) or what closes a group. */
 export type StagePlace =
   | { isHere: boolean; isReached: boolean; kind: "stage"; stage: StageRow }

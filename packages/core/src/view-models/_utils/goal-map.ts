@@ -7,11 +7,11 @@ import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
 import { toSkillStatus } from "../../learner/_utils/skill-status";
 import { readActiveLearnBlocks } from "../../learner/facts/active-learn-blocks";
 import { getRequestInstant } from "../../learner/facts/request-instant";
-import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { type SavedPlan } from "../../learner/facts/saved-plan";
 import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { type ActiveLearnBlock } from "../../plans/_utils/up-next-item";
 import { holdsPlace } from "../../plans/path/chapter-moves";
-import { readPathItems } from "../../plans/path/path-items";
+import { readPlanPath } from "../../plans/path/path-items";
 import { isPathFinished } from "../../plans/path/path-stages";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { type MapArea } from "../map/map-contract";
@@ -87,10 +87,9 @@ export async function loadGoalMap({
 }): Promise<GoalMap> {
   const now = await getRequestInstant();
 
-  const [graph, saved, path, activeBlocks] = await Promise.all([
+  const [graph, { path, plan: saved }, activeBlocks] = await Promise.all([
     readGoalPlan(goal.id),
-    readSavedPlan(goal.userId, goal.id),
-    readPathItems(goal.userId, goal.id),
+    readPlanPath(goal.userId, goal.id),
     readActiveLearnBlocks(goal.userId, goal.id),
   ]);
 

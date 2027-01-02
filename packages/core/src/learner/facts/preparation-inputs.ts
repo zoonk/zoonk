@@ -6,7 +6,7 @@ import { loadPreparationInputs } from "../../preparation/_utils/load-preparation
 import { readGoalPlan } from "../_utils/read-goal-plan";
 import { readAdmittedGoal } from "./owned-goal";
 import { getRequestInstant } from "./request-instant";
-import { readSavedPlan } from "./saved-plan";
+import { readPlanHead } from "./saved-plan";
 import { readActiveSubscription } from "./subscription";
 
 /** GET-only fact after ownership authorization; writes call `loadPreparationInputs` for fresh reads. */
@@ -17,7 +17,7 @@ export async function readPreparationInputs(userId: string, goalId: string) {
 
   const [goal, savedPlan, subscription, now] = await Promise.all([
     readAdmittedGoal(userId, goalId),
-    readSavedPlan(userId, goalId),
+    readPlanHead(userId, goalId),
     readActiveSubscription(userId),
     getRequestInstant(),
   ]);
