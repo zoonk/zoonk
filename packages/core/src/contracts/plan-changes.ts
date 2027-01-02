@@ -30,7 +30,7 @@ function listCovered({ coveredIds, referenceId }: Coverage, family: PlanFamily):
   return referenceId === family.headId ? family.memberIds : [referenceId];
 }
 
-function coverTheSame(a: Coverage, b: Coverage, family: PlanFamily): boolean {
+export function coverTheSame(a: Coverage, b: Coverage, family: PlanFamily): boolean {
   const covered = new Set(listCovered(a, family));
   return listCovered(b, family).some((id) => covered.has(id));
 }

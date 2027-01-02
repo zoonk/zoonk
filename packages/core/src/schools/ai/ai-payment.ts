@@ -1,8 +1,8 @@
 import "server-only";
 import { type AiPayment } from "../../ai-calls/school-ai-days";
-import { findSpentTrial } from "../../contracts/find-plans";
 import { getPot } from "../../library/official-units/claim-writing";
 import { type SchoolFacts } from "../access/school-facts";
+import { findSpentTrial } from "../plans/plan-amounts";
 import { isPaid } from "./ai-stop";
 
 /** A month's, for every trial together, and for one of them. */
@@ -20,7 +20,7 @@ export async function findAiPayment({
     return { limits: [], payer: "contract", planId: plan.subscriptionId ?? id };
   }
 
-  const trialId = await findSpentTrial({ ...plan, organizationId: id, product: "schools" });
+  const trialId = await findSpentTrial({ now, plan });
   const subscriptionId = trialId ?? id;
   const pot = getPot({ limitUsd: TRIALS_MONTH_USD, now, payer: "trial" });
 

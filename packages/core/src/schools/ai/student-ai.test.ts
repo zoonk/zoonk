@@ -13,6 +13,7 @@ import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
+import { payFor } from "../_test-utils/plan-end";
 import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { setSettings } from "../_test-utils/set-settings";
@@ -337,17 +338,8 @@ describe("a model hearing about a student", () => {
   it("still looks for danger in what was written before the school's plan lost every other use of AI", async () => {
     const { id: rowId } = await (await answerUnwatched())();
 
-    const setPlan = (plan: "school" | "schoolAndLessons") =>
-      db
-        .update(tables.subscriptions)
-        .set({ plan, status: "active" })
-        .where(eq(tables.subscriptions.referenceId, world.townId));
-
-    await setPlan("school");
-
-    onTestFinished(async () => {
-      await setPlan("schoolAndLessons");
-    });
+    await payFor(world.townId, "school");
+    onTestFinished(() => payFor(world.townId, "schoolAndLessons"));
 
     vi.mocked(checkStudentDanger).mockClear();
     vi.mocked(checkStudentDanger).mockRejectedValueOnce(new Error("Bad gateway"));

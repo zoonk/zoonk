@@ -7,7 +7,13 @@ import { TableCell } from "@zoonk/ui/components/table";
 import { describeDays } from "./contract-terms-list";
 import { type PeopleWords, formatMoney, planLabel } from "./contract-words";
 
-type Entry = { at: Date; id: string; note?: string | null; what: string; who: string | null };
+export type HistoryEntry = {
+  at: Date;
+  id: string;
+  note?: string | null;
+  what: string;
+  who: string | null;
+};
 
 const COLUMNS = [
   { label: "What", twoLines: true },
@@ -36,11 +42,13 @@ function listContractEntries({
   contract: Contract;
   names: Record<string, string>;
   people: PeopleWords;
-}): Entry[] {
+}): HistoryEntry[] {
   const nameOf = (id: string | null) => (id ? (names[id] ?? null) : null);
 
   const { askedFor, contactName, createdAt, endedAt, endedById, endedWhy, givenAt, givenById, id } =
     contract;
+
+  const isOwnTrial = givenById === null && contract.price === null;
 
   return [
     ...(askedFor
@@ -60,8 +68,9 @@ function listContractEntries({
             at: givenAt,
             id: `${id} given`,
             note: describeTerms(contract, people),
-            what: "Plan given",
-            who: nameOf(givenById),
+            // Nobody of ours gave a trial somebody started by coming in.
+            what: isOwnTrial ? "Trial started" : "Plan given",
+            who: isOwnTrial ? contactName : nameOf(givenById),
           },
         ]
       : []),
@@ -97,18 +106,22 @@ function listContractEntries({
 
 export async function ContractHistory({
   contracts,
+  more,
   names,
   people,
 }: {
   contracts: readonly Contract[];
+  /** What else happened to this customer, in the same list. */
+  more?: readonly HistoryEntry[];
   names: Record<string, string>;
   people: PeopleWords;
 }) {
   const timeZone = await getAdminTimeZone();
 
-  const entries = contracts
-    .flatMap((contract) => listContractEntries({ contract, names, people }))
-    .toSorted((a, b) => Number(b.at) - Number(a.at));
+  const entries = [
+    ...contracts.flatMap((contract) => listContractEntries({ contract, names, people })),
+    ...(more ?? []),
+  ].toSorted((a, b) => Number(b.at) - Number(a.at));
 
   return (
     <AdminTableColumns columns={COLUMNS} emptyLabel="Nothing yet." isEmpty={entries.length === 0}>

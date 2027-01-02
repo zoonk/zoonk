@@ -5,8 +5,9 @@ import { closedSchoolModels } from "@zoonk/db/school-models";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
-import { lockPlanDays } from "../../contracts/claim-plan-days";
-import { findPlans } from "../../contracts/find-plans";
+import { listContractFiles } from "../../contracts/forget-signer";
+import { lockPlanDays } from "../../contracts/held-plans";
+import { readContracts } from "../../contracts/read-contracts";
 import { deleteStoredFile } from "../../files/delete-stored-file";
 import { deleteUploadedBlob } from "../../library/sources/upload-blob";
 import { readSchoolFacts } from "../access/school-facts";
@@ -18,6 +19,7 @@ import {
   oweSchoolWork,
 } from "../due/school-due";
 import { findPlace } from "../places/find-place";
+import { findPlans } from "../plans/find-plans";
 import { toSchoolPlan } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
 import { getSchoolsApp } from "../schools-app";
@@ -66,19 +68,20 @@ async function findWhoAnswers(schoolId: string): Promise<string[]> {
     where: { refusedAt: { isNull: true }, schoolId },
   });
 
-  const [login, contract, running] = await Promise.all([
+  const [login, contracts, running] = await Promise.all([
     agreement &&
       db.query.schoolLogins.findFirst({
         columns: {},
         where: { personId: agreement.acceptedById, schoolId },
         with: { user: { columns: { email: true } } },
       }),
-    db.query.organizationContracts.findFirst({
-      orderBy: { createdAt: "desc" },
-      where: { contactEmail: { isNotNull: true }, organizationId: schoolId },
-    }),
+    readContracts({ now: new Date(), organizationIds: [schoolId], product: "schools" }),
     findWhoRunsIt(schoolId),
   ]);
+
+  const [contract] = contracts
+    .filter(({ contactEmail }) => contactEmail !== null)
+    .toSorted((a, b) => Number(b.createdAt) - Number(a.createdAt));
 
   const emails = [login?.user.email, contract?.contactEmail, ...running].filter(
     (email) => typeof email === "string",
@@ -89,17 +92,8 @@ async function findWhoAnswers(schoolId: string): Promise<string[]> {
 
 /** The signed papers and the invoices, which aren't in the school's folder, and its crest, which is public. */
 async function deleteOtherFiles(schoolId: string): Promise<number> {
-  const contracts = await db.query.organizationContracts.findMany({
-    columns: { fileUrl: true },
-    where: { organizationId: schoolId },
-    with: { payments: { columns: { fileUrl: true } } },
-  });
-
+  const papers = await listContractFiles(schoolId);
   const { crestUrl } = foundRow(await db.query.schools.findFirst({ where: { id: schoolId } }));
-
-  const papers = contracts
-    .flatMap(({ fileUrl, payments }) => [fileUrl, ...payments.map((payment) => payment.fileUrl)])
-    .filter((path) => path !== null);
 
   await Promise.all([
     ...papers.map((path) => deleteUploadedBlob(path)),
@@ -172,7 +166,7 @@ function beginDeleting({ now, schoolId }: Closing): Promise<Held | null> {
     await lockRecords(tx, schoolId);
 
     const holders = [{ id: schoolId, lenderId: parentId }];
-    const plans = await findPlans({ db: tx, holders, now, product: "schools" });
+    const plans = await findPlans({ db: tx, holders, now });
     const held = await actAsOwner(tx, (client) => readHeld(client, { now, schoolId }));
 
     const { state } = toSchoolPlan({ now, plan: plans.get(schoolId), timeZone });

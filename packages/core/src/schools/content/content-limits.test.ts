@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readSpent } from "../../library/official-units/claim-writing";
 import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { dayAgo } from "../_test-utils/plan-end";
 import { resetMail } from "../_test-utils/reset-mail";
 import { CONTRACT, TRIAL } from "../_test-utils/school-contracts";
 import { settleContent } from "../_test-utils/settle-content";
@@ -159,6 +160,7 @@ async function payByCard({ schoolId }: School, { seats }: { seats: number }) {
         provider: "stripe",
         referenceId: schoolId,
         seats,
+        startedAt: new Date(Date.now() - 15 * MS_PER_DAY),
         status: "active",
       })
       .returning(),
@@ -278,9 +280,9 @@ describe("how much a plan may have written", () => {
     await spend({ costUsd: 30, payer: "trial", subscriptionId });
 
     await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: new Date() })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+      .update(tables.organizationContracts)
+      .set({ endedOn: dayAgo(1) })
+      .where(eq(tables.organizationContracts.organizationId, school.schoolId));
 
     await db
       .insert(tables.subscriptions)
@@ -291,6 +293,7 @@ describe("how much a plan may have written", () => {
         provider: "stripe",
         referenceId: school.schoolId,
         seats: 300,
+        startedAt: new Date(),
         status: "trialing",
       });
 

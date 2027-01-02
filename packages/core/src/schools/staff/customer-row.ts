@@ -1,17 +1,8 @@
-import {
-  type ContractPayment,
-  type OrganizationContract,
-  type School,
-  type SchoolKind,
-  type Subscription,
-} from "@zoonk/db";
+import { type School, type SchoolKind, type Subscription } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
-import {
-  type ContractNeed,
-  type ContractStage,
-  listContractNeeds,
-} from "../../contracts/contract-needs";
-import { type PlanNow } from "../../contracts/find-plans";
+import { type Contract, type ContractStage, pickContract } from "../../contracts/contract";
+import { type ContractNeed, listContractNeeds } from "../../contracts/contract-needs";
+import { type PlanNow } from "../plans/find-plans";
 import { readMonthlyUse } from "./monthly-use";
 
 export type CustomerNeed = ContractNeed | { kind: "confirm" | "letIn" | "wantsIn"; since: Date };
@@ -52,11 +43,6 @@ export type StoredCustomer = Pick<
     agreements: { createdAt: Date }[];
   })[];
   town: string | null;
-};
-
-type Contract = OrganizationContract & {
-  payments: Pick<ContractPayment, "amount" | "dueOn" | "paidOn">[];
-  subscription: Pick<Subscription, "plan"> | null;
 };
 
 type Card = Pick<Subscription, "id" | "periodEnd">;
@@ -108,6 +94,38 @@ function findLetIn({ admissions }: StoredCustomer): CustomerNeed[] {
   );
 }
 
+/** A card, or its network's plan. */
+function hasOtherPlan(contracts: readonly Contract[], { current }: PlanNow): boolean {
+  return current !== null && !contracts.some(({ subscriptionId }) => subscriptionId === current.id);
+}
+
+/** The one a customer's page is about. Null while something else runs, and theirs are only history. */
+export function findCurrentContract(
+  contracts: readonly Contract[],
+  plan: PlanNow,
+): Contract | null {
+  return hasOtherPlan(contracts, plan) ? null : pickContract(contracts);
+}
+
+/** How a contract ends is nobody's to call about while a card or its network's plan goes on. */
+function findContractNeeds({
+  contracts,
+  plan,
+  students,
+  today,
+}: {
+  contracts: readonly Contract[];
+  plan: PlanNow;
+  /** Where the plan it has covers. */
+  students: number | null;
+  today: string;
+}): ContractNeed[] {
+  const isOther = hasOtherPlan(contracts, plan);
+  const people = plan.current && !isOther ? students : null;
+  const needs = listContractNeeds({ contracts, people, today });
+  return isOther ? needs.filter(({ kind }) => kind === "asked" || kind === "late") : needs;
+}
+
 function getStage({ current, last, next }: PlanNow, isAsking: boolean): SchoolCustomer["stage"] {
   if (current) {
     return current.isTrial ? "trial" : "active";
@@ -140,7 +158,7 @@ function toPlan({
   const card = cards.find(({ id }) => id === shown?.id);
 
   return {
-    endsOn: contract?.endsOn ?? card?.periodEnd ?? shown?.endsAt ?? null,
+    endsOn: contract?.stopsOn ?? card?.periodEnd ?? shown?.endsAt ?? null,
     payHow: contract?.payHow ?? (card ? "card" : null),
     plan: shown?.plan ?? null,
     stage: getStage(plan, isAsking),
@@ -167,10 +185,10 @@ export function toCustomer({
     ...findJoins(school),
     ...findWaiting(school),
     ...findLetIn(school),
-    ...listContractNeeds({
+    ...findContractNeeds({
       contracts,
-      people: sumStudents(inside, plan.current?.coveredIds),
       plan,
+      students: sumStudents(inside, plan.current?.coveredIds),
       today: getIsoDay({ now, timeZone }),
     }),
   ];
@@ -196,7 +214,7 @@ export function toRequest({
   contactName,
   createdAt,
   id,
-}: Pick<OrganizationContract, "askedFor" | "contactName" | "createdAt" | "id">): SchoolCustomer {
+}: Pick<Contract, "askedFor" | "contactName" | "createdAt" | "id">): SchoolCustomer {
   return {
     color: null,
     crestUrl: null,
@@ -221,7 +239,7 @@ const STAGE_ORDER: SchoolCustomer["stage"][] = [
   "trial",
   "upcoming",
   "none",
-  "neverStarted",
+  "takenBack",
   "ended",
   "declined",
 ];

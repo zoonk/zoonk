@@ -21,12 +21,7 @@ export type ReadsOf<Name extends keyof Tables> = Pick<
  * back reads through `query`, and the role the transaction runs as holds back everything else.
  */
 export type SchoolsDb = ReadsOf<
-  | "certificates"
-  | "lessonPins"
-  | "officialSchools"
-  | "organizationContracts"
-  | "schools"
-  | SchoolTable
+  "certificates" | "lessonPins" | "officialSchools" | "schools" | SchoolTable
 >;
 
 type Reach = { change?: OpenSchool; read: readonly string[] };

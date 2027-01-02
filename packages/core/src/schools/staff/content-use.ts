@@ -5,9 +5,8 @@ import { logInfo } from "@zoonk/utils/logger";
 import { sumOf } from "@zoonk/utils/number";
 import { isUuid } from "@zoonk/utils/uuid";
 import { io } from "next/cache";
-import { pickContract } from "../../contracts/contract-needs";
-import { findPlan, findPlanSize } from "../../contracts/find-plans";
-import { SHOWN_CONTRACT_FIELDS } from "../../contracts/shown-contract";
+import { writeContentUsd } from "../../contracts/change-contract";
+import { readContracts } from "../../contracts/read-contracts";
 import { readCosts, readSpent } from "../../library/official-units/claim-writing";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
@@ -15,7 +14,9 @@ import { type StaffWriteHold } from "../../staff/staff-write-hold";
 import { readSharedLibrary } from "../access/shared-library";
 import { getPlanLimit, listMarks } from "../content/content-limits";
 import { nameCourse } from "../content/name-course";
+import { findPlan } from "../plans/find-plans";
 import { isSchoolPlanName } from "../plans/school-plan";
+import { findCurrentContract } from "./customer-row";
 
 /** What the table shows of one. What a run saved for itself can be a whole class. */
 const ROW_FIELDS = {
@@ -138,30 +139,33 @@ export async function getContentUse(id: string) {
     return null;
   }
 
-  const [school, contracts] = await Promise.all([
-    db.query.schools.findFirst({ columns: { parentId: true }, where: { id } }),
-    db.query.organizationContracts.findMany({
-      ...SHOWN_CONTRACT_FIELDS,
-      where: { organizationId: id, product: "schools" },
-    }),
-  ]);
-
   await io();
   const now = new Date();
-  const holder = { id, lenderId: school?.parentId ?? null };
-  const contract = pickContract(contracts, await findPlan({ holder, now, product: "schools" }));
+  const school = await db.query.schools.findFirst({ columns: { parentId: true }, where: { id } });
 
-  const { plan: name } = contract?.subscription ?? {};
+  const [contracts, plan] = await Promise.all([
+    readContracts({ now, organizationIds: [id], product: "schools" }),
+    findPlan({ holder: { id, lenderId: school?.parentId ?? null }, now }),
+  ]);
 
-  if (!contract?.subscriptionId || !name || !isSchoolPlanName(name)) {
+  const contract = findCurrentContract(contracts, plan);
+
+  if (!contract?.subscriptionId || !contract.plan || !isSchoolPlanName(contract.plan)) {
     return null;
   }
 
-  const { subscriptionId } = contract;
+  const { contentUsd, people, plan: name, subscriptionId } = contract;
   const isTrial = contract.price === null;
-  const { contentUsd, students } = await findPlanSize(subscriptionId);
 
-  const terms = { cardMonth: null, contentUsd, isTrial, name, students, subscriptionId };
+  const terms = {
+    cardMonth: null,
+    contentUsd,
+    isTrial,
+    name,
+    students: people ?? 0,
+    subscriptionId,
+  };
+
   const [usual] = listMarks({ now, terms });
   // A plan that's paid stops only where nothing honest gets, so what's usual says more.
   const limit = isTrial || !usual ? getPlanLimit({ now, terms }) : usual;
@@ -218,17 +222,11 @@ export async function changeContentLimit({
     return gate;
   }
 
-  const count =
-    (
-      await db
-        .update(tables.organizationContracts)
-        .set({ contentUsd: usd })
-        .where(matching.organizationContracts({ id: contractId, product: "schools" }))
-    ).rowCount ?? 0;
+  const status = await writeContentUsd({ contractId, product: "schools", usd });
 
   logInfo(
     JSON.stringify({ contractId, event: "staff.content-limit-changed", staffId: gate.userId, usd }),
   );
 
-  return { status: count === 1 ? "done" : "notFound" };
+  return { status };
 }

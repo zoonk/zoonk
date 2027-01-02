@@ -1,6 +1,7 @@
 import "server-only";
 import { type SchoolKind, db, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { type SeededContract, seedContract } from "../../contracts/seed-contract";
 import { type ReadyRole } from "../access/roles";
 import { workInSchool } from "../access/work-in-school";
 import { getRollComparison } from "../classes/roll-order";
@@ -21,7 +22,6 @@ import {
   seededSubjectId,
 } from "./seeded-ids";
 import { type ClassLife, writeClassLife } from "./write-class-life";
-import { type SeededContract, writeContract } from "./write-contract";
 
 /** Where a role reaches: the whole school when it's left out. */
 type RolePlace = { child: SeededName } | { inClass: string; subject?: string } | { network: true };
@@ -214,13 +214,14 @@ export async function writeSchool(seeded: SeededSchool): Promise<string> {
   const contract = seeded.contract ?? (seeded.contract === null ? null : EVERYTHING);
 
   if (contract && !seeded.parentKey) {
-    await writeContract({
+    await seedContract({
       contract,
       ids: {
         contractId: seededId(key, "contract"),
         organizationId: id,
         subscriptionId: seededId(key, "subscription"),
       },
+      product: "schools",
       timeZone: seeded.timeZone,
     });
   }

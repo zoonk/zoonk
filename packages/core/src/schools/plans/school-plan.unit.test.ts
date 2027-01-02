@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type HeldPlan } from "../../contracts/plan-days";
 import { schoolSettingsSchema } from "../schools/school-settings";
+import { type HeldPlan } from "./find-plans";
 import { checkPlan, limitToPlan, toSchoolPlan } from "./school-plan";
 
 const ENDS = new Date("2028-02-01T03:00:00Z");
@@ -10,11 +10,12 @@ const timeZone = "America/Sao_Paulo";
 const HELD: HeldPlan = {
   coveredIds: [],
   endsAt: ENDS,
+  hadNoDays: false,
   id: "subscription",
+  isCard: false,
   isTrial: false,
   isUnpaid: false,
   plan: "schoolAndLessons",
-  provider: "zoonk",
   referenceId: "network",
   startsAt: new Date("2027-02-01T03:00:00Z"),
 };
@@ -56,7 +57,7 @@ describe("what a plan opens", () => {
   });
 
   it.each([
-    { provider: "stripe" as const, why: "a card paid, since paying every second month would do" },
+    { isCard: true, why: "a card paid, since paying every second month would do" },
     { isTrial: true, why: "a trial has" },
   ])("goes on for the last day $why, and no other", ({ why: _why, ...kind }) => {
     const states = [-1, 0.9, 1, 89.9, 91].map((days) => {

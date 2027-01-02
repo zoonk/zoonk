@@ -16,7 +16,7 @@ export async function listLockedCertificateOwners(organizationId: string): Promi
       }),
     );
 
-  return locked.map(({ userId }) => userId);
+  return locked.flatMap(({ userId }) => userId ?? []);
 }
 
 /** What they earned before their company covered them becomes theirs to show, for good. */

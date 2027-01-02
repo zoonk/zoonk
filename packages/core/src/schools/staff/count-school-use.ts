@@ -7,6 +7,7 @@ import { CONTRACT_PLANS } from "../../contracts/contract-terms";
 import { getSchoolDay } from "../access/school-day";
 import { workInSchool } from "../access/work-in-school";
 import { countStudents } from "../people/count-students";
+import { readPlans } from "../plans/find-plans";
 import { type MonthlyUse, addMonth, readMonthlyUse } from "./monthly-use";
 
 /** Long enough to count a plan's last days after it ended. */
@@ -14,22 +15,21 @@ const COUNTED_AFTER_END_DAYS = 31;
 
 /** Every school with a plan of its own or its network's. A teacher alone isn't counted. */
 export async function listSchoolsToCount(now: Date): Promise<string[]> {
-  const plans = await db
+  const everyPlan = await db
     .selectDistinct({ referenceId: tables.subscriptions.referenceId })
     .from(tables.subscriptions)
-    .where(
-      matching.subscriptions({
-        OR: [
-          { periodEnd: { isNull: true } },
-          { periodEnd: { gt: new Date(now.getTime() - COUNTED_AFTER_END_DAYS * MS_PER_DAY) } },
-          { endedAt: { isNull: true }, provider: "stripe" },
-        ],
-        periodStart: { lte: now },
-        plan: { in: [...CONTRACT_PLANS.schools] },
-      }),
-    );
+    .where(matching.subscriptions({ plan: { in: [...CONTRACT_PLANS.schools] } }));
 
-  const signers = plans.map(({ referenceId }) => referenceId);
+  const plans = await readPlans({
+    now,
+    organizationIds: everyPlan.map(({ referenceId }) => referenceId),
+  });
+
+  const since = new Date(now.getTime() - COUNTED_AFTER_END_DAYS * MS_PER_DAY);
+
+  const signers = plans
+    .filter(({ endsAt, startsAt }) => startsAt <= now && (endsAt === null || endsAt > since))
+    .map(({ referenceId }) => referenceId);
 
   const schools = await db.query.schools.findMany({
     columns: { id: true },

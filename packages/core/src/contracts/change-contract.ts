@@ -241,3 +241,21 @@ export async function declineContract({
 
   return { status: declined?.rowCount === 1 ? "done" : "notFound" };
 }
+
+/** The most our AI may write for it, for whoever checked our team's signature. Null for our usual amount. */
+export async function writeContentUsd({
+  contractId,
+  product,
+  usd,
+}: {
+  contractId: string;
+  product: ContractProduct;
+  usd: number | null;
+}): Promise<"done" | "notFound"> {
+  const { rowCount } = await db
+    .update(tables.organizationContracts)
+    .set({ contentUsd: usd })
+    .where(matching.organizationContracts({ id: contractId, product }));
+
+  return rowCount === 1 ? "done" : "notFound";
+}

@@ -16,7 +16,6 @@ import { inClassFrom } from "../people/enroll";
 import { findPlace } from "../places/find-place";
 import { isForGrownUps } from "../places/grown-ups";
 import { yearRulesSchema } from "../places/year-schema";
-import { hadNoDays } from "../plans/had-no-days";
 import { type SchoolPlan, hasLessons } from "../plans/school-plan";
 import { liveRole } from "../roles/role-rules";
 import { listHelpers } from "../safety/helpers";
@@ -66,10 +65,7 @@ const firstDaySchema = z.object({
 export type FirstDay = z.output<typeof firstDaySchema>;
 
 /** `tried`: whoever opened it had their days with another school. */
-async function findOver(
-  db: SchoolsDb,
-  { isTrial, state, subscriptionId }: SchoolPlan,
-): Promise<FirstDay["needsPlan"]> {
+function findOver({ hadNoDays, isTrial, state }: SchoolPlan): FirstDay["needsPlan"] {
   if (state !== "readOnly" && state !== "closed") {
     return null;
   }
@@ -78,7 +74,7 @@ async function findOver(
     return "plan";
   }
 
-  return (await hadNoDays(db, subscriptionId)) ? "tried" : "trial";
+  return hadNoDays ? "tried" : "trial";
 }
 
 async function findGoneHelper(about: Parameters<typeof listHelpers>[0]): Promise<string | null> {
@@ -302,7 +298,7 @@ export const seeFirstDay = defineSchoolRead({
         findPlace({ code: school.place }).privacy !== undefined &&
         school.settings.helpers.length < FEWEST_HELPERS,
       needsHours: (isNew || isSolo) && subjectsWithHours === 0,
-      needsPlan: await findOver(db, school.plan),
+      needsPlan: findOver(school.plan),
       needsRest: Boolean(
         school.keepsRecords && confirmedAt && lastList?.savedAt && lastList.savedAt < confirmedAt,
       ),

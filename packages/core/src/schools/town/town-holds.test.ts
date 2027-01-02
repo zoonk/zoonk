@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { contractFixture } from "../../_test-utils/contract-fixture";
+import { dayAgo } from "../_test-utils/plan-end";
 import { resetMail } from "../_test-utils/reset-mail";
 import { asAccount } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
@@ -19,6 +20,7 @@ import {
 } from "../_test-utils/town-office";
 import { withinSchool } from "../_test-utils/within-school";
 import { askSchool } from "../access/run-school-capability";
+import { readSchoolFacts } from "../access/school-facts";
 import { joinSchool } from "../invitations/join-school";
 import { SCHOOLS_TEAM } from "../plans/ask-to-talk";
 import { askToJoin } from "../schools/ask-to-join";
@@ -63,17 +65,14 @@ async function addSchoolWithPeople({
 const removeAccount = (id: string) => db.delete(tables.users).where(eq(tables.users.id, id));
 
 const listPlans = (referenceId: string) =>
-  db.query.subscriptions.findMany({ orderBy: { periodStart: "asc" }, where: { referenceId } });
+  db.query.subscriptions.findMany({ orderBy: { id: "asc" }, where: { referenceId } });
 
 /** As if its plan's last day had been this many days ago. */
 const endPlansOf = (referenceId: string, daysAgo: number) =>
   db
-    .update(tables.subscriptions)
-    .set({
-      periodEnd: new Date(Date.now() - daysAgo * MS_PER_DAY),
-      periodStart: new Date(Date.now() - (daysAgo + 30) * MS_PER_DAY),
-    })
-    .where(matching.subscriptions({ referenceId }));
+    .update(tables.organizationContracts)
+    .set({ endsOn: dayAgo(daysAgo), startsOn: dayAgo(daysAgo + 29) })
+    .where(eq(tables.organizationContracts.organizationId, referenceId));
 
 describe("what a town never holds of a school, nor a school of a town", () => {
   beforeEach(() => resetMail());
@@ -156,6 +155,28 @@ describe("what a town never holds of a school, nor a school of a town", () => {
         where: { organizationId: schoolId },
       }),
     ).resolves.toStrictEqual([{ spendsFromId: null }, { spendsFromId: trial?.id }]);
+  });
+
+  it("never gets back a plan of its own that the town's took the place of", async () => {
+    const office = await makeOffice({ hasPlan: true });
+    const { act, schoolId } = await addSchoolWithPeople({ office });
+
+    const own = await contractFixture({
+      organizationId: schoolId,
+      price: 120_000n,
+      product: "schools",
+    });
+
+    await db
+      .update(tables.organizationContracts)
+      .set({ replacesIds: [own.subscriptionId], startsOn: dayAgo(10) })
+      .where(eq(tables.organizationContracts.organizationId, office.townId));
+
+    await act(() => leaveOwnTown({ schoolId, townId: office.townId }));
+
+    await expect(readSchoolFacts(schoolId)).resolves.toMatchObject({
+      plan: { isTrial: true, signedById: schoolId, state: "active" },
+    });
   });
 
   it("keeps the days it promised when the town's own plan is in its last ones", async () => {

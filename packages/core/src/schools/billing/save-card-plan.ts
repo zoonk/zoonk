@@ -8,15 +8,15 @@ import {
   db,
   eq,
   foundRow,
-  matching,
   sameAs,
   tables,
 } from "@zoonk/db";
-import { getIsoDay, parseIsoDay } from "@zoonk/utils/calendar-day";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { reportFailure } from "@zoonk/utils/logger";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { lockPlan } from "../../brands/billing/_utils/lock-bill";
-import { claimPlanDays } from "../../contracts/claim-plan-days";
-import { type HeldPlan, isNeverPaid } from "../../contracts/plan-days";
+import { endTrials } from "../../contracts/trials";
+import { type HeldPlan, claimPlanDays } from "../plans/find-plans";
 import { findSigner } from "../staff/give-school-plan";
 import { type CardPlan, readCardPlan } from "./card-plan";
 import type Stripe from "stripe";
@@ -109,38 +109,9 @@ function countPaid({
 /** Why a trial ended early, which takes no day from it. */
 export const PAYS_BY_CARD = "Pays by card";
 
-/** Paying ends a trial that costs nothing, on the same moment the paid plan starts. */
-async function endTrials({
-  now,
-  plans,
-  timeZone,
-  tx,
-}: {
-  now: Date;
-  plans: readonly HeldPlan[];
-  timeZone: string;
-  tx: TransactionClient;
-}): Promise<void> {
-  const ids = plans.map(({ id }) => id);
-
-  await tx
-    .update(tables.subscriptions)
-    .set({ periodEnd: now })
-    .where(matching.subscriptions({ id: { in: [...ids] } }));
-
-  await tx
-    .update(tables.organizationContracts)
-    .set({
-      endedAt: now,
-      endedWhy: PAYS_BY_CARD,
-      endsOn: parseIsoDay(getIsoDay({ now, timeZone })),
-    })
-    .where(matching.organizationContracts({ subscriptionId: { in: [...ids] } }));
-}
-
 /**
- * Every day from this one on, once its trials are out of the way: a card renews until it's stopped. `ownId` is
- * a plan that has some of them already.
+ * Every day from this one on, since a card renews until it's stopped. Its own trial, which costs nothing, is over the
+ * day before. `ownId` is a plan that has some of them already.
  */
 async function claimDays({
   ownId = null,
@@ -159,23 +130,31 @@ async function claimDays({
     return "taken";
   }
 
+  const now = new Date();
+
   const onDays = await claimPlanDays({
-    asked: { coveredIds: [], endsAt: null, referenceId: schoolId, startsAt },
+    asked: { endsAt: null, schoolId, startsAt },
     family,
-    product: "schools",
+    now,
     tx,
   });
 
   const plans = onDays.filter(({ id }) => id !== ownId);
 
   const isOwnTrial = (plan: HeldPlan) =>
-    plan.isTrial && plan.provider === "zoonk" && plan.referenceId === schoolId;
+    plan.isTrial && !plan.isCard && plan.referenceId === schoolId && plan.startsAt <= startsAt;
 
   if (!plans.every((plan) => isOwnTrial(plan))) {
     return "taken";
   }
 
-  await endTrials({ now: startsAt, plans, timeZone: family.timeZone, tx });
+  await endTrials(tx, {
+    lastDay: addDays(getDateInTimeZone({ date: startsAt, timeZone: family.timeZone }), -1),
+    now,
+    subscriptionIds: plans.map(({ id }) => id),
+    why: PAYS_BY_CARD,
+  });
+
   return "free";
 }
 
@@ -187,9 +166,8 @@ export type SavedCardPlan = {
   subscription: Stripe.Subscription;
 };
 
-function isPlan(row: Pick<Subscription, "status">): boolean {
-  return !isNeverPaid(row.status);
-}
+/** A card's row isn't a plan until its first payment goes through. */
+const NEVER_PAID = new Set(["incomplete", "incomplete_expired"]);
 
 async function saveRead(
   tx: TransactionClient,
@@ -205,7 +183,14 @@ async function saveRead(
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
-  const row = { ...toRow(subscription, plan), seats: countPaid({ known, plan, subscription }) };
+  const stored = toRow(subscription, plan);
+
+  const row = {
+    ...stored,
+    seats: countPaid({ known, plan, subscription }),
+    startedAt:
+      known?.startedAt ?? (NEVER_PAID.has(subscription.status) ? null : stored.periodStart),
+  };
 
   // Metadata is only a claim. The customer is the one we made for this school.
   const owner = await tx.query.organizations.findFirst({
@@ -225,9 +210,9 @@ async function saveRead(
   const schoolId = owner.id;
   const saved = { plan, schoolId, subscription };
 
-  const becomesPlan = isPlan(row) && !row.endedAt && !(known && isPlan(known));
+  const becomesPlanAt = row.endedAt || known?.startedAt ? null : row.startedAt;
 
-  if (becomesPlan && (await claimDays({ schoolId, startsAt: row.periodStart, tx })) === "taken") {
+  if (becomesPlanAt && (await claimDays({ schoolId, startsAt: becomesPlanAt, tx })) === "taken") {
     return { ...saved, isExtra: true };
   }
 

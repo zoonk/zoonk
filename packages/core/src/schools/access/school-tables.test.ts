@@ -166,7 +166,7 @@ describe("a school's tables", () => {
     ]);
   });
 
-  it("gives a school's change no way to confirm it, move it or read our notes on its contract", async () => {
+  it("gives a school's change no way to confirm it, move it or read its contract", async () => {
     const [rights] = (
       await db.execute<object>(sql`
       SELECT has_column_privilege('zoonk_schools', 'schools', 'settings', 'UPDATE') AS settings,
@@ -175,8 +175,7 @@ describe("a school's tables", () => {
         has_column_privilege('zoonk_schools', 'school_agreements', 'checked_at', 'INSERT') AS checked,
         has_table_privilege('zoonk_schools', 'school_agreements', 'UPDATE') AS agreement,
         has_column_privilege('zoonk_schools', 'school_agreements', 'check_note', 'SELECT') AS "checkNote",
-        has_column_privilege('zoonk_schools', 'organization_contracts', 'notes', 'SELECT') AS notes,
-        has_table_privilege('zoonk_schools', 'organization_contracts', 'INSERT, UPDATE, DELETE') AS contract,
+        has_any_column_privilege('zoonk_schools', 'organization_contracts', 'SELECT, INSERT, UPDATE') AS contract,
         has_table_privilege('zoonk_schools', 'users', 'SELECT, INSERT, UPDATE, DELETE') AS users`)
     ).rows;
 
@@ -186,7 +185,6 @@ describe("a school's tables", () => {
       checked: false,
       confirmed: false,
       contract: false,
-      notes: false,
       parent: false,
       settings: true,
       users: false,

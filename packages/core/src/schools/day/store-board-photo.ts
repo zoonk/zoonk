@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type z } from "zod";
-import { toOwnFileResponse } from "../../files/read-own-file";
+import { toPrivateFileResponse } from "../../files/private-file-response";
 import { readPrivateFile } from "../../files/read-private-file";
 import {
   changeSchool,
@@ -106,7 +106,7 @@ export async function openBoardPhoto({
 
   return file.status === "notFound"
     ? null
-    : toOwnFileResponse({ file, range: headers.get("range") });
+    : toPrivateFileResponse({ file, range: headers.get("range") });
 }
 
 /** What was on the board, from the phone of whoever taught it. */

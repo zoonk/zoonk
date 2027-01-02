@@ -6,6 +6,7 @@ import { type Place } from "@/components/contracts/contract-places";
 import { type RunningPlan } from "@/components/contracts/running-plan";
 import { formatCount } from "@/lib/format";
 import { CONTRACT_PLANS } from "@zoonk/core/contracts/contract-terms";
+import { type PlanFamily } from "@zoonk/core/contracts/plan-changes";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
@@ -37,6 +38,7 @@ export function PlanButton({ hasPlan, isMain }: { hasPlan: boolean; isMain: bool
 export function PlanSheet({
   children,
   draft,
+  family,
   hasPlan,
   name,
   places,
@@ -48,6 +50,8 @@ export function PlanSheet({
 }: {
   children: React.ReactNode;
   draft: ContractDraft;
+  /** Whoever a new plan could meet another of. */
+  family: PlanFamily;
   hasPlan: boolean;
   name: string;
   places: readonly Place[];
@@ -97,7 +101,7 @@ export function PlanSheet({
                 change(false);
               }
             }}
-            ownerId={schoolId}
+            holder={{ ...family, areCardsStoppedHere: false, ownerId: schoolId }}
             people={STUDENTS}
             placeWords={SCHOOLS}
             places={places}

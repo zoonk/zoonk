@@ -2,12 +2,16 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { sendEmail } from "@zoonk/mailer";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { getIsoDay } from "@zoonk/utils/calendar-day";
+import { getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { agreed } from "../../_test-utils/agreed-contract";
+import { contractFixture } from "../../_test-utils/contract-fixture";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
+import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
 import { stripe } from "../../_test-utils/stripe-client-here";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { dayAgo } from "../_test-utils/plan-end";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { readSchoolFacts } from "../access/school-facts";
@@ -15,6 +19,7 @@ import { recordSecondStep } from "../access/second-step";
 import { findAiPayment } from "../ai/ai-payment";
 import { findPayment } from "../content/content-payment";
 import { seeContract } from "../plans/see-contract";
+import { giveSchoolPlan } from "../staff/give-school-plan";
 import { makeNextYear } from "../years/next-year";
 import { openSchoolYear } from "../years/open-and-close";
 import { countBilled } from "./card-plan";
@@ -268,6 +273,12 @@ describe("a school that pays by card", () => {
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "active" });
 
     startMonth(subscriptionId, 14);
+
+    await db
+      .update(tables.subscriptions)
+      .set({ startedAt: daysFromNow(-TRIAL_DAYS - 14) })
+      .where(eq(tables.subscriptions.stripeSubscriptionId, subscriptionId));
+
     await tendSchoolBill(schoolId);
 
     await expect(getPlan(schoolId)).resolves.toMatchObject({ state: "notice" });
@@ -298,9 +309,9 @@ describe("a school that pays by card", () => {
     await begin(schoolId);
 
     await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: daysFromNow(1) })
-      .where(eq(tables.subscriptions.referenceId, schoolId));
+      .update(tables.organizationContracts)
+      .set({ endsOn: dayAgo(0) })
+      .where(eq(tables.organizationContracts.organizationId, schoolId));
 
     await expect(askSchool(seeContract, { schoolId })).resolves.toMatchObject({
       data: { firstChargeOn: await toDay(schoolId, new Date(Date.now() + 49 * MS_PER_HOUR)) },
@@ -334,6 +345,22 @@ describe("a school that pays by card", () => {
     await begin(nextId, user);
 
     await expect(getPlan(nextId)).resolves.toMatchObject({ endsAt: until, isTrial: true });
+  });
+
+  it("is never given another plan by our team while its card pays, also after a trial", async () => {
+    const { schoolId } = await makeSchool();
+    await begin(schoolId);
+    await pay(schoolId);
+    await signInStaffWithPasskey();
+
+    const sent = agreed({
+      terms: { endsOn: toIsoDay(dayAgo(-364)), startsOn: toIsoDay(dayAgo(-1)) },
+    });
+
+    await expect(giveSchoolPlan({ schoolId, sent })).resolves.toMatchObject({
+      plans: [{ isCard: true }],
+      status: "paidByCard",
+    });
   });
 
   it("is held to its trial's amounts until its card pays a first month", async () => {
@@ -535,16 +562,13 @@ describe("a school that pays by card", () => {
     fake.set("subscriptions", subscriptionId, { cancel_at: toSeconds(end) });
     await hear(subscriptionId);
 
-    await db
-      .insert(tables.subscriptions)
-      .values({
-        periodEnd: daysFromNow(DAYS_A_MONTH * 2),
-        periodStart: end,
-        plan: "school",
-        provider: "zoonk",
-        referenceId: schoolId,
-        status: "active",
-      });
+    await contractFixture({
+      endsOn: dayAgo(-DAYS_A_MONTH * 2),
+      organizationId: schoolId,
+      price: 120_000n,
+      product: "schools",
+      startsOn: dayAgo(-DAYS_A_MONTH - 1),
+    });
 
     await expect(change(schoolId, "renewAgain")).resolves.toStrictEqual({
       reason: "hasPlan",

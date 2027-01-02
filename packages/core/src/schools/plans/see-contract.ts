@@ -1,20 +1,25 @@
-import { addIsoDays, daysBetweenIsoDays, getIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import {
+  MONTHS_PER_YEAR,
+  addDays,
+  addMonths,
+  daysBetweenIsoDays,
+  getIsoDay,
+  toIsoDay,
+} from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type Contract } from "../../contracts/contract";
 import { CONTRACT_PLANS } from "../../contracts/contract-terms";
-import { addMonths, listAskedPayments } from "../../contracts/payment-days";
+import { readContracts } from "../../contracts/read-contracts";
 import { defineSchoolRead } from "../access/define-school-capability";
-import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
 import { getFirstCharge } from "../billing/first-charge";
 import { findPriceTable } from "../billing/get-prices";
 import { type PriceTable, findPrices, getPriceCurrency, quoteMonth } from "../billing/prices";
 import { countStudents } from "../people/count-students";
-import { isWithoutDays } from "./had-no-days";
 import { readPlanSurroundings } from "./plan-lender";
 import { getLastDays } from "./school-plan";
 
-const MONTHS_A_YEAR = 12;
 const day = z.iso.date();
 
 const contractSchema = z.object({
@@ -92,75 +97,47 @@ function countCovered(coveredIds: readonly string[], schoolCount: number): numbe
   return coveredIds.length > 0 ? coveredIds.length : schoolCount;
 }
 
-async function findContract(db: SchoolsDb, subscriptionId: string | null) {
-  return subscriptionId === null
-    ? null
-    : db.query.organizationContracts.findFirst({
-        columns: {
-          coveredIds: true,
-          currency: true,
-          endsOn: true,
-          fileUrl: true,
-          id: true,
-          people: true,
-          price: true,
-          startsOn: true,
-        },
-        where: { subscriptionId },
-        with: {
-          payments: {
-            columns: { amount: true, dueOn: true, fileUrl: true, id: true, paidOn: true },
-            orderBy: { dueOn: "asc" },
-          },
-        },
-      });
-}
+const toPayment = ({ amount, dueOn, fileUrl, id, paidOn }: Contract["payments"][number]) => ({
+  amount,
+  dueOn: toIsoDay(dueOn),
+  hasInvoice: fileUrl !== null,
+  id,
+  paidOn: paidOn && toIsoDay(paidOn),
+});
 
 function toContract({
-  row,
+  contract,
   schoolCount,
-  today,
 }: {
-  row: Awaited<ReturnType<typeof findContract>>;
+  contract: Contract | null;
   schoolCount: number;
-  today: string;
 }): z.input<typeof contractSchema> | null {
-  if (!row?.startsOn || !row.endsOn) {
+  if (!contract?.startsOn || !contract.endsOn) {
     return null;
   }
 
-  const [startsOn, endsOn] = [toIsoDay(row.startsOn), toIsoDay(row.endsOn)];
+  const { endsOn, startsOn, stopsOn } = contract;
 
-  const payments = listAskedPayments(row).map(({ amount, dueOn, fileUrl, id, paidOn }) => ({
-    amount: amount === null ? null : Number(amount),
-    dueOn: toIsoDay(dueOn),
-    hasInvoice: fileUrl !== null,
-    id,
-    paidOn: paidOn && toIsoDay(paidOn),
-  }));
-
-  const owed = payments.filter(({ paidOn }) => !paidOn);
-  const next = owed.find(({ dueOn }) => dueOn >= today);
+  const paid = contract.payments.filter(({ paidOn }) => paidOn).toReversed();
+  const owed = contract.payments.filter(({ paidOn }) => !paidOn);
+  const next = owed.find(({ isLate }) => !isLate);
 
   return {
-    amount: row.price === null ? null : Number(row.price),
-    currency: row.currency,
-    endsOn,
-    hasFile: row.fileUrl !== null,
-    id: row.id,
-    isYear: endsOn === addIsoDays({ day: addMonths(startsOn, MONTHS_A_YEAR), days: -1 }),
+    amount: contract.price,
+    currency: contract.currency,
+    endsOn: toIsoDay(stopsOn ?? endsOn),
+    hasFile: contract.fileUrl !== null,
+    id: contract.id,
+    isYear: endsOn.getTime() === addDays(addMonths(startsOn, MONTHS_PER_YEAR), -1).getTime(),
     payments: [
       ...owed
-        .filter(({ dueOn }) => dueOn < today)
-        .map((payment) => ({ ...payment, state: "late" as const })),
-      ...(next ? [{ ...next, state: "next" as const }] : []),
-      ...payments
-        .filter(({ paidOn }) => paidOn)
-        .toReversed()
-        .map((payment) => ({ ...payment, state: "paid" as const })),
+        .filter(({ isLate }) => isLate)
+        .map((payment) => ({ ...toPayment(payment), state: "late" as const })),
+      ...(next ? [{ ...toPayment(next), state: "next" as const }] : []),
+      ...paid.map((payment) => ({ ...toPayment(payment), state: "paid" as const })),
     ],
-    people: row.people ?? 0,
-    schools: schoolCount > 0 ? countCovered(row.coveredIds, schoolCount) : null,
+    people: contract.people ?? 0,
+    schools: schoolCount > 0 ? countCovered(contract.coveredIds, schoolCount) : null,
   };
 }
 
@@ -231,25 +208,33 @@ export const seeContract = defineSchoolRead({
   area: "money",
   input: z.strictObject({ schoolId: uuidSchema() }),
   load: async ({ schoolId }) => {
-    const [surroundings, prices] = await Promise.all([
+    const [contracts, surroundings, prices] = await Promise.all([
+      // Its own alone: what its network pays isn't for the school to see.
+      readContracts({ now: new Date(), organizationIds: [schoolId], product: "schools" }),
       readPlanSurroundings(schoolId),
       findPriceTable(),
     ]);
 
-    return { ...surroundings, prices };
+    return { ...surroundings, contracts, prices };
   },
   name: "seeContract",
   output: outputSchema,
-  run: async ({ db, loaded: { countInside, networkName, prices, schoolCount }, now, school }) => {
+  run: async ({
+    db,
+    loaded: { contracts, countInside, networkName, prices, schoolCount },
+    now,
+    school,
+  }) => {
     const { plan, timeZone } = school;
     const today = getIsoDay({ now, timeZone });
     const isLent = plan.signedById !== null && plan.signedById !== school.id;
 
-    const row = await findContract(db, plan.subscriptionId);
+    const contract =
+      contracts.find(({ subscriptionId }) => subscriptionId === plan.subscriptionId) ?? null;
 
     const own =
       school.kind === "network"
-        ? countInside(row?.coveredIds ?? [])
+        ? countInside(contract?.coveredIds ?? [])
         : await countStudents(db, { now, school });
 
     const until =
@@ -258,13 +243,13 @@ export const seeContract = defineSchoolRead({
         : null;
 
     return {
-      contract: toContract({ row, schoolCount, today }),
+      contract: toContract({ contract, schoolCount }),
       daysLeft: until ? daysBetweenIsoDays({ from: today, to: until }) + 1 : null,
       ends: toEnds(school),
       firstChargeOn: isOwnTrial(school)
         ? getFirstCharge({ now, timeZone, trialEndsAt: plan.endsAt }).on
         : null,
-      hadNoDays: plan.isTrial && Boolean(row && isWithoutDays(row)),
+      hadNoDays: plan.hadNoDays,
       isCard: plan.isCard,
       isTrial: plan.isTrial,
       lentBy: isLent ? networkName : null,

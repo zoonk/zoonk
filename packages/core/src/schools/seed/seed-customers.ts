@@ -1,14 +1,18 @@
 import "server-only";
 import { type SchoolKind, db, eq, tables } from "@zoonk/db";
-import { addIsoDays, getIsoDay } from "@zoonk/utils/calendar-day";
-import { type ContractPrice } from "../../contracts/contract-terms";
-import { addMonths } from "../../contracts/payment-days";
+import {
+  addIsoDays,
+  addMonths as addMonthsToDay,
+  getIsoDay,
+  parseIsoDay,
+  toIsoDay,
+} from "@zoonk/utils/calendar-day";
+import { type SeededContract, type SeededPrice, seedRequest } from "../../contracts/seed-contract";
 import { toSchoolSearch } from "../official-schools/official-school";
 import { type MonthlyUse } from "../staff/monthly-use";
 import { seedPractice } from "./seed-class-work";
 import { type SeededTalk, seedHistory, seedTalks } from "./seed-office";
 import { seededId } from "./seeded-ids";
-import { type SeededContract } from "./write-contract";
 import { type SeededSchool, writeSchool } from "./write-school";
 
 const LATE_DAYS = 21;
@@ -18,6 +22,10 @@ const NEW_TRIAL_DAYS_LEFT = 24;
 const PAID_MONTHS = 5;
 
 const today = getIsoDay({ now: new Date(), timeZone: "UTC" });
+
+const addMonths = (day: string, months: number) =>
+  toIsoDay(addMonthsToDay(parseIsoDay(day), months));
+
 const inDays = (days: number) => addIsoDays({ day: today, days });
 
 /** A year that started so many months ago and is up to date with its payments. */
@@ -32,8 +40,8 @@ export function runningYear(
 
 export function price(
   amount: number,
-  { currency, ...how }: Pick<ContractPrice, "currency"> & Partial<ContractPrice>,
-): ContractPrice {
+  { currency, ...how }: Pick<SeededPrice, "currency"> & Partial<SeededPrice>,
+): SeededPrice {
   return { amount, currency, payEveryMonths: 1, payHow: "bankTransfer", unit: "everyone", ...how };
 }
 
@@ -406,17 +414,14 @@ export async function seedCustomers({ itemIds, skillName }: Practice): Promise<v
     ...CUSTOMERS.map((one) => writeCustomer(one, { itemIds, skillName })),
   ]);
 
-  await db
-    .insert(tables.organizationContracts)
-    .values({
-      askedFor: "Rede Serra Alta\n14 schools, about 1,200 students",
-      contactEmail: "helena.prates@example.test",
-      contactName: "Helena Prates",
-      contactPhone: "+55 49 5550 0177",
-      contactRole: "Education secretary",
-      createdAt: new Date(`${inDays(-1)}T17:05:00Z`),
-      id: seededId("seed-serra-alta", "contract"),
-      product: "schools",
-    })
-    .onConflictDoNothing();
+  await seedRequest({
+    askedFor: "Rede Serra Alta\n14 schools, about 1,200 students",
+    contactEmail: "helena.prates@example.test",
+    contactName: "Helena Prates",
+    contactPhone: "+55 49 5550 0177",
+    contactRole: "Education secretary",
+    createdAt: new Date(`${inDays(-1)}T17:05:00Z`),
+    id: seededId("seed-serra-alta", "contract"),
+    product: "schools",
+  });
 }

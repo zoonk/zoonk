@@ -11,7 +11,7 @@ import { ContractContact } from "@/components/contracts/contract-facts";
 import { getRequest, getSchool } from "@/data/schools/schools";
 import { formatCount } from "@/lib/format";
 import { readQueryParam } from "@/lib/query-param";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract, isAhead } from "@zoonk/core/contracts/contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
@@ -52,25 +52,26 @@ function getTabs({ school, schools }: SchoolCustomerDetail) {
   ];
 }
 
-/** The last day of the plan that can still be ended early. */
-function findRunning({ contracts, currentId }: SchoolCustomerDetail) {
-  const current = contracts.find(({ id }) => id === currentId);
+function findAhead({ contracts, currentId }: SchoolCustomerDetail) {
+  return contracts.find((contract) => contract.id === currentId && isAhead(contract)) ?? null;
+}
 
-  return current?.endsOn && ["active", "trial", "upcoming"].includes(current.stage)
-    ? { endsOn: toIsoDay(current.endsOn), id: current.id }
+/** The plan that can still be ended early, or taken back before it starts. */
+function findRunning(customer: SchoolCustomerDetail) {
+  const ahead = findAhead(customer);
+
+  return ahead?.lastDays?.to
+    ? { endsOn: toIsoDay(ahead.lastDays.to), id: ahead.id, isUpcoming: ahead.stage === "upcoming" }
     : null;
 }
 
 /** Its trial, which can be made longer until it has another plan. */
-function findTrial({ contracts, currentPlanId, plans }: SchoolCustomerDetail) {
+function findTrial({ contracts, plan }: SchoolCustomerDetail) {
   const trial = contracts.find(({ price, state }) => state === "agreed" && price === null);
   const other = contracts.some(({ price, state }) => state === "agreed" && price !== null);
 
-  const isOnlyPlan =
-    !currentPlanId || plans.find(({ id }) => id === currentPlanId)?.isCard === false;
-
-  return trial?.endsOn && !other && isOnlyPlan
-    ? { endsOn: toIsoDay(trial.endsOn), id: trial.id }
+  return trial?.stopsOn && !other && !plan?.isCard
+    ? { endsOn: toIsoDay(trial.stopsOn), id: trial.id }
     : null;
 }
 
@@ -80,15 +81,12 @@ function findRequest({ contracts }: SchoolCustomerDetail) {
 
 function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
   const { school, schools, students, today } = customer;
-  const running = findRunning(customer);
+  const hasPlan = findAhead(customer) !== null;
 
   return (
     <AdminDetailHeader
       actions={
-        <PlanButton
-          hasPlan={running !== null}
-          isMain={running === null && listWaiting(customer).length === 0}
-        />
+        <PlanButton hasPlan={hasPlan} isMain={!hasPlan && listWaiting(customer).length === 0} />
       }
       facts={[
         countryOf(school.place),
@@ -109,7 +107,7 @@ function SchoolHeader({ customer }: { customer: SchoolCustomerDetail }) {
         <SchoolMenu
           name={school.name}
           requestId={findRequest(customer)}
-          running={running}
+          running={findRunning(customer)}
           schoolId={school.id}
           today={today}
           trial={findTrial(customer)}
@@ -151,7 +149,7 @@ function SchoolTab({ customer, tab }: { customer: SchoolCustomerDetail; tab: str
 }
 
 /** Somebody who asked to talk before they had a school here. */
-function RequestPage({ request }: { request: ShownContract }) {
+function RequestPage({ request }: { request: Contract }) {
   const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
 
   return (
@@ -204,7 +202,8 @@ async function SchoolDetail({ params, searchParams }: PageProps<"/schools/[id]">
   return (
     <PlanSheet
       draft={withProposal(toDraft(customer), readQueryParam(give))}
-      hasPlan={findRunning(customer) !== null}
+      family={customer.family}
+      hasPlan={findAhead(customer) !== null}
       name={customer.school.name}
       places={customer.schools}
       requestId={findRequest(customer)}

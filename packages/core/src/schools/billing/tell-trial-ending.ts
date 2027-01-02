@@ -1,11 +1,11 @@
 import "server-only";
 import { sendSchoolTrialEnding } from "@zoonk/auth/school-emails";
-import { db } from "@zoonk/db";
-import { addIsoDays, getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
+import { addDays, getIsoDay, parseIsoDay, toIsoDay } from "@zoonk/utils/calendar-day";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
+import { readEveryContract } from "../../contracts/read-contracts";
 import { takeTry } from "../access/daily-tries";
 import { readSchoolFacts } from "../access/school-facts";
 import { countStudentsNow } from "../people/count-students";
@@ -21,26 +21,22 @@ type Ending = { email: string; endsOn: string; id: string; schoolId: string };
 
 /** Trials with a week left or less, by the day's date anywhere. */
 export async function listEndingTrials(): Promise<Ending[]> {
-  const today = getIsoDay({ now: new Date(), timeZone: "UTC" });
+  const now = new Date();
+  const today = parseIsoDay(getIsoDay({ now, timeZone: "UTC" }));
+  const until = addDays(today, NOTICE_DAYS);
+  const contracts = await readEveryContract({ now, product: "schools" });
 
-  const trials = await db.query.organizationContracts.findMany({
-    columns: { contactEmail: true, endsOn: true, id: true, organizationId: true },
-    orderBy: { id: "asc" },
-    where: {
-      contactEmail: { isNotNull: true },
-      endsOn: {
-        gte: parseIsoDay(today),
-        lt: parseIsoDay(addIsoDays({ day: today, days: NOTICE_DAYS })),
-      },
-      organizationId: { isNotNull: true },
-      price: { isNull: true },
-      product: "schools",
-      state: "agreed",
-    },
-  });
-
-  return trials.flatMap(({ contactEmail: email, endsOn, id, organizationId: schoolId }) =>
-    email && endsOn && schoolId ? [{ email, endsOn: toIsoDay(endsOn), id, schoolId }] : [],
+  return contracts.flatMap(
+    ({ contactEmail: email, id, organizationId: schoolId, price, state, stopsOn }) =>
+      email &&
+      schoolId &&
+      price === null &&
+      state === "agreed" &&
+      stopsOn &&
+      stopsOn >= today &&
+      stopsOn < until
+        ? [{ email, endsOn: toIsoDay(stopsOn), id, schoolId }]
+        : [],
   );
 }
 

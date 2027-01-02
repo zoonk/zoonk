@@ -4,6 +4,7 @@ import { type TransactionClient, asc, db, matching, tables } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { claimRequest } from "../../contracts/claim-request";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
@@ -251,17 +252,7 @@ export async function openSchoolCustomer({
         : { schoolId: await openTyped(tx, input), status: "opened" as const };
 
     if (requestId && opened.status === "opened") {
-      await tx
-        .update(tables.organizationContracts)
-        .set({ organizationId: opened.schoolId })
-        .where(
-          matching.organizationContracts({
-            id: requestId,
-            organizationId: { isNull: true },
-            product: "schools",
-            state: "asked",
-          }),
-        );
+      await claimRequest(tx, { organizationId: opened.schoolId, product: "schools", requestId });
     }
 
     return opened;
