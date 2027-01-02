@@ -99,6 +99,7 @@ fun BeltMark(
             else -> null
         }
     val shapes = if (tied) TIED else FOLDED
+    val edge = if (tied) TIED_EDGE else FOLDED_EDGE
     val box = if (tied) TIED_BOX else FOLDED_BOX
 
     Canvas(modifier.aspectRatio(TIED_BOX.width / TIED_BOX.height)) {
@@ -106,7 +107,7 @@ fun BeltMark(
         translate((size.width - box.width * fit) / 2, (size.height - box.height * fit) / 2) {
             scale(fit, pivot = Offset.Zero) {
                 translate(-box.left, -box.top) {
-                    outline?.let { color -> shapes.forEach { drawPath(it, color, style = Stroke(OUTLINE.toPx() / fit)) } }
+                    outline?.let { drawPath(edge, it, style = Stroke(OUTLINE.toPx() / fit)) }
                     shapes.forEach { drawPath(it, fill) }
                 }
             }
@@ -150,6 +151,9 @@ internal fun polygon(vararg points: Float) =
         close()
     }
 
+/** One path, so a see-through outline doesn't darken where the shapes overlap. */
+private fun joined(shapes: List<Path>) = Path().apply { shapes.forEach { addPath(it) } }
+
 /** Main's belt shapes and the boxes they're drawn in, so a knotted belt and a folded one stand at one height. */
 private val TIED =
     listOf(
@@ -158,6 +162,7 @@ private val TIED =
         rect(1.5f, 6f, 41f, 8f, 2f),
         rect(17f, 3.5f, 10f, 13f, 3f),
     )
+private val TIED_EDGE = joined(TIED)
 private val TIED_BOX = Rect(0f, 0f, 44f, 30f)
 private val FOLDED =
     listOf(
@@ -165,6 +170,7 @@ private val FOLDED =
         rect(5f, 15.5f, 34f, 7f, 2f),
         rect(31f, 7.5f, 8f, 15f, 2f),
     )
+private val FOLDED_EDGE = joined(FOLDED)
 private val FOLDED_BOX = Rect(3.5f, 0f, 40.5f, 30f)
 
 /** Main's outline is 2 px at any size (`non-scaling-stroke`), drawn half inside the shape. */

@@ -51,10 +51,10 @@ export function Belt({
       {(color === "white" || color === "black") && (
         <g
           className={cn(
-            "*:[vector-effect:non-scaling-stroke]",
+            "opacity-50 *:[vector-effect:non-scaling-stroke]",
             color === "white"
-              ? "stroke-foreground/50 dark:stroke-none"
-              : "stroke-none dark:stroke-white/50",
+              ? "stroke-foreground dark:stroke-none"
+              : "stroke-none dark:stroke-white",
           )}
           fill="none"
           strokeLinejoin="round"
