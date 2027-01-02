@@ -83,7 +83,8 @@ export function holdLock({
 
 /**
  * Starts each run once the one before it waits for `lock`, so all of them have read what was there
- * before any of them writes. `meanwhile` happens while they wait.
+ * before any of them writes. `meanwhile` happens while they wait. A file whose `lock` other files
+ * take too belongs in `SHARED_LOCK_TESTS` (`vitest.config.mts`), or their waits count as its runs'.
  */
 export async function runTogether<Result>({
   lock,
@@ -103,17 +104,24 @@ export async function runTogether<Result>({
 
   try {
     for (const run of runs) {
-      started.push(run());
+      const running = run();
+      started.push(running);
+
       // oxlint-disable-next-line no-await-in-loop -- The next starts only once this one waits.
-      await waitForBlockedStatement(pid, statement, started.length);
+      await Promise.race([
+        waitForBlockedStatement(pid, statement, started.length),
+        running.then(() => {
+          throw new Error(`A run ended without waiting at ${statement}.`);
+        }),
+      ]);
     }
 
     await meanwhile?.();
   } finally {
     gate.release();
+    await Promise.allSettled([gate.done, ...started]);
   }
 
-  await gate.done;
   return Promise.all(started);
 }
 

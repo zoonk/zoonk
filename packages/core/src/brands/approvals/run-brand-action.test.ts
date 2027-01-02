@@ -147,15 +147,17 @@ describe(runBrandAction, () => {
 
     const answers = await runTogether({
       lock: (tx) => lockTeam(tx, organizationId),
-      runs: [ownerMember.id, other.member.id].map(
+      runs: [other.member.id, ownerMember.id].map(
         (memberId) => () =>
           runBrandAction({ action: { input: { memberId }, kind: "removeMember" }, organizationId }),
       ),
       statement: TEAM_LOCK,
     });
 
-    expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
-    expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));
+    expect(answers).toStrictEqual([
+      { status: "done" },
+      { problem: "lastOwner", status: "refused" },
+    ]);
 
     await expect(
       db.$count(tables.members, matching.members({ organizationId, role: "owner" })),
