@@ -45,8 +45,9 @@ async function findOwn({
 
   const own = given
     .map(({ content, title }) => ({
-      points: readAssignmentContent({ content, kind: "writing" }).rubric.map(
-        ({ id: _id, ...point }) => point,
+      points: readAssignmentContent({ content, kind: "writing" }).rubric.flatMap(
+        // A check of how a child writes is no point to read a text for.
+        ({ id: _id, stages, ...point }) => (stages ? [] : [point]),
       ),
       title: title ?? "",
     }))

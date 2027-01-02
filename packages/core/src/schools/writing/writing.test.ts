@@ -25,6 +25,7 @@ import { seeHandIn } from "../work/see-hand-in";
 import { readOwedWriting } from "./read-writing";
 import { listRubricPoints } from "./rubrics";
 import { seeClassWriting } from "./see-class-writing";
+import { seeRubrics } from "./see-rubrics";
 
 vi.mock("@zoonk/ai/tasks/schools/read-student-writing", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/student-danger", { spy: true });
@@ -254,6 +255,20 @@ describe("a text a student hands in", () => {
 
     await expect(seeWriting(assignmentId)).resolves.toMatchObject({
       earlier: [{ reply: "Tell me what the plant makes.", text: TEXT }],
+    });
+  });
+
+  it("offers a teacher's own points again for the next one", async () => {
+    await give();
+    const { classSubjectId } = world.home;
+
+    const { own } = await ready(
+      world.as("mathTeacher", () => askSchool(seeRubrics, { classSubjectId })),
+    );
+
+    expect(own).toStrictEqual({
+      points: RUBRIC.map((point) => ({ ...point, key: null })),
+      title: "Lab report",
     });
   });
 
