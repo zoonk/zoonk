@@ -93,6 +93,21 @@ describe("how a child learns to write", () => {
   const show = (isShown: boolean, workIds: string[]) =>
     ready(changeSchool(showStages, { classSubjectId: subjectId, isShown, workIds }));
 
+  /** The page a child wrote on. */
+  async function takePhoto(name: Name = ANITA) {
+    const bytes = await sharp({
+      create: { background: "#fff", channels: 3, height: 40, width: 30 },
+    })
+      .png()
+      .toBuffer();
+
+    return storeStagePhoto({
+      classSubjectId: subjectId,
+      enrollmentId: school.enrollmentId(name),
+      upload: { bytes, name: "page.png" },
+    });
+  }
+
   async function seeAsMother(name: Name = ANITA) {
     await signInToSchool(mother);
     const seen = await askSchool(seeShownWriting, { personId: school.personId(name) });
@@ -102,17 +117,6 @@ describe("how a child learns to write", () => {
 
   it("reaches a family only once it's shown, in plain words, and never another's", async () => {
     keepBlobStoreInMemory();
-
-    const page = await sharp({ create: { background: "#fff", channels: 3, height: 40, width: 30 } })
-      .png()
-      .toBuffer();
-
-    const takePhoto = () =>
-      storeStagePhoto({
-        classSubjectId: subjectId,
-        enrollmentId: school.enrollmentId(ANITA),
-        upload: { bytes: page, name: "page.png" },
-      });
 
     const stored = await takePhoto();
 
@@ -175,21 +179,8 @@ describe("how a child learns to write", () => {
   it("keeps the photo that was there, and who sees it, until another is stored", async () => {
     const blobs = keepBlobStoreInMemory();
 
-    const bytes = await sharp({
-      create: { background: "#fff", channels: 3, height: 40, width: 30 },
-    })
-      .png()
-      .toBuffer();
-
-    const takePhoto = () =>
-      storeStagePhoto({
-        classSubjectId: subjectId,
-        enrollmentId: school.enrollmentId(ANITA),
-        upload: { bytes, name: "page.png" },
-      });
-
     // The first of two taken in a row arrives last, and is nobody's by then.
-    duringNextUpload(takePhoto);
+    duringNextUpload(() => takePhoto());
     await takePhoto();
     const [first = "", ...left] = blobs.keys();
 
@@ -225,19 +216,6 @@ describe("how a child learns to write", () => {
   it("keeps a photo while the records are held, and still takes a first one", async () => {
     const blobs = keepBlobStoreInMemory();
 
-    const bytes = await sharp({
-      create: { background: "#fff", channels: 3, height: 40, width: 30 },
-    })
-      .png()
-      .toBuffer();
-
-    const takePhoto = (name: Name) =>
-      storeStagePhoto({
-        classSubjectId: subjectId,
-        enrollmentId: school.enrollmentId(name),
-        upload: { bytes, name: "page.png" },
-      });
-
     const takeOut = (name: Name) =>
       changeSchool(setStagePhoto, {
         classSubjectId: subjectId,
@@ -245,21 +223,27 @@ describe("how a child learns to write", () => {
         enrollmentId: school.enrollmentId(name),
       });
 
-    await takePhoto(ANITA);
+    await takePhoto();
     const before = [...blobs.keys()];
     await school.signInAgain();
 
-    await ready(
-      changeSchool(holdRecords, {
-        askedBy: "A court",
-        personId: null,
-        schoolId: school.schoolId,
-        until: "2026-12-01",
-        why: "A case",
-      }),
+    // A court asks while another photo is on its way.
+    duringNextUpload(() =>
+      ready(
+        changeSchool(holdRecords, {
+          askedBy: "A court",
+          personId: null,
+          schoolId: school.schoolId,
+          until: "2026-12-01",
+          why: "A case",
+        }),
+      ),
     );
 
-    await expect(takePhoto(ANITA)).resolves.toMatchObject({ reason: "held" });
+    await expect(takePhoto()).resolves.toMatchObject({ reason: "held" });
+    expect([...blobs.keys()]).toStrictEqual(before);
+
+    await expect(takePhoto()).resolves.toMatchObject({ reason: "held" });
     await expect(takeOut(ANITA)).resolves.toMatchObject({ reason: "held" });
     expect([...blobs.keys()]).toStrictEqual(before);
 
