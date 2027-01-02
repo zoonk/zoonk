@@ -241,7 +241,7 @@ export function StagesFocus(props: {
   actions: PlanActions;
   focusTestHref: string;
   goal: PlanGoal;
-  plan: PlanPathView;
+  plan: Omit<PlanPathView, "stages">;
 }) {
   return (
     <PlanScreenProvider value={{ ...props, shareHref: "" }}>
@@ -273,7 +273,7 @@ export function StagesScreen({
   goal: PlanGoal;
   openFocus?: boolean;
   outliningNext: boolean;
-  plan: PlanPathView;
+  plan: Omit<PlanPathView, "stages">;
   refresh: () => unknown;
   shareHref: string;
   tutor?: PlanTutor;

@@ -91,6 +91,28 @@ export async function findGoalMindMaps(goalId: string): Promise<GoalMindMapsResu
   return owned.status === "ready" ? readGoalMindMaps(owned.goal) : owned;
 }
 
+/**
+ * How many maps an owned goal's Mind maps page shows, without the syllabus that orders them: its
+ * chapters' maps, and each lesson's map once.
+ */
+export async function countGoalMindMaps(goal: Goal): Promise<number> {
+  const facts = await loadMindMapChapters({ goal, runs: "read" });
+
+  const listed = facts.flatMap((chapter) => {
+    const view = toChapterMindMapView({ facts: chapter, position: chapter.position, saved: false });
+    return isListed(view) ? [{ chapter, view }] : [];
+  });
+
+  const lessonMaps = await loadScopeLessonMaps({
+    chapters: listed.map(({ chapter }) => chapter),
+    userId: goal.userId,
+  });
+
+  const lessonIds = new Set([...lessonMaps.values()].flat().map(({ lessonId }) => lessonId));
+
+  return listed.filter(({ view }) => view.status === "ready").length + lessonIds.size;
+}
+
 async function readGoalMindMaps(goal: Goal): Promise<GoalMindMapsResult> {
   const [facts, numbering, now, savedRows, viewer] = await Promise.all([
     loadMindMapChapters({ goal, runs: "read" }),

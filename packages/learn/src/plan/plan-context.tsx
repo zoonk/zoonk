@@ -131,7 +131,7 @@ type PlanScreenValue = {
   actions: PlanActions;
   goal: PlanGoal;
   tutor?: PlanTutor;
-  plan: PlanPathView;
+  plan: Omit<PlanPathView, "stages">;
   paused?: boolean;
   focusTestHref?: string;
   /** A path on the host; sharing adds the origin. */

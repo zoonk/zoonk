@@ -6,7 +6,7 @@ import { completedLessonRuns } from "../../completed-lessons/_utils/completed-le
 import { getMockOptions } from "../../exams/mocks/get-mock-options";
 import { countCalls } from "../../language/conversations/count-calls";
 import { readLessonGoalIds } from "../../learner/facts/lesson-goal-ids";
-import { listGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
+import { countGoalMindMaps } from "../../mind-maps/list-goal-mind-maps";
 import { hasChapterMindMaps } from "../../mind-maps/mind-map-contract";
 import { listOwnMindMaps } from "../../mind-maps/own-mind-maps";
 import { loadMistakePracticeAvailability } from "../../mistakes/mistake-availability";
@@ -50,17 +50,10 @@ async function countLessons({
 async function countMindMaps(goal: Goal | null): Promise<number> {
   const [own, goals] = await Promise.all([
     listOwnMindMaps(),
-    goal && hasChapterMindMaps(goal.kind) ? listGoalMindMaps({ goalId: goal.id }) : null,
+    goal && hasChapterMindMaps(goal.kind) ? countGoalMindMaps(goal) : 0,
   ]);
 
-  const { chapters, lessonGroups } =
-    goals?.status === "ready" ? goals.mindMaps : { chapters: [], lessonGroups: [] };
-
-  return (
-    (own.status === "ready" ? own.mindMaps.length : 0) +
-    chapters.filter(({ status }) => status === "ready").length +
-    lessonGroups.reduce((total, { count }) => total + count, 0)
-  );
+  return (own.status === "ready" ? own.mindMaps.length : 0) + goals;
 }
 
 /** The whole exam, or the first of its days, as the chooser lists it. */
