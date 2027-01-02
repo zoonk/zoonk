@@ -1,7 +1,7 @@
 import "server-only";
 import { type getOwnedGoal } from "@zoonk/core/learner/get-owned-goal";
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { type getFullPlanView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { type getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { LazyReadyLessons } from "../components/learn/lazy-ready-lessons";
 import { loadGoalSetup } from "../frame/load-goal-setup";
 import { StagesNoGoal } from "./stages-no-goal";
@@ -72,7 +72,7 @@ export function getShownPlan({
   result,
 }: {
   owned: Awaited<ReturnType<typeof getOwnedGoal>> | null;
-  result: Awaited<ReturnType<typeof getFullPlanView>>;
+  result: Awaited<ReturnType<typeof getPlanTabPathView>>;
 }) {
   if (result.status !== "ready" || !result.view.plan.ready) {
     return null;

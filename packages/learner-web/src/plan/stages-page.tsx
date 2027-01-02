@@ -9,15 +9,14 @@ import { getGoalStages } from "@zoonk/core/view-models/learn/get-goal-stages";
 import { getGoalWeek } from "@zoonk/core/view-models/learn/get-goal-week";
 import { getPlanCertificates } from "@zoonk/core/view-models/map/get-field-map-view";
 import { isPlanRevealOwed } from "@zoonk/core/view-models/onboarding/onboarding-steps";
-import { getFullPlanView, getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
+import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import {
   type PathProgressView,
   getPathPreparation,
 } from "@zoonk/core/view-models/progress/get-progress-view";
-import {
-  type SyllabusOutline,
-  getSyllabusOutline,
-} from "@zoonk/core/view-models/syllabus/get-syllabus-outline";
+import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
+import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
+import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { listPlanChapters } from "@zoonk/learn/stages/plan-chapters";
 import { type StageFilter } from "@zoonk/learn/stages/stages-screen";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -136,7 +135,7 @@ function getLessonsStanding({
 }: {
   next: GoalStop | null;
   preparation: PathProgressView["preparation"];
-  syllabus: SyllabusOutline | null;
+  syllabus: SyllabusView | null;
 }) {
   return preparation
     ? { kind: "lessons" as const, lessons: syllabus?.lessons ?? null, next, preparation }
@@ -153,14 +152,14 @@ async function loadPlanDetails() {
   const [progress, next, syllabus] = await Promise.all([
     getPathPreparation(),
     readNextStop(),
-    getSyllabusOutline(),
+    getPathSyllabusView(),
   ]);
 
   return {
     language: null,
     next,
     preparation: progress.status === "ready" ? progress.preparation : null,
-    syllabus,
+    syllabus: syllabus.status === "ready" ? syllabus.syllabus : null,
   };
 }
 
@@ -173,9 +172,9 @@ function listFilters({
   syllabus,
 }: {
   stages: GoalStages;
-  syllabus: SyllabusOutline | null;
+  syllabus: SyllabusView | null;
 }): StageFilter[] {
-  if (!syllabus?.subjects.length) {
+  if (!syllabus || !hasSubjectPages({ goalKind: syllabus.goal.kind, syllabus })) {
     return [];
   }
 
@@ -199,18 +198,6 @@ function listFilters({
   return [...listed, ...leftOut];
 }
 
-type FullPlan = Extract<Awaited<ReturnType<typeof getFullPlanView>>, { status: "ready" }>["view"];
-
-/** An exam's stages are read only once its chapters are asked for. */
-async function loadChapters(stages: FullPlan["stages"]) {
-  if (stages) {
-    return listPlanChapters(stages);
-  }
-
-  const result = await getPlanTabPathView();
-  return result.status === "ready" ? listPlanChapters(result.view.plan.stages) : null;
-}
-
 type Props = RouteProps;
 
 async function OtherGoalFocus({ searchParams }: Props) {
@@ -231,7 +218,7 @@ async function OtherGoalFocus({ searchParams }: Props) {
     return null;
   }
 
-  const result = await getFullPlanView({ goalId });
+  const result = await getPlanTabPathView({ goalId });
 
   if (result.status !== "ready" || !result.view.plan.ready) {
     return null;
@@ -239,7 +226,7 @@ async function OtherGoalFocus({ searchParams }: Props) {
 
   const { goal, plan } = result.view;
 
-  return <StagesFocusClient goal={goal} key={goal.id} plan={plan} />;
+  return <StagesFocusClient goal={goal} key={goal.id} plan={{ ...plan, stages: [] }} />;
 }
 
 async function StagesContent({ searchParams }: Props) {
@@ -257,7 +244,7 @@ async function StagesContent({ searchParams }: Props) {
     week,
   ] = await Promise.all([
     getReadAt(),
-    getFullPlanView(),
+    getPlanTabPathView(),
     goalRead.then((goal) => (goal ? getGoalStages({ goalId: goal.id }) : null)),
     loadPlanDetails(),
     getLanguageAlphabet(),
@@ -284,15 +271,15 @@ async function StagesContent({ searchParams }: Props) {
     return activeGoal ? <StagesWithoutPlan goal={activeGoal} /> : <StagesNoGoal />;
   }
 
-  const { goal, outliningNext, plan } = shown;
+  const { goal, plan } = shown;
 
   const { stages } = listed;
   const { focus } = await searchParams;
   const filters = listFilters({ stages, syllabus });
 
-  // Subjects' pages list theirs, so with several only an arrival that picks a chapter needs them.
-  const chapters =
-    filters.length > 1 && focus !== "chapters" ? null : await loadChapters(shown.stages);
+  const outliningNext = plan.stages.some((stage) =>
+    stage.chapters.some((chapter) => chapter.state === "current" && chapter.writing),
+  );
 
   const certificates = await loadCertificates({ finished: plan.state === "finished", goal });
 
@@ -310,7 +297,8 @@ async function StagesContent({ searchParams }: Props) {
       }
       buddy={buddy}
       certificates={certificates}
-      chapters={chapters}
+      // Subjects' pages list theirs, so with several only an arrival that picks a chapter needs them.
+      chapters={filters.length > 1 && focus !== "chapters" ? null : listPlanChapters(plan.stages)}
       filters={filters}
       goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
       goalId={goal.id}
@@ -319,7 +307,8 @@ async function StagesContent({ searchParams }: Props) {
       language={language}
       lessons={getLessonsStanding({ next, preparation, syllabus })}
       outliningNext={outliningNext}
-      plan={plan}
+      // The stages come as rows of their own, so the plan's copy of them stays on the server.
+      plan={{ ...plan, stages: [] }}
       readAt={readAt}
       shareHref={`/plan-link/${plan.planId}`}
       stages={stages}

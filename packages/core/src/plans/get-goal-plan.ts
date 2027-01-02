@@ -16,8 +16,9 @@ export type GoalPathResult =
   | { plan: PlanPathView; status: "ready" }
   | { status: "notFound" | "unauthorized" };
 
-/** For a capability that reads the plan once, inside its own private cache. */
-export async function loadGoalPath(goalId: string): Promise<GoalPathResult> {
+export async function getGoalPath(goalId: string): Promise<GoalPathResult> {
+  "use cache: private";
+
   const loaded = await loadOwnedPlanContext(goalId);
 
   if (loaded.status !== "ready") {
@@ -45,10 +46,4 @@ export async function loadGoalPath(goalId: string): Promise<GoalPathResult> {
     },
     { language: getGoalContentLanguage(goal), learnerText: ["displayName"], userId: goal.userId },
   );
-}
-
-export async function getGoalPath(goalId: string): Promise<GoalPathResult> {
-  "use cache: private";
-
-  return loadGoalPath(goalId);
 }
