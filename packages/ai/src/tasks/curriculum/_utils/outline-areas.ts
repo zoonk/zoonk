@@ -143,3 +143,9 @@ export function splitMixedAreaChapters<T extends SplitChapter>({
     return lessonAreas ? splitChapter({ chapter, lessonAreas, skills }) : [chapter];
   });
 }
+
+export function formatMixedAreaChapters(mixed: readonly MixedAreaChapter[]): string {
+  return mixed
+    .map((chapter) => `\n- "${chapter.title}" mixes ${chapter.areas.join(", ")}`)
+    .join("");
+}

@@ -21,6 +21,7 @@ import {
   type MixedAreaChapter,
   type OutlineAreaSkill,
   findMixedAreaChapters,
+  formatMixedAreaChapters,
 } from "./_utils/outline-areas";
 import {
   type ExtendSkill,
@@ -79,12 +80,6 @@ function toSkillAreas(params: CourseOutlineParams): OutlineAreaSkill[] {
   return [...(params.requiredSkills ?? []), ...(params.extendSkills ?? [])].filter(
     (skill) => skill.area,
   );
-}
-
-function formatMixedAreaChapters(mixed: readonly MixedAreaChapter[]): string {
-  return mixed
-    .map((chapter) => `\n- "${chapter.title}" mixes ${chapter.areas.join(", ")}`)
-    .join("");
 }
 
 function toPromptVariants(params: CourseOutlineParams) {

@@ -231,7 +231,7 @@ fun DrawingBoard(
 }
 
 @Composable
-internal fun isDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+fun isDark(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 @Composable
 private fun rememberDrawingTone(): (DrawingSound) -> Unit {
