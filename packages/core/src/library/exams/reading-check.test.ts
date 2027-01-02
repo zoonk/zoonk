@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { blueprintStructure } from "./_test-utils/exam-structure";
 import { type BlueprintContent } from "./blueprint-contract";
 import { EMPTY_BLUEPRINT_CONTENT } from "./empty-blueprint-content";
-import { findReadingProblems } from "./reading-check";
+import { findReadingProblems, listOpenProblems } from "./reading-check";
 
 const NOTICE = [
   "| Área de conhecimento | Conteúdos de formação geral, Direitos Humanos, Direito do Consumidor, Filosofia do Direito, bem como Estatuto da Advocacia e da OAB, seu Regulamento Geral e Código de Ética e Disciplina da OAB. |",
@@ -53,6 +53,25 @@ function findTotal(subjects: { name: string; questions?: number | null }[]) {
   });
 }
 
+/** What the check reports when it finds these names missing, each with the passage that names it. */
+function findMissing({ content, names }: { content: BlueprintContent; names: [string, string][] }) {
+  return findReadingProblems({
+    checked: content.structure.subjects,
+    content,
+    documents,
+    findings: {
+      missingSubjects: names.map(([name, passage]) => ({ document: 1, name, passage })),
+      statedCounts: [],
+    },
+  });
+}
+
+const MISSING_PHILOSOPHY = {
+  citation: { passage: ETHICS_PASSAGE, sourceId: "notice" },
+  kind: "missingSubject" as const,
+  name: "Filosofia do Direito",
+};
+
 describe(findReadingProblems, () => {
   it("keeps a subject the notice names that the reading lacks, with the passage code found", () => {
     const content = reading([{ name: "Direitos Humanos" }, { name: "Filosofia do Direito" }]);
@@ -98,27 +117,45 @@ describe(findReadingProblems, () => {
       },
     };
 
-    const problems = findReadingProblems({
-      checked: content.structure.subjects,
+    const problems = findMissing({
       content,
-      documents,
-      findings: {
-        missingSubjects: [
-          { document: 1, name: "Direitos Humanos e Tutela Coletiva", passage },
-          { document: 1, name: "Direitos Humanos", passage },
-          { document: 1, name: "Filosofia do Direito", passage: ETHICS_PASSAGE },
-        ],
-        statedCounts: [],
-      },
+      names: [
+        ["Direitos Humanos e Tutela Coletiva", passage],
+        ["Direitos Humanos", passage],
+        ["Filosofia do Direito", ETHICS_PASSAGE],
+      ],
     });
 
-    expect(problems).toStrictEqual([
-      {
-        citation: { passage: ETHICS_PASSAGE, sourceId: "notice" },
-        kind: "missingSubject",
-        name: "Filosofia do Direito",
+    expect(problems).toStrictEqual([MISSING_PHILOSOPHY]);
+  });
+
+  it("drops a discipline a specialty holds as an item of its own syllabus, never one another subject only teaches", () => {
+    const passage = "Direitos Humanos terá 6 (seis) questões.";
+    const base = reading([{ name: "Inteligência de Dados" }, { name: "Formação geral" }]);
+    const [profile, shared] = base.structure.subjects;
+
+    const content: BlueprintContent = {
+      ...base,
+      structure: {
+        ...base.structure,
+        subjects: [
+          { ...profile!, choiceGroup: "Perfil", topics: ["1. Direitos Humanos"] },
+          { ...shared!, topics: ["2. Filosofia do Direito"] },
+        ],
       },
-    ]);
+    };
+
+    const problems = findMissing({
+      content,
+      names: [
+        ["Direitos Humanos", passage],
+        ["Filosofia do Direito", ETHICS_PASSAGE],
+      ],
+    });
+
+    expect(problems).toStrictEqual([MISSING_PHILOSOPHY]);
+
+    expect(listOpenProblems({ problems, structure: content.structure })).toStrictEqual(problems);
   });
 
   it("keeps a finding a shorter heading of another subject only shares a word with", () => {
