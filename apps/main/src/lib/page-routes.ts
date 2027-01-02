@@ -14,7 +14,7 @@ const OTHER_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LO
 const LANGUAGES = SUPPORTED_LOCALES.join("|");
 
 /** Not a page: the API, sign-in's returns, what Next.js, Vercel and PostHog serve, and files. */
-const NOT_A_PAGE = String.raw`(?:api|v1)(?:/|$)|auth/apple|auth/callback|_next|_vercel|\.well-known/workflow|149e9513-01fa-4fb0-aad4-566afd725d1b/2d206a39-8ed7-437e-a3be-862e0f06eea3|.*\..*`;
+const NOT_A_PAGE = String.raw`(?:api|v1)(?:/|$)|auth/apple|auth/callback|_next|_vercel|\.well-known/workflow|.*\..*`;
 
 /** A page's address that names no language, past the home page's. */
 const UNNAMED = `/:path((?!(?:${LANGUAGES})(?:/|$)|${NOT_A_PAGE}).+)`;
