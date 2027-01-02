@@ -28,6 +28,7 @@ function meeting(
     state: isSaid ? "taught" : "planned",
     subjectKey: "math",
     subjectName: { en: "Math" },
+    topic: null,
   };
 }
 

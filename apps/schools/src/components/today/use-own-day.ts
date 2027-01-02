@@ -4,6 +4,7 @@ import { pickToday } from "@/lib/school-clock";
 import { findTaken, usePhoneRolls } from "@/offline/use-phone-rolls";
 import { isSameRoll } from "@/offline/waiting-rolls";
 import { type Today, type TodayMeeting } from "@zoonk/core/schools/day/list-today";
+import { findComing } from "@zoonk/core/schools/teaching/find-coming";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { useRouter } from "next/navigation";
@@ -78,14 +79,7 @@ export function useOwnDay({
         now: new Date(now),
         timeZone: today.schools.find(({ id }) => id === schoolId)?.timeZone ?? "UTC",
       }),
-    /** What the class would do then. One that stands for all of a class's subjects takes the first with something. */
-    findComing: ({ classId, classSubjectId, day: on, sessionSlot }: TodayMeeting) =>
-      (classSubjectId === null
-        ? coming.find((one) => one.classId === classId && one.time?.day === on && one.lesson)
-        : coming.find(
-            ({ classSubjectId: id, time }) =>
-              id === classSubjectId && time?.day === on && time.slot === sessionSlot,
-          )) ?? null,
+    findComing: (meeting: TodayMeeting) => findComing(coming, meeting),
     isAdding: held !== undefined,
     isUnsent: ({ classId, day: on, roll }: TodayMeeting) =>
       roll !== null &&

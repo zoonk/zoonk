@@ -12,6 +12,7 @@ import { classStateSchema } from "../teaching/class-state";
 import { listFixedTests } from "../tests/list-fixed-tests";
 import { listRoundTests, roundTestToGiveSchema } from "../tests/list-round-tests";
 import { nameLessons } from "../work/name-lessons";
+import { addTopics, askComing, comingTopicSchema } from "./coming-topics";
 import { makeDayMeetings } from "./day-meetings";
 import { listUntaken, readNotes, untakenRollSchema } from "./list-earlier";
 import { listNewcomers } from "./list-newcomers";
@@ -43,6 +44,8 @@ const meetingSchema = z.object({
   startsAt: z.iso.datetime().nullable(),
   subjectKey: z.string().nullable(),
   subjectName: localizedSchema.nullable(),
+  /** What would come then, where nothing is planned. Only for whoever asks with `bringsTopics`. */
+  topic: comingTopicSchema.nullable(),
 });
 
 const todayMeetingSchema = meetingSchema.extend({
@@ -72,6 +75,8 @@ const taughtSubjectSchema = z.object({
   next: nextTimeSchema,
   subjectKey: z.string(),
   subjectName: localizedSchema,
+  /** What it's on then. Only for whoever asks with `bringsTopics`. */
+  topic: comingTopicSchema.nullable(),
 });
 
 const taughtClassSchema = z.object({
@@ -177,11 +182,20 @@ async function nameDay(today: Today): Promise<Today> {
 /** One teacher's day in every school they work at, each class by its own school's clock. */
 export const listToday = defineSchoolList({
   area: "teaching",
-  complete: nameDay,
+  complete: async (answer, { bringsTopics }) => {
+    const [today, coming] = await Promise.all([
+      nameDay(answer),
+      bringsTopics && answer.hasClasses ? askComing() : [],
+    ]);
+
+    return addTopics(today, coming);
+  },
   from: () => "everySchool",
   input: z.strictObject({
     /** The next day's classes too, for a phone that may have no signal then. Each says its day. */
     bringsTomorrow: z.boolean().default(false),
+    /** What each class does next, for a phone, whose pages all start from this one answer. */
+    bringsTopics: z.boolean().default(false),
   }),
   isOnPhone: true,
   name: "listToday",
@@ -256,7 +270,10 @@ export const listToday = defineSchoolList({
 
     return {
       asOf: now.toISOString(),
-      classes: listNextTimes({ dayOf, now, taught }),
+      classes: listNextTimes({ dayOf, now, taught }).map((one) => ({
+        ...one,
+        subjects: one.subjects.map((subject) => ({ ...subject, topic: null })),
+      })),
       fixedTests,
       hasClasses: taught.length > 0,
       meetings: meetings.map(({ rollSlot, ...meeting }) => {
@@ -283,10 +300,11 @@ export const listToday = defineSchoolList({
                     : null,
                 },
           state: over?.state ?? ("planned" as const),
+          topic: null,
         };
       }),
       newcomers,
-      next: next && { ...next, plans: listPlans(next) },
+      next: next && { ...next, plans: listPlans(next), topic: null },
       roundTests,
       schools: schools
         .filter(({ id }) => taughtSchools.has(id))

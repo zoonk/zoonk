@@ -7,11 +7,13 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { setSettings } from "../_test-utils/set-settings";
 import { ready } from "../_test-utils/test-school";
 import { writeItems, writePlan } from "../_test-utils/written-item";
-import { changeSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { changeSharedLibrary } from "../access/shared-library";
 import { setClassHours } from "../classes/set-class-hours";
+import { listToday } from "../day/list-today";
 import { sayHowItWent } from "../day/say-how-it-went";
 import { getLibraryPage } from "../library/get-library";
+import { nameItems } from "../library/name-items";
 import { correctPlan } from "../library/store-unit";
 import { answerNewerPlan, changeClassPlan, undoPlanChange } from "./change-plan";
 import { getPlan } from "./get-plan";
@@ -38,6 +40,12 @@ async function readPlan(sessionId: string) {
   }
 
   return answer.data;
+}
+
+/** What her phone says of today's class, and of when that subject meets next. */
+async function readTopics() {
+  const { classes, meetings } = await ready(askSchool(listToday, { bringsTopics: true }));
+  return [meetings[0]?.topic, classes[0]?.subjects[0]?.topic];
 }
 
 const THIS_WEEK = { day: null, firstWeekday: 1 };
@@ -175,6 +183,23 @@ describe("a teacher's plans", () => {
     const coming = await listComingLessons();
 
     expect(coming.map(({ className }) => className)).toStrictEqual(["7B", "6A"]);
+  });
+
+  it("tells her phone what each class is on next, planned or not", async () => {
+    const { classSubjectId, items, planOne } = await makeMathTeacher();
+    const [{ title } = { title: "" }] = await nameItems([items.first]);
+
+    const topic = { classSubjectId, picture: null, title };
+
+    await expect(readTopics()).resolves.toStrictEqual([
+      { ...topic, planId: null },
+      { ...topic, planId: null },
+    ]);
+
+    const planId = await planOne(MONDAY);
+
+    // The day's own plan says it already.
+    await expect(readTopics()).resolves.toStrictEqual([null, { ...topic, planId }]);
   });
 
   it("offers her own version of a class wherever she plans it next, and to nobody else", async () => {

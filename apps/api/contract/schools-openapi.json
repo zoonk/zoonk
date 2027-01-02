@@ -13914,6 +13914,31 @@
           "taught"
         ]
       },
+      "ComingTopic": {
+        "type": "object",
+        "properties": {
+          "classSubjectId": {
+            "type": "string"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "planId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "classSubjectId",
+          "picture",
+          "planId",
+          "title"
+        ],
+        "additionalProperties": false
+      },
       "DayItem": {
         "type": "object",
         "properties": {
@@ -22910,6 +22935,10 @@
           "bringsTomorrow": {
             "default": false,
             "type": "boolean"
+          },
+          "bringsTopics": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -22969,13 +22998,22 @@
                           "type": "string",
                           "minLength": 1
                         }
+                      },
+                      "topic": {
+                        "nullable": true,
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/ComingTopic"
+                          }
+                        ]
                       }
                     },
                     "required": [
                       "classSubjectId",
                       "next",
                       "subjectKey",
-                      "subjectName"
+                      "subjectName",
+                      "topic"
                     ],
                     "additionalProperties": false
                   }
@@ -23115,6 +23153,14 @@
                     "minLength": 1
                   }
                 },
+                "topic": {
+                  "nullable": true,
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ComingTopic"
+                    }
+                  ]
+                },
                 "note": {
                   "nullable": true,
                   "type": "string"
@@ -23175,6 +23221,7 @@
                 "startsAt",
                 "subjectKey",
                 "subjectName",
+                "topic",
                 "note",
                 "roll",
                 "state"
@@ -23307,6 +23354,14 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "topic": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ComingTopic"
+                  }
+                ]
               }
             },
             "required": [
@@ -23323,7 +23378,8 @@
               "starts",
               "startsAt",
               "subjectKey",
-              "subjectName"
+              "subjectName",
+              "topic"
             ],
             "additionalProperties": false
           },
