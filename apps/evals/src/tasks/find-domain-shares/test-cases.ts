@@ -1,5 +1,9 @@
 import { type TestCase } from "@/lib/types";
-import { FE_DOCUMENTS, SAT_DOCUMENTS } from "../extract-exam-blueprint/test-cases";
+import {
+  BCB_2026_AUDITOR_DOCUMENTS,
+  FE_DOCUMENTS,
+  SAT_DOCUMENTS,
+} from "../extract-exam-blueprint/test-cases";
 import { type DomainSharesEvalInput, type ShareSubject } from "./generate";
 import { FE_READING, SAT_HEADINGS_READING, SAT_SUBJECTS_READING } from "./stored-readings";
 import { type DomainSharesExpected } from "./task";
@@ -197,6 +201,32 @@ const EXANI_SHARES = {
   "Redacción indirecta": null,
 };
 
+/** Item 10.2's tables, whose column says points. Two profiles have a "Finanças" of their own. */
+const BCB_SHARES = {
+  "Inteligência de Dados": {
+    "Análise, inteligência de negócios e visualização de dados": 6,
+    "Aprendizado de máquina, ciência de dados e inteligência artificial": 8,
+    "Engenharia, integração e processamento de dados": 8,
+    "Fundamentos, arquitetura, modelagem e bancos de dados": 10,
+    "Inteligência de decisão, setor público e contexto institucional": 6,
+    "Probabilidade, estatística, econometria e inferência": 10,
+    "Programação e engenharia de software aplicada a dados": 6,
+    "Qualidade, governança, privacidade, segurança, ética e IA responsável": 6,
+  },
+  "Política Econômica": {
+    "Estatística e Econometria": 20,
+    Finanças: 10,
+    Macroeconomia: 20,
+    Microeconomia: 10,
+  },
+  Supervisão: {
+    "Contabilidade de Instituições Financeiras": 12,
+    "Direito Administrativo, Comercial, Empresarial e Penal": 20,
+    Finanças: 16,
+    "Supervisão do Sistema Financeiro Nacional e do Sistema de Pagamentos Brasileiro": 12,
+  },
+};
+
 export const TEST_CASES: DomainSharesCase[] = [
   {
     expected: EXANI_SHARES,
@@ -274,6 +304,19 @@ export const TEST_CASES: DomainSharesCase[] = [
     id: "fe-stored-reading",
     origin: "production",
     userInput: { documents: FE_DOCUMENTS, exam: "FE Exam", language: "en", reading: FE_READING },
+  },
+  {
+    expected: BCB_SHARES,
+    id: "pt-bcb-2026-profiles",
+    origin: "production",
+    userInput: {
+      documents: BCB_2026_AUDITOR_DOCUMENTS,
+      exam: "Concurso do Banco Central do Brasil, Auditor",
+      language: "pt",
+      subjects: Object.entries(BCB_SHARES).map(([name, weights]) =>
+        toSubject({ name, questions: 60, weights }),
+      ),
+    },
   },
   {
     expected: SPLIT_POINTS_SHARES,

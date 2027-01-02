@@ -6,6 +6,7 @@ import {
   toPlanAnalytics,
 } from "@zoonk/core/library/sources/research-analytics";
 import { normalizeIdentityText } from "@zoonk/utils/identity-key";
+import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lookUpExamDays } from "./exam-days";
 import { findAndStoreSources } from "./research-sources";
 import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
@@ -44,10 +45,20 @@ export async function findNoticeSources({
   const { analytics } = search;
   const { sourceIds } = found;
 
-  return {
-    ...found,
-    sourceIds: await keepNoticeSourcesStep({ analytics, background, identity, sourceIds }),
-  };
+  // A learner's research has no later check to try again, so they're asked for the notice, as when
+  // none is found.
+  const kept = await keepNoticeSourcesStep({ analytics, background, identity, sourceIds }).catch(
+    async (error: unknown) => {
+      if (background) {
+        throw error;
+      }
+
+      await reportFromWorkflow("Telling an exam's notice from another job's failed", { error });
+      return [];
+    },
+  );
+
+  return { ...found, sourceIds: kept };
 }
 
 export async function findSharedExamSources({

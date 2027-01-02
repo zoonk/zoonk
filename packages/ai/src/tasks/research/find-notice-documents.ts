@@ -37,6 +37,19 @@ function describeDocument(
   return [`${index + 1}. ${title}`, url, text?.slice(0, START_LENGTH)].filter(Boolean).join("\n");
 }
 
+/** Dropping or keeping the wrong documents reads another job's test, so a contradiction runs again. */
+function assertConsistent({ count, notice, others }: NoticeDocuments & { count: number }): void {
+  const isNumbered = (number: number) => number >= 1 && number <= count;
+
+  const isConsistent =
+    others.every((number) => isNumbered(number) && number !== notice) &&
+    (notice === null ? others.length === 0 : isNumbered(notice));
+
+  if (!isConsistent) {
+    throw new Error(`Inconsistent notice documents: ${JSON.stringify({ count, notice, others })}`);
+  }
+}
+
 /** The role can be the learner's own words, so its input isn't `libraryInput`. */
 export async function findNoticeDocuments({
   analytics,
@@ -56,6 +69,7 @@ export async function findNoticeDocuments({
 
   const { provenance, result } = await runObjectTask({
     analytics,
+    assertUsable: (answer) => assertConsistent({ ...answer, count: documents.length }),
     fallbackModels,
     model,
     reasoning,

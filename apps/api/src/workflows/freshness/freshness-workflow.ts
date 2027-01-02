@@ -14,9 +14,9 @@ import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { findNoticeSources } from "../research/shared-exam";
 import { planSharedExamSearchStep } from "../research/steps/plan-research-step";
+import { loadOwnNotice } from "./load-own-notice";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
 import { loadBlueprintIdentityStep } from "./steps/load-blueprint-identity-step";
-import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
 import {
   recordFailedSourceNoticeStep,
   recordSourceNoticeStep,
@@ -94,7 +94,7 @@ async function applyChanges({
   }
 
   if (check.blueprintUpdate) {
-    const notice = await loadBlueprintNoticeStep(check.blueprintUpdate.examBlueprintId);
+    const notice = await loadOwnNotice({ analytics, ...check.blueprintUpdate });
 
     if (notice) {
       await readExamBlueprint({

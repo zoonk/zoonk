@@ -222,6 +222,40 @@ function findOnlyAnotherRole() {
   );
 }
 
+/** The search finds another job's notice before this exam's own. */
+async function findAnotherJobsNotice() {
+  const { data: search } = await vi.mocked(findOfficialSources)({} as never);
+  const otherNotice = `https://www.example.com/${randomUUID()}/other-job`;
+  const servePages = foundRow(vi.mocked(fetch).getMockImplementation());
+
+  vi.mocked(fetch).mockImplementation(async (input, init) =>
+    requestedUrl(input).startsWith(otherNotice)
+      ? new PageResponse(`<p>${"Edital nº 3, para o cargo de Auditor. ".repeat(20)}</p>`, {
+          headers: { "content-type": "text/html" },
+        })
+      : servePages(input, init),
+  );
+
+  vi.mocked(findOfficialSources).mockResolvedValue(
+    taskResult({
+      ...search,
+      documents: [
+        {
+          documentType: "notice",
+          kind: "official",
+          publisher: "Cebraspe",
+          reason: "The other job's notice",
+          title: "Edital nº 3 – Auditor",
+          url: otherNotice,
+        },
+        ...search.documents,
+      ],
+    }),
+  );
+
+  return otherNotice;
+}
+
 async function examGoal() {
   const user = await userFixture();
 
@@ -1863,25 +1897,7 @@ describe(researchWorkflow, () => {
   it("reads an exam only from its job's notice when the search finds another job's first", async () => {
     const { goal } = await examGoal();
     await replayTcdfResearch();
-    const { data: search } = await vi.mocked(findOfficialSources)({} as never);
-    const otherNotice = `https://www.example.com/${randomUUID()}/other-job`;
-
-    vi.mocked(findOfficialSources).mockResolvedValue(
-      taskResult({
-        ...search,
-        documents: [
-          {
-            documentType: "notice",
-            kind: "official",
-            publisher: "Cebraspe",
-            reason: "The other job's notice",
-            title: "Edital nº 3 – Auditor",
-            url: otherNotice,
-          },
-          ...search.documents,
-        ],
-      }),
-    );
+    const otherNotice = await findAnotherJobsNotice();
 
     vi.mocked(findNoticeDocuments).mockImplementationOnce(async ({ documents }) => {
       const numberOf = (part: string) =>
@@ -1898,6 +1914,10 @@ describe(researchWorkflow, () => {
         .mock.calls.flatMap(([input]) => input.documents.map((document) => document.url)),
     );
 
+    expect(vi.mocked(findNoticeDocuments).mock.lastCall?.[0].documents).toContainEqual(
+      expect.objectContaining({ url: otherNotice }),
+    );
+
     expect(reads.length).toBeGreaterThan(0);
     expect(reads).not.toContain(otherNotice);
 
@@ -1909,6 +1929,19 @@ describe(researchWorkflow, () => {
     );
 
     expect(blueprint.source?.url).toContain("132841120D");
+  });
+
+  it("asks for the notice when it can't be told from another job's", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+    await findAnotherJobsNotice();
+    vi.mocked(findNoticeDocuments).mockRejectedValueOnce(new Error("The provider is down"));
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      status: "needsUpload",
+    });
+
+    expect(extractExamBlueprint).not.toHaveBeenCalled();
   });
 
   it("uses the job already read under its notice's name when a learner calls it another way", async () => {
