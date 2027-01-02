@@ -29,7 +29,7 @@ const CAMARA_2026_NOTICE = {
   url: "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/560D92CE673D575FC9D1F95DF564F68524BC7CA9146A6E113C2F0C04313D67EB.pdf",
 };
 
-const TJPB_2026_NOTICE = {
+export const TJPB_2026_NOTICE = {
   title:
     "Edital nº 01/2026 - Concurso Público para Ingresso no Quadro de Pessoal do Tribunal de Justiça do Estado da Paraíba (retificado em 12/11/2026)",
   url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-retificado-tjpb_11.11.pdf",
@@ -40,12 +40,12 @@ const CACD_2026_NOTICE = {
   url: "https://cdn.cebraspe.org.br/concursos/irbr_26_diplomacia/arquivos/7FA89C5320E2811FDD1A8276DD6526120704864996EA8C6DED7A6DDB5D0987D7.pdf",
 };
 
-const RECEITA_2026_NOTICE = {
+export const RECEITA_2026_NOTICE = {
   title: "Edital nº 1/2026 RFB - Concurso Público para a Receita Federal do Brasil",
   url: "https://conhecimento.fgv.br/sites/default/files/concursos/rfb_concuro_edital_2026_minuta_rev_mw_17_12_26-1-1_0.pdf",
 };
 
-const BCB_2026_AUDITOR_NOTICE = {
+export const BCB_2026_AUDITOR_NOTICE = {
   title:
     "Edital nº 1/2026 — Concurso Público para Provimento de Vagas no Cargo de Auditor do Banco Central do Brasil",
   url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-auditor_bcn-2026.pdf",

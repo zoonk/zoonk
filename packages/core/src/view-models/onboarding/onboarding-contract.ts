@@ -5,6 +5,7 @@ import {
   type ExamChoiceView,
   examChoicePickSchema,
 } from "../../exams/choices/exam-choice-contract";
+import { type ExamWorth } from "../../exams/exam-worth-contract";
 import { type SuggestedCountry, countryCodeSchema } from "../../goals/country-contract";
 import {
   type GoalClarification,
@@ -225,6 +226,7 @@ export type OnboardingView = {
   examJobs: string[];
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
+  examWorth: ExamWorth;
   firstLesson: OnboardingFirstLesson | null;
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
   generationId: string | null;

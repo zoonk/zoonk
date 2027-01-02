@@ -18,6 +18,7 @@ type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
  * the first lesson is one press away. Starting ends the reveal.
  */
 export function GoalReveal({
+  exam,
   goal,
   guide,
   header,
@@ -27,6 +28,7 @@ export function GoalReveal({
   toLearn,
   userId,
 }: {
+  exam: PlanRevealProps["exam"];
   goal: PlanRevealProps["goal"];
   guide: PlanRevealProps["guide"];
   header: React.ReactNode;
@@ -58,6 +60,7 @@ export function GoalReveal({
         <PlanReveal
           key={goal.id}
           actions={WEB_ONBOARDING_ACTIONS}
+          exam={exam}
           firstLesson={null}
           goal={goal}
           guide={guide}

@@ -1,35 +1,12 @@
 import { findRowEnd } from "./entry-row";
+import { WORD_PATTERN, joinHyphenatedWords, normalizeText, toWords } from "./passage-text";
 
 const MIN_PASSAGE_LENGTH = 8;
 
 /** PDF text breaks lines and words, so a passage may lose a few words and still be the same one. */
 const MIN_WORD_SHARE = 0.9;
 
-export const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 const NUMBER_PATTERN = /\d+(?:[.,]\d+)*/gu;
-
-/** Normalized text that keeps the page's line breaks, a table row or a list item per line. */
-function normalizeLines(text: string): string {
-  return text
-    .normalize("NFKC")
-    .toLowerCase()
-    .replaceAll("­", "")
-    .replaceAll(/[‘’´`]/gu, "'")
-    .replaceAll(/[“”«»]/gu, '"')
-    .replaceAll(/[‐‑‒–—]/gu, "-")
-    .replaceAll(/-\s*\n\s*/gu, "")
-    .replaceAll(/[^\S\n]+/gu, " ")
-    .replaceAll(/\s*\n\s*/gu, "\n")
-    .trim();
-}
-
-export function normalizeText(text: string): string {
-  return normalizeLines(text).replaceAll("\n", " ");
-}
-
-function toWords(text: string): string[] {
-  return text.match(WORD_PATTERN) ?? [];
-}
 
 function toNumbers(text: string): string[] {
   return text.match(NUMBER_PATTERN) ?? [];
@@ -72,11 +49,6 @@ function sharesWordsAndNumbers({
   const found = passageWords.filter((word) => document.words.has(word)).length;
 
   return passageWords.length > 0 && found / passageWords.length >= MIN_WORD_SHARE;
-}
-
-/** A PDF's text layer can keep a space where a cell wrapped after a hyphen ("Problem- Solving"). */
-function joinHyphenatedWords(text: string): string {
-  return normalizeLines(text).replaceAll(/(?<=\p{L})- ?(?=\p{L})/gu, "");
 }
 
 /** A dash between two words ("Lumen—the") separates them; only a hyphen can join a wrapped word. */
@@ -323,6 +295,28 @@ function widenToNumbers({ page, span }: { page: string; span: Span }): Span {
     end: span.end + (after?.[0].length ?? 0),
     start: span.start - (before?.[0].length ?? 0),
   };
+}
+
+/** The page's lines that hold the passage, whole, with where it sits in them. */
+export function findQuotedLines({
+  passage,
+  text,
+}: {
+  passage: string;
+  text: string;
+}): (Span & { line: string })[] {
+  const page = joinHyphenatedWords(text);
+
+  return findPassageSpans({ page, passage }).map(({ end, start }) => {
+    const from = page.lastIndexOf("\n", start) + 1;
+    const to = page.indexOf("\n", end);
+
+    return {
+      end: end - from,
+      line: page.slice(from, to === -1 ? page.length : to),
+      start: start - from,
+    };
+  });
 }
 
 export type QuotedStretch = { before: PageName[]; entries: QuotedEntry[] };

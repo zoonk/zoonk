@@ -107,11 +107,13 @@ async function toReadyLessons({
 async function loadReadyPage({
   cursor,
   language,
+  languagesOnly,
   leftOut,
   query,
 }: {
   cursor: string | null;
   language: string;
+  languagesOnly: boolean;
   leftOut: readonly string[];
   query: string | null;
 }): Promise<ReadyLessonsPage> {
@@ -138,6 +140,7 @@ async function loadReadyPage({
       id: { notIn: [...leftOut] },
       language,
       visibility: "public",
+      ...(languagesOnly && { format: "language" }),
       ...(query && { AND: [mayMatch(query)] }),
       ...(after && {
         OR: [
@@ -193,8 +196,12 @@ async function loadReadyLessons({
   cursor,
   keep,
   language,
+  languagesOnly,
   query,
-}: Omit<ReadyLessonsQuery, "goalId"> & { keep: Keep }): Promise<ReadyLessonsPage> {
+}: Omit<ReadyLessonsQuery, "goalId"> & {
+  keep: Keep;
+  languagesOnly: boolean;
+}): Promise<ReadyLessonsPage> {
   const locale = getContentLocale(language) ?? language;
   const words = query ? normalizeString(query) : null;
   const popular = words ? [] : await listPopularOpenings(locale);
@@ -203,14 +210,16 @@ async function loadReadyLessons({
     cursor: cursor ?? null,
     keep,
     language: locale,
+    languagesOnly,
     leftOut: popular.map(({ course }) => course.id),
     query: words,
   });
 
-  return {
-    ...page,
-    lessons: cursor ? page.lessons : [...popular.filter((lesson) => keep(lesson)), ...page.lessons],
-  };
+  const opening = popular.filter(
+    (lesson) => keep(lesson) && (!languagesOnly || lesson.kind === "language"),
+  );
+
+  return { ...page, lessons: cursor ? page.lessons : [...opening, ...page.lessons] };
 }
 
 export type ReadyLessonsResult =
@@ -223,10 +232,16 @@ export type ReadyLessonsResult =
  */
 export async function listReadyLessons({
   goalId,
+  languagesOnly = false,
   ...input
-}: ReadyLessonsQuery): Promise<ReadyLessonsResult> {
+}: ReadyLessonsQuery & {
+  /** Only lessons that teach a language, for a page about languages. */
+  languagesOnly?: boolean;
+}): Promise<ReadyLessonsResult> {
+  const read = (keep: Keep) => loadReadyLessons({ ...input, keep, languagesOnly });
+
   if (!goalId) {
-    return { ...(await loadReadyLessons({ ...input, keep: () => true })), status: "ready" };
+    return { ...(await read(() => true)), status: "ready" };
   }
 
   const owned = await getOwnedGoal(goalId);
@@ -235,6 +250,5 @@ export async function listReadyLessons({
     return owned;
   }
 
-  const keep: Keep = (lesson) => !isOwnCourse(owned.goal, lesson);
-  return { ...(await loadReadyLessons({ ...input, keep })), status: "ready" };
+  return { ...(await read((lesson) => !isOwnCourse(owned.goal, lesson))), status: "ready" };
 }

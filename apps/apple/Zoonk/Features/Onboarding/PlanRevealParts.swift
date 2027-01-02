@@ -105,26 +105,44 @@ struct RevealFirstSetSection: View {
   }
 }
 
-/// Main's `RevealPathRow`: the rest of the plan behind one row, by its stages, opening the path.
-struct RevealPathRow: View {
-  let plan: GoalPlan
-  let open: () -> Void
+/// What follows the reveal's first set: main's `RevealPathRow`, the rest of the plan behind one row by
+/// its stages, and how the plan works.
+struct RevealMoreRows: View {
+  /// Nil where the path shows beside the page.
+  let plan: GoalPlan?
+  let openPath: () -> Void
+  let openStory: (() -> Void)?
 
   var body: some View {
-    if !plan.stages.isEmpty {
+    let stages = plan?.stages.count ?? 0
+
+    if stages > 0 || openStory != nil {
       Section {
-        Button(action: open) {
-          ListRow(Text("Your path", tableName: "Plan", comment: "Opens the plan's phases")) {
-            Image(systemName: "map")
-          } trailing: {
-            Text(
-              "\(plan.stages.count) stages", tableName: "Plan",
-              comment: "How many numbered parts a learning plan holds")
+        if stages > 0 {
+          Button(action: openPath) {
+            ListRow(Text("Your path", tableName: "Plan", comment: "Opens the plan's phases")) {
+              Image(systemName: "map")
+            } trailing: {
+              Text(
+                "\(stages) stages", tableName: "Plan",
+                comment: "How many numbered parts a learning plan holds")
+            }
+            .disclosureChevron()
+            .contentShape(.rect)
           }
-          .disclosureChevron()
-          .contentShape(.rect)
+          .tint(.primary)
         }
-        .tint(.primary)
+
+        if let openStory {
+          Button(action: openStory) {
+            ListRow(Text(.howItWorks)) {
+              Image(systemName: "signpost.right")
+            }
+            .disclosureChevron()
+            .contentShape(.rect)
+          }
+          .tint(.primary)
+        }
       }
     }
   }

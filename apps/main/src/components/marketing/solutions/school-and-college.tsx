@@ -4,6 +4,7 @@ import { Say, Scene, back } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
 import { getWavesIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
@@ -95,6 +96,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
       message: "What are you <em>studying now?</em>",
       values: { em },
     }),
+    cost: (side) => <CostSection {...side} />,
     description: t(
       "Upload your class slides, notes or syllabus, and Zoonk builds a study plan from them: short lessons on what your exam covers, a few at a time. Start free.",
     ),

@@ -14,8 +14,6 @@ export type TextLine = {
   left: number;
   name: string;
   overlay: boolean;
-  /** The decorative pile it's drawn in (`data-overlap="pile"` inside `aria-hidden`), if any. */
-  pile: number | null;
   right: number;
   top: number;
   within: number[];
@@ -203,7 +201,10 @@ export function readTextLines(): TextLine[] {
     (node) =>
       node.parentElement &&
       node.textContent?.trim() &&
-      !node.parentElement.closest("script, style, noscript") &&
+      // A drawing hidden from screen readers is a picture, so its words are read no more than an image's.
+      !node.parentElement.closest(
+        'script, style, noscript, [data-slot="scene"] > [aria-hidden="true"], [data-slot="story-stage"]',
+      ) &&
       shown(node.parentElement),
   );
 
@@ -218,7 +219,6 @@ export function readTextLines(): TextLine[] {
     const range = document.createRange();
     range.selectNodeContents(node);
     const { layer, overlay } = layerOf(element);
-    const pile = element.closest('[aria-hidden="true"] [data-overlap="pile"]');
     const within: number[] = [];
 
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
@@ -244,7 +244,6 @@ export function readTextLines(): TextLine[] {
           layer: layer ? indexOf(layer) : null,
           name,
           overlay,
-          pile: pile ? indexOf(pile) : null,
           within,
         });
       }

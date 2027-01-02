@@ -12,8 +12,10 @@ export const NO_READY_LESSONS: OfferedLessons = {
 };
 
 /** The same for everyone, so a prerendered page can show it; with a goal, the learner's own course is left out. */
-export async function readReadyLessonsPage(goalId?: string): Promise<ReadyLessonsPage> {
-  const result = await listReadyLessons({ goalId, language: await getAppLocale() });
+export async function readReadyLessonsPage(
+  only: { goalId?: string; languagesOnly?: boolean } = {},
+): Promise<ReadyLessonsPage> {
+  const result = await listReadyLessons({ ...only, language: await getAppLocale() });
 
   return result.status === "ready"
     ? { lessons: result.lessons, nextCursor: result.nextCursor }
@@ -21,7 +23,10 @@ export async function readReadyLessonsPage(goalId?: string): Promise<ReadyLesson
 }
 
 export async function readReadyLessons(goalId?: string): Promise<OfferedLessons> {
-  const [firstPage, allowance] = await Promise.all([readReadyLessonsPage(goalId), getAllowance()]);
+  const [firstPage, allowance] = await Promise.all([
+    readReadyLessonsPage({ goalId }),
+    getAllowance(),
+  ]);
 
   return {
     allowance: allowance && {

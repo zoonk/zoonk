@@ -1,0 +1,71 @@
+/* A few lessons to try at once, in the public site's tokens (`public-site.css`). */
+
+.st-try {
+  padding-bottom: calc(150 * var(--u));
+
+  @media (width < 64rem) {
+    padding-bottom: calc(90 * var(--u));
+  }
+}
+
+.st-try-title {
+  font-size: calc(32 * var(--u));
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+
+  @media (width < 64rem) {
+    font-size: calc(26 * var(--u));
+  }
+}
+
+.st-try-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+  margin-top: calc(22 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.st-try-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  outline: none;
+
+  & b {
+    display: block;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 640;
+    letter-spacing: -0.025em;
+  }
+
+  & span span {
+    display: block;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+}
+
+.st-try-kind {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--st-accent);
+}

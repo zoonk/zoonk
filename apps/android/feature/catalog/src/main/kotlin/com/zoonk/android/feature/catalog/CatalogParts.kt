@@ -67,6 +67,7 @@ import com.zoonk.android.ui.components.glyphInk
 import com.zoonk.android.ui.components.layoutTarget
 import com.zoonk.android.ui.components.textIconSize
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.varietyName
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -270,7 +271,7 @@ internal fun StartActions(
             ) {
                 val start: () -> Unit = {
                     if (goal == null) {
-                        navigator.open(AppRoute.CourseStart(courseId = courseId, chapterId = chapterId))
+                        navigator.open(AppRoute.CourseStart(courseId, chapterId = chapterId, job = exam?.onlyJob?.name))
                     } else {
                         continuePlan(goal)
                     }
@@ -320,7 +321,7 @@ internal fun StartActions(
 }
 
 /**
- * An exam's jobs, phases or papers, each started from a card by its name, with its own day under it when they differ.
+ * An exam's jobs, phases or papers, each started from a card by its name, with its own pay and day under it when they differ.
  * The ones the learner has a plan for continue it.
  */
 @Composable
@@ -347,12 +348,15 @@ private fun JobStarts(
                     Column(Modifier.weight(1f)) {
                         Text(job.name, style = MaterialTheme.typography.titleMedium)
                         val note =
-                            when {
-                                studied -> stringResource(R.string.catalog_continue_plan)
-                                exam.examDate == null -> examDay(job.examDate, job.examDateExpected)
-                                else -> null
+                            if (studied) {
+                                stringResource(R.string.catalog_continue_plan)
+                            } else {
+                                factsLine(
+                                    examPay(job.pay.takeIf { exam.pay == null }),
+                                    if (exam.examDate == null) examDay(job.examDate, job.examDateExpected) else null,
+                                )
                             }
-                        note?.let {
+                        note.ifEmpty { null }?.let {
                             Text(
                                 it,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

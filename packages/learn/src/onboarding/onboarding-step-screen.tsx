@@ -225,6 +225,7 @@ function StepScreen({
         <PlanReveal
           actions={actions}
           builtAudience={audience?.built}
+          exam={view}
           firstLesson={firstLesson}
           goal={view.goal}
           guide={view.guide}

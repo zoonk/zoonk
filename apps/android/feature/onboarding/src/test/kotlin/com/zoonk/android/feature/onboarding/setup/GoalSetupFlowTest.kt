@@ -547,7 +547,7 @@ class GoalSetupFlowTest {
         planApi.shownPlan = planOf(ready = false)
         lessonOneReadsFailThenItsReady()
         show()
-        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one), substring = true).assertIsDisplayed()
 
         reconnectsToLessonOne()
         rule.onNodeWithText("The empire divides").assertExists()
@@ -563,7 +563,7 @@ class GoalSetupFlowTest {
         api.generationStatus = Generation.Status.COMPLETED
         api.events = flowOf()
         show()
-        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one)).assertIsDisplayed()
+        rule.onNodeWithText(appString(R.string.wait_writing_lesson_one), substring = true).assertIsDisplayed()
 
         current =
             setupView(
@@ -612,6 +612,8 @@ class GoalSetupFlowTest {
             )
         }
         show()
+        // Past the story of how a plan works, which a first goal's wait opens on.
+        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
         rule.onNodeWithText(appString(R.string.wait_play_lesson_now)).performClick()
 
         rule.onNodeWithText("Serbian").assertIsDisplayed()
@@ -627,7 +629,7 @@ class GoalSetupFlowTest {
         show()
         rule.waitUntil(
             5_000,
-        ) { rule.onAllNodesWithText(appString(R.string.wait_writing_lesson_one)).fetchSemanticsNodes().isNotEmpty() }
+        ) { rule.onAllNodesWithText(appString(R.string.wait_writing_lesson_one), substring = true).fetchSemanticsNodes().isNotEmpty() }
         planApi.shownPlan = planOf()
 
         reconnectsToLessonOne()

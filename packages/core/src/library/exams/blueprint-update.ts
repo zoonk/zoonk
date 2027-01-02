@@ -5,6 +5,7 @@ import { compareBoards } from "@zoonk/utils/exam-boards";
 import { type BlueprintContent } from "./blueprint-contract";
 import { type BlueprintChange, mergeBlueprintContent } from "./blueprint-diff";
 import { carryLookups } from "./blueprint-lookups";
+import { isSameNotice } from "./stored-facts";
 import { readOverStored } from "./stored-reading";
 
 /**
@@ -149,9 +150,12 @@ export function toWrittenContent({
     reading: next.edition,
   });
 
+  // Another version of the notice can pay something else, so its pay is looked up again.
+  const pay = isSameNotice({ read: next, stored: read }) ? latest.edition.pay : undefined;
+
   return {
     ...content,
-    edition,
+    edition: { ...edition, ...(pay && { pay }) },
     structure: carryPastPapers({ board, latest, merged: content.structure, read }),
   };
 }

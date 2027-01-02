@@ -1,0 +1,93 @@
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
+
+const BLOCK = { gap: 4, height: 11, width: 46 };
+const STEP = BLOCK.height + BLOCK.gap;
+const FLOOR = 138;
+const PILE_X = [24, 97, 170] as const;
+const KEPT = [4, 6, 6] as const;
+/** The last pile's two extra blocks, which even the piles out. */
+const MOVED = [4, 5] as const;
+const TALLEST = 8;
+const EVEN = 6;
+
+const topOf = (row: number) => FLOOR - (row + 1) * STEP;
+
+const HAND_TRAVEL: CSSPropertiesWithVariables = {
+  "--travel-x": `${PILE_X[2] - PILE_X[0]}px`,
+  "--travel-y": `${-(TALLEST - EVEN) * STEP}px`,
+};
+
+function Block({ row, tone = "still", x }: { row: number; tone?: "moved" | "still"; x: number }) {
+  return (
+    <rect
+      className={tone === "moved" ? "fill-viz-accent" : "fill-foreground/15"}
+      height={BLOCK.height}
+      rx="3"
+      width={BLOCK.width}
+      x={x}
+      y={topOf(row)}
+    />
+  );
+}
+
+function Hand() {
+  return (
+    <g
+      className="fill-background stroke-foreground animate-travel"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.6"
+      style={HAND_TRAVEL}
+      transform={`translate(${PILE_X[0] + BLOCK.width - 14} ${topOf(EVEN - 1) + 6}) scale(1.35)`}
+    >
+      <path d="M8 13V4.5a1.7 1.7 0 0 1 3.4 0V11l5.4 1.1a2.6 2.6 0 0 1 2.1 2.9l-.7 4.6a3 3 0 0 1-3 2.6H11a4 4 0 0 1-3.2-1.6l-3.6-4.9a1.7 1.7 0 0 1 2.6-2.2z" />
+    </g>
+  );
+}
+
+/** A lesson's drawing: the tallest pile gives to the shortest until all three are even. */
+export function PilesDrawing() {
+  const [first, , last] = PILE_X;
+
+  return (
+    <svg className="mx-auto max-w-full px-4" style={{ height: "12em" }} viewBox="0 0 240 156">
+      {PILE_X.flatMap((x, pile) =>
+        Array.from({ length: KEPT[pile] ?? 0 }, (_, row) => (
+          <Block key={`${x}-${row}`} row={row} x={x} />
+        )),
+      )}
+      {MOVED.map((row, index) => {
+        const style: CSSPropertiesWithVariables = {
+          "--travel-x": `${last - first}px`,
+          "--travel-y": `${-(TALLEST - MOVED.length + index - row) * STEP}px`,
+        };
+
+        return (
+          <g className="animate-travel" key={row} style={style}>
+            <Block row={row} tone="moved" x={first} />
+          </g>
+        );
+      })}
+      <Hand />
+      <line
+        className="stroke-viz-highlight"
+        strokeDasharray="5 5"
+        strokeLinecap="round"
+        strokeWidth="2"
+        x1="10"
+        x2="230"
+        y1={topOf(EVEN - 1) - BLOCK.gap}
+        y2={topOf(EVEN - 1) - BLOCK.gap}
+      />
+      <line
+        className="stroke-foreground/25"
+        strokeLinecap="round"
+        strokeWidth="2"
+        x1="10"
+        x2="230"
+        y1={FLOOR + 1}
+        y2={FLOOR + 1}
+      />
+    </svg>
+  );
+}

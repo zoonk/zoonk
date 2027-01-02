@@ -34,18 +34,21 @@ struct PlanStep: View {
     let plan = plans.plan(goalId: view.goal.id)
     let read = plan.value?.plan
     let setup = read.map(wait)
+    let facts = view.storyFacts(firstLesson: firstLesson)
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(
-          view: view, plan: read, offersTailor: offersTailor, showsStagesLink: showsStagesLink)
+        ShownPlan(
+          view: view, plan: read, story: story, facts: facts, offersTailor: offersTailor,
+          showsStagesLink: showsStagesLink)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
         StepLoading()
       } else if let read, let setup {
         PlanWaitView(
-          view: view, run: shownRun, wait: setup, notice: read, showsStagesLink: showsStagesLink,
+          view: view, run: shownRun, wait: setup, notice: read, story: story, storyFacts: facts,
+          showsStagesLink: showsStagesLink,
           onSeePlan: seePlan, startLesson: startLesson)
       }
     }
@@ -73,6 +76,11 @@ struct PlanStep: View {
       Task { await onboarding.onboarding(goalID: view.goal.id, tailor: tailor).refresh() }
     }
     .loads(plan, refreshable: false)
+  }
+
+  private var story: PlanStory {
+    onboarding.story(
+      goalID: view.goal.id, kind: LearnerGoal.Kind(rawValue: view.goal.kind.rawValue) ?? .learn)
   }
 
   private var shownRun: FollowedRun {
@@ -116,7 +124,20 @@ struct PlanStep: View {
   }
 }
 
-/// Main's `PlanWait`: the goal's name, the buddy's line and the way to the plan, the step being
+extension GoalOnboarding {
+  /// Nil for a later goal: whoever has a plan already knows how one works. `firstLesson` is lesson 1 as
+  /// its run named it after this was read.
+  fileprivate func storyFacts(firstLesson: GenerationWait.FirstLesson?) -> PlanStoryFacts? {
+    guard guide.firstGoal else { return nil }
+
+    return PlanStoryFacts(
+      firstLesson: firstLesson?.title ?? guide.lesson.title,
+      worth: examWorth.map(ExamPage.SubjectWorth.init))
+  }
+}
+
+/// Main's `PlanWait`. A first goal's wait for lesson 1 tells how the plan works, until the learner
+/// skips it. Otherwise the goal's name, the buddy's line and the way to the plan, the step being
 /// written filling its ring. While lesson 1 is written, "Play a lesson now" opens the lessons ready
 /// to play; once it's ready, "Start lesson 1"; once the plan is, "See plan". Nothing moves on by
 /// itself. No wait ends in a lesson 1 that a limit holds, so the bar has the way on.
@@ -125,6 +146,8 @@ private struct PlanWaitView: View {
   let run: FollowedRun
   let wait: SetupWait
   let notice: GoalPlan
+  let story: PlanStory
+  let storyFacts: PlanStoryFacts?
   let showsStagesLink: Bool
   let onSeePlan: () -> Void
   let startLesson: (GenerationWait.FirstLesson) -> Void
@@ -136,6 +159,60 @@ private struct PlanWaitView: View {
   @State private var since = Date.now
 
   var body: some View {
+    Group {
+      if let facts, tellsStory {
+        HowItWorks(
+          story: story, facts: facts,
+          wait: PlanStoryWait(
+            isReady: isReady, arrives: wait.readyNews(opened: opened ?? wait) != nil,
+            step: { date in steps(at: date).first(where: \.isNow) ?? .plan(state: .current) },
+            ignoresPress: ignoresUnseenPress)
+        ) {
+          readyAction
+        }
+      } else {
+        stepsWait
+      }
+    }
+    .onboardingColumn()
+    .onAppear {
+      if self.opened == nil { self.opened = wait }
+    }
+    .onChange(of: wait.readyNews(opened: opened ?? wait)) { _, news in
+      guard let news else { return }
+      arrivedAt = .now
+      announcePolitely(String(localized: news == .lessonOne ? .lessonOneReady : .planReady))
+    }
+    .measuresWait(
+      surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
+      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID
+    )
+    .loads(settings.allowance, refreshable: false)
+  }
+
+  /// What the story says of this goal; nil where it isn't told.
+  private var facts: PlanStoryFacts? {
+    switch wait {
+    case .held, .stopped: nil
+    case .lesson, .lessonReady, .plan, .planReady: storyFacts
+    }
+  }
+
+  /// It opens by itself only over a lesson being written: one that's ready is the better way to see.
+  private var tellsStory: Bool {
+    if story.phase == .open { return true }
+    guard story.phase == .new, case .lesson = opened ?? wait else { return false }
+    return true
+  }
+
+  private var isReady: Bool {
+    switch wait {
+    case .lessonReady, .planReady: true
+    case .held, .lesson, .plan, .stopped: false
+    }
+  }
+
+  private var stepsWait: some View {
     TimelineView(.periodic(from: .now, by: 1)) { context in
       ZoonkList {
         StepHeader(title: Text(verbatim: view.goal.displayName), says: says)
@@ -157,25 +234,18 @@ private struct PlanWaitView: View {
       }
     }
     .bottomBar {
+      if facts != nil {
+        Button {
+          if !ignoresUnseenPress() { story.open() }
+        } label: {
+          Text(.howItWorks)
+        }
+        .quietAction()
+      }
+
       switch wait {
-      case .lessonReady(let lesson):
-        Button {
-          press(startLesson)(lesson)
-        } label: {
-          Text("Start lesson 1", tableName: "Onboarding")
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
-      case .planReady:
-        Button {
-          press { (_: Void) in onSeePlan() }(())
-        } label: {
-          Text(
-            "See plan", tableName: "Onboarding",
-            comment: "Leaves the plan's wait, once the plan is ready, for the plan")
-        }
-        .buttonStyle(.mainAction)
-        .keyboardShortcut(.defaultAction)
+      case .lessonReady, .planReady:
+        readyAction
       case .held(let limit, _):
         if view.playsReady(settings.allowance.value) {
           PlayLessonNowButton(goalID: view.goal.id, isQuiet: true)
@@ -190,19 +260,31 @@ private struct PlanWaitView: View {
         PlayLessonNowButton(goalID: view.goal.id)
       }
     }
-    .onAppear {
-      if self.opened == nil { self.opened = wait }
+  }
+
+  @ViewBuilder private var readyAction: some View {
+    switch wait {
+    case .lessonReady(let lesson):
+      Button {
+        if !ignoresUnseenPress() { startLesson(lesson) }
+      } label: {
+        Text("Start lesson 1", tableName: "Onboarding")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    case .planReady:
+      Button {
+        if !ignoresUnseenPress() { onSeePlan() }
+      } label: {
+        Text(
+          "See plan", tableName: "Onboarding",
+          comment: "Leaves the plan's wait, once the plan is ready, for the plan")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    case .held, .lesson, .plan, .stopped:
+      EmptyView()
     }
-    .onChange(of: wait.readyNews(opened: opened ?? wait)) { _, news in
-      guard let news else { return }
-      arrivedAt = .now
-      announcePolitely(String(localized: news == .lessonOne ? .lessonOneReady : .planReady))
-    }
-    .measuresWait(
-      surface: wait.isReadingNotice ? "examNotice" : "planWait", contentKind: "curriculum",
-      isActive: Self.isWaiting(wait), goalID: view.goal.id, onboardingID: view.onboardingID
-    )
-    .loads(settings.allowance, refreshable: false)
   }
 
   private var says: Text? {
@@ -244,10 +326,11 @@ private struct PlanWaitView: View {
         view.goal.kind, preparationMinutes: guide.lesson.preparationMinutes)
       let started = run.wait.runStartedAt ?? since
       let share = WaitEstimate.share(since: started, seconds: seconds, at: date)
+      let minutes = WaitEstimate.minutesLeft(
+        seconds: seconds, share: share, since: started, at: date)
       lesson = GuideStep(
         id: "lesson", state: .working, symbol: "book", title: lessonTitle(phase),
-        detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share, turns: isLate(seconds: seconds, since: started, at: date))
+        detail: timeLeft(minutes), share: share, turns: minutes == nil, minutes: minutes)
       plan = .plan()
     case .lessonReady(let ready):
       lesson = GuideStep(
@@ -261,12 +344,13 @@ private struct PlanWaitView: View {
       let seconds = GenerationWait.usualSeconds(.curriculum)
       let started = run.wait.runStartedAt ?? since
       let share = run.wait.shownShare(at: date)
+      let minutes = WaitEstimate.minutesLeft(
+        seconds: seconds, share: share, since: started, at: date)
       lesson = lessonRow(writtenTitle)
       plan = GuideStep(
         id: "plan", state: .working, symbol: "map",
         title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
-        detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share, turns: isLate(seconds: seconds, since: started, at: date))
+        detail: timeLeft(minutes), share: share, turns: minutes == nil, minutes: minutes)
     case .planReady:
       lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
@@ -288,16 +372,9 @@ private struct PlanWaitView: View {
     phase == .notice ? noticeTitle : Text(LocalizedStringResource.writingLessonOne)
   }
 
-  private func isLate(seconds: Double, since: Date, at date: Date) -> Bool {
-    date >= since.addingTimeInterval(seconds)
-  }
-
   /// Past the usual time no number would be true, so the wait says that instead of nothing.
-  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text {
-    guard
-      let minutes = WaitEstimate.minutesLeft(
-        seconds: seconds, share: share, since: since, at: date)
-    else {
+  private func timeLeft(_ minutes: Int?) -> Text {
+    guard let minutes else {
       return Text("This is taking longer than usual.", tableName: "Mock")
     }
 
@@ -307,15 +384,9 @@ private struct PlanWaitView: View {
   }
 
   /// A press made before what came up could be seen was for what was there.
-  private func press<Value>(_ action: @escaping (Value) -> Void) -> (Value) -> Void {
-    { value in
-      if let arrivedAt,
-        flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? SecondTap.cameUnseen(at: arrivedAt)
-      {
-        return
-      }
-      action(value)
-    }
+  private func ignoresUnseenPress() -> Bool {
+    guard let arrivedAt else { return false }
+    return flow?.ignoresArrivedPress(arrivedAt: arrivedAt) ?? SecondTap.cameUnseen(at: arrivedAt)
   }
 
   private var noticeTitle: Text {
@@ -343,6 +414,35 @@ extension LocalizedStringResource {
   }
 }
 
+/// Main's `ShownPlan`: the plan, or the story of how it works while the learner who asked for it is
+/// in it.
+private struct ShownPlan: View {
+  let view: GoalOnboarding
+  let plan: GoalPlan
+  let story: PlanStory
+  let facts: PlanStoryFacts?
+  let offersTailor: Bool
+  let showsStagesLink: Bool
+
+  @State private var asksHow = false
+
+  var body: some View {
+    if let facts, asksHow, story.phase == .open {
+      HowItWorks(story: story, facts: facts)
+        .onboardingColumn()
+    } else {
+      PlanReveal(
+        view: view, plan: plan, offersTailor: offersTailor, showsStagesLink: showsStagesLink,
+        openStory: facts == nil || story.isOver
+          ? nil
+          : {
+            story.open()
+            asksHow = true
+          })
+    }
+  }
+}
+
 /// Main's `RevealBody`: the plan's first set as a line of stops, "Your plan is ready", the set's
 /// lessons with the one Start opens highlighted, and what the rest of the plan holds behind one row
 /// (beside the column on a wide screen). Start reads what's next for the goal, the way Learn's does.
@@ -351,6 +451,8 @@ private struct PlanReveal: View {
   let plan: GoalPlan
   let offersTailor: Bool
   let showsStagesLink: Bool
+  /// Opens the story of how the plan works, for a learner who hasn't reached its end.
+  let openStory: (() -> Void)?
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -401,9 +503,8 @@ private struct PlanReveal: View {
           RevealFirstSetSection(first: first, isBusy: start.isRunning) { begin(first) }
         }
 
-        if !isBeside {
-          RevealPathRow(plan: plan) { showsPath = true }
-        }
+        RevealMoreRows(
+          plan: isBeside ? nil : plan, openPath: { showsPath = true }, openStory: openStory)
 
         if plan.notice == .usual {
           Section {
