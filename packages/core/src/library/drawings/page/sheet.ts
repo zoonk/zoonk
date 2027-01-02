@@ -40,6 +40,9 @@ const FONTS = [
   },
 ] as const;
 
+/** A line a program gives no fill is only a line: SVG would fill the shape it makes with black, in either scheme. */
+const LINE_STYLES = `:where(path, polyline)[class*="stroke-"]:not([class*="fill-"]) { fill: none; }`;
+
 const FONT_STYLES = `${FONTS.map(
   ({ family, weight }, index) =>
     `@font-face { font-family: "${family}"; font-weight: ${weight}; src: url("${ORIGIN}/font/${String(index)}"); }`,
@@ -162,7 +165,7 @@ export async function layOut({
   const safeStyles = styles.replaceAll("</", String.raw`<\/`);
 
   await page.setContent(
-    `<!doctype html><html class="${scheme}" style="color-scheme:${scheme}"><head><style>${safeStyles}</style><style>${FONT_STYLES}</style></head><body class="bg-background text-foreground">${sheetOf(items, layout)}</body></html>`,
+    `<!doctype html><html class="${scheme}" style="color-scheme:${scheme}"><head><style>${safeStyles}</style><style>${LINE_STYLES}\n${FONT_STYLES}</style></head><body class="bg-background text-foreground">${sheetOf(items, layout)}</body></html>`,
     { waitUntil: "load" },
   );
 

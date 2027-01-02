@@ -1,9 +1,9 @@
-import { type TransactionClient } from "@zoonk/db";
+import { type Lesson, type TransactionClient } from "@zoonk/db";
 import { writesFromPlan } from "../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
 import { isCoverField } from "../handlers/lesson-cover-fields";
-import { type FixScope, isPrivateTo } from "./fix-scope";
+import { type FixScope, isOurTeamsLesson, isPrivateTo } from "./fix-scope";
 import { PRIVATE_CONTENT } from "./resolved-change";
 
 /** What a lesson's writer reads when it starts, so an unwritten lesson can still fix it. */
@@ -39,6 +39,32 @@ const UNWRITTEN = {
     "This lesson isn't written yet: until it's published, a fix may set only its title, description, canDo and cover, or the plan of a lesson that was set aside.",
 } as const satisfies Record<FixScope["kind"], string>;
 
+function staffWrite(scope: FixScope, lesson: Parameters<typeof isOurTeamsLesson>[0]): boolean {
+  return scope.kind === "staff" && isOurTeamsLesson(lesson);
+}
+
+/** What an unwritten lesson lets a fix change: what its writer reads when it starts. */
+function unwrittenProblem(
+  lesson: Pick<
+    Lesson,
+    "contentStatus" | "identityKey" | "setAsideAt" | "specStatus" | "targetLanguage"
+  >,
+  { part, scope }: { part: LessonPart | null; scope: FixScope },
+): string | null {
+  // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
+  const unwritten = lesson.contentStatus !== "completed" && !(part === "plan" && lesson.setAsideAt);
+
+  if (unwritten && part !== "cover" && part !== "outline") {
+    return UNWRITTEN[scope.kind];
+  }
+
+  const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
+
+  return unwritten && part === "outline" && planned && writesFromPlan(lesson)
+    ? "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published."
+    : null;
+}
+
 export async function lessonProblem(
   db: TransactionClient,
   {
@@ -50,7 +76,7 @@ export async function lessonProblem(
     lessonId: string;
     part?: LessonPart | null;
     scope: FixScope;
-    /** All of its screens at once, which a company may write before our AI does. */
+    /** All of its screens at once, which a company may write before our AI does, and staff for our own company. */
     whole?: boolean;
   },
 ): Promise<string | null> {
@@ -65,13 +91,16 @@ export async function lessonProblem(
       visibility: true,
     },
     where: { id: lessonId },
+    with: { organization: { columns: { slug: true } } },
   });
 
   if (!lesson) {
     return `No Lesson with id ${lessonId}.`;
   }
 
-  if (isPrivateTo(scope, lesson)) {
+  const writesOurs = whole && staffWrite(scope, lesson);
+
+  if (!writesOurs && isPrivateTo(scope, lesson)) {
     return PRIVATE_CONTENT;
   }
 
@@ -79,21 +108,16 @@ export async function lessonProblem(
     return "This lesson is being written right now; read it again and fix it once it's published.";
   }
 
-  if (whole && scope.kind === "company" && lesson.contentStatus !== "completed") {
+  const mayBeFirst = writesOurs || (whole && scope.kind === "company");
+
+  if (mayBeFirst && lesson.contentStatus !== "completed") {
     return null;
   }
 
-  // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
-  const unwritten = lesson.contentStatus !== "completed" && !(part === "plan" && lesson.setAsideAt);
+  const problem = unwrittenProblem(lesson, { part, scope });
 
-  if (unwritten && part !== "cover" && part !== "outline") {
-    return UNWRITTEN[scope.kind];
-  }
-
-  const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
-
-  if (unwritten && part === "outline" && planned && writesFromPlan(lesson)) {
-    return "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published.";
+  if (problem) {
+    return problem;
   }
 
   return (await readStagedLessonVersion(lessonId, db))

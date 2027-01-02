@@ -25,9 +25,8 @@
     "typecheck": "node ../../scripts/dev/typegen.mts main && tsrs --noEmit"
   },
   "dependencies": {
-    "@vercel/analytics": "catalog:",
     "@zoonk/auth": "workspace:*",
-    "@zoonk/brand-prices": "workspace:*",
+    "@zoonk/company-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",
@@ -36,6 +35,7 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/review": "workspace:*",
     "@zoonk/ui": "workspace:*",
+    "@zoonk/usage-data": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "lucide-react": "catalog:",
     "next": "catalog:",

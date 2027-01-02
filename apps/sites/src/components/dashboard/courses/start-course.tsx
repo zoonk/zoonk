@@ -41,7 +41,7 @@ function StartTeamCourseForm({ sheet }: { sheet: SheetState }) {
         </EnterButton>
       }
       onSubmit={() => {
-        if (isComplete && !adding) {
+        if (isComplete) {
           add({
             message: t("Course added"),
             opens: true,

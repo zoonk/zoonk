@@ -27,9 +27,10 @@ async function chapterOf(organizationId: string | null) {
 async function writeCovers(chapterId: string, guestId: string | null = null) {
   const learner = await userFixture();
 
-  vi.mocked(generateLessonCovers).mockResolvedValue(
-    taskResult([{ line: LINE, picture: null, setTitle: null }]),
-  );
+  vi.mocked(generateLessonCovers).mockResolvedValue({
+    ...taskResult([{ line: LINE, picture: null, setTitle: null }]),
+    coursePicture: null,
+  });
 
   return chapterCoversWorkflow({ analytics: { distinctId: learner.id }, chapterId, guestId });
 }

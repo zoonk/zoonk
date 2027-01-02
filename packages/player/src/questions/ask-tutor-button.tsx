@@ -2,8 +2,8 @@ import { type TutorIdentity } from "@zoonk/learn/conversation/tutor-identity";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MessageCircleQuestionMarkIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
 import { AskTutorFace } from "./ask-tutor-face";
+import { useTutorWords } from "./use-tutor-words";
 
 const TASK_ASK_CLASS = cn(
   "w-[min(2.75rem,56px)] shrink-0 self-stretch px-0 lg:w-auto lg:self-center lg:px-4 lg:pl-2",
@@ -21,8 +21,7 @@ export function AskTutorButton({
   onClick: () => void;
   onIntent?: () => void;
 }) {
-  const t = useExtracted();
-  const name = t("Ask {name}", { name: identity.name });
+  const { button: name } = useTutorWords(identity);
 
   return (
     <Button

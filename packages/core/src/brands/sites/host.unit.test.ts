@@ -27,6 +27,8 @@ describe(siteAddress, () => {
     "mail.zoonk.app",
     "admin.zoonk.app",
     "new.zoonk.app",
+    "schools.zoonk.app",
+    "teams.zoonk.app",
     "a.b.zoonk.app",
     "zoonk.app",
     "zoonk.com",

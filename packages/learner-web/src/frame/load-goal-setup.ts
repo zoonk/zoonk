@@ -28,6 +28,7 @@ export async function loadGoalSetup(goalId: string) {
 
   const {
     canTailor,
+    examWorth,
     firstLesson,
     goal,
     guide,
@@ -46,6 +47,7 @@ export async function loadGoalSetup(goalId: string) {
   ]);
 
   return {
+    exam: { examWorth },
     firstLesson,
     goal,
     guide,

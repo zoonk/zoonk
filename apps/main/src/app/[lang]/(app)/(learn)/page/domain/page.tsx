@@ -7,10 +7,10 @@ import {
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { getOwnPage } from "@zoonk/core/people/profile/get-own-page";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { SubscribeGate } from "@zoonk/learn/_components/subscribe-gate";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { GlobeIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { type BrandDescription, describeBrand } from "@zoonk/ai/tasks/brands/describe-brand";
 import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { saveFoundLinks } from "../links/save-found-links";
@@ -9,10 +9,11 @@ import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
 import { holdsPassage, isTrueLine } from "./brand-page-claims";
-import { type FoundProducts, type PageRun, closePage, sourceKey } from "./generation";
+import { type FoundProducts, type PageRun, closePage } from "./generation";
 import { openClaimedPage, openPage } from "./open-page";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
+import { sourceKey } from "./source-key";
 
 type Reading = Pick<PageRun, "language" | "runId"> & { site: BrandSite };
 
@@ -84,7 +85,7 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
       .insert(tables.sources)
       .values({
         ...identity,
-        contentHash: createHash("sha256").update(site.pages).digest("hex"),
+        contentHash: sha256(site.pages),
         extractedText: site.pages,
         fetchedAt: new Date(),
         kind: "official",

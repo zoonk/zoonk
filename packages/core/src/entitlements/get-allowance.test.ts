@@ -11,6 +11,7 @@ import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { signInLearner } from "../_test-utils/sign-in-learner";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { setupPlayableLesson } from "../lesson-player/_test-utils/playable-lesson-setup";
+import { coveredLearner } from "../teams/_test-utils/covered-learner";
 import { getAllowance } from "./get-allowance";
 
 const NOW = new Date("2026-09-15T12:00:00Z");
@@ -118,6 +119,16 @@ describe(getAllowance, () => {
     expect(allowance?.items.find((item) => item.kind === "lessonStart")).toMatchObject({
       remaining: 4,
       totalLimit: 5,
+    });
+  });
+
+  it("has calls and mock exams for whoever a company they work for pays for", async () => {
+    const { user } = await coveredLearner();
+    mockSession(user.id);
+
+    await expect(getAllowance()).resolves.toMatchObject({
+      examPrep: { includesMockExams: true },
+      tier: "plus",
     });
   });
 

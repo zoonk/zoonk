@@ -22,8 +22,8 @@ import { ItemLine } from "../../questions/item-text";
 import { type StoryBeat } from "../../session/story/story-beats";
 import { TaughtText } from "../taught-text";
 import { CallResultSteps } from "./call-result-steps";
-import { SpeakButton } from "./conversation-parts";
 import { ResultGroup, ResultRow, ResultRows } from "./result-rows";
+import { SpeakButton } from "./speak-button";
 
 type Result = NonNullable<LanguageConversationView["result"]>;
 

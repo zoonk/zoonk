@@ -1,6 +1,6 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import {
   ListGroup,
   ListRowButton,

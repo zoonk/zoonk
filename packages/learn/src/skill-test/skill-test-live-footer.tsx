@@ -15,8 +15,8 @@ import { Button } from "@zoonk/ui/components/button";
 import { MicIcon, MicOffIcon, PhoneOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { CallAnnouncer, CallTurn } from "../language/conversation/call-control";
-import { type LiveCall } from "../language/conversation/use-live-call";
+import { CallAnnouncer, CallTurn } from "../live-call/call-control";
+import { type LiveCall } from "../live-call/use-live-call";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -86,12 +86,12 @@ export function SkillTestLiveFooter({
 
   return (
     <div className="flex w-full items-center gap-3">
-      <CallAnnouncer call={call} ended={false} grading name={conversation.character.name} />
+      <CallAnnouncer call={call} ended={false} name={conversation.character.name} saving={null} />
       <CallTurn
         call={call}
         canType={false}
         className="min-w-0 flex-1 [&>span]:size-11 [&>span>svg]:size-5"
-        conversation={conversation}
+        name={conversation.character.name}
       />
       <Button
         aria-label={t("Mute")}

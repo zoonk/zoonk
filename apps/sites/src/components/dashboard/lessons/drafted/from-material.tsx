@@ -1,12 +1,15 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { Input } from "@zoonk/ui/components/input";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { safeAsync } from "@zoonk/utils/error";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -14,7 +17,6 @@ import { useState, useTransition } from "react";
 import { isApplyAddress, toWebAddress } from "../../jobs/web-address";
 import { OwnSources } from "../../material/own-sources";
 import { useMaterial } from "../../material/use-material";
-import { ACCEPTED, useReadableFiles } from "../../sources/use-readable-files";
 import { useDraftPrice } from "./draft-price";
 import { DraftingProblemLine } from "./drafting-problem";
 import { DraftingWait } from "./drafting-wait";
@@ -34,6 +36,9 @@ export function FromMaterial({ isFree, place }: { isFree: boolean; place: DraftP
   if (state.phase !== "idle" && state.phase !== "failed") {
     return <DraftingWait state={state} />;
   }
+
+  const addFiles = (files: readonly File[]) =>
+    material.add(readFiles(files).map((file) => ({ file, kind: "file" })));
 
   const canAsk = typed !== null || (material.chips.length > 0 && url.trim() === "");
 
@@ -71,7 +76,7 @@ export function FromMaterial({ isFree, place }: { isFree: boolean; place: DraftP
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
-          material.add(readFiles([...event.dataTransfer.files]));
+          addFiles([...event.dataTransfer.files]);
         }}
       >
         <div className="flex flex-col gap-3">
@@ -111,13 +116,12 @@ export function FromMaterial({ isFree, place }: { isFree: boolean; place: DraftP
             )}
           </div>
           <FileButton
-            accept={ACCEPTED}
+            accept={SOURCE_UPLOAD_ACCEPT}
             className="self-start"
             multiple
             onChange={(event) => {
               reset();
-              material.add(readFiles([...(event.target.files ?? [])]));
-              event.target.value = "";
+              addFiles(takeFiles(event.target));
             }}
           >
             <PaperclipIcon aria-hidden="true" />

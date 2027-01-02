@@ -1,12 +1,15 @@
 import "server-only";
 import { db, foundRow, tables } from "@zoonk/db";
 import { scopeCompanyKey } from "@zoonk/utils/identity-key";
+import { mapJsonStrings } from "@zoonk/utils/json";
 import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { uploadImageFile } from "../../library/media/_utils/save-image-asset";
-import { type BrandRefusal, getBrandEditor } from "../_utils/brand-actor";
+import { repairNullCharacters } from "../../library/steps/contract/normalize-step-content";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { cleanPicture } from "../attachments/_utils/clean-picture";
 import { deleteSentFile, readSentFile } from "../attachments/_utils/sent-file";
 
@@ -32,14 +35,14 @@ export async function addLessonPicture({
   | { picture: { id: string; url: string }; status: "added" }
   | { status: "invalid" | "subscriptionNeeded" | "tooSmall" | "unreadable" }
 > {
-  const editor = await getBrandEditor({ organizationId: asked, role: "member" });
+  const editor = await getCompanyEditor({ needsPlan: true, organizationId: asked, role: "member" });
 
   if (editor.status !== "ready") {
     return editor;
   }
 
   const { organizationId } = editor;
-  const parsed = pictureSchema.safeParse(input);
+  const parsed = pictureSchema.safeParse(mapJsonStrings(input, repairNullCharacters));
 
   if (!parsed.success) {
     return { status: "invalid" };

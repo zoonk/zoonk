@@ -5,6 +5,7 @@ import { AboutYouQuestionSkeleton } from "@zoonk/learn/profile-questions/about-y
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { ListComesFirst } from "../components/list-detail-split";
 import { getAppLocale } from "../i18n/locale";
 import { AboutYouQuestion } from "./about-you-question";
 
@@ -32,6 +33,7 @@ async function FirstOpenQuestion() {
 export function AboutYouPage() {
   return (
     <Page>
+      <ListComesFirst />
       <Suspense fallback={<AboutYouQuestionSkeleton />}>
         <FirstOpenQuestion />
       </Suspense>

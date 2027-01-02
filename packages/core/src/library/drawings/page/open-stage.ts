@@ -123,8 +123,11 @@ function createStage(browser: Browser, loadPicture: LoadPicture): Stage {
   return {
     flatten: (markups) =>
       inLine(async () => {
-        const day = await flattenIn("light", markups);
-        const night = await flattenIn("dark", markups);
+        // Each has a page of its own.
+        const [day, night] = await Promise.all([
+          flattenIn("light", markups),
+          flattenIn("dark", markups),
+        ]);
 
         return day.flatMap((one, index) => {
           const other = night[index];

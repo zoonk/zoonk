@@ -22,7 +22,7 @@ function getFirstHeaderValue({ name, request }: { name: string; request: Request
 }
 
 /** Forwarded headers identify the browser origin behind proxies; the callback must return to its state cookie. */
-function getBrowserOrigin(request: Request): string {
+export function getBrowserOrigin(request: Request): string {
   const url = new URL(request.url);
 
   const host =
@@ -81,7 +81,7 @@ function getLoginStateCookie({ secure, state }: { secure: boolean; state: string
   ].join("; ");
 }
 
-/** What Main decided for this visitor, so sign-in records the same way: Main's cookie never reaches the API. */
+/** What Main decided for this visitor, so sign-in records the same way: its country's cookie never reaches the API. */
 export function getUsageDataSharing(request: NextRequest): boolean | null {
   return resolveUsageDataSharing({
     choice: parseUsageDataCookie(request.cookies.get(USAGE_DATA_COOKIE)?.value),

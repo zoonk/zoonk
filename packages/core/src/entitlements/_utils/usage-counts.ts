@@ -10,7 +10,7 @@ import {
   sum,
   tables,
 } from "@zoonk/db";
-import { getCallExposureMicros } from "../../language/conversations/_utils/live-call-money";
+import { getCallExposureMicros } from "../../live-calls/_utils/live-call-money";
 import { FREE_LESSON_LIMIT, USAGE_WINDOW_MS } from "../limits";
 import { countActiveGoals } from "./active-goals-left";
 import { loadRollingUsage } from "./rolling-usage";
@@ -127,7 +127,12 @@ export async function loadUsageTotals({
     countActiveGoals({ db: client, sponsorId, userId }),
     client.query.liveCallConnections.findMany({
       orderBy: { createdAt: "desc" },
-      where: { createdAt: { gt: starts.rolling30Days }, userId },
+      where: {
+        createdAt: { gt: starts.rolling30Days },
+        payerOrganizationId: sameAs(sponsorId),
+        purpose: "conversation",
+        userId,
+      },
     }),
     client
       .select({ micros: sum(usageRecords.costMicros).mapWith(Number) })

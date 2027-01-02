@@ -10,7 +10,9 @@ import {
   BRIEFED_LESSON_MINUTES,
   type LessonSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
+import { planTranslation } from "../../teams/languages/lesson-translation";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { isPrivateScope } from "../private-to";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
 import { QUICK_LESSON_MINUTES } from "../quick-lessons/quick-lesson-identity";
 import { listLessonTools } from "../tool-lessons/lesson-tools";
@@ -18,6 +20,9 @@ import { getLessonSpecModels } from "./curriculum-scope";
 import { type PlannedPicture, listPlannedPictures } from "./lesson-pictures";
 import { type LessonSpecInputs, loadLessonSpecInputs } from "./lesson-spec-inputs";
 import { type saveLessonSpecs } from "./save-lesson-specs";
+
+/** A lesson said again in another language keeps the plan it has. */
+const FROM_FIRST_LANGUAGE = { model: "code", promptVersion: "first-language" };
 
 export type LessonSpecOutcome = "missing" | "ready" | "waiting";
 
@@ -46,11 +51,11 @@ export type PlanResult =
   | ({ status: "planned" } & PlannedLessonSpecs);
 
 /**
- * A company changes its lessons line by line, a language is heard and said, a product is used on its
- * own screens and a data table is read as it is, so those are planned screen by screen.
+ * A company's page changes its lessons line by line, a language is heard and said, a product is used on
+ * its own screens and a data table is read as it is, so those are planned screen by screen.
  */
-function startsFromBrief({ forCompany, prompt }: LessonSpecInputs): boolean {
-  return !(forCompany || prompt.targetLanguage || prompt.product || prompt.data);
+function startsFromBrief({ forBrand, prompt }: LessonSpecInputs): boolean {
+  return !(forBrand || prompt.targetLanguage || prompt.product || prompt.data);
 }
 
 function toBriefedSpec(
@@ -83,11 +88,26 @@ export async function planBriefedLesson({
   }
 
   const context = toContentAnalytics({ analytics, scope: inputs.scope, workflowRunId });
+  const translation = inputs.scope.teamId ? await planTranslation(lessonId) : null;
+
+  if (translation) {
+    return {
+      analytics: context,
+      homeChapterId: inputs.homeChapterId,
+      lessonId,
+      pictures: [],
+      provenance: { ...FROM_FIRST_LANGUAGE, generatedAt: new Date(), runId: workflowRunId },
+      scope: inputs.scope,
+      specs: [translation],
+      status: "planned",
+      workflowRunId,
+    };
+  }
 
   const { data, provenance } = await briefLesson({
     ...inputs.prompt,
     analytics: context,
-    libraryInput: !inputs.scope.ownerId,
+    libraryInput: !isPrivateScope(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
     tools: listLessonTools(),
   });

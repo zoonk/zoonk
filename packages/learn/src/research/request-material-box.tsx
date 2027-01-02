@@ -4,6 +4,7 @@ import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { MAX_PASTED_TEXT_LENGTH } from "@zoonk/core/library/sources/source-limits";
 import { Button } from "@zoonk/ui/components/button";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
+import { useFileDrop } from "@zoonk/ui/hooks/use-file-drop";
 import { useKeptTyping } from "@zoonk/ui/hooks/use-kept-typing";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -120,6 +121,7 @@ export function MaterialBox({
   const t = useExtracted();
   const inputId = useId();
   const { added, canType, items, material, setWords, words } = draft;
+  const drop = useFileDrop(material.addFiles);
   const kept = useKeptTyping({ value: words });
 
   return (
@@ -128,17 +130,7 @@ export function MaterialBox({
         id={formId}
         ref={field}
         className="flex-col items-stretch"
-        onDragOver={(event) => {
-          if (event.dataTransfer.types.includes("Files")) {
-            event.preventDefault();
-          }
-        }}
-        onDrop={(event) => {
-          if (event.dataTransfer.types.includes("Files")) {
-            event.preventDefault();
-            material.addFiles([...event.dataTransfer.files]);
-          }
-        }}
+        {...drop}
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();

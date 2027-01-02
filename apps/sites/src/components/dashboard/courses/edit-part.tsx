@@ -58,7 +58,7 @@ export function EditPart({
         </EnterButton>
       }
       onSubmit={() => {
-        if (isChanged && isComplete && !publishing) {
+        if (isChanged && isComplete) {
           publish({
             message: t("Updated"),
             onPublished: (kept) => {

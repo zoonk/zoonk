@@ -22,7 +22,6 @@ import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { toScreenTry } from "./screen-try";
 import { readDeferredStepIds } from "./unchecked-answers";
 
-/** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
 const MAX_MISSES_PER_SCREEN = 3;
 
 /**

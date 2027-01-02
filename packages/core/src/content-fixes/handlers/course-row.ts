@@ -27,6 +27,8 @@ export const courseRow = z.strictObject({
   originalId: idSchema.optional(),
   problemId: idSchema.optional(),
   productId: idSchema.optional(),
+  /** At a company that trains its people: what this is another language of. */
+  trainingId: idSchema.optional(),
   /** A course of the page that isn't whole, or that someone makes by hand and publishes once it is. */
   waits: z.boolean().optional(),
 });

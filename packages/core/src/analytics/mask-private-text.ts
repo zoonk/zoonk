@@ -1,26 +1,9 @@
 import { isPlainObject } from "@zoonk/utils/json";
-import { TYPED_WORDS_PARAMS } from "@zoonk/utils/typed-words-params";
+import { maskPrivateText } from "@zoonk/utils/mask-private-text";
 import { type CaptureResult, type PostHogConfig, type Properties } from "posthog-js";
-
-/**
- * `%40` is the "@" of an address inside a URL, and `%2540` of one inside a URL that URL carries. The
- * lookbehind tries each run of characters once, so a long data URL stays cheap.
- */
-const EMAIL =
-  /(?<![^\s@/?&=#:;,<>()[\]"])[^\s@/?&=#:;,<>()[\]"]+(?:@|%(?:25)*40)[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)+/giu;
-
-/** Also inside an address another one carries, such as the page a login goes back to. */
-const TYPED_WORDS = new RegExp(
-  String.raw`((?:[?&]|%(?:25)*(?:3F|26))(?:${TYPED_WORDS_PARAMS.join("|")})(?:=|%(?:25)*3D))[^&#\s"]+`,
-  "giu",
-);
 
 /** Where the recorder puts a stylesheet's whole text, which is large, ours, and names nobody. */
 const STYLESHEET_ATTRIBUTE = "_cssText";
-
-export function maskPrivateText(text: string): string {
-  return text.replaceAll(TYPED_WORDS, "$1[words]").replaceAll(EMAIL, "[email]");
-}
 
 /** A heatmap keys its clicks by the page's address. */
 function maskProperties(properties: Properties): Properties {

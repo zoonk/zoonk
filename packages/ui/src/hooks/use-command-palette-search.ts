@@ -8,9 +8,11 @@ const SEARCH_DEBOUNCE_MS = 300;
 
 export function useCommandPaletteSearch<TResults>({
   emptyResults,
+  minQueryLength = MIN_QUERY_LENGTH,
   onSearch,
 }: {
   emptyResults: TResults;
+  minQueryLength?: number;
   onSearch: (query: string) => Promise<TResults>;
 }): ReturnType<typeof useCommandPalette> & { isPending: boolean; results: TResults } {
   const [results, setResults] = useState<TResults>(emptyResults);
@@ -19,12 +21,12 @@ export function useCommandPaletteSearch<TResults>({
 
   const forgetResults = useCallback(
     (typed: string) => {
-      if (typed.trim().length < MIN_QUERY_LENGTH) {
+      if (typed.trim().length < minQueryLength) {
         requestIdRef.current += 1;
         setResults(emptyResults);
       }
     },
-    [emptyResults],
+    [emptyResults, minQueryLength],
   );
 
   const palette = useCommandPalette({ onType: forgetResults });
@@ -34,7 +36,7 @@ export function useCommandPaletteSearch<TResults>({
     const trimmedQuery = query.trim();
     requestIdRef.current += 1;
 
-    if (trimmedQuery.length < MIN_QUERY_LENGTH) {
+    if (trimmedQuery.length < minQueryLength) {
       return;
     }
 
@@ -61,11 +63,11 @@ export function useCommandPaletteSearch<TResults>({
     }, SEARCH_DEBOUNCE_MS);
 
     return () => globalThis.clearTimeout(timeoutId);
-  }, [query, onSearch, emptyResults]);
+  }, [query, minQueryLength, onSearch, emptyResults]);
 
   return {
     ...palette,
     isPending,
-    results: query.trim().length < MIN_QUERY_LENGTH ? emptyResults : results,
+    results: query.trim().length < minQueryLength ? emptyResults : results,
   };
 }

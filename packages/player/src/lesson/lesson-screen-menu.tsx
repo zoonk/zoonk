@@ -29,7 +29,11 @@ import { getPlayStep } from "../activities/play/play-progress";
 import { focusLessonAfterTurn } from "./_utils/lesson-focus";
 import { isNumberAnswer } from "./_utils/number-answer";
 import { LessonMapSheet } from "./controls/lesson-map-sheet";
-import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
+import {
+  useLessonPlayer,
+  useLessonPlayerConfig,
+  useShowsWritingAlternatives,
+} from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 
 function useMapSheet(isDone: boolean) {
@@ -77,14 +81,14 @@ function AiNote() {
 
 /** A written answer still open can be left out, with every other writing question of the day. */
 function useCanSkipWriting(): boolean {
-  const { showWritingAlternatives = true } = useLessonPlayerConfig();
+  const showsAlternatives = useShowsWritingAlternatives();
   const { screen, state } = useLessonPlayer();
   const { step } = screen;
 
   return (
     step?.kind === "typedAnswer" &&
     state.phase === "playing" &&
-    showWritingAlternatives &&
+    showsAlternatives &&
     !isNumberAnswer(step.content.acceptedAnswers)
   );
 }
@@ -150,7 +154,7 @@ function LatinLettersItem() {
 
 export function LessonScreenMenu() {
   const t = useExtracted();
-  const { lesson, slots } = useLessonPlayerConfig();
+  const { lesson, rules, slots } = useLessonPlayerConfig();
   const { actions, screen, state } = useLessonPlayer();
   const canSkipWriting = useCanSkipWriting();
   const option = usePlacedQuestionOption();
@@ -195,7 +199,7 @@ export function LessonScreenMenu() {
           </DropdownMenuItem>
         )}
 
-        {screen.canKnowThis && (
+        {screen.canKnowThis && !rules?.asksEverything && (
           <DropdownMenuItem onClick={actions.knowThis}>
             <ZapIcon aria-hidden="true" />
             {t("I already know this")}

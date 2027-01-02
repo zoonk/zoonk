@@ -89,3 +89,38 @@ test("a row's press area over the row above is found, and a button drawn on a ca
 
   assert.deepEqual(readCoveredControls("a"), []);
 });
+
+/** A tab in a bar 103px tall at the top, whose press area reaches past the bar's end, over a row. */
+function showRowAtBar({ row, sheet = "" }: { row: string; sheet?: string }) {
+  document.body.innerHTML = `<div style="${sheet}"><a aria-label="Stage 2" data-box="${row}" href="/stage"></a>
+    <div data-box="0,0,390,103" style="position: sticky; top: 0px"><a aria-label="All" data-box="14,64,54,30" href="/all"></a></div></div>`;
+
+  const links = [...document.querySelectorAll("a")].toReversed();
+
+  document.elementsFromPoint = (_, y) =>
+    links.filter((link, index) => {
+      const reach = index === 0 ? new DOMRect(14, 50, 54, 62) : boxOf(link);
+      return y >= reach.top && y <= reach.bottom;
+    });
+}
+
+test("only what a pinned bar covers until the page scrolls may open the bar's own", () => {
+  const missed = ['a press nearest to "Stage 2" opens "All"'];
+
+  vi.stubGlobal("scrollY", 163);
+  showRowAtBar({ row: "0,0,390,59" });
+  assert.deepEqual(readCoveredControls("a"), []);
+
+  // The bar's tab reaches over a row in plain sight under it.
+  showRowAtBar({ row: "0,103,390,59" });
+  assert.deepEqual(readCoveredControls("a"), missed);
+
+  // Scrolling the page moves nothing in a sheet.
+  showRowAtBar({ row: "0,0,390,59", sheet: "position: fixed" });
+  assert.deepEqual(readCoveredControls("a"), missed);
+
+  vi.stubGlobal("scrollY", 0);
+  showRowAtBar({ row: "0,0,390,59" });
+  assert.deepEqual(readCoveredControls("a"), missed);
+  vi.unstubAllGlobals();
+});

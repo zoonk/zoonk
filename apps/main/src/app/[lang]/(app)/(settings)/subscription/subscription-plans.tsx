@@ -4,13 +4,14 @@ import { getCurrentPlusSubscription } from "@/data/subscriptions/get-current-plu
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
 import { getRequestBillingCurrency } from "@/data/subscriptions/get-request-billing-currency";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
+import { getCoveringCompany } from "@zoonk/core/plus/get-covering-company";
 import { getWebPlusSubscription } from "@zoonk/core/subscriptions/get-web-plus-subscription";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Page, PageSection, PageSectionTitle, PageSubtitle } from "@zoonk/learn/_components/page";
 import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { getExtracted } from "next-intl/server";
 import { CancelPlusButton } from "./cancel-plus-button";
-import { CurrentPlan } from "./current-plan";
+import { CoveredPlan, CurrentPlan } from "./current-plan";
 import { FreeAllowance } from "./free-allowance";
 import { StripeCheckoutConfirming } from "./stripe-checkout-confirming";
 import { StripeCheckoutReturn } from "./stripe-checkout-return";
@@ -28,12 +29,13 @@ export async function SubscriptionPlans({
 }: {
   searchParams: PageProps<"/[lang]/subscription">["searchParams"];
 }) {
-  const [t, query, session, subscription, webSubscription] = await Promise.all([
+  const [t, query, session, subscription, webSubscription, coveredBy] = await Promise.all([
     getExtracted(),
     searchParams,
     getSession(),
     getCurrentPlusSubscription(),
     getWebPlusSubscription(),
+    getCoveringCompany(),
   ]);
 
   const stripeCheckoutCompleted = query.stripe_checkout === "complete";
@@ -69,6 +71,10 @@ export async function SubscriptionPlans({
         <CancelPlusButton endsNow />
       </Page>
     );
+  }
+
+  if (coveredBy) {
+    return <CoveredPlan company={coveredBy} />;
   }
 
   const [prices, allowance] = await Promise.all([

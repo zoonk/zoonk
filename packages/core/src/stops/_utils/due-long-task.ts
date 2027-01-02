@@ -1,5 +1,6 @@
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
 import { FINAL_STRETCH_DAYS } from "../../exams/final-stretch/final-stretch-rules";
-import { addDays, daysBetween, getStartOfWeek } from "../../plans/path/plan-date";
+import { getStartOfWeek } from "../../plans/path/plan-date";
 import { type MockCadence, type WrittenCadence } from "../../plans/path/plan-state";
 import { type LongTaskKind } from "../../sessions/block-identity";
 

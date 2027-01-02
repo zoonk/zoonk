@@ -4,6 +4,7 @@ import { type ContentAnalytics } from "../../_shared/content-analytics";
 import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { saveLibraryLessons } from "../../_shared/library-lessons";
 import { startOnce, waitForRun } from "../../_shared/run-token";
+import { giveRulesToLessonsStep } from "../../teams/steps/point-steps";
 import { startOpeningSkills } from "../openings/opening-skills-workflow";
 import {
   attachWrittenChapterStep,
@@ -25,7 +26,7 @@ export function getWritingToken(target: CourseTarget): string {
 }
 
 export type WriteCourseInput = { analytics?: ContentAnalytics; target: CourseTarget };
-type WriteCourseResult = { status: "missing" | "ready" };
+export type WriteCourseResult = { status: "missing" | "ready" };
 
 type Course = NonNullable<Awaited<ReturnType<typeof ensureWrittenCourseStep>>>;
 
@@ -70,6 +71,14 @@ async function saveLessons({
   ];
 
   await deliverCourseContent(finishWrittenChapterStep({ chapterId, kept, lessonIds, plan }));
+
+  if (ownLessonIds && written.rules.length > 0) {
+    await giveRulesToLessonsStep({
+      courseId: course.courseId,
+      lessonIds: ownLessonIds,
+      rules: written.rules,
+    });
+  }
 }
 
 export async function writeCourseWorkflow(input: WriteCourseInput): Promise<WriteCourseResult> {

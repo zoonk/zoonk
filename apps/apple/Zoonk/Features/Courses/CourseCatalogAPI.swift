@@ -313,11 +313,26 @@ private func makeExamPage(_ payload: Components.Schemas.ExamPage) -> ExamPage {
     jobs: payload.jobs.map { job in
       ExamPage.Job(
         board: job.board, examDate: job.examDate, examDateExpected: job.examDateExpected,
-        id: job.id, name: job.name, noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
-        parts: job.parts.map(makeExamPagePart), questions: job.questions)
+        id: job.id, lastYear: job.lastYear, name: job.name,
+        noticeURL: job.noticeUrl.flatMap(URL.init(string:)),
+        parts: job.parts.map(makeExamPagePart), pay: job.pay.flatMap { makeExamPay($0.value1) },
+        questions: job.questions, worth: job.worth.map(ExamPage.SubjectWorth.init))
     },
-    noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
-    parts: payload.parts.map(makeExamPagePart))
+    lastYear: payload.lastYear, noticeURL: payload.noticeUrl.flatMap(URL.init(string:)),
+    parts: payload.parts.map(makeExamPagePart), pay: payload.pay.flatMap { makeExamPay($0.value1) },
+    worth: payload.worth.map(ExamPage.SubjectWorth.init))
+}
+
+extension ExamPage.SubjectWorth {
+  init(_ payload: Components.Schemas.ExamSubjectWorth) {
+    self.init(name: payload.name, questions: payload.questions, share: payload.share)
+  }
+}
+
+private func makeExamPay(_ payload: Components.Schemas.ExamPay) -> ExamPage.Pay? {
+  ExamPage.Pay.Period(rawValue: payload.per.rawValue).map {
+    ExamPage.Pay(amount: payload.amount, currency: payload.currency, per: $0)
+  }
 }
 
 private func makeExamPagePart(_ payload: Components.Schemas.ExamPagePart) -> ExamPage.Part {

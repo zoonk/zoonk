@@ -223,6 +223,9 @@
     "Languages" : {
       "comment" : "[language-subject] Course category for languages."
     },
+    "Last exam: %@" : {
+      "comment" : "Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”."
+    },
     "Law" : {
       "comment" : "Course category for law."
     },
@@ -474,6 +477,24 @@
     },
     "Get ready for the %@" : {
       "comment" : "The headline of an exam's course page. The value is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result."
+    },
+    "Starting pay: %@ a month" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ a week" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ a year" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Starting pay: %@ an hour" : {
+      "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Start with what counts most." : {
+      "comment" : "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+    },
+    "There’s too much to study." : {
+      "comment" : "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
     }
   },
   "version" : "1.0"

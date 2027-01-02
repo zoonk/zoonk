@@ -47,9 +47,7 @@ export function RiseDemo() {
           tone="wrong"
         >
           <TaskActions>
-            <Button className="w-full" size="xl">
-              Continue
-            </Button>
+            <Button className="w-full">Continue</Button>
           </TaskActions>
         </TaskActionBar>
       </div>

@@ -3,7 +3,7 @@ import { hasUnitCalls, isCallLocked } from "./call-access";
 import { type OwnedChallenge, findChallengeBlock, isChallengeCall } from "./owned-challenge";
 
 export async function needsPlus(challenge: OwnedChallenge): Promise<boolean> {
-  const { goal, userId } = challenge;
+  const { goal } = challenge;
 
   if (
     !isChallengeCall(challenge) ||
@@ -16,6 +16,6 @@ export async function needsPlus(challenge: OwnedChallenge): Promise<boolean> {
   const block = await findChallengeBlock({ challenge });
 
   return block?.status === "active"
-    ? isCallLocked({ block, goalKind: goal.kind, userId })
-    : !(await hasUnitCalls({ goalKind: goal.kind, userId }));
+    ? isCallLocked({ block, goal })
+    : !(await hasUnitCalls({ goal }));
 }

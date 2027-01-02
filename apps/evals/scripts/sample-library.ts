@@ -1,8 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
 import { type CourseLevel } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { type TestCase } from "../src/lib/types";
 import { isoDate, staffList, wholeNumber } from "./_utils/staff";
 
@@ -60,9 +61,7 @@ const provenanceFields = "model,promptVersion,runId";
 const stepFields = `id,kind,lessonId,version,${provenanceFields}`;
 
 function rank(value: string) {
-  return createHash("sha256")
-    .update(JSON.stringify([seed, value]))
-    .digest("hex");
+  return sha256(JSON.stringify([seed, value]));
 }
 
 function sampleOrder(candidates: Candidate[], firstSteps: FirstStep[]) {

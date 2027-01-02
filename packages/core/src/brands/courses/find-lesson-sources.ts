@@ -1,8 +1,8 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { getCompanyEditor } from "../../companies/get-company-editor";
 import { type BrandRefusal } from "../_utils/brand-actor";
-import { getBrandReader } from "../_utils/brand-reader";
 import { countSources } from "../documents/_utils/count-sources";
 
 const MAX_SHOWN = 20;
@@ -27,16 +27,16 @@ export async function findLessonSources({
   organizationId?: string;
   words: unknown;
 }): Promise<BrandRefusal | { sources: LessonSourceChoice[]; status: "ready" }> {
-  const reader = await getBrandReader(organizationId);
+  const editor = await getCompanyEditor({ organizationId, role: "member" });
 
-  if (reader.status !== "ready") {
-    return reader;
+  if (editor.status !== "ready") {
+    return editor;
   }
 
   const lesson = isUuid(lessonId)
     ? await db.query.lessons.findFirst({
         columns: { visibility: true },
-        where: { id: lessonId, organizationId: reader.organizationId, ownerId: { isNull: true } },
+        where: { id: lessonId, organizationId: editor.organizationId, ownerId: { isNull: true } },
       })
     : null;
 
@@ -53,7 +53,7 @@ export async function findLessonSources({
     where: {
       document: {
         archivedAt: { isNull: true },
-        organizationId: reader.organizationId,
+        organizationId: editor.organizationId,
         // People outside the team never read where a team's own page is.
         ...(lesson.visibility === "public" && { audience: "public" }),
       },

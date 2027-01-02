@@ -143,9 +143,11 @@ describe(flaggedContentWorkflow, () => {
       lessonsPulled: [lesson.id],
     });
 
-    expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [{ lessonId: lesson.id }], {
-      hook: { token: `lesson-content:${lesson.id}` },
-    });
+    expect(start).toHaveBeenCalledWith(
+      lessonContentWorkflow,
+      [{ lessonId: lesson.id, payer: { holdId: null } }],
+      { hook: { token: `lesson-content:${lesson.id}` } },
+    );
 
     expect(vi.mocked(generateStatuteDrills).mock.calls[0]?.[0]).toMatchObject({
       articles: [{ reference: "Art. 13", text: expect.stringContaining("quinze dias") }],
@@ -203,7 +205,7 @@ describe(flaggedContentWorkflow, () => {
 
     expect(start).toHaveBeenCalledExactlyOnceWith(
       lessonContentWorkflow,
-      [{ lessonId: rewritten, upkeepHoldId: hold.id }],
+      [{ lessonId: rewritten, payer: { holdId: hold.id } }],
       expect.anything(),
     );
 

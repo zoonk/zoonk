@@ -1,11 +1,11 @@
 import "server-only";
 import { type ContentFix, db } from "@zoonk/db";
+import { type CompanyEditor } from "../../../companies/get-company-editor";
 import { type StoredChange, contentFixChangesSchema } from "../../../content-fixes/contract";
-import { type BrandActor } from "../../_utils/brand-actor";
+import { isAlone } from "../../../teams/is-alone";
 import { isInSetup } from "../../_utils/setup";
 import { isWebsite } from "../../documents/contract";
 import { isFreeLesson } from "../../lessons/lesson-room";
-import { findBrandSubscription } from "../../sites/subscription";
 
 const FREE_WEBSITE_CHANGES: ReadonlySet<string> = new Set([
   "archive",
@@ -47,27 +47,35 @@ function isFree(change: StoredChange, inSetup: boolean): boolean {
 }
 
 type Fix = Parameters<typeof isFreeLesson>[1]["fixes"][number];
+type Editor = Pick<CompanyEditor, "organizationId" | "product" | "subscribed">;
 
 /** Whether a person's own edit takes a plan the company doesn't have. */
-export async function lacksPlan(
-  { organizationId }: Pick<BrandActor, "organizationId">,
-  fixes: readonly Fix[],
-): Promise<boolean> {
-  const inSetup = await isInSetup(organizationId);
+export async function lacksPlan(editor: Editor, fixes: readonly Fix[]): Promise<boolean> {
+  if (editor.subscribed || editor.product === "teams") {
+    return lacksPlanForTool(editor, fixes);
+  }
+
+  const inSetup = await isInSetup(editor.organizationId);
 
   const paid = fixes.filter(({ changes }) => changes.some((change) => !isFree(change, inSetup)));
-  return paid.length > 0 && lacksPlanForTool({ organizationId }, paid);
+  return paid.length > 0 && lacksPlanForTool(editor, paid);
 }
 
-/** The same for an AI's proposal, which without a plan is only about the company's one lesson. */
+/**
+ * The same for an AI's proposal, which without a plan is only about the one lesson a company's page
+ * has free. What a company teaches its own people takes one, unless one person is there alone.
+ */
 export async function lacksPlanForTool(
-  { organizationId }: Pick<BrandActor, "organizationId">,
+  { organizationId, product, subscribed }: Editor,
   fixes: readonly Fix[],
 ): Promise<boolean> {
-  return (
-    !(await findBrandSubscription({ organizationId })) &&
-    !(await isFreeLesson(db, { fixes, organizationId }))
-  );
+  if (subscribed) {
+    return false;
+  }
+
+  return product === "teams"
+    ? !(await isAlone(db, organizationId))
+    : !(await isFreeLesson(db, { fixes, organizationId }));
 }
 
 export function toFixes(rows: readonly Pick<ContentFix, "changes" | "unit" | "unitId">[]): Fix[] {

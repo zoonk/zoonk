@@ -28,6 +28,8 @@ const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/u;
 type SitePage = { tags: PageTags; text: string; url: string };
 
 export type BrandSite = {
+  /** What its home page says of itself in one line. */
+  description?: string | null;
   /** The registrable domain the home page's fetch ended at. */
   domain: string;
   /** Its own accounts on social networks. Null when its home page itself wasn't read. */
@@ -150,6 +152,7 @@ export async function readBrandSite(address: string): Promise<BrandSiteReading> 
   );
 
   const site = {
+    description: home.tags.heading.description || null,
     domain,
     linked: pickLinkedSites({ home: home.url, links: home.tags.links }),
     links: findSiteAccounts({ domain, tags: home.tags }),

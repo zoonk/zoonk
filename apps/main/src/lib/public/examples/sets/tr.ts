@@ -4,6 +4,7 @@ const WRITING_GOAL = "IELTS'te iyi puan almak";
 
 export const tr: ExampleSet = {
   career: { goal: "veri analisti olmak", topics: ["SQL'de JOIN'ler", "Veri analizi için Python"] },
+  currency: "try",
   exam: {
     goal: "YKS'ye hazırlanmak",
     label: "YKS",

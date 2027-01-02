@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { sha256 } from "@zoonk/utils/sha256";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { readHtmlLines } from "../../library/products/page-tags";
@@ -18,10 +18,6 @@ import {
   writeUneditedOpening,
 } from "./_utils/posting-rows";
 
-function hash(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
-}
-
 type Posting = { language: string; organizationId: string; posting: JobPosting; url: string };
 
 type Page = Omit<Posting, "posting"> & { readState: "owed" | "read"; text: string; title: string };
@@ -31,7 +27,7 @@ function saveSource(
   { language, organizationId, readState, text, title, url }: Page,
 ) {
   const identityKey = getPostingKey({ organizationId, url });
-  const contentHash = hash(text);
+  const contentHash = sha256(text);
   const read = { contentHash, extractedText: text, fetchedAt: new Date(), readState, title };
 
   return tx
@@ -60,7 +56,7 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
         .set({ fetchedAt: new Date() })
         .where(
           matching.sources({
-            contentHash: hash(text),
+            contentHash: sha256(text),
             identityKey,
             language,
             readState: { isNotNull: true },
@@ -109,7 +105,7 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     }
 
     const { place, text, title } = posting;
-    const sourceHash = hash(text);
+    const sourceHash = sha256(text);
     const isSameText = opening.sourceHash === sourceHash;
 
     const data = {

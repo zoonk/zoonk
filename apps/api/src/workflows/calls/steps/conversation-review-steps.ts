@@ -6,8 +6,8 @@ import {
   settleConversationReview,
   writeConversationCallReview,
 } from "@zoonk/core/language/conversations/conversation-review";
-import { endLiveCall } from "@zoonk/core/language/conversations/end-live-call";
 import { findNextCallWriting } from "@zoonk/core/language/conversations/prepare-language-calls";
+import { endLiveCall } from "@zoonk/core/live-calls/end-live-call";
 import { isBlockedTestCall } from "@zoonk/utils/blocked-test-call";
 import { safeAsync } from "@zoonk/utils/error";
 

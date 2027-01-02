@@ -168,6 +168,7 @@ msgctxt "aE2rmH"
 msgid "People preparing"
 msgstr "Persone in preparazione"
 
+#. [brand-learners] The page of everybody who learns on a brand's page.
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/page.tsx
@@ -529,7 +530,6 @@ msgid "We can’t make a page for {website}"
 msgstr "Non possiamo creare una pagina per {website}"
 
 #: src/app/site-document.tsx
-#: src/components/dashboard/more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "Chiudi"
@@ -1698,41 +1698,6 @@ msgctxt "xLEKAC"
 msgid "Your companies"
 msgstr "Le tue aziende"
 
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "PlBReU"
-msgid "Log out"
-msgstr "Esci"
-
-#: src/components/dashboard/dashboard-account.tsx
-msgctxt "fU-RHj"
-msgid "{name}, account"
-msgstr "Account di {name}"
-
-#: src/components/dashboard/dashboard-back.tsx
-msgctxt "KeiV4d"
-msgid "Back to {page}"
-msgstr "Torna a {page}"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "ZKtRoA"
-msgid "Skip to content"
-msgstr "Vai al contenuto"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "JZy6jo"
-msgid "Sidebar"
-msgstr "Barra laterale"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "eOJ4QU"
-msgid "Collapse sidebar"
-msgstr "Comprimi la barra laterale"
-
-#: src/components/dashboard/dashboard-frame.tsx
-msgctxt "1JgBls"
-msgid "Expand sidebar"
-msgstr "Espandi la barra laterale"
-
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
 #: src/components/site-menu.tsx
@@ -1908,7 +1873,7 @@ msgctxt "dF7FOV"
 msgid "What they’ll do"
 msgstr "Cosa farà"
 
-#. Over what a company gives whoever takes its job, read by the company.
+#. [job-offers] Over what a company gives whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "yno5EH"
 msgid "What they get"
@@ -1947,7 +1912,7 @@ msgctxt "e6IHxb"
 msgid "Add the pay"
 msgstr "Aggiungi la retribuzione"
 
-#. What a job pays.
+#. [job-pay] What a job pays.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "lD3-8a"
 msgid "Pay"
@@ -2038,11 +2003,9 @@ msgstr "Rimuovi “{title}”"
 
 #. [company-content] Takes one line out of a job.
 #. [company-content] Takes something off a company's page.
-#. [company-content] Takes the picture beside a name off a company's page.
 #. [company-content] Takes a website or a file out of a company's sources.
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/order/topic-rows.tsx
-#: src/components/dashboard/picture-field.tsx
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
@@ -2066,7 +2029,7 @@ msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 
-#. Adds a line to a part of a job, such as a benefit.
+#. [job-line] Adds a line to a part of a job, such as a benefit.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "wG3DMI"
 msgid "Add a line"
@@ -2243,18 +2206,6 @@ msgctxt "fVQsNR"
 msgid "Also in {places}"
 msgstr "Anche in {places}"
 
-#: src/components/dashboard/lessons/ask-your-ai.tsx
-#: src/components/dashboard/lessons/copy-code.tsx
-#: src/components/dashboard/lessons/copy-link.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copiato"
-
-#: src/components/dashboard/lessons/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copia"
-
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/lessons/ask-your-ai.tsx
 msgctxt "Eqa_mD"
@@ -2273,16 +2224,22 @@ msgctxt "i0MrVO"
 msgid "Copy code for your website"
 msgstr "Copia il codice per il tuo sito"
 
+#: src/components/dashboard/lessons/copy-code.tsx
+#: src/components/dashboard/lessons/copy-link.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiato"
+
 #: src/components/dashboard/lessons/copy-link.tsx
 msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Copia link"
 
-#. Where a price goes, for the first one.
+#. [free-price] Where a price goes, for the first one.
 #: src/components/dashboard/lessons/drafted/draft-price.tsx
-msgctxt "tf1lIh"
+msgctxt "freePrice"
 msgid "Free"
-msgstr "Free"
+msgstr "Gratis"
 
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2738,9 +2695,9 @@ msgctxt "DoAgAN"
 msgid "Scan to open the lesson"
 msgstr "Scansiona per aprire la lezione"
 
-#. Opens the lesson as visitors see it.
+#. [see-lesson] Opens the lesson as visitors see it.
 #: src/components/dashboard/lessons/published-drawer.tsx
-msgctxt "Tj-WUd"
+msgctxt "seeLesson"
 msgid "See it"
 msgstr "Guardala"
 
@@ -2840,12 +2797,6 @@ msgstr "Conteggiato insieme a"
 msgctxt "ZfsCPb"
 msgid "Also counts"
 msgstr "Conta anche"
-
-#. [other-options] The tab for the dashboard pages a phone's tab bar has no room for.
-#: src/components/dashboard/more-tab.tsx
-msgctxt "I5NMJ8"
-msgid "More"
-msgstr "Altro"
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -3011,24 +2962,9 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} lezioni su {total}"
 
-#: src/components/dashboard/picture-field.tsx
-msgctxt "iWjB4g"
-msgid "That picture is too small to look sharp. Choose a larger one."
-msgstr "Questa immagine è troppo piccola per risultare nitida. Scegline una più grande."
-
-#: src/components/dashboard/picture-field.tsx
-msgctxt "G2pojt"
-msgid "We couldn’t open that picture. Try a PNG or JPEG."
-msgstr "Non siamo riusciti ad aprire l’immagine. Prova con un PNG o un JPEG."
-
-#: src/components/dashboard/picture-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Questa immagine supera i 4 MB. Scegline una più piccola."
-
-#. Beside a picture their AI already has.
+#. [sent-picture] Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
-msgctxt "gcuDcH"
+msgctxt "sentPicture"
 msgid "Sent"
 msgstr "Inviata"
 
@@ -3309,11 +3245,11 @@ msgstr "Annulla l’invito a {email}"
 
 #: src/components/dashboard/settings/team-list.tsx
 #: src/components/setup/edit-company.tsx
-#: src/components/site-palette-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Annulla"
 
+#. [invited-people] Title over the people a company invited, who aren't in yet.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
 msgid "Invited"
@@ -3372,9 +3308,9 @@ msgctxt "yQ3Gm4"
 msgid "Add source"
 msgstr "Aggiungi fonte"
 
-#. Reads a company's other website, to find what its page doesn't have yet.
+#. [our-reading] Reads a company's other website, to find what its page doesn't have yet.
 #: src/components/dashboard/sources/add-source.tsx
-msgctxt "JQ7FYn"
+msgctxt "readWebsite"
 msgid "Read it"
 msgstr "Leggi"
 
@@ -3635,11 +3571,6 @@ msgstr "La tua email su quel sito"
 msgctxt "4w1Oif"
 msgid "That’s all the websites we can read today. Try again tomorrow."
 msgstr "Per oggi abbiamo finito di leggere siti web. Riprova domani."
-
-#: src/components/dashboard/sources/use-readable-files.ts
-msgctxt "M-FLul"
-msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
-msgstr "Usa un file PDF, Word, PowerPoint, di testo o immagine fino a 20 MB."
 
 #: src/components/dashboard/sources/use-refusal-words.ts
 msgctxt "bkiDXi"
@@ -3928,16 +3859,6 @@ msgstr "Hai già aggiunto {network}. Prima, rimuovi il link."
 msgctxt "ZnD9vP"
 msgid "Add a page on a social network, such as LinkedIn or Instagram."
 msgstr "Aggiungi una pagina su un social network, come LinkedIn o Instagram."
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "P3mLup"
-msgid "Change logo"
-msgstr "Cambia logo"
-
-#: src/components/dashboard/your-page/logo-field.tsx
-msgctxt "pkHKHk"
-msgid "Add logo"
-msgstr "Aggiungi logo"
 
 #: src/components/dashboard/your-page/look-colors.tsx
 msgctxt "6LldJB"
@@ -4246,34 +4167,19 @@ msgid "Your lessons"
 msgstr "Le tue lezioni"
 
 #: src/components/site-palette-dialog.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Cerca o chiedi"
-
-#: src/components/site-palette-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Vai a una pagina, esegui un’azione o fai una domanda."
 
 #: src/components/site-palette-dialog.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Cerca o chiedi"
+
+#: src/components/site-palette-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Cerca o chiedi…"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "chiudi"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "spostati"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "apri"
 
 #: src/components/unclaimed-state.tsx
 msgctxt "P4dsoJ"

@@ -84,6 +84,31 @@ async function getSearchText(course: LibraryCourseRoute["course"], locale: strin
   };
 }
 
+/** What search results say of a course nobody has written search text for. */
+async function getPlainDescription(course: LibraryCourseRoute["course"], locale: string) {
+  const t = await getExtracted({ locale });
+
+  if (course.description) {
+    return t(
+      "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free.",
+      { description: course.description },
+    );
+  }
+
+  return course.format === "exam"
+    ? t({
+        description:
+          "An exam page's description in search results. {course} is the exam's name, such as “SAT” or “ENEM”. In Portuguese such an exam can also be a “concurso”, so write a line that fits both.",
+        message:
+          "Get ready for {course} online: short lessons on what the exam asks, and a study plan that starts from what you already know. Start free.",
+        values: { course: course.title },
+      })
+    : t(
+        "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free.",
+        { course: course.title },
+      );
+}
+
 async function getLibraryCourseMetadata({
   locale,
   params,
@@ -98,22 +123,15 @@ async function getLibraryCourseMetadata({
 
   const t = await getExtracted({ locale: contentLocale ?? locale });
 
-  const [languages, search] = await Promise.all([
+  const [languages, description, search] = await Promise.all([
     getEditionAlternates(course.id),
+    getPlainDescription(course, contentLocale ?? locale),
     getSearchText(course, contentLocale ?? locale),
   ]);
 
   return {
     alternates: { canonical: getCourseUrl({ ...params, language: course.language }), languages },
-    description: course.description
-      ? t(
-          "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free.",
-          { description: course.description },
-        )
-      : t(
-          "Learn {course} online in short lessons, with a study plan that starts from what you already know. Start free.",
-          { course: course.title },
-        ),
+    description,
     openGraph: { images: [getCourseShareCardImage({ course, params })] },
     robots: { follow: true, index: route.isListed && contentLocale === locale },
     title:

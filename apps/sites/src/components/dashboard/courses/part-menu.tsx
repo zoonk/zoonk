@@ -28,7 +28,7 @@ export function PartMenu({
   const t = useExtracted();
 
   return (
-    <ChangeMenu label={label}>
+    <ChangeMenu isPage={isPage} label={label}>
       {onEdit && (
         <DropdownMenuItem aria-haspopup="dialog" onClick={onEdit}>
           <PencilIcon aria-hidden="true" />

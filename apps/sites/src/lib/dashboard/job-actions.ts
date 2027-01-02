@@ -2,8 +2,8 @@
 
 import { saveJobsPage } from "@zoonk/core/brands/openings/jobs-page";
 import { stopPayingForApplicants } from "@zoonk/core/brands/openings/pay-for-applicants";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { showChange } from "./show-change";
 
 /** The company comes from the page's own address, never from the browser. */
 export async function saveJobsPageAction(url: Unchecked<string | null>) {

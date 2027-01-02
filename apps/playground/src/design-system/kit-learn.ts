@@ -84,6 +84,13 @@ export const LEARN_KIT_PIECES = [
       { id: "over", label: "After the exam" },
       { id: "german", label: "Long German" },
       { id: "portuguese", label: "Long Portuguese" },
+      { id: "company", label: "A company's course" },
+      { id: "required", label: "On neutral" },
+      { id: "draft", label: "Not ready" },
+      { id: "person", label: "A person" },
+      { id: "two-people", label: "Two people" },
+      { id: "three-people", label: "Three people" },
+      { id: "class", label: "Any drawing" },
     ],
     summary:
       "What's next: its picture on its tint, its name, a line and its one action, over the stage's other lessons, waiting ones as line drawings and learned ones in color with a check. On a phone the picture runs to the screen's edges and the lessons are rows; with room each is a card, beside the cover or in a row under it.",

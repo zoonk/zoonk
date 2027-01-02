@@ -47,7 +47,11 @@ export function LessonLinkDrawer({
             rel="noreferrer"
             target="_blank"
           >
-            {t({ description: "Opens the lesson as visitors see it.", message: "See it" })}
+            {t({
+              description: "[see-lesson] Opens the lesson as visitors see it.",
+              id: "seeLesson",
+              message: "See it",
+            })}
           </a>
           {embed && <CopyCode code={embed.html} />}
           <CopyLink url={url} />

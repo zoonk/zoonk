@@ -1,9 +1,12 @@
 import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { Cast, Prop } from "@/components/marketing/poster-art";
+import { Cast, DrawnCard, Prop } from "@/components/marketing/poster-art";
+import { getUsualWords } from "@/components/marketing/usual-words";
 import { findFirstTunePlay } from "@zoonk/core/library/instruments/lesson-play";
 import { instrumentIdSchema } from "@zoonk/core/library/instruments/play-contract";
-import { Scene } from "@zoonk/ui/components/poster";
+import { DayWall } from "@zoonk/learn/how-it-works/day-wall";
+import { TalkCard } from "@zoonk/learn/how-it-works/talk-card";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
@@ -45,25 +48,28 @@ async function ExamMock() {
 
 /** What a language's course has beyond its lessons: talking with a character. */
 async function LanguageTalk() {
-  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
+  const [t, names, usual] = await Promise.all([
+    getExtracted("marketing"),
+    getFeatureNames(),
+    getUsualWords(),
+  ]);
 
   return (
     <IdeaSection
       flip={false}
       idea={{
-        headline: t.rich({
-          description:
-            "On a language course's page, over talking with a character. <em> marks the part on its own line.",
-          message: "Say it out loud <em>before you need it.</em>",
-          values: { em },
-        }),
+        headline: usual.talk,
         id: "talk",
         lead: t("Talk out loud with a character before you have the conversation for real."),
         link: { name: names["conversation-practice"].name, slug: "conversation-practice" },
         scene: (
-          <Scene height={680} phone={340}>
-            <Cast at={[300, 80, 300, 7]} name="noodle-cheer" phone={[210, 0, 165, 7]} />
-            <Cast at={[0, 270, 320, -6]} layer={3} name="zu-kind" phone={[25, 110, 175, -6]} />
+          <Scene height={720} phone={470}>
+            <Drawing at={[0, 40, 410, -5]} phone={[6, 10, 270, -5]}>
+              <DayWall />
+            </Drawing>
+            <DrawnCard at={[180, 270, 420, 3]} layer={3} phone={[84, 162, 290, 3]}>
+              <TalkCard />
+            </DrawnCard>
           </Scene>
         ),
         tone: "mint",

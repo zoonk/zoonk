@@ -13,6 +13,7 @@ import { lookUpExamDays } from "../research/exam-days";
 import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
 import { findNoticeSources } from "../research/shared-exam";
+import { lookUpExamPay } from "../research/steps/exam-pay-step";
 import { planSharedExamSearchStep } from "../research/steps/plan-research-step";
 import { loadOwnNotice } from "./load-own-notice";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
@@ -147,10 +148,13 @@ export async function freshnessWorkflow(target: FreshnessTarget): Promise<Freshn
     return { reason: check.reason, status: "stopped" };
   }
 
-  await applyChanges({
-    analytics: toResearchAnalytics({ goal: null, runId: workflowRunId }),
-    check,
-  });
+  const analytics = toResearchAnalytics({ goal: null, runId: workflowRunId });
+  await applyChanges({ analytics, check });
+
+  // After the changes, since a notice they read again is the one whose pay counts.
+  if (target.kind === "exam") {
+    await lookUpExamPay({ analytics, examBlueprintId: target.examBlueprintId });
+  }
 
   return { nextCheckAt: check.nextCheckAt, status: "checked" };
 }

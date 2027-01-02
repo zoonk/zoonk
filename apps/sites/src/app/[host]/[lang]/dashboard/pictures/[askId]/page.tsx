@@ -1,8 +1,8 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { AskedPictures } from "@/components/dashboard/pictures/asked-pictures";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getPictureAsk } from "@zoonk/core/brands/attachments/picture-ask";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -18,7 +18,7 @@ export default async function PicturesPage(props: Props) {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard", label: t("Home") }}
       measure="column"
       title={t({
@@ -29,6 +29,6 @@ export default async function PicturesPage(props: Props) {
       <Suspense fallback={<RowsSkeleton />}>
         <Ask {...props} />
       </Suspense>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

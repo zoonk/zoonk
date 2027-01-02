@@ -7,7 +7,7 @@ import {
   NoticeCardDescription,
   NoticeCardTitle,
 } from "../../_components/notice-card";
-import { useRefusalCopy } from "./call-refusal-copy";
+import { useRefusalCopy } from "../../live-call/call-refusal-copy";
 
 export function CallsPaused() {
   const { callsPaused } = useRefusalCopy();

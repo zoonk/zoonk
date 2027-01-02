@@ -14,7 +14,7 @@ import { listPageLessons } from "@zoonk/core/brands/lesson-drafts/list-page-less
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -96,7 +96,6 @@ export default async function LessonsPage({ searchParams }: Props) {
           <PageMenu />
         </Suspense>
       }
-      className="gap-10"
       measure="column"
       title={t("Courses")}
     >

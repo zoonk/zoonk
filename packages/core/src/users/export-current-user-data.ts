@@ -6,6 +6,7 @@ import { readRecentCountries } from "../learner/facts/recent-countries";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { loadMemoryExport } from "../memory/_utils/memory-export";
 import { findLearningProfileView } from "../profile/_utils/learning-profile-view";
+import { readCompanyCopies } from "../teams/data/copy-for-person";
 import {
   byAnswer,
   byCreation,
@@ -92,6 +93,7 @@ export async function exportCurrentUserData() {
     brandLessons,
     follows,
     sayings,
+    companies,
     page,
   ] = await Promise.all([
     db.query.users
@@ -151,6 +153,7 @@ export async function exportCurrentUserData() {
       },
     }),
     db.query.learnerSayings.findMany({ orderBy: byCreation, where: { userId } }),
+    readCompanyCopies(userId),
     loadPageExport(userId),
   ]);
 
@@ -173,6 +176,7 @@ export async function exportCurrentUserData() {
     brandLessons,
     brands,
     buddy,
+    companies,
     conditions: conditions.map(({ condition, note, createdAt }) => ({
       condition,
       createdAt,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNumber } from "./json";
+import { getNumber, mapJsonStrings } from "./json";
 
 describe(getNumber, () => {
   it("reads a numeric property from an unknown object", () => {
@@ -16,5 +16,17 @@ describe(getNumber, () => {
 
   it("returns null when a string property is empty", () => {
     expect(getNumber({ statusCode: " " }, "statusCode")).toBeNull();
+  });
+});
+
+describe(mapJsonStrings, () => {
+  it("rewrites every text and leaves a date as it is", () => {
+    const at = new Date("2026-12-25T07:00:00Z");
+    const sent = { at, lines: [{ words: "hi" }, null, 3] };
+
+    expect(mapJsonStrings(sent, (text) => text.toUpperCase())).toStrictEqual({
+      at,
+      lines: [{ words: "HI" }, null, 3],
+    });
   });
 });

@@ -6,6 +6,8 @@ struct StepDots: View {
   /// From 0.
   let current: Int
   let total: Int
+  /// Nil fills the room it has.
+  var width: CGFloat? = 96
 
   var body: some View {
     MeterParts(
@@ -17,7 +19,7 @@ struct StepDots: View {
       },
       height: 4, gap: 3
     )
-    .frame(width: 96, height: 4)
+    .frame(width: width, height: 4)
     .accessibilityElement()
     .accessibilityLabel(
       Text(

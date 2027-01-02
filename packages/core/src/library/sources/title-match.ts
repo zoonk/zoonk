@@ -6,7 +6,7 @@ const MIN_SHARED_WORDS = 0.6;
 
 const WORD_PATTERN = /[\p{L}\p{N}]+/gu;
 
-function toPairs(text: string): string[] {
+export function toPairs(text: string): string[] {
   return Array.from({ length: Math.max(0, text.length - 1) }, (_, index) =>
     text.slice(index, index + 2),
   );

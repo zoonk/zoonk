@@ -23,7 +23,7 @@ export const CODE = /\.(?:mts|tsx?)$/u;
 export const SOURCE =
   /^(?:apps|packages)\/[^/]+\/src\/(?!.*\.test\.)(?!.*_test-utils).*\.(?:mts|tsx?)$/u;
 export const SERVER_SOURCE =
-  /^(?:apps\/(?:api|main|sites)|packages\/(?:ai|auth|core|db|editor|learner-web|utils))\/src\/(?!.*\.test\.).*\.(?:mts|tsx?)$/u;
+  /^(?:apps\/(?:api|main|sites|teams)|packages\/(?:ai|auth|core|db|editor|learner-web|utils))\/src\/(?!.*\.test\.).*\.(?:mts|tsx?)$/u;
 export const UI = /\.tsx$/u;
 /** Code that draws a screen on the web, Apple or Android, its tests left out. */
 export const SCREEN = /^(?!.*(?:\.test\.|Tests\/|\/src\/\w*[tT]est\w*\/)).*\.(?:tsx|swift|kt)$/u;

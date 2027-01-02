@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 
 /** One idea on its own field: its words beside the scene that shows it. */
 export function IdeaField({
+  below,
   children,
   clip,
   flip = false,
@@ -11,6 +12,8 @@ export function IdeaField({
   scene,
   tone,
 }: {
+  /** What else the idea has, under its words and its scene: a list to try. */
+  below?: ReactNode;
   /** Something to press under the words: a link, or a tool's box. */
   children?: ReactNode;
   /** What lies on the field beyond the scene ends at the field's foot. */
@@ -34,6 +37,7 @@ export function IdeaField({
         </div>
         {scene}
       </div>
+      {below}
     </Field>
   );
 }

@@ -21,6 +21,8 @@ enum AnalyticsEvent: Equatable {
     case attemptLinked(attemptID: String, onboardingID: String)
     /// `question` is the core step, visible on screen.
     case questionShown(goalID: String, onboardingID: String?, question: String)
+    /// `step` is the last moment of how a plan works that showed.
+    case howItWorksClosed(goalID: String, step: String, ending: PlanStory.Ending)
     case firstSceneVisible(goalID: String, lessonID: String)
     case firstAnswer(goalID: String, lessonID: String)
   }
@@ -281,6 +283,10 @@ extension AnalyticsEvent.OnboardingStage {
       [
         "goal_id": goalID, "onboarding_id": orNull(onboardingID), "question": question,
         "stage": "question_shown",
+      ]
+    case .howItWorksClosed(let goalID, let step, let ending):
+      [
+        "goal_id": goalID, "stage": "how_it_works_closed", "status": ending.rawValue, "step": step,
       ]
     case .firstSceneVisible(let goalID, let lessonID):
       ["goal_id": goalID, "lesson_id": lessonID, "stage": "first_scene_visible"]

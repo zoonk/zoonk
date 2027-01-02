@@ -5,10 +5,11 @@ import {
 } from "@zoonk/core/language/conversations/call-page-contract";
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
-import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/call-preview";
+import { CallPreview } from "@zoonk/learn/language/conversation/call-preview";
 import { type CallTopicChoices } from "@zoonk/learn/language/conversation/call-situation";
-import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
-import { useCallLeave } from "@zoonk/learn/language/conversation/use-call-leave";
+import { type CallPreviewPage } from "@zoonk/learn/language/conversation/use-call-preview";
+import { useCallLeave } from "@zoonk/learn/live-call/use-call-leave";
+import { type TappedCallAudio } from "@zoonk/learn/live-call/use-call-microphone";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type TutorViewer } from "../components/learn/learner-ask-tutor";
 import { type ConversationClient } from "../conversation/conversation-client";
@@ -135,7 +136,7 @@ export function CallClient({
   userId,
 }: {
   from?: CallOrigin;
-  page: Preview;
+  page: CallPreviewPage;
   source: CallSource;
   topics?: UnitCalls | null;
   tutor: Omit<TutorViewer, "goalId">;

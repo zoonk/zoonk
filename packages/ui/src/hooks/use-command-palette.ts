@@ -1,15 +1,15 @@
 "use client";
 
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { listenForCommandPaletteOpen } from "../lib/command-palette-event";
 import { useShortcut } from "./use-keyboard";
 
 export const MIN_QUERY_LENGTH = 2;
 
-/** A palette opened by its shortcut or `open`: what's typed in it, gone once it closes. */
+/** A palette opened by its shortcut or by anything that asks for it: what's typed in it, gone once it closes. */
 export function useCommandPalette({ onType }: { onType?: (query: string) => void } = {}): {
   closePalette: () => void;
   isOpen: boolean;
-  open: () => void;
   query: string;
   returnFocusRef: RefObject<HTMLElement | null>;
   setQuery: (query: string) => void;
@@ -44,5 +44,17 @@ export function useCommandPalette({ onType }: { onType?: (query: string) => void
 
   useShortcut("search", isOpen ? closePalette : open);
 
-  return { closePalette, isOpen, open, query, returnFocusRef, setQuery: type };
+  useEffect(
+    () =>
+      listenForCommandPaletteOpen((initial) => {
+        open();
+
+        if (initial) {
+          type(initial);
+        }
+      }),
+    [open, type],
+  );
+
+  return { closePalette, isOpen, query, returnFocusRef, setQuery: type };
 }

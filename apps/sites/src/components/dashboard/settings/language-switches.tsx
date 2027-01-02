@@ -1,8 +1,8 @@
 "use client";
 
 import { setLanguageAction } from "@/lib/dashboard/settings-actions";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import {
   ListGroup,
   ListRow,

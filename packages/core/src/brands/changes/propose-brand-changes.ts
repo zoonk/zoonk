@@ -1,10 +1,12 @@
 import "server-only";
 import { BRAND_PROPOSE_SCOPE, BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
 import {
   type ContentFixView,
   describePreparedFix,
 } from "../../content-fixes/_utils/content-fix-view";
-import { type BrandActor, type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
+import { openLessonsProposal } from "../../teams/proposals/propose";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { logBrandChange } from "./_utils/log-change";
 import { lacksPlanForTool } from "./_utils/plan-needed";
 import {
@@ -14,7 +16,7 @@ import {
   readUndo,
   submitChanges,
 } from "./_utils/submit-changes";
-import { getBrandReviewUrl } from "./review-url";
+import { getReviewUrl } from "./review-url";
 
 type PlanNeeded = { status: "subscriptionNeeded" };
 type Refusal = BrandRefusal | PlanNeeded | SubmitRefusal;
@@ -27,9 +29,9 @@ type CheckedFix = Pick<ContentFixView, "changes" | "effects" | "reason" | "unit"
 
 async function propose(
   { action, organizationId }: { action: "propose" | "undo"; organizationId?: string },
-  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+  read: (actor: CompanyAuthor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<ProposeResult> {
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_PROPOSE_SCOPE,
@@ -56,9 +58,19 @@ async function propose(
   const batchId = result.status === "stored" ? result.batchId : null;
   logBrandChange({ action, actor, batchId, outcome: result.status });
 
-  return result.status === "stored"
-    ? { batchId: result.batchId, reviewUrl: getBrandReviewUrl(result.batchId), status: "proposed" }
-    : result;
+  if (result.status !== "stored") {
+    return result;
+  }
+
+  if (actor.product === "teams") {
+    await openLessonsProposal({ batchId: result.batchId, caller: actor });
+  }
+
+  return {
+    batchId: result.batchId,
+    reviewUrl: getReviewUrl({ ...actor, batchId: result.batchId }),
+    status: "proposed",
+  };
 }
 
 /**
@@ -94,7 +106,7 @@ export async function checkBrandChanges({
   input: unknown;
   organizationId?: string;
 }): Promise<CheckResult> {
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,

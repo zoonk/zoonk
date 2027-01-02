@@ -35,7 +35,7 @@ function readLimit(body: unknown): LimitRefusal {
       availableAt: getString(limit, "availableAt") ?? "",
       period,
       reason: "limitReached",
-      tier: "free",
+      tier: tier === "plus" ? tier : "free",
       total: getNumber(limit, "limit") ?? null,
     };
   }

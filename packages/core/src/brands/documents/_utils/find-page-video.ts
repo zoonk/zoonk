@@ -3,7 +3,7 @@ import { type Video, readVideoAddress, toPlayerAddress } from "@zoonk/utils/vide
 import { type DefaultTreeAdapterMap } from "parse5";
 import { listElements, readAttribute } from "../../../library/products/page-tags";
 import { parsePage } from "../../../library/products/parse-page";
-import { findContent } from "./article-html";
+import { findContent } from "../../../library/sources/article-html";
 
 type Element = DefaultTreeAdapterMap["element"];
 

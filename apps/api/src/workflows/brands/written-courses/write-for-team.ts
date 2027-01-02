@@ -1,8 +1,8 @@
 import { sleep } from "workflow";
 import { repeatUntil } from "../../_shared/repeat-until";
-import { waitForRun } from "../../_shared/run-token";
-import { holdAnswerWorkStep, settleHoldStep } from "../steps/hold-steps";
-import { startWriting } from "./start-writing";
+import { holdAnswerWorkStep } from "../steps/hold-steps";
+import { underHold } from "../under-hold";
+import { startWriting, waitForWriting } from "./start-writing";
 import { countUnreadDocumentsStep, findCourseTargetStep } from "./steps/course-steps";
 
 const READING_POLL = "5s";
@@ -26,21 +26,22 @@ export async function writeForTeam(courseId: string): Promise<void> {
 
   const { holdId } = payer;
 
-  try {
-    if (target) {
-      await repeatUntil({
-        done: (unread) => unread === 0,
-        run: () => countUnreadDocumentsStep(courseId),
-        times: MAX_READING_POLLS,
-        wait: () => sleep(READING_POLL),
-      });
+  await underHold(holdId, async (onMade) => {
+    if (!target) {
+      return;
+    }
 
-      const runId = await startWriting({ analytics: holdId ? { holdId } : undefined, target });
-      await waitForRun(runId);
+    await repeatUntil({
+      done: (unread) => unread === 0,
+      run: () => countUnreadDocumentsStep(courseId),
+      times: MAX_READING_POLLS,
+      wait: () => sleep(READING_POLL),
+    });
+
+    const runId = await startWriting({ analytics: holdId ? { holdId } : undefined, target });
+
+    if (await waitForWriting(runId)) {
+      onMade();
     }
-  } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
-  }
+  });
 }

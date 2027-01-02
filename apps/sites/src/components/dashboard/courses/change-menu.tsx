@@ -39,10 +39,13 @@ export function MoveItems({ onDown, onUp }: Moves) {
 export function ChangeMenu({
   children,
   className,
+  isPage = false,
   label,
 }: {
   children: React.ReactNode;
   className?: string;
+  /** The page's own, at the end of its bar, not a row's. */
+  isPage?: boolean;
   label: string;
 }) {
   return (
@@ -53,7 +56,7 @@ export function ChangeMenu({
             aria-label={label}
             className={cn("shrink-0", className)}
             edge="end"
-            size="icon"
+            size={isPage ? "icon-bar" : "icon"}
             variant="ghost"
           >
             <EllipsisIcon aria-hidden="true" />

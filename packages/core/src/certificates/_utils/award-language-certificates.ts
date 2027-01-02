@@ -1,5 +1,4 @@
 import "server-only";
-import { issueEarnedCertificates } from "@zoonk/auth/certificate-issuance";
 import { type PlanItem, type TransactionClient } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { createRandomCode } from "../../_utils/random-code";
@@ -13,6 +12,7 @@ import {
 } from "../certificate-contract";
 import { completionDate, getLastFinishedAt, sumStudiedMinutes } from "./award-course-certificate";
 import { completeCertificates } from "./complete-certificates";
+import { issueCertificates } from "./issue-certificates";
 
 /**
  * Goals built from a learner's own material have a private course and earn no language levels.
@@ -192,7 +192,7 @@ async function awardPlanLevels(
     await completeCertificates(tx, rows);
   }
 
-  await issueEarnedCertificates(tx, { now: new Date(), plus: "check", userId: goal.userId });
+  await issueCertificates(tx, { now: new Date(), userId: goal.userId });
   const changed = plan.items.filter(({ id }) => attributable.has(id));
 
   return rows.flatMap(({ code }, index) =>

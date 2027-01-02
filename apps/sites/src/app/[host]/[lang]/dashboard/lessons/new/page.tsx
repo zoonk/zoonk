@@ -1,4 +1,3 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { NewLesson } from "@/components/dashboard/lessons/new-lesson";
 import { NoProducts } from "@/components/dashboard/products/no-products";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -7,7 +6,8 @@ import { getNewLesson } from "@zoonk/core/brands/lesson-drafts/get-new-lesson";
 import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -29,13 +29,13 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
 
   if (!canAdd) {
     return (
-      <DashboardChildPage
+      <PlaceChildPage
         back={{ href: "/dashboard/courses", label: t("Courses") }}
         measure="column"
         title={t("New lesson")}
       >
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
-      </DashboardChildPage>
+      </PlaceChildPage>
     );
   }
 
@@ -44,13 +44,13 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
     const { language, names } = await listTeamProducts().then(readyOrMissing);
 
     return (
-      <DashboardChildPage
+      <PlaceChildPage
         back={{ href: "/dashboard/courses", label: t("Courses") }}
         measure="column"
         title={t("New lesson")}
       >
         <NoProducts language={language} names={names} />
-      </DashboardChildPage>
+      </PlaceChildPage>
     );
   }
 
@@ -70,13 +70,13 @@ export default async function NewLessonPage({ searchParams }: Props) {
   return (
     <Suspense
       fallback={
-        <DashboardChildPage
+        <PlaceChildPage
           back={{ href: "/dashboard/courses", label: t("Courses") }}
           measure="column"
           title={t("What should people get from it?")}
         >
           <RowsSkeleton />
-        </DashboardChildPage>
+        </PlaceChildPage>
       }
     >
       <New searchParams={searchParams} />

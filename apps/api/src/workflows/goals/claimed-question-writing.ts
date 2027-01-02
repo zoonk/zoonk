@@ -44,7 +44,7 @@ export async function writeClaimedQuestions({
   } finally {
     await Promise.all([
       outcome.delivered ? null : returnQuestionWritingUseStep(claim),
-      holdId ? settleHoldStep(holdId) : null,
+      holdId ? settleHoldStep(holdId, { isMade: outcome.delivered }) : null,
     ]);
   }
 }
