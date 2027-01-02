@@ -15,6 +15,7 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type FoundTarget } from "../access/targets";
+import { isPhotoHeld } from "../data/hold-records";
 import { deleteSchoolFiles, getSchoolFolder } from "../data/school-files";
 import { liveRole } from "../roles/role-rules";
 import { holdSession, lockSession, placeSchema } from "../teaching/plan-place";
@@ -143,7 +144,8 @@ export const addBoardPhoto = defineSchoolChange({
   target: ({ classSubjectId }) => ({ classSubject: classSubjectId }),
 });
 
-/** Takes one out, such as one that caught a child's face. The photo goes before the row that names it. */
+/** Takes one out, such as one that caught a child's face. The photo goes before the row that names it, and not while the
+ * records of anybody in the class are held. */
 export const removeBoardPhoto = defineSchoolChange({
   alsoChanges: ["learning"],
   area: "teaching",
@@ -154,6 +156,12 @@ export const removeBoardPhoto = defineSchoolChange({
   run: async ({ actor, db, now, school, target }, { name, sessionId }) => {
     if (!(await isOwnBoard({ actor, db, now, school, target }))) {
       return refuse("notTheirs");
+    }
+
+    const shown = { classId: target.classId ?? "" };
+
+    if (await isPhotoHeld(db, { now, schoolId: school.id, shown })) {
+      return refuse("held");
     }
 
     const { photoUrls } = await lockSession(db, sessionId);

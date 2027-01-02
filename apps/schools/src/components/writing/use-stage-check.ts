@@ -78,6 +78,15 @@ export function useStageCheck({
     }
   };
 
+  const sayHeld = () =>
+    showErrorToast(
+      t({
+        description:
+          "To a teacher (an adult) who tried to delete a photo while a court asked for the records.",
+        message: "Your school has to keep this for now.",
+      }),
+    );
+
   const addPhoto = async ({ enrollmentId, name }: Student, [file]: File[]) => {
     if (!file) {
       return;
@@ -87,7 +96,9 @@ export function useStageCheck({
     const sent = await sendStagePhoto({ classSubjectId, enrollmentId, file });
     setSending((current) => current.filter((id) => id !== enrollmentId));
 
-    if (sent) {
+    if (sent === "held") {
+      sayHeld();
+    } else if (sent) {
       setPhoto(enrollmentId, sent);
     } else {
       showErrorToast(
@@ -104,12 +115,16 @@ export function useStageCheck({
     const before = photos.get(enrollmentId) ?? null;
     setPhoto(enrollmentId, null);
 
-    const { data: isGone } = await safeAsync(() =>
+    const { data: outcome } = await safeAsync(() =>
       removeStagePhotoAction({ classSubjectId, enrollmentId }),
     );
 
-    if (!isGone) {
+    if (outcome !== "removed") {
       setPhoto(enrollmentId, before);
+    }
+
+    if (outcome === "held") {
+      sayHeld();
     }
   };
 

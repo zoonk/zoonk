@@ -15,10 +15,15 @@ export async function saveStageAction(
 
 export async function removeStagePhotoAction(
   input: Unchecked<{ classSubjectId: string; enrollmentId: string }>,
-): Promise<boolean> {
+): Promise<"failed" | "held" | "removed"> {
   const sent = setStagePhoto.input.safeParse({ ...input, ending: null });
   const answer = sent.success ? await changeSchool(setStagePhoto, sent.data) : null;
-  return answer?.status === "ready";
+
+  if (answer?.status === "refused" && answer.reason === "held") {
+    return "held";
+  }
+
+  return answer?.status === "ready" ? "removed" : "failed";
 }
 
 /** What it changed, so it can be taken back. Null when nothing was. */

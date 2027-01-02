@@ -6,6 +6,7 @@ import { z } from "zod";
 import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
+import { isPhotoHeld } from "../data/hold-records";
 import { deleteSchoolFiles } from "../data/school-files";
 import { readName } from "../places/read-name";
 import { type AssignmentContent } from "../work/assignment-content";
@@ -181,7 +182,7 @@ export const saveStage = defineSchoolChange({
 
 /**
  * The page itself. Another photo takes the place of the first, and `ending` is null to take it out. Either way their
- * teacher shows the family again.
+ * teacher shows the family again, and neither is done while the child's records are held.
  */
 export const setStagePhoto = defineSchoolChange({
   alsoChanges: ["learning"],
@@ -199,7 +200,12 @@ export const setStagePhoto = defineSchoolChange({
   }),
   run: async ({ actor, db, now, school, target }, { classSubjectId, ending, enrollmentId }) => {
     const asked = { actor, classId: target.classId, db, enrollmentId, now, school };
+    const isHeld = await isPhotoHeld(db, { now, schoolId: school.id, shown: { id: enrollmentId } });
     const { work } = await holdPage({ ...asked, subjectId: classSubjectId });
+
+    if (isHeld && work.fileUrls.length > 0) {
+      return refuse("held");
+    }
 
     const claimed =
       ending &&

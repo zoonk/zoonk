@@ -50,6 +50,27 @@ export async function readHeld(
 }
 
 /**
+ * Whether a photo of any of these students has to stay. The history keeps what a note or a mark said, never what a
+ * photo showed. Asked before the change holds any row, since every deletion of records takes this lock first.
+ */
+export async function isPhotoHeld(
+  db: SchoolsDb,
+  { now, schoolId, shown }: { now: Date; schoolId: string; shown: Filter<"enrollments"> },
+): Promise<boolean> {
+  await lockRecords(db, schoolId);
+  const { everyone, ids } = await readHeld(db, { now, schoolId });
+
+  const held =
+    everyone ||
+    (await db.query.enrollments.findFirst({
+      columns: { id: true },
+      where: { AND: [shown, { personId: { in: ids } }] },
+    }));
+
+  return Boolean(held);
+}
+
+/**
  * Whether a deletion that began isn't over. What it takes is spread over other people's messages too, so nobody
  * new is held in those seconds, but whoever the rest of a closed school goes around.
  */
