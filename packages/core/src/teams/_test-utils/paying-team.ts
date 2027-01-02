@@ -1,3 +1,4 @@
+import { type BillCurrency } from "@zoonk/company-prices/bill-currencies";
 import { db, foundRow, tables } from "@zoonk/db";
 import { TEST_AI_PRICE } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
@@ -7,19 +8,26 @@ import { openPeriod } from "../../brands/billing/_utils/period";
 import { TEAMS_PLAN } from "../money/_utils/teams-plan";
 import { makeCompany } from "./teams-world";
 
-const REAIS_PER_DOLLAR = 5;
+/** One for each currency a bill can be in, or a company in it would fail whoever lists every company. */
+const PER_DOLLAR: Record<Exclude<BillCurrency, "usd">, string> = {
+  brl: "5",
+  eur: "1",
+  gbp: "1",
+  mxn: "20",
+};
+
+/** Newer than any other, since every file shares the table of rates. */
+const RATED_ON = new Date("2999-01-01");
 const PERSON_CENTS = { BR: 1900, US: 500 } as const;
 const DAYS_IN = 10;
 const DAYS_LEFT = 20;
 
-/** The rate is newer than any other, since every file shares the table of rates. */
 export async function setMoney(): Promise<void> {
   await db
     .insert(tables.exchangeRates)
-    .values([
-      { currency: "brl", day: new Date("2999-01-01"), rate: String(REAIS_PER_DOLLAR) },
-      { currency: "eur", day: new Date("2999-01-01"), rate: "1" },
-    ])
+    .values(
+      Object.entries(PER_DOLLAR).map(([currency, rate]) => ({ currency, day: RATED_ON, rate })),
+    )
     .onConflictDoNothing();
 }
 

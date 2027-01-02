@@ -268,10 +268,12 @@ export const seeAi = defineTeamsRead({
   }),
   reach: "company",
   run: async ({ actor: { organizationId }, now }) => {
+    const reading = readBillTerms(db, organizationId);
+
     const [[company], ceiling, terms, { months, plans }] = await Promise.all([
       listTeamsBillSettings(db, [organizationId]),
-      readShownCeiling(db, { now, organizationId }),
-      readBillTerms(db, organizationId),
+      readShownCeiling(db, { now, organizationId, terms: reading }),
+      reading,
       readTeamMonths(db, { now, onlyNow: true, organizationIds: [organizationId] }),
     ]);
 

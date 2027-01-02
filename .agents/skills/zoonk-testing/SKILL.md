@@ -45,4 +45,4 @@ Do not write React component unit tests or add tests for `admin`, `evals`, or `b
 
 Use the owning package's scripts and its isolated database ([running tests locally](../../guides/local-tests.md)). Vitest files in one run still share rows; a fresh run does not replace test-owned fixtures. Confirm setup and reset commands target the intended disposable database.
 
-Test only what the assertion needs (a database simulation names its asserted `rules`; use fake timers, not real waits). Keep each Vitest file well under 20 seconds: CI shards by whole file.
+Test only what the assertion needs (a database simulation names its asserted `rules`; use fake timers, not real waits). Keep each Vitest file well under 20 seconds: CI shards by whole file. The files of a shard share one database and any of them can be together, so a test never counts on what no other file does.

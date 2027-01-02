@@ -87,6 +87,7 @@
     "stripe:listen": "node scripts/dev/stripe-listen.mts",
     "test": "node scripts/dev/queue.mts --github vitest.yml turbo test",
     "test:deploy": "vitest run",
+    "test:seconds": "node scripts/e2e/record-test-seconds.mts",
     "test:watch": "turbo test:watch",
     "typecheck": "node scripts/dev/queue.mts pnpm typecheck:now",
     "typecheck:now": "turbo typecheck && tsrs --project scripts/tsconfig.json",

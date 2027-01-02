@@ -7,6 +7,8 @@ import {
   DATABASE_TEST_WORKERS,
   getTestRunEnvironment,
 } from "../../packages/db/src/test-environment.ts";
+import { balancedSequencer } from "../../packages/testing/src/balanced-sequencer.ts";
+import seconds from "./test-seconds.json" with { type: "json" };
 
 /** Tests of code that never reaches the database run without one, so they start in a second. */
 const UNIT_TESTS = [
@@ -91,6 +93,7 @@ export default defineConfig({
       },
       { extends: true, test: { ...DATABASE, include: OWN_MOCKS, name: "own-mocks" } },
     ],
+    sequence: { sequencer: balancedSequencer(seconds) },
     // Tests read and write the real database; on CI two suites share a runner, where a test takes
     // several times as long as it does locally. A test that hangs still fails.
     testTimeout: DATABASE_TEST_TIMEOUT_MS,

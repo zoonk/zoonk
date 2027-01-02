@@ -171,14 +171,17 @@ class PrivateClient extends Client {
   }
 }
 
-export function createDatabasePool(connectionString: string | undefined) {
+export function createDatabasePool(
+  connectionString: string | undefined,
+  { idleMs = IDLE_TIMEOUT_MS }: { idleMs?: number } = {},
+) {
   const building = process.env.NEXT_PHASE === "phase-production-build";
   /** Fluid reuses concurrent connections; bound both socket setup and waiting for a free client. */
   const pool = new Pool({
     Client: PrivateClient,
     connectionString,
     connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
-    idleTimeoutMillis: IDLE_TIMEOUT_MS,
+    idleTimeoutMillis: idleMs,
     max: building ? BUILD_MAX_CONNECTIONS : MAX_CONNECTIONS,
     pipeline: true,
     types: rawTypes,
@@ -190,7 +193,7 @@ export function createDatabasePool(connectionString: string | undefined) {
   // long to stay open. One deadline that only moves later keeps every timer inside the last wait, so
   // no function is paused with a connection still open.
   Object.defineProperty(pool.options, "idleTimeoutMillis", {
-    get: () => Math.max(IDLE_TIMEOUT_MS, warmUntil - performance.now()),
+    get: () => Math.max(idleMs, warmUntil - performance.now()),
   });
 
   const keepWarm = () => {
