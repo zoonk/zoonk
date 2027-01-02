@@ -140,7 +140,7 @@ function getLabelProblems(visual: ExampleMap): string[] {
   const labels = visual.classes.map((item) => normalizeString(item.label));
 
   return [
-    labels.some((label) => label === "") &&
+    labels.includes("") &&
       "A class of the map has no label: give every class the words its legend entry prints.",
     new Set(labels).size !== labels.length &&
       "Two of the map's classes have the same label: each class's label is its own legend entry.",

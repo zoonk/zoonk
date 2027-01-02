@@ -14,7 +14,7 @@ export const PINNED_SANDBOX_TOOLCHAINS = {
     url: "https://storage.googleapis.com/dart-archive/channels/stable/release/latest/VERSION",
     version: "3.14.5",
   },
-  julia: githubRelease({ repository: "JuliaLang/julia", version: "1.13.5" }),
+  julia: githubRelease({ repository: "JuliaLang/julia", version: "1.13.6" }),
   kotlin: githubRelease({ repository: "JetBrains/kotlin", version: "2.5.0" }),
   scala: githubRelease({ repository: "scala/scala3", version: "3.10.1" }),
   swift: githubRelease({ repository: "swiftlang/swift", version: "6.4.4" }),

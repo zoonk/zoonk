@@ -50,7 +50,7 @@ function toExpression(text: string, locale: string): string | null {
   const tokens = [...text.matchAll(NUMBER_TOKEN)].map((match) => match[0]);
   const parsed = tokens.map((token) => readLocalizedNumber({ locale, text: token }));
 
-  if (parsed.some((number) => number === null)) {
+  if (parsed.includes(null)) {
     return null;
   }
 

@@ -87,12 +87,10 @@ export function codeOf(sign: string): number {
 }
 
 function shift(signs: string, distance: number): string[] {
-  return (
-    listCharacters(signs)
-      .map((sign) => String.fromCodePoint(codeOf(sign) + distance))
-      // One Unicode takes apart is another letter with the dot under it.
-      .filter((sign) => LETTER_OR_MARK.test(sign) && sign.normalize("NFC") === sign)
-  );
+  return listCharacters(signs)
+    .map((sign) => String.fromCodePoint(codeOf(sign) + distance))
+    // One Unicode takes apart is another letter with the dot under it.
+    .filter((sign) => LETTER_OR_MARK.test(sign) && sign.normalize("NFC") === sign);
 }
 
 function indicSigns(script: string, letterK: string): string[] {

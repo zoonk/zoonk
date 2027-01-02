@@ -1,19 +1,22 @@
+import { isJsonObject } from "@zoonk/utils/json";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 
 /**
- * A school has no home yet for a program our servers run or for a practice a recording is scored in: both
- * belong to an account today. Those screens leave the lesson, so nobody meets one that can't be done.
+ * A school has no home yet for a program our servers run, which belongs to an account today. That screen leaves
+ * the lesson, so nobody meets one that can't be done.
  */
 export function playsInSchool(step: PlayableLibraryStep): boolean {
-  if (step.kind !== "activity") {
-    return true;
-  }
+  return !(
+    step.kind === "activity" &&
+    step.content.template === "codeRunner" &&
+    isSandboxLanguage(step.content.fields.language)
+  );
+}
 
-  const { content } = step;
-
+/** A talk to somebody, which its student hears again beside an example. Nobody at a school scores one. */
+export function isTalk(step: Pick<PlayableLibraryStep, "kind"> & { content?: unknown }): boolean {
   return (
-    content.template !== "speak" &&
-    !(content.template === "codeRunner" && isSandboxLanguage(content.fields.language))
+    step.kind === "activity" && isJsonObject(step.content) && step.content.template === "speak"
   );
 }

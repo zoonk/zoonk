@@ -227,7 +227,7 @@ export function toStatedExamDays({
 
   const checked = dates.map((day) => checkDay({ day, language, status, text, year }));
 
-  if (checked.some((entry) => entry === null)) {
+  if (checked.includes(null)) {
     return null;
   }
 

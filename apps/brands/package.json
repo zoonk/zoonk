@@ -30,7 +30,7 @@
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.17",
     "lucide-react": "catalog:",
-    "marked": "18.4.4",
+    "marked": "18.4.5",
     "next": "catalog:",
     "next-intl": "catalog:",
     "react": "catalog:",

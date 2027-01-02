@@ -44,7 +44,8 @@ export function RecordingPlayer({
   state,
   time,
   toggle,
-}: {
+  variant,
+}: Pick<React.ComponentProps<typeof Button>, "variant"> & {
   label: string;
   lengthMs: number | null;
   pending?: string;
@@ -63,6 +64,7 @@ export function RecordingPlayer({
         onClick={toggle}
         size="icon-lg"
         type="button"
+        variant={variant}
         {...audioKey}
       >
         {pending ? (
@@ -95,13 +97,15 @@ export function TakePlayer({ playsAfter, take }: { playsAfter?: string | null; t
   const label = useSpeechActionLabel(state, t("Play the recording"));
   const source = useRef<string | null>(null);
 
+  const playUrl = (url: string) => {
+    speak({ onTime: setTime, segments: [{ audioUrl: url, text: null }] });
+  };
+
   const playBoth = useEffectEvent((url: string) => {
-    if (playsAfter !== undefined) {
-      speak({
-        segments: [playsAfter, url].flatMap((audioUrl) =>
-          audioUrl ? [{ audioUrl, text: null }] : [],
-        ),
-      });
+    if (playsAfter) {
+      speak({ onDone: () => playUrl(url), segments: [{ audioUrl: playsAfter, text: null }] });
+    } else if (playsAfter === null) {
+      playUrl(url);
     }
   });
 
@@ -123,12 +127,10 @@ export function TakePlayer({ playsAfter, take }: { playsAfter?: string | null; t
       return;
     }
 
-    if (!source.current) {
-      return;
+    if (source.current) {
+      setTime(null);
+      playUrl(source.current);
     }
-
-    setTime(null);
-    speak({ onTime: setTime, segments: [{ audioUrl: source.current, text: null }] });
   }
 
   return (
@@ -138,6 +140,8 @@ export function TakePlayer({ playsAfter, take }: { playsAfter?: string | null; t
       state={state}
       time={time}
       toggle={toggle}
+      // Beside the screen's own main button, which comes next.
+      variant={playsAfter === undefined ? undefined : "outline"}
     />
   );
 }

@@ -517,7 +517,7 @@ describe("a lesson given to a student", () => {
     expect(JSON.stringify(place)).not.toContain(second?.id);
   });
 
-  it("leaves out what a school has no home for, and still finishes", async () => {
+  it("keeps a talk nobody scores, done once it's given and never asked of whoever can't talk", async () => {
     const { lesson, schoolClass, stepOf } = await setUpLesson([
       "check",
       {
@@ -535,12 +535,44 @@ describe("a lesson given to a student", () => {
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
     const { lesson: shown } = await loadGiven(given);
 
-    expect(shown.steps.map((step) => step.kind)).toStrictEqual(["check"]);
+    expect(shown.steps.map((step) => step.kind)).toStrictEqual(["check", "activity"]);
 
     const { work } = await startAs(schoolClass, given);
     await answerAs(schoolClass, { answer: RIGHT, stepId: stepOf("check").id, workId: work.id });
 
+    const talked = await answerAs(schoolClass, {
+      answer: { kind: "said" },
+      stepId: stepOf("activity").id,
+      workId: work.id,
+    });
+
+    expect(talked).toMatchObject({
+      result: { checked: false, readings: { kind: "speak" } },
+      status: "checked",
+    });
+
+    const { run } = await startAs(schoolClass, given);
+
+    expect(run.answers).toMatchObject([
+      {},
+      { answer: { kind: "said" }, result: { checked: false } },
+    ]);
+
     await expect(finishAs(schoolClass, given, { workId: work.id })).resolves.toMatchObject({
+      finished: { right: 1, waiting: 0, wrong: 0 },
+      status: "finished",
+    });
+
+    const again = await giveLesson(schoolClass, { lessonId: lesson.id });
+    const other = await startAs(schoolClass, again);
+
+    await answerAs(schoolClass, {
+      answer: RIGHT,
+      stepId: stepOf("check").id,
+      workId: other.work.id,
+    });
+
+    await expect(finishAs(schoolClass, again, { workId: other.work.id })).resolves.toMatchObject({
       status: "finished",
     });
   });

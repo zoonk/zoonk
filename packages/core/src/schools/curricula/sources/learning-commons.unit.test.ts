@@ -79,6 +79,24 @@ function readAll() {
   );
 }
 
+/** Whether a row with these words, that its state calls a standard, is offered to teach. */
+async function isOffered(description: string) {
+  const curricula = await Array.fromAsync(
+    readLearningCommons({
+      async *openLines(file) {
+        yield* file === "nodes"
+          ? [
+              ...LINES.nodes,
+              toItemLine({ description, grades: ["1"], identifier: "held", type: "Standard" }),
+            ]
+          : [...LINES.relationships, toChildLine("framework", "held")];
+      },
+    }),
+  );
+
+  return curricula[0]?.items.find(({ id }) => id === "held")?.teachable;
+}
+
 describe(readLearningCommons, () => {
   it("reads the grade from a heading that carries the whole school's, and leaves shared statements be", async () => {
     const [curriculum] = await readAll();
@@ -91,6 +109,25 @@ describe(readLearningCommons, () => {
       ["own", ["2"]],
       ["shared", ["1", "2"]],
     ]);
+  });
+
+  it("never offers what only holds a place in a state's list as a topic to teach", async () => {
+    const held = [
+      "Blank",
+      "*Taxes* Intentionally Blank",
+      "Begins in grades 9–12",
+      "(Begins in grade 4.)",
+      "Not applicable for literature.",
+      "There is not a grade 3 standard for this concept. Please see preceding grades.",
+    ];
+
+    await expect(Promise.all(held.map((text) => isOffered(text)))).resolves.toStrictEqual(
+      held.map(() => false),
+    );
+
+    await expect(
+      isOffered("Not applicable to RL. Explain how claims in a text are supported by reasons."),
+    ).resolves.toBe(true);
   });
 
   it("links to the page a person can read, and keeps the credit its license asks for", async () => {
