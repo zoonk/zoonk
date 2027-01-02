@@ -8,6 +8,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { takeRecords } from "../data/take-records";
 import { seeClass as openClass } from "../day/see-class";
 import { listChildren } from "../families/list-children";
 import { oweTallies } from "../results/owe-tallies";
@@ -125,8 +126,21 @@ describe("how a child learns to write", () => {
       return status;
     };
 
+    // What the office downloads when her family asks for it.
+    const listCopiedWork = async () => {
+      await school.signInAgain();
+
+      const { students } = await ready(
+        takeRecords({ language: "pt", whose: { personId: school.personId(ANITA) } }),
+      );
+
+      const copies = await Array.fromAsync(students);
+      return copies.flatMap(({ years }) => years.flatMap(({ work }) => work));
+    };
+
     await expect(seeAsMother()).resolves.toMatchObject({ data: null, status: "ready" });
     await expect(openAsMother(workId)).resolves.toBe("notFound");
+    await expect(listCopiedWork()).resolves.toStrictEqual([]);
 
     await show(true, [workId, other]);
 
@@ -142,6 +156,7 @@ describe("how a child learns to write", () => {
 
     expect(JSON.stringify(shown)).not.toMatch(/syllabic|silábica/iu);
     await expect(openAsMother(workId)).resolves.toBe("ready");
+    await expect(listCopiedWork()).resolves.toMatchObject([{ files: [expect.any(String)] }]);
     await expect(seeAsMother(BRENO)).resolves.toMatchObject({ status: "notFound" });
     await expect(openAsMother(other)).resolves.toBe("notFound");
 

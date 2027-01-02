@@ -1,4 +1,5 @@
 import "server-only";
+import { type Filter } from "@zoonk/db";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
@@ -8,6 +9,7 @@ import { getFullName } from "../day/shown-name";
 import { numbersSchema } from "../people/person-fields";
 import { yearRulesSchema } from "../places/year-schema";
 import { readWorkText } from "../work/hand-in-task";
+import { EARLY_CHECK } from "../writing/early-writing";
 import { type FamilyMarks, readFamilyMarks } from "./family-marks";
 import { type RecordMark, type RecordResult, type Writers, getWriters } from "./record-writers";
 import { listClosedMarks, toSchoolMarks } from "./school-marks";
@@ -80,7 +82,15 @@ function readBatch(
 
 type Person = Awaited<ReturnType<typeof readBatch>>[number];
 
-function readEnrollments(db: SchoolsDb, ids: readonly string[]) {
+/** How a child writes is its teacher's to look at, until the family is shown that page. */
+const FAMILY_MAY_READ = {
+  OR: [{ sentAt: { isNotNull: true } }, { NOT: { assignment: EARLY_CHECK } }],
+} satisfies Filter<"works">;
+
+function readEnrollments(
+  db: SchoolsDb,
+  { ids, isForFamily }: { ids: readonly string[]; isForFamily: boolean },
+) {
   return db.query.enrollments.findMany({
     orderBy: { startsOn: "desc" },
     where: { personId: { in: [...ids] } },
@@ -102,6 +112,7 @@ function readEnrollments(db: SchoolsDb, ids: readonly string[]) {
       },
       works: {
         orderBy: { startedAt: "asc" },
+        where: isForFamily ? FAMILY_MAY_READ : {},
         with: {
           assignment: {
             columns: { title: true },
@@ -183,21 +194,20 @@ function answersForYear(row: EnrolledRow, enrollments: readonly EnrolledRow[]): 
 
 /** Every year of a few students, the newest first, with the marks whoever takes it may read. */
 async function readYears({
-  asked,
   db,
   enrollments,
+  isForFamily,
   language,
   now,
   school,
 }: {
-  asked: StudentsAsked;
   db: SchoolsDb;
   enrollments: readonly EnrolledRow[];
+  isForFamily: boolean;
   language: string;
   now: Date;
   school: SchoolFacts;
 }): Promise<{ personId: string; year: Year }[]> {
-  const isForFamily = asked.personId !== null;
   const closedMarks = listClosedMarks(enrollments);
   const years: { personId: string; year: Year }[] = [];
 
@@ -224,15 +234,14 @@ async function readYears({
 }
 
 function toRecord({
-  asked,
+  isForFamily,
   person,
   years,
 }: {
-  asked: StudentsAsked;
+  isForFamily: boolean;
   person: Person;
   years: Awaited<ReturnType<typeof readYears>>;
 }): StudentRecord {
-  const isForFamily = asked.personId !== null;
   const ids = new Set([person.id, ...person.merged.map(({ id }) => id)]);
 
   return {
@@ -270,6 +279,7 @@ export async function* readStudents({
   asked: StudentsAsked;
   language: string;
 }): AsyncGenerator<StudentRecord> {
+  const isForFamily = asked.personId !== null;
   const now = new Date();
   let after: string | null = null;
 
@@ -280,14 +290,14 @@ export async function* readStudents({
     const batch = await workInSchool(asked.schoolId, async ({ db, school }) => {
       const people = await readBatch(db, { after: last, asked });
       const ids = people.flatMap(({ id, merged }) => [id, ...merged.map((other) => other.id)]);
-      const enrollments = await readEnrollments(db, ids);
-      const years = await readYears({ asked, db, enrollments, language, now, school });
+      const enrollments = await readEnrollments(db, { ids, isForFamily });
+      const years = await readYears({ db, enrollments, isForFamily, language, now, school });
 
       return {
         next: people.length === BATCH ? (people.at(-1)?.id ?? null) : null,
         // An adult has a page of a school and no years there.
         students: people
-          .map((person) => toRecord({ asked, person, years }))
+          .map((person) => toRecord({ isForFamily, person, years }))
           .filter((student) => student.years.length > 0),
       };
     });
