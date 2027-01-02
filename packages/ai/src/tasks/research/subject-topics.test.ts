@@ -39,14 +39,20 @@ describe(toReadableTopics, () => {
     expect(read.topicHeadings[0]?.firstTopic).toBe(read.topics[0]);
   });
 
-  it("drops a null character written inside a copied word, so the topic is still the notice's", () => {
+  it("drops a control character written inside a copied word, so the topic is still the notice's", () => {
     const read = toReadableTopics({
       matrix: [],
       topicHeadings: [],
-      topics: ["Formulaç\u0000ão e monitoramento de políticas públicas"],
+      topics: [
+        "Formulaç\u0000ão e monitoramento de políticas públicas",
+        "Formulaç\u0003ão e verificação de hipóteses analíticas",
+      ],
     });
 
-    expect(read.topics).toStrictEqual(["Formulação e monitoramento de políticas públicas"]);
+    expect(read.topics).toStrictEqual([
+      "Formulação e monitoramento de políticas públicas",
+      "Formulação e verificação de hipóteses analíticas",
+    ]);
   });
 
   it("keeps an item and its first sub-item apart when they were read as one topic", () => {

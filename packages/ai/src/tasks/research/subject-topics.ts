@@ -29,8 +29,8 @@ const FORMULA_START =
 
 const PRIVATE_GLYPH = /[\uE000-\uF8FF]/gu;
 
-/** Gemini now and then writes one inside a word it copies ("Formulaç\u0000ão"). */
-const NULL_CHARACTER = "\u0000";
+/** Gemini now and then writes one inside a word it copies ("Formulaç\u0003ão"). */
+const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/gu;
 
 /**
  * A PDF's text scatters a formula into letters and a symbol font's private glyphs no learner can
@@ -51,7 +51,7 @@ function toReadableTopic(topic: string): string {
   return topic
     .slice(0, cut)
     .replaceAll(PRIVATE_GLYPH, "")
-    .replaceAll(NULL_CHARACTER, "")
+    .replaceAll(CONTROL_CHARACTER, "")
     .replaceAll(/\s+/gu, " ")
     .replace(/[\s,;:]+$/u, "")
     .trim();

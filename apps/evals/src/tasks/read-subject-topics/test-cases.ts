@@ -539,4 +539,42 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
       subjects: BCB_SUBJECTS,
     },
   },
+  {
+    // The law discipline lists its items under three titles, each numbering from 1 again, and some
+    // items run on for 25 sentences: they were copied whole, cut to the first or given the title.
+    expected: {
+      absent: [
+        "macroeconomia",
+        "comercial e empresarial",
+        "penal: 1",
+        "conceito, principios. caracteristicas",
+        "crime. conceito",
+      ],
+      headings: [
+        "contabilidade de instituicoes financeiras",
+        "supervisao do sistema financeiro nacional",
+        "direito administrativo, comercial, empresarial e penal",
+        "financas",
+      ],
+      minTopics: 185,
+      present: [
+        "6. titulos de credito",
+        "agente escriturador",
+        "cedula de credito bancario",
+        "coacao irresistivel",
+        "crimes falimentares",
+        // One sentence, however many parts its semicolons give it.
+        "instrumentos financeiros: titulos publicos federais; titulos de divida",
+      ],
+    },
+    id: "pt-bcb-2026-disciplines-with-sub-headings",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: BCB_2026_AUDITOR_DOCUMENTS,
+      exam: "Concurso do Banco Central do Brasil, Auditor",
+      subject: BCB_SUBJECTS.findIndex((subject) => subject.name === "Supervisão"),
+      subjects: BCB_SUBJECTS,
+    },
+  },
 ];
