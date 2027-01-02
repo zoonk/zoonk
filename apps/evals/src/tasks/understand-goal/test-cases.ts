@@ -1344,6 +1344,21 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "Aprender música do zero",
     language: "pt",
   }),
+  testCase("it-learn-economics-zero", {
+    expected: { goals: [{ kind: "learn", ownLevel: "none" }], route: "goals" },
+    goal: "Voglio imparare l'economia partendo da zero",
+    language: "it",
+  }),
+  testCase("pt-exam-concurso-zero", {
+    expected: { goals: [{ kind: "exam", ownLevel: "none" }], route: "goals" },
+    goal: "quero passar no concurso do INSS começando do zero",
+    language: "pt",
+  }),
+  testCase("es-learn-advanced-subject-is-not-a-level", {
+    expected: { goals: [{ kind: "learn", noLevel: true }], route: "goals" },
+    goal: "Aprender estadística avanzada",
+    language: "es",
+  }),
   testCase("pt-bounded-question-where-two-conditions-meet", {
     expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
     goal: "Quero aprender a investigar anemia em pacientes com insuficiência cardíaca",
