@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "30aa47f0-cdd9-4f43-b846-0986f004ff75",
+  "prevIds": [
+    "8b4e5d9a-1b90-42e7-8b9e-8cdd0c7c30ce",
+    "d2aa64ab-25e1-4e9a-99a8-a7270867aeb7",
+    "eb883f93-7959-4d87-8372-7e5091bdf38c",
+    "12990195-67c5-42ef-b277-5af717dbbab7",
+    "75146f33-9ba5-4def-946f-293e3d6ca1d6"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "brand_periods",
+        "reserved_micros"
+      ],
+      "writes": [
+        "s|col|public.brand_periods.reserved_micros",
+        "n|col|public.brand_periods.reserved_micros",
+        "e|col|public.brand_periods.reserved_micros"
+      ],
+      "reads": [
+        "n|tbl|public.brand_periods",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"brand_periods\",\"reserved_micros\"]"
+    }
+  ]
+}
