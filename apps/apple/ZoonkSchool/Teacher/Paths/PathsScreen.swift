@@ -13,43 +13,12 @@ struct PathsPage: SchoolPage {
   var screen: some View { PathsScreen(page: self) }
 }
 
-/// What a teacher changed in them, which is saved nowhere until it's given. It counts only while the
-/// school proposes what it did when they began.
-@MainActor
-@Observable
-final class PathsDraft {
-  private var proposed: ProposedPaths?
-  private(set) var paths: ProposedPaths?
-  var isOpen = false
-  private var openID: String?
-
-  /// The row that's open to change.
-  var open: ProposedPath? { paths?.rows.first { $0.id == openID } }
-
-  func take(_ proposed: ProposedPaths?) {
-    guard let proposed, proposed != self.proposed else { return }
-    self.proposed = proposed
-    paths = proposed
-    isOpen = false
-  }
-
-  func open(_ path: ProposedPath) {
-    openID = path.id
-    isOpen = true
-  }
-
-  func change(_ edit: (inout ProposedPaths) -> Void) {
-    if var changed = paths {
-      edit(&changed)
-      paths = changed
-    }
-  }
-}
-
 private struct PathsScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  @State private var draft = PathsDraft()
+  /// One of the students whose path is open to change, whoever else comes to share it.
+  @State private var openKey: String?
+  @State private var isOpen = false
   @State private var giving = OneChange()
   @State private var making = OneChange()
   /// Who got theirs while others wait for what's missing.
@@ -57,12 +26,22 @@ private struct PathsScreen: View {
 
   let page: PathsPage
 
-  private var read: Resource<ProposedPaths> { dependencies.teacher.paths.proposed[page.paths] }
+  private var store: PathsStore { dependencies.teacher.paths }
+  private var read: Resource<ProposedPaths> { store.proposed[page.paths] }
+
+  /// With everything a teacher changed in them.
+  private var paths: ProposedPaths? {
+    read.value.map { (store.changes[page.paths] ?? PathChanges()).shown(in: $0) }
+  }
+
+  private var open: ProposedPath? {
+    paths?.rows.first { path in path.students.contains { path.key(of: $0) == openKey } }
+  }
 
   var body: some View {
     Group {
       switch read.state {
-      case .loaded(let proposed): list(draft.paths ?? proposed)
+      case .loaded: if let paths { list(paths) }
       case .failed, .empty: PageNotRead(read)
       case .idle, .loading: PageLoading()
       }
@@ -70,14 +49,23 @@ private struct PathsScreen: View {
     .barTitleAfterHero(String(localized: PathsPage.title))
     .bottomBar(note: note) { buttons }
     .loads(read)
-    .onChange(of: read.value, initial: true) { draft.take($1) }
+    .task { await store.readPickedAgain(on: page.paths) }
+    .onChange(of: read.value, initial: true) { _, proposed in
+      if let proposed { store.changes[page.paths]?.keep(onlyIn: proposed) }
+      if open == nil { isOpen = false }
+    }
     .task(id: given) {
       guard given != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
       given = nil
     }
-    .looksAgain(while: draft.paths?.isMaking == true) { await read.refresh() }
-    .presentsSheet(isPresented: $draft.isOpen) {
-      if let path = draft.open { EditPathSheet(first: path, draft: draft, paths: page.paths) }
+    .looksAgain(while: paths?.isMaking == true) {
+      await read.refresh()
+      await store.readPickedAgain(on: page.paths)
+    }
+    .presentsSheet(isPresented: $isOpen) {
+      if let open {
+        EditPathSheet(path: open, paths: page.paths, isOpen: $isOpen, openKey: $openKey)
+      }
     }
     .onVisitEnd {
       giving.leave()
@@ -104,23 +92,12 @@ private struct PathsScreen: View {
       } else {
         Section {
           ForEach(paths.rows) { path in
-            Button {
-              draft.open(path)
-            } label: {
-              PathWords(path: path)
+            PathRow(path: path) {
+              openKey = path.id
+              isOpen = true
+            } putBack: {
+              store.changes[page.paths]?.putBack(path)
             }
-            .tint(.primary)
-            .accessibilityLabel(
-              Text(
-                "Change \(path.goal.name)", tableName: "Paths",
-                comment:
-                  "[button] Opens a learning path to change it. The variable is the skill it's for."
-              )
-            )
-            .accessibilityValue(
-              Text(
-                verbatim: (path.students.map(\.name.full) + path.stops.map { ShownStop($0).words })
-                  .joined(separator: ", ")))
           }
         }
       }
@@ -130,7 +107,7 @@ private struct PathsScreen: View {
   // MARK: The buttons
 
   @ViewBuilder private var buttons: some View {
-    switch draft.paths?.next {
+    switch paths?.next {
     case .give(let students):
       BusyButton(isBusy: giving.running != nil, action: give) {
         Text(
@@ -139,10 +116,13 @@ private struct PathsScreen: View {
       }
       .buttonStyle(.mainAction)
     case .make(let count, let ready):
-      // It says it's only for the ones that have everything.
       if ready > 0 {
         BusyButton(isBusy: giving.running != nil, action: give) {
-          giveReady(ready)
+          Text(
+            "Give what’s ready to \(ready) students", tableName: "Paths",
+            comment:
+              "[button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later."
+          )
         }
         .buttonStyle(.outline)
       }
@@ -157,29 +137,15 @@ private struct PathsScreen: View {
     }
   }
 
-  private func giveReady(_ count: Int) -> Text {
-    count == 1
-      ? Text(
-        "Give the one that’s ready", tableName: "Paths",
-        comment:
-          "[button] Gives the learning path that has all of its activities, and leaves the others for later."
-      )
-      : Text(
-        "Give the \(count) that are ready", tableName: "Paths",
-        comment:
-          "[button] Gives the learning paths that have all of their activities, and leaves the others for later."
-      )
-  }
-
   private func give() {
-    guard let paths = draft.paths, !paths.ready.isEmpty else { return }
-    let (store, classID, ready) = (dependencies.teacher.paths, page.paths.classID, paths.ready)
+    guard let paths, !paths.ready.isEmpty else { return }
+    let (store, classID, ready) = (store, page.paths.classID, paths.ready)
     given = nil
 
     giving.run("give", ready) { key in
       await store.give(ready, in: classID, key: key)
     } then: { given in
-      if ready.count == paths.rows.count {
+      if ready.count == paths.going.count {
         router.goBack(saying: Self.words(given))
       } else {
         self.given = given
@@ -188,9 +154,9 @@ private struct PathsScreen: View {
   }
 
   private func make() {
-    guard let missing = draft.paths?.missing, !missing.isEmpty else { return }
-    let store = dependencies.teacher.paths
-    making.run("make", missing) { _ in await store.make(missing) }
+    guard let missing = paths?.missing, !missing.isEmpty else { return }
+    let (store, page) = (store, page.paths)
+    making.run("make", missing) { _ in await store.make(missing, on: page) }
   }
 
   // MARK: What happened
@@ -201,7 +167,7 @@ private struct PathsScreen: View {
     }
     if making.problem != nil { return BarNote(PathProblem.notSaved) }
     if let given { return BarNote(Self.words(given), tone: .status, reports: nil) }
-    guard let paths = draft.paths, !paths.rows.isEmpty else { return nil }
+    guard let paths, !paths.going.isEmpty else { return nil }
 
     if paths.needsPlan {
       return BarNote(
@@ -232,28 +198,78 @@ private struct PathsScreen: View {
   }
 }
 
-/// Students who would do the same things, and what they'd do.
-private struct PathWords: View {
+/// Students who would do the same things, and what they'd do. A press opens it to change. Whoever is left out
+/// keeps their place, faint, with the button that puts them back.
+private struct PathRow: View {
+  /// As the cover that opens this page names them.
+  private static let mostNamed = 3
+
   let path: ProposedPath
+  let open: () -> Void
+  let putBack: () -> Void
+
+  private var names: String { StudentNames.words(path.students.map(\.name.short)) }
+  private var stops: [ShownStop] { path.stops.map(ShownStop.init) }
+  private var saysStops: Text { Text(verbatim: stops.map(\.words).joined(separator: ", ")) }
 
   var body: some View {
+    if path.isLeftOut {
+      words {
+        Button(action: putBack) { Text("Undo", tableName: "Paths") }
+          .buttonStyle(.outline)
+          .accessibilityLabel(
+            Text(verbatim: "\(String(localized: "Undo", table: "Paths")), \(names)"))
+      }
+    } else {
+      Button(action: open) { words { DisclosureChevron() } }
+        .tint(.primary)
+        .accessibilityLabel(
+          Text(
+            "Change \(path.goal.name) for \(names)", tableName: "Paths",
+            comment:
+              "[button] Opens the learning path of some students to change it. The first variable is the skill it's for, and the second their names."
+          )
+        )
+        .accessibilityValue(saysStops)
+    }
+  }
+
+  private func words(@ViewBuilder end: () -> some View) -> some View {
     VStack(alignment: .leading, spacing: 14) {
-      HStack(spacing: 12) {
+      MarkedRow(alignment: .center, stackedSpacing: 12) {
         FaceStack(
           people: path.students.map { FacePerson(id: $0.personID, initials: $0.name.initials) },
-          most: 6, size: 36, countsRest: true)
-        Spacer(minLength: 0)
+          most: Self.mostNamed, size: 36
+        )
+        .isFaint(path.isLeftOut)
+      } content: {
+        Text(
+          verbatim: StudentNames.words(path.students.map(\.name.short), most: Self.mostNamed)
+        )
+        .typeStyle(.body)
+      } end: {
+        end()
       }
-      .disclosureChevron()
       Text(withSigns: path.goal.name)
         .typeStyle(.rowTitle)
         .wholeWords(path.goal.name, in: .rowTitle)
-        .multilineTextAlignment(.leading)
-      StopChain(stops: path.stops.map(ShownStop.init))
+      StopChain(stops: stops)
+        .isFaint(path.isLeftOut)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(saysStops)
     }
+    .multilineTextAlignment(.leading)
+    .foregroundStyle(path.isLeftOut ? .mutedForeground : Color(.foreground))
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, 8)
     .contentShape(.rect)
+  }
+}
+
+extension View {
+  /// What isn't going to be given, still there to be put back.
+  fileprivate func isFaint(_ isFaint: Bool) -> some View {
+    opacity(isFaint ? 0.4 : 1).grayscale(isFaint ? 1 : 0)
   }
 }
 

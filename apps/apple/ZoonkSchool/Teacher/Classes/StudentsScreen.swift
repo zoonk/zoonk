@@ -189,7 +189,7 @@ private struct StudentsCover: View {
     let who = students(covers.needAHand)
 
     return SchoolCover(
-      faces(who), title: names(who.map(\.name.short), most: Self.mostNamed.needs),
+      faces(who), title: StudentNames.words(who.map(\.name.short), most: Self.mostNamed.needs),
       line: String(
         localized: "Need a hand with \(needs.count) skills", table: "Paths",
         comment: "Under the names of some students of a class: how many skills they need help with."
@@ -215,7 +215,7 @@ private struct StudentsCover: View {
     let stuck = students(one.group.personIds)
 
     return SchoolCover(
-      faces(stuck), title: names(stuck.map(\.name.short), most: Self.mostNamed.stuck),
+      faces(stuck), title: StudentNames.words(stuck.map(\.name.short), most: Self.mostNamed.stuck),
       line: String(
         localized: "Stuck on: \(one.skill)", table: "Teacher",
         comment: "What some students of a class can't do yet. The variable is the skill's name."),
@@ -229,18 +229,6 @@ private struct StudentsCover: View {
       one.group.choice.map { choice in
         { router.show(sheet: StuckAnswerPage(choice: choice)) }
       })
-  }
-
-  private func names(_ all: [String], most: Int) -> String {
-    let more = all.count - most
-    let rest =
-      more > 0
-      ? [
-        String(
-          localized: "\(more) others", table: "Teacher",
-          comment: "Ends a list of a few names, such as “Isaac, Kira and 2 others”.")
-      ] : []
-    return (all.prefix(most) + rest).formatted(.list(type: .and).locale(.appLanguage))
   }
 
   /// Opens what helps a mistake several made. It gives nothing by itself.

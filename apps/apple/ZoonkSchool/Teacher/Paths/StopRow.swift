@@ -73,32 +73,82 @@ struct StopButton: View {
   }
 }
 
-/// A picture, a name and a line, and what can be done with it at the end.
-struct StopWords: View {
+private let stopInset: CGFloat = 6
+
+/// An activity in a list: its picture, its name and a line about it. Large words get the whole width, under
+/// the picture, and `button` stays at the row's end.
+struct StopWords<Mark: View>: View {
   let stop: ShownStop
   let line: String
+  /// What's over its end with large words, which the picture's line leaves the room for.
+  let button: StopButton?
+  @ViewBuilder let mark: Mark
 
   @Environment(\.stacksContent) private var isStacked
 
   var body: some View {
-    let layout =
-      isStacked
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-      : AnyLayout(HStackLayout(spacing: 18))
-
-    layout {
-      StopPicture(stop: stop, side: 52)
-      VStack(alignment: .leading, spacing: 2) {
-        Text(withSigns: stop.title)
-          .typeStyle(.rowTitle)
-          .wholeWords(stop.title, in: .rowTitle)
-          .foregroundStyle(Color(.foreground))
-        Text(verbatim: line).typeStyle(.meta).foregroundStyle(.mutedForeground)
+    Group {
+      if isStacked {
+        VStack(alignment: .leading, spacing: 14) {
+          HStack(spacing: 18) {
+            picture
+            mark
+            Spacer(minLength: 0)
+            button.hidden()
+          }
+          words
+        }
+      } else {
+        HStack(spacing: 8) {
+          HStack(spacing: 18) {
+            picture
+            words
+          }
+          mark
+        }
       }
-      .multilineTextAlignment(.leading)
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(.vertical, 6)
+    .padding(.vertical, stopInset)
+  }
+
+  private var picture: some View { StopPicture(stop: stop, side: 52) }
+
+  private var words: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(withSigns: stop.title)
+        .typeStyle(.rowTitle)
+        .wholeWords(stop.title, in: .rowTitle)
+        .foregroundStyle(Color(.foreground))
+      Text(verbatim: line).typeStyle(.meta).foregroundStyle(.mutedForeground)
+    }
+    .multilineTextAlignment(.leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+extension View {
+  /// That activity beside what can be done with it here.
+  func beside(_ button: StopButton?) -> some View { modifier(BesideStop(button: button)) }
+}
+
+private struct BesideStop: ViewModifier {
+  let button: StopButton?
+
+  @Environment(\.stacksContent) private var isStacked
+
+  func body(content: Content) -> some View {
+    let shown = content.frame(maxWidth: .infinity, alignment: .leading)
+
+    if isStacked {
+      shown.overlay(alignment: .topTrailing) {
+        button.padding(.top, stopInset)
+      }
+    } else {
+      HStack(spacing: 12) {
+        shown
+        button
+      }
+    }
   }
 }
 
@@ -116,30 +166,26 @@ struct StopRow: View {
   let button: StopButton?
 
   var body: some View {
-    HStack(spacing: 12) {
-      shown.frame(maxWidth: .infinity, alignment: .leading)
-      button
-    }
+    shown.beside(button)
 
     if isOpen {
-      StopQuestions(
+      PracticeQuestions(
         read: dependencies.teacher.paths.questions[
           .init(classSubjectID: classSubjectID, questionIDs: stop.questionIDs)])
     }
   }
 
   @ViewBuilder private var shown: some View {
-    let words = StopWords(stop: ShownStop(stop), line: StopLine.words(of: stop))
-
     if stop.state == .ready, let lesson = stop.lessonID {
-      Link(destination: page(of: lesson)) { opening(words) { OutsideMark() } }
+      Link(destination: page(of: lesson)) { words { opens(OutsideMark()) } }
         .buttonStyle(.press)
     } else if stop.state == .ready {
       Button {
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { isOpen.toggle() }
       } label: {
-        opening(words) {
-          Image(systemName: "chevron.forward").rotationEffect(.degrees(isOpen ? 90 : 0))
+        words {
+          opens(
+            Image(systemName: "chevron.forward").rotationEffect(.degrees(isOpen ? 90 : 0)))
         }
       }
       .buttonStyle(.press)
@@ -149,58 +195,26 @@ struct StopRow: View {
           : Text(
             "Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
     } else {
-      words.accessibilityElement(children: .combine)
+      words { EmptyView() }.accessibilityElement(children: .combine)
     }
   }
 
-  private func opening(_ words: StopWords, @ViewBuilder mark: () -> some View) -> some View {
-    HStack(spacing: 8) {
-      words
-      mark()
-        .typeStyle(.meta.weight(.semibold))
-        .foregroundStyle(.mutedForeground)
-        .accessibilityHidden(true)
-    }
+  private func words(@ViewBuilder mark: () -> some View) -> some View {
+    StopWords(
+      stop: ShownStop(stop), line: StopLine.words(of: stop), button: button, mark: mark
+    )
     .contentShape(.rect)
+  }
+
+  private func opens(_ mark: some View) -> some View {
+    mark
+      .typeStyle(.meta.weight(.semibold))
+      .foregroundStyle(.mutedForeground)
+      .accessibilityHidden(true)
   }
 
   private func page(of lesson: String) -> URL {
     WebAddress.school(
       "classes/\(paths.classID)/show/\(lesson)", query: ["path": "1", "subject": classSubjectID])
-  }
-}
-
-/// What a practice asks.
-private struct StopQuestions: View {
-  let read: Resource<[StopQuestion]>
-
-  var body: some View {
-    Group {
-      switch read.state {
-      case .loaded(let questions):
-        VStack(alignment: .leading, spacing: 20) {
-          ForEach(Array(questions.enumerated()), id: \.element.id) { index, question in
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-              Text(index + 1, format: .number)
-                .typeStyle(.data)
-                .foregroundStyle(.mutedForeground)
-                .accessibilityHidden(true)
-              VStack(alignment: .leading, spacing: 6) {
-                Text(withSigns: question.text).typeStyle(.reading)
-                ForEach(question.options, id: \.self) {
-                  Text(withSigns: $0).typeStyle(.meta).foregroundStyle(.mutedForeground)
-                }
-              }
-            }
-            .accessibilityElement(children: .combine)
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 8)
-      case .failed, .empty: PartNotRead(read: read)
-      case .idle, .loading: ProgressView().frame(maxWidth: .infinity, minHeight: 96)
-      }
-    }
-    .loads(read, refreshable: false)
   }
 }

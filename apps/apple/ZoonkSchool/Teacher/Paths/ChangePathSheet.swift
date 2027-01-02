@@ -6,15 +6,16 @@ struct PathToChange: Identifiable {
   let path: StudentWork.Path
   let classID: String
   let personID: String
-  let skillID: String
+  /// Nil is what the path is for.
+  var skillID: String?
 
-  var id: String { "\(path.id):\(skillID)" }
+  var id: String { "\(path.id):\(skillID ?? "")" }
 
   init(_ path: StudentWork.Path, classID: String, personID: String, skillID: String? = nil) {
     self.path = path
     self.classID = classID
     self.personID = personID
-    self.skillID = skillID ?? path.goal.id
+    self.skillID = skillID
   }
 }
 
@@ -32,15 +33,21 @@ struct ChangePathSheet: View {
     dependencies.teacher.paths.work[changing.personID]
   }
 
-  /// As it is now, and as it was when its last activity was just taken out.
-  private var path: StudentWork.Path {
-    work.value?.paths.first { $0.id == changing.path.id } ?? changing.path
+  /// As it is now, or the one they're on by now in its place. Nil once its last activity was taken out.
+  private var now: StudentWork.Path? {
+    let paths = work.value?.paths ?? []
+    return paths.first { $0.id == changing.path.id }
+      ?? paths.first {
+        $0.classSubjectID == changing.path.classSubjectID && $0.mayChange && !$0.isFinished
+      }
   }
+
+  private var path: StudentWork.Path { now ?? changing.path }
 
   private var found: PathsFor {
     PathsFor(
       classID: changing.classID, classSubjectID: path.classSubjectID,
-      personIDs: [changing.personID], skillID: changing.skillID)
+      personIDs: [changing.personID], skillID: changing.skillID ?? path.goal.id)
   }
 
   var body: some View {
@@ -50,17 +57,18 @@ struct ChangePathSheet: View {
     DetailsSheet(title: Text(withSigns: path.goal.name)) {
       Section {
         ForEach(path.stops) { stop in
-          HStack(spacing: 12) {
-            StopWords(
-              stop: ShownStop(stop), line: stop.isDone ? StopLine.done : stop.kind.words
-            )
-            .accessibilityElement(children: .combine)
-            if !stop.isOpened {
-              StopButton(
-                does: .takeOut, title: stop.title, isBusy: change.running == stop.id
-              ) { takeOut(stop) }
+          let button =
+            stop.isOpened
+            ? nil
+            : StopButton(does: .takeOut, title: stop.title, isBusy: change.running == stop.id) {
+              takeOut(stop)
             }
-          }
+          StopWords(
+            stop: ShownStop(stop), line: stop.isDone ? StopLine.done : stop.kind.words,
+            button: button
+          ) { EmptyView() }
+          .accessibilityElement(children: .combine)
+          .beside(button)
         }
         if let failure { failure }
       }
@@ -68,9 +76,7 @@ struct ChangePathSheet: View {
       if path.stops.count < ProposedPath.mostStops { additions(to: path, read) }
     }
     .loads(read, work, refreshable: false)
-    .onChange(of: work.value?.paths.contains { $0.id == changing.path.id }) { _, isThere in
-      if isThere == false { dismiss() }
-    }
+    .onChange(of: now == nil) { _, isGone in if isGone, work.value != nil { dismiss() } }
     .onDisappear { change.leave() }
   }
 
@@ -114,11 +120,15 @@ struct ChangePathSheet: View {
     guard let last = path.stops.last else { return }
     let store = dependencies.teacher.paths
     wasOpened = false
-    change.run(stop.id, [last.id, stop.id]) { await store.add(stop, after: last.id, key: $0) }
+    change.run(stop.id, [AnyHashable(last.id), AnyHashable(stop)]) {
+      await store.add(stop, after: last.id, key: $0)
+    }
   }
 
   private var failure: FailureLine? {
     if let problem = change.problem {
+      // The path was read again, and shows what it is by itself.
+      if problem.reason == "notThere" { return nil }
       return FailureLine(
         message: PathProblem.words(problem), reports: problem == .failed ? .line : nil)
     }

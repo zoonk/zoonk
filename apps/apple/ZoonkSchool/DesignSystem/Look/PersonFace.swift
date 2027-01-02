@@ -127,23 +127,12 @@ struct FaceStack: View {
   let people: [FacePerson]
   var most = 3
   let size: CGFloat
-  /// How many more there are, where nothing beside them says it.
-  var countsRest = false
 
   var body: some View {
     // Any more and a face covers the last letter of the one before it.
     HStack(spacing: -size * 0.2) {
       ForEach(people.prefix(most)) { person in
         PersonFace(person: person, size: size)
-          .background { Circle().fill(Color(.background)).padding(-2) }
-      }
-      if countsRest, people.count > most {
-        Text(people.count - most, format: .number.sign(strategy: .always()))
-          .typeStyle(TypeStyle(size: size * 0.3, relativeTo: .body, weight: .medium))
-          .dynamicTypeSize(.large)
-          .foregroundStyle(.mutedForeground)
-          .frame(width: size, height: size)
-          .background(Color.muted, in: .circle)
           .background { Circle().fill(Color(.background)).padding(-2) }
       }
     }
