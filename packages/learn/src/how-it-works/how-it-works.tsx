@@ -1,7 +1,7 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { ProgressRing } from "../_components/progress-ring";
 import { StatusRegion } from "../_components/status-region";
 import { StepDots } from "../_components/step-dots";
@@ -18,7 +18,11 @@ import {
   OnboardingTitle,
 } from "../onboarding/onboarding-frame";
 import { BeatPicture, type StoryFacts } from "./beat-picture";
+import { useBeatWords } from "./beats";
 import { type Story } from "./use-story";
+
+/** As tall as the Trickster it faces. */
+const DUELIST = "[--buddy-height:10.5em]";
 
 /** What the learner waits for while the story is told: lesson 1, or their plan. */
 export type StoryWait = {
@@ -70,15 +74,10 @@ function WaitLine({
   );
 }
 
-/** A screen too short for both lines starts on the drawing, and shows the answer once it's pressed for. */
-function bringIntoView(part: HTMLElement | null) {
-  part?.scrollIntoView({ block: "nearest" });
-}
-
 /**
- * How a plan works: one moment of studying a screen, as it usually goes and then, on the learner's
- * press, as it goes here. Nothing asks them anything or moves on by itself. Told over a wait, what
- * they wait for takes the main button once it's ready.
+ * What a plan comes with, one thing a screen: a drawing, what the learner gets and a line on what it
+ * means. Nothing asks them anything or moves on by itself. Told over a wait, what they wait for takes
+ * the main button once it's ready.
  */
 export function HowItWorks({
   facts,
@@ -92,7 +91,14 @@ export function HowItWorks({
   const t = useExtracted();
   const buddy = useOnboardingBuddy();
   const pressGuard = usePressGuard(wait?.action ? "ready" : "waiting", { arrives: true });
-  const { beat, isOver, press, turned } = story;
+  const [hasPressed, setHasPressed] = useState(false);
+  const { beat, isOver } = story;
+  const { text, title } = useBeatWords()[beat];
+
+  const press = () => {
+    setHasPressed(true);
+    story.press();
+  };
 
   return (
     <OnboardingColumn
@@ -126,44 +132,26 @@ export function HowItWorks({
       {wait && <WaitLine wait={wait} />}
 
       <div className="flex flex-col items-center gap-3">
-        <button
-          aria-hidden="true"
-          className="w-full cursor-default"
-          onClick={turned ? undefined : press}
-          ref={turned ? undefined : bringIntoView}
-          style={{ scrollMarginTop: "7rem" }}
-          tabIndex={-1}
-          type="button"
-        >
-          <BeatPicture
-            beat={beat.key}
-            buddy={{
-              asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
-              awake: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
-            }}
-            facts={facts}
-            key={beat.key}
-            turned={turned}
-          />
-        </button>
-        <StepDots className="w-16" current={story.index} total={story.count} />
+        <BeatPicture
+          arrives={hasPressed}
+          beat={beat}
+          buddy={{
+            body: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
+            face: <BuddyArt buddy={buddy} className="h-auto w-full" view="face" />,
+            ink: <BuddyArt buddy={buddy} className={DUELIST} expression="happy" fit="ink" />,
+          }}
+          facts={facts}
+          key={beat}
+        />
+        <StepDots className="w-32" current={story.index} total={story.count} />
       </div>
 
-      <OnboardingTitle className="flex flex-col gap-1.5 text-balance">
-        <span className={cn("transition-colors", turned && "text-muted-foreground")}>
-          {beat.usual}
-        </span>{" "}
-        <span
-          aria-hidden={turned ? undefined : true}
-          className={cn(!turned && "invisible")}
-          ref={turned ? bringIntoView : undefined}
-          style={{ scrollMarginBottom: "10rem" }}
-        >
-          {beat.here}
-        </span>
-      </OnboardingTitle>
+      <div className="flex flex-col gap-2">
+        <OnboardingTitle className="text-balance">{title}</OnboardingTitle>
+        <p className="text-muted-foreground text-base text-pretty">{text}</p>
+      </div>
 
-      <StatusRegion className="sr-only">{turned && beat.here}</StatusRegion>
+      <StatusRegion className="sr-only">{hasPressed && `${title}. ${text}`}</StatusRegion>
     </OnboardingColumn>
   );
 }

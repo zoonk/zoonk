@@ -26,32 +26,12 @@ const SPOTS = [
   { inset: 2.8, side: "left", tilt: 3, top: 16.1 },
 ] as const;
 
-/** Where a subject's row stands in the list the heap turns into (`WorthList`), in the heap's `em`. */
-const ROW = { height: 2.75, left: 0.4, top: 1.6 } as const;
-
 const NO_NAMES: readonly string[] = [];
 
 const PILL = cn(LOOSE_CARD, "absolute flex items-center justify-center rounded-full");
 
-/** The way from a spot to a row; from the right, a pill of any length lands on its left edge. */
-function toRow({ inset, side, top }: (typeof SPOTS)[number], row: number): string {
-  const across =
-    side === "left" ? `${ROW.left - inset}em` : `calc(100% + ${ROW.left + inset - PILE.width}em)`;
-
-  return `${across} ${ROW.top + row * ROW.height - top}em`;
-}
-
-/**
- * Everything an exam covers, in a heap: its subjects where they're known, among ones nobody can read.
- * `sorted` sends each subject to its row, in that order.
- */
-export function SubjectPile({
-  sorted = NO_NAMES,
-  subjects = NO_NAMES,
-}: {
-  sorted?: readonly string[];
-  subjects?: readonly string[];
-}) {
+/** Everything an exam covers, in a heap: its subjects where they're known, among ones nobody can read. */
+export function SubjectPile({ subjects = NO_NAMES }: { subjects?: readonly string[] }) {
   return (
     <div className="relative" style={{ height: `${PILE.height}em`, width: `${PILE.width}em` }}>
       {UNREAD_SPOTS.map(({ left, tilt, top, width }) => (
@@ -65,20 +45,17 @@ export function SubjectPile({
       ))}
       {SPOTS.map((spot, index) => {
         const subject = subjects[index];
-        const row = subject ? sorted.indexOf(subject) : -1;
-        const isSorted = row >= 0;
 
         return (
           <span
-            className={cn(PILL, "duration-settle h-11 px-4 transition-[translate,rotate] ease-out")}
+            className={cn(PILL, "h-11 px-4")}
             key={spot.top}
             style={{
               [spot.side]: `${spot.inset}em`,
               maxWidth: "15.5em",
               minWidth: "7em",
-              rotate: `${isSorted ? 0 : spot.tilt}deg`,
+              rotate: `${spot.tilt}deg`,
               top: `${spot.top}em`,
-              translate: isSorted ? toRow(spot, row) : undefined,
             }}
           >
             {subject ? (

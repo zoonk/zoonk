@@ -129,11 +129,11 @@ function ShownPlan({
 }
 
 type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
-type PlanRevealExam = Pick<OnboardingView, "examSubjects" | "examWorth">;
+type PlanRevealExam = Pick<OnboardingView, "examWorth">;
 
 /** Null for a later goal: whoever has a plan already knows how one works. */
 function getStoryFacts({
-  exam: { examSubjects, examWorth },
+  exam: { examWorth },
   firstLesson,
   guide,
 }: {
@@ -145,7 +145,6 @@ function getStoryFacts({
     ? {
         // The run names the lesson after this guide was read.
         firstLesson: firstLesson?.title ?? guide.lesson.title,
-        subjects: examSubjects.map(({ name, shortName }) => shortName ?? name),
         worth: examWorth,
       }
     : null;
@@ -174,7 +173,7 @@ export function PlanReveal({
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
   /** Whom the plan's lessons are written for; the plan is read again when it changes. */
   builtAudience?: string;
-  /** What the exam covers, for the story of how the plan works; empty lists for any other goal. */
+  /** What the exam's subjects count, for the story of how the plan works; empty for any other goal. */
   exam: PlanRevealExam;
   firstLesson: GenerationFirstLesson | null;
   goal: PlanRevealGoal;

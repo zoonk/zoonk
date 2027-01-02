@@ -3590,63 +3590,6 @@ msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Obtener en Google Play"
 
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.RJbZ3k"
-msgid "Planner"
-msgstr "Planificador"
-
-#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.R-J5ox"
-msgid "Review"
-msgstr "Repaso"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.HGwS9Z"
-msgid "Quizzes"
-msgstr "Cuestionarios"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.7RUgr5"
-msgid "AI chat"
-msgstr "Chat con IA"
-
-#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.GsBRWL"
-msgid "Languages"
-msgstr "Idiomas"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.CV-trd"
-msgid "Essays"
-msgstr "Redacción"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.
-#. The page's name, as people search for it: full practice exams timed like the real one.
-#: src/components/marketing/cost-section.tsx
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.zP4GPk"
-msgid "Mock exams"
-msgstr "Simulacros de examen"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.
-#: src/components/marketing/cost-section.tsx
-#: src/components/marketing/marketing-names.ts
-msgctxt "marketing.Z9Sg5E"
-msgid "Mind maps"
-msgstr "Mapas mentales"
-
-#. Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.
-#: src/components/marketing/cost-section.tsx
-msgctxt "marketing.h2vipu"
-msgid "Code"
-msgstr "Código"
-
 #. Over a drawing of nine study apps in a phone folder, and one app that does what all of them do. <em> marks the part on its own line.
 #: src/components/marketing/cost-section.tsx
 msgctxt "marketing.M2NNXJ"
@@ -4180,6 +4123,11 @@ msgid "A whole lesson or chapter on one page"
 msgstr "Una lección o capítulo completo en una página"
 
 #: src/components/marketing/marketing-names.ts
+msgctxt "marketing.Z9Sg5E"
+msgid "Mind maps"
+msgstr "Mapas mentales"
+
+#: src/components/marketing/marketing-names.ts
 msgctxt "marketing.k8P63a"
 msgid "Every miss comes back until you get it right"
 msgstr "Cada error vuelve hasta que lo corriges"
@@ -4193,6 +4141,12 @@ msgstr "Repaso de errores"
 msgctxt "marketing.f70WqJ"
 msgid "The real exam’s sections and clock"
 msgstr "Las secciones y el cronómetro del examen real"
+
+#. The page's name, as people search for it: full practice exams timed like the real one.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.zP4GPk"
+msgid "Mock exams"
+msgstr "Simulacros de examen"
 
 #. The one line under Personal page in menus and cards: what somebody's own page shows other people.
 #: src/components/marketing/marketing-names.ts

@@ -166,8 +166,17 @@ struct ExamOrderSection: View {
   }
 
   private var title: Text {
-    let usual = Text(PlanBeat.order.usual).foregroundStyle(.mutedForeground)
-    return Text("\(usual)\n\(Text(PlanBeat.order.here))")
+    let usual = Text(
+      "There’s too much to study.", tableName: "Courses",
+      comment:
+        "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
+    ).foregroundStyle(.mutedForeground)
+    let here = Text(
+      "Start with what counts most.", tableName: "Courses",
+      comment:
+        "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+    )
+    return Text("\(usual)\n\(here)")
   }
 }
 

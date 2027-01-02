@@ -132,7 +132,6 @@ extension GoalOnboarding {
 
     return PlanStoryFacts(
       firstLesson: firstLesson?.title ?? guide.lesson.title,
-      subjects: examSubjects.map { $0.shortName ?? $0.name },
       worth: examWorth.map(ExamPage.SubjectWorth.init))
   }
 }

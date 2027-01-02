@@ -41,17 +41,14 @@ private class WorthRow(
 )
 
 /** The subjects with a row of their own. A longer list ends on how many more there are, so none seems left out. */
-internal fun List<ExamSubjectWorth>.withRows() = take(if (size > SHOWN) SHOWN - 1 else SHOWN)
+private fun List<ExamSubjectWorth>.withRows() = take(if (size > SHOWN) SHOWN - 1 else SHOWN)
 
 /**
  * An exam's subjects by what they count, the first one where a plan starts; only lines while it isn't known. In a drawing
  * it keeps the drawing's size; on a page it grows with the learner's text.
  */
 @Composable
-fun WorthList(
-    worth: List<ExamSubjectWorth>,
-    fillAfterMillis: Int = 0,
-) {
+fun WorthList(worth: List<ExamSubjectWorth>) {
     val rows =
         if (worth.isEmpty()) {
             UNREAD.map { (share, line) -> WorthRow(name = null, questions = null, share, line) }
@@ -74,7 +71,6 @@ fun WorthList(
                     } else {
                         0f
                     },
-                fillAfterMillis,
             )
         }
         if (more > 0) {
@@ -93,10 +89,9 @@ private fun WorthRow(
     row: WorthRow,
     next: Boolean,
     share: Float,
-    fillAfterMillis: Int,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val fill by rememberArrival(ZoonkMotion.FILL_MILLIS, ZoonkMotion.EaseOut, fillAfterMillis)
+    val fill by rememberArrival(ZoonkMotion.FILL_MILLIS, ZoonkMotion.EaseOut)
     Column(
         Modifier
             .fillMaxWidth()

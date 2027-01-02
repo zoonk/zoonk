@@ -265,16 +265,16 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   expect(connections).toBeGreaterThan(opened);
 });
 
-/** Presses until it turns, since a press made just as lesson 1 arrives is ignored. */
-async function turnFirstDrawing(page: Page) {
-  const answer = page.getByRole("heading", { level: 1, name: "Start here." });
+/** Presses until it opens, since a press made just as lesson 1 arrives is ignored. */
+async function openNext(page: Page, title: string) {
+  const next = page.getByRole("heading", { level: 1, name: title });
 
   await expect(async () => {
-    if (!(await answer.isVisible())) {
+    if (!(await next.isVisible())) {
       await page.getByRole("button", { exact: true, name: "Next" }).click({ timeout: 1000 });
     }
 
-    await expect(answer).toBeVisible({ timeout: 1000 });
+    await expect(next).toBeVisible({ timeout: 1000 });
   }).toPass();
 }
 
@@ -289,7 +289,7 @@ test("the wait for lesson 1 tells how the plan works, a learner can skip it and 
   });
 
   await page.goto(`/start/${goal.id}`);
-  await turnFirstDrawing(page);
+  await openNext(page, "Learn by doing");
 
   await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
@@ -301,7 +301,7 @@ test("the wait for lesson 1 tells how the plan works, a learner can skip it and 
 
   await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
-  await turnFirstDrawing(page);
+  await openNext(page, "Learn by doing");
 
   await start.click();
 

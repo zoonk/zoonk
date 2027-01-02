@@ -6,41 +6,39 @@ import { parseJsonOrNull } from "@zoonk/utils/json";
 import { useState } from "react";
 import { z } from "zod";
 import { tabStorage } from "../_utils/device-storage";
-import { useLearnAnalytics } from "../learn-context";
-import { BEATS, type Beat, useBeatWords } from "./beats";
+import { useLearnAdapters } from "../learn-context";
+import { BEATS, type BeatKey } from "./beats";
 
 const placeSchema = z.object({
   beat: z.int().nonnegative(),
   /** `new` until the learner presses something in it, `told` once they reach its end. */
   state: z.enum(["new", "open", "skipped", "told"]),
-  turned: z.boolean(),
 });
 
 type Place = z.infer<typeof placeSchema>;
 
-const START: Place = { beat: 0, state: "new", turned: false };
+const START: Place = { beat: 0, state: "new" };
 
 function readPlace(kept: string | null): Place {
   return placeSchema.safeParse(kept && parseJsonOrNull(kept)).data ?? START;
 }
 
-export type Story = Pick<Place, "state" | "turned"> & {
-  beat: Beat;
+export type Story = Pick<Place, "state"> & {
+  beat: BeatKey;
   count: number;
   index: number;
-  /** Read to its end: nothing of it is left to show. */
+  /** On its last beat: nothing of it is left to show. */
   isOver: boolean;
   /** From its first beat, for a learner who asks how it works. */
   open: () => void;
-  /** Turns the beat, then opens the next one; the last one's ends the story. */
+  /** Opens the next beat; the last one's ends the story. */
   press: () => void;
   skip: () => void;
 };
 
 /** The story of a goal's plan, kept in this tab, so leaving the screen and coming back finds its place. */
 export function useStory({ goalId, kind }: Pick<GoalView, "kind"> & { goalId: string }): Story {
-  const words = useBeatWords();
-  const { track } = useLearnAnalytics();
+  const { analytics, routes } = useLearnAdapters();
   const storageKey = `zoonk:how-it-works:${goalId}`;
 
   const kept = useBrowserValue(
@@ -50,10 +48,11 @@ export function useStory({ goalId, kind }: Pick<GoalView, "kind"> & { goalId: st
 
   const [moved, setMoved] = useState<Place | null>(null);
   const place = moved ?? readPlace(kept);
-  const keys = BEATS[kind];
+  // A company's site sells nothing, so nothing there speaks of subscribing.
+  const keys = BEATS[kind].filter((key) => key !== "plus" || routes.upgrade);
   const index = Math.min(place.beat, keys.length - 1);
-  const key = keys[index] ?? keys[0];
-  const isLast = index === keys.length - 1;
+  const beat = keys[index] ?? BEATS[kind][0];
+  const isOver = index === keys.length - 1;
 
   const keep = (next: Place) => {
     setMoved(next);
@@ -61,37 +60,28 @@ export function useStory({ goalId, kind }: Pick<GoalView, "kind"> & { goalId: st
   };
 
   const close = (state: "skipped" | "told") => {
-    keep({ ...place, state });
+    keep({ beat: index, state });
 
-    track({
+    analytics.track({
       name: "Onboarding Progressed",
       properties: {
         at: Date.now(),
         goal_id: goalId,
         stage: "how_it_works_closed",
         status: state,
-        step: key,
+        step: beat,
       },
     });
   };
 
   return {
-    beat: { ...words[key], key },
+    beat,
     count: keys.length,
     index,
-    isOver: isLast && place.turned,
-    open: () => keep({ ...START, state: "open" }),
-    press: () => {
-      if (!place.turned) {
-        keep({ ...place, state: "open", turned: true });
-      } else if (isLast) {
-        close("told");
-      } else {
-        keep({ beat: index + 1, state: "open", turned: false });
-      }
-    },
+    isOver,
+    open: () => keep({ beat: 0, state: "open" }),
+    press: () => (isOver ? close("told") : keep({ beat: index + 1, state: "open" })),
     skip: () => close("skipped"),
     state: place.state,
-    turned: place.turned,
   };
 }

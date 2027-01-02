@@ -173,4 +173,9 @@
     <string name="catalog_release_pinned">Stays on %1$s</string>
     <string name="catalog_this_version_only">This version only</string>
     <string name="catalog_share">Share</string>
+
+    <!-- What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it. -->
+    <string name="catalog_exam_order_usual">There’s too much to study.</string>
+    <!-- Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam. -->
+    <string name="catalog_exam_order_here">Start with what counts most.</string>
 </resources>

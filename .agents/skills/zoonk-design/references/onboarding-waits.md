@@ -10,12 +10,15 @@ What a learner sees while lesson 1, a test's questions or the plan is written. T
 
 ## How a plan works
 
-A first goal's wait for lesson 1 opens on a short story of its plan (`HowItWorks`): three or four moments of studying, each a screen with one drawing and two lines. The first line is how it usually goes; one press brings in our card, and the second line answers.
+A first goal's wait for lesson 1 opens on a guide to its plan (`HowItWorks`): nine or ten things the plan comes with, enough to last the wait (four for a quick question), each a screen with one drawing, a title and a line or two. They come before a learner can have seen them, and what a feature is called says little, so the title says what the learner gets in plain words and the text what that means. Never a pair of clever lines.
 
-- **In the app's own parts** (`StoryStage`, its drawings in `packages/learn/src/how-it-works`): white cards and pills on a soft gray stage, a dark video player, the app's blue for right and pink for wrong, and the learner's own buddy. No other material and no color that means nothing here.
-- **The press shows what changed.** What was there stays in sight behind our card, or turns into it: each subject of the heap goes to its row of the sorted list, and the buddy who slept through a week away stands awake on the learner's place.
+- **One press a screen.** "Next" opens the next one, "Done" closes the last. A label of its own for each ("Sort it") reads as something to do.
+- **Only what's true for their goal** (`BEATS`): a duel and mind maps are for exams and subjects, mock exams for exams, a call for languages, and a quick question has no plan behind it. What only subscribers have says so ("With a subscription"), and the plan's name stays out.
+- **The most useful first,** since a learner can leave at any of them, and lesson 1 may be ready at any of them.
+- **The usual way stays in sight behind our card** where there's one a learner knows by sight (`StoryStage`): a video player, a wall of checked days, a folder of apps. The press lands the card.
+- **In the app's own parts** (`packages/learn/src/how-it-works`, which the public pages draw with too): white cards and pills on a soft gray stage, a dark video player, the app's blue for right and pink for wrong, and the learner's own buddy. No other material and no color that means nothing here.
+- **One subscription in place of many** is told near the end, by what each app does and with no price: the store or Pricing has that. A site that sells nothing leaves it out (`routes.upgrade`).
 - **Its dots sit under the picture.** On the line that says how long the lesson still takes, they'd read as the lesson's own progress.
-- **On the learner's own goal.** An exam's story sorts its own subjects by what they count, and any goal's names its own lesson 1. Until that's known the drawing shows lines, never an invented name.
-- **Never in the way.** Skip stays in sight until the last moment and leads to the goal's steps, where "How it works" opens the story again. Lesson 1 ready takes the main button from it. Nothing turns by itself, asks anything or counts as a mission.
-- **Every press says "Next"**, on the line that asks and on the one that answers, and "Done" after the last. A label of its own for each drawing ("Sort it", "I’m back") reads as something to do, and the learner can't tell what it does.
+- **On the learner's own goal.** An exam's list is its own subjects by what they count, and any goal's names its own lesson 1. Until that's known the drawing shows lines, never an invented name.
+- **Never in the way.** Skip stays in sight until the last screen and leads to the goal's steps, where "How it works" opens the guide again. Lesson 1 ready takes the main button from it. Nothing opens by itself, asks anything or counts as a mission.
 - **Later goals aren't told it.** A first goal whose lesson 1 was ready at once finds it behind a row of the plan's first screen, until it's been read to its end.

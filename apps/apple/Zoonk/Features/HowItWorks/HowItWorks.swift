@@ -12,9 +12,9 @@ struct PlanStoryWait {
   let ignoresPress: () -> Bool
 }
 
-/// Main's `HowItWorks`: how a plan works, one moment of studying a screen, as it usually goes and
-/// then, on the learner's press, as it goes here. Nothing asks them anything or moves on by itself.
-/// Told over a wait, what they wait for (`waitAction`) takes the main button once it's ready.
+/// Main's `HowItWorks`: what a plan comes with, one thing a screen: a drawing, what the learner gets
+/// and a line on what it means. Nothing asks them anything or moves on by itself. Told over a wait,
+/// what they wait for (`waitAction`) takes the main button once it's ready.
 struct HowItWorks<WaitAction: View>: View {
   let story: PlanStory
   let facts: PlanStoryFacts
@@ -42,11 +42,11 @@ struct HowItWorks<WaitAction: View>: View {
 
           // At accessibility sizes the picture would fill the screen and push the words out of it.
           if wordsLead {
-            lines
+            words
             picture
           } else {
             picture
-            lines
+            words
           }
         }
       }
@@ -81,29 +81,35 @@ struct HowItWorks<WaitAction: View>: View {
 
   private var picture: some View {
     VStack(spacing: 12) {
-      Button(action: press) {
-        BeatPicture(beat: story.beat, facts: facts, isTurned: story.isTurned)
-          .environment(\.drawingEm, em)
-          .environment(\.celebrates, hasPressed)
-      }
-      .buttonStyle(StillButtonStyle())
-      .allowsHitTesting(!story.isTurned)
-      .accessibilityHidden(true)
-      .id(story.beat)
+      BeatPicture(beat: story.beat, facts: facts)
+        .environment(\.drawingEm, em)
+        .environment(\.celebrates, hasPressed)
+        .id(story.beat)
 
-      StepDots(current: story.index, total: story.beats.count, width: 64)
+      StepDots(current: story.index, total: story.beats.count, width: 128)
     }
     .frame(maxWidth: .infinity)
   }
 
-  private var lines: some View {
-    BeatLines(beat: story.beat, isTurned: story.isTurned, keepsRoom: !wordsLead)
-      .id(story.beat)
+  private var words: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(story.beat.title)
+        .typeStyle(.pageTitle)
+        .wholeWords(String(localized: story.beat.title), in: .pageTitle, balanced: true)
+        .foregroundStyle(Color(.foreground))
+        .accessibilityAddTraits(.isHeader)
+
+      Text(story.beat.text)
+        .typeStyle(.reading)
+        .foregroundStyle(.mutedForeground)
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .id(story.beat)
   }
 
-  /// As large as on main, and smaller on a short screen, so both lines show over the bar at the
-  /// default text size. `aroundPicture` is what the bars, the wait's line and two lines of two rows
-  /// take.
+  /// As large as on main, and smaller on a short screen, so its words show over the bar at the
+  /// default text size. `aroundPicture` is what the bars, the wait's line, a title of two rows and a
+  /// text of three take.
   private var em: CGFloat {
     guard windowWidth > 0, windowHeight > 0 else { return 16 }
     let aroundPicture = 406.0
@@ -116,7 +122,8 @@ struct HowItWorks<WaitAction: View>: View {
       story.press()
 
       if story.phase == .open {
-        announcePolitely(String(localized: story.isTurned ? story.beat.here : story.beat.usual))
+        announcePolitely(
+          "\(String(localized: story.beat.title)). \(String(localized: story.beat.text))")
       }
     }
   }
@@ -151,45 +158,6 @@ extension LocalizedStringResource {
     LocalizedStringResource(
       "How it works", table: "HowItWorks",
       comment: "Opens a few drawings that tell how the learner's study plan works.")
-  }
-}
-
-/// A drawing that takes a press without giving way, since the card it brings is the answer.
-private struct StillButtonStyle: ButtonStyle {
-  func makeBody(configuration: Configuration) -> some View {
-    configuration.label.contentShape(.rect)
-  }
-}
-
-/// How it usually goes, quiet once turned, and how it goes here.
-private struct BeatLines: View {
-  let beat: PlanBeat
-  let isTurned: Bool
-  /// The second line has its room before it shows, so nothing under it moves.
-  let keepsRoom: Bool
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      line(beat.usual)
-        .foregroundStyle(isTurned ? .mutedForeground : Color(.foreground))
-
-      if isTurned || keepsRoom {
-        line(beat.here)
-          .foregroundStyle(Color(.foreground))
-          .opacity(isTurned ? 1 : 0)
-          .accessibilityHidden(!isTurned)
-      }
-    }
-    .animation(.easeOut(duration: 0.15), value: isTurned)
-    .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(.isHeader)
-  }
-
-  private func line(_ words: LocalizedStringResource) -> some View {
-    Text(words)
-      .typeStyle(.pageTitle)
-      .wholeWords(String(localized: words), in: .pageTitle, balanced: true)
-      .fixedSize(horizontal: false, vertical: true)
   }
 }
 

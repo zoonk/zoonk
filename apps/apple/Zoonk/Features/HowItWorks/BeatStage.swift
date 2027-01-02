@@ -37,19 +37,16 @@ enum StagePaint {
   }
 }
 
-/// Main's `Stage`: a moment of studying drawn twice, what a learner knows from elsewhere in the middle
-/// and ours as the card their press brings in. The words beside it say the same, so VoiceOver skips
-/// it, and it scales with the screen, never with the text size.
-struct BeatStage<Usual: View, Card: View>: View {
-  let isTurned: Bool
-  /// What was there turns into the card. Otherwise it stays in sight behind it, to compare.
-  var becomes = false
-  @ViewBuilder let usual: Usual
+/// Main's `StoryStage`: what a plan comes with as a card, over the usual way to do the same where
+/// there's one to compare it with. The words under it say the same, so VoiceOver skips it, and it
+/// scales with the screen, never with the text size.
+struct BeatStage<Card: View, Usual: View>: View {
+  /// Where the card starts over what's usual on a narrow stage, in `em`.
+  var cardTop = 6.4
   @ViewBuilder let card: Card
+  @ViewBuilder let usual: Usual
 
   @Environment(\.drawingEm) private var em
-  @Environment(\.celebrates) private var celebrates
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
@@ -57,36 +54,25 @@ struct BeatStage<Usual: View, Card: View>: View {
       let isWide = room.size.width >= 34 * em
 
       ZStack {
-        usual
-          .visualEffect { [em, isTurned, becomes, width = room.size.width] content, usual in
-            let isBehind = isTurned && !becomes
-            let x = isWide ? usual.size.width / 2 - width / 2 + 1.5 * em : 0
-            let y = isWide ? 0 : usual.size.height / 2 - 9.9 * em
-
-            return
+        if Usual.self == EmptyView.self {
+          surface(card.frame(maxWidth: .infinity))
+            .frame(maxWidth: 23 * em)
+            .padding(.horizontal, em)
+        } else {
+          usual
+            .visualEffect { [em, width = room.size.width] content, usual in
               content
-              .scaleEffect(isBehind ? (isWide ? 0.9 : 0.94) : 1)
-              .offset(x: isBehind ? x : 0, y: isBehind ? y : 0)
-          }
-          .compositingGroup()
-          .opacity(isTurned && becomes ? 0 : 1)
-          .animation(
-            celebrates && !reduceMotion
-              ? .timingCurve(0.22, 1, 0.36, 1, duration: .settle) : nil,
-            value: isTurned)
+                .scaleEffect(isWide ? 0.9 : 0.94)
+                .offset(
+                  x: isWide ? usual.size.width / 2 - width / 2 + 1.5 * em : 0,
+                  y: isWide ? 0 : usual.size.height / 2 - 9.9 * em)
+            }
 
-        if isTurned {
-          if becomes {
-            surface(card.frame(maxWidth: .infinity))
-              .frame(maxWidth: 23 * em)
-              .padding(.horizontal, em)
-          } else {
-            surface(card.frame(maxWidth: .infinity, maxHeight: .infinity))
-              .padding(.top, (isWide ? 1.5 : 6.4) * em)
-              .padding(.bottom, (isWide ? 1.5 : 1) * em)
-              .padding(.leading, isWide ? room.size.width * 0.47 : em)
-              .padding(.trailing, (isWide ? 1.5 : 1) * em)
-          }
+          surface(card.frame(maxWidth: .infinity, maxHeight: .infinity))
+            .padding(.top, (isWide ? 1.5 : cardTop) * em)
+            .padding(.bottom, (isWide ? 1.5 : 1) * em)
+            .padding(.leading, isWide ? room.size.width * 0.47 : em)
+            .padding(.trailing, (isWide ? 1.5 : 1) * em)
         }
       }
       .frame(width: room.size.width, height: room.size.height)
@@ -113,6 +99,12 @@ struct BeatStage<Usual: View, Card: View>: View {
             color: .black.opacity(colorScheme == .dark ? 0.4 : 0.14), radius: em, y: 0.5 * em)
       }
       .settles(from: 0.94)
+  }
+}
+
+extension BeatStage where Usual == EmptyView {
+  init(@ViewBuilder card: () -> Card) {
+    self.init(card: card) { EmptyView() }
   }
 }
 

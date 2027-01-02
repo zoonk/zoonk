@@ -1,122 +1,210 @@
 import Foundation
 
-/// Main's `Beat`: one moment of studying, how it usually goes, how it goes here, and the press that
-/// turns one into the other.
+/// Main's `BeatKey`: one thing a plan comes with.
 enum PlanBeat: String, CaseIterable {
+  case ask, certificate, duel, further, map, mock, order, place, plus, returns, situations, skip
   case doing = "do"
-  case order, place, returns, situations, speak, start, words
+  case speak, start, words, yourWay
 
-  /// Main's `BEATS`: what each kind of goal's plan does that the usual way doesn't, in the order a
-  /// learner meets it.
+  /// Main's `BEATS`: what each kind of goal comes with, the most useful first, since a learner can
+  /// leave at any of them.
   static func all(of kind: LearnerGoal.Kind) -> [PlanBeat] {
     switch kind {
-    case .exam: [.order, .doing, .returns, .place]
-    case .explain: [.doing, .returns]
-    case .language: [.situations, .speak, .words, .place]
-    case .learn: [.start, .doing, .returns, .place]
+    case .exam: [.order, .doing, .ask, .skip, .returns, .mock, .map, .duel, .plus, .place]
+    case .explain: [.doing, .ask, .further, .plus]
+    case .language:
+      [.situations, .speak, .words, .yourWay, .ask, .skip, .certificate, .plus, .place]
+    case .learn: [.start, .doing, .ask, .skip, .returns, .map, .duel, .certificate, .plus, .place]
     }
   }
 
-  var usual: LocalizedStringResource {
+  /// What the learner gets.
+  var title: LocalizedStringResource {
     switch self {
+    case .ask:
+      LocalizedStringResource(
+        "Ask for help in any lesson", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .certificate:
+      LocalizedStringResource(
+        "Earn a certificate", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .doing:
       LocalizedStringResource(
-        "In a video, you watch.", table: "HowItWorks",
-        comment:
-          "How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.")
+        "Learn by doing", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .duel:
+      LocalizedStringResource(
+        "Test yourself in a duel", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .further:
+      LocalizedStringResource(
+        "Learn more about it", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .map:
+      LocalizedStringResource(
+        "Get a mind map of each chapter", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .mock:
+      LocalizedStringResource(
+        "Take mock exams like the real one", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .order:
       LocalizedStringResource(
-        "There’s too much to study.", table: "HowItWorks",
-        comment:
-          "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
-      )
+        "Start with what counts most", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .place:
       LocalizedStringResource(
-        "Away for a week?", table: "HowItWorks",
-        comment:
-          "A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it."
-      )
+        "Take a break anytime", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .plus:
+      LocalizedStringResource(
+        "One subscription instead of many", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .returns:
       LocalizedStringResource(
-        "You miss one and move on.", table: "HowItWorks",
-        comment:
-          "What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it."
-      )
+        "Practice what you get wrong", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .situations:
       LocalizedStringResource(
-        "Some courses start with a word list.", table: "HowItWorks",
-        comment:
-          "How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it."
-      )
+        "Learn what you’ll really say", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .skip:
+      LocalizedStringResource(
+        "Skip what you already know", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .speak:
       LocalizedStringResource(
-        "Don’t count the days.", table: "HowItWorks",
-        comment:
-          "Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm."
-      )
+        "Practice speaking out loud", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .start:
       LocalizedStringResource(
-        "Ten tabs open?", table: "HowItWorks",
-        comment:
-          "Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it."
-      )
+        "Know what to study next", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     case .words:
       LocalizedStringResource(
-        "Ten words today, gone by Friday?", table: "HowItWorks",
-        comment:
-          "How words learned from a list are forgotten within days. “Here, they come back.” answers it."
-      )
+        "Remember the words you learn", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
+    case .yourWay:
+      LocalizedStringResource(
+        "Answer in your own words", table: "HowItWorks",
+        comment: "A title on a screen that tells what a study plan comes with.")
     }
   }
 
-  var here: LocalizedStringResource {
+  /// What that means, in a line or two.
+  var text: LocalizedStringResource {
     switch self {
+    case .ask:
+      LocalizedStringResource(
+        "Your buddy knows what you’re studying and can explain it another way or give you an example.",
+        table: "HowItWorks",
+        comment:
+          "Under “Ask for help in any lesson”, on a screen that tells what a study plan comes with."
+      )
+    case .certificate:
+      LocalizedStringResource(
+        "Finish a level and get one to share with a link or add to LinkedIn.", table: "HowItWorks",
+        comment:
+          "Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate."
+      )
     case .doing:
       LocalizedStringResource(
-        "Here, you do.", table: "HowItWorks",
+        "Videos only show you. In our lessons, you move things, answer questions and try it yourself.",
+        table: "HowItWorks",
+        comment: "Under “Learn by doing”, on a screen that tells what a study plan comes with.")
+    case .duel:
+      LocalizedStringResource(
+        "Along the way, the Trickster asks you about what you learned. Answer right to win.",
+        table: "HowItWorks",
         comment:
-          "Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things."
+          "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons."
+      )
+    case .further:
+      LocalizedStringResource(
+        "Liked this lesson? You can go on with a full course on the subject.", table: "HowItWorks",
+        comment: "Under “Learn more about it”, on a screen that tells what a study plan comes with."
+      )
+    case .map:
+      LocalizedStringResource(
+        "When you finish a chapter, its main ideas are in one picture, ready to review.",
+        table: "HowItWorks",
+        comment:
+          "Under “Get a mind map of each chapter”, on a screen that tells what a study plan comes with."
+      )
+    case .mock:
+      LocalizedStringResource(
+        "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again.",
+        table: "HowItWorks",
+        comment: "Under “Take mock exams like the real one”. Only learners who subscribe have them."
       )
     case .order:
       LocalizedStringResource(
-        "Start with what counts most.", table: "HowItWorks",
+        "We read your exam’s official documents and put the subjects worth the most first.",
+        table: "HowItWorks",
         comment:
-          "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+          "Under “Start with what counts most”, on a screen that tells what a study plan comes with."
       )
     case .place:
       LocalizedStringResource(
-        "Nothing piled up.", table: "HowItWorks",
+        "Lessons have no due dates. Come back after a week and go on from the same place.",
+        table: "HowItWorks",
         comment:
-          "Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on."
+          "Under “Take a break anytime”, on a screen that tells what a study plan comes with.")
+    case .plus:
+      LocalizedStringResource(
+        "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals.",
+        table: "HowItWorks",
+        comment:
+          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription."
       )
     case .returns:
       LocalizedStringResource(
-        "Here, it comes back.", table: "HowItWorks",
+        "Questions you miss come back on another day, until you get them right.",
+        table: "HowItWorks",
         comment:
-          "Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right."
+          "Under “Practice what you get wrong”, on a screen that tells what a study plan comes with."
       )
     case .situations:
       LocalizedStringResource(
-        "Yours starts with a conversation.", table: "HowItWorks",
+        "Your first lessons teach you to meet someone, order a drink and ask for directions.",
+        table: "HowItWorks",
         comment:
-          "Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink."
+          "Under “Learn what you’ll really say”, on a screen that tells what a study plan comes with."
+      )
+    case .skip:
+      LocalizedStringResource(
+        "Know a chapter already? Take a short test, and those lessons leave your plan.",
+        table: "HowItWorks",
+        comment:
+          "Under “Skip what you already know”, on a screen that tells what a study plan comes with."
       )
     case .speak:
       LocalizedStringResource(
-        "Count the conversations.", table: "HowItWorks",
+        "Have a conversation with a character, then see what to fix and how to say it better.",
+        table: "HowItWorks",
         comment:
-          "Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character."
+          "Under “Practice speaking out loud”, on a screen that tells what a study plan comes with."
       )
     case .start:
       LocalizedStringResource(
-        "Start here.", table: "HowItWorks",
-        comment: "Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.")
+        "You don’t have to search for videos and websites. Your lessons are already in order.",
+        table: "HowItWorks",
+        comment:
+          "Under “Know what to study next”, on a screen that tells what a study plan comes with.")
     case .words:
       LocalizedStringResource(
-        "Here, they come back.", table: "HowItWorks",
+        "Each word comes back after 1 day, then 3, then 7, so you don’t forget it.",
+        table: "HowItWorks",
         comment:
-          "Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it."
+          "Under “Remember the words you learn”, on a screen that tells what a study plan comes with."
       )
+    case .yourWay:
+      LocalizedStringResource(
+        "When you answer from memory, any sentence that means the same is right.",
+        table: "HowItWorks",
+        comment:
+          "Under “Answer in your own words”, on a screen that tells what a study plan comes with.")
     }
   }
 }

@@ -22,8 +22,7 @@ import kotlinx.serialization.json.Json
 /** What the drawings say of the learner's own goal; each does without what isn't known yet. */
 class StoryFacts(
     val firstLesson: String?,
-    /** An exam's subjects in its notice's order, and what they count. */
-    val subjects: List<String>,
+    /** What an exam's subjects count. */
     val worth: List<ExamSubjectWorth>,
 )
 
@@ -33,7 +32,7 @@ class StoryFacts(
  */
 fun PathOnboarding.storyFacts(firstLesson: String? = null): StoryFacts? =
     if (guide.firstGoal) {
-        StoryFacts(firstLesson ?: guide.lesson.title, examSubjects.map { it.shortName ?: it.name }, examWorth)
+        StoryFacts(firstLesson ?: guide.lesson.title, examWorth)
     } else {
         null
     }
@@ -42,7 +41,6 @@ fun PathOnboarding.storyFacts(firstLesson: String? = null): StoryFacts? =
 internal data class StoryPlace(
     val beat: Int = 0,
     val state: State = State.New,
-    val turned: Boolean = false,
 ) {
     /** [New] until the learner presses something in it, [Told] once they reach its end. */
     enum class State { New, Open, Skipped, Told }
@@ -78,20 +76,13 @@ class Story internal constructor(
     internal val count: Int get() = beats.size
     internal val index: Int = place.beat.coerceIn(beats.indices)
     internal val beat: Beat = beats[index]
-    internal val turned: Boolean get() = place.turned
 
-    /** Read to its end: nothing of it is left to show. */
-    internal val isOver: Boolean get() = turned && index == beats.lastIndex
+    /** On its last beat: nothing of it is left to show. */
+    internal val isOver: Boolean get() = index == beats.lastIndex
 
     fun open() = keep(StoryPlace(state = StoryPlace.State.Open))
 
-    internal fun press() {
-        when {
-            !turned -> keep(StoryPlace(index, StoryPlace.State.Open, turned = true))
-            isOver -> close(StoryPlace.State.Told, "told")
-            else -> keep(StoryPlace(index + 1, StoryPlace.State.Open))
-        }
-    }
+    internal fun press() = if (isOver) close(StoryPlace.State.Told, "told") else keep(StoryPlace(index + 1, StoryPlace.State.Open))
 
     internal fun skip() = close(StoryPlace.State.Skipped, "skipped")
 

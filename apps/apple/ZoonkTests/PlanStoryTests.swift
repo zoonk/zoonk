@@ -16,27 +16,22 @@ struct PlanStoryTests {
     PlanStory(goalID: "goal", kind: kind) { [log] in log.stages.append($0) }
   }
 
-  @Test func turnsEachMomentThenOpensTheNextUntilItIsTold() {
-    let story = story(.exam)
-    var seen: [String] = []
+  @Test func opensOneBeatAPressUntilItIsTold() {
+    let story = story(.explain)
+    var seen: [PlanBeat] = []
 
     while story.phase == .new || story.phase == .open {
-      seen.append("\(story.beat.rawValue)\(story.isTurned ? " turned" : "")")
+      seen.append(story.beat)
       story.press()
     }
 
-    #expect(
-      seen == [
-        "order", "order turned", "do", "do turned", "returns", "returns turned", "place",
-        "place turned",
-      ])
+    #expect(seen == PlanBeat.all(of: .explain))
     #expect(story.phase == .closed(.told))
-    #expect(log.stages == [.howItWorksClosed(goalID: "goal", step: "place", ending: .told)])
+    #expect(log.stages == [.howItWorksClosed(goalID: "goal", step: "plus", ending: .told)])
   }
 
-  @Test func aSkippedStoryOpensAgainFromItsFirstMoment() {
+  @Test func aSkippedStoryOpensAgainFromItsFirstBeat() {
     let story = story(.language)
-    story.press()
     story.press()
     story.skip()
 
@@ -47,6 +42,5 @@ struct PlanStoryTests {
 
     #expect(story.phase == .open)
     #expect(story.beat == .situations)
-    #expect(!story.isTurned)
   }
 }

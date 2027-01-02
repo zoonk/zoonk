@@ -489,6 +489,12 @@
     },
     "Starting pay: %@ an hour" : {
       "comment" : "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    },
+    "Start with what counts most." : {
+      "comment" : "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+    },
+    "There’s too much to study." : {
+      "comment" : "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
     }
   },
   "version" : "1.0"

@@ -162,11 +162,11 @@ internal fun ExamOrder(order: ExamOrderWords) {
     Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
             Text(
-                stringResource(R.string.how_it_works_order_usual),
+                stringResource(R.string.catalog_exam_order_usual),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.titleLarge,
             )
-            Text(stringResource(R.string.how_it_works_order_here), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.catalog_exam_order_here), style = MaterialTheme.typography.titleLarge)
         }
         // The page is for reading: nothing on it plays.
         OutlinedCard(Modifier.fillMaxWidth()) {

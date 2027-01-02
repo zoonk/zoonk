@@ -22,7 +22,6 @@ final class PlanStory {
   let beats: [PlanBeat]
   private(set) var phase = Phase.new
   private(set) var index = 0
-  private(set) var isTurned = false
 
   @ObservationIgnored private let goalID: String
   @ObservationIgnored private let track: @MainActor (AnalyticsEvent.OnboardingStage) -> Void
@@ -40,28 +39,22 @@ final class PlanStory {
 
   var beat: PlanBeat { beats[index] }
 
-  var isLast: Bool { index == beats.count - 1 }
+  /// On its last beat: nothing of it is left to show.
+  var isOver: Bool { index == beats.count - 1 }
 
-  /// Read to its end: nothing of it is left to show.
-  var isOver: Bool { isTurned && isLast }
-
-  /// From its first moment, for a learner who asks how it works.
+  /// From its first beat, for a learner who asks how it works.
   func open() {
     phase = .open
     index = 0
-    isTurned = false
   }
 
-  /// Turns the moment, then opens the next one; the last one's ends the story.
+  /// Opens the next beat; the last one's ends the story.
   func press() {
-    if !isTurned {
-      phase = .open
-      isTurned = true
-    } else if isLast {
+    if isOver {
       close(.told)
     } else {
+      phase = .open
       index += 1
-      isTurned = false
     }
   }
 

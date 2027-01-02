@@ -3097,7 +3097,9 @@ msgid "You won the rematch"
 msgstr "再戦に勝ちました"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.
 #: src/code/code-block.tsx
+#: src/how-it-works/study-apps.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "コード"
@@ -4143,8 +4145,10 @@ msgctxt "Akn-bs"
 msgid "Exam options"
 msgstr "試験のメニュー"
 
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
+#: src/how-it-works/study-apps.tsx
 #: src/mock/mock-chooser.tsx
 #: src/plan/study-rows.tsx
 #: src/preparation/use-preparation-parts.ts
@@ -5097,101 +5101,180 @@ msgctxt "TUKcgS"
 msgid "Why isn’t it this one?"
 msgstr "どうしてこれではないんですか？"
 
-#. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
 #: src/how-it-works/beats.ts
-msgctxt "032i_5"
-msgid "Here, you do."
-msgstr "ここでは、自分でやります。"
+msgctxt "Xgo3hN"
+msgid "Your buddy knows what you’re studying and can explain it another way or give you an example."
+msgstr "学習の相棒は、何を学んでいるかを把握しているので、別の説明をしたり例を挙げたりできます。"
 
-#. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "yWIu-H"
-msgid "In a video, you watch."
-msgstr "動画なら、見るだけです。"
+msgctxt "fUObcS"
+msgid "Ask for help in any lesson"
+msgstr "どのレッスンでも質問する"
 
-#. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
+#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
 #: src/how-it-works/beats.ts
-msgctxt "JHv15G"
-msgid "Start with what counts most."
-msgstr "配点の高い科目から始めます。"
+msgctxt "3f4As7"
+msgid "Finish a level and get one to share with a link or add to LinkedIn."
+msgstr "レベルを終えると証明書がもらえます。リンクで共有したり、LinkedInに追加したりできます。"
 
-#. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "vfXhay"
-msgid "There’s too much to study."
-msgstr "勉強することが多すぎます。"
+msgctxt "D2KGKL"
+msgid "Earn a certificate"
+msgstr "証明書を手に入れる"
 
-#. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
-msgctxt "ZDldgy"
-msgid "Nothing piled up."
-msgstr "何もたまっていません。"
+msgctxt "AkS7Mn"
+msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
+msgstr "動画は見るだけですが、レッスンでは物を動かしたり、問題に答えたり、自分で試したりできます。"
 
-#. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "ktFiYp"
-msgid "Away for a week?"
-msgstr "1週間、勉強を休んでいましたか？"
+msgctxt "Jn3edD"
+msgid "Learn by doing"
+msgstr "実践しながら学ぶ"
 
-#. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
+#. Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.
 #: src/how-it-works/beats.ts
-msgctxt "AP0ZKw"
-msgid "Here, it comes back."
-msgstr "ここでは、また出てきます。"
+msgctxt "ATGjrD"
+msgid "Along the way, the Trickster asks you about what you learned. Answer right to win."
+msgstr "途中でトリックスターが学んだことを出題します。正解して勝ちましょう。"
 
-#. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "9rM2k4"
-msgid "You miss one and move on."
-msgstr "間違えた問題は、答えを見て次に進みます。"
+msgctxt "5bCHvG"
+msgid "Test yourself in a duel"
+msgstr "対戦で実力を試す"
 
-#. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/how-it-works/beats.ts
-msgctxt "uEj62W"
-msgid "Yours starts with a conversation."
-msgstr "こちらは会話から始まります。"
+msgctxt "AoTX4v"
+msgid "Liked this lesson? You can go on with a full course on the subject."
+msgstr "このレッスンは気に入りましたか？この科目のコースに進むこともできます。"
 
-#. How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "r-ftak"
-msgid "Some courses start with a word list."
-msgstr "単語リストから始まるコースもあります。"
+msgctxt "Ad--bz"
+msgid "Learn more about it"
+msgstr "もっと学ぶ"
 
-#. Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.
 #: src/how-it-works/beats.ts
-msgctxt "WxCQan"
-msgid "Count the conversations."
-msgstr "会話の数を数えます。"
+msgctxt "aHaujc"
+msgid "When you finish a chapter, its main ideas are in one picture, ready to review."
+msgstr "章を終えると、主なポイントが1枚の図にまとまり、復習できます。"
 
-#. Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "sUs3iG"
-msgid "Don’t count the days."
-msgstr "日数は数えません。"
+msgctxt "cNSoTH"
+msgid "Get a mind map of each chapter"
+msgstr "各章のマインドマップを見る"
 
-#. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
+#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
 #: src/how-it-works/beats.ts
-msgctxt "ScjDc_"
-msgid "Start here."
-msgstr "ここから始めます。"
+msgctxt "q6IFW1"
+msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
+msgstr "サブスクリプションに登録すると、試験の科目と時間制限付きで模試に取り組めます。その後、何を復習すればよいか確認できます。"
 
-#. Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "dpmlGm"
-msgid "Ten tabs open?"
-msgstr "タブが10個も開いていますか？"
+msgctxt "BkWef3"
+msgid "Take mock exams like the real one"
+msgstr "本番さながらの模試に挑戦する"
 
-#. Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.
 #: src/how-it-works/beats.ts
-msgctxt "lSnVI7"
-msgid "Here, they come back."
-msgstr "ここでは、また出てきます。"
+msgctxt "MzXlTl"
+msgid "We read your exam’s official documents and put the subjects worth the most first."
+msgstr "試験の公式資料を読み、配点の高い科目から順に並べています。"
 
-#. How words learned from a list are forgotten within days. “Here, they come back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "YWKUvy"
-msgid "Ten words today, gone by Friday?"
-msgstr "今日覚えた10個の単語、金曜日には忘れていませんか？"
+msgctxt "A2ACB9"
+msgid "Start with what counts most"
+msgstr "配点の高い科目から始める"
+
+#: src/how-it-works/beats.ts
+msgctxt "U_gfzy"
+msgid "Lessons have no due dates. Come back after a week and go on from the same place."
+msgstr "レッスンに期限はありません。1週間後に戻ってきても、同じところから続けられます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "al4bEs"
+msgid "Take a break anytime"
+msgstr "いつでもひと休み"
+
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#: src/how-it-works/beats.ts
+msgctxt "nwKRkj"
+msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
+msgstr "このサブスクリプションなら、すべての目標に合わせた学習計画や模試、語学、小論文、AIチューターを利用できます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "_nof8e"
+msgid "One subscription instead of many"
+msgstr "サブスクリプションはひとつでOK"
+
+#: src/how-it-works/beats.ts
+msgctxt "9WScnY"
+msgid "Questions you miss come back on another day, until you get them right."
+msgstr "間違えた問題は、正解するまで別の日にまた出てきます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "cLvgDP"
+msgid "Practice what you get wrong"
+msgstr "間違えた問題を練習する"
+
+#: src/how-it-works/beats.ts
+msgctxt "-a5211"
+msgid "Your first lessons teach you to meet someone, order a drink and ask for directions."
+msgstr "最初のレッスンでは、人との出会い方、飲み物の頼み方、道の尋ね方を学びます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "SksF4Q"
+msgid "Learn what you’ll really say"
+msgstr "実際に使う表現を学ぶ"
+
+#: src/how-it-works/beats.ts
+msgctxt "sjcas4"
+msgid "Know a chapter already? Take a short test, and those lessons leave your plan."
+msgstr "もう知っている章はありますか？短いテストを受けると、その章のレッスンは学習計画から外れます。"
+
+#: src/how-it-works/beats.ts
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "すでに知っている内容をスキップする"
+
+#: src/how-it-works/beats.ts
+msgctxt "UuvOhv"
+msgid "Have a conversation with a character, then see what to fix and how to say it better."
+msgstr "登場人物と会話練習をして、直すところや、もっとよい言い方を確認できます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "V-ULOI"
+msgid "Practice speaking out loud"
+msgstr "声に出して話す練習"
+
+#: src/how-it-works/beats.ts
+msgctxt "M5-v-V"
+msgid "You don’t have to search for videos and websites. Your lessons are already in order."
+msgstr "動画やウェブサイトを探す必要はありません。レッスンはすでに順番に並んでいます。"
+
+#: src/how-it-works/beats.ts
+msgctxt "4yqpnY"
+msgid "Know what to study next"
+msgstr "次に学ぶことがわかる"
+
+#: src/how-it-works/beats.ts
+msgctxt "d0K0xo"
+msgid "Each word comes back after 1 day, then 3, then 7, so you don’t forget it."
+msgstr "単語は1日後、次は3日後、その次は7日後にまた出てくるので、忘れにくくなります。"
+
+#: src/how-it-works/beats.ts
+msgctxt "s38bxP"
+msgid "Remember the words you learn"
+msgstr "学んだ単語を覚えておく"
+
+#: src/how-it-works/beats.ts
+msgctxt "31m0ad"
+msgid "When you answer from memory, any sentence that means the same is right."
+msgstr "覚えていることをもとに答えると、同じ意味の文ならどれも正解です。"
+
+#: src/how-it-works/beats.ts
+msgctxt "vCu6Vu"
+msgid "Answer in your own words"
+msgstr "自分の言葉で答える"
 
 #. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
 #: src/how-it-works/day-wall.tsx
@@ -5206,6 +5289,24 @@ msgstr "日連続"
 msgctxt "1g9mZ7"
 msgid "about {time}"
 msgstr "約{time}"
+
+#. One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "c8fCtI"
+msgid "I’d like a coffee, please."
+msgstr "コーヒーをお願いします。"
+
+#. The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "r1yjKR"
+msgid "Can I have a coffee?"
+msgstr "コーヒーをもらえますか？"
+
+#. An exercise of a language lesson, answered from memory: what to say.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "7csxbp"
+msgid "Ask for a coffee"
+msgstr "コーヒーを頼む"
 
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-card.tsx
@@ -5236,6 +5337,66 @@ msgstr "道をたずねる"
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "お店で買い物をする"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "RJbZ3k"
+msgid "Planner"
+msgstr "学習計画"
+
+#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
+#. [noun] Names a review activity.
+#: src/how-it-works/study-apps.tsx
+#: src/language/conversation/conversation-result.tsx
+#: src/missions/onboarding-mission-words.tsx
+#: src/session/use-block-copy.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "復習"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "HGwS9Z"
+msgid "Quizzes"
+msgstr "クイズ"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+msgctxt "7RUgr5"
+msgid "AI chat"
+msgstr "AIチャット"
+
+#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
+#. [language-subject] Languages to learn, as a subject.
+#: src/how-it-works/study-apps.tsx
+#: src/missions/onboarding-mission-name.ts
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr "語学"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "CV-trd"
+msgid "Essays"
+msgstr "小論文"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+#: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+#: src/practice/practice-screen.tsx
+#: src/syllabus/subject-more.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "マインドマップ"
+
+#. Over a few lessons checked off: the learner proved they know them already.
+#: src/how-it-works/tested-out-card.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "zwHQ3W"
+msgid "You passed the test"
+msgstr "テストに合格しました"
 
 #. One of a language course's first words.
 #: src/how-it-works/word-cards.tsx
@@ -5921,14 +6082,6 @@ msgstr "よかったところ"
 msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "声に出して練習する単語"
-
-#. [noun] Names a review activity.
-#: src/language/conversation/conversation-result.tsx
-#: src/missions/onboarding-mission-words.tsx
-#: src/session/use-block-copy.ts
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "復習"
 
 #: src/language/conversation/dropped-call-screen.tsx
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -7215,15 +7368,6 @@ msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
 msgstr "マップがまだない章"
 
-#: src/mind-maps/mind-maps-screen.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
-#: src/mind-maps/own-mind-maps-list.tsx
-#: src/practice/practice-screen.tsx
-#: src/syllabus/subject-more.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "マインドマップ"
-
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "2wmIhX"
 msgid "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}"
@@ -7602,12 +7746,6 @@ msgstr "練習"
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "コース"
-
-#. [language-subject] Languages to learn, as a subject.
-#: src/missions/onboarding-mission-name.ts
-msgctxt "GsBRWL"
-msgid "Languages"
-msgstr "語学"
 
 #: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
@@ -10357,11 +10495,6 @@ msgid "A test finds the lessons you can skip."
 msgstr "テストで、スキップできるレッスンがわかります。"
 
 #: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "すでに知っている内容をスキップする"
-
-#: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"
 msgid "Where would you like to start?"
 msgstr "どこから始めますか？"
@@ -11842,11 +11975,6 @@ msgstr "これらのレッスンは学習計画に残り、答えに応じて適
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {学習計画では、この章をすでにスキップしています。} other {学習計画で、すでに知っている#レッスンをスキップします。}}"
-
-#: src/questions/test-out-result.tsx
-msgctxt "zwHQ3W"
-msgid "You passed the test"
-msgstr "テストに合格しました"
 
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"

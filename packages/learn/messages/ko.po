@@ -3097,7 +3097,9 @@ msgid "You won the rematch"
 msgstr "재대결에서 이겼어요"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.
 #: src/code/code-block.tsx
+#: src/how-it-works/study-apps.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "코드"
@@ -4143,8 +4145,10 @@ msgctxt "Akn-bs"
 msgid "Exam options"
 msgstr "시험 메뉴"
 
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
+#: src/how-it-works/study-apps.tsx
 #: src/mock/mock-chooser.tsx
 #: src/plan/study-rows.tsx
 #: src/preparation/use-preparation-parts.ts
@@ -5097,101 +5101,180 @@ msgctxt "TUKcgS"
 msgid "Why isn’t it this one?"
 msgstr "왜 이건 아니에요?"
 
-#. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
 #: src/how-it-works/beats.ts
-msgctxt "032i_5"
-msgid "Here, you do."
-msgstr "여기서는 직접 해봐요."
+msgctxt "Xgo3hN"
+msgid "Your buddy knows what you’re studying and can explain it another way or give you an example."
+msgstr "짝꿍은 내가 무엇을 공부하는지 알고 있어서 다른 방식으로 설명하거나 예를 들어 줄 수 있어요."
 
-#. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "yWIu-H"
-msgid "In a video, you watch."
-msgstr "영상에서는 보기만 해요."
+msgctxt "fUObcS"
+msgid "Ask for help in any lesson"
+msgstr "어떤 레슨에서든 도움 요청하기"
 
-#. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
+#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
 #: src/how-it-works/beats.ts
-msgctxt "JHv15G"
-msgid "Start with what counts most."
-msgstr "가장 점수가 큰 것부터 시작해요."
+msgctxt "3f4As7"
+msgid "Finish a level and get one to share with a link or add to LinkedIn."
+msgstr "레벨을 완료하고 인증서를 받아 링크로 공유하거나 LinkedIn에 추가하세요."
 
-#. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "vfXhay"
-msgid "There’s too much to study."
-msgstr "공부할 게 너무 많아요."
+msgctxt "D2KGKL"
+msgid "Earn a certificate"
+msgstr "인증서 받기"
 
-#. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
-msgctxt "ZDldgy"
-msgid "Nothing piled up."
-msgstr "밀린 건 없어요."
+msgctxt "AkS7Mn"
+msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
+msgstr "영상은 보여 주기만 해요. 레슨에서는 직접 움직이고, 문제에 답하고, 해 볼 수 있어요."
 
-#. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "ktFiYp"
-msgid "Away for a week?"
-msgstr "일주일 쉬었나요?"
+msgctxt "Jn3edD"
+msgid "Learn by doing"
+msgstr "직접 해 보며 배우기"
 
-#. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
+#. Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.
 #: src/how-it-works/beats.ts
-msgctxt "AP0ZKw"
-msgid "Here, it comes back."
-msgstr "여기서는 다시 나와요."
+msgctxt "ATGjrD"
+msgid "Along the way, the Trickster asks you about what you learned. Answer right to win."
+msgstr "공부하는 동안 트릭스터가 배운 내용을 물어봐요. 정답을 맞히면 이길 수 있어요."
 
-#. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "9rM2k4"
-msgid "You miss one and move on."
-msgstr "하나 틀리면 넘어가요."
+msgctxt "5bCHvG"
+msgid "Test yourself in a duel"
+msgstr "트릭스터와 대결하며 실력 확인하기"
 
-#. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/how-it-works/beats.ts
-msgctxt "uEj62W"
-msgid "Yours starts with a conversation."
-msgstr "내 코스는 대화부터 시작해요."
+msgctxt "AoTX4v"
+msgid "Liked this lesson? You can go on with a full course on the subject."
+msgstr "이 레슨이 마음에 들었나요? 해당 주제의 전체 코스로 계속 배울 수 있어요."
 
-#. How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "r-ftak"
-msgid "Some courses start with a word list."
-msgstr "어떤 코스는 단어 목록부터 시작해요."
+msgctxt "Ad--bz"
+msgid "Learn more about it"
+msgstr "더 알아보기"
 
-#. Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.
 #: src/how-it-works/beats.ts
-msgctxt "WxCQan"
-msgid "Count the conversations."
-msgstr "날짜 말고 대화 횟수를 세요."
+msgctxt "aHaujc"
+msgid "When you finish a chapter, its main ideas are in one picture, ready to review."
+msgstr "챕터를 완료하면 핵심 내용을 한 장의 이미지로 정리해 복습할 수 있어요."
 
-#. Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "sUs3iG"
-msgid "Don’t count the days."
-msgstr "날짜를 세지 마세요."
+msgctxt "cNSoTH"
+msgid "Get a mind map of each chapter"
+msgstr "챕터마다 마인드맵 만들기"
 
-#. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
+#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
 #: src/how-it-works/beats.ts
-msgctxt "ScjDc_"
-msgid "Start here."
-msgstr "여기서 시작해요."
+msgctxt "q6IFW1"
+msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
+msgstr "구독하면 모의고사에서 시험 과목별로 시간을 재며 연습할 수 있어요. 그런 다음 다시 공부할 내용을 확인해 보세요."
 
-#. Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "dpmlGm"
-msgid "Ten tabs open?"
-msgstr "탭이 열 개나 있나요?"
+msgctxt "BkWef3"
+msgid "Take mock exams like the real one"
+msgstr "실전처럼 모의고사 보기"
 
-#. Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.
 #: src/how-it-works/beats.ts
-msgctxt "lSnVI7"
-msgid "Here, they come back."
-msgstr "여기서는 다시 나와요."
+msgctxt "MzXlTl"
+msgid "We read your exam’s official documents and put the subjects worth the most first."
+msgstr "시험의 공식 자료를 확인해 비중이 높은 과목부터 배치해요."
 
-#. How words learned from a list are forgotten within days. “Here, they come back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "YWKUvy"
-msgid "Ten words today, gone by Friday?"
-msgstr "오늘 외운 단어 열 개, 금요일이면 다 잊어버리나요?"
+msgctxt "A2ACB9"
+msgid "Start with what counts most"
+msgstr "중요한 내용부터 시작하기"
+
+#: src/how-it-works/beats.ts
+msgctxt "U_gfzy"
+msgid "Lessons have no due dates. Come back after a week and go on from the same place."
+msgstr "레슨에는 기한이 없어요. 일주일 뒤에 돌아와도 같은 곳부터 계속할 수 있어요."
+
+#: src/how-it-works/beats.ts
+msgctxt "al4bEs"
+msgid "Take a break anytime"
+msgstr "언제든 쉬어 가기"
+
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#: src/how-it-works/beats.ts
+msgctxt "nwKRkj"
+msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
+msgstr "저희 요금제 하나로 모든 목표에 필요한 학습 계획, 모의고사, 언어, 에세이, AI 튜터를 이용할 수 있어요."
+
+#: src/how-it-works/beats.ts
+msgctxt "_nof8e"
+msgid "One subscription instead of many"
+msgstr "여러 개 대신 하나의 요금제"
+
+#: src/how-it-works/beats.ts
+msgctxt "9WScnY"
+msgid "Questions you miss come back on another day, until you get them right."
+msgstr "틀린 문제는 맞힐 때까지 다른 날 다시 나와요."
+
+#: src/how-it-works/beats.ts
+msgctxt "cLvgDP"
+msgid "Practice what you get wrong"
+msgstr "틀린 문제 다시 풀기"
+
+#: src/how-it-works/beats.ts
+msgctxt "-a5211"
+msgid "Your first lessons teach you to meet someone, order a drink and ask for directions."
+msgstr "초반 레슨에서는 사람을 만나고, 음료를 주문하고, 길을 물어보는 법을 배워요."
+
+#: src/how-it-works/beats.ts
+msgctxt "SksF4Q"
+msgid "Learn what you’ll really say"
+msgstr "실제로 쓸 말을 배우기"
+
+#: src/how-it-works/beats.ts
+msgctxt "sjcas4"
+msgid "Know a chapter already? Take a short test, and those lessons leave your plan."
+msgstr "챕터 내용을 이미 알고 있나요? 짧은 테스트를 보면 해당 레슨이 계획에서 빠져요."
+
+#: src/how-it-works/beats.ts
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "이미 아는 내용 건너뛰기"
+
+#: src/how-it-works/beats.ts
+msgctxt "UuvOhv"
+msgid "Have a conversation with a character, then see what to fix and how to say it better."
+msgstr "등장인물과 대화한 다음, 고칠 점과 더 자연스럽게 말하는 방법을 확인해요."
+
+#: src/how-it-works/beats.ts
+msgctxt "V-ULOI"
+msgid "Practice speaking out loud"
+msgstr "소리 내어 말하기 연습"
+
+#: src/how-it-works/beats.ts
+msgctxt "M5-v-V"
+msgid "You don’t have to search for videos and websites. Your lessons are already in order."
+msgstr "영상이나 웹사이트를 찾아볼 필요 없어요. 레슨이 이미 순서대로 준비되어 있어요."
+
+#: src/how-it-works/beats.ts
+msgctxt "4yqpnY"
+msgid "Know what to study next"
+msgstr "다음에 공부할 내용 확인하기"
+
+#: src/how-it-works/beats.ts
+msgctxt "d0K0xo"
+msgid "Each word comes back after 1 day, then 3, then 7, so you don’t forget it."
+msgstr "각 단어는 하루 뒤, 사흘 뒤, 그다음엔 이레 뒤에 다시 나와서 잊지 않게 도와줘요."
+
+#: src/how-it-works/beats.ts
+msgctxt "s38bxP"
+msgid "Remember the words you learn"
+msgstr "배운 단어 기억하기"
+
+#: src/how-it-works/beats.ts
+msgctxt "31m0ad"
+msgid "When you answer from memory, any sentence that means the same is right."
+msgstr "기억을 떠올려 답할 때 같은 뜻이라면 어떤 문장으로 답해도 정답이에요."
+
+#: src/how-it-works/beats.ts
+msgctxt "vCu6Vu"
+msgid "Answer in your own words"
+msgstr "내 말로 답하기"
 
 #. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
 #: src/how-it-works/day-wall.tsx
@@ -5206,6 +5289,24 @@ msgstr "일 연속"
 msgctxt "1g9mZ7"
 msgid "about {time}"
 msgstr "약 {time}"
+
+#. One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "c8fCtI"
+msgid "I’d like a coffee, please."
+msgstr "커피 한 잔 주세요."
+
+#. The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "r1yjKR"
+msgid "Can I have a coffee?"
+msgstr "커피 한 잔 주실래요?"
+
+#. An exercise of a language lesson, answered from memory: what to say.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "7csxbp"
+msgid "Ask for a coffee"
+msgstr "커피 주문하기"
 
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-card.tsx
@@ -5236,6 +5337,66 @@ msgstr "길 묻기"
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "가게에서 물건 사기"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "RJbZ3k"
+msgid "Planner"
+msgstr "계획"
+
+#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
+#. [noun] Names a review activity.
+#: src/how-it-works/study-apps.tsx
+#: src/language/conversation/conversation-result.tsx
+#: src/missions/onboarding-mission-words.tsx
+#: src/session/use-block-copy.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "복습"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "HGwS9Z"
+msgid "Quizzes"
+msgstr "퀴즈"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+msgctxt "7RUgr5"
+msgid "AI chat"
+msgstr "AI 채팅"
+
+#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
+#. [language-subject] Languages to learn, as a subject.
+#: src/how-it-works/study-apps.tsx
+#: src/missions/onboarding-mission-name.ts
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr "언어"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "CV-trd"
+msgid "Essays"
+msgstr "에세이"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+#: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+#: src/practice/practice-screen.tsx
+#: src/syllabus/subject-more.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "마인드맵"
+
+#. Over a few lessons checked off: the learner proved they know them already.
+#: src/how-it-works/tested-out-card.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "zwHQ3W"
+msgid "You passed the test"
+msgstr "테스트를 통과했어요"
 
 #. One of a language course's first words.
 #: src/how-it-works/word-cards.tsx
@@ -5921,14 +6082,6 @@ msgstr "잘한 점"
 msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "발음을 연습할 단어"
-
-#. [noun] Names a review activity.
-#: src/language/conversation/conversation-result.tsx
-#: src/missions/onboarding-mission-words.tsx
-#: src/session/use-block-copy.ts
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "복습"
 
 #: src/language/conversation/dropped-call-screen.tsx
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -7215,15 +7368,6 @@ msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
 msgstr "아직 마인드맵이 없는 챕터"
 
-#: src/mind-maps/mind-maps-screen.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
-#: src/mind-maps/own-mind-maps-list.tsx
-#: src/practice/practice-screen.tsx
-#: src/syllabus/subject-more.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "마인드맵"
-
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "2wmIhX"
 msgid "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}"
@@ -7602,12 +7746,6 @@ msgstr "연습"
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
-
-#. [language-subject] Languages to learn, as a subject.
-#: src/missions/onboarding-mission-name.ts
-msgctxt "GsBRWL"
-msgid "Languages"
-msgstr "언어"
 
 #: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
@@ -10357,11 +10495,6 @@ msgid "A test finds the lessons you can skip."
 msgstr "테스트로 건너뛸 수 있는 레슨을 찾아요."
 
 #: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "이미 아는 내용 건너뛰기"
-
-#: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"
 msgid "Where would you like to start?"
 msgstr "어디서 시작할까요?"
@@ -11842,11 +11975,6 @@ msgstr "이 레슨은 계획에 그대로 있고, 답변을 바탕으로 알맞�
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {계획에서 이미 건너뛴 챕터예요.} other {계획에서 이미 아는 레슨 #개를 건너뛰어요.}}"
-
-#: src/questions/test-out-result.tsx
-msgctxt "zwHQ3W"
-msgid "You passed the test"
-msgstr "테스트를 통과했어요"
 
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"

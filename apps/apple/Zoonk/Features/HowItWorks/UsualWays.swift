@@ -1,111 +1,10 @@
 import SwiftUI
 
-/// Everything an exam covers, in a heap: its subjects where they're known, among ones nobody can read.
-/// `sorted` sends each subject to its row of the `WorthList` the heap turns into, in that order.
-struct SubjectPile: View {
-  private nonisolated static let width = 19.0
-
-  /// Where each one lies, in `em` from the pile's corner, and its tilt; the last ones lie on top.
-  private static let unreadSpots: [(x: Double, y: Double, tilt: Double, width: Double)] = [
-    (8, 0, -3, 6), (13.6, 1.9, 7, 5.4), (0, 4.7, 4, 5), (13.8, 6.9, -5, 5.2), (0, 9, -6, 5),
-    (13.4, 12.1, 4, 5.6), (0.2, 13.8, 5, 5), (8.4, 17.3, -2, 7),
-  ]
-  private enum Side: Sendable { case left, right }
-
-  /// A subject's spot is from the side it lies on, so a long name runs across the pile instead of out
-  /// of it.
-  private static let spots: [(side: Side, inset: Double, y: Double, tilt: Double)] = [
-    (.left, 0.8, 0.6, -6), (.right, 2.2, 3.5, 4), (.left, 2.2, 6.2, 2), (.right, 1.6, 8.8, -5),
-    (.left, 1.6, 11.3, -3), (.right, 0.6, 13.6, 5), (.left, 2.8, 16.1, 3),
-  ]
-  /// A row of the list, in the pile's `em`.
-  private nonisolated static let row = (x: 0.7, y: 1.35, height: 2.68)
-
-  /// Their names in the notice's order; empty before it's read.
-  let subjects: [String]
-  let sorted: [String]
-
-  @Environment(\.drawingEm) private var em
-
-  var body: some View {
-    ZStack(alignment: .topLeading) {
-      ForEach(Self.unreadSpots, id: \.y) { spot in
-        TextLine(share: 1)
-          .padding(.horizontal, em)
-          .frame(width: spot.width * em, height: 2.3 * em)
-          .looseCard(Capsule(), em: em)
-          .compositingGroup()
-          .opacity(0.7)
-          .rotationEffect(.degrees(spot.tilt))
-          .offset(x: spot.x * em, y: spot.y * em)
-      }
-
-      ForEach(Array(Self.spots.enumerated()), id: \.offset) { index, spot in
-        let subject = subjects.indices.contains(index) ? subjects[index] : nil
-        let row = subject.flatMap(sorted.firstIndex)
-
-        pill(subject)
-          .rotationEffect(.degrees(row == nil ? spot.tilt : 0))
-          .visualEffect { [em, pile = Self.width] content, pill in
-            let x =
-              row != nil
-              ? Self.row.x * em
-              : spot.side == .left
-                ? spot.inset * em : (pile - spot.inset) * em - pill.size.width
-
-            return content.offset(x: x)
-          }
-          .offset(y: (row.map { Self.row.y + Double($0) * Self.row.height } ?? spot.y) * em)
-      }
-    }
-    .frame(width: Self.width * em, height: 19.5 * em, alignment: .topLeading)
-  }
-
-  private func pill(_ subject: String?) -> some View {
-    HuggingWidth(range: (7 * em)...(15.5 * em)) {
-      Group {
-        if let subject {
-          DrawnText(Text(withSigns: subject), weight: .semibold)
-            .lineLimit(1)
-        } else {
-          TextLine(share: 1, color: Color(.foreground).opacity(0.25))
-        }
-      }
-      .padding(.horizontal, 1.1 * em)
-      .frame(maxWidth: .infinity)
-    }
-    .frame(height: 2.7 * em)
-    .looseCard(Capsule(), em: em)
-  }
-}
-
-/// As wide as its content asks for, within `range`.
-private struct HuggingWidth: Layout {
-  let range: ClosedRange<CGFloat>
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    guard let content = subviews.first else { return .zero }
-    let asked = content.sizeThatFits(.unspecified)
-    let width = min(max(asked.width, range.lowerBound), range.upperBound)
-    return CGSize(width: width, height: proposal.height ?? asked.height)
-  }
-
-  func placeSubviews(
-    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
-  ) {
-    subviews.first?.place(
-      at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
-      proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
-  }
-}
-
-/// A recorded class, paused: slides, a teacher in the corner, and most of an hour to go.
+/// A recorded class: slides, a teacher in the corner, and most of an hour to go. Our card lies over
+/// its middle, so it has no play button, which would show as half a white circle.
 struct VideoPlayer: View {
   private static let box = CGSize(width: 296, height: 185)
   private static let slidePiles: [(x: Double, rows: Int)] = [(62, 6), (112, 4), (162, 5)]
-
-  /// Another picture is over it, where its play button would show as half a white circle.
-  let isCovered: Bool
 
   @Environment(\.drawingEm) private var em
 
@@ -139,9 +38,6 @@ struct VideoPlayer: View {
           Path(svg: "M232 74c0-11 8-17 18-17s18 6 18 17z"), with: white(0.3))
       }
 
-      playButton
-        .opacity(isCovered ? 0 : 1)
-        .animation(.easeOut(duration: 0.15), value: isCovered)
       timeline
     }
     .frame(width: 18.5 * em, height: 18.5 * em * Self.box.height / Self.box.width)
@@ -156,19 +52,6 @@ struct VideoPlayer: View {
 
   private func white(_ opacity: Double) -> GraphicsContext.Shading {
     .color(.white.opacity(opacity))
-  }
-
-  private var playButton: some View {
-    let triangle = SVGShape(path: "M7 4.6v14.8L19 12z", box: 24)
-
-    return
-      triangle
-      .fill(Color(art: 0x171717))
-      .stroke(Color(art: 0x171717), style: StrokeStyle(lineWidth: 0.17 * em, lineJoin: .round))
-      .frame(width: 1.7 * em, height: 1.7 * em)
-      .offset(x: 0.1 * em)
-      .frame(width: 4 * em, height: 4 * em)
-      .background(.white, in: .circle)
   }
 
   private var timeline: some View {
@@ -261,41 +144,6 @@ struct MissedQuestion: View {
       .compositingGroup()
       .opacity(opacity)
       .padding(.horizontal, inset * em)
-  }
-}
-
-/// A week with no study in it, and the buddy asleep on it. Nothing in it says what a learner owes.
-struct WeekAway: View {
-  private static let days = 7
-  private static let buddy = 11.5
-  /// From here to where the same buddy stands on the `RoadCard` the week turns into, in `em`.
-  private static let road = CGSize(width: -3.8, height: -0.4)
-
-  let isTurned: Bool
-
-  @Environment(\.drawingEm) private var em
-
-  var body: some View {
-    VStack(spacing: -0.7 * em) {
-      LearnersBuddy(expression: .sleepy, side: Self.buddy)
-        .scaleEffect(isTurned ? RoadCard.buddy / Self.buddy : 1)
-        .offset(
-          isTurned ? CGSize(width: Self.road.width * em, height: Self.road.height * em) : .zero
-        )
-        .zIndex(1)
-
-      HStack(spacing: 0) {
-        ForEach(0..<Self.days, id: \.self) { day in
-          if day > 0 { Spacer(minLength: 0) }
-          Circle()
-            .strokeBorder(StagePaint.line, lineWidth: 0.16 * em)
-            .frame(width: 1.75 * em, height: 1.75 * em)
-        }
-      }
-      .padding(1.3 * em)
-      .looseCard(RoundedRectangle(cornerRadius: 1.1 * em, style: .continuous), em: em)
-    }
-    .frame(width: 18 * em)
   }
 }
 

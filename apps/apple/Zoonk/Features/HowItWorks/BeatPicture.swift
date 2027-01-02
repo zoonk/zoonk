@@ -3,70 +3,75 @@ import SwiftUI
 /// What the pictures say of the learner's own goal; each does without what isn't known yet.
 struct PlanStoryFacts: Equatable {
   let firstLesson: String?
-  /// An exam's subjects in its notice's order, and what they count.
-  var subjects: [String] = []
+  /// What an exam's subjects count.
   var worth: [ExamPage.SubjectWorth] = []
 }
 
-/// Main's `BeatPicture`: how a moment of studying usually goes, and how it goes here over it.
+/// Main's `BeatPicture`: what a plan comes with, over the usual way to do the same where there's one
+/// a learner knows by sight.
 struct BeatPicture: View {
   let beat: PlanBeat
   let facts: PlanStoryFacts
-  let isTurned: Bool
 
   var body: some View {
     switch beat {
+    case .ask:
+      BeatStage {
+        AskCard()
+      } usual: {
+        MissedQuestion()
+      }
+    case .certificate: BeatStage { CertificateCard() }
     case .doing:
-      BeatStage(isTurned: isTurned) {
-        VideoPlayer(isCovered: isTurned)
-      } card: {
+      BeatStage {
         PilesCard()
+      } usual: {
+        VideoPlayer()
       }
-    case .order:
-      BeatStage(isTurned: isTurned, becomes: true) {
-        SubjectPile(
-          subjects: facts.subjects,
-          sorted: isTurned ? WorthList.shown(facts.worth).map(\.name) : [])
-      } card: {
-        WorthList(worth: facts.worth)
-          .lineLimit(1)
-      }
-    case .place:
-      BeatStage(isTurned: isTurned, becomes: true) {
-        WeekAway(isTurned: isTurned)
-      } card: {
-        RoadCard()
+    case .duel: BeatStage { DuelCard() }
+    case .further: BeatStage { LessonLinesCard(here: 1) }
+    case .map: BeatStage { MapCard() }
+    case .mock: BeatStage { MockCard() }
+    case .order: BeatStage { WorthList(worth: facts.worth).lineLimit(1) }
+    case .place: BeatStage { RoadCard() }
+    case .plus:
+      BeatStage(cardTop: 11.6) {
+        OneAppCard()
+      } usual: {
+        AppFolder()
       }
     case .returns:
-      BeatStage(isTurned: isTurned) {
-        MissedQuestion()
-      } card: {
+      BeatStage {
         ReturnsCard()
+      } usual: {
+        MissedQuestion()
       }
     case .situations:
-      BeatStage(isTurned: isTurned) {
-        WordCards()
-      } card: {
+      BeatStage {
         SituationsCard()
+      } usual: {
+        WordCards()
       }
+    case .skip: BeatStage { TestedOutCard() }
     case .speak:
-      BeatStage(isTurned: isTurned) {
-        DayWall()
-      } card: {
+      BeatStage {
         TalkCard()
+      } usual: {
+        DayWall()
       }
     case .start:
-      BeatStage(isTurned: isTurned) {
+      BeatStage {
+        LessonLinesCard(here: 0, title: facts.firstLesson)
+      } usual: {
         BrowserTabs()
-      } card: {
-        FirstLessonCard(title: facts.firstLesson)
       }
     case .words:
-      BeatStage(isTurned: isTurned) {
-        FadingWords()
-      } card: {
+      BeatStage {
         WordReturnsCard()
+      } usual: {
+        FadingWords()
       }
+    case .yourWay: BeatStage { OwnWordsCard() }
     }
   }
 }

@@ -1,11 +1,8 @@
 package com.zoonk.android.feature.howitworks
 
 import androidx.annotation.StringRes
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,25 +32,18 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.zoonk.android.R
 import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.StandingBuddy
 import com.zoonk.android.ui.components.dashedBorder
-import com.zoonk.android.ui.format.DAYS_PER_WEEK
-import com.zoonk.android.ui.theme.ZoonkMotion
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 
@@ -63,80 +52,10 @@ import com.zoonk.android.ui.theme.zoonk
  * stage, and a dark video player.
  */
 
-/**
- * Main's `SubjectPile`, everything an exam covers, in a heap: its [subjects] where they're known, among ones nobody can
- * read. Once [sorted] names them in order, each glides to its row in the list the pile turns into.
- */
+/** Our card lies over its middle, so it has no play button, which would show as half a white circle. */
 @Composable
-internal fun SubjectPile(
-    subjects: List<String>,
-    sorted: List<String>,
-) {
-    val sort by animateFloatAsState(
-        if (sorted.isEmpty()) 0f else 1f,
-        tween(SETTLE_MILLIS, easing = ZoonkMotion.EaseOut),
-        label = "sort",
-    )
-
-    Box(Modifier.size(PILE_WIDTH.em, 19.5.em)) {
-        UNREAD_SPOTS.forEach { spot ->
-            Box(
-                Modifier
-                    .offset(spot.inset.em, spot.top.em)
-                    .rotate(spot.tilt)
-                    .faded(UNREAD_ALPHA)
-                    .size(spot.width.em, 2.3.em)
-                    .looseCard(CircleShape)
-                    .padding(horizontal = 1.0.em),
-                contentAlignment = Alignment.CenterStart,
-            ) { TextLine(1f) }
-        }
-
-        SUBJECT_SPOTS.forEachIndexed { index, spot ->
-            val subject = subjects.getOrNull(index)
-            val row = sorted.indexOf(subject)
-            Box(
-                Modifier
-                    .align(if (spot.fromEnd) Alignment.TopEnd else Alignment.TopStart)
-                    .offset((if (spot.fromEnd) -spot.inset else spot.inset).em, spot.top.em)
-                    .graphicsLayer {
-                        val moved = if (row < 0) 0f else sort
-                        rotationZ = spot.tilt * (1 - moved)
-                        // From the end, a pill of any length lands on its start edge.
-                        val across =
-                            if (spot.fromEnd) {
-                                size.width + (ROW_START + spot.inset - PILE_WIDTH).em.toPx()
-                            } else {
-                                (ROW_START - spot.inset).em.toPx()
-                            }
-                        translationX = across * moved
-                        translationY = (ROW_TOP + row * ROW_HEIGHT - spot.top).em.toPx() * moved
-                    }.height(2.7.em)
-                    .widthIn(min = 7.0.em, max = 15.5.em)
-                    .looseCard(CircleShape)
-                    .padding(horizontal = 1.1.em),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (subject == null) {
-                    Box(Modifier.width(4.8.em)) { TextLine(1f, alpha = 0.25f) }
-                } else {
-                    Text(
-                        subject,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = drawnText(weight = FontWeight.SemiBold),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun VideoPlayer(covered: Boolean = false) {
+internal fun VideoPlayer() {
     val shape = RoundedCornerShape(1.1.em)
-    // Under another picture it would show as half a white circle at the edge.
-    val play by animateFloatAsState(if (covered) 0f else 1f, tween(ZoonkMotion.QUICK_MILLIS), label = "play")
     Box(
         Modifier
             .width(18.5.em)
@@ -158,20 +77,6 @@ internal fun VideoPlayer(covered: Boolean = false) {
                 drawCircle(teacher, 9f, Offset(250f, 39f))
                 drawPath(Shoulders, teacher)
             }
-        }
-        Canvas(
-            Modifier.align(Alignment.Center).size(4.0.em).graphicsLayer { alpha = play },
-        ) {
-            drawCircle(Color.White)
-            // The triangle leans to its point, so it sits past the middle to look centered.
-            val glyph = 1.7.em.toPx() / GLYPH
-            val corner = Offset(center.x - GLYPH / 2 * glyph + 0.1.em.toPx(), center.y - GLYPH / 2 * glyph)
-            drawContext.transform.translate(corner.x, corner.y)
-            scale(glyph, pivot = Offset.Zero) {
-                drawPath(PlayGlyph, PlayerGround)
-                drawPath(PlayGlyph, PlayerGround, style = Stroke(2.4f, join = StrokeJoin.Round))
-            }
-            drawContext.transform.translate(-corner.x, -corner.y)
         }
         Row(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 1.2.em, end = 1.2.em, bottom = 0.95.em),
@@ -231,18 +136,6 @@ internal fun MissedQuestion() {
                     AnswerRow(share, if (index == MISSED) AnswerMark(wrong, R.drawable.ic_close) else null, 2.4)
                 }
             }
-        }
-    }
-}
-
-/** Main's `WeekAway`: a week with no study in it, and the [buddy] asleep on it. Nothing in it says what a learner owes. */
-@Composable
-internal fun WeekAway(buddy: BuddyLook) {
-    // Its feet reach over the card.
-    Column(Modifier.width(18.0.em), Arrangement.spacedBy((-0.7).em), Alignment.CenterHorizontally) {
-        StageBuddy(buddy, 11.5, BuddyExpression.Sleepy, Modifier.zIndex(1f))
-        Row(Modifier.fillMaxWidth().looseCard().padding(1.3.em), horizontalArrangement = Arrangement.SpaceBetween) {
-            repeat(DAYS_PER_WEEK) { Box(Modifier.size(1.75.em).border(0.16.em, MaterialTheme.colorScheme.outlineVariant, CircleShape)) }
         }
     }
 }
@@ -408,53 +301,12 @@ internal fun BrowserTabs() {
     }
 }
 
-private class Spot(
-    val inset: Double,
-    val top: Double,
-    val tilt: Float,
-    val width: Double = 0.0,
-    val fromEnd: Boolean = false,
-)
-
-private val UNREAD_SPOTS =
-    listOf(
-        Spot(8.0, 0.0, -3f, 6.0),
-        Spot(13.6, 1.9, 7f, 5.4),
-        Spot(0.0, 4.7, 4f, 5.0),
-        Spot(13.8, 6.9, -5f, 5.2),
-        Spot(0.0, 9.0, -6f, 5.0),
-        Spot(13.4, 12.1, 4f, 5.6),
-        Spot(0.2, 13.8, 5f, 5.0),
-        Spot(8.4, 17.3, -2f, 7.0),
-    )
-
-/** Each from the side it lies on, so a long name runs across the pile instead of out of it. */
-private val SUBJECT_SPOTS =
-    listOf(
-        Spot(0.8, 0.6, -6f),
-        Spot(2.2, 3.5, 4f, fromEnd = true),
-        Spot(2.2, 6.2, 2f),
-        Spot(1.6, 8.8, -5f, fromEnd = true),
-        Spot(1.6, 11.3, -3f),
-        Spot(0.6, 13.6, 5f, fromEnd = true),
-        Spot(2.8, 16.1, 3f),
-    )
-private const val PILE_WIDTH = 19.0
-private const val UNREAD_ALPHA = 0.7f
-
-/** Where a subject's row stands in the list the pile turns into ([WorthList]), in the pile's em. */
-private const val ROW_START = 0.7
-private const val ROW_TOP = 1.35
-private const val ROW_HEIGHT = 2.68
-
 private const val PLAYER_WIDTH = 296f
 private const val PLAYER_HEIGHT = 185f
 private val SLIDE_PILES = listOf(62f to 6, 112f to 4, 162f to 5)
 private val PlayerGround = Color(0xFF171717)
 private val PlayerShadow = Color(0x33000000)
 private val Shoulders = PathParser().parsePathString("M232 74c0-11 8-17 18-17s18 6 18 17z").toPath()
-private val PlayGlyph = PathParser().parsePathString("M7 4.6v14.8L19 12z").toPath()
-private const val GLYPH = 24f
 private const val WATCHED = 0.04f
 private const val VIDEO_LENGTH = "52:10"
 

@@ -125,13 +125,15 @@ struct ReturnsCard: View {
 struct LearnersBuddy: View {
   let expression: BuddyExpression
   let side: Double
+  var showsFace = false
 
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(\.drawingEm) private var em
 
   var body: some View {
     BuddyCharacter(
-      look: learner.summary.value?.buddy ?? BuddyLook(), expression: expression
+      look: learner.summary.value?.buddy ?? BuddyLook(), expression: expression,
+      crop: showsFace ? .face : .whole
     )
     .environment(\.celebrates, false)
     .frame(width: side * em, height: side * em)
@@ -198,6 +200,7 @@ struct RoadCard: View {
 /// A list's rows on a card, the learner's next one on its tint.
 private struct StoryRow<Content: View>: View {
   let isNext: Bool
+  var isDone = false
   var padding = 0.7
   @ViewBuilder let content: Content
 
@@ -206,7 +209,16 @@ private struct StoryRow<Content: View>: View {
 
   var body: some View {
     HStack(spacing: 0.8 * em) {
-      PlaceDot(isNext: isNext)
+      Group {
+        if isDone {
+          DrawnSymbol(name: "checkmark", size: 0.85, weight: .bold)
+            .foregroundStyle(.success)
+        } else {
+          PlaceDot(isNext: isNext)
+        }
+      }
+      .frame(width: 0.75 * em)
+
       content
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -261,27 +273,28 @@ private struct StoryRowName: View {
   }
 }
 
-/// A plan's first lessons, the learner on the first; a plain line for each that has no name yet.
-struct FirstLessonCard: View {
-  private static let later = [0.64, 0.52, 0.7]
+/// A few lessons of a plan, the learner on one of them: the ones before it are done. A plain line for
+/// each that has no name yet.
+struct LessonLinesCard: View {
+  private static let lines = [0.72, 0.64, 0.52, 0.7]
 
-  /// What the first lesson is called; nil while it has no name.
-  let title: String?
+  let here: Int
+  /// What the one the learner is on is called; nil while it has no name.
+  var title: String?
 
   @Environment(\.drawingEm) private var em
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0.2 * em) {
-      StoryRow(isNext: true, padding: 0.9) {
-        if let title {
-          StoryRowName(text: Text(withSigns: title), isNext: true)
-        } else {
-          TextLine(share: 0.72, color: Color(.foreground).opacity(0.6))
+      ForEach(Array(Self.lines.enumerated()), id: \.offset) { index, share in
+        StoryRow(isNext: index == here, isDone: index < here, padding: index == here ? 0.9 : 0.7) {
+          if index == here, let title {
+            StoryRowName(text: Text(withSigns: title), isNext: true)
+          } else {
+            TextLine(
+              share: share, color: Color(.foreground).opacity(index == here ? 0.6 : 0.15))
+          }
         }
-      }
-
-      ForEach(Self.later, id: \.self) { share in
-        StoryRow(isNext: false) { TextLine(share: share) }
       }
     }
     .padding(0.7 * em)

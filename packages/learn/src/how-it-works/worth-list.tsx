@@ -72,7 +72,7 @@ function WorthRow({
 type WorthRowView = { name: string | null; questions: number | null; share: number; width: number };
 
 /** The subjects with a row of their own. */
-export function listShownWorth(worth: ExamWorth): ExamWorth {
+function listShownWorth(worth: ExamWorth): ExamWorth {
   return worth.slice(0, worth.length > SHOWN ? SHOWN - 1 : SHOWN);
 }
 

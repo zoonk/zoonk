@@ -62,91 +62,70 @@ import com.zoonk.android.ui.theme.zoonk
 internal fun BeatPicture(
     beat: Beat,
     facts: StoryFacts,
-    turned: Boolean,
 ) {
     val buddy = LocalSetupBuddy.current ?: BuddyLook()
 
     when (beat) {
-        Beat.Order -> {
-            Stage(card(turned) { WorthList(facts.worth, SORT_MILLIS) }, becomes = true, cardAfterMillis = SORT_MILLIS) {
-                SubjectPile(facts.subjects, sorted = if (turned) facts.worth.withRows().map { it.name } else emptyList())
-            }
-        }
-
-        Beat.Do -> {
-            Stage(card(turned) { PilesCard() }) { VideoPlayer(covered = turned) }
-        }
-
-        Beat.Returns -> {
-            Stage(card(turned) { ReturnsCard() }) { MissedQuestion() }
-        }
-
-        Beat.Place -> {
-            Stage(card(turned) { RoadCard(buddy) }, becomes = true) { WeekAway(buddy) }
-        }
-
-        Beat.Situations -> {
-            Stage(card(turned) { LessonsCard(SITUATIONS.map { stringResource(it) }) }) { WordCards() }
-        }
-
-        Beat.Speak -> {
-            Stage(card(turned) { TalkCard() }) { DayWall() }
-        }
-
-        Beat.Words -> {
-            Stage(card(turned) { WordReturnsCard() }) { FadingWords() }
-        }
-
-        Beat.Start -> {
-            Stage(card(turned) { LessonsCard(listOfNotNull(facts.firstLesson)) }) { BrowserTabs() }
-        }
+        Beat.Ask -> Stage({ MissedQuestion() }) { AskCard(buddy) }
+        Beat.Certificate -> Stage { CertificateCard() }
+        Beat.Do -> Stage({ VideoPlayer() }) { PilesCard() }
+        Beat.Duel -> Stage { DuelCard(buddy) }
+        Beat.Further -> Stage { LessonsCard(here = 1) }
+        Beat.Map -> Stage { MapCard() }
+        Beat.Mock -> Stage { MockCard() }
+        Beat.Order -> Stage { WorthList(facts.worth) }
+        Beat.Place -> Stage { RoadCard(buddy) }
+        Beat.Plus -> Stage({ AppFolder() }, cardTop = 11.6) { OneAppCard() }
+        Beat.Returns -> Stage({ MissedQuestion() }) { ReturnsCard() }
+        Beat.Situations -> Stage({ WordCards() }) { LessonsCard(SITUATIONS.map { stringResource(it) }) }
+        Beat.Skip -> Stage { TestedOutCard() }
+        Beat.Speak -> Stage({ DayWall() }) { TalkCard() }
+        Beat.Start -> Stage({ BrowserTabs() }) { LessonsCard(listOfNotNull(facts.firstLesson)) }
+        Beat.Words -> Stage({ FadingWords() }) { WordReturnsCard() }
+        Beat.YourWay -> Stage { OwnWordsCard() }
     }
 }
 
-private fun card(
-    turned: Boolean,
-    content: @Composable ColumnScope.() -> Unit,
-) = content.takeIf { turned }
-
+/** A few lessons of a plan, the learner on the one at [here]: the ones before it are done. A line for each with no name yet. */
 @Composable
-private fun LessonsCard(names: List<String>) {
+internal fun LessonsCard(
+    names: List<String> = emptyList(),
+    here: Int = 0,
+) {
+    val colors = MaterialTheme.colorScheme
     Column(Modifier.padding(0.7.em), verticalArrangement = Arrangement.spacedBy(0.15.em)) {
         LESSON_LINES.forEachIndexed { index, share ->
-            val next = index == 0
+            val next = index == here
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(
-                        if (next) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
-                        RoundedCornerShape(0.6.em),
-                    ).padding(horizontal = 0.8.em, vertical = if (next) 0.9.em else 0.7.em),
+                    .background(if (next) colors.surfaceContainerHigh else Color.Transparent, RoundedCornerShape(0.6.em))
+                    .padding(horizontal = 0.8.em, vertical = if (next) 0.9.em else 0.7.em),
                 horizontalArrangement = Arrangement.spacedBy(0.8.em),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlaceDot(next)
+                Box(Modifier.width(0.75.em), contentAlignment = Alignment.Center) {
+                    if (index < here) {
+                        CardIcon(R.drawable.ic_check, 1.15, colors.tertiary, Modifier.wrapContentSize(unbounded = true))
+                    } else {
+                        PlaceDot(next)
+                    }
+                }
                 val name = names.getOrNull(index)
-                when {
-                    name != null -> {
-                        Text(
-                            name,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            style =
-                                drawnText(
-                                    if (next) 1.0625 else 1.0,
-                                    if (next) FontWeight.SemiBold else FontWeight.Medium,
-                                    line = if (next) 1.38 else 1.3,
-                                ).balanced(),
-                        )
-                    }
-
-                    next -> {
-                        TextLine(share, alpha = 0.6f)
-                    }
-
-                    else -> {
-                        TextLine(share)
-                    }
+                if (name == null) {
+                    TextLine(share, alpha = if (next) 0.6f else 0.15f)
+                } else {
+                    Text(
+                        name,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        style =
+                            drawnText(
+                                if (next) 1.0625 else 1.0,
+                                if (next) FontWeight.SemiBold else FontWeight.Medium,
+                                line = if (next) 1.38 else 1.3,
+                            ).balanced(),
+                    )
                 }
             }
         }
@@ -388,14 +367,12 @@ private fun DrawScope.label(
 }
 
 @Composable
-private fun CardIcon(
+internal fun CardIcon(
     @DrawableRes icon: Int,
     size: Double,
     tint: Color,
-) = Icon(painterResource(icon), contentDescription = null, Modifier.size(size.em), tint = tint)
-
-/** By then each subject is at its row, so the list comes in over the same names in the same places. */
-private const val SORT_MILLIS = 200
+    modifier: Modifier = Modifier,
+) = Icon(painterResource(icon), contentDescription = null, modifier.size(size.em), tint = tint)
 
 private val LESSON_LINES = listOf(0.72f, 0.64f, 0.52f, 0.7f)
 

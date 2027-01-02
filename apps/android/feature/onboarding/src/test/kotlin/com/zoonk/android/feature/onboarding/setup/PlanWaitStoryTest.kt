@@ -83,14 +83,11 @@ class PlanWaitStoryTest {
     private fun says(text: Int) = rule.onNodeWithText(appString(text)).performScrollTo().assertIsDisplayed()
 
     @Test
-    fun eachPressTurnsADrawingOrOpensTheNextUntilTheWaitItself() {
+    fun eachPressOpensTheNextUntilTheWaitItself() {
         show()
 
-        STORY.forEachIndexed { index, (usual, here) ->
-            says(usual)
-            rule.onNodeWithText(appString(here)).assertDoesNotExist()
-            press(R.string.how_it_works_next)
-            says(here)
+        STORY.forEachIndexed { index, title ->
+            says(title)
             press(if (index == STORY.lastIndex) R.string.onboarding_done else R.string.how_it_works_next)
         }
 
@@ -102,14 +99,13 @@ class PlanWaitStoryTest {
     fun skipLeadsToTheWaitAndHowItWorksTellsItFromTheStart() {
         show()
         press(R.string.how_it_works_next)
-        press(R.string.how_it_works_next)
 
         press(R.string.onboarding_skip)
         rule.onNodeWithText(SUBJECT).assertIsDisplayed()
         assertEquals(listOf<Pair<Any?, Any?>>("do" to "skipped"), closed)
 
         press(R.string.how_it_works_open)
-        says(R.string.how_it_works_start_usual)
+        says(R.string.how_it_works_start_title)
     }
 
     @Test
@@ -119,12 +115,12 @@ class PlanWaitStoryTest {
 
         wait = SetupWait.LessonReady(GenerationFirstLesson(LESSON_ID, title = "Waves", ready = true))
         rule.waitForIdle()
-        says(R.string.how_it_works_start_here)
+        says(R.string.how_it_works_do_title)
         // The moment that holds back a press meant for what was there.
         ShadowSystemClock.advanceBy(1, TimeUnit.SECONDS)
 
         press(R.string.how_it_works_next)
-        says(R.string.how_it_works_do_usual)
+        says(R.string.how_it_works_ask_title)
         press(R.string.onboarding_start_lesson_one)
         assertEquals(listOf(LESSON_ID), started)
     }
@@ -132,14 +128,20 @@ class PlanWaitStoryTest {
     private companion object {
         const val SUBJECT = "Quantum physics"
         const val LESSON_ID = "lesson-1"
-        val FACTS = StoryFacts(firstLesson = null, subjects = emptyList(), worth = emptyList())
+        val FACTS = StoryFacts(firstLesson = null, worth = emptyList())
         val GUIDE: OnboardingGuide = ApiJson.decodeFromString(draftGuide(steps = listOf("done", "done", "current", "todo")))
         val STORY =
             listOf(
-                R.string.how_it_works_start_usual to R.string.how_it_works_start_here,
-                R.string.how_it_works_do_usual to R.string.how_it_works_do_here,
-                R.string.how_it_works_returns_usual to R.string.how_it_works_returns_here,
-                R.string.how_it_works_place_usual to R.string.how_it_works_place_here,
+                R.string.how_it_works_start_title,
+                R.string.how_it_works_do_title,
+                R.string.how_it_works_ask_title,
+                R.string.how_it_works_skip_title,
+                R.string.how_it_works_returns_title,
+                R.string.how_it_works_map_title,
+                R.string.how_it_works_duel_title,
+                R.string.how_it_works_certificate_title,
+                R.string.how_it_works_plus_title,
+                R.string.how_it_works_place_title,
             )
     }
 }

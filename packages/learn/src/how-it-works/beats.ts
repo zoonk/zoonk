@@ -1,125 +1,145 @@
 import { type GoalView } from "@zoonk/core/goals/goal-contract";
 import { useExtracted } from "next-intl";
 
-export type Beat = { here: string; key: BeatKey; usual: string };
+export type BeatWords = { text: string; title: string };
 
 export type BeatKey =
+  | "ask"
+  | "certificate"
   | "do"
+  | "duel"
+  | "further"
+  | "map"
+  | "mock"
   | "order"
   | "place"
+  | "plus"
   | "returns"
   | "situations"
+  | "skip"
   | "speak"
   | "start"
-  | "words";
+  | "words"
+  | "yourWay";
 
-/** What each kind of goal's plan does that the usual way doesn't, in the order a learner meets it. */
+/** What each kind of goal comes with, the most useful first: a learner can leave at any of them. */
 export const BEATS = {
-  exam: ["order", "do", "returns", "place"],
-  explain: ["do", "returns"],
-  language: ["situations", "speak", "words", "place"],
-  learn: ["start", "do", "returns", "place"],
+  exam: ["order", "do", "ask", "skip", "returns", "mock", "map", "duel", "plus", "place"],
+  explain: ["do", "ask", "further", "plus"],
+  language: [
+    "situations",
+    "speak",
+    "words",
+    "yourWay",
+    "ask",
+    "skip",
+    "certificate",
+    "plus",
+    "place",
+  ],
+  learn: ["start", "do", "ask", "skip", "returns", "map", "duel", "certificate", "plus", "place"],
 } as const satisfies Record<GoalView["kind"], readonly BeatKey[]>;
 
-export function useBeatWords(): Record<BeatKey, Omit<Beat, "key">> {
+export function useBeatWords(): Record<BeatKey, BeatWords> {
   const t = useExtracted();
 
   return {
+    ask: {
+      text: t(
+        "Your buddy knows what you’re studying and can explain it another way or give you an example.",
+      ),
+      title: t("Ask for help in any lesson"),
+    },
+    certificate: {
+      text: t({
+        description:
+          "Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.",
+        message: "Finish a level and get one to share with a link or add to LinkedIn.",
+      }),
+      title: t("Earn a certificate"),
+    },
     do: {
-      here: t({
+      text: t(
+        "Videos only show you. In our lessons, you move things, answer questions and try it yourself.",
+      ),
+      title: t("Learn by doing"),
+    },
+    duel: {
+      text: t({
         description:
-          "Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.",
-        message: "Here, you do.",
+          "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.",
+        message:
+          "Along the way, the Trickster asks you about what you learned. Answer right to win.",
       }),
-      usual: t({
+      title: t("Test yourself in a duel"),
+    },
+    further: {
+      text: t("Liked this lesson? You can go on with a full course on the subject."),
+      title: t("Learn more about it"),
+    },
+    map: {
+      text: t("When you finish a chapter, its main ideas are in one picture, ready to review."),
+      title: t("Get a mind map of each chapter"),
+    },
+    mock: {
+      text: t({
         description:
-          "How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.",
-        message: "In a video, you watch.",
+          "Under “Take mock exams like the real one”. Only learners who subscribe have them.",
+        message:
+          "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again.",
       }),
+      title: t("Take mock exams like the real one"),
     },
     order: {
-      here: t({
-        description:
-          "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.",
-        message: "Start with what counts most.",
-      }),
-      usual: t({
-        description:
-          "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.",
-        message: "There’s too much to study.",
-      }),
+      text: t("We read your exam’s official documents and put the subjects worth the most first."),
+      title: t("Start with what counts most"),
     },
     place: {
-      here: t({
+      text: t("Lessons have no due dates. Come back after a week and go on from the same place."),
+      title: t("Take a break anytime"),
+    },
+    plus: {
+      text: t({
         description:
-          "Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.",
-        message: "Nothing piled up.",
+          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.",
+        message:
+          "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals.",
       }),
-      usual: t({
-        description:
-          "A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.",
-        message: "Away for a week?",
-      }),
+      title: t("One subscription instead of many"),
     },
     returns: {
-      here: t({
-        description:
-          "Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.",
-        message: "Here, it comes back.",
-      }),
-      usual: t({
-        description:
-          "What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.",
-        message: "You miss one and move on.",
-      }),
+      text: t("Questions you miss come back on another day, until you get them right."),
+      title: t("Practice what you get wrong"),
     },
     situations: {
-      here: t({
-        description:
-          "Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.",
-        message: "Yours starts with a conversation.",
-      }),
-      usual: t({
-        description:
-          "How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.",
-        message: "Some courses start with a word list.",
-      }),
+      text: t(
+        "Your first lessons teach you to meet someone, order a drink and ask for directions.",
+      ),
+      title: t("Learn what you’ll really say"),
+    },
+    skip: {
+      text: t("Know a chapter already? Take a short test, and those lessons leave your plan."),
+      title: t("Skip what you already know"),
     },
     speak: {
-      here: t({
-        description:
-          "Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.",
-        message: "Count the conversations.",
-      }),
-      usual: t({
-        description:
-          "Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.",
-        message: "Don’t count the days.",
-      }),
+      text: t(
+        "Have a conversation with a character, then see what to fix and how to say it better.",
+      ),
+      title: t("Practice speaking out loud"),
     },
     start: {
-      here: t({
-        description:
-          "Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.",
-        message: "Start here.",
-      }),
-      usual: t({
-        description:
-          "Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.",
-        message: "Ten tabs open?",
-      }),
+      text: t(
+        "You don’t have to search for videos and websites. Your lessons are already in order.",
+      ),
+      title: t("Know what to study next"),
     },
     words: {
-      here: t({
-        description:
-          "Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.",
-        message: "Here, they come back.",
-      }),
-      usual: t({
-        description:
-          "How words learned from a list are forgotten within days. “Here, they come back.” answers it.",
-        message: "Ten words today, gone by Friday?",
-      }),
+      text: t("Each word comes back after 1 day, then 3, then 7, so you don’t forget it."),
+      title: t("Remember the words you learn"),
+    },
+    yourWay: {
+      text: t("When you answer from memory, any sentence that means the same is right."),
+      title: t("Answer in your own words"),
     },
   };
 }

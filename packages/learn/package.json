@@ -204,6 +204,7 @@
     "./how-it-works/missed-question": "./src/how-it-works/missed-question.tsx",
     "./how-it-works/returns-card": "./src/how-it-works/returns-card.tsx",
     "./how-it-works/road-card": "./src/how-it-works/road-card.tsx",
+    "./how-it-works/study-apps": "./src/how-it-works/study-apps.tsx",
     "./how-it-works/subject-pile": "./src/how-it-works/subject-pile.tsx",
     "./how-it-works/talk-card": "./src/how-it-works/talk-card.tsx",
     "./how-it-works/video-player": "./src/how-it-works/video-player.tsx",

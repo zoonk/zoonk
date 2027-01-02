@@ -2,7 +2,6 @@ package com.zoonk.android.feature.howitworks
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -86,16 +85,16 @@ internal fun drawnText(
     )
 
 /**
- * Main's `Stage`, a moment of studying drawn twice: what a learner knows from elsewhere ([usual]) in the middle, and ours as
- * the [card] their press brings in. What was there stays in sight behind the card, over it on a phone and beside it where
- * there's room, or turns into it ([becomes]). The words beside the drawing say the same, so TalkBack skips it.
+ * Main's `StoryStage`: what a plan comes with as a [card], over the [usual] way to do the same where there's one to compare
+ * it with, behind the card on a phone and beside it where there's room. The words under the drawing say the same, so
+ * TalkBack skips it.
  */
 @Composable
 internal fun Stage(
-    card: (@Composable ColumnScope.() -> Unit)?,
-    becomes: Boolean = false,
-    cardAfterMillis: Int = 0,
-    usual: @Composable () -> Unit,
+    usual: (@Composable () -> Unit)? = null,
+    /** Where the card starts over what's usual on a phone, in em. */
+    cardTop: Double = 6.4,
+    card: @Composable ColumnScope.() -> Unit,
 ) {
     val window = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
@@ -105,11 +104,6 @@ internal fun Stage(
         val em = minOf(EM, maxWidth.value / EMS_ACROSS, with(density) { window.height.toDp() }.value * WINDOW_SHARE)
         val wide = maxWidth.value / em >= WIDE
         val width = maxWidth * (EM / em).toFloat()
-        val turn by animateFloatAsState(
-            if (card == null) 0f else 1f,
-            tween(SETTLE_MILLIS, cardAfterMillis, ZoonkMotion.EaseOut),
-            label = "turn",
-        )
 
         CompositionLocalProvider(LocalDensity provides Density(density.density * (em / EM).toFloat(), fontScale = 1f)) {
             Lifted {
@@ -121,49 +115,50 @@ internal fun Stage(
                         .background(ground),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        Modifier
-                            .wrapContentSize(unbounded = true)
-                            .graphicsLayer {
-                                compositingStrategy = CompositingStrategy.ModulateAlpha
-                                if (becomes) {
-                                    alpha = 1 - turn
-                                } else {
-                                    val end = if (wide) BESIDE_SCALE else BEHIND_SCALE
-                                    scaleX = 1 - (1 - end) * turn
-                                    scaleY = scaleX
-                                    if (wide) {
-                                        translationX = (size.width / 2 - width.toPx() / 2 + 1.5.em.toPx()) * turn
-                                    } else {
-                                        translationY = (size.height / 2 - 9.9.em.toPx()) * turn
-                                    }
-                                }
-                            },
-                    ) { usual() }
+                    usual?.let { Behind(wide, width, it) }
 
-                    if (card != null) {
-                        val place =
-                            when {
-                                becomes -> {
-                                    Modifier.padding(horizontal = 1.0.em).widthIn(max = 23.0.em).fillMaxWidth()
-                                }
-
-                                wide -> {
-                                    Modifier
-                                        .padding(start = width * CARD_START, top = 1.5.em, end = 1.5.em, bottom = 1.5.em)
-                                        .fillMaxSize()
-                                }
-
-                                else -> {
-                                    Modifier.padding(start = 1.0.em, top = 6.4.em, end = 1.0.em, bottom = 1.0.em).fillMaxSize()
-                                }
+                    val place =
+                        when {
+                            usual == null -> {
+                                Modifier.padding(horizontal = 1.0.em).widthIn(max = 23.0.em).fillMaxWidth()
                             }
-                        StageCard(place, cardAfterMillis, card)
-                    }
+
+                            wide -> {
+                                Modifier
+                                    .padding(start = width * CARD_START, top = 1.5.em, end = 1.5.em, bottom = 1.5.em)
+                                    .fillMaxSize()
+                            }
+
+                            else -> {
+                                Modifier.padding(start = 1.0.em, top = cardTop.em, end = 1.0.em, bottom = 1.0.em).fillMaxSize()
+                            }
+                        }
+                    StageCard(place, card)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun Behind(
+    wide: Boolean,
+    width: Dp,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        Modifier
+            .wrapContentSize(unbounded = true)
+            .graphicsLayer {
+                scaleX = if (wide) BESIDE_SCALE else BEHIND_SCALE
+                scaleY = scaleX
+                if (wide) {
+                    translationX = size.width / 2 - width.toPx() / 2 + 1.5.em.toPx()
+                } else {
+                    translationY = size.height / 2 - 9.9.em.toPx()
+                }
+            },
+    ) { content() }
 }
 
 /** In the dark a card is the lighter surface, so what lies on the stage steps up from it. */
@@ -189,10 +184,9 @@ private fun Lifted(content: @Composable () -> Unit) {
 @Composable
 private fun StageCard(
     modifier: Modifier,
-    afterMillis: Int,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val settle by rememberArrival(SETTLE_MILLIS, ZoonkMotion.EaseSpring, afterMillis)
+    val settle by rememberArrival(SETTLE_MILLIS, ZoonkMotion.EaseSpring)
     val shape = RoundedCornerShape(1.1.em)
     Column(
         modifier

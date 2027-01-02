@@ -3097,7 +3097,9 @@ msgid "You won the rematch"
 msgstr "Rövanşı kazandın"
 
 #. Name of a block of program code in a lesson or a question, read by screen readers.
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one to practice programming. One short word if you can.
 #: src/code/code-block.tsx
+#: src/how-it-works/study-apps.tsx
 msgctxt "h2vipu"
 msgid "Code"
 msgstr "Kod"
@@ -4143,8 +4145,10 @@ msgctxt "Akn-bs"
 msgid "Exam options"
 msgstr "Sınav seçenekleri"
 
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with timed practice exams. One short word if you can.
 #: src/exam/exam-screen.tsx
 #: src/exam/mock-columns.tsx
+#: src/how-it-works/study-apps.tsx
 #: src/mock/mock-chooser.tsx
 #: src/plan/study-rows.tsx
 #: src/preparation/use-preparation-parts.ts
@@ -5097,101 +5101,180 @@ msgctxt "TUKcgS"
 msgid "Why isn’t it this one?"
 msgstr "Neden bu değil?"
 
-#. Follows “In a video, you watch.” and answers it, in the same rhythm: in Zoonk's lessons the learner does things.
 #: src/how-it-works/beats.ts
-msgctxt "032i_5"
-msgid "Here, you do."
-msgstr "Burada sen yaparsın."
+msgctxt "Xgo3hN"
+msgid "Your buddy knows what you’re studying and can explain it another way or give you an example."
+msgstr "Ders arkadaşın ne çalıştığını bilir; başka bir şekilde açıklayabilir ya da sana örnek verebilir."
 
-#. How studying with video lessons goes. “Here, you do.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "yWIu-H"
-msgid "In a video, you watch."
-msgstr "Videoda izlersin."
+msgctxt "fUObcS"
+msgid "Ask for help in any lesson"
+msgstr "Her derste yardım iste"
 
-#. Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam.
+#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
 #: src/how-it-works/beats.ts
-msgctxt "JHv15G"
-msgid "Start with what counts most."
-msgstr "En çok puan getirenle başla."
+msgctxt "3f4As7"
+msgid "Finish a level and get one to share with a link or add to LinkedIn."
+msgstr "Bir seviyeyi tamamla, bağlantıyla paylaşabileceğin ya da LinkedIn’e ekleyebileceğin bir sertifika al."
 
-#. What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "vfXhay"
-msgid "There’s too much to study."
-msgstr "Çalışacak çok şey var."
+msgctxt "D2KGKL"
+msgid "Earn a certificate"
+msgstr "Sertifika kazan"
 
-#. Follows “Away for a week?” and answers it, warmly: no lesson became late, and the learner goes on from the one they were on.
 #: src/how-it-works/beats.ts
-msgctxt "ZDldgy"
-msgid "Nothing piled up."
-msgstr "Hiçbir şey birikmedi."
+msgctxt "AkS7Mn"
+msgid "Videos only show you. In our lessons, you move things, answer questions and try it yourself."
+msgstr "Videolar sadece izletir. Derslerimizde nesneleri hareket ettirir, soruları cevaplar ve kendin denersin."
 
-#. A learner who didn't study for a week. Warm, never a reproach. “Nothing piled up.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "ktFiYp"
-msgid "Away for a week?"
-msgstr "Bir haftadır yoktun?"
+msgctxt "Jn3edD"
+msgid "Learn by doing"
+msgstr "Yaparak öğren"
 
-#. Follows “You miss one and move on.” and answers it: in Zoonk a missed question comes back on other days until it's answered right.
+#. Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons.
 #: src/how-it-works/beats.ts
-msgctxt "AP0ZKw"
-msgid "Here, it comes back."
-msgstr "Burada tekrar karşına çıkar."
+msgctxt "ATGjrD"
+msgid "Along the way, the Trickster asks you about what you learned. Answer right to win."
+msgstr "Yol boyunca Hilebaz sana öğrendiklerini sorar. Doğru cevap ver, kazan."
 
-#. What usually happens to a question answered wrong: the learner sees the answer and goes to the next one. “Here, it comes back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "9rM2k4"
-msgid "You miss one and move on."
-msgstr "Bir soruyu kaçırır, devam edersin."
+msgctxt "5bCHvG"
+msgid "Test yourself in a duel"
+msgstr "Karşılaşmada kendini sına"
 
-#. Follows “Some courses start with a word list.” and answers it: the first lessons teach meeting someone, then ordering a drink.
 #: src/how-it-works/beats.ts
-msgctxt "uEj62W"
-msgid "Yours starts with a conversation."
-msgstr "Seninki bir konuşmayla başlıyor."
+msgctxt "AoTX4v"
+msgid "Liked this lesson? You can go on with a full course on the subject."
+msgstr "Bu dersi sevdin mi? Konuyla ilgili kapsamlı bir kursla devam edebilirsin."
 
-#. How a language course can begin: a list of words to memorize. “Yours starts with a conversation.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "r-ftak"
-msgid "Some courses start with a word list."
-msgstr "Bazı kurslar kelime listesiyle başlar."
+msgctxt "Ad--bz"
+msgid "Learn more about it"
+msgstr "Daha fazlasını öğren"
 
-#. Follows “Don’t count the days.” and answers it, in the same rhythm: what matters is talking, out loud, with a character.
 #: src/how-it-works/beats.ts
-msgctxt "WxCQan"
-msgid "Count the conversations."
-msgstr "Konuşmaları say."
+msgctxt "aHaujc"
+msgid "When you finish a chapter, its main ideas are in one picture, ready to review."
+msgstr "Bir üniteyi tamamladığında, ana kavramları tekrar etmeye hazır şekilde tek bir görselde bulursun."
 
-#. Over a drawing of an app's wall of 300 checked days in a row. “Count the conversations.” answers it, in the same rhythm.
 #: src/how-it-works/beats.ts
-msgctxt "sUs3iG"
-msgid "Don’t count the days."
-msgstr "Günleri sayma."
+msgctxt "cNSoTH"
+msgid "Get a mind map of each chapter"
+msgstr "Her ünite için zihin haritası edin"
 
-#. Follows “Ten tabs open?” and answers it: the first lesson of the learner's plan.
+#. Under “Take mock exams like the real one”. Only learners who subscribe have them.
 #: src/how-it-works/beats.ts
-msgctxt "ScjDc_"
-msgid "Start here."
-msgstr "Buradan başla."
+msgctxt "q6IFW1"
+msgid "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again."
+msgstr "Abonelikle, sınavındaki branşlarda süre tutarak deneme sınavı çözebilirsin. Sonra tekrar çalışman gerekenleri görürsün."
 
-#. Somebody starting to learn a subject on their own, with many pages and videos open and no idea which to begin with. “Start here.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "dpmlGm"
-msgid "Ten tabs open?"
-msgstr "On sekme açık mı?"
+msgctxt "BkWef3"
+msgid "Take mock exams like the real one"
+msgstr "Gerçek sınav gibi deneme sınavı çöz"
 
-#. Follows “Ten words today, gone by Friday?” and answers it: in Zoonk each word returns on later days, before the learner forgets it.
 #: src/how-it-works/beats.ts
-msgctxt "lSnVI7"
-msgid "Here, they come back."
-msgstr "Burada tekrar karşına çıkarlar."
+msgctxt "MzXlTl"
+msgid "We read your exam’s official documents and put the subjects worth the most first."
+msgstr "Sınavının resmî belgelerini inceliyor, en çok puan getiren branşları öne alıyoruz."
 
-#. How words learned from a list are forgotten within days. “Here, they come back.” answers it.
 #: src/how-it-works/beats.ts
-msgctxt "YWKUvy"
-msgid "Ten words today, gone by Friday?"
-msgstr "Bugün öğrendiğin on kelime cumaya kadar unutulur mu?"
+msgctxt "A2ACB9"
+msgid "Start with what counts most"
+msgstr "En çok puan getiren konulardan başla"
+
+#: src/how-it-works/beats.ts
+msgctxt "U_gfzy"
+msgid "Lessons have no due dates. Come back after a week and go on from the same place."
+msgstr "Derslerin son tarihi yok. Bir hafta sonra dönüp kaldığın yerden devam edebilirsin."
+
+#: src/how-it-works/beats.ts
+msgctxt "al4bEs"
+msgid "Take a break anytime"
+msgstr "İstediğin zaman ara ver"
+
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#: src/how-it-works/beats.ts
+msgctxt "nwKRkj"
+msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
+msgstr "Paketimiz tüm hedeflerin için planları, deneme sınavlarını, dilleri, kompozisyonları ve yapay zekâ öğretmenini kapsar."
+
+#: src/how-it-works/beats.ts
+msgctxt "_nof8e"
+msgid "One subscription instead of many"
+msgstr "Birçok paket yerine tek paket"
+
+#: src/how-it-works/beats.ts
+msgctxt "9WScnY"
+msgid "Questions you miss come back on another day, until you get them right."
+msgstr "Yanlış cevapladığın sorular, doğru cevaplayana kadar başka bir gün yeniden karşına çıkar."
+
+#: src/how-it-works/beats.ts
+msgctxt "cLvgDP"
+msgid "Practice what you get wrong"
+msgstr "Yanlış cevapladıklarını çalış"
+
+#: src/how-it-works/beats.ts
+msgctxt "-a5211"
+msgid "Your first lessons teach you to meet someone, order a drink and ask for directions."
+msgstr "İlk derslerinde biriyle tanışmayı, içecek sipariş etmeyi ve yol tarifi sormayı öğrenirsin."
+
+#: src/how-it-works/beats.ts
+msgctxt "SksF4Q"
+msgid "Learn what you’ll really say"
+msgstr "Gerçek hayatta söyleyeceklerini öğren"
+
+#: src/how-it-works/beats.ts
+msgctxt "sjcas4"
+msgid "Know a chapter already? Take a short test, and those lessons leave your plan."
+msgstr "Bir üniteyi zaten biliyor musun? Kısa bir test çöz; o ünitenin dersleri planından çıkar."
+
+#: src/how-it-works/beats.ts
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "Zaten bildiklerini atla"
+
+#: src/how-it-works/beats.ts
+msgctxt "UuvOhv"
+msgid "Have a conversation with a character, then see what to fix and how to say it better."
+msgstr "Bir karakterle konuş, sonra neleri düzeltmen gerektiğini ve daha iyi nasıl söyleyebileceğini gör."
+
+#: src/how-it-works/beats.ts
+msgctxt "V-ULOI"
+msgid "Practice speaking out loud"
+msgstr "Sesli konuşma pratiği yap"
+
+#: src/how-it-works/beats.ts
+msgctxt "M5-v-V"
+msgid "You don’t have to search for videos and websites. Your lessons are already in order."
+msgstr "Video ve internet sitesi aramana gerek yok. Derslerin zaten sıraya konmuş."
+
+#: src/how-it-works/beats.ts
+msgctxt "4yqpnY"
+msgid "Know what to study next"
+msgstr "Sırada ne çalışacağını bil"
+
+#: src/how-it-works/beats.ts
+msgctxt "d0K0xo"
+msgid "Each word comes back after 1 day, then 3, then 7, so you don’t forget it."
+msgstr "Her kelime, unutmaman için 1 gün sonra, ardından 3 ve 7 gün sonra yeniden karşına çıkar."
+
+#: src/how-it-works/beats.ts
+msgctxt "s38bxP"
+msgid "Remember the words you learn"
+msgstr "Öğrendiğin kelimeleri hatırla"
+
+#: src/how-it-works/beats.ts
+msgctxt "31m0ad"
+msgid "When you answer from memory, any sentence that means the same is right."
+msgstr "Hafızandan cevap verirken aynı anlama gelen her cümle doğru kabul edilir."
+
+#: src/how-it-works/beats.ts
+msgctxt "vCu6Vu"
+msgid "Answer in your own words"
+msgstr "Kendi cümlelerinle cevapla"
 
 #. After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number.
 #: src/how-it-works/day-wall.tsx
@@ -5206,6 +5289,24 @@ msgstr "art arda gün"
 msgctxt "1g9mZ7"
 msgid "about {time}"
 msgstr "yaklaşık {time}"
+
+#. One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "c8fCtI"
+msgid "I’d like a coffee, please."
+msgstr "Bir kahve alabilir miyim, lütfen."
+
+#. The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "r1yjKR"
+msgid "Can I have a coffee?"
+msgstr "Bir kahve alabilir miyim?"
+
+#. An exercise of a language lesson, answered from memory: what to say.
+#: src/how-it-works/own-words-card.tsx
+msgctxt "7csxbp"
+msgid "Ask for a coffee"
+msgstr "Kahve iste"
 
 #. On a drawing of a question that comes back: when it returns. No exact number of days.
 #: src/how-it-works/returns-card.tsx
@@ -5236,6 +5337,66 @@ msgstr "Yol sor"
 msgctxt "3WqvNT"
 msgid "Buy something in a shop"
 msgstr "Bir dükkândan bir şey satın al"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "RJbZ3k"
+msgid "Planner"
+msgstr "Planlama"
+
+#. [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can.
+#. [noun] Names a review activity.
+#: src/how-it-works/study-apps.tsx
+#: src/language/conversation/conversation-result.tsx
+#: src/missions/onboarding-mission-words.tsx
+#: src/session/use-block-copy.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Tekrar"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "HGwS9Z"
+msgid "Quizzes"
+msgstr "Kısa sınavlar"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+msgctxt "7RUgr5"
+msgid "AI chat"
+msgstr "Yapay zekâ sohbeti"
+
+#. [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can.
+#. [language-subject] Languages to learn, as a subject.
+#: src/how-it-works/study-apps.tsx
+#: src/missions/onboarding-mission-name.ts
+msgctxt "GsBRWL"
+msgid "Languages"
+msgstr "Diller"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can.
+#: src/how-it-works/study-apps.tsx
+msgctxt "CV-trd"
+msgid "Essays"
+msgstr "Kompozisyonlar"
+
+#. Under an app's icon in a drawn phone folder: the kind of app it is, one that draws mind maps. Two short words at most.
+#: src/how-it-works/study-apps.tsx
+#: src/mind-maps/mind-maps-screen.tsx
+#: src/mind-maps/own-mind-map-screen.tsx
+#: src/mind-maps/own-mind-maps-list.tsx
+#: src/practice/practice-screen.tsx
+#: src/syllabus/subject-more.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "Zihin haritaları"
+
+#. Over a few lessons checked off: the learner proved they know them already.
+#: src/how-it-works/tested-out-card.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "zwHQ3W"
+msgid "You passed the test"
+msgstr "Testi geçtin"
 
 #. One of a language course's first words.
 #: src/how-it-works/word-cards.tsx
@@ -5921,14 +6082,6 @@ msgstr "İyi gidenler"
 msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "Sesli söyleyerek çalışacağın kelimeler"
-
-#. [noun] Names a review activity.
-#: src/language/conversation/conversation-result.tsx
-#: src/missions/onboarding-mission-words.tsx
-#: src/session/use-block-copy.ts
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "Tekrar"
 
 #: src/language/conversation/dropped-call-screen.tsx
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -7215,15 +7368,6 @@ msgctxt "1Eu-N_"
 msgid "Chapters with no map yet"
 msgstr "Henüz kavram haritası olmayan üniteler"
 
-#: src/mind-maps/mind-maps-screen.tsx
-#: src/mind-maps/own-mind-map-screen.tsx
-#: src/mind-maps/own-mind-maps-list.tsx
-#: src/practice/practice-screen.tsx
-#: src/syllabus/subject-more.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "Zihin haritaları"
-
 #: src/mind-maps/not-made-yet.tsx
 msgctxt "2wmIhX"
 msgid "{count, plural, one {# on the way. You can leave while it’s made.} other {# on the way. You can leave while they’re made.}}"
@@ -7602,12 +7746,6 @@ msgstr "Pratik"
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Kurslar"
-
-#. [language-subject] Languages to learn, as a subject.
-#: src/missions/onboarding-mission-name.ts
-msgctxt "GsBRWL"
-msgid "Languages"
-msgstr "Diller"
 
 #: src/missions/onboarding-mission-name.ts
 msgctxt "aTYLZQ"
@@ -10357,11 +10495,6 @@ msgid "A test finds the lessons you can skip."
 msgstr "Seviye tespit testi, atlayabileceğin dersleri bulur."
 
 #: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "Zaten bildiklerini atla"
-
-#: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"
 msgid "Where would you like to start?"
 msgstr "Nereden başlamak istersin?"
@@ -11842,11 +11975,6 @@ msgstr "Bu dersler planında kalır. Cevapların, derslerin doğru yerden başla
 msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {Planın bu üniteyi zaten atlıyor.} other {Planın zaten bildiğin # dersi atlıyor.}}"
-
-#: src/questions/test-out-result.tsx
-msgctxt "zwHQ3W"
-msgid "You passed the test"
-msgstr "Testi geçtin"
 
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
