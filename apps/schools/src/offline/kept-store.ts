@@ -1,3 +1,5 @@
+import { safeAsync } from "@zoonk/utils/error";
+
 /** What this phone keeps for a room with no signal: two days at most. */
 const DATABASE = "zoonk-schools";
 const KEPT = "kept";
@@ -103,7 +105,7 @@ let writing: Promise<unknown> = Promise.resolve();
 /** Sealing takes a moment, and never the same one: each write waits for those before it, so the last thing said stays. */
 function inTurn(change: () => Promise<void>): Promise<void> {
   const turn = writing.then(change);
-  writing = Promise.allSettled([turn]);
+  writing = safeAsync(() => turn);
   return turn;
 }
 
