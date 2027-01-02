@@ -1,13 +1,13 @@
 "use client";
 
 import { type BrandCourseDetail } from "@zoonk/core/brands/courses/get-brand-course";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useExtracted } from "next-intl";
-import { DashboardChildPage } from "../dashboard-page";
 import { PageLanguages } from "../your-page/page-languages";
 import { CourseWordsBar, CourseWordsForm, useCourseWords } from "./course-words";
 
 type FrameProps = Pick<
-  React.ComponentProps<typeof DashboardChildPage>,
+  React.ComponentProps<typeof PlaceChildPage>,
   "actions" | "bar" | "children" | "header" | "title"
 >;
 
@@ -15,9 +15,8 @@ export function CourseFrame(props: FrameProps) {
   const t = useExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{ href: "/dashboard/courses", label: t("Courses") }}
-      className="gap-10"
       measure="column"
       {...props}
     />

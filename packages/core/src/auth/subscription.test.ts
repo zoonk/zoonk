@@ -4,8 +4,15 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import * as nextCache from "next/cache";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { getSession } from "../users/get-session";
-import { getActiveSubscription, hasActiveSubscription } from "./subscription";
+import { getActiveSubscription } from "./subscription";
+
+/** What a write asks before it lets somebody in. */
+async function hasPlus(): Promise<boolean> {
+  const viewer = await getEntitlementViewer();
+  return viewer?.tier === "plus";
+}
 
 describe(getActiveSubscription, () => {
   beforeEach(() => {
@@ -47,7 +54,7 @@ describe(getActiveSubscription, () => {
       status: "trialing",
     });
 
-    await expect(hasActiveSubscription()).resolves.toBe(true);
+    await expect(hasPlus()).resolves.toBe(true);
   });
 
   it("does not grant access after an Apple entitlement period expires", async () => {
@@ -62,7 +69,7 @@ describe(getActiveSubscription, () => {
     });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
-    await expect(hasActiveSubscription()).resolves.toBe(false);
+    await expect(hasPlus()).resolves.toBe(false);
   });
 
   it("checks Apple expiry at the request's instant, after an IO suspension", async () => {
@@ -89,7 +96,7 @@ describe(getActiveSubscription, () => {
     vi.setSystemTime(beforeRequest);
 
     try {
-      const access = hasActiveSubscription();
+      const access = hasPlus();
       await Promise.race([entered.promise, access]);
 
       vi.setSystemTime(new Date("2026-10-13T12:02:00Z"));
@@ -109,6 +116,6 @@ describe(getActiveSubscription, () => {
     await subscriptionFixture({ referenceId: otherUser.id });
 
     await expect(getActiveSubscription()).resolves.toBeNull();
-    await expect(hasActiveSubscription()).resolves.toBe(false);
+    await expect(hasPlus()).resolves.toBe(false);
   });
 });

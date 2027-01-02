@@ -251,6 +251,7 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   });
 
   await page.goto(`/start/${goal.id}`);
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
 
   const step = page.locator('[data-slot="guide-step"][data-state="current"]');
 
@@ -262,6 +263,49 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   await expect(step.getByText(/^About .* left$/u)).toBeHidden({ timeout: NEXT_CHECK_TIMEOUT_MS });
 
   expect(connections).toBeGreaterThan(opened);
+});
+
+/** Presses until it opens, since a press made just as lesson 1 arrives is ignored. */
+async function openNext(page: Page, title: string) {
+  const next = page.getByRole("heading", { level: 1, name: title });
+
+  await expect(async () => {
+    if (!(await next.isVisible())) {
+      await page.getByRole("button", { exact: true, name: "Next" }).click({ timeout: 1000 });
+    }
+
+    await expect(next).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
+test("the wait for lesson 1 tells how the plan works, a learner can skip it and ask again, and Start takes its main button", async ({
+  noProgressUser,
+  userWithoutProgress: page,
+}) => {
+  const { finishLesson, goal, lesson } = await createWaitingGoal({
+    answered: ALL_ANSWERED,
+    page,
+    userId: noProgressUser.id,
+  });
+
+  await page.goto(`/start/${goal.id}`);
+  await openNext(page, "Learn by doing");
+
+  await page.getByRole("button", { exact: true, name: "Skip" }).click();
+
+  await expect(page.getByRole("button", { exact: true, name: "Play a lesson now" })).toBeVisible();
+
+  await page.getByRole("button", { exact: true, name: "How it works" }).click();
+  await finishLesson();
+  const start = page.getByRole("link", { exact: true, name: "Start lesson 1" });
+
+  await expect(start).toBeVisible({ timeout: NEXT_CHECK_TIMEOUT_MS });
+
+  await openNext(page, "Learn by doing");
+
+  await start.click();
+
+  await expect(page).toHaveURL((url) => url.pathname === `/learn/${lesson.id}`);
 });
 
 test("Continue right after Back goes on, since Back is no tap on the question's bar", async ({

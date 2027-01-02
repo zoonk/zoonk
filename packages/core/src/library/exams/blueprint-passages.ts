@@ -1,11 +1,7 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { type Citation } from "./blueprint-contract";
-import {
-  WORD_PATTERN,
-  findNamesInDocument,
-  isPassageInDocument,
-  normalizeText,
-} from "./passage-check";
+import { findNamesInDocument, isPassageInDocument } from "./passage-check";
+import { WORD_PATTERN, normalizeText } from "./passage-text";
 
 export type ExtractionDocument = { official?: boolean; sourceId: string; text: string | null };
 

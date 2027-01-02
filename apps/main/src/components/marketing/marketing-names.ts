@@ -43,7 +43,7 @@ export async function getSolutionNames(locale?: string): Promise<Record<Solution
         message: "A course on anything you’re curious about",
       }),
       name: t({
-        description: "A page for people learning any subject out of curiosity.",
+        description: "[any-topic] A page for people learning any subject out of curiosity.",
         message: "Any subject",
       }),
     },
@@ -94,7 +94,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       name: t("Conversation practice"),
     },
     "hands-on-practice": {
-      line: t("Watch it move, then move it yourself"),
+      line: t("See how it works, then try it yourself"),
       name: t("Hands-on practice"),
       short: t("Try it in the lesson"),
     },

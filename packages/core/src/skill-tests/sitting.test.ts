@@ -17,6 +17,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../entitlements/limits";
 import { submitFeedback } from "../feedback/submit-feedback";
+import { coveredLearner } from "../teams/_test-utils/covered-learner";
 import { payForBank } from "./bank-spend";
 import { listSkillTests } from "./levels";
 import { answerSkillTest, finishSkillTest, getSkillTest } from "./sitting";
@@ -159,6 +160,19 @@ describe("skill tests", () => {
     await expect(
       db.query.skillTests.findFirst({ where: { userId: other.id } }),
     ).resolves.toBeUndefined();
+  });
+
+  it("never starts on the Plus a company pays for", async () => {
+    const { fill, input } = await setup();
+    await fill();
+    const { user } = await coveredLearner();
+    mockSession(user.id);
+
+    await expect(startSkillTest(input)).resolves.toStrictEqual({ status: "plusRequired" });
+
+    await expect(
+      listSkillTests({ courseId: input.target.courseId, language: "en" }),
+    ).resolves.toMatchObject({ access: "plusRequired" });
   });
 
   it("keeps the shared bank available when one learner reports questions", async () => {

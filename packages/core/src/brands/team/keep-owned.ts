@@ -1,14 +1,10 @@
 import "server-only";
 import { type Filter, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { COMES_BACK, NOT_BANNED } from "../../companies/comes-back";
 import { withTeamLocked } from "./lock-team";
 
-const NOT_BANNED = [{ banned: { isNull: true } }, { banned: false }] satisfies Filter<"users">[];
-
 /** Someone banned for a while comes back to run it. */
-export const ACTIVE_OWNER = {
-  role: "owner",
-  user: { OR: [...NOT_BANNED, { banExpires: { isNotNull: true } }] },
-} satisfies Filter<"members">;
+export const ACTIVE_OWNER = { role: "owner", user: COMES_BACK } satisfies Filter<"members">;
 
 const ACTIVE_ADMIN = { role: "admin", user: { OR: NOT_BANNED } } satisfies Filter<"members">;
 

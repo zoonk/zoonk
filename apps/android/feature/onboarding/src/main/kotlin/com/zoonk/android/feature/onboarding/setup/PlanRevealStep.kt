@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -71,6 +72,7 @@ internal fun ColumnScope.PlanRevealStep(
             planRevealed,
             context.lessonLimit,
         )
+    val story = rememberPlanStory(goal, context.story)
     var showsPlan by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val show = showsPlan ?: (wait == SetupWait.PlanReady)
     if (showsPlan == null && plan != null) SideEffect { showsPlan = show }
@@ -80,10 +82,12 @@ internal fun ColumnScope.PlanRevealStep(
         }
 
         plan != null && show -> {
-            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, onTailor)
-            SetupContent(aside = { RevealPathPane(shown) }) {
-                RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
-                PageActions(note = shown.barNote()) { RevealBar(shown) }
+            val shown = rememberRevealShown(plan, goal, plans, doors.stops, reveal, onTailor, story)
+            key(shown.tellsStory) {
+                SetupContent(aside = { RevealPathPane(shown) }) {
+                    RevealContent(shown, pathInline = !LocalWaitBeside.current, goalName = goal.displayName)
+                    PageActions(note = shown.barNote()) { RevealBar(shown) }
+                }
             }
         }
 
@@ -93,6 +97,7 @@ internal fun ColumnScope.PlanRevealStep(
                 followed,
                 plan?.let { WaitNotice(it.examDate?.earlierNotice == true) },
                 subject,
+                story.story,
                 onSeePlan = {
                     showsPlan = true
                     reveal.see(goal.id.toString())

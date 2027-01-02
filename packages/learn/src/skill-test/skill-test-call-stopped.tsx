@@ -3,10 +3,10 @@
 import { useExtracted } from "next-intl";
 import { QuestionSecondAction } from "../_components/question-actions";
 import { TaskActions } from "../_components/task-layout";
-import { useMicrophoneOffWords } from "../language/conversation/call-intro-footer";
-import { useRefusalCopy } from "../language/conversation/call-refusal-copy";
-import { type DroppedCall } from "../language/conversation/dropped-call";
-import { type LiveCall } from "../language/conversation/use-live-call";
+import { useMicrophoneOffWords } from "../live-call/call-intro-footer";
+import { useRefusalCopy } from "../live-call/call-refusal-copy";
+import { type DroppedCall } from "../live-call/dropped-call";
+import { type LiveCall } from "../live-call/use-live-call";
 import { TaskMainButton } from "../shell/task-frame";
 
 type StoppedReason = DroppedCall["reason"] | "connect" | "silent";

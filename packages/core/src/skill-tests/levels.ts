@@ -12,6 +12,7 @@ import {
   getLearningProfileCacheTag,
   getPersonCacheTag,
 } from "../cache/tags";
+import { toOwnTier } from "../entitlements/_utils/claim-payer";
 import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
 import { includesSkillTests } from "../entitlements/limits";
 import { getSession } from "../users/get-session";
@@ -241,7 +242,7 @@ export async function listSkillTests({
   const suggested = studied ?? targets[0];
 
   return {
-    access: viewer && includesSkillTests(viewer.tier) ? "open" : "plusRequired",
+    access: viewer && includesSkillTests(toOwnTier(viewer)) ? "open" : "plusRequired",
     moreTime: Boolean(condition),
     options: levels.map((option) => ({
       ...option,

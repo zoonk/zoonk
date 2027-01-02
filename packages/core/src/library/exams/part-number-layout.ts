@@ -1,5 +1,6 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type PageName, type Span, WORD_PATTERN, findNamesInDocument } from "./passage-check";
+import { type PageName, type Span, findNamesInDocument } from "./passage-check";
+import { WORD_PATTERN } from "./passage-text";
 
 const DIGIT = /\d/u;
 const SENTENCE_END = /(?<!\d)[.!?](?=\s|$|\d)/u;

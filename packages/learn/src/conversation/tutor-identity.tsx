@@ -1,6 +1,7 @@
 "use client";
 
 import { Message, MessageContent } from "@zoonk/ui/components/message";
+import { MessageCircleQuestionIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy, resolveLearnBuddy, useBuddyName } from "../buddies/use-buddy-name";
@@ -10,7 +11,12 @@ export type { LearnBuddy } from "../buddies/use-buddy-name";
 /**
  * `avatar` marks the buddy's words; `figure` is the whole buddy, for a place it has to itself.
  */
-export type TutorIdentity = { avatar: React.ReactNode; figure: React.ReactNode; name: string };
+export type TutorIdentity = {
+  avatar: React.ReactNode;
+  figure: React.ReactNode;
+  isHelp?: boolean;
+  name: string;
+};
 
 export function useTutorIdentity(buddy: LearnBuddy | null | undefined): TutorIdentity {
   const t = useExtracted();
@@ -24,6 +30,26 @@ export function useTutorIdentity(buddy: LearnBuddy | null | undefined): TutorIde
         figure: <BuddyArt buddy={resolved} className="[--buddy-height:--spacing(24)]" fit="ink" />,
         name,
       };
+}
+
+export function useHelpIdentity(): TutorIdentity {
+  const t = useExtracted();
+
+  return {
+    // The places that draw a face give it their own box, so the glyph sits in one and stays beside its words.
+    avatar: (
+      <span className="flex items-center justify-center">
+        <MessageCircleQuestionIcon className="size-4" />
+      </span>
+    ),
+    figure: <MessageCircleQuestionIcon className="size-6" />,
+    isHelp: true,
+    name: t({
+      description: "[lesson-help] Name of the help inside a lesson, on its button and its panel.",
+      id: "lessonHelp",
+      message: "Help",
+    }),
+  };
 }
 
 export function TutorMessage({

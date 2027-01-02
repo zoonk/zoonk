@@ -39,7 +39,7 @@ export function getIpCountry(headers: Pick<Headers, "get">): string | null {
   return headers.get("x-vercel-ip-country");
 }
 
-/** The IP's country, or the browser's language region without one, for a consent rule that needs an answer. */
+/** The IP's country, or the browser's language region without one, for what needs an answer: a consent rule, or the country a new company starts in. */
 export function getRequestCountry(headers: Pick<Headers, "get">): string {
   return getIpCountry(headers) ?? getCountryFromAcceptLanguage(headers.get("accept-language"));
 }

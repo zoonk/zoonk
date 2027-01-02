@@ -6,6 +6,20 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Signing the learner in failed.
+#: src/api/auth-callback-route.ts
+msgctxt "XYaSLa"
+msgid "We couldn’t sign you in."
+msgstr "Non siamo riusciti a farti accedere."
+
+#: src/api/auth-callback-route.ts
+#: src/components/course-start/course-start-failure.tsx
+#: src/lesson/lesson-guest-gate.tsx
+#: src/lesson/lesson-stage.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -47,6 +61,7 @@ msgstr "Tutti i brand"
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
 #. Over how a company's page will look, above how it looks now.
 #: src/brands/brand-newness.tsx
+#: src/brands/look-words.ts
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
@@ -106,6 +121,71 @@ msgstr "Segui {brand}"
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "Segui già"
+
+#: src/brands/look-words.ts
+#: src/company/course-screen.tsx
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continua"
+
+#. Over how a company's page looked.
+#: src/brands/look-words.ts
+msgctxt "VWGEKN"
+msgid "Before"
+msgstr "Prima"
+
+#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
+#: src/brands/look-words.ts
+msgctxt "HVJIRk"
+msgid "Dark mode colors"
+msgstr "Colori in modalità scura"
+
+#. [typeface] Letters that are all as wide, like a typewriter's.
+#: src/brands/look-words.ts
+msgctxt "oRZOiO"
+msgid "Typewriter"
+msgstr "Monospaziato"
+
+#. [typeface] Simple letters, like most screens.
+#: src/brands/look-words.ts
+msgctxt "pl2Ee4"
+msgid "Plain"
+msgstr "Semplice"
+
+#. [typeface] Letters like a printed book's.
+#: src/brands/look-words.ts
+msgctxt "gdNE8Q"
+msgid "Bookish"
+msgstr "Da libro"
+
+#. Over how a company's page looks today.
+#. In the place of a job's end, while somebody still has it.
+#: src/brands/look-words.ts
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "Ora"
+
+#: src/brands/look-words.ts
+msgctxt "rLG78F"
+msgid "The look every new page starts with"
+msgstr "L’aspetto iniziale di ogni nuova pagina"
+
+#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
+#: src/brands/look-words.ts
+msgctxt "gRUaP6"
+msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
+msgstr "Pagina {page}, testo {text}, pulsante {button}. Titoli in {titleFace}, il resto in {wordFace}."
+
+#: src/brands/look-words.ts
+msgctxt "9_ZxYr"
+msgid "Your colors and typeface"
+msgstr "I tuoi colori e il tuo font"
 
 #. Over what a screen reader says about a lesson's picture, for people who can't see it.
 #: src/brands/review-words.ts
@@ -257,7 +337,7 @@ msgctxt "qEB0E-"
 msgid "Translates"
 msgstr "Traduzione"
 
-#. What a job pays.
+#. [job-pay] What a job pays.
 #: src/brands/review-words.ts
 msgctxt "lD3-8a"
 msgid "Pay"
@@ -358,71 +438,6 @@ msgid "On site or remote"
 msgstr "In sede o da remoto"
 
 #: src/brands/review-words.ts
-#: src/company/course-screen.tsx
-#: src/home/home-page.tsx
-#: src/home/home-setup.tsx
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continua"
-
-#. Over how a company's page looked.
-#: src/brands/review-words.ts
-msgctxt "VWGEKN"
-msgid "Before"
-msgstr "Prima"
-
-#. Turns to the colors a company's page has on devices in dark mode, to see and change them.
-#: src/brands/review-words.ts
-msgctxt "HVJIRk"
-msgid "Dark mode colors"
-msgstr "Colori in modalità scura"
-
-#. [typeface] Letters that are all as wide, like a typewriter's.
-#: src/brands/review-words.ts
-msgctxt "oRZOiO"
-msgid "Typewriter"
-msgstr "Monospaziato"
-
-#. [typeface] Simple letters, like most screens.
-#: src/brands/review-words.ts
-msgctxt "pl2Ee4"
-msgid "Plain"
-msgstr "Semplice"
-
-#. [typeface] Letters like a printed book's.
-#: src/brands/review-words.ts
-msgctxt "gdNE8Q"
-msgid "Bookish"
-msgstr "Da libro"
-
-#. Over how a company's page looks today.
-#. In the place of a job's end, while somebody still has it.
-#: src/brands/review-words.ts
-#: src/people/own/role-sheet.tsx
-msgctxt "tgvES0"
-msgid "Now"
-msgstr "Ora"
-
-#: src/brands/review-words.ts
-msgctxt "rLG78F"
-msgid "The look every new page starts with"
-msgstr "L’aspetto iniziale di ogni nuova pagina"
-
-#. Read aloud to someone who can't see a sample of a company's page. The colors are like “#1f6b57” and the typefaces like “Georgia”.
-#: src/brands/review-words.ts
-msgctxt "gRUaP6"
-msgid "Page {page}, text {text}, button {button}. Titles in {titleFace}, the rest in {wordFace}."
-msgstr "Pagina {page}, testo {text}, pulsante {button}. Titoli in {titleFace}, il resto in {wordFace}."
-
-#: src/brands/review-words.ts
-msgctxt "9_ZxYr"
-msgid "Your colors and typeface"
-msgstr "I tuoi colori e il tuo font"
-
-#: src/brands/review-words.ts
 msgctxt "fa5n3n"
 msgid "Now a right answer"
 msgstr "Ora è una risposta corretta"
@@ -511,7 +526,7 @@ msgctxt "lNx5yt"
 msgid "Social links"
 msgstr "Link social"
 
-#. Over what a company gives whoever takes its job, read by the company.
+#. [job-offers] Over what a company gives whoever takes its job, read by the company.
 #: src/brands/review-words.ts
 msgctxt "yno5EH"
 msgid "What they get"
@@ -1003,7 +1018,7 @@ msgctxt "SI5uCM"
 msgid "Send this to {company}"
 msgstr "Invia a {company}"
 
-#. Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
+#. [sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. {company} is its name.
 #: src/company/ask-company.tsx
 msgctxt "Ae2Nl1"
 msgid "Sent to {company}"
@@ -1244,6 +1259,37 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "Le lezioni offerte da {company} tornano il {date}"
 
+#: src/company/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr "Cambia logo"
+
+#: src/company/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr "Aggiungi logo"
+
+#: src/company/picture-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr "Questa immagine è troppo piccola per risultare nitida. Scegline una più grande."
+
+#: src/company/picture-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr "Non siamo riusciti ad aprire l’immagine. Prova con un PNG o un JPEG."
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Questa immagine supera i 4 MB. Scegline una più piccola."
+
+#. [company-content] Takes the picture beside a name off.
+#: src/company/picture-field.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Rimuovi"
+
 #. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
 #: src/company/product-part.tsx
 msgctxt "sRVBW8"
@@ -1295,7 +1341,7 @@ msgstr "Aggiungi alla tua pagina"
 #: src/company/profile-empties.tsx
 msgctxt "AX3juQ"
 msgid "Nobody here yet"
-msgstr "Ancora nessuno"
+msgstr "Ancora nessuno qui"
 
 #. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
 #: src/company/profile-empties.tsx
@@ -1458,13 +1504,6 @@ msgstr "Copia"
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Vedi il piano"
-
-#: src/components/course-start/course-start-failure.tsx
-#: src/lesson/lesson-guest-gate.tsx
-#: src/lesson/lesson-stage.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Riprova"
 
 #: src/components/course-start/course-start-failure.tsx
 msgctxt "ndvSzU"

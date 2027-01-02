@@ -104,7 +104,8 @@ export async function withTaughtWordings({
   /** The lessons the screens are from. */
   lessonIds: readonly string[];
   steps: readonly PlayableLibraryStep[];
-  userId: string;
+  /** Null for a lesson an organization gave, which has no other lessons to compare. */
+  userId: string | null;
 }): Promise<PlayableLibraryStep[]> {
   const meaningKey = (text: string) => toLineKey({ language, text });
 
@@ -113,7 +114,7 @@ export async function withTaughtWordings({
     return meaning ? [meaning] : [];
   });
 
-  if (!targetLanguage || meanings.length === 0) {
+  if (!targetLanguage || !userId || meanings.length === 0) {
     return [...steps];
   }
 

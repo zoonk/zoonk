@@ -112,7 +112,9 @@ export function WhichScreen({
       message: "Has a due date",
     }),
     isWrong: t({
-      description: "Example of a name for the wrong one of two pictures of an invoice.",
+      description:
+        "[undated-picture] Example of a name for the wrong one of two pictures of an invoice.",
+      id: "undatedPicture",
       message: "No date",
     }),
   };

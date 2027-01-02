@@ -1,0 +1,60 @@
+import { db } from "@zoonk/db";
+import "server-only";
+import { type BrandRole } from "../../brands/team/roles";
+import { type CompanyCaller, type CompanyRefusal } from "../../companies/company-caller";
+import { type CompanyEditor } from "../../companies/get-company-editor";
+import { hasLivePlan } from "../has-live-plan";
+import { isAlone } from "../is-alone";
+import { type TeamsNeed, findTeamsActor, holdsNeed } from "./teams-actor";
+
+const NEEDED: Record<BrandRole, TeamsNeed> = { admin: "runs", member: "writes", owner: "owns" };
+
+async function mayPropose(organizationId: string): Promise<boolean> {
+  const company = await db.query.teamsCompanies.findFirst({
+    columns: { aiProposes: true },
+    where: { organizationId },
+  });
+
+  return company?.aiProposes === true;
+}
+
+/**
+ * Everything a Teams company has is its people's alone, so there's nothing to hide from the AI of somebody
+ * who may read it. Whether that AI suggests changes is the company's switch.
+ */
+export async function findTeamsEditor(
+  caller: CompanyCaller,
+  { needsPlan, proposes, role }: { needsPlan: boolean; proposes: boolean; role: BrandRole },
+): Promise<CompanyEditor | CompanyRefusal | { status: "subscriptionNeeded" }> {
+  const actor = await findTeamsActor(db, caller);
+
+  if (!actor) {
+    return { status: "notFound" };
+  }
+
+  const { address, clientId, organizationId, userId } = actor;
+
+  if (!holdsNeed(actor, NEEDED[role]) || (proposes && !(await mayPropose(organizationId)))) {
+    return { status: "forbidden" };
+  }
+
+  const subscribed = await hasLivePlan(organizationId);
+
+  if (needsPlan && !subscribed && !(await isAlone(db, organizationId))) {
+    return { status: "subscriptionNeeded" };
+  }
+
+  const held: BrandRole[] = ["owner", "admin", "member"];
+
+  return {
+    clientId,
+    organizationId,
+    product: "teams",
+    role: held.find((one) => holdsNeed(actor, NEEDED[one])) ?? "member",
+    seesTeam: true,
+    slug: address,
+    status: "ready",
+    subscribed,
+    userId,
+  };
+}

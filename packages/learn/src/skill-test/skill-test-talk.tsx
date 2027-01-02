@@ -5,11 +5,12 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { useEffect, useEffectEvent } from "react";
 import { QuestionTitle } from "../_components/question-title";
 import { ClockFace } from "../_components/task-clock";
-import { CallIntroFooter } from "../language/conversation/call-intro-footer";
-import { CallOffMessage, CharacterAvatar } from "../language/conversation/conversation-parts";
-import { getDroppedCall } from "../language/conversation/dropped-call";
-import { useCallRun, useCallRuns } from "../language/conversation/use-call-run";
-import { type LiveCallActions } from "../language/conversation/use-live-call";
+import { useTrackCallEnded } from "../language/conversation/use-track-call-ended";
+import { CallIntroFooter } from "../live-call/call-intro-footer";
+import { CallOffMessage } from "../live-call/call-off-message";
+import { CharacterAvatar } from "../live-call/character-row";
+import { type CallSummary } from "../live-call/live-call-so-far";
+import { useCallRuns, useLiveCallRun } from "../live-call/use-live-call-run";
 import { StoppedActions, toStoppedReason, useStoppedWords } from "./skill-test-call-stopped";
 import { SkillTestFrame } from "./skill-test-frame";
 import { SkillTestLiveFooter, talkSecondsLeft } from "./skill-test-live-footer";
@@ -47,7 +48,7 @@ function TalkRun({
   conversation,
   ...frame
 }: {
-  actions: LiveCallActions;
+  actions: SkillTestActions["call"];
   conversation: LanguageConversationView;
   deadline: number | null;
   exitHref: string;
@@ -60,16 +61,21 @@ function TalkRun({
   runs: ReturnType<typeof useCallRuns>;
   view: SkillTestView;
 }) {
-  const { call, end, onRetry, onStart } = useCallRun({
+  const save = async (said: CallSummary | null) => {
+    onEnded(said !== null);
+    return "saved" as const;
+  };
+
+  const { call, dropped, end, retry, start } = useLiveCallRun({
     actions,
-    conversation,
-    onEnded: (said) => onEnded(said !== null),
-    onRestart: runs.onRestart,
-    run: runs.run,
+    earlier: runs.run.earlier,
+    onRestart: runs.restart,
+    save,
+    startWith: runs.run.startWith,
+    task: { minutes: conversation.minutes, onEnded: useTrackCallEnded(conversation.kind) },
   });
 
   const { name } = conversation.character;
-  const dropped = getDroppedCall(call);
   const reason = isSilent ? "silent" : toStoppedReason(call, dropped);
   const words = useStoppedWords({ call, name, reason });
   const isIdle = call.phase === "idle";
@@ -89,7 +95,7 @@ function TalkRun({
         footer={
           <StoppedActions
             canFinish={dropped !== null}
-            onCall={() => (reason === "microphone" ? onStart(null) : onRetry())}
+            onCall={() => (reason === "microphone" ? start(null) : retry())}
             onFinish={() => (dropped ? end() : onEnded(false))}
             reason={reason}
           />
@@ -109,10 +115,11 @@ function TalkRun({
         {...frame}
         footer={
           <CallIntroFooter
+            callsCharacter
             canType={false}
-            conversation={conversation}
             microphoneProblem={call.microphoneProblem}
-            onStart={onStart}
+            name={name}
+            onStart={start}
             start="idle"
           />
         }
@@ -157,11 +164,10 @@ export function SkillTestTalkScreen({
   /** The time running out no longer ends anything. */
   onStart: () => void;
 }) {
-  const runs = useCallRuns({ conversation, startWith: "intro" });
+  const runs = useCallRuns("intro");
 
   const callActions = {
     ...actions,
-    checkObjectives: () => Promise.resolve(null),
     connect: () => {
       onStart();
       return actions.connect();

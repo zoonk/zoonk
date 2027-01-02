@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { LIBRARY_PEOPLE } from "@zoonk/ai/tasks/drawn-lesson/people";
 import { generateLessonIconImage } from "@zoonk/ai/tasks/icons/lesson-icon-image";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -80,6 +81,34 @@ describe(claimLessonIcons, () => {
       ).resolves.toBe(0);
     },
   );
+
+  it("has both files of every person a lesson can show, a team's own lesson too, and no model draws one", async () => {
+    storeBlobUploads();
+
+    const claims = await claimLessonIcons({
+      needs: LIBRARY_PEOPLE.map((name) => needFor(name)),
+      readers: { ownerId: null, teamId: randomUUID() },
+      runId: randomUUID(),
+    });
+
+    const people = await db.query.lessonIcons.findMany({
+      columns: { name: true, smallUrl: true, status: true, url: true },
+      orderBy: { name: "asc" },
+      where: { id: { in: claims.map(({ iconId }) => iconId) } },
+    });
+
+    expect(people).toStrictEqual(
+      LIBRARY_PEOPLE.map((name) => ({
+        name,
+        smallUrl: expect.stringContaining("-96.webp"),
+        status: "completed",
+        url: expect.stringContaining("-256.webp"),
+      })),
+    );
+
+    expect(claims.filter(({ claimed }) => claimed)).toStrictEqual([]);
+    expect(generateLessonIconImage).not.toHaveBeenCalled();
+  });
 
   it("gives a retried claim back the names its first try saved before the step failed", async () => {
     const [need, runId] = [needFor(`${randomWord()} gavel`), randomUUID()];

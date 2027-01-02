@@ -9,6 +9,7 @@ import { getFeatureNames } from "../marketing-names";
 import { getCallIdea, getDrawingIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
 import { InstrumentSection, LessonScene, SubjectsWall } from "./hands-on-tools";
 import { getFreeQuestion, getListeningQuestion } from "./shared-questions";
+import "@/components/public/public-play.css";
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
   const [t, freeQuestion, listeningQuestion, names, goals, speech, writing, drawing, calls] =
@@ -30,15 +31,15 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       message: "practice public speaking",
     }),
     description: t(
-      "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free.",
+      "See how something works, then try it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free.",
     ),
     hero: (
       <CenterHero
         lead={t({
           description:
-            "Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.",
+            "Under the Hands-on practice page's headline “Try it yourself”, over an interactive drawing from a lesson on tides.",
           message:
-            "Lessons show you how things work, then let you move them. Start with the tides.",
+            "Each lesson shows you how something works, then you practice it. Start with the tides.",
         })}
         scene={<LessonScene />}
         title={t.rich({
@@ -81,7 +82,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud.",
+          "Most lessons teach one idea with an interactive drawing. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud.",
         ),
         id: "what",
         question: t("What will I do in a lesson?"),

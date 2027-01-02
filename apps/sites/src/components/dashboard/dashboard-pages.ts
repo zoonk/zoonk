@@ -1,11 +1,13 @@
 "use client";
 
+import { ACADEMY_PATH } from "@zoonk/core/brands/sites/dashboard-paths";
+import { type FramePlace } from "@zoonk/learn/shell/places";
 import {
   BookOpenIcon,
   BriefcaseIcon,
+  ExternalLinkIcon,
   HouseIcon,
   LibraryIcon,
-  type LucideIcon,
   MessageCircleQuestionIcon,
   PackageIcon,
   SettingsIcon,
@@ -13,19 +15,11 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export type DashboardPage = {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  /** A phone's tab bar holds it; the others are behind More. */
-  tab: boolean;
-};
-
-export function useDashboardPages(): DashboardPage[] {
+export function useDashboardPages(): FramePlace[] {
   const t = useExtracted();
 
   return [
-    { href: "/dashboard", icon: HouseIcon, label: t("Home"), tab: true },
+    { exact: true, href: "/dashboard", icon: HouseIcon, label: t("Home"), tab: true },
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
@@ -37,7 +31,13 @@ export function useDashboardPages(): DashboardPage[] {
       }),
       tab: true,
     },
-    { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
+    {
+      covers: ["/dashboard/lessons"],
+      href: "/dashboard/courses",
+      icon: BookOpenIcon,
+      label: t("Courses"),
+      tab: true,
+    },
     { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",
@@ -50,37 +50,37 @@ export function useDashboardPages(): DashboardPage[] {
       }),
       tab: false,
     },
-    { href: "/dashboard/people", icon: UsersIcon, label: t("People"), tab: true },
+    {
+      href: "/dashboard/people",
+      icon: UsersIcon,
+      label: t({
+        description: "[brand-learners] The page of everybody who learns on a brand's page.",
+        message: "People",
+      }),
+      tab: true,
+    },
     { href: "/dashboard/jobs", icon: BriefcaseIcon, label: t("Jobs"), tab: false },
   ];
 }
 
-export function useSettingsPage(): DashboardPage {
+export function useSettingsPage(): FramePlace {
   const t = useExtracted();
-  return { href: "/dashboard/settings", icon: SettingsIcon, label: t("Settings"), tab: false };
+
+  return {
+    covers: ["/dashboard/changes"],
+    href: "/dashboard/settings",
+    icon: SettingsIcon,
+    label: t("Settings"),
+    tab: false,
+  };
 }
 
-export function useYourPageLabel(): string {
+export function useYourPage() {
   const t = useExtracted();
-  return t({ description: "Opens the company's own public page.", message: "Your page" });
-}
 
-function isUnder(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-/**
- * Home is every other page's parent, so it's current only on its own address. Changes is one of the
- * settings, and a lesson is among the courses, though their addresses aren't.
- */
-export function isCurrentPage(pathname: string, href: string): boolean {
-  if (href === "/dashboard") {
-    return pathname === href;
-  }
-
-  return (
-    isUnder(pathname, href) ||
-    (href === "/dashboard/courses" && isUnder(pathname, "/dashboard/lessons")) ||
-    (href === "/dashboard/settings" && isUnder(pathname, "/dashboard/changes"))
-  );
+  return {
+    href: ACADEMY_PATH,
+    icon: ExternalLinkIcon,
+    label: t({ description: "Opens the company's own public page.", message: "Your page" }),
+  };
 }

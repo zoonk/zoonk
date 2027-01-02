@@ -8,6 +8,7 @@ import {
   asksModel,
   isBuiltAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
+import { readGradedAnswer } from "../../lesson-player/_utils/graded-answer";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
@@ -181,26 +182,21 @@ export async function getAnswerContext({
     return getRecordedAnswer({ answer, mistakeId, step, userId });
   }
 
-  const stored = toStoredAnswer({ answer, language: targetLanguage, step });
-  const graded = gradeStepAnswer({ answer: stored, language, step });
+  const graded = readGradedAnswer({ answer, language, step, targetLanguage });
 
-  if (!graded?.answerText) {
-    return null;
+  if (!graded || graded.isCorrect) {
+    return graded;
   }
 
-  const verdict =
-    graded.isCorrect || !isBuiltAnswer(stored)
-      ? graded.isCorrect
-      : await findBuiltVerdict({ answer: stored, mistakeId, stepId: step.id, userId });
+  const stored = toStoredAnswer({ answer, language: targetLanguage, step });
+
+  const verdict = isBuiltAnswer(stored)
+    ? await findBuiltVerdict({ answer: stored, mistakeId, stepId: step.id, userId })
+    : false;
 
   const isUnchecked =
     verdict === undefined &&
     asksModel({ answer: stored, lesson: { language, targetLanguage }, step });
 
-  return {
-    correctAnswer: graded.correctAnswer,
-    feedback: graded.feedback,
-    isCorrect: isUnchecked ? null : (verdict ?? false),
-    selectedAnswer: graded.answerText,
-  };
+  return { ...graded, isCorrect: isUnchecked ? null : (verdict ?? false) };
 }

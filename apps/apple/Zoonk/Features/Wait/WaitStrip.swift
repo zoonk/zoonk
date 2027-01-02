@@ -105,13 +105,20 @@ struct WaitStrip: View {
 struct ReadyMark: View {
   /// It became ready while the learner was here: the mark settles in, once.
   var arrives = false
+  let symbol: String
 
-  @ScaledMetric(relativeTo: .subheadline) private var size = 40.0
+  @ScaledMetric private var size: CGFloat
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var settled = false
 
+  init(arrives: Bool = false, symbol: String = "play", size: CGFloat = 40) {
+    self.arrives = arrives
+    self.symbol = symbol
+    _size = ScaledMetric(wrappedValue: size, relativeTo: .subheadline)
+  }
+
   var body: some View {
-    Image(systemName: "play")
+    Image(systemName: symbol)
       .typeStyle(.rowTitle)
       .foregroundStyle(.successText)
       .frame(width: size, height: size)

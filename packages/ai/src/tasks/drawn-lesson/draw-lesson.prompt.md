@@ -40,6 +40,7 @@ Before anything else, think of two endings that come out differently, side by si
 - **Few words, small and exact,** in {{LEARNER_LANGUAGE}}. A name of one to three words right beside its thing, 13 to 14 big, gray when it's secondary, `font-semibold` when it isn't. At most seven on the drawing. One number or result may be bigger, 16 to 20, bold, in its color. Never a sentence, unless the subject is a text. No line that points from a word to a thing far away: put the word beside the thing.
 - **The change can be seen after it happened.** What left keeps its empty place, dashed, or stays as a faded ghost. What's new is lit. What isn't known yet is a “?”.
 - **The result is unmistakable:** the thing itself looks different, and a number in color or one to three words in a `<Stamp>` say it. Two results never look alike.
+- **People are different people.** Whoever has a name or a part in it is one of `PEOPLE`, a face in a circle, 34 to 44 big, with the name under it. Each is somebody else: women and men, old and young. One keeps the same face through the whole lesson, cases and tries included, and whoever does wrong isn't always the same kind of person. The learner has no face here: a `viz-accent-soft` circle as big as the others, with “you” in it in {{LEARNER_LANGUAGE}}. `person` is only for anybody at all, such as a crowd or how tall something is.
 - **It stays the same drawing** in every state: a thing keeps its place, its look and its size.
 - **What they choose stays on it.** The button shows what came out of _their_ choice, with the choice still there: the letter they wrote, the piece they put, right or wrong. If the drawing puts the right one in its place by itself, there was nothing to choose. What's touched also keeps its place after the button, so they can try again.
 - **Something is left for them to do.** The cases show how it works. Then they do it alone, on something no case has shown: another word, another amount, another object, so the answer has to be worked out and not remembered. Those are the program's `tries`.
@@ -77,7 +78,7 @@ type Pose = Partial<State> & { ms?: number; sound?: "click" | "ding" | "dong" | 
 
 # Pieces
 
-- `<Icon name="light bulb" size={44} gray faded turn={15} />` in HTML, `<Picture name="battery" size={46} x={34} y={109} gray faded turn={15} />` inside an `<svg>`, by its middle. `name` is one of `PICTURES`{{#ownPictures}}, or one of yours{{/ownPictures}}.
+- `<Icon name="light bulb" size={44} gray faded turn={15} />` in HTML, `<Picture name="battery" size={46} x={34} y={109} gray faded turn={15} />` inside an `<svg>`, by its middle. `name` is one of `PICTURES` or `PEOPLE`{{#ownPictures}}, or one of yours{{/ownPictures}}.
 - `<Stamp tone="accent">tem que consertar</Stamp>`: what came out, one to three words, in HTML. `<StampAt x={250} y={190} tone="accent">abriu</StampAt>`: the same inside an `<svg>`, by its middle.
 - `const BRAZIL = map({ west: -74, south: -34, east: -34, north: 6, x: 8, y: 6, width: 210, height: 218 })`, above `tool`: a part of the world, in degrees, in a box of the `<svg>`. `<Land map={BRAZIL} codes={["BR-BA", "BR-PE"]} id="nordeste" className="fill-border stroke-background" strokeWidth={1.5} />`: those countries (`"PT"`) or states (`"BR-SP"`), by their ISO codes, as one shape with the outline they really have. `const [x, y] = BRAZIL.at(-46.6, -23.5)`: where a longitude and a latitude are. **A real place is always `<Land>`:** an outline drawn from memory is wrong, and everybody who lives there sees it. One `<Land>` for each part that has a color or a name of its own, and only the places the lesson needs.
 - `<Card>`: a white card. `<Chip on tone="accent">+10</Chip>`: a tile to pick, add or take; `on={false}` is its empty place. `<Tag tone="accent">R$ 5.000</Tag>`: an amount on a pill.
@@ -109,6 +110,10 @@ then the program in one ```tsx block. The surprise is the last of `cases`, with 
 # PICTURES
 
 {{PICTURES}}
+
+# PEOPLE
+
+{{PEOPLE}}
 
 # EXAMPLES
 

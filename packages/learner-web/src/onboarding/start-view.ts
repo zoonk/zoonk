@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/cache/tags";
 import { findGoalStartLimit } from "@zoonk/core/entitlements/find-goal-start-limit";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
+import { getCoveringCompany } from "@zoonk/core/plus/get-covering-company";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
@@ -39,12 +40,13 @@ export async function loadStartView(draftId: string | null, restore = false) {
     );
   }
 
-  const [draft, goalLimit, allowance, material, buddy] = await Promise.all([
+  const [draft, goalLimit, allowance, material, buddy, coveredBy] = await Promise.all([
     loadDraft(draftId),
     findGoalStartLimit(),
     session ? getAllowance() : null,
     restore && session && !session.user.isAnonymous ? getStartMaterial() : null,
     session ? getLearnerBuddy() : null,
+    session ? getCoveringCompany() : null,
   ]);
 
   const isGuestLimit = goalLimit?.tier === "guest";
@@ -53,6 +55,7 @@ export async function loadStartView(draftId: string | null, restore = false) {
     allowance,
     buddy,
     canAttach: Boolean(session && !session.user.isAnonymous),
+    coveredBy,
     draft,
     goalLimit: goalLimit && !isGuestLimit ? getGoalLimit(goalLimit) : null,
     hasSession: Boolean(session),

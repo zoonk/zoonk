@@ -3,6 +3,9 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerTimeZoneSchema } from "../../learner/contract";
+import { conversationTurnsSchema } from "../../live-calls/conversation-turn-contract";
+import { MAX_SPOKEN_SECONDS } from "../../live-calls/conversation-turn-limits";
+import { liveCallSetupSchema } from "../../live-calls/live-call-setup-contract";
 import {
   activityBrainPowerSchema,
   activityMissionsShape,
@@ -16,14 +19,9 @@ import {
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
 import { readingScriptSchema } from "../reading-script/reading-script-contract";
-import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { callScenarioSchema } from "./call-scenario-contract";
-import { conversationTurnsSchema } from "./conversation-turn-contract";
-import { MAX_SPOKEN_SECONDS } from "./conversation-turn-limits";
-import { liveCallScriptSchema } from "./live-call-script-contract";
 
-const MAX_SDP_LENGTH = 100_000;
 const MAX_PRACTICE_MINUTES = 5;
 
 const MAX_CALL_MINUTES = 20;
@@ -36,8 +34,6 @@ const practiceMinutesSchema = z.union(
 export const speakingMockExamSchema = z.enum(SPEAKING_MOCK_EXAMS).meta({ id: "SpeakingMockExam" });
 
 export type SpeakingMockExam = z.infer<typeof speakingMockExamSchema>;
-
-export type ConversationTurn = z.infer<typeof conversationTurnsSchema>[number];
 
 export const conversationScenarioSchema = callScenarioSchema.extend({ characterBrief: z.string() });
 
@@ -234,67 +230,11 @@ export const completedLanguageConversationSchema = languageConversationViewSchem
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;
 
-export const languageConversationSetupSchema = z
-  .object({
-    connectionId: uuidSchema(),
-    continuesCall: z
-      .boolean()
-      .meta({
-        description:
-          "True when this connection continues the call's talk window after a drop: the call so far still stands, and its turns go with the SDP offer. False when it opens a new call",
-      }),
-    deadlineAt: z.iso.datetime().meta({ description: "When the call must be over" }),
-    script: liveCallScriptSchema,
-    seconds: z
-      .int()
-      .positive()
-      .meta({
-        description:
-          "How long until the app must hang up, from when the answer arrived, whatever the device's clock says: the hard stop",
-      }),
-    sessionUrl: z.string(),
-    talkSeconds: z
-      .int()
-      .positive()
-      .meta({
-        description:
-          "The talk time left. A new call's runs from when it goes live, so connecting takes none of it; a continued call's from when the answer arrived. `seconds` adds the wrap-up for the goodbye",
-      }),
-  })
-  .meta({ id: "LanguageConversationSetup" });
+export const languageConversationSetupSchema = liveCallSetupSchema.meta({
+  id: "LanguageConversationSetup",
+});
 
 export type LanguageConversationSetup = z.infer<typeof languageConversationSetupSchema>;
-
-export const liveCallSdpInputSchema = z
-  .strictObject({
-    sdp: z
-      .string()
-      .min(1)
-      .max(MAX_SDP_LENGTH)
-      .refine(isWebRtcAudioOffer, { error: "Expected a WebRTC offer with an audio section" })
-      .meta({ description: "The browser's WebRTC SDP offer, with an audio section" }),
-    turns: conversationTurnsSchema
-      .optional()
-      .meta({
-        description:
-          "The call so far, when the connection continues it (`continuesCall`): the character carries on from it. Ignored otherwise",
-      }),
-  })
-  .meta({ id: "LiveCallSdpInput" });
-export type LiveCallSdpInput = z.infer<typeof liveCallSdpInputSchema>;
-export const liveCallSdpResponseSchema = z
-  .object({
-    protocol: z
-      .enum(["gemini-live", "gpt-live"])
-      .meta({
-        description:
-          "What the model that took the call speaks on its `events` data channel. Any call can get either, so an app reads both",
-      }),
-    sdp: z.string(),
-  })
-  .meta({ id: "LiveCallSdpResponse" });
-export type LiveCallSdpResponse = z.infer<typeof liveCallSdpResponseSchema>;
-export type LiveCallProtocol = LiveCallSdpResponse["protocol"];
 
 export const languageConversationObjectiveCheckInputSchema = z
   .strictObject({

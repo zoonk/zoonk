@@ -1,0 +1,63 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "46306856-646b-4d35-b83f-da4c90a36601",
+  "prevIds": ["c988de9c-3157-4983-88b3-364211d706c5"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "practice_runs", "signed_in_with"],
+      "writes": [
+        "s|col|public.practice_runs.signed_in_with",
+        "n|col|public.practice_runs.signed_in_with",
+        "e|col|public.practice_runs.signed_in_with"
+      ],
+      "reads": ["n|tbl|public.practice_runs", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_own_parts", "signed_in_with"],
+      "writes": [
+        "s|col|public.teams_own_parts.signed_in_with",
+        "n|col|public.teams_own_parts.signed_in_with",
+        "e|col|public.teams_own_parts.signed_in_with"
+      ],
+      "reads": ["n|tbl|public.teams_own_parts", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "practice_runs",
+        "name": "signed_in_with",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_own_parts",
+        "name": "signed_in_with",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

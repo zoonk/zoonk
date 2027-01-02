@@ -168,6 +168,20 @@ test("one token broken across lines never has a multiword line above its last", 
   assert.equal(faults("lone-word").length, 0);
 });
 
+test("a card drawn at 90% has its padding drawn at 90% too, while a box past that still fails", () => {
+  document.body.innerHTML = `<main data-slot="page" data-box="280,0,1025,600">
+    <div id="card" style="background-color:rgb(255,255,255); padding-left:16px; padding-right:16px" data-box="400,100,252,180">
+      <span style="display:block; background-color:rgb(250,220,230)" data-box="414.4,120,223.2,36"></span></div></main>`;
+
+  const card = document.querySelector<HTMLElement>("#card");
+  assert.ok(card);
+  Object.defineProperties(card, { offsetHeight: { value: 200 }, offsetWidth: { value: 280 } });
+
+  assert.deepEqual(faults("column"), []);
+  resize("span", "410,120,232,36");
+  assert.equal(faults("column").length, 1);
+});
+
 test("a hovered row's fill is a highlight, and still fails an unequal bleed", () => {
   document.body.innerHTML = `<main data-slot="page" data-box="260,0,840,600">
     <a href="/phase" id="row" style="display:block; background-color:rgb(240,240,240)" data-box="250,0,860,44">Expressions and first equations</a>
@@ -221,6 +235,43 @@ test("a scene's picture over words fails, while one beside them or cut off by it
 
   resize("#piece", "30,130,290,500");
   assert.deepEqual(faults("cut"), []);
+});
+
+test("a scene's drawing runs off its poster, while the words it cuts itself still fail", () => {
+  document.body.innerHTML = `<div style="overflow-x:clip; overflow-y:clip" data-box="0,0,350,620">
+    <div data-slot="scene" data-box="0,0,350,620">
+      <div id="sheet" aria-hidden="true" data-box="200,100,200,200"><p data-box="210,110,180,20">Lesson 1</p></div></div></div>`;
+
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(() =>
+    rectList(new DOMRect(210, 110, 180, 20)),
+  );
+
+  assert.deepEqual(faults("cut"), []);
+  document.querySelector<HTMLElement>("#sheet")?.style.setProperty("overflow-x", "hidden");
+  resize("#sheet", "200,100,100,200");
+  assert.equal(faults("cut").length, 1);
+});
+
+/** Letters 12 wide that start at 40, each a little lower than the one before, as 4 degrees draw them. */
+function drawTiltedLetters(lettersInLine: number) {
+  vi.spyOn(Range.prototype, "getClientRects").mockImplementation(function rects(this: Range) {
+    const line = Math.floor(this.startOffset / lettersInLine);
+    const x = 40 + (this.startOffset % lettersInLine) * 12;
+    return rectList(new DOMRect(x, 100 + line * 24 + (x - 40) * 0.07, 12, 20));
+  });
+}
+
+const readLineTexts = () => read().elements.find((element) => element.part === "text")?.lineTexts;
+
+test("one line on a scene's tilted piece reads as one, while text that wraps there reads as its lines", () => {
+  document.body.innerHTML = `<div data-slot="scene" data-box="0,0,350,620">
+    <div style="transform:matrix(0.9976, 0.0698, -0.0698, 0.9976, 0, 0)" data-box="20,90,300,100">
+      <p style="text-align:center" data-box="40,100,240,40">How small is an atom?</p></div></div>`;
+
+  drawTiltedLetters(40);
+  assert.deepEqual(readLineTexts(), ["How small is an atom?"]);
+  drawTiltedLetters(10);
+  assert.equal(readLineTexts()?.length, 3);
 });
 
 function memberRow(action: string) {

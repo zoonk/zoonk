@@ -364,6 +364,70 @@ const LAWS: Exam[] = [
       ],
     },
   },
+  // What a company's team works under, named by `lesson-laws` from a course nobody gave a document for.
+  {
+    expected: {
+      content: [["1910.178", "three truck lengths"]],
+      officialDomains: ["osha.gov", "ecfr.gov", "govinfo.gov"],
+    },
+    id: "29-cfr-1910-178",
+    language: "en",
+    plan: {
+      country: "US",
+      name: "29 CFR 1910.178",
+      officialDomains: ["ecfr.gov", "osha.gov"],
+      queries: [
+        "29 CFR 1910.178 current text powered industrial trucks",
+        "eCFR 1910.178 traveling rules wet floors ramps",
+      ],
+    },
+  },
+  {
+    expected: { content: [["trabalho em altura", "2,00"]], officialDomains: ["gov.br"] },
+    id: "nr-35",
+    language: "pt",
+    plan: {
+      country: "BR",
+      name: "NR-35",
+      officialDomains: ["gov.br"],
+      queries: [
+        "NR-35 texto atualizado trabalho em altura site:gov.br",
+        "NR-35 Anexo II sistemas de ancoragem texto vigente site:gov.br",
+        "Norma Regulamentadora nº 35 texto consolidado Ministério do Trabalho",
+      ],
+    },
+  },
+  {
+    expected: {
+      content: [["food information", "allergen"]],
+      officialDomains: ["legislation.gov.uk"],
+    },
+    id: "si-2014-1855",
+    language: "en",
+    plan: {
+      country: "GB",
+      name: "S.I. 2014/1855",
+      officialDomains: ["legislation.gov.uk"],
+      queries: [
+        "Food Information Regulations 2014 current text regulation 5",
+        "S.I. 2014/1855 consolidated legislation",
+      ],
+    },
+  },
+  {
+    expected: { content: [["14.457", "assédio"]], officialDomains: BRAZILIAN_LAW_SITES },
+    id: "lei-14457-2022",
+    language: "pt",
+    plan: {
+      country: "BR",
+      name: "Lei nº 14.457/2022",
+      officialDomains: ["planalto.gov.br"],
+      queries: [
+        "Lei nº 14.457/2022 texto compilado art. 23",
+        "Lei nº 14.457/2022 texto atualizado",
+      ],
+    },
+  },
 ];
 
 /** Confirming a learner's upload searches its title and publisher alone, with no topic. */

@@ -273,7 +273,7 @@
       "comment" : "Answers whether Plus is unlimited, never in minutes"
     },
     "Free" : {
-      "comment" : "The free plan's name"
+      "comment" : "[plan-name] The free plan's name"
     },
     "Free lessons" : {
       "comment" : "On a row that shows something the learner uses ran out: what it is, in a word or two, beside the day more comes back."
@@ -686,6 +686,15 @@
     },
     "You’ll have enough tomorrow." : {
       "comment" : "Under the title of a notice on a chapter's mind map: making the map writes its lessons first, and the free learner doesn't have enough free lessons left for all of them yet."
+    },
+    "%@ pays for this and can’t see it" : {
+      "comment" : "Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. The argument is that company."
+    },
+    "New lessons are back" : {},
+    "New lessons are paused for now" : {},
+    "This is paused for now" : {},
+    "This page didn’t load" : {
+      "comment" : "The subscription page didn't load"
     }
   },
   "version" : "1.0"

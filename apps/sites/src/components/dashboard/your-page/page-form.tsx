@@ -1,12 +1,14 @@
 "use client";
 
 import { publishPageAction } from "@/lib/dashboard/change-actions";
+import { changeLogoAction } from "@/lib/dashboard/page-actions";
 import { type CompanyLook } from "@zoonk/core/brands/look/look-contract";
 import { type EditableBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { PAGE_LIMITS } from "@zoonk/core/brands/pages/page-limits";
 import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { LogoField } from "@zoonk/learner-web/company/logo-field";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
@@ -16,7 +18,6 @@ import { usePublish } from "../use-publish";
 import { ColorField } from "./color-field";
 import { FormPreview } from "./form-preview";
 import { LinksField } from "./links-field";
-import { LogoField } from "./logo-field";
 import { LookField } from "./look-field";
 import { PageLanguages } from "./page-languages";
 import { useLinks } from "./use-links";
@@ -115,7 +116,15 @@ export function PageForm({
           <fieldset className="contents" disabled={publishing}>
             {canManage && (
               <>
-                <LogoField color={words.color} logo={company.logo} name={words.name} />
+                <LogoField
+                  color={words.color}
+                  logo={company.logo}
+                  name={words.name}
+                  onChange={async (file) => {
+                    const { status } = await changeLogoAction(file);
+                    return status;
+                  }}
+                />
                 {!company.logo && (
                   <ColorField onChange={(color) => edit({ color })} value={words.color} />
                 )}
@@ -184,7 +193,6 @@ export function PageForm({
             busy={publishing}
             disabled={!isChanged || !isComplete}
             form={formId}
-            size="lg"
             type="submit"
           >
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}

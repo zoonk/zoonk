@@ -281,11 +281,6 @@ msgctxt "4V67nN"
 msgid "Archive your {arg1} goal?"
 msgstr "{arg1} 목표를 보관할까요?"
 
-#. A task's length
-msgctxt "4VOchn"
-msgid "{arg1} min"
-msgstr "{arg1}분"
-
 #. Accessibility label for the account button
 #. Account sheet navigation title
 msgctxt "4WltuH"
@@ -560,12 +555,6 @@ msgctxt "9ST94a"
 msgid "The question didn’t load"
 msgstr "문제를 불러오지 못했어요"
 
-#. VoiceOver description of a rhythm's grid
-#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
-msgctxt "9T_mvN"
-msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
-msgstr "{count, plural, other {{arg1}칸}}으로 된 리듬이며 {arg2}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg3}번 칸을 누르세요."
-
 #. A map that failed to load
 msgctxt "9UO6YC"
 msgid "We couldn’t reach the server."
@@ -637,10 +626,6 @@ msgstr "{arg1}에 들어가요"
 msgctxt "AUMtH_"
 msgid "This tells me which situations to practice first."
 msgstr "어떤 상황부터 연습할지 정하는 데 필요한 내용이에요."
-
-msgctxt "A_3CZc"
-msgid "Start free"
-msgstr "무료로 시작하기"
 
 #. The answers the learner marked "Not sure" (mock_not_sure), read after mock_left_blank: "3 questions are blank and you're not sure of 2."
 msgctxt "AdCazC"
@@ -841,11 +826,6 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
 
-#. Your address at the company.
-msgctxt "FmX4kl"
-msgid "Work email"
-msgstr "직장 이메일"
-
 #. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
 msgctxt "FvmJ9A"
 msgid "White {arg1}"
@@ -899,6 +879,12 @@ msgstr "코스를 불러올 수 없어요"
 msgctxt "HP-dme"
 msgid "This Google Play subscription belongs to another Zoonk account. Log in to that account to use it."
 msgstr "이 Google Play 구독은 다른 Zoonk 계정에 연결되어 있어요. 이용하려면 그 계정으로 로그인하세요."
+
+#. VoiceOver description of a rhythm's grid
+#. For TalkBack: the rhythm in words, like "A rhythm of 16 steps with a beat every 4. Tap on steps 1, 4, 7, 11, 13, over a click on every beat."
+msgctxt "HW0G5P"
+msgid "A rhythm of {count, plural, one {{arg1} step} other {{arg1} steps}} with a beat every {arg2}. Tap on steps {arg3}, over a click on every beat."
+msgstr "{count, plural, other {{arg1}칸}}으로 된 리듬이며 {arg2}칸마다 박자가 있어요. 박자마다 들리는 클릭 소리에 맞춰 {arg3}번 칸을 누르세요."
 
 msgctxt "HcKjG-"
 msgid "The name is the one the learner gave their Zoonk account; Zoonk doesn’t check IDs."
@@ -1520,11 +1506,6 @@ msgctxt "UAZNya"
 msgid "Removing…"
 msgstr "삭제하고 있어요…"
 
-#. VoiceOver in Explain: what the wrong step of a worked answer should say
-msgctxt "UE6nkS"
-msgid "Corrected: {arg1}"
-msgstr "수정: {arg1}"
-
 msgctxt "UHZdWg"
 msgid "Zoonk couldn’t connect. Check your connection and try again."
 msgstr "Zoonk가 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요."
@@ -1654,11 +1635,6 @@ msgstr "문의하기"
 msgctxt "WTizLm"
 msgid "{arg1}:"
 msgstr "{arg1}:"
-
-#. Audio graph axis: the calendar's days
-msgctxt "Wah6a6"
-msgid "Day"
-msgstr "날짜"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1802,12 +1778,6 @@ msgctxt "Z_ozI-"
 msgid "This music couldn’t be drawn."
 msgstr "악보를 표시하지 못했어요."
 
-#. Title of one certificate's page
-#. The title of the screen showing one certificate.
-msgctxt "ZuKWtr"
-msgid "Certificate"
-msgstr "인증서"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "Zw8P99"
 msgid "Red {arg1}"
@@ -1880,10 +1850,6 @@ msgctxt "aFHW3r"
 msgid "Fading"
 msgstr "잊혀 가는 중"
 
-msgctxt "aH5XvT"
-msgid "Open the course"
-msgstr "코스 열기"
-
 #. The line of code that just ran, for TalkBack.
 msgctxt "aLpDWc"
 msgid "Current line"
@@ -1927,11 +1893,6 @@ msgstr "전송하지 못했어요. 답은 그대로 남아 있어요."
 msgctxt "b-v8iG"
 msgid "{arg1} comes later in your plan."
 msgstr "계획의 뒷부분에서 {arg1}을(를) 배워요."
-
-#. [goal-status] The conversation goal has yet to be met.
-msgctxt "b01GSR"
-msgid "Not yet"
-msgstr "아직"
 
 #. VoiceOver: a result row the answer shouldn't have
 msgctxt "b48W-W"

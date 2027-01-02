@@ -1,5 +1,6 @@
 import { playerMessages } from "@zoonk/player/messages";
 import { getFormattingLocale, isValidLocale } from "@zoonk/utils/locale";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 import { getRequestConfig } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { locale as pageLocale } from "next/root-params";
@@ -13,7 +14,7 @@ export default getRequestConfig(async ({ locale: overrideLocale }) => {
     notFound();
   }
 
-  const [translations, player] = await Promise.all([
+  const [file, player] = await Promise.all([
     import(`../../messages/${locale}.po`),
     playerMessages(locale),
   ]);
@@ -21,6 +22,9 @@ export default getRequestConfig(async ({ locale: overrideLocale }) => {
   // The tutor's suggestions are worded once, in the player's catalog, for every app.
   return {
     locale: getFormattingLocale(locale),
-    messages: { ...translations.default, tutorSuggestions: player.tutorSuggestions },
+    messages: {
+      ...readCatalog(file, `messages for "${locale}"`),
+      tutorSuggestions: player.tutorSuggestions,
+    },
   };
 });

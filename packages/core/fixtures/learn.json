@@ -3070,6 +3070,7 @@
   "few-lessons-left": {
     "allowance": {
       "activeGoals": { "limit": 1, "used": 1 },
+      "coveredBy": null,
       "examPrep": { "includesMockExams": false },
       "generatedLessons": null,
       "items": [
@@ -3434,6 +3435,7 @@
   "lesson-held": {
     "allowance": {
       "activeGoals": { "limit": 1, "used": 1 },
+      "coveredBy": null,
       "examPrep": { "includesMockExams": false },
       "generatedLessons": null,
       "items": [

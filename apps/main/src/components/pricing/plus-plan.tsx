@@ -19,6 +19,7 @@ import {
 } from "./plan-includes";
 import { PlusBenefits } from "./plus-benefits";
 import { PLAN_ACTION_NOTE_CLASS, PLUS_CTA_CLASS } from "./plus-cta";
+import { type PriceWords } from "./price-words";
 import { getPlanSummaries } from "./pricing-words";
 import { SubscribeButton } from "./subscribe-button";
 
@@ -41,9 +42,6 @@ const DEFAULT_PERIOD = "monthly";
 const PLUS_PLAN_ID = "plus-plan";
 
 export type BillingPeriod = (typeof BILLING_PERIODS)[number];
-
-/** `note` is the monthly equivalent of a yearly price. */
-export type PriceWords = { amount: string; note?: string; per?: string };
 
 export const BILLING_PERIOD_PARAM = "period";
 

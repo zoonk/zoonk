@@ -20,6 +20,8 @@ export async function safeAsync<T>(fn: () => Promise<T>): Promise<SafeReturn<T>>
 const PROVIDER_ERROR_NAME = /^(?:AI_|Gateway)/u;
 const PAYLOAD_FIELDS = ["payload", "request", "requestBodyValues", "response", "responseBody"];
 const STACK_FRAME = /^\s+at /mu;
+const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
+const SQL_STATE = /^[0-9A-Z]{5}$/u;
 
 function readField(error: Error, field: string): unknown {
   return Object.hasOwn(error, field) ? Reflect.get(error, field) : undefined;
@@ -49,6 +51,21 @@ export function isProviderError(error: Error): boolean {
   );
 }
 
+/** Drizzle's error for a query the database refused. Its message quotes the query's values. */
+export function isQueryError(error: unknown): error is Error & { name: "DrizzleQueryError" } {
+  return error instanceof Error && error.name === "DrizzleQueryError";
+}
+
+/** A library's fixed code, such as Node's `ECONNRESET` or PostgreSQL's `23505`, never a value. */
+export function getErrorCode(error: unknown): string | undefined {
+  const source = isQueryError(error) ? error.cause : error;
+  const code: unknown = source instanceof Error && Reflect.get(source, "code");
+
+  return typeof code === "string" && (ERROR_CODE.test(code) || SQL_STATE.test(code))
+    ? code
+    : undefined;
+}
+
 function describeProviderError(error: Error): string {
   const model = readModel(error);
   const status = readStatus(error);
@@ -56,24 +73,6 @@ function describeProviderError(error: Error): string {
   return [error.name, model && `from ${model}`, status && `(status ${status})`]
     .filter(Boolean)
     .join(" ");
-}
-
-const ERROR_CODE = /^[A-Z][A-Z0-9_]+$/u;
-const SQL_STATE = /^[0-9A-Z]{5}$/u;
-
-/** Drizzle's error for a query the database refused. Its message quotes the query's values. */
-export function isQueryError(error: unknown): boolean {
-  return error instanceof Error && error.name === "DrizzleQueryError";
-}
-
-/** A library's fixed code, such as Node's `ECONNRESET` or PostgreSQL's `23505`, never a value. */
-export function getErrorCode(error: unknown): string | undefined {
-  const source = error instanceof Error && isQueryError(error) ? (error.cause ?? error) : error;
-  const code: unknown = source instanceof Error && Reflect.get(source, "code");
-
-  return typeof code === "string" && (ERROR_CODE.test(code) || SQL_STATE.test(code))
-    ? code
-    : undefined;
 }
 
 function withHeader(stack: string | undefined, header: string): string | undefined {

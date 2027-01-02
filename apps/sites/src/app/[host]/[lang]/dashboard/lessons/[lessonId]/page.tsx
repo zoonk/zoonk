@@ -1,5 +1,4 @@
 import { COURSE_PARAM, MISSING_PARAM } from "@/components/dashboard/courses/lesson-href";
-import { DashboardBack } from "@/components/dashboard/dashboard-back";
 import { AlsoIn } from "@/components/dashboard/lessons/also-in";
 import { ChangedLesson } from "@/components/dashboard/lessons/changed-lesson";
 import { LeftOut } from "@/components/dashboard/lessons/drafted/left-out";
@@ -14,7 +13,8 @@ import { listOpenLanguages } from "@zoonk/core/brands/draft-asks/get-draft-asks"
 import { getLessonDraft } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { Page } from "@zoonk/learn/_components/page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PlaceBack } from "@zoonk/learn/shell/place-back";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
@@ -65,7 +65,7 @@ async function Lesson({ params, searchParams }: Props) {
           )
         }
         back={
-          <DashboardBack
+          <PlaceBack
             href={courseHref ?? "/dashboard/courses"}
             label={from?.title ?? t("Courses")}
           />
@@ -98,7 +98,7 @@ async function LessonSkeleton() {
 
   return (
     <>
-      <PageTopBar back={<DashboardBack href="/dashboard/courses" label={t("Courses")} />} />
+      <PageTopBar back={<PlaceBack href="/dashboard/courses" label={t("Courses")} />} />
       <Page>
         <RowsSkeleton />
       </Page>

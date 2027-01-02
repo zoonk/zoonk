@@ -1,6 +1,6 @@
 import "server-only";
-import { hasActiveSubscription } from "../../../auth/subscription";
 import { findRunningMockId } from "../../../exams/mocks/_utils/running-mock";
+import { findPlus } from "../../../plus/find-plus";
 import { type LanguageConversationView } from "../conversation-contract";
 import { toConversationView } from "./conversation-view";
 import { isPlusOnlyLiveCall } from "./live-call-plus";
@@ -9,15 +9,17 @@ type OwnedCall = Parameters<typeof toConversationView>[0];
 
 async function isLocked({
   conversation,
-  studyBlockId,
+  row: { goalId, studyBlockId, targetLanguage: language },
+  userId,
 }: {
   conversation: LanguageConversationView;
-  studyBlockId: string | null;
+  row: OwnedCall["row"];
+  userId: string;
 }) {
   return (
     isPlusOnlyLiveCall({ ...conversation, studyBlockId }) &&
     (conversation.status === "ready" || conversation.kind === "checkpoint") &&
-    !(await hasActiveSubscription())
+    (await findPlus({ now: new Date(), subject: { goalId, language }, userId })) === null
   );
 }
 
@@ -48,7 +50,7 @@ export async function deliverConversationView({
   }
 
   const [locked, runningMockId] = await Promise.all([
-    isLocked({ conversation, studyBlockId: owned.row.studyBlockId }),
+    isLocked({ conversation, row: owned.row, userId }),
     findTaskSitting({ row: owned.row, userId }),
   ]);
 

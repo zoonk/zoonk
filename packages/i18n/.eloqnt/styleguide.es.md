@@ -51,9 +51,12 @@
 - Daily-limit titles: “No more {things} today”: “No te quedan {cosas} hoy”; “You've used your {things}”: “Alcanzaste tu límite de {cosas}”
 - “Keep Plus” (turns a stopped renewal back on): “Conservar Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk para empresas”; beside the logo, “for brands”: “para empresas”
+- “Zoonk for Teams” (employee training for companies): “Zoonk para equipos”; beside the logo, “for teams”: “para equipos”
+- “buddy” at a company in Zoonk for Teams (whoever helps somebody new settle in): “quien acompaña” (“Nina acompaña a Noah”, “{name}, que te acompaña”), never “compa”, which is Zoonk’s own buddy
 - “claim” (a company's page, by proving the website is theirs): “reclamar”; “take down” (a page): “retirar”
 - “owner” / “admin” (of a company's page): “propietario” / “administrador”
 - “passkey”: “llave de acceso”, never “clave de acceso”, which is a password
+- “pay”, “starting pay” (what a job pays): “sueldo”, “sueldo inicial”, never “pago”, which is a payment
 - “jobs” (a company's openings): “empleos”; one opening: “vacante”; “apply”: “postularse”, not “solicitar” or “aplicar”
 - A person's “own Zoonk plan”, beside a company's: “el propio plan de Zoonk de cada persona”; “support ticket”: “ticket”, never “solicitud”, which is an application
 - On a company's bill, “completed lesson”: “lección completada”; “AI usage”: “uso de IA”; “billing month”: “mes de facturación”

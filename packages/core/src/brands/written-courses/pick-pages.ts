@@ -40,7 +40,8 @@ function toAddress(url: string | null): string | null {
  * Internal workflow bridge: picks what a course is written from, once, before anything of it is
  * written. A help center has more pages than its writers can read, and only their names say which
  * matter. The names it reads are of the pages the course may read, so a team's never reach a
- * job's. A company with few pages needs no picking, and its files are always read.
+ * job's. A company with few pages needs no picking, and its files are always read. A course of Teams
+ * reads what somebody picked, and nothing picks for it here.
  */
 export async function pickPages({
   analytics,
@@ -59,7 +60,8 @@ export async function pickPages({
     db.$count(tables.chapterSources, eq(tables.chapterSources.chapterId, chapterId)),
   ]);
 
-  const pages = brief && reading && picked === 0 ? await listCompanyPageNames(reading) : [];
+  const isPicked = picked > 0 || reading?.pickedOnly;
+  const pages = brief && reading && !isPicked ? await listCompanyPageNames(reading) : [];
 
   if (!brief || pages.length <= MAX_PICKED_PAGES) {
     return;

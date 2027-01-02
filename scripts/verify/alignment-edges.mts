@@ -14,6 +14,9 @@ import {
   tenths,
 } from "./alignment-geometry.mts";
 
+/** `ListRowEndSpace`, which says its row keeps the room of an end the list's other rows can have. */
+const DECLARED_END_SPACE = "<span list-row-end-space>";
+
 /**
  * Whether measured positions share one edge (all within one unit of each other), and if not, the
  * position most of them agree with and the ones off it. Positions are compared as measured;
@@ -253,14 +256,15 @@ export function endLeads(context: Context, read: Group): AlignmentFinding[] {
             holder.row === row.id &&
             left >= last &&
             Math.abs(left + width - edge) <= EDGE &&
-            parts.some(
-              (part) =>
-                part.part === "end" &&
-                part.row !== row.id &&
-                drawn(part) &&
-                Math.abs(reach(part) - edge) <= EDGE &&
-                Math.abs(part.bounds[2] - width) <= EDGE,
-            )
+            (holder.name === DECLARED_END_SPACE ||
+              parts.some(
+                (part) =>
+                  part.part === "end" &&
+                  part.row !== row.id &&
+                  drawn(part) &&
+                  Math.abs(reach(part) - edge) <= EDGE &&
+                  Math.abs(part.bounds[2] - width) <= EDGE,
+              ))
           );
         });
 

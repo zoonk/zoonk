@@ -1,7 +1,7 @@
 import { getString, isJsonObject } from "@zoonk/utils/json";
 
 /** The drawing a screen is taught on, whichever kind it is. Null for one without. */
-function drawingOfScreen(screen: unknown): string | null {
+export function drawingOfScreen(screen: unknown): string | null {
   const content = isJsonObject(screen) ? screen.content : null;
 
   if (!isJsonObject(content)) {

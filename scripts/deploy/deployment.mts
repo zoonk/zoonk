@@ -360,6 +360,7 @@ export async function deploy(target: Target): Promise<void> {
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
     peopleAppUrl: getUrlOf("people"),
     sitesAppUrl: getUrlOf("sites"),
+    teamsAppUrl: getUrlOf("teams"),
   };
 
   const deployments = await finishAll({

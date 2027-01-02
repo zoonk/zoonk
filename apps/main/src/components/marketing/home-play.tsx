@@ -4,10 +4,10 @@ import { Scene } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { HomeLessons } from "./home-lessons";
 import { getFeatureNames } from "./marketing-names";
 import { PlayableTides } from "./playables/playable-tides";
 import { Cast } from "./poster-art";
+import { TryLessons } from "./try-lessons";
 
 /** Lessons are something you do, so this section is too: a real lesson's drawing that works. */
 export async function PlaySection() {
@@ -16,15 +16,15 @@ export async function PlaySection() {
   return (
     <Field tone="sky">
       <div className="st-wrap st-room-top">
-        {/* From the headline, so it stays clear of the line under it at any length. */}
+        {/* From the headline, so it stays clear of it at any length: beside it on a laptop, over it on a phone. */}
         <Scene height={0} phone={0} width={1440}>
-          <Cast at={[1000, 40, 270, 8]} name="zu-wow" phone={[240, -127, 140, 8]} />
+          <Cast at={[1000, 40, 270, 8]} name="zu-wow" phone={[258, -150, 122, 8]} />
         </Scene>
         <Headline>
           {t.rich({
             description:
-              "Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.",
-            message: "See it move. <em>Then move it.</em>",
+              "Over a drawing from a lesson that the visitor plays with. The second line is your language's everyday expression for doing something yourself instead of watching, as Portuguese says “Coloque a mão na massa”. <em> marks it, on its own line.",
+            message: "Don’t just watch. <em>Get hands-on.</em>",
             values: { em },
           })}
         </Headline>
@@ -32,8 +32,7 @@ export async function PlaySection() {
           {t({
             description:
               "The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.",
-            message:
-              "A page describes it and a video shows it once. In your lessons, you change one thing and see what happens. Try this one.",
+            message: "In your lessons, you change one thing and see what happens. Try this one.",
           })}
         </p>
         <Link className="st-more st-idea-link" href={getFeatureHref("hands-on-practice")}>
@@ -44,7 +43,7 @@ export async function PlaySection() {
           <PlayableTides />
         </div>
       </div>
-      <HomeLessons />
+      <TryLessons origin="/" />
     </Field>
   );
 }

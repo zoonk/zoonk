@@ -30,6 +30,7 @@ export function CourseActions({
       ) && <ExportLessons courseId={id} />}
       {canEdit && (
         <PartMenu
+          isPage
           label={t("Change “{title}”", { title })}
           onDelete={onDelete}
           onEdit={onEdit}

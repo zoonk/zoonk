@@ -7,6 +7,7 @@ export const pt: ExampleSet = {
     goal: "virar analista de dados",
     topics: ["JOINs em SQL", "Python para análise de dados"],
   },
+  currency: "brl",
   exam: {
     goal: "passar no concurso do INSS",
     label: "Concurso do INSS",

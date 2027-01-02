@@ -4,6 +4,7 @@ const WRITING_GOAL = "토플 고득점 받기";
 
 export const ko: ExampleSet = {
   career: { goal: "데이터 분석가 되기", topics: ["SQL JOIN", "데이터 분석을 위한 파이썬"] },
+  currency: "krw",
   exam: {
     goal: "수능 준비하기",
     label: "수능",

@@ -1,4 +1,3 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { JobActions } from "@/components/dashboard/jobs/job-actions";
 import { JobEditor } from "@/components/dashboard/jobs/job-editor";
 import { ListPages } from "@/components/dashboard/list-pages";
@@ -8,7 +7,8 @@ import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getCompanyJob } from "@zoonk/core/brands/openings/get-company-job";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -28,13 +28,13 @@ async function Job({ params, searchParams }: Props) {
 
   if (!subscribed) {
     return (
-      <DashboardChildPage
+      <PlaceChildPage
         back={{ href: "/dashboard/jobs", label: t("Jobs") }}
         measure="column"
         title={job.title}
       >
         <SubscribeInvite isMain isOwner={isOwner} reason="jobs" />
-      </DashboardChildPage>
+      </PlaceChildPage>
     );
   }
 
@@ -60,12 +60,9 @@ async function JobSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
-      back={{ href: "/dashboard/jobs", label: t("Jobs") }}
-      title={<PendingTitle />}
-    >
+    <PlaceChildPage back={{ href: "/dashboard/jobs", label: t("Jobs") }} title={<PendingTitle />}>
       <RowsSkeleton />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

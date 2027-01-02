@@ -4,7 +4,10 @@ import { createGoal, createLearner } from "./_test-utils/learner-data";
 import { registerGuestLinkSink } from "./guest-link-sink";
 import { linkGuestAccount } from "./link-guest-account";
 
-/** Only an account has rows here, or a guest's belong to the guest's own sign-in. */
+/**
+ * Only an account has rows here, or a guest's belong to the guest's own sign-in. Whoever tries a practice on Zoonk for
+ * Teams is a guest made for that visit alone, and opening their company brings it there.
+ */
 const NOT_MOVED = new Set([
   "accounts",
   "brand_attachments",
@@ -27,6 +30,8 @@ const NOT_MOVED = new Set([
   "page_requests",
   "passkeys",
   "past_usernames",
+  "practice_lines",
+  "practice_runs",
   "profile_links",
   "profile_roles",
   "profile_skills",
@@ -35,6 +40,9 @@ const NOT_MOVED = new Set([
   "sessions",
   "site_domains",
   "subscriptions",
+  "teams_own_answers",
+  "teams_own_parts",
+  "teams_saved_lessons",
 ]);
 
 describe("guest tables", () => {

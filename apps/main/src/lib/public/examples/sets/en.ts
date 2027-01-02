@@ -4,6 +4,7 @@ const WRITING_GOAL = "practice argument essays for AP English Language";
 
 export const en: ExampleSet = {
   career: { goal: "become a data analyst", topics: ["Joins in SQL", "Python for data analysis"] },
+  currency: "usd",
   exam: {
     goal: "get ready for the SAT",
     label: "SAT",

@@ -4,15 +4,12 @@ import { type ContentFixStatus, type ContentFixUnit, type SQL, db, sql } from "@
 import { isUuid } from "@zoonk/utils/uuid";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type CompanyAuthor, getCompanyEditor } from "../../companies/get-company-editor";
+import { AUTHOR, nameAuthors } from "../../companies/name-authors";
 import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandActor,
-} from "../_utils/brand-actor";
-import { getPersonName, toNamedPerson } from "../_utils/person-name";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { canGoBack } from "./_utils/can-undo";
 import {
   type ChangeKind,
@@ -25,7 +22,7 @@ import {
 import { createdTitle } from "./_utils/created-title";
 import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import { loadReviewNames } from "./_utils/review-names";
-import { getBrandReviewUrl } from "./review-url";
+import { getReviewUrl } from "./review-url";
 
 const PAGE_SIZE = 30;
 
@@ -57,8 +54,8 @@ export type BrandChangeRow = {
 
 const include = {
   with: {
-    decider: { columns: { email: true, name: true } },
-    proposer: { columns: { email: true, image: true, name: true } },
+    decider: { ...AUTHOR },
+    proposer: { ...AUTHOR },
     revertedBy: { columns: { id: true }, where: { status: "applied" } },
   },
 } as const;
@@ -104,7 +101,7 @@ function findNewest({ after, organizationId, show }: Listing & { organizationId:
 }
 
 /** A full page of what this person or tool may see: one left out makes room for the next. */
-async function findShown(actor: BrandActor, { after, show }: Listing): Promise<FoundBatch[]> {
+async function findShown(actor: CompanyAuthor, { after, show }: Listing): Promise<FoundBatch[]> {
   const found = await findNewest({ after, organizationId: actor.organizationId, show });
   const shown = await withoutTeamOnly(found, actor);
   const last = found.at(-1);
@@ -138,7 +135,7 @@ export async function listBrandChanges({
 }): Promise<BrandRefusal | { changes: BrandChangeRow[]; next: string | null; status: "ready" }> {
   "use cache: private";
 
-  const actor = await getBrandActor({
+  const actor = await getCompanyEditor({
     organizationId,
     role: "member",
     toolScope: BRAND_READ_SCOPE,
@@ -174,7 +171,7 @@ export async function listBrandChanges({
     id,
   }));
 
-  const [names, clients, paidOnly] = await Promise.all([
+  const [names, clients, paidOnly, authors] = await Promise.all([
     loadReviewNames({
       changes: read.flatMap((fix) => fix.changes),
       organizationId: company,
@@ -183,6 +180,10 @@ export async function listBrandChanges({
     }),
     readVia(fixes.map((fix) => fix.proposerClientId)),
     Promise.all(batches.map(({ batch }) => lacksPlan(actor, toFixes(batch)))),
+    nameAuthors(
+      actor,
+      fixes.flatMap(({ decider, proposer }) => [decider, proposer]),
+    ),
   ]);
 
   const changes = batches.flatMap(({ batch, batchId, id }, index) => {
@@ -209,14 +210,14 @@ export async function listBrandChanges({
           title: names.titles.get(fix.unitId) ?? createdTitle(fix.changes),
           unit: fix.unit,
         })),
-        decider: isStaff || !first.decider ? null : getPersonName(first.decider),
+        decider: isStaff ? null : (authors.get(first.deciderId)?.name ?? null),
         firstWords: kind === "created" ? null : (readChangedWords(stored, names)[0] ?? null),
         id,
         isYours: first.proposerId === actor.userId,
         kind,
-        proposer: isStaff || !first.proposer ? null : toNamedPerson(first.proposer),
+        proposer: isStaff ? null : (authors.get(first.proposerId) ?? null),
         reason: isStaff ? "" : first.reason,
-        reviewUrl: isStaff ? null : getBrandReviewUrl(batchId),
+        reviewUrl: isStaff ? null : getReviewUrl({ ...actor, batchId }),
         setting: readChangedSetting(stored, names),
         statuses: [...new Set(batch.map((fix) => fix.status))],
         undone: batch.every((fix) => fix.revertedBy.length > 0),

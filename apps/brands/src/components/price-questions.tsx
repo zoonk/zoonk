@@ -1,6 +1,6 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
-import { useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
+import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { Disclosure } from "@zoonk/ui/components/disclosure";
 import { JsonLd, faqJsonLd } from "@zoonk/ui/components/json-ld";
 import { SiteQuestions } from "@zoonk/ui/components/site-questions";

@@ -1,4 +1,4 @@
-import { type SourceChangeNotice, db, jsonAt, matching, sql, tables } from "@zoonk/db";
+import { type SourceChangeNotice, db, jsonAt, matching, tables } from "@zoonk/db";
 import "server-only";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -11,6 +11,7 @@ import { getLearnerSession } from "../../users/get-session";
 import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows";
 import { loadLearnerExamCaptionReader } from "../exams/words/learner-exam";
 import { createSourceChangeNotice } from "./content-review-flags";
+import { SETTLED_NOTICE } from "./settled-notice";
 
 const NOTICE_DAYS = 14;
 const MAX_GOAL_NOTICES = 3;
@@ -39,13 +40,7 @@ export function recordSourceChangeNotice(
   return db.transaction(async (tx) => {
     const { rowCount } = await tx
       .update(tables.sources)
-      .set({
-        noticeFailures: 0,
-        unnoticedChangedAt: null,
-        unnoticedChanges: null,
-        unnoticedFromHash: null,
-        unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
-      })
+      .set(SETTLED_NOTICE)
       .where(matching.sources({ id: notice.sourceId, unnoticedRevision: revision }));
 
     if (!rowCount) {

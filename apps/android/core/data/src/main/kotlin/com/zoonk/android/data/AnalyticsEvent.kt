@@ -39,6 +39,8 @@ sealed class AnalyticsEvent(
         val attemptId: String? = null,
         val question: String? = null,
         val lessonId: String? = null,
+        val step: String? = null,
+        val status: String? = null,
         val at: Long = System.currentTimeMillis(),
     ) : AnalyticsEvent(
             "Onboarding Progressed",
@@ -50,6 +52,8 @@ sealed class AnalyticsEvent(
                 attemptId?.let { "attempt_id" to it },
                 question?.let { "question" to it },
                 lessonId?.let { "lesson_id" to it },
+                step?.let { "step" to it },
+                status?.let { "status" to it },
             ).toMap(),
         )
 

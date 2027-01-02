@@ -1,0 +1,79 @@
+import "server-only";
+import { db, foundRow, matching, tables } from "@zoonk/db";
+import { findProduct } from "../../companies/get-company-editor";
+import { SETTLED_NOTICE } from "../../library/sources/settled-notice";
+import { systemDb } from "../access/system-db";
+import { hasLivePlan } from "../has-live-plan";
+import { changeBrief, readBrief } from "../trainings/brief";
+import { EDITIONS_IN_ORDER } from "../trainings/in-order";
+import { type PointCourse } from "../trainings/points/read-points";
+
+function listTrainings(organizationId: string) {
+  return systemDb(db, organizationId).query.teamsTrainings.findMany({
+    where: { state: { ne: "retired" } },
+    with: { editions: { ...EDITIONS_IN_ORDER, limit: 1 } },
+  });
+}
+
+/**
+ * Internal workflow bridge: nobody new gets these courses until they're read against the document again. Without a plan
+ * to pay for that somebody presses for it, so none is read by itself. Null for a company with a public page, whose
+ * lessons are checked another way.
+ */
+export async function openChangedCourses({
+  documentId,
+  sourceIds,
+}: {
+  documentId: string;
+  sourceIds: readonly string[];
+}): Promise<PointCourse[] | null> {
+  const { organizationId } = foundRow(
+    await db.query.brandDocuments.findFirst({ where: { id: documentId } }),
+  );
+
+  if ((await findProduct(organizationId)) !== "teams") {
+    return null;
+  }
+
+  const trainings = await listTrainings(organizationId);
+  const reading = new Date().toISOString();
+
+  const changed = trainings.filter(({ brief }) =>
+    readBrief(brief).documentIds.includes(documentId),
+  );
+
+  await db.transaction(async (tx) => {
+    for (const { id: trainingId } of changed) {
+      // oxlint-disable-next-line no-await-in-loop -- An interactive transaction runs one statement at a time.
+      await changeBrief(tx, {
+        change: ({ owed }) => ({ owed: { ...owed, reading } }),
+        organizationId,
+        trainingId,
+      });
+    }
+
+    await tx
+      .update(tables.sources)
+      .set(SETTLED_NOTICE)
+      .where(matching.sources({ id: { in: [...sourceIds] }, organizationId }));
+  });
+
+  const isPaying = await hasLivePlan(organizationId);
+
+  return changed.flatMap(({ editions: [first], id: trainingId }) =>
+    first && isPaying ? [{ courseId: first.courseId, organizationId, trainingId }] : [],
+  );
+}
+
+/** Internal workflow bridge, once a day: those nobody looked at since they changed, as when a reading failed. */
+export async function listOwedCourses(organizationId: string): Promise<PointCourse[]> {
+  const trainings = (await hasLivePlan(organizationId)) ? await listTrainings(organizationId) : [];
+
+  return trainings.flatMap(({ brief, editions: [first], id: trainingId }) => {
+    const { owed } = readBrief(brief);
+
+    return first && (owed.check !== null || owed.reading !== null)
+      ? [{ courseId: first.courseId, organizationId, trainingId }]
+      : [];
+  });
+}

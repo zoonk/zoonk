@@ -1,0 +1,60 @@
+/*
+ * The stage a plan's guide is drawn on. It's measured in its own letters, which shrink until the
+ * drawing, its words and the buttons fit a short or a narrow screen.
+ */
+.story-stage {
+  container: story-stage / inline-size;
+  height: 22em;
+  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 27.5rem) / 22)));
+
+  &[data-still] * {
+    animation: none;
+  }
+}
+
+/* In the dark a card is the lighter surface, so what lies on the stage steps up from it. */
+.story-usual,
+.story-ours {
+  @media (prefers-color-scheme: dark) {
+    --card: var(--surface-3);
+    --muted: color-mix(in srgb, var(--foreground) 10%, var(--surface-3));
+  }
+}
+
+.story-usual {
+  translate: 0 calc(50% - 9.9em);
+  scale: 0.94;
+}
+
+.story-ours {
+  --settle-from: 0.94;
+  position: absolute;
+  inset: 6.4em 1em 1em;
+
+  &[data-alone] {
+    inset: auto;
+    width: min(100% - 2em, 23em);
+    justify-self: center;
+  }
+
+  &[data-low] {
+    inset-block-start: 11.6em;
+  }
+}
+
+@container story-stage (width >= 34em) {
+  .story-usual {
+    translate: calc(50% - 50cqw + 1.5em) 0;
+    scale: 0.9;
+  }
+
+  .story-usual:has(+ [data-low]) {
+    translate: calc(50% - 50cqw + 3.5em) 0;
+    scale: 1.15;
+  }
+
+  .story-ours:not([data-alone]) {
+    inset-block: 1.5em;
+    inset-inline: 47% 1.5em;
+  }
+}

@@ -16,7 +16,8 @@ vi.hoisted(() => {
   process.env.STRIPE_WEBHOOK_SECRET = "whsec_test";
 });
 
-const CUSTOMER = "cus_plus";
+/** Stripe's customer of the last learner made, since nobody shares one. */
+let learnerCustomer: string;
 
 const stripe = vi.hoisted(() => ({
   cancel: vi.fn(),
@@ -64,7 +65,7 @@ function fakeStripe() {
 
   const read = (id: string) => {
     const { customer, status } = subscriptions.get(id) ?? {
-      customer: CUSTOMER,
+      customer: learnerCustomer,
       status: "canceled",
     };
 
@@ -121,7 +122,7 @@ function fakeStripe() {
   });
 
   return {
-    add(status: Stripe.Subscription.Status, customer = CUSTOMER) {
+    add(status: Stripe.Subscription.Status, customer = learnerCustomer) {
       const id = `sub_${randomUUID()}`;
       subscriptions.set(id, { customer, refunded: 0, status });
       return id;
@@ -133,9 +134,11 @@ function fakeStripe() {
 async function learner() {
   const { headers, userId } = await signUp({ email: `plus-${randomUUID()}@example.test` });
 
+  learnerCustomer = `cus_${userId}`;
+
   await db
     .update(tables.users)
-    .set({ stripeCustomerId: CUSTOMER })
+    .set({ stripeCustomerId: learnerCustomer })
     .where(eq(tables.users.id, userId));
 
   return { headers, userId };
@@ -165,7 +168,7 @@ function addCheckoutRow(userId: string) {
     provider: "stripe",
     referenceId: userId,
     status: "incomplete",
-    stripeCustomerId: CUSTOMER,
+    stripeCustomerId: learnerCustomer,
   });
 }
 
@@ -177,7 +180,7 @@ function deliverStripeEvent(event: { created?: number; data: { object: unknown }
 
 /** Stripe delivers the event that Checkout completed, as it may more than once. */
 function deliverCheckoutCompleted({
-  customer = CUSTOMER,
+  customer = learnerCustomer,
   rowId,
   subscriptionId,
   userId,
@@ -348,7 +351,7 @@ describe("one Plus per learner on the website", () => {
     const row = await subscriptionFixture({
       provider: "stripe",
       referenceId: userId,
-      stripeCustomerId: CUSTOMER,
+      stripeCustomerId: learnerCustomer,
       stripeSubscriptionId: subscriptionId,
     });
 
@@ -482,7 +485,7 @@ describe("one Plus per learner on the website", () => {
     const lapsed = await addStorePlus({ periodEnd: new Date(Date.now() - MS_PER_DAY), userId });
 
     stripe.searchCustomers.mockResolvedValue({ data: [] });
-    stripe.createCustomer.mockResolvedValue({ id: CUSTOMER });
+    stripe.createCustomer.mockResolvedValue({ id: learnerCustomer });
     stripe.listPrices.mockResolvedValue({ data: [{ id: "price_plus", recurring: {} }] });
     stripe.checkout.mockResolvedValue({ id: "cs_plus", url: "https://checkout.stripe.com/c/plus" });
 
@@ -531,7 +534,7 @@ describe("certificates on a website purchase", () => {
       data: {
         object: {
           client_reference_id: userId,
-          customer: CUSTOMER,
+          customer: learnerCustomer,
           metadata: { referenceId: userId, subscriptionId: row.id, userId },
           mode: "subscription",
           payment_status: "paid",
@@ -556,7 +559,7 @@ describe("certificates on a website purchase", () => {
         provider: "stripe",
         referenceId: userId,
         status: "past_due",
-        stripeCustomerId: CUSTOMER,
+        stripeCustomerId: learnerCustomer,
         stripeSubscriptionId: subscriptionId,
       }),
     ]);
@@ -572,7 +575,8 @@ describe("certificates on a website purchase", () => {
 
   it("issues them as the learner lands back from checkout, and never from someone else's", async () => {
     const stripeFake = fakeStripe();
-    const [buyer, other] = await Promise.all([learner(), learner()]);
+    const other = await learner();
+    const buyer = await learner();
     const subscriptionId = stripeFake.add("active");
 
     const [row] = await Promise.all([

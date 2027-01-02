@@ -1,5 +1,7 @@
 import { sameAs } from "@zoonk/db";
+import { type CompanyProduct } from "../../companies/get-company-editor";
 import { COMPANY_WRITER, STAFF_WRITER } from "../../library/courses/whole-course";
+import { ZOONK_TEAMS_SLUG } from "../../teams/zoonk-company";
 import { PRIVATE_CONTENT } from "./resolved-change";
 
 /**
@@ -12,6 +14,10 @@ export type FixScope =
       byHand?: boolean;
       kind: "company";
       organizationId: string;
+      /** What it may change: a team's courses and documents, or a public page's too. */
+      product: CompanyProduct;
+      /** Whoever makes or approves it runs the company, so it may take out a course people have. */
+      runs?: boolean;
       seesTeam: boolean;
     }
   | { kind: "staff" };
@@ -39,6 +45,14 @@ export function isPrivateTo(
   return row.ownerId !== null || (scope.kind === "staff" && row.visibility !== "public");
 }
 
+/**
+ * Whether a lesson is our own Teams company's, whose courses every company may give. It's the one company whose
+ * lessons staff write.
+ */
+export function isOurTeamsLesson(lesson: { organization: { slug: string } | null }): boolean {
+  return lesson.organization?.slug === ZOONK_TEAMS_SLUG;
+}
+
 type OwnedRow = Parameters<typeof isPrivateTo>[1];
 
 export function privateProblem(
@@ -51,6 +65,24 @@ export function privateProblem(
 /** Whether a new row is for the team alone, before it exists to be asked. */
 export function isForTeam(row: unknown): boolean {
   return typeof row === "object" && row !== null && "audience" in row && row.audience === "team";
+}
+
+export const ONLY_THEIR_PEOPLE =
+  "audience: leave it out. Everything here is for the company's own people.";
+
+/** Who a new course or document is for. Null: a company that trains its people asked for a public one. */
+export function toAudience({
+  asked,
+  scope,
+}: {
+  asked?: "public" | "team";
+  scope: FixScope;
+}): "public" | "team" | null {
+  if (scope.kind === "company" && scope.product === "teams") {
+    return asked === "public" ? null : "team";
+  }
+
+  return asked ?? "public";
 }
 
 export function toWriter(scope: FixScope): typeof COMPANY_WRITER | typeof STAFF_WRITER {

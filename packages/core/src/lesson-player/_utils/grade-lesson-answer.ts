@@ -1,7 +1,7 @@
 import "server-only";
 import { type GradeReplyInput } from "@zoonk/ai/tasks/grading/grade-reply";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
-import { safeAsync } from "@zoonk/utils/error";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { matchSpokenAnswer, saysEveryWord } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
@@ -37,10 +37,13 @@ export type OpenAnswerGrade = {
   lesson: LessonLanguage;
   /** What the learner sent on the conversation's earlier turns, keyed by the reply each writes. */
   sentReplies?: ReadonlyMap<string, string>;
+  /** A school keeps the answer, so its words go nowhere else: not even with a grade everyone shares. */
+  staysPrivate?: boolean;
   step: PlayableLibraryStep;
   /** Disable once the daily per-screen model-grading cap is reached. */
   useModel: boolean;
-  userId: string;
+  /** Whom a model call is counted for. Someone whose organization keeps their record may have no account to name. */
+  userId?: string;
 };
 
 /** Typed speech fallback uses the same word-by-word code as recording grading; no model runs. */
@@ -199,7 +202,7 @@ async function judgeLine({
   built: Built;
   lesson: LessonLanguage & { targetLanguage: string };
   sentReplies?: ReadonlyMap<string, string>;
-  userId: string;
+  userId?: string;
 }): Promise<boolean | null> {
   const { answer, exercise } = built;
   const { gradeReply } = await import("@zoonk/ai/tasks/grading/grade-reply");
@@ -217,7 +220,7 @@ async function judgeLine({
   );
 
   if (error) {
-    logWarning("Couldn't judge a built line no listed answer matches.", error);
+    logWarning("Couldn't judge a built line no listed answer matches.", withoutPayload(error));
     return null;
   }
 

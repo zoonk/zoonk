@@ -1,13 +1,13 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
-import { hash } from "@/lib/comparisons/identity";
 import { digest } from "@/lib/comparisons/schemas";
 import { writeBytes } from "@/lib/comparisons/storage";
 import { type FetchedDocument, fetchDocument } from "@zoonk/core/library/sources/fetch-document";
 import { parseDocument } from "@zoonk/core/library/sources/parse-document";
 import { PDF_CONTENT_TYPE } from "@zoonk/core/library/sources/source-limits";
 import { safeAsync } from "@zoonk/utils/error";
+import { sha256 } from "@zoonk/utils/sha256";
 
 export type DocumentPin = { format: "pdf" | "page"; sha256: string };
 
@@ -49,7 +49,7 @@ export async function fetchPinnedDocument({
 
   const bytes = saved ?? (await download({ format: pin.format, url }));
 
-  if (hash(bytes) !== pin.sha256) {
+  if (sha256(bytes) !== pin.sha256) {
     throw new Error(`Wrong edition for ${url}. Restore the verified ${pin.format} at ${file}.`);
   }
 

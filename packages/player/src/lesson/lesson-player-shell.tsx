@@ -18,6 +18,7 @@ import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context"
 import { LessonPlayerHeader } from "./lesson-player-header";
 import { LessonSounds } from "./lesson-sounds";
 import { ScreenBarSlots } from "./screen-bar-slots";
+import { useHasAside } from "./use-has-aside";
 
 const ReopenSketch = lazy(() =>
   import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
@@ -123,11 +124,13 @@ function LessonPlayerFrame() {
   const storyHeader = useStoryHeader();
   const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
 
+  const hasAside = useHasAside();
+
   // Both hands are on the instrument, so nothing sits beside the set.
   const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
 
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd || isPlaying
+    state.run.status === "refused" || hostDrawsEnd || isPlaying || !hasAside
       ? undefined
       : getTaskAsideRootProps();
 

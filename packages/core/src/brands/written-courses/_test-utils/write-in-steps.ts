@@ -63,12 +63,13 @@ export function mockJobPath(): void {
 }
 
 export function mockTeamPath(lessons: number): void {
-  vi.mocked(writeTeamPath).mockImplementation(async () =>
-    toPath({
+  vi.mocked(writeTeamPath).mockImplementation(async () => ({
+    ...toPath({
       lessons: Array.from({ length: lessons }, (_, index) => `Step ${index + 1}`),
       title: "Lent and back in one piece",
     }),
-  );
+    taughtIn: [],
+  }));
 
   mockNewLessons();
 }

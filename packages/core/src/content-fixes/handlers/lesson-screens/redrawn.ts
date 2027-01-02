@@ -46,7 +46,12 @@ function toContent(made: object): Screen["content"] {
   return content;
 }
 
-type Remade = AssembledLesson & { before: ScreenSnapshot; previousBook: DrawingBook };
+type Remade = AssembledLesson & {
+  before: ScreenSnapshot;
+  previousBook: DrawingBook;
+  /** What the lesson teaches, for one with no screen yet to say it. */
+  skillIds?: readonly string[];
+};
 
 /**
  * Whether a learner would get the lesson they get now. What was sent can't say: the same program and
@@ -84,7 +89,14 @@ export function isLessonAsItIs({
  * The lesson's next version. A screen that says and shows what it did keeps what was written about
  * it, and is the same screen for whoever approves the rest.
  */
-export function toRedrawn({ before, drawing, previousBook, screens, summary }: Remade): Redrawn {
+export function toRedrawn({
+  before,
+  drawing,
+  previousBook,
+  screens,
+  skillIds = [],
+  summary,
+}: Remade): Redrawn {
   const was = pairWith(before.screens, screens);
   const [first] = before.screens;
 
@@ -115,7 +127,7 @@ export function toRedrawn({ before, drawing, previousBook, screens, summary }: R
       position,
       provenance: isSame ? old.provenance : null,
       sentenceId: null,
-      skillId: (old ?? first)?.skillId ?? null,
+      skillId: (old ?? first)?.skillId ?? skillIds[0] ?? null,
       sourceId: old?.sourceId ?? null,
       sourcePage: old?.sourcePage ?? null,
       sources: (old ?? first)?.sources ?? [],

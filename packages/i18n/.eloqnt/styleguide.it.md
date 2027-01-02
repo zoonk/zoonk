@@ -12,6 +12,7 @@
 
 ## Glossary
 
+- “pay”, “starting pay” (what a job pays): “stipendio”, “stipendio iniziale”, not “retribuzione”
 - “BP” (Brain Power's short form after an amount, “+50 BP”): “PM”
 - “goal” (the learner's goal): “obiettivo”
 - “cancel” a subscription: “disdire” (“Disdici l'abbonamento”), not “annullare”
@@ -50,6 +51,8 @@
 - “You've reached today's study time”: “Hai esaurito il tempo di studio di oggi”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Mantieni Plus”
 - “Zoonk for Brands” (our service for companies): “Zoonk per le aziende”; beside the logo, “for brands”: “per le aziende”
+- “Zoonk for Teams” (employee training for companies): “Zoonk per i team”; beside the logo, “for teams”: “per i team”
+- “buddy” at a company in Zoonk for Teams (whoever helps somebody new settle in): “chi affianca” (“Nina affianca Noah”, “{name}, che ti affianca”), never “socio”, which is Zoonk’s own buddy
 - “claim” (a company's page, by proving the website is theirs): “rivendicare”; “take down” (a page): “rimuovere”
 - “owner” / “admin” (of a company's page): “proprietario” / “amministratore”
 - “jobs” (a company's openings): “offerte di lavoro”; one opening: “offerta”; who applies: “candidato”

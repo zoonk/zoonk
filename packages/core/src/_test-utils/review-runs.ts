@@ -8,7 +8,7 @@ import {
   settleConversationReview,
   writeConversationCallReview,
 } from "../language/conversations/conversation-review";
-import { endLiveCall } from "../language/conversations/end-live-call";
+import { endLiveCall } from "../live-calls/end-live-call";
 
 const runs = new Map<string, Promise<ConversationReviewOutcome>>();
 

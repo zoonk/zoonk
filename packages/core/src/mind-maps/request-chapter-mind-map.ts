@@ -74,7 +74,8 @@ async function admitMindMap({
   now: Date;
   viewer: EntitlementViewer;
 }): Promise<ChapterMapAdmission> {
-  const { lessonIds } = launch;
+  const { analytics, lessonIds } = launch;
+  const { goalId } = analytics;
 
   const admission = await writeLearnerChange<ChapterMapAdmission>(
     { userId: viewer.userId },
@@ -89,7 +90,7 @@ async function admitMindMap({
       const ledger = await openUsageLedgerInWrite({
         claims: chapterMapClaims({ chapterId, lessonIds }),
         now,
-        subject: { goalId: launch.analytics.goalId },
+        subject: { goalId },
         transaction,
         viewer,
       });

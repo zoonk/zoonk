@@ -6,6 +6,7 @@ import {
   type Subscription,
   count,
   db,
+  desc,
   eq,
   matching,
   sum,
@@ -15,12 +16,14 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { cacheTag } from "next/cache";
 import { brandTeamTag } from "../../cache/tags";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
-import { toCents, toWorkKey } from "./_utils/bill-amounts";
-import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
+import { toCents, toMonthCents, toWorkKey } from "./_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
+import { COMPANY_PLAN, PAYMENT_GRACE_DAYS } from "./_utils/company-plan";
 import { askBilling } from "./ask-billing";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
 import { isCompanyFull } from "./full-bills";
 import { listWaitingRewrites } from "./hold-approved-rewrite";
+import { findLiveSubscription } from "./live-subscription";
 
 function toPlanStatus(subscription: Subscription | undefined): CompanyPlanStatus {
   if (!subscription) {
@@ -64,7 +67,10 @@ async function countWaiting(organizationId: string): Promise<CompanyMonth["waiti
   return { changes, lessons: new Set([...flagged.map(({ id }) => id), ...approved]).size };
 }
 
-async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise<CompanyMonth> {
+async function toMonth(
+  period: BrandPeriod,
+  { fixedMicros, limitMicros }: BillTerms,
+): Promise<CompanyMonth> {
   const { organizationId } = period;
 
   const [sums, newLessons, limitReached] = await Promise.all([
@@ -90,8 +96,9 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
 
   const ai = sums.find(({ kind }) => kind === "ai");
   const lesson = sums.find(({ kind }) => kind === "lesson");
-  const aiCents = toCents(BigInt(ai?.micros ?? 0));
-  const lessonCents = toCents(BigInt(lesson?.micros ?? 0));
+  const aiCents = toMonthCents(BigInt(ai?.micros ?? 0), period);
+  const lessonCents = toMonthCents(BigInt(lesson?.micros ?? 0), period);
+  const subscriptionCents = toCents(fixedMicros);
 
   return {
     aiCents,
@@ -102,8 +109,8 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
     limitReached,
     newLessons,
     startsAt: period.startsAt.toISOString(),
-    subscriptionCents: SUBSCRIPTION_CENTS,
-    totalCents: SUBSCRIPTION_CENTS + aiCents + lessonCents,
+    subscriptionCents,
+    totalCents: subscriptionCents + aiCents + lessonCents,
     waiting: limitReached ? await countWaiting(organizationId) : { changes: 0, lessons: 0 },
   };
 }
@@ -122,24 +129,22 @@ export async function getCompanyBill({ organizationId }: { organizationId?: stri
 
   cacheTag(brandTeamTag(actor.organizationId));
 
-  const [subscription, period, site] = await Promise.all([
+  const [live, last, period, terms] = await Promise.all([
+    findLiveSubscription(actor.organizationId),
     db.query.subscriptions.findFirst({
-      orderBy: (row, { desc, sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
+      orderBy: (row, { sql }) => [sql`${row.endedAt} desc nulls first`, desc(row.id)],
       where: { plan: COMPANY_PLAN.name, provider: "stripe", referenceId: actor.organizationId },
     }),
     db.query.brandPeriods.findFirst({
-      orderBy: { startsAt: "desc" },
+      orderBy: (row) => [desc(row.startsAt), desc(row.id)],
       where: { organizationId: actor.organizationId },
     }),
-    db.query.brandSites.findFirst({
-      columns: { monthlyLimitMicros: true },
-      where: { organizationId: actor.organizationId },
-    }),
+    readBillTerms(db, actor.organizationId),
   ]);
 
   return {
-    month: period ? await toMonth(period, site?.monthlyLimitMicros ?? null) : null,
-    plan: toPlanStatus(subscription),
+    month: period ? await toMonth(period, terms) : null,
+    plan: toPlanStatus(live ?? last),
     status: "ready",
   };
 }

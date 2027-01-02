@@ -11,8 +11,8 @@ import {
   ListRowIcon,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,

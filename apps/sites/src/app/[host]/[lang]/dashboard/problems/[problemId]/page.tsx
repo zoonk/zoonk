@@ -1,4 +1,3 @@
-import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { MakeLessonBar } from "@/components/dashboard/make-lesson";
 import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
 import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
@@ -11,7 +10,8 @@ import {
   getBrandProblem,
 } from "@zoonk/core/brands/problems/get-brand-problem";
 import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
+import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -37,7 +37,7 @@ async function Problem({ params }: Props) {
   const isOwn = problem.mergedInto === null;
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
       back={{
         href: "/dashboard/problems",
@@ -60,7 +60,7 @@ async function Problem({ params }: Props) {
       <ProblemReadout problem={problem} />
       {problem.lesson && <ProblemLesson lesson={problem.lesson} />}
       <MergedProblems canEdit={subscribed} problem={problem} />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 
@@ -68,7 +68,7 @@ async function ProblemSkeleton() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{
         href: "/dashboard/problems",
         label: t({
@@ -82,7 +82,7 @@ async function ProblemSkeleton() {
       title={<PendingTitle />}
     >
       <RowsSkeleton lead />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }
 

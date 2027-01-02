@@ -51,6 +51,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
 import com.zoonk.android.feature.brands.FollowTarget
 import com.zoonk.android.feature.brands.route
+import com.zoonk.android.feature.howitworks.storyFacts
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -75,6 +76,7 @@ import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.startLabel
 import com.zoonk.android.feature.stages.ActiveGoalsMenu
 import com.zoonk.android.feature.stages.ResumeFailure
+import com.zoonk.android.feature.subscription.PaidByNote
 import com.zoonk.android.feature.wait.LessonOneReadyStatus
 import com.zoonk.android.feature.wait.LocalTryLessons
 import com.zoonk.android.feature.wait.PlayLessonNow
@@ -354,6 +356,7 @@ private fun FirstGoal(
     // The words are the draft's once sent, which the unfinished goal above the box offers back.
     SentGoalOpens(sender, goal, navigator)
     val language = currentLocale().language
+    val allowance by app.subscriptions.allowance.collectShown()
     val explanation =
         summary?.goals?.lastOrNull {
             it.kind == LearnerSummaryGoal.Kind.EXPLAIN && it.status != LearnerSummaryGoal.Status.COMPLETED &&
@@ -367,6 +370,7 @@ private fun FirstGoal(
         guest = summary?.identity?.isAnonymous == true,
         isSending = sender.isSending,
         error = sender.error,
+        coveredBy = allowance.value?.coveredBy,
         onSend = { words -> sender.send(words, language) },
         onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
         navigate = navigator::open,
@@ -407,6 +411,7 @@ internal fun FirstGoalPage(
     error: GoalError?,
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
+    coveredBy: String? = null,
     page: @Composable () -> Unit = {},
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
@@ -444,6 +449,7 @@ internal fun FirstGoalPage(
                     },
                 )
                 if (guest && signUpAsked) SignUpPrompt { navigate(AppRoute.Login) }
+                coveredBy?.let { PaidByNote(it) }
             }
             GoalErrorAlert(error, navigate)
             LocalTryLessons.current?.let { TryLessonEntry(it, enabled = !isSending) }
@@ -637,6 +643,7 @@ private fun Preparing(
                 buddy,
                 frame = learnRevealFrame(padding, allStages),
                 fallback = preparing,
+                facts = onboarding.storyFacts(),
                 onTailor = { navigator.open(AppRoute.GoalSetup(goalId, tailor = true)) }.takeIf { onboarding.canTailor },
             )
         } else {

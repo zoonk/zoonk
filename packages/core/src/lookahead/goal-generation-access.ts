@@ -84,6 +84,7 @@ export async function getGoalGenerationAccess({
   const usage = await claimUsage({
     costMicros: NEW_ATTEMPT_COST_MICROS.build,
     kind: "assist",
+    subject: { goalId },
     targetId: toUsageClaimTarget(`reconcile:${goalId}:${researchId}:${owned.goal.generationRunId}`),
   });
 

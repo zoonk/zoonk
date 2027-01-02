@@ -1,19 +1,25 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
-import { Say, Scene, back } from "@zoonk/ui/components/poster";
+import { MissedQuestion } from "@zoonk/learn/how-it-works/missed-question";
+import { VideoPlayer } from "@zoonk/learn/how-it-works/video-player";
+import { Drawing, Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { CenterHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
 import { HeroGoal } from "../hero-goal";
-import { getAiLessonsQuestion } from "../pages/shared-questions";
+import { getExamOrderIdea } from "../pages/exam-order-idea";
+import { getAiLessonsQuestion, getSwitchQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
+import { getUsualWords } from "../usual-words";
+import { ExamCost } from "./exam-cost";
 
 async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
-  const [t, aiQuestion, { exams: examList }] = await Promise.all([
+  const [t, aiQuestion, { exams: examList }, switchQuestion] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
     getExampleSet(),
+    getSwitchQuestion(),
   ]);
 
   return [
@@ -27,13 +33,7 @@ async function getExamPrepQuestions(): Promise<SolutionContent["questions"]> {
       id: "which-exams",
       question: t("Which exams can I study for?"),
     },
-    {
-      answer: t(
-        "Your plan starts with what’s worth the most points and gives every subject a turn. What you already know comes later, and what you get wrong comes back sooner.",
-      ),
-      id: "little-time",
-      question: t("What if I don’t have much time to study?"),
-    },
+    switchQuestion,
     aiQuestion,
   ];
 }
@@ -119,11 +119,12 @@ async function ExamHero() {
 
 /** What do I study, will it look like the exam, am I ready, and what about what I get wrong. */
 export async function getExamPrepSolution(): Promise<SolutionContent> {
-  const [t, { exam }, goals, questions] = await Promise.all([
+  const [t, goals, questions, order, usual] = await Promise.all([
     getExtracted("marketing"),
-    getExampleSet(),
     getExampleGoals(),
     getExamPrepQuestions(),
+    getExamOrderIdea(),
+    getUsualWords(),
   ]);
 
   return {
@@ -134,61 +135,38 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
       message: "Which exam <em>is next?</em>",
       values: { em },
     }),
+    cost: (side) => <ExamCost {...side} />,
     description: t(
       "Tell Zoonk your exam. It puts everything on it into a study plan, what counts most first, brings your mistakes back and times practice exams like the real one. Start free.",
     ),
     example: goals["exam-prep"],
     hero: <ExamHero />,
     ideas: [
-      {
-        feature: "study-plan",
-        headline: t.rich({
-          description:
-            "On the Exam prep page, over the next lesson in an exam's study plan. <em> marks the part on its own line.",
-          message: "Everything on your exam, <em>in order.</em>",
-          values: { em },
-        }),
-        lead: t(
-          "We read your exam’s official documents and turn every subject into short lessons, with what counts most first.",
-        ),
-        scene: (
-          <Scene height={820} phone={560}>
-            <Piece
-              alt={t("The next lesson in a study plan for {exam}.", { exam: exam.label })}
-              at={[180, 110, 440, 3]}
-              name="planExam"
-              phone={[40, 30, 320, 2]}
-            />
-            <Cast at={[-30, 450, 250, -6]} layer={4} name="zu-happy" phone={[248, 392, 138, 6]} />
-          </Scene>
-        ),
-        tone: "sky",
-      },
+      { ...order, feature: "study-plan", tone: "sky" },
       {
         feature: "short-lessons",
-        headline: t.rich({
-          description:
-            "On the Exam prep page, over a lesson the learner tries and a question like the exam's. <em> marks the part on its own line.",
-          message: "Questions like <em>the ones you’ll get.</em>",
-          values: { em },
-        }),
+        headline: usual.watch,
         lead: t(
           "See how it works and try it yourself, then answer a question like one on your exam.",
         ),
         scene: (
-          <Scene height={860} phone={640}>
+          <Scene height={860} phone={650}>
+            <Drawing at={[196, 50, 410, 5]} phone={[112, 10, 268, 5]}>
+              <VideoPlayer />
+            </Drawing>
             <Piece
               alt={t("A lesson on averages: drag a pile of stickers until everyone gets 8.")}
-              at={[-30, 60, 370, -4]}
+              at={[-20, 170, 380, -4]}
+              layer={3}
               name="lessonAverageTry"
-              phone={[4, 24, 250, -4]}
+              phone={[4, 128, 262, -4]}
             />
             <Piece
               alt={t("An exam question on averages, answered right.")}
-              at={[265, 455, 350, 3]}
-              layer={3}
+              at={[270, 500, 340, 3]}
+              layer={4}
               name="lessonAverageQuestion"
-              phone={[130, 318, 246, 3]}
+              phone={[140, 376, 238, 3]}
             />
           </Scene>
         ),
@@ -226,40 +204,28 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
       },
       {
         feature: "mistake-review",
-        headline: t.rich({
-          description:
-            "On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.",
-          message: "Every miss returns <em>until it’s fixed.</em>",
-          values: { em },
-        }),
+        headline: usual.mistakes,
         lead: t(
           "A question you get wrong returns on another day, and stays in your notebook until you get it right.",
         ),
         scene: (
           <Scene height={820} phone={560}>
+            <Drawing at={[0, 70, 410, -6]} phone={[6, 20, 266, -6]}>
+              <MissedQuestion />
+            </Drawing>
             <Piece
               alt={t("The mistakes notebook, with the questions you fixed.")}
-              at={[140, 100, 440, 2]}
+              at={[180, 190, 400, 3]}
+              layer={3}
               name="notebook"
-              phone={[45, 30, 320, 2]}
+              phone={[92, 92, 276, 3]}
             />
-            <Cast at={[-100, 440, 265, -6]} layer={4} name="zu-proud" phone={[248, 388, 138, 6]} />
           </Scene>
         ),
         tone: "violet",
       },
     ],
     mood: "proud",
-    problem: (
-      <Say>
-        {t.rich({
-          description:
-            "The Exam prep page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.",
-          message: "<back>The syllabus is huge.</back> Your plan says what’s next.",
-          values: { back },
-        })}
-      </Say>
-    ),
     questions,
     title: t("Exam prep: a study plan for everything on your exam | Zoonk"),
   };

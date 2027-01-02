@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   type TransactionClient,
   type UsageKind,
@@ -8,13 +7,14 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
-import { findHold } from "../../brands/billing/holds";
 import { type UsageDecision } from "../contract";
-import { admitSponsor, estimateCost, toRunHold, toUsageHold } from "./admit-sponsor";
-import { type EntitlementViewer } from "./entitlement-viewer";
+import { estimateCost } from "./admit-sponsor";
+import { findClaimPayer, findPaidHold, toOwnTier } from "./claim-payer";
+import { type EntitlementViewer, forSubject } from "./entitlement-viewer";
 import { evaluateUsage } from "./evaluate-usage";
 import { type ClaimSubject } from "./find-sponsor";
 import { claimGuestSpend, findGuestSiteId } from "./guest-spend-budget";
+import { readAttempt } from "./usage-attempt";
 import { countUsage } from "./usage-counts";
 
 type UsageClaim = { decision: UsageDecision; recorded: boolean; recordId?: string };
@@ -71,15 +71,17 @@ async function reuseClaim({
   const { kind, targetId } = existing;
 
   if (kind !== "lessonStart" || preparing || existing.countedAt !== null) {
-    const hold = existing.sponsorOrganizationId
-      ? ((await findHold({ db: transaction, ...toRunHold({ kind: usageKind, targetId }) })) ??
-        (await findHold({ db: transaction, ...toUsageHold({ kind: usageKind, targetId }) })))
-      : null;
+    const { sponsorOrganizationId: organizationId, userId } = existing;
 
-    return { decision: toAllowed(hold?.id), recordId: existing.id, recorded: false };
+    const holdId =
+      organizationId &&
+      (await findPaidHold(transaction, { kind: usageKind, organizationId, targetId, userId }));
+
+    return { decision: toAllowed(holdId), recordId: existing.id, recorded: false };
   }
 
-  const sponsor = await admitSponsor({
+  const payer = await findClaimPayer({
+    costMicros: 0,
     generated: false,
     kind,
     now,
@@ -89,15 +91,22 @@ async function reuseClaim({
     viewer,
   });
 
+  if (payer?.status === "refused") {
+    return { decision: payer.decision, recorded: false };
+  }
+
+  const sponsor = payer?.status === "admitted" ? payer.sponsor : null;
+  const tier = toOwnTier(viewer);
+
   const decision =
-    viewer.tier === "free" && !sponsor
+    tier === "free" && !sponsor
       ? evaluateUsage({
           costMicros: 0,
           counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
           generated: false,
           kind,
           now,
-          tier: viewer.tier,
+          tier,
         })
       : { status: "allowed" as const };
 
@@ -121,51 +130,6 @@ async function reuseClaim({
   );
 
   return { decision: { status: "allowed" }, recordId: existing.id, recorded: true };
-}
-
-/** Retrying a partial answer spends again but does not use a second tutor message. */
-function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number) {
-  return (
-    existing?.kind === "tutorMessage" &&
-    revision !== undefined &&
-    revision > 1 &&
-    revision !== existing.tutorRevision
-  );
-}
-
-/**
- * Whether the claim pays again for a use the learner already has. A lesson that has to be written
- * again (`rewritten`, its start) spends but uses no second start, on the lesson's own hold. An
- * outline or a map is claimed only when there's none and none on its way, so the last one failed.
- */
-function readAttempt({
-  existing,
-  generated,
-  spendOnly,
-  targetId,
-  tutorRevision,
-}: {
-  existing: UsageRecord | undefined;
-  generated: boolean;
-  spendOnly?: boolean;
-  targetId: string;
-  tutorRevision?: number;
-}) {
-  if (existing?.kind === "lessonStart" && generated && !existing.generated) {
-    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true, rewritten: existing };
-  }
-
-  if (existing?.kind === "outline" || existing?.kind === "mindMap") {
-    return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
-  }
-
-  if (spendOnly && !existing) {
-    return { holdTarget: targetId, recordTarget: targetId, retry: true };
-  }
-
-  const retry = retriesPaidMessage(existing, tutorRevision);
-  const recordTarget = retry ? randomUUID() : targetId;
-  return { holdTarget: recordTarget, recordTarget, retry };
 }
 
 /** Takes a guest's cost from the day guests share; an account's has its own allowance. */
@@ -211,35 +175,16 @@ async function recordUse({
   return record.id;
 }
 
-export async function claimUsageInTransaction({
-  continuing = false,
-  spendOnly,
-  costMicros: reservedCost,
-  expiresAt,
-  tutorRevision,
-  generated,
-  preparing = false,
-  kind,
-  now,
-  pieces = 1,
-  runCostMicros,
-  seconds,
-  subject,
-  targetId,
-  transaction,
-  viewer,
-}: {
+type NewUse = {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
   /** A background run or retry spends without taking another learner slot. */
   spendOnly?: boolean;
   costMicros?: number;
-  expiresAt?: Date;
-  tutorRevision?: number;
   generated: boolean;
-  preparing?: boolean;
   kind: UsageKind;
   now: Date;
+  preparing?: boolean;
   /** How many of them the run this starts writes, such as a language lesson and those before it. */
   pieces?: number;
   /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
@@ -250,7 +195,95 @@ export async function claimUsageInTransaction({
   targetId: string;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
-}): Promise<UsageClaim> {
+};
+
+/** Whether a new use may start, on whose bill, and what it takes from the day of whoever pays. */
+async function decideNewUse({
+  continuing = false,
+  costMicros: reservedCost,
+  generated,
+  kind,
+  now,
+  pieces = 1,
+  preparing = false,
+  required,
+  runCostMicros,
+  seconds,
+  siteId,
+  subject,
+  targetId,
+  transaction,
+  viewer,
+}: NewUse & { required: number; siteId: string | null }): Promise<{
+  costMicros: number;
+  decision: UsageDecision;
+  sponsorId?: string;
+}> {
+  const ownCostMicros =
+    reservedCost ?? pieces * estimateCost({ company: false, generated, kind, seconds });
+
+  const claim = { generated, kind, now, preparing, subject, targetId, transaction, viewer };
+
+  const payer = await findClaimPayer({
+    ...claim,
+    continuing,
+    costMicros: ownCostMicros,
+    required,
+    runCostMicros,
+  });
+
+  if (payer?.status === "refused") {
+    return { costMicros: ownCostMicros, decision: payer.decision };
+  }
+
+  const sponsor = payer?.status === "admitted" ? payer.sponsor : null;
+  const sponsorId = sponsor?.organizationId;
+
+  // A company's own short course costs far less to start than anything somebody picks alone.
+  const isCompanys = siteId !== null || (sponsorId && sponsorId !== viewer.payerId);
+
+  const costMicros =
+    isCompanys && reservedCost === undefined
+      ? pieces * estimateCost({ company: true, generated, kind })
+      : ownCostMicros;
+
+  if (continuing || sponsor) {
+    return { costMicros, decision: toAllowed(sponsor?.holdId), sponsorId };
+  }
+
+  const counts = await countUsage({ client: transaction, kind, now, userId: viewer.userId });
+  const tier = toOwnTier(viewer);
+
+  const own = evaluateUsage({ ...claim, costMicros, counts, required, tier });
+  const waits = payer?.status === "waits" && own.status !== "allowed";
+
+  return { costMicros, decision: waits ? payer.decision : own };
+}
+
+export async function claimUsageInTransaction({
+  expiresAt,
+  tutorRevision,
+  viewer: asked,
+  ...use
+}: NewUse & { expiresAt?: Date; tutorRevision?: number }): Promise<UsageClaim> {
+  const {
+    generated,
+    kind,
+    now,
+    preparing = false,
+    seconds,
+    spendOnly,
+    subject,
+    targetId,
+    transaction,
+  } = use;
+
+  const viewer = await forSubject(
+    transaction,
+    asked,
+    kind === "lessonStart" ? { ...subject, lessonId: targetId } : subject,
+  );
+
   const existing = await transaction.query.usageRecords.findFirst({
     where: { kind, targetId, userId: viewer.userId },
   });
@@ -267,38 +300,15 @@ export async function claimUsageInTransaction({
     return reuseClaim({ existing, now, preparing, subject, transaction, usageKind: kind, viewer });
   }
 
-  const sponsor = await admitSponsor({
-    generated,
-    kind,
-    now,
-    preparing,
-    runCostMicros,
-    subject,
-    targetId: holdTarget,
-    transaction,
-    viewer,
-  });
-
   const siteId = await findGuestSiteId({ transaction, viewer });
 
-  const costMicros =
-    reservedCost ??
-    pieces *
-      estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
-
-  const decision: UsageDecision =
-    continuing || sponsor
-      ? toAllowed(sponsor?.holdId)
-      : evaluateUsage({
-          costMicros,
-          counts: await countUsage({ client: transaction, kind, now, userId: viewer.userId }),
-          generated,
-          kind,
-          now,
-          preparing,
-          required: Number(!retry),
-          tier: viewer.tier,
-        });
+  const { costMicros, decision, sponsorId } = await decideNewUse({
+    ...use,
+    required: Number(!retry),
+    siteId,
+    targetId: holdTarget,
+    viewer,
+  });
 
   if (decision.status !== "allowed") {
     return { decision, recorded: false };
@@ -322,7 +332,7 @@ export async function claimUsageInTransaction({
       releasedAt: retry ? now : null,
       seconds: seconds ?? 0,
       signings: expiresAt ? 1 : null,
-      sponsorOrganizationId: sponsor?.organizationId,
+      sponsorOrganizationId: sponsorId,
       targetId: recordTarget,
       tutorRevision,
       userId: viewer.userId,

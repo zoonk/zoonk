@@ -25,7 +25,7 @@ async function UnclaimedFacts({ hasCourses }: { hasCourses: boolean }) {
       <a className="soft-link hit-area-nearest relative" href={BRANDS_URL}>
         {t({
           description:
-            "On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.",
+            "[claim-company] On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.",
           message: "Is this your company?",
         })}
       </a>

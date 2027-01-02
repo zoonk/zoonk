@@ -2,24 +2,44 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 type Messages = Record<string, unknown>;
 
-/** An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation. */
-function mergeMessage(earlier: unknown, later: unknown): unknown {
-  if (later === undefined || later === "") {
-    return earlier ?? later;
+const BREAKS_AT_HYPHEN = /(?<=\be)-(?=mail|posta)/giu;
+/** Draws nothing, and keeps the line from ending beside it. */
+const WORD_JOINER = "\u2060";
+
+/** A browser ends a line at any hyphen, and no style stops it: "e-" on one line and "mail" on the next. */
+function keepWhole(message: unknown): unknown {
+  if (Array.isArray(message)) {
+    return message.map((part) => keepWhole(part));
   }
 
-  if (isJsonObject(earlier) && isJsonObject(later)) {
-    return mergeTwo(earlier, later);
+  // The forms of a plural.
+  if (isJsonObject(message)) {
+    return Object.fromEntries(
+      Object.entries(message).map(([form, words]) => [form, keepWhole(words)]),
+    );
   }
 
-  return later;
+  return typeof message === "string"
+    ? message.replaceAll(BREAKS_AT_HYPHEN, `-${WORD_JOINER}`)
+    : message;
 }
 
-function mergeTwo(earlier: Messages, later: Messages): Messages {
-  const keys = new Set([...Object.keys(earlier), ...Object.keys(later)]);
-  return Object.fromEntries([...keys].map((key) => [key, mergeMessage(earlier[key], later[key])]));
+function addCatalog(merged: Messages, catalog: Messages): Messages {
+  for (const [key, later] of Object.entries(catalog)) {
+    const earlier = merged[key];
+
+    if (isJsonObject(later)) {
+      merged[key] = addCatalog(isJsonObject(earlier) ? { ...earlier } : {}, later);
+      // An empty message is one extraction added but nobody translated yet, so it must not blank an earlier translation.
+    } else if (later || earlier === undefined) {
+      merged[key] = keepWhole(later);
+    }
+  }
+
+  return merged;
 }
 
+/** Every request draws from what this returns, so it copies each message once and no catalog twice. */
 export function mergeMessages(...catalogs: Messages[]): Messages {
-  return catalogs.reduce<Messages>((merged, catalog) => mergeTwo(merged, catalog), {});
+  return catalogs.reduce<Messages>((merged, catalog) => addCatalog(merged, catalog), {});
 }

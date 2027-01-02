@@ -49,7 +49,7 @@ export function LessonHistory({
           return (
             <ListRow key={at + person.name}>
               <ListRowLeading>
-                <PersonAvatar person={person} size="default" />
+                <PersonAvatar person={person} />
               </ListRowLeading>
               <ListRowContent>
                 <ListRowTitle>

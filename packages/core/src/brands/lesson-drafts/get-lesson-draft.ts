@@ -85,7 +85,7 @@ async function readLiveHistory({
   organizationId: string;
 }): Promise<LessonChange[]> {
   const applied = await readApplied({ itemIds: [], lessonId: id, organizationId, skillIds });
-  return readHistory({ applied, organizationId });
+  return readHistory({ applied, editor: { organizationId, product: "brands" } });
 }
 
 async function readNumbers({

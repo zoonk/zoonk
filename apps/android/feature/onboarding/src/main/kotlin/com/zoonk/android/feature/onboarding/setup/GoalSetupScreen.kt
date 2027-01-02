@@ -48,6 +48,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.focustest.FocusTestFlow
+import com.zoonk.android.feature.howitworks.storyFacts
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.LocalOnboardingAnnounce
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -410,7 +411,17 @@ private fun ColumnScope.SetupStep(
     CompositionLocalProvider(
         LocalPlanStart provides planStart,
         LocalSetupWait provides
-            SetupWaitContext(goalId, view.goal.kind, firstLesson, startLesson, tries, lessonOne.stop, lessonOne.limit, view.guide),
+            SetupWaitContext(
+                goalId,
+                view.goal.kind,
+                firstLesson,
+                startLesson,
+                tries,
+                lessonOne.stop,
+                lessonOne.limit,
+                view.guide,
+                view.storyFacts(firstLesson?.title),
+            ),
         LocalOnboardingAnnounce provides announce,
         // The exam's job is required, yet a learner may not know it, so its question keeps its second answer.
         LocalRequired provides

@@ -1,6 +1,8 @@
 "use client";
 
+import { SOURCE_UPLOAD_ACCEPT } from "@zoonk/core/library/sources/source-limits";
 import { FileButton } from "@zoonk/ui/components/file-button";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useId, useRef } from "react";
 import { SignUpMainLink } from "../../_components/subscribe-gate";
@@ -20,7 +22,6 @@ import {
 import { carryMaterial, takeCarriedMaterial } from "./carried-material";
 import { toHeldText } from "./material-items";
 import { Paperclip } from "./paperclip";
-import { ACCEPTED_FILES } from "./use-attach-material";
 
 type MaterialDraft = ReturnType<typeof useMaterialDraft>;
 
@@ -59,14 +60,10 @@ function MainAction({
 
   return (
     <FileButton
-      accept={ACCEPTED_FILES}
+      accept={SOURCE_UPLOAD_ACCEPT}
       className={TASK_MAIN_ACTION_CLASS}
       multiple
-      onChange={(event) => {
-        const files = [...(event.target.files ?? [])];
-        event.target.value = "";
-        material.addFiles(files);
-      }}
+      onChange={(event) => material.addFiles(takeFiles(event.target))}
       size="xl"
       variant="default"
     >
