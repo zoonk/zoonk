@@ -12,14 +12,9 @@ import { listChoiceGroups } from "../choices/choice-groups";
 import { toChosenStructure } from "../choices/exam-choices";
 import { isWrittenSubject } from "../mocks/written-subject";
 import { type ExamPage, type ExamPageJob, type ExamPageSubject } from "./exam-page-contract";
+import { listCovered } from "./list-covered";
 
 type Subject = ExamStructure["subjects"][number];
-
-const MIN_HEADINGS = 2;
-
-function listTopics({ topicGroups = [], topics }: Subject): string[] {
-  return topicGroups.length >= MIN_HEADINGS ? topicGroups.map((group) => group.name) : topics;
-}
 
 /** The notice's own numbers only: a count taken from past papers would read as the official one. */
 function countQuestions({ structure, subject }: { structure: ExamStructure; subject: Subject }) {
@@ -64,7 +59,7 @@ function toPart({
       .filter((option) => option !== taken)
       .map((option) => label(option)),
     questions: countQuestions({ structure, subject }),
-    topics: listTopics(subject),
+    topics: listCovered(subject),
   });
 
   const choices = listChoiceGroups({ choiceGroups: structure.choiceGroups, subjects });

@@ -7,6 +7,8 @@ export const NOTICE = [
   "14.3 O cálculo das proficiências terá como base a Teoria de Resposta ao Item (TRI).",
   "LINGUAGENS: 1 Língua Portuguesa. 2 Literatura. 3 Língua Estrangeira (Inglês ou Espa-",
   "nhol).",
+  "a) Artes. Disponível em: <https://example.com/lista/12>",
+  "b) Lei nº 9.099 (artigos 3º ao 19) e",
   "20.1 É permitida a reprodução das questões desde que citada a fonte.",
 ].join("\n");
 

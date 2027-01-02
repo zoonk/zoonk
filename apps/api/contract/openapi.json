@@ -50655,7 +50655,7 @@
             "items": {
               "type": "string"
             },
-            "description": "What the notice says it covers: its headings when it has several, else its topics"
+            "description": "What the notice says it covers, without its numbering: its headings or top items when it has several, else its topics. An item that runs on is named by how it starts"
           }
         },
         "required": [

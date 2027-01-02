@@ -17,7 +17,7 @@ const examPageSubjectSchema = z
       .array(z.string())
       .meta({
         description:
-          "What the notice says it covers: its headings when it has several, else its topics",
+          "What the notice says it covers, without its numbering: its headings or top items when it has several, else its topics. An item that runs on is named by how it starts",
       }),
   })
   .meta({ id: "ExamPageSubject" });

@@ -443,7 +443,13 @@ describe(toBlueprintContent, () => {
         {
           ...languages!,
           group: "1º dia",
-          topics: ["Língua Portuguesa.", "Língua Portuguesa", "Literatura;"],
+          topics: [
+            "Língua Portuguesa.",
+            "Língua Portuguesa",
+            "Literatura;",
+            "a) Artes. Disponível em: <https://example.com/lista/12>",
+            "b) Lei nº 9.099 (artigos 3º ao 19) e",
+          ],
         },
         { ...math!, group: "1º dia", passages: languages!.passages },
         {
@@ -470,7 +476,7 @@ describe(toBlueprintContent, () => {
         group: "1º dia",
         name: "Linguagens",
         shortName: null,
-        topics: ["Língua Portuguesa", "Literatura"],
+        topics: ["Língua Portuguesa", "Literatura", "Artes", "Lei nº 9.099 (artigos 3º ao 19)"],
       },
       { group: "1º dia", name: "Matemática", shortName: null, topics: [] },
       {
