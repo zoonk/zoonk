@@ -80,6 +80,7 @@ const GRANTS = `
   GRANT EXECUTE ON FUNCTION move_school_skill(UUID, UUID) TO ${APP_ROLE};
   GRANT EXECUTE ON FUNCTION find_schools_with_address(TEXT) TO ${APP_ROLE};
   GRANT EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) TO ${APP_ROLE};
+  GRANT EXECUTE ON FUNCTION find_schools_asking(UUID) TO ${APP_ROLE};
   RESET ROLE;
 
   DO $$ BEGIN

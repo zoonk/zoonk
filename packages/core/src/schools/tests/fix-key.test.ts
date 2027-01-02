@@ -1,9 +1,16 @@
 import { randomUUID } from "node:crypto";
-import { count as countRows, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { count as countRows, foundRow, matching, tables } from "@zoonk/db";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
-import { ANA, BO, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
-import { findRight, toOptions } from "../_test-utils/wheel-question";
+import {
+  ANA,
+  BO,
+  type TestSchool,
+  makeTestSchool,
+  putRightInBank,
+  ready,
+} from "../_test-utils/test-school";
+import { findRight } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { assignmentContentSchemas } from "../work/assignment-content";
 import { correctGivenQuestions } from "./correct-given-tests";
@@ -69,14 +76,7 @@ describe("a question whose key was wrong", () => {
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 3, of: 3 });
 
-    const { content } = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
-
-    await db
-      .update(tables.items)
-      .set({ content: { ...(content as object), options: toOptions(3) } })
-      .where(eq(tables.items.id, itemId));
-
-    await correctGivenQuestions(itemId);
+    await putRightInBank({ itemId, right: 3 });
     await correctGivenQuestions(itemId);
 
     const { questions } = await ready(askSchool(seeTest, { assignmentId }));

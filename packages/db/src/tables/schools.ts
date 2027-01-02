@@ -1332,6 +1332,11 @@ export const assignments = pgTable.withRLS(
     ),
     uniqueIndex("assignments_school_id_class_id_id_key").on(t.schoolId, t.classId, t.id),
     uniqueIndex("assignments_school_id_id_key").on(t.schoolId, t.id),
+    /** As `find_schools_asking` reads it: which schools asked one question of the bank. */
+    index("assignments_item_ids_idx").using(
+      "gin",
+      sql`jsonb_path_query_array(content, '$.questions[*].itemId')`,
+    ),
   ],
 );
 export type Assignment = typeof assignments.$inferSelect;

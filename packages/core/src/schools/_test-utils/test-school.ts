@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { db, eq, tables } from "@zoonk/db";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { type SeededAdult } from "../seed/write-school";
+import { correctGivenQuestions } from "../tests/correct-given-tests";
 import { changeTest, draftTest } from "../tests/draft-test";
 import { giveTest } from "../tests/give-test";
 import { seeTestPaper } from "../tests/see-paper";
@@ -136,6 +138,22 @@ export async function makeTestSchool({
     },
     skillId,
   };
+}
+
+/** What our team does when the key of one of these was wrong in the bank. */
+export async function putRightInBank({
+  itemId,
+  right,
+}: {
+  itemId: string;
+  right: number;
+}): Promise<void> {
+  await db
+    .update(tables.items)
+    .set({ content: toWheelContent({ right }) })
+    .where(eq(tables.items.id, itemId));
+
+  await correctGivenQuestions(itemId);
 }
 
 export type TestSchool = Awaited<ReturnType<typeof makeTestSchool>>;

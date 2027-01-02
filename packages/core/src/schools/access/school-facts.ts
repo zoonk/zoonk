@@ -116,28 +116,6 @@ export async function readSchoolsAndTheirs(ids: readonly string[]): Promise<Scho
   );
 }
 
-/** Every school there is, for the rare work that's owed to all of them. A network isn't one. */
-export async function listSchoolIds(): Promise<string[]> {
-  const rows = await db.query.schools.findMany({
-    columns: { id: true },
-    orderBy: { id: "asc" },
-    where: { kind: { ne: "network" } },
-  });
-
-  return rows.map(({ id }) => id);
-}
-
-/** Every town or group, whose own office may give a test to all of its schools. */
-export async function listNetworkIds(): Promise<string[]> {
-  const rows = await db.query.schools.findMany({
-    columns: { id: true },
-    orderBy: { id: "asc" },
-    where: { kind: "network" },
-  });
-
-  return rows.map(({ id }) => id);
-}
-
 /** The schools of one town or group. */
 export async function listSchoolIdsIn(networkId: string): Promise<string[]> {
   const rows = await db.query.schools.findMany({
@@ -170,6 +148,16 @@ export async function findSchoolsWithStudentEmail(address: string): Promise<stri
   const rows = (
     await db.execute<{ id: string }>(sql`
     SELECT find_schools_with_student_email(${address}) AS id`)
+  ).rows;
+
+  return rows.map(({ id }) => id);
+}
+
+/** The schools that asked this question of the bank, and the towns whose office did. Never whom. */
+export async function findSchoolsAsking(itemId: string): Promise<string[]> {
+  const rows = (
+    await db.execute<{ id: string }>(sql`
+    SELECT find_schools_asking(${itemId}::uuid) AS id`)
   ).rows;
 
   return rows.map(({ id }) => id);

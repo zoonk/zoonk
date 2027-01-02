@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "1c457c00-9ef1-4b98-9947-45874fefec19",
+  "id": "236d4e4e-9dbf-49c3-bf57-1a98feda9313",
   "prevIds": ["5f87b385-ae89-47e3-a216-0278bc6c813f"],
   "footprints": [
     {
@@ -1678,6 +1678,17 @@
         "n|col|public.assignments.school_id",
         "n|col|public.assignments.id"
       ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "assignments", "assignments_item_ids_idx"],
+      "writes": [
+        "s|idx|public.assignments_item_ids_idx",
+        "n|idx|public.assignments_item_ids_idx",
+        "e|idx|public.assignments_item_ids_idx",
+        "n|rel|public.assignments_item_ids_idx"
+      ],
+      "reads": ["n|tbl|public.assignments", "n|sch|public"]
     },
     {
       "statementType": "create_index",
@@ -19941,6 +19952,29 @@
         "where": null,
         "with": "",
         "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "assignments",
+        "name": "assignments_item_ids_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "jsonb_path_query_array(content, '$.questions[*].itemId')",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
         "entityType": "indexes"
       }
     },

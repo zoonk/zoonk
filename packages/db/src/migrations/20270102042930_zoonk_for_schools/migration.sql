@@ -998,6 +998,7 @@ CREATE UNIQUE INDEX "assignments_next_lesson_key" ON "assignments" ("class_subje
 CREATE UNIQUE INDEX "assignments_class_subject_id_round_test_id_key" ON "assignments" ("class_subject_id","round_test_id");
 CREATE UNIQUE INDEX "assignments_school_id_class_id_id_key" ON "assignments" ("school_id","class_id","id");
 CREATE UNIQUE INDEX "assignments_school_id_id_key" ON "assignments" ("school_id","id");
+CREATE INDEX "assignments_item_ids_idx" ON "assignments" USING gin (jsonb_path_query_array(content, '$.questions[*].itemId'));
 CREATE INDEX "attendance_marks_enrollment_id_idx" ON "attendance_marks" ("enrollment_id");
 CREATE UNIQUE INDEX "attendance_marks_roll_id_enrollment_id_key" ON "attendance_marks" ("roll_id","enrollment_id");
 CREATE UNIQUE INDEX "attendance_rolls_class_id_day_slot_key" ON "attendance_rolls" ("class_id","day","slot");
@@ -1468,6 +1469,20 @@ $$;
 
 REVOKE EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION find_schools_with_student_email(TEXT) TO SESSION_USER;
+
+-- A question of the bank whose key was wrong is put right wherever it was asked. This says only which schools and
+-- towns asked it, and never whom.
+CREATE FUNCTION find_schools_asking(item UUID) RETURNS SETOF UUID
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT school_id FROM assignments
+  WHERE jsonb_path_query_array(content, '$.questions[*].itemId') @> jsonb_build_array(item)
+  UNION
+  SELECT school_id FROM round_tests
+  WHERE jsonb_path_query_array(content, '$.questions[*].itemId') @> jsonb_build_array(item);
+$$;
+
+REVOKE EXECUTE ON FUNCTION find_schools_asking(UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION find_schools_asking(UUID) TO SESSION_USER;
 
 RESET ROLE;
 

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,8 +7,16 @@ import { freezeClock } from "../../_test-utils/frozen-clock";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { closeTerms, goToYearEnd, writeColumns, writeDays } from "../_test-utils/term-marks";
-import { ANA, BO, CY, type TestSchool, makeTestSchool, ready } from "../_test-utils/test-school";
-import { findRight, toOptions } from "../_test-utils/wheel-question";
+import {
+  ANA,
+  BO,
+  CY,
+  type TestSchool,
+  makeTestSchool,
+  putRightInBank,
+  ready,
+} from "../_test-utils/test-school";
+import { findRight } from "../_test-utils/wheel-question";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { closeTerm, shareTerm } from "../marks/close-term";
 import { addMarkColumn } from "../marks/columns";
@@ -22,7 +30,6 @@ import { moveStudent } from "../people/enrollments";
 import { readAssignmentContent } from "../work/assignment-content";
 import { checkAnswer } from "../work/check-work";
 import { readYear } from "../years/saved-year";
-import { correctGivenQuestions } from "./correct-given-tests";
 import { countLateTest } from "./count-late";
 import { endTest } from "./end-test";
 import { fixKey } from "./fix-key";
@@ -327,15 +334,9 @@ describe("a test in a term that's closed", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     const { questions: saved } = await readContent(assignmentId);
     const itemId = saved.find(({ id }) => id === questionId)?.itemId ?? "";
-    const item = foundRow(await db.query.items.findFirst({ where: { id: itemId } }));
     const was = school.itemIds.indexOf(itemId);
 
-    await db
-      .update(tables.items)
-      .set({ content: { ...(item.content as object), options: toOptions(was + 1) } })
-      .where(eq(tables.items.id, itemId));
-
-    await correctGivenQuestions(itemId);
+    await putRightInBank({ itemId, right: was + 1 });
     await signInToSchool(teacher);
 
     await expect(school.scoreOf(assignmentId, ANA)).resolves.toMatchObject({ got: 2 });

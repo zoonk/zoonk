@@ -4,7 +4,7 @@ import { splitEvenly } from "@zoonk/utils/split-evenly";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { readBankQuestion } from "../../library/items/practice-bank";
 import { type SchoolsDb } from "../access/in-schools";
-import { type SchoolFacts, listNetworkIds, listSchoolIds } from "../access/school-facts";
+import { type SchoolFacts, findSchoolsAsking } from "../access/school-facts";
 import { getSchoolTag } from "../access/school-tags";
 import { workInSchool } from "../access/work-in-school";
 import { correctRoundQuestions } from "../rounds/correct-round";
@@ -117,9 +117,8 @@ export async function correctGivenQuestions(itemId: string): Promise<void> {
   }
 
   const now = new Date();
-  const schoolIds = [...(await listNetworkIds()), ...(await listSchoolIds())];
 
-  for (const group of splitEvenly({ items: schoolIds, size: AT_ONCE })) {
+  for (const group of splitEvenly({ items: await findSchoolsAsking(itemId), size: AT_ONCE })) {
     // oxlint-disable-next-line no-await-in-loop -- The next few start when these are done.
     await Promise.all(group.map((schoolId) => correctInSchool({ itemId, key, now, schoolId })));
   }

@@ -5,7 +5,7 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { ANA, BO, CY, DEE, ready } from "../_test-utils/test-school";
+import { ANA, BO, CY, DEE, putRightInBank, ready } from "../_test-utils/test-school";
 import { DURING, LAST_DAY, ROUND_DAY, type TownSchool, makeTown } from "../_test-utils/town";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { addClassSubject, changeClass } from "../classes/change-class";
@@ -64,6 +64,22 @@ async function sit(school: TownSchool, student: typeof ANA, assignmentId: string
   await school.asStudent(student);
   const { workId } = await ready(changeSchool(startTest, { assignmentId }));
   await ready(changeSchool(handInTest, { workId }));
+}
+
+type Copy = Awaited<ReturnType<TownSchool["copies"]>>[number];
+
+/** Whether a class's copy has the fourth choice of its first question right now, and who said so. */
+function readFirstKey({ content, roundRevision, rules }: Copy) {
+  const { questions } = content as {
+    questions: { content: { options: { isCorrect: boolean }[] }; everyoneGetsPoints?: true }[];
+  };
+
+  return {
+    everyoneGetsPoints: questions[0]?.everyoneGetsPoints,
+    fixed: readTestRules(rules).fixed.map(({ by, questionId }) => ({ by, questionId })),
+    right: questions[0]?.content.options.findIndex(({ isCorrect }) => isCorrect),
+    roundRevision,
+  };
 }
 
 async function lastDays(one: TownSchool) {
@@ -280,18 +296,39 @@ describe("a test many classes take", () => {
     await town.follow();
     const all = [...(await school.copies()), ...(await late.copies())];
 
-    expect(all).toHaveLength(3);
+    const right = {
+      everyoneGetsPoints: true,
+      fixed: [{ by: "office", questionId }],
+      right: 3,
+      roundRevision: 2,
+    };
 
-    for (const { content, roundRevision, rules } of all) {
-      const { questions: asked } = content as {
-        questions: { content: { options: { isCorrect: boolean }[] }; everyoneGetsPoints?: true }[];
-      };
+    expect(all.map((copy) => readFirstKey(copy))).toStrictEqual([right, right, right]);
+  });
 
-      expect(asked[0]?.content.options.findIndex(({ isCorrect }) => isCorrect)).toBe(3);
-      expect(asked[0]?.everyoneGetsPoints).toBe(true);
-      expect(readTestRules(rules).fixed).toMatchObject([{ by: "office", questionId }]);
-      expect(roundRevision).toBe(2);
-    }
+  it("has a key put right in its office's own test once it's right in the bank, and then in each class", async () => {
+    const roundId = await town.giveRoundTo(town.townId);
+    await town.follow();
+    const [test] = await town.testsOf(town.townId, roundId);
+
+    const { questions } = (test?.content ?? { questions: [] }) as {
+      questions: { id: string; itemId: string }[];
+    };
+
+    const [{ id: questionId, itemId } = { id: "", itemId: "" }] = questions;
+    await putRightInBank({ itemId, right: 3 });
+    await town.follow();
+
+    const copies = await school.copies();
+
+    const right = {
+      everyoneGetsPoints: true,
+      fixed: [{ by: "zoonk", questionId }],
+      right: 3,
+      roundRevision: 2,
+    };
+
+    expect(copies.map((copy) => readFirstKey(copy))).toStrictEqual([right, right]);
   });
 
   it("stays owed when its office changes after a school read it and before the school is matched", async () => {
