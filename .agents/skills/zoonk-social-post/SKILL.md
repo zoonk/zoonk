@@ -11,6 +11,8 @@ Read [voice](references/voice.md) before drafting and [platforms](references/pla
 
 A post about something we found, fixed or made faster in our own code speaks to other developers, not learners. It has its own story, proof, accounts and pictures: write it as [engineering posts](references/engineering-posts.md) says, and use the workflow below from step 7. To find them in a day of work, start from [what to share](references/daily-finds.md).
 
+A post or video about how Zoonk differs from other ways of studying, made only when the owner asks, follows [comparisons](references/comparisons.md) too.
+
 ## Workflow
 
 1. **Find the one thing.** Read what changed: the GitHub release notes, the pull requests behind a feature, and the code and catalogs they touch. Pick the one thing a post shows, from the learner's side: what they can now do, and the problem it solves. A release gets one lead post and a few follow-ups, one feature each; it never gets a changelog.
@@ -41,7 +43,7 @@ The media is drawn again from the Zoonk commit its README names, so a product pi
 ## Never
 
 - Engagement bait: "comment X and I'll send you", polls asking for a reaction, "you won't believe", countdowns, giveaways.
-- Criticism of other tools or apps, by name or by hint.
+- Criticism of other tools or apps, by name or by hint. When the owner asks for a comparison, follow [comparisons](references/comparisons.md).
 - A personal fact, quote or feeling the owner hasn't said, or a number neither the app nor a measurement shows.
 - An example goal most people won't recognize, such as a niche exam.
 - A whole phone screen, small text carried over from one, or a second idea in the same picture.
