@@ -1,5 +1,6 @@
 import { updateLessonsShowing } from "@zoonk/core/content-fixes/update-lessons-showing";
 import { gradeOwedMockEssay } from "@zoonk/core/exams/mocks/grade-mock-essays";
+import { removeStoredFiles } from "@zoonk/core/files/delete-stored-files";
 import { checkMistakePattern } from "@zoonk/core/language/patterns/find-mistake-pattern";
 import { checkFactSensitivity } from "@zoonk/core/memory/check-fact-sensitivity";
 import { proposeOnboardingMemory } from "@zoonk/core/memory/memory-follow-ups";
@@ -10,6 +11,11 @@ import {
   endWebPlusBesideStore,
 } from "@zoonk/core/subscriptions/settle-store-plus";
 import { type ProposedMemory } from "../../_shared/remember-memory";
+
+export async function removeStoredFilesStep(input: Parameters<typeof removeStoredFiles>[0]) {
+  "use step";
+  await removeStoredFiles(input);
+}
 
 export async function gradeMockEssayStep(input: Parameters<typeof gradeOwedMockEssay>[0]) {
   "use step";

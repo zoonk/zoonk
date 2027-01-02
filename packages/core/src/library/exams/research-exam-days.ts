@@ -1,6 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type ExamDaysFinding, findExamDays } from "@zoonk/ai/tasks/research/find-exam-days";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { safeAsync } from "@zoonk/utils/error";
 import { PermanentDocumentError } from "../sources/fetch-document";
 import { readExamDocument } from "../sources/read-page";
@@ -47,7 +48,7 @@ export async function researchExamDays({
       return page;
     },
     serviceTier: chooseServiceTier({ wait: weekly ? "later" : "soon" }),
-    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
+    today: toIsoDay(new Date()),
   });
 
   return { finding: data, scan: data.source ? scans.get(data.source.url) : undefined };

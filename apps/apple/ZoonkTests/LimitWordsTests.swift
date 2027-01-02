@@ -41,6 +41,35 @@ final class LimitWordsTests: XCTestCase {
     XCTAssertEqual(lessons(nil), [title])
   }
 
+  /// Somebody whose company pays used nothing up when its month is full.
+  func testAFullMonthOfTheirCompanysNeverSaysTheyUsedItUp() {
+    let opens = Date(timeIntervalSince1970: 1_795_339_800)
+    let limit = HelpLimit.usedUp(tier: .plus, availableAt: opens)
+    let kinds: [HelpLimit.Kind?] = [
+      .explanations, .goals, .messages, .mindMaps, .previews, .questions, .quickExplanations,
+      .runs, .uploads, nil,
+    ]
+
+    XCTAssertEqual(
+      text(limit.words(.lessons, now: now, calendar: calendar)),
+      ["New lessons are paused for now", "More on November 22."])
+    XCTAssertEqual(
+      text(limit.words(.lessons, now: opens, calendar: calendar)), ["New lessons are back"])
+
+    for kind in kinds {
+      XCTAssertEqual(
+        text(limit.words(kind, now: now, calendar: calendar)),
+        ["This is paused for now", "More on November 22."])
+    }
+
+    // Somebody's own Plus counts call time over a month too, and then they did use it up.
+    XCTAssertEqual(
+      text(limit.words(.callTime, now: now, calendar: calendar)),
+      ["You’ve used your call time", "More on November 22."])
+
+    XCTAssertFalse(GoalLimitReason.monthlyGoals(limit).isPlusLimit)
+  }
+
   /// The gate's one timer, stepped by hand: open at 23:59 with the lesson opening at noon.
   func testAGateLeftOpenAcrossMidnightFollowsTheDay() throws {
     let lateNight = try XCTUnwrap(

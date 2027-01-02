@@ -118,7 +118,6 @@ function SpeakingHandIn({ isLast, left }: { isLast: boolean; left: number }) {
       <TaskActions>
         {left > 0 ? (
           <Button
-            size="xl"
             variant="outline"
             aria-haspopup="dialog"
             busy={runner.busy === "submit"}

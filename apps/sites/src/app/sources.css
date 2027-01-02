@@ -7,3 +7,5 @@
 @source "../../../../packages/player/src";
 @source "../../../../packages/review/src";
 @source "../../../../packages/ui/src";
+/* The base has every value the theme's own stylesheets use, and this sheet would load them twice. */
+@source not "../../../../packages/ui/src/styles";

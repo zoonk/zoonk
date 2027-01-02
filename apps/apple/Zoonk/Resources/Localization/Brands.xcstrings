@@ -140,7 +140,7 @@
       "comment" : "[employment] A type of job."
     },
     "Is this your company?" : {
-      "comment" : "Opens how to claim the page."
+      "comment" : "[claim-company] Opens how to claim the page."
     },
     "Learned here" : {
       "comment" : "Beside a check marking what the person learned on Zoonk."
@@ -173,7 +173,7 @@
       "comment" : "[employment] Job hours."
     },
     "People" : {
-      "comment" : "People at a company."
+      "comment" : "[profiles] People at a company."
     },
     "Posted in %@" : {
       "comment" : "Opens the job as the company posted it. The value is a language name."
@@ -245,7 +245,7 @@
       "comment" : "Sends a company what a visitor of its page wants to know or do, in the words they typed. The value is its name."
     },
     "Sent to %@" : {
-      "comment" : "Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
+      "comment" : "[sent-to-company] Once a visitor's words went to a company. Nobody answers them here, so it promises nothing. The value is its name."
     },
     "That didn’t go through. Try again." : {},
     "Visit %@" : {

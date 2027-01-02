@@ -70,7 +70,7 @@ function getThrownValues(event: SentEvent, original: unknown) {
     return event.exception;
   }
 
-  const message = isQuery ? `Failed query ${getErrorCode(original) ?? ""}`.trim() : thrown.value;
+  const message = isQuery ? withoutPayload(original).message : thrown.value;
   const value = isProvider ? withoutPayload(original).message : (title ?? message);
 
   return { ...event.exception, values: [{ ...thrown, value }] };

@@ -2,7 +2,7 @@ import { LanguageSwitches } from "@/components/dashboard/settings/language-switc
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandLanguages } from "@zoonk/core/brands/pages/get-brand-languages";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

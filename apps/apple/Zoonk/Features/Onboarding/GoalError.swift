@@ -12,8 +12,8 @@ enum GoalLimitReason: Equatable, Sendable {
   case monthlyGoals(HelpLimit)
 
   var isPlusLimit: Bool {
-    if case .monthlyGoals = self {
-      return true
+    if case .monthlyGoals(let limit) = self {
+      return limit.offersSubscription
     }
 
     return self == .activeGoals

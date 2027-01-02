@@ -739,17 +739,17 @@ msgctxt "brandDemo.c8nvms"
 msgid "Sales"
 msgstr "営業"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
-#: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.sNPsH1"
-msgid "for brands"
-msgstr "法人向け"
-
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.8q0l7y"
 msgid "Show your product <em>working.</em>"
 msgstr "製品の動きを<em>見せる。</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "法人向け"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.1kzXBe"
@@ -2871,3 +2871,15 @@ msgstr "実行"
 msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
 msgstr "この地点を保存"
+
+#. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.1zzjMF"
+msgid "Train your team <em>on anything.</em>"
+msgstr "<em>どんなテーマも</em>チームの研修に。"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.Z2k88g"
+msgid "for teams"
+msgstr "チーム向け"

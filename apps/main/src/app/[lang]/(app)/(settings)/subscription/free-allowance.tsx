@@ -104,7 +104,7 @@ export async function FreeAllowance({ allowance }: { allowance: PlanAllowance })
     >
       <div className={PLAN_NAME_ROW_CLASS}>
         <h2 className="text-section" id={FREE_ALLOWANCE_ID}>
-          {t("Free")}
+          {t({ description: "[plan-name] The free plan's name.", message: "Free" })}
         </h2>
         <span className="flex items-center gap-1.5 text-sm font-medium">
           <CircleCheckIcon aria-hidden="true" className="size-4" />

@@ -3,7 +3,7 @@ import { fromHtml } from "hast-util-from-html";
 import { type Handle, defaultHandlers, toMdast } from "hast-util-to-mdast";
 import { gfmToMarkdown } from "mdast-util-gfm";
 import { toMarkdown } from "mdast-util-to-markdown";
-import { toArticleHtml } from "./article-html";
+import { toArticleHtml } from "../../../library/sources/article-html";
 import { type PageCode, readPageCode } from "./page-code";
 
 /** Drawn smaller than this, it's an icon beside a word. */

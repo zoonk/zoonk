@@ -1,9 +1,10 @@
 "use client";
 
-import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { MAX_COURSE_WORDS } from "@zoonk/core/brands/courses/line-limits";
 import { type OwnSource } from "@zoonk/core/brands/draft-asks/list-own-sources";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useReadableFiles } from "@zoonk/learn/_components/use-readable-files";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { COMPANY_BOX_CLASSES, CompanyBoxButton } from "@zoonk/learn/company/problem-box";
 import { AttachedChips } from "@zoonk/learn/onboarding/entry/attached-chips";
@@ -22,7 +23,6 @@ import { DraftingWait } from "../lessons/drafted/drafting-wait";
 import { OwnSources } from "../material/own-sources";
 import { type MaterialPick, useMaterial } from "../material/use-material";
 import { PickMaterial } from "../sources/pick-material";
-import { useReadableFiles } from "../sources/use-readable-files";
 import { type CourseAudience, CourseBoxMenus } from "./course-box-menus";
 import { PickSection } from "./pick-section";
 import { useSuggestCourse } from "./use-suggest-course";
@@ -174,7 +174,9 @@ export function CourseBox({
             <AttachedChips items={material.chips} onRemove={isBusy ? undefined : material.remove} />
           )
         }
-        onDropFiles={(files) => material.add(readFiles(files))}
+        onDropFiles={(files) =>
+          material.add(readFiles(files).map((file) => ({ file, kind: "file" })))
+        }
         onPaste={({ text }) => {
           const link = isForTeam ? null : readLink(text);
           material.add(link ? [link] : []);

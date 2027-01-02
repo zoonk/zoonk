@@ -1,12 +1,14 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
+import { findTeamsLanguage } from "../../../teams/company/first-language";
 
+/** The first language of a company's page, or the one most of its people work in. */
 export async function getMainLanguage(organizationId: string): Promise<string> {
-  const site = await db.query.brandSites.findFirst({
-    columns: { languages: true },
-    where: { organizationId },
-  });
+  const [site, language] = await Promise.all([
+    db.query.brandSites.findFirst({ columns: { languages: true }, where: { organizationId } }),
+    findTeamsLanguage(organizationId),
+  ]);
 
-  return site?.languages[0] ?? DEFAULT_LOCALE;
+  return language ?? site?.languages[0] ?? DEFAULT_LOCALE;
 }

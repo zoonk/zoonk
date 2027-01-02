@@ -16,6 +16,7 @@ import {
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
@@ -26,7 +27,6 @@ import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { DashboardChildPage } from "../dashboard-page";
 import { FilmIt } from "./drafted/film-it";
 import { FromMaterial } from "./drafted/from-material";
 import { KindPicture } from "./kind-picture";
@@ -274,7 +274,7 @@ export function NewLesson({
   };
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={step === "kind" ? { href: "/dashboard/courses", label: t("Courses") } : <StepBack />}
       measure="column"
       title={questions[step]}
@@ -316,6 +316,6 @@ export function NewLesson({
       )}
       {step === "film" && <FilmIt isFree={isFree} place={place} />}
       {step === "material" && <FromMaterial isFree={isFree} place={place} />}
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

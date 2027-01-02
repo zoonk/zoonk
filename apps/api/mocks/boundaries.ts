@@ -187,7 +187,10 @@ export const boundaries = {
   "@zoonk/core/analytics/server": { trackServerEvent: vi.fn(), trackSystemEvent: vi.fn() },
   "@zoonk/core/images/upload-image": { uploadImage: vi.fn() },
   ai: { generateSpeech: vi.fn() },
-  "next/headers": { headers: vi.fn(async () => new Headers()) },
+  "next/headers": {
+    cookies: vi.fn(async () => new Map()),
+    headers: vi.fn(async () => new Headers()),
+  },
   undici: { fetch: vi.fn() },
 };
 

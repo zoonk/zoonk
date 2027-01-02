@@ -1,5 +1,5 @@
+import { addDays, earliest } from "@zoonk/utils/calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
-import { addDays } from "../../plans/path/plan-date";
 import { type SourceTopic } from "./source-contract";
 
 const FINAL_STRETCH_DAYS = 14;
@@ -50,7 +50,7 @@ function getWeeklyCheck({ now, dates }: { now: Date; dates: ExamDates }): Date {
     dates.examDate ? addDays(dates.examDate, -FINAL_STRETCH_DAYS) : null,
   ].filter((date): date is Date => date !== null && date > now);
 
-  return new Date(Math.min(...candidates.map((date) => date.getTime())));
+  return earliest(...candidates);
 }
 
 export function getNextExamCheck({

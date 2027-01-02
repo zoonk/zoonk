@@ -10,6 +10,8 @@ function setUpAzure() {
   vi.stubEnv("VITEST", "false");
   vi.stubEnv("E2E_TESTING", "false");
   vi.stubEnv("ZOONK_NO_AI_SPEND", "0");
+  // As deployed, so neither this machine's real spend nor its limit has a say.
+  vi.stubEnv("VERCEL", "1");
   vi.stubEnv("AZURE_SPEECH_KEY", "azure-test-key");
   vi.stubEnv("AZURE_SPEECH_REGION", "westeurope");
 }

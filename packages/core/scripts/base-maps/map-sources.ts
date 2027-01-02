@@ -23,7 +23,7 @@ import {
   reaches,
   widen,
 } from "./map-helpers";
-import { BRAZIL_STATES, CONTINENT_LABELS, CONTINENT_TONES } from "./map-names";
+import { BRAZIL_STATE_LABELS, CONTINENT_LABELS, CONTINENT_TONES } from "./map-names";
 import { type MapSource } from "./render-map";
 import { US_STATE_CODES } from "./state-codes";
 
@@ -118,7 +118,8 @@ function brazilMap(regions = false): MapSource {
   const area = areaOf("brazil-states");
 
   const states = readAreas({
-    describe: (properties, id) => (properties?.gu === "BRA" ? (BRAZIL_STATES[id] ?? id) : null),
+    describe: (properties, id) =>
+      properties?.gu === "BRA" ? (BRAZIL_STATE_LABELS[id] ?? id) : null,
     detail: DETAIL.country,
     object: "subunits",
     source: SOUTH_AMERICA_50M,

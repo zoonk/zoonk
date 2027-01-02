@@ -1,0 +1,162 @@
+import { type TransactionClient, foundRow, tables } from "@zoonk/db";
+import { lockCourseHome } from "@zoonk/db/course-home";
+import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { normalizeString } from "@zoonk/utils/string";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
+import { defineTeamsChange } from "../access/define-teams-capability";
+import { notThere, refuse } from "../access/teams-answer";
+import { hasLivePlan } from "../has-live-plan";
+import { setCourseCountry } from "../trainings/course-country";
+import { addEdition } from "../trainings/create-training";
+import { findTeachableCourse } from "../trainings/find-teachable-course";
+import { lockKeptCourse, lockKeptTraining } from "../trainings/lock-training";
+import { requestLanguageWriting } from "../writing/request-writing";
+import { readLanguageGap } from "./language-pair";
+
+/** What the course says is translated when it's written, so until then it goes by the first one's name. */
+async function makeEmptyCourse(
+  tx: TransactionClient,
+  {
+    from,
+    id,
+    language,
+    organizationId,
+  }: { from: string; id: string; language: string; organizationId: string },
+): Promise<void> {
+  await lockCourseHome({ homeId: organizationId, transaction: tx });
+  const { title } = foundRow(await tx.query.courses.findFirst({ where: { id: from } }));
+
+  await tx
+    .insert(tables.courses)
+    .values({
+      id,
+      isPublished: false,
+      language,
+      normalizedTitle: normalizeString(title),
+      organizationId,
+      outlineStatus: "pending",
+      slug: await getAvailableCourseSlug(tx, { home: { organizationId }, language, title }),
+      title,
+      visibility: "private",
+    });
+}
+
+/**
+ * At the price the press showed. People who read it get theirs once it's whole and says every rule the first
+ * one says. Until then they get the main one.
+ */
+export const addLanguage = defineTeamsChange({
+  input: z.strictObject({
+    language: z.enum(SUPPORTED_LOCALES),
+    requestId: uuidSchema(),
+    trainingId: uuidSchema(),
+  }),
+  name: "addLanguage",
+  needs: "writes",
+  output: z.object({ editionId: uuidSchema() }),
+  reach: "company",
+  run: async ({ actor, db, now, tx }, { language, requestId, trainingId }) => {
+    const { organizationId, userId } = actor;
+    const { edition: first, training } = await lockKeptCourse(tx, { organizationId, trainingId });
+
+    const same = training.editions.find((edition) => edition.language === language);
+
+    if (same?.courseId === requestId) {
+      return {
+        aboutId: trainingId,
+        after: { language },
+        before: null,
+        output: { editionId: same.id },
+      };
+    }
+
+    if (same) {
+      return refuse("languageTaken");
+    }
+
+    if (training.state !== "ready") {
+      return refuse("notReady");
+    }
+
+    const course = await findTeachableCourse(tx, { ...first, organizationId });
+
+    if (!course?.isOwn) {
+      return refuse("notOwn");
+    }
+
+    if (!(await hasLivePlan(organizationId, { db: tx, now }))) {
+      return refuse("noPlan");
+    }
+
+    await makeEmptyCourse(tx, { from: first.courseId, id: requestId, language, organizationId });
+    await setCourseCountry({ db, tx }, { courseId: requestId, language });
+    const added = await addEdition(tx, { course: { id: requestId }, organizationId, trainingId });
+
+    if (added.status !== "created") {
+      return refuse("languageTaken");
+    }
+
+    const asked = await requestLanguageWriting(tx, {
+      courseId: requestId,
+      lessons: course.lessons.length,
+      now,
+      payer: { kind: "company", organizationId },
+      userId,
+    });
+
+    if (asked.status !== "owed") {
+      return refuse(asked.status);
+    }
+
+    return {
+      aboutId: trainingId,
+      after: { language },
+      before: null,
+      output: { editionId: added.editionId },
+    };
+  },
+  tool: false,
+});
+
+export const updateLanguage = defineTeamsChange({
+  input: z.strictObject({ editionId: uuidSchema(), trainingId: uuidSchema() }),
+  name: "updateLanguage",
+  needs: "writes",
+  output: z.object({ editionId: uuidSchema() }),
+  reach: "company",
+  run: async ({ actor, now, tx }, { editionId, trainingId }) => {
+    const { organizationId, userId } = actor;
+    const training = await lockKeptTraining(tx, { organizationId, trainingId });
+    const [, ...others] = training.editions;
+    const edition = others.find(({ id }) => id === editionId);
+
+    if (!edition) {
+      return notThere();
+    }
+
+    const { courseId } = edition;
+    const { toWrite } = await readLanguageGap(tx, { courseId, organizationId, trainingId });
+
+    const asked = await requestLanguageWriting(tx, {
+      courseId,
+      lessons: toWrite,
+      now,
+      payer: { kind: "company", organizationId },
+      userId,
+    });
+
+    if (asked.status !== "owed") {
+      return refuse(asked.status);
+    }
+
+    return {
+      aboutId: trainingId,
+      after: { language: edition.language },
+      before: null,
+      output: { editionId },
+    };
+  },
+  tool: false,
+});

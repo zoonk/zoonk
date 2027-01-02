@@ -4,6 +4,7 @@ import promptTemplate from "./draw-lesson.prompt.md";
 import { type DrawingDraft, writeDraft } from "./drawing-plan";
 import { type LessonBrief, fillLessonPrompt, formatBrief } from "./drawn-lesson-prompt";
 import examples from "./examples/drawings.prompt.md";
+import { LIBRARY_PEOPLE } from "./people";
 import pictures from "./pictures.prompt.md";
 import { type DrawnCallContext, runDrawnCall } from "./run-drawn-call";
 
@@ -34,7 +35,7 @@ function formatRepair(problems: readonly string[]): string {
 function systemPromptFor(brief: LessonBrief): string {
   return fillLessonPrompt({
     brief,
-    parts: { EXAMPLES: examples, PICTURES: pictures },
+    parts: { EXAMPLES: examples, PEOPLE: LIBRARY_PEOPLE.join(", "), PICTURES: pictures },
     template: promptTemplate,
   });
 }

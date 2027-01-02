@@ -11,6 +11,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { lockAiCeiling } from "../../teams/money/_utils/ai-ceiling";
 import {
   HOLD_LIFE_MS,
   type HoldWork,
@@ -19,21 +20,39 @@ import {
   toRewriteWork,
   toWorkKey,
 } from "./_utils/bill-amounts";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
+import { listHeld } from "./_utils/held";
 import { lockBill } from "./_utils/lock-bill";
 import { noteBill } from "./_utils/note-bill";
-import { getRoom, openPeriod, readAiPrice, readLimit } from "./_utils/period";
+import { type Room, getCeilingRoom, getLimitRoom, openPeriod, readAiPrice } from "./_utils/period";
 
 /** What the work is expected to cost us, or an amount the company pays as it is. */
 export type HoldAmount = { costMicros: number } | { micros: number };
 
-export type HoldAsk = HoldAmount & { id: string; work: HoldWork };
+export type HoldAsk = HoldAmount & {
+  id: string;
+  /** A practice is paid as it goes, unless it's one that's written or tested before anybody has it. */
+  onceMade?: boolean;
+  work: HoldWork;
+};
 
-/** What the work may still take of what was set aside for it. */
-export function getHeldLeft(
-  hold: Pick<BrandHold, "heldMicros" | "settledAt" | "settledMicros">,
-): number {
-  return hold.settledAt ? 0 : Math.max(0, hold.heldMicros - (hold.settledMicros ?? 0));
+function toMicros(amount: HoldAmount, aiPriceMicros: number): number {
+  return "micros" in amount
+    ? amount.micros
+    : Math.ceil((amount.costMicros * aiPriceMicros) / MICROS_PER_DOLLAR);
 }
+
+/** What a company of Teams pays for once it's there. A company with a public page pays for each call. */
+const MADE = new Set<HoldWork>(["goal", "lesson", "map", "outline", "system"]);
+
+/**
+ * What never got made is on nobody's bill, so the next try of the same work starts from nothing. Zero says that its
+ * calls cost us something, and null that it never made one.
+ */
+const toEnded = (now: Date) => ({
+  settledAt: now,
+  settledMicros: sql`CASE WHEN ${tables.brandHolds.onceMade} THEN ${tables.brandHolds.settledMicros} * 0 ELSE ${tables.brandHolds.settledMicros} END`,
+});
 
 /**
  * Gives back what work that ended without saying so still holds. An approved rewrite keeps its hold:
@@ -41,79 +60,73 @@ export function getHeldLeft(
  */
 export async function releaseStaleHolds(
   tx: TransactionClient,
-  { now, period }: { now: Date; period: BrandPeriod },
-): Promise<BrandPeriod> {
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<void> {
   const before = (work: HoldWork) => new Date(now.getTime() - HOLD_LIFE_MS[work]);
-
-  const stale = await tx.query.brandHolds.findMany({
-    where: {
-      NOT: { workKey: { like: `${toWorkKey("system", toRewriteWork(""))}%` } },
-      OR: [
-        { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
-        { createdAt: { lt: before("finish") } },
-        {
-          NOT: { workKey: { like: `${toWorkKey("finish", "")}%` } },
-          createdAt: { lt: before("lesson") },
-        },
-      ],
-      periodId: period.id,
-      settledAt: { isNull: true },
-    },
-  });
-
-  if (stale.length === 0) {
-    return period;
-  }
 
   await tx
     .update(tables.brandHolds)
-    .set({ settledAt: now })
-    .where(matching.brandHolds({ id: { in: stale.map(({ id }) => id) } }));
-
-  return tx
-    .update(tables.brandPeriods)
-    .set({
-      reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${stale.reduce((sum, hold) => sum + getHeldLeft(hold), 0)}`,
-    })
-    .where(eq(tables.brandPeriods.id, period.id))
-    .returning()
-    .then(foundRow);
+    .set(toEnded(now))
+    .where(
+      matching.brandHolds({
+        NOT: { workKey: { like: `${toWorkKey("system", toRewriteWork(""))}%` } },
+        OR: [
+          { createdAt: { lt: before("call") }, workKey: { like: `${toWorkKey("call", "")}%` } },
+          { createdAt: { lt: before("finish") } },
+          {
+            NOT: { workKey: { like: `${toWorkKey("finish", "")}%` } },
+            createdAt: { lt: before("lesson") },
+          },
+        ],
+        organizationId,
+        settledAt: { isNull: true },
+      }),
+    );
 }
 
-function fits({
-  limit,
-  micros,
-  period,
-}: {
-  limit: bigint | null;
-  micros: number;
-  period: BrandPeriod;
-}): boolean {
-  const room = getRoom({ limit, period });
-  return room === null || room >= BigInt(micros);
+type Asked = Room & { micros: number };
+
+/** Which of the two has no room for it. Their own limit first, since that one they can raise. */
+function findStop({ micros, ...room }: Asked): "full" | "paused" | null {
+  const [limit, ceiling] = [getLimitRoom(room), getCeilingRoom(room)];
+
+  if (limit !== null && limit < BigInt(micros)) {
+    return "full";
+  }
+
+  return ceiling !== null && ceiling < BigInt(micros) ? "paused" : null;
 }
 
-/** Whether the month still has `micros` to spend, once work that ended gave back what it held. */
+/** What a date asks for and what somebody began go on past both, until twice our own ceiling. */
+function findLastStop({ micros, ...room }: Asked): "paused" | null {
+  const left = getCeilingRoom(room, { last: true });
+  return left !== null && left < BigInt(micros) ? "paused" : null;
+}
+
+/** Under the bill's lock: whether the month has all of `micros` left, once what died gave its part back. */
 export async function findRoom(
   tx: TransactionClient,
   {
     micros,
     now,
-    ...bill
-  }: { limit: bigint | null; micros: number; now: Date; period: BrandPeriod },
-): Promise<{ isFull: boolean; period: BrandPeriod }> {
-  if (fits({ ...bill, micros })) {
-    return { isFull: false, period: bill.period };
-  }
-
-  const period = await releaseStaleHolds(tx, { now, period: bill.period });
-  return { isFull: !fits({ limit: bill.limit, micros, period }), period };
+    organizationId,
+    period,
+  }: { micros: number; now: Date; organizationId: string; period: BrandPeriod },
+): Promise<{ isFull: boolean; terms: BillTerms }> {
+  await releaseStaleHolds(tx, { now, organizationId });
+  const terms = await readBillTerms(tx, organizationId);
+  const held = await listHeld(tx, [organizationId]);
+  return { isFull: findStop({ held, micros, period, terms }) !== null, terms };
 }
 
 type HoldInput = {
   asks: readonly HoldAsk[];
   goalId?: string | null;
   lessonId?: string | null;
+  /** A law or a date asks for it, so it starts on a full limit and is billed above it. */
+  mustStart?: boolean;
+  /** What it goes on to start by itself, which the bill must have room for too. */
+  nextMicros?: number;
   now: Date;
   organizationId: string;
   /** The least the bill must have room for, when that's more than the work itself. */
@@ -124,13 +137,13 @@ type HoldInput = {
 };
 
 /**
- * `full`: the company's limit has no room. `personFull`: this person started all they can today on
- * its bill. `unpaid`: it has no open bill to put the work on, or no AI
+ * `full`: the company's limit has no room. `paused`: ours has none, until its first bill is paid. `personFull`:
+ * this person started all they can today on its bill. `unpaid`: it has no open bill to put the work on, or no AI
  * price yet.
  */
 export type PlacedHolds =
   | { ids: string[]; status: "held" }
-  | { status: "full" | "personFull" | "unpaid" };
+  | { status: "full" | "paused" | "personFull" | "unpaid" };
 
 /** Under the bill's lock, so starts at once can't pass it together. */
 async function isPersonFull(
@@ -166,6 +179,19 @@ async function isPersonFull(
   return full.includes(true);
 }
 
+/** A ceiling that several companies share is read again once nobody else can take from it. */
+async function readTermsToHold(tx: TransactionClient, organizationId: string): Promise<BillTerms> {
+  const terms = await readBillTerms(tx, organizationId);
+  const sharedBy = terms.ceiling?.openedById;
+
+  if (!sharedBy) {
+    return terms;
+  }
+
+  await lockAiCeiling(tx, sharedBy);
+  return readBillTerms(tx, organizationId);
+}
+
 /**
  * Holds money for work about to start, all or none, in the write that admits it. A repeat gets the
  * same holds.
@@ -176,6 +202,8 @@ export async function placeHolds(
     asks,
     goalId,
     lessonId,
+    mustStart = false,
+    nextMicros = 0,
     now,
     organizationId,
     roomMicros = 0,
@@ -203,60 +231,56 @@ export async function placeHolds(
     return { status: "personFull" };
   }
 
-  const opened = await openPeriod(tx, { now, organizationId });
-  const limit = await readLimit(tx, organizationId);
-  const aiPriceMicros = opened && (await readAiPrice(tx, opened));
+  const period = await openPeriod(tx, { now, organizationId });
+  const aiPriceMicros = period && (await readAiPrice(tx, period));
 
-  if (!opened || aiPriceMicros === null) {
+  if (!period || aiPriceMicros === null) {
     return { status: "unpaid" };
   }
 
-  const priced = fresh.map((ask) => ({
-    micros:
-      "micros" in ask
-        ? ask.micros
-        : Math.ceil((ask.costMicros * aiPriceMicros) / MICROS_PER_DOLLAR),
-    workKey: toWorkKey(ask.work, ask.id),
-  }));
+  // First, so what died gives its part back and what it cost is ours in the same sums.
+  await releaseStaleHolds(tx, { now, organizationId });
+  const terms = await readTermsToHold(tx, organizationId);
 
-  const micros = priced.reduce((sum, ask) => sum + ask.micros, 0);
+  const priced = fresh.map((ask) => ({ ...ask, micros: toMicros(ask, aiPriceMicros) }));
+  const micros = priced.reduce((sum, ask) => sum + ask.micros, nextMicros);
 
-  const { isFull, period } = await findRoom(tx, {
-    limit,
+  const asked = {
+    held: await listHeld(tx, [organizationId]),
     micros: Math.max(micros, roomMicros),
-    now,
-    period: opened,
-  });
+    period,
+    terms,
+  };
 
-  if (isFull && !started) {
-    await noteBill(tx, { limit, period });
-    return { status: "full" };
+  const stop = findStop(asked);
+  const refused = (started || mustStart ? null : stop) ?? findLastStop(asked);
+
+  if (refused) {
+    await noteBill(tx, { period, terms });
+    return { status: refused };
   }
+
+  // Until its first bill is paid, what goes on past a stop is set aside too, so many at once can't pass the last.
+  const setsAside = !stop || terms.ceiling !== null;
 
   const created = await tx
     .insert(tables.brandHolds)
     .values(
       priced.map((ask) => ({
         goalId,
-        heldMicros: isFull ? 0 : ask.micros,
+        heldMicros: setsAside ? ask.micros : 0,
         lessonId,
+        mustStart,
+        onceMade: terms.product === "teams" && (ask.onceMade ?? MADE.has(ask.work)),
         organizationId,
         periodId: period.id,
         userId,
-        workKey: ask.workKey,
+        workKey: toWorkKey(ask.work, ask.id),
       })),
     )
     .returning();
 
-  const reserved = foundRow(
-    await tx
-      .update(tables.brandPeriods)
-      .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} + ${isFull ? 0 : micros}` })
-      .where(eq(tables.brandPeriods.id, period.id))
-      .returning(),
-  );
-
-  await noteBill(tx, { limit, period: reserved });
+  await noteBill(tx, { period, terms });
 
   const all = new Map([...idByKey, ...created.map((hold) => [hold.workKey, hold.id] as const)]);
   return { ids: keys.flatMap((key) => all.get(key) ?? []), status: "held" };
@@ -276,46 +300,47 @@ export function findHold({
     .then((row) => row ?? null);
 }
 
-/** Under the bill's lock: `hold` ends, with what it didn't use given back. */
+/** Under its company's lock, as it is now. */
+export async function lockHold(tx: TransactionClient, holdId: string): Promise<BrandHold> {
+  const { organizationId } = foundRow(
+    await tx.query.brandHolds.findFirst({
+      columns: { organizationId: true },
+      where: { id: holdId },
+    }),
+  );
+
+  await lockBill(tx, organizationId);
+  return foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
+}
+
+/** Under the bill's lock. */
+export const changeHold = (
+  tx: TransactionClient,
+  {
+    hold,
+    values,
+  }: { hold: BrandHold; values: Partial<Pick<BrandHold, "onceMade" | "settledMicros">> },
+): Promise<BrandHold> =>
+  tx
+    .update(tables.brandHolds)
+    .set(values)
+    .where(eq(tables.brandHolds.id, hold.id))
+    .returning()
+    .then(foundRow);
+
+export const spendHold = (
+  tx: TransactionClient,
+  { hold, micros }: { hold: BrandHold; micros: number },
+): Promise<BrandHold> =>
+  changeHold(tx, { hold, values: { settledMicros: (hold.settledMicros ?? 0) + micros } });
+
+/** Under the bill's lock: `hold` ends, with what it didn't use given back, and all of it when nothing got made. */
 export async function endHold(
   tx: TransactionClient,
   { hold, now }: { hold: BrandHold; now: Date },
 ): Promise<void> {
-  const count =
-    (
-      await tx
-        .update(tables.brandHolds)
-        .set({ settledAt: now })
-        .where(matching.brandHolds({ id: hold.id, settledAt: { isNull: true } }))
-    ).rowCount ?? 0;
-
-  if (count > 0) {
-    foundRow(
-      await tx
-        .update(tables.brandPeriods)
-        .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${getHeldLeft(hold)}` })
-        .where(eq(tables.brandPeriods.id, hold.periodId))
-        .returning({ id: tables.brandPeriods.id }),
-    );
-  }
-}
-
-/** The work ended, whether it wrote anything or never ran. Later calls of its own still count. */
-export async function settleHoldInWrite(tx: TransactionClient, holdId: string): Promise<void> {
-  const found = await tx.query.brandHolds.findFirst({
-    columns: { organizationId: true, settledAt: true },
-    where: { id: holdId },
-  });
-
-  if (!found || found.settledAt) {
-    return;
-  }
-
-  await lockBill(tx, found.organizationId);
-  const hold = foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
-  await endHold(tx, { hold, now: new Date() });
-}
-
-export async function settleHold(holdId: string): Promise<void> {
-  await db.transaction((tx) => settleHoldInWrite(tx, holdId));
+  await tx
+    .update(tables.brandHolds)
+    .set(toEnded(now))
+    .where(matching.brandHolds({ id: hold.id, settledAt: { isNull: true } }));
 }

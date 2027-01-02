@@ -1,9 +1,14 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { BILL_CURRENCIES } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
 import {
   type BrandChargeKind,
+  type BrandChargeWork,
   type BrandHold,
+  type BrandPeriod,
   type TransactionClient,
+  db,
   eq,
   foundRow,
   matching,
@@ -12,49 +17,106 @@ import {
 } from "@zoonk/db";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getUsagePeriodStarts } from "../../entitlements/_utils/usage-periods";
+import { isSaidAgain } from "../../teams/languages/language-pair";
 import {
   FINISHED_LESSON_MICROS,
+  MICROS_PER_CENT,
   PERSON_DAY_FINISHES,
-  SUBSCRIPTION_MICROS,
   toFinishKey,
   toWorkKey,
 } from "./_utils/bill-amounts";
-import { lockBill } from "./_utils/lock-bill";
+import { type BillTerms, readBillTerms } from "./_utils/bill-terms";
 import { noteBill } from "./_utils/note-bill";
-import { findNextPeriod, openPeriod, readLimit } from "./_utils/period";
-import { endHold, findRoom, settleHoldInWrite } from "./holds";
+import { findNextPeriod, getLimitInDollars, openPeriod } from "./_utils/period";
+import { changeHold, endHold, findRoom, lockHold, spendHold } from "./holds";
 
-/** The hold's own bill, or the same plan's next one when a renewal closed it while the work ran. */
+/** The hold's own bill, or the same plan's next one when it went on into another month while the work ran. */
 async function findChargePeriod(
   tx: TransactionClient,
-  { hold, now }: { hold: BrandHold; now: Date },
+  { hold, now, terms }: { hold: BrandHold; now: Date; terms: BillTerms },
 ) {
   const period = foundRow(await tx.query.brandPeriods.findFirst({ where: { id: hold.periodId } }));
-  return period.closedAt ? findNextPeriod(tx, { now, period }) : period;
+
+  // A month of Teams can be over before our job closes it.
+  return period.closedAt || terms.product === "teams"
+    ? findNextPeriod(tx, { now, period })
+    : period;
 }
 
-/** A company never pays past its limit: we absorb what admitted work goes over. */
+const MOST_TIMES_THE_PRICE = 2;
+
+/** A company with a public page never pays past its limit: we absorb what admitted work goes over. */
 function capToLimit({
-  limit,
   micros,
   settled,
+  terms: { fixedMicros, limitMicros, product },
 }: {
-  limit: bigint | null;
   micros: number;
   settled: bigint;
+  terms: BillTerms;
 }): number {
-  if (limit === null) {
+  if (limitMicros === null || product === "teams") {
     return micros;
   }
 
-  const left = limit - SUBSCRIPTION_MICROS - settled;
+  const left = limitMicros - fixedMicros - settled;
   return left <= 0n ? 0 : Math.min(micros, Number(left));
+}
+
+const isLesson = ({ workKey }: BrandHold) => workKey.startsWith(toWorkKey("lesson", ""));
+
+/**
+ * We say "about" a price before a lesson is written, once, in the company's own currency, and it never costs more than
+ * twice that, however many drafts it took. Rounded down, so a part of a cent never adds one to a bill.
+ */
+async function capToLesson(
+  tx: TransactionClient,
+  {
+    hold,
+    micros,
+    terms: { currency, product },
+    usdRate,
+  }: { hold: BrandHold; micros: number; terms: BillTerms; usdRate: BrandPeriod["usdRate"] },
+): Promise<number> {
+  if (product !== "teams" || !isLesson(hold)) {
+    return micros;
+  }
+
+  const said = BILL_CURRENCIES.find((code) => code === currency);
+  const { lessonId, organizationId } = hold;
+  const isTranslation = lessonId && (await isSaidAgain(tx, { lessonId, organizationId }));
+  const price = TEAM_PRICES[said ?? "usd"];
+  const cents = (isTranslation ? price.translation : price.lesson) * MOST_TIMES_THE_PRICE;
+
+  const most = getLimitInDollars({
+    limitMicros: BigInt(cents * MICROS_PER_CENT),
+    usdRate: said ? usdRate : null,
+  });
+
+  return Math.min(micros, Number(most));
+}
+
+const PRACTICES = ["call", "chat"] as const;
+
+/** Null on the bill of a public page's company, which doesn't say. */
+function toWork({ product }: BillTerms, { workKey }: BrandHold): BrandChargeWork | null {
+  if (product === "brands") {
+    return null;
+  }
+
+  const practice = PRACTICES.find((kind) => workKey.startsWith(toWorkKey("practice", kind)));
+
+  if (practice) {
+    return practice;
+  }
+
+  return workKey.startsWith(toWorkKey("call", "")) ? "help" : "newLesson";
 }
 
 /** Under the bill's lock, once its line is written: the month's sum grows and its owners hear of it. */
 async function addToBill(
   tx: TransactionClient,
-  { limit, micros, periodId }: { limit: bigint | null; micros: number; periodId: string },
+  { micros, periodId, terms }: { micros: number; periodId: string; terms: BillTerms },
 ): Promise<void> {
   const period = foundRow(
     await tx
@@ -64,11 +126,10 @@ async function addToBill(
       .returning(),
   );
 
-  await noteBill(tx, { limit, period });
+  await noteBill(tx, { period, terms });
 }
 
-type ChargeInput = {
-  holdId: string;
+type Line = {
   kind: BrandChargeKind;
   lessonId?: string | null;
   micros: number;
@@ -76,26 +137,21 @@ type ChargeInput = {
   sourceKey: string;
 };
 
-/**
- * Adds one line to the bill of the company whose hold admitted the work, in the write that records
- * the work. `sourceKey` makes a repeat add nothing. Work that outlived its plan's last bill is ours.
- */
-export async function chargeHold(
+/** Under the bill's lock: one line, once however often it's asked, and what the hold gives back for it. */
+async function addLine(
   tx: TransactionClient,
-  { holdId, kind, lessonId, micros, occurredAt, sourceKey }: ChargeInput,
+  { hold, lessonId, micros: used, ...line }: Line & { hold: BrandHold },
 ): Promise<void> {
-  const { organizationId } = foundRow(
-    await tx.query.brandHolds.findFirst({
-      columns: { organizationId: true },
-      where: { id: holdId },
-    }),
-  );
-
-  await lockBill(tx, organizationId);
-
+  const { organizationId } = hold;
   const now = new Date();
-  const hold = foundRow(await tx.query.brandHolds.findFirst({ where: { id: holdId } }));
-  const period = await findChargePeriod(tx, { hold, now });
+  const terms = await readBillTerms(tx, organizationId);
+
+  // A lesson is charged once, when it's settled. What's made for it after that is ours.
+  if (terms.product === "teams" && isLesson(hold) && hold.settledAt) {
+    return;
+  }
+
+  const period = await findChargePeriod(tx, { hold, now, terms });
 
   if (!period) {
     reportFailure("A company's work ended after its last bill, so Zoonk pays for it", {
@@ -105,8 +161,8 @@ export async function chargeHold(
     return;
   }
 
-  const limit = await readLimit(tx, organizationId);
-  const amountMicros = capToLimit({ limit, micros, settled: period.settledMicros });
+  const micros = await capToLesson(tx, { hold, micros: used, terms, usdRate: period.usdRate });
+  const amountMicros = capToLimit({ micros, settled: period.settledMicros, terms });
 
   const count =
     (
@@ -114,13 +170,12 @@ export async function chargeHold(
         .insert(tables.brandCharges)
         .values([
           {
-            amountMicros,
-            kind,
+            ...line,
+            amountMicros: BigInt(amountMicros),
             lessonId: lessonId ?? hold.lessonId,
-            occurredAt,
             organizationId,
             periodId: period.id,
-            sourceKey,
+            work: toWork(terms, hold),
           },
         ])
         .onConflictDoNothing()
@@ -130,30 +185,100 @@ export async function chargeHold(
     return;
   }
 
-  const used = hold.settledMicros ?? 0;
-  const freed = hold.settledAt ? 0 : Math.min(micros, Math.max(0, hold.heldMicros - used));
+  const charged = await spendHold(tx, { hold, micros });
 
-  const charged = foundRow(
-    await tx
-      .update(tables.brandHolds)
-      .set({ settledMicros: used + micros })
-      .where(eq(tables.brandHolds.id, hold.id))
-      .returning(),
-  );
-
-  foundRow(
-    await tx
-      .update(tables.brandPeriods)
-      .set({ reservedMicros: sql`${tables.brandPeriods.reservedMicros} - ${freed}` })
-      .where(eq(tables.brandPeriods.id, hold.periodId))
-      .returning({ id: tables.brandPeriods.id }),
-  );
-
-  if (kind === "lesson" || hold.workKey.startsWith(toWorkKey("call", ""))) {
+  if (line.kind === "lesson" || hold.workKey.startsWith(toWorkKey("call", ""))) {
     await endHold(tx, { hold: charged, now });
   }
 
-  await addToBill(tx, { limit, micros: amountMicros, periodId: period.id });
+  await addToBill(tx, { micros: amountMicros, periodId: period.id, terms });
+}
+
+/**
+ * Adds one line to the bill of the company whose hold admitted the work, in the write that records
+ * the work. `sourceKey` makes a repeat add nothing. Work that outlived its plan's last bill is ours. While the hold
+ * waits for its work, the line waits with it (`payOnceMade`).
+ */
+export async function chargeHold(
+  tx: TransactionClient,
+  { holdId, ...line }: Line & { holdId: string },
+): Promise<void> {
+  const hold = await lockHold(tx, holdId);
+
+  await (hold.onceMade
+    ? spendHold(tx, { hold, micros: line.micros })
+    : addLine(tx, { ...line, hold }));
+}
+
+/**
+ * The work is there, so what its calls cost goes on the bill in one line, and any call after it as it comes. It can go
+ * on after this, as a practice does once its scene is written. Nothing happens for work that's paid as it goes.
+ */
+export async function payOnceMade(tx: TransactionClient, holdId: string): Promise<void> {
+  const waiting = await lockHold(tx, holdId);
+
+  if (!waiting.onceMade) {
+    return;
+  }
+
+  const micros = waiting.settledMicros ?? 0;
+
+  const hold = await changeHold(tx, {
+    hold: waiting,
+    values: { onceMade: false, settledMicros: null },
+  });
+
+  if (micros > 0) {
+    await addLine(tx, {
+      hold,
+      kind: "ai",
+      micros,
+      occurredAt: new Date(),
+      sourceKey: `made:${hold.id}`,
+    });
+  }
+}
+
+/**
+ * The work ended, whether it wrote anything or never ran, and `isMade` when what was asked is there. Without it,
+ * nothing that waited is paid. Later calls of its own still count.
+ */
+export async function settleHoldInWrite(
+  tx: TransactionClient,
+  holdId: string,
+  { isMade = false }: { isMade?: boolean } = {},
+): Promise<void> {
+  const found = await tx.query.brandHolds.findFirst({
+    columns: { onceMade: true, settledAt: true },
+    where: { id: holdId },
+  });
+
+  const isPaid = isMade && found?.onceMade;
+
+  if (!found || (found.settledAt && !isPaid)) {
+    return;
+  }
+
+  if (isPaid) {
+    await payOnceMade(tx, holdId);
+  }
+
+  await endHold(tx, { hold: await lockHold(tx, holdId), now: new Date() });
+}
+
+export async function settleHold(holdId: string, outcome?: { isMade?: boolean }): Promise<void> {
+  await db.transaction((tx) => settleHoldInWrite(tx, holdId, outcome));
+}
+
+/** Ends one that no call was made on. Any other is its run's to settle, or ends within a day once that run is dead. */
+export async function giveBackUnused(holdId: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    const hold = await lockHold(tx, holdId);
+
+    if (hold.settledMicros === null) {
+      await endHold(tx, { hold, now: new Date() });
+    }
+  });
 }
 
 /** Counted under the bill's lock, so lessons finished at once can't pass it together. */
@@ -189,30 +314,24 @@ export async function billPageFinish(
     userId,
   }: { lessonId: string; now: Date; organizationId: string; userId: string },
 ): Promise<boolean> {
-  const opened = await openPeriod(tx, { now, organizationId });
+  const period = await openPeriod(tx, { now, organizationId });
 
-  if (!opened || (await hasFinishedEnough(tx, { now, organizationId, userId }))) {
+  if (!period || (await hasFinishedEnough(tx, { now, organizationId, userId }))) {
     return false;
   }
 
-  const limit = await readLimit(tx, organizationId);
-
-  const { isFull, period } = await findRoom(tx, {
-    limit,
-    micros: FINISHED_LESSON_MICROS,
-    now,
-    period: opened,
-  });
+  const micros = FINISHED_LESSON_MICROS;
+  const { isFull, terms } = await findRoom(tx, { micros, now, organizationId, period });
 
   if (isFull) {
-    await noteBill(tx, { limit, period });
+    await noteBill(tx, { period, terms });
     return false;
   }
 
   await tx
     .insert(tables.brandCharges)
     .values({
-      amountMicros: FINISHED_LESSON_MICROS,
+      amountMicros: BigInt(micros),
       kind: "lesson",
       lessonId,
       occurredAt: now,
@@ -221,7 +340,7 @@ export async function billPageFinish(
       sourceKey: randomUUID(),
     });
 
-  await addToBill(tx, { limit, micros: FINISHED_LESSON_MICROS, periodId: period.id });
+  await addToBill(tx, { micros, periodId: period.id, terms });
   return true;
 }
 

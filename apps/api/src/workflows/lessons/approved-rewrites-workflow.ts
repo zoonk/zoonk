@@ -3,7 +3,7 @@ import { getWorkflowMetadata } from "workflow";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { holdApprovedRewriteStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { giveBackUnusedStep, holdApprovedRewriteStep } from "../brands/steps/hold-steps";
 import { moveCourse } from "../products/move-course";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -44,7 +44,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ lessonId, upkeepHoldId: holdId, wait: "later" }],
+          [{ lessonId, payer: { holdId }, wait: "later" }],
           getLessonContentHookToken(lessonId),
         ),
       );
@@ -52,7 +52,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await deliverCourseContent(restoreEarlierLessonStep({ earlier, lessonId }));
     }
   } finally {
-    await settleHoldStep(holdId);
+    await giveBackUnusedStep(holdId);
   }
 }
 

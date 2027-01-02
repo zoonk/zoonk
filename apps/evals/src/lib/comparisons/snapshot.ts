@@ -1,4 +1,4 @@
-import { hash } from "./identity";
+import { sha256 } from "@zoonk/utils/sha256";
 
 function blobFormat(key: string, value: unknown) {
   if (["clean", "flawed", "A", "B", "expectations"].includes(key) && typeof value === "string") {
@@ -38,7 +38,7 @@ export function compactSnapshot(record: unknown, verification: boolean) {
       }
 
       const bytes = format === "text" ? String(value) : JSON.stringify(value);
-      const digest = hash(bytes);
+      const digest = sha256(bytes);
       blobs.set(digest, bytes);
       return { blob: digest, format };
     }),

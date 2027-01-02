@@ -1,5 +1,5 @@
-import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { isGptLiveAvailable } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
+import { isGptLiveAvailable } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";

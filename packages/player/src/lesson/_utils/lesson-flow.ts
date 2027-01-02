@@ -1,4 +1,5 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { omitKeys } from "@zoonk/utils/records";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getFirstTaps, isDrawnDone } from "./drawn-steps";
@@ -12,7 +13,6 @@ import {
   isQuestionStep,
 } from "./lesson-steps";
 import { comesBack, returnsAs } from "./missed-steps";
-import { omitKeys } from "./records";
 
 function startOver(state: LessonPlayerState, ids: readonly string[]): LessonPlayerState {
   const rounds = ids.map((id) => [id, (state.rounds[id] ?? 0) + 1] as const);

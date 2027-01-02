@@ -18,6 +18,20 @@ describe(mergeMessages, () => {
     });
   });
 
+  it("keeps “e-mail” on one line, inside a precompiled message too", () => {
+    expect(
+      mergeMessages({
+        field: "E-Mail",
+        note: ["Sem e-mail: ", ["count", 2, { one: "um e-mail" }]],
+        place: "e-commerce",
+      }),
+    ).toStrictEqual({
+      field: "E-\u2060Mail",
+      note: ["Sem e-\u2060mail: ", ["count", 2, { one: "um e-\u2060mail" }]],
+      place: "e-commerce",
+    });
+  });
+
   it("treats precompiled messages as whole messages", () => {
     expect(
       mergeMessages({ greeting: ["Oi ", ["name"]] }, { greeting: ["Olá ", ["name"]] }),

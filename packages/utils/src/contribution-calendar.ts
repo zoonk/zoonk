@@ -1,3 +1,4 @@
+import { daysBetween } from "./calendar-day";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "./date";
 import { getDateInTimeZone } from "./time-zone";
 
@@ -6,10 +7,6 @@ const PREVIOUS_CALENDAR_WEEKS = 52;
 
 export type ContributionCalendarDateRange = { endDate: Date; startDate: Date };
 
-export function getContributionCalendarDateKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
 export function getContributionCalendarDates({
   endDate,
   startDate,
@@ -17,10 +14,7 @@ export function getContributionCalendarDates({
   endDate: Date;
   startDate: Date;
 }): Date[] {
-  const dayCount = Math.max(
-    0,
-    Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1,
-  );
+  const dayCount = Math.max(0, daysBetween(startDate, endDate) + 1);
 
   return Array.from(
     { length: dayCount },

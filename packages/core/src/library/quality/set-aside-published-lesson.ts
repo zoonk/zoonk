@@ -5,6 +5,7 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getGoalsCacheTag, getLibraryLessonCacheTag } from "../../cache/tags";
 import { releaseUnplayedLessons } from "../../entitlements/_utils/release-unplayed-lessons";
 import { markReadingPlansChanged } from "../../learner/_utils/mark-learner-changed";
+import { goOnWithout } from "../../teams/lessons/go-on-without";
 import { type HeldBackDraft } from "../generation/held-back-drafts";
 import {
   moveOnWithoutLesson,
@@ -78,6 +79,7 @@ export async function setAsidePublishedLesson({
       );
 
       await retireUnaskedQuestions(tx, { lessonId });
+      await goOnWithout(tx, lessonId);
 
       return {
         changed: true,

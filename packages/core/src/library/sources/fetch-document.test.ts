@@ -61,6 +61,33 @@ describe(fetchDocument, () => {
     expect(new TextDecoder().decode(document.bytes)).toBe("<p>Edital</p>");
   });
 
+  it("never takes for a page what a site shows to find out if we're a person", async () => {
+    // As legislation.gov.uk answered one plain request on December 24, 2026.
+    const recorded = {
+      headers: {
+        "cache-control": "no-store, max-age=0",
+        "content-type": "text/html; charset=UTF-8",
+        "x-amzn-waf-action": "challenge",
+      },
+      status: 202,
+    };
+
+    const challenged = { headers: { "cf-mitigated": "challenge", "content-type": "text/html" } };
+
+    for (const [body, answer] of [
+      ["", recorded],
+      ["<p>One moment, please</p>", { headers: recorded.headers, status: 200 }],
+      ["<p>One moment, please</p>", challenged],
+    ] as const) {
+      vi.mocked(fetch).mockResolvedValue(new PageResponse(body, answer));
+
+      // oxlint-disable-next-line no-await-in-loop -- Each answer takes the one before's place.
+      await expect(
+        fetchDocument("https://www.legislation.gov.uk/ukpga/2010/15/contents"),
+      ).rejects.toBeInstanceOf(PermanentDocumentError);
+    }
+  });
+
   it("asks for HTML, so a site that negotiates doesn't send Markdown we can't read", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new PageResponse("<p>Docs</p>", { headers: { "content-type": "text/html" } }),

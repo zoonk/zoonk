@@ -1,13 +1,13 @@
 import path from "node:path";
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { isNearSolidImage } from "@zoonk/core/images/image-quality";
+import { sha256 } from "@zoonk/utils/sha256";
 import z from "zod";
 import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";
 import { type KeySolve, solveAnswerKeys } from "../key-check";
 import { type CodeCheckResult, type RegisteredTask } from "../types";
 import { uncheckedAnswerKeys } from "./evidence";
-import { hash } from "./identity";
 import { lessonBlockingProblems } from "./lesson-save-check";
 import { type Comparison, type Manifest, checkSchema } from "./schemas";
 import { directory, readOptional, writeRecord } from "./storage";
@@ -33,7 +33,7 @@ export function checkFile(
   return path.join(
     directory(manifest.taskId, manifest.id),
     "checks",
-    hash(JSON.stringify({ caseId: base.caseId, run: base.run, side: base.side })),
+    sha256(JSON.stringify({ caseId: base.caseId, run: base.run, side: base.side })),
   );
 }
 

@@ -11,6 +11,7 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
 import { type LearnerAnswer } from "../record-learner-answer";
@@ -112,7 +113,7 @@ export async function insertLearnerAttempts(
       ${sql.param(rows.map((row) => row.score))}::float8[],
       ${sql.param(rows.map((row) => row.durationMs))}::int[],
       ${sql.param(rows.map((row) => row.answeredAt.toISOString()))}::timestamp[],
-      ${sql.param(rows.map((row) => row.localDate.toISOString().slice(0, 10)))}::date[],
+      ${sql.param(rows.map((row) => toIsoDay(row.localDate)))}::date[],
       ${sql.param(rows.map((row) => row.hour))}::smallint[]
     )
   `);

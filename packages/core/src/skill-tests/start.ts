@@ -5,6 +5,7 @@ import { isTTSSupportedLanguage, toCanonicalLanguage } from "@zoonk/utils/langua
 import { isValidLocale } from "@zoonk/utils/locale";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
+import { toOwnTier } from "../entitlements/_utils/claim-payer";
 import {
   type EntitlementViewer,
   getEntitlementViewerFor,
@@ -12,8 +13,8 @@ import {
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
 import { includesSkillTests } from "../entitlements/limits";
-import { areTestCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { areTestCallsAvailable } from "../live-calls/_utils/live-call-providers";
 import { BANK_COST_MICROS } from "./bank-spend";
 import { findTestLanguage, levelKey, ownUser, progress } from "./levels";
 import { type BankRequest, pickBank } from "./question-bank";
@@ -97,8 +98,9 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
       return unchanged({ status: "unauthorized" });
     }
 
-    // One already started goes on after a subscription ends: only the next start needs one.
-    if (!includesSkillTests(viewer.tier)) {
+    // One already started goes on after a subscription ends: only the next start needs one. It's
+    // their own, as their page is, never the one of a company that pays for what they learn alone.
+    if (!includesSkillTests(toOwnTier(viewer))) {
       return unchanged({ status: "plusRequired" });
     }
 

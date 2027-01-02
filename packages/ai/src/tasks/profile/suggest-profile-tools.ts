@@ -5,7 +5,7 @@ import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { taskServiceTier } from "../../provider-options";
-import { getCountryName } from "../_utils/language-context";
+import { toPromptCountry } from "../_utils/language-context";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { runObjectTask } from "../_utils/run-object-task";
 import { toBullets } from "../_utils/to-bullets";
@@ -57,7 +57,7 @@ function buildUserPrompt({
 }: SuggestProfileToolsInput): string {
   return [
     `APP_LANGUAGE: ${getPromptLanguageName({ language })}`,
-    `COUNTRY: ${country ? getCountryName(country) : "unknown"}`,
+    `COUNTRY: ${country ? toPromptCountry(country) : "unknown"}`,
     `WORK_STATUS: ${workStatus ?? "unknown"}`,
     formatUntrustedInput({
       GOALS: toBullets(goals),

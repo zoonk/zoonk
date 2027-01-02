@@ -8,6 +8,7 @@ export type LessonTutorConfig = {
   prompts?: { walkThrough: string; why?: string };
   buddy: LearnBuddy | null;
   canAsk: boolean;
+  isHelp?: boolean;
   connection: LessonQuestionConnection;
   navigation: LessonQuestionNavigation;
   suggestions?: readonly LessonTutorSuggestion[];

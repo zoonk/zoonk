@@ -4,8 +4,13 @@ import Stripe from "stripe";
 import { MICROS_PER_CENT } from "./bill-amounts";
 import { AI_PRICE_LOOKUP_KEY, COMPANY_PLAN, SUBSCRIPTION_CENTS } from "./company-plan";
 
-async function findPrices(lookupKeys: string[]): Promise<Map<string | null, Stripe.Price>> {
-  const { data } = await stripeClient.prices.list({ active: true, lookup_keys: lookupKeys });
+export async function findPrices(lookupKeys: string[]): Promise<Map<string | null, Stripe.Price>> {
+  const { data } = await stripeClient.prices.list({
+    active: true,
+    expand: ["data.currency_options"],
+    lookup_keys: lookupKeys,
+  });
+
   return new Map(data.map((price) => [price.lookup_key, price]));
 }
 
@@ -13,7 +18,7 @@ async function findPrices(lookupKeys: string[]): Promise<Map<string | null, Stri
  * Refuses an amount that isn't a whole number of micros, which we'd bill as another. The error leaves
  * it out: what we ask for AI is private, and errors end up in logs.
  */
-function readAiPrice(price: Stripe.Price | undefined): { id: string; micros: number } {
+export function readAiPrice(price: Stripe.Price | undefined): { id: string; micros: number } {
   const micros =
     price?.unit_amount_decimal?.mul(Stripe.Decimal.from(MICROS_PER_CENT)).toNumber() ?? 0;
 
@@ -43,16 +48,12 @@ export async function getCompanyPriceIds(): Promise<{ ai: string; month: string 
 }
 
 /**
- * What a plan pays for a dollar of our AI, in micros: the price its checkout named. A plan bought
- * before checkouts named one gets today's.
+ * What a plan pays for a dollar of our AI, in micros: the price its checkout named, or today's for a contract our
+ * team gives and for a plan bought before checkouts named one.
  */
-export async function fetchAiPriceMicros({
-  metadata,
-}: Pick<Stripe.Subscription, "metadata">): Promise<number> {
-  const id = metadata.aiPriceId;
-
-  const price = id
-    ? await stripeClient.prices.retrieve(id)
+export async function fetchAiPriceMicros(priceId?: string): Promise<number> {
+  const price = priceId
+    ? await stripeClient.prices.retrieve(priceId)
     : (await findPrices([AI_PRICE_LOOKUP_KEY])).get(AI_PRICE_LOOKUP_KEY);
 
   return readAiPrice(price).micros;

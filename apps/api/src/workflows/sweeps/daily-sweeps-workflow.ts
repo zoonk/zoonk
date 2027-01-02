@@ -50,14 +50,18 @@ import {
 } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
 import { checkGooglePlayRenewals } from "../subscriptions/check-google-play-renewals";
+import { keepLaws } from "../teams/keep-laws";
 import { countAbandonedSpokenTakes, deleteExpiredSpokenTakes, deleteGuests } from "./batch-sweeps";
 import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
   checkLevelTestAnswersStep,
+  closeLeftPracticeStep,
   countOpenReviewFlagsStep,
   deleteExpiredAttachmentsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
+  forgetOldListsStep,
+  forgetOldPracticeStep,
   listDueFreshnessTargetsStep,
   listOwedLevelTestAudioStep,
   listOwedLevelTestBankChecksStep,
@@ -72,11 +76,22 @@ import {
   sweepHandoversStep,
   tidyDraftAsksStep,
   updateInstrumentCoursesStep,
+  writeTeamTopicsStep,
 } from "./steps/sweep-steps";
 
 type DailySweepsResult =
   | { runId: string; status: "alreadyRan" }
   | (Awaited<ReturnType<typeof sweep>> & { status: "swept" });
+
+/**
+ * What somebody left ends first, so it counts and Monday reads it. Monday reads the last 30 days before they go, or
+ * the words it needs would be gone. One that can't be closed never keeps the words of the others.
+ */
+async function forgetPracticeAfterTopics(): Promise<number> {
+  await settleEach({ left: closeLeftPracticeStep() });
+  await writeTeamTopicsStep();
+  return forgetOldPracticeStep();
+}
 
 async function checkFreshness(): Promise<number> {
   const targets = await listDueFreshnessTargetsStep();
@@ -266,6 +281,7 @@ function sweep() {
     guests: deleteGuests(),
     instrumentCourses: updateInstrumentCoursesStep(),
     items: recalibrateItemDifficultiesStep(),
+    laws: keepLaws(),
     lessonClips: voiceOwedLessonClips(),
     levelTestAnswers: checkLevelTestAnswersStep(),
     levelTestAudio: voiceOwedLevelTestAudio(),
@@ -280,6 +296,7 @@ function sweep() {
     pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
+    practice: forgetPracticeAfterTopics(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
     sentenceOrders: writeOwedSentenceOrders(),
@@ -288,6 +305,7 @@ function sweep() {
     speechClips: checkOwedSpeechClips(),
     spokenTakesCounted: countAbandonedSpokenTakes(),
     spokenTakesDeleted: deleteExpiredSpokenTakes(),
+    teamLists: forgetOldListsStep(),
     verifications: purgeExpiredVerificationsStep(),
   });
 }

@@ -10,7 +10,7 @@ import {
 } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronRightIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TAB_ROW_GAP_CLASS } from "./page";
 
@@ -90,6 +90,8 @@ export function PageTab({
   /** A row of `PageTabsColumn`: its count ends the row. */
   row?: boolean;
 }) {
+  const format = useFormatter();
+
   const leadsOn = current ? opens : undefined;
 
   return (
@@ -124,7 +126,7 @@ export function PageTab({
         {row ? <span className="truncate">{children}</span> : children}
         {count !== undefined && (
           <span className={row ? TAB_ROW_COUNT_CLASS : "shrink-0 font-mono text-xs tabular-nums"}>
-            {count}
+            {typeof count === "number" ? format.number(count) : count}
           </span>
         )}
         {leadsOn && (

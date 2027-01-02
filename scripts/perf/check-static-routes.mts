@@ -39,9 +39,10 @@ const IMPLICIT_TAG_PREFIX = "_N_T_";
 /** What an address that leads nowhere opens, so it answers 404 as a catalog placeholder does. */
 const MISSING_PAGE = "/[lang]/missing";
 
-const METADATA_SOURCES = [
-  "/robots.txt",
-  "/sitemap.xml",
+/** Public sites with no library of courses, which serve only the two every site has. */
+const SITES_WITHOUT_LIBRARY = new Set(["apps/teams/src/app"]);
+
+const LIBRARY_METADATA_SOURCES = [
   "/sitemaps/courses/sitemap/[__metadata_id__]",
   "/sitemaps/library-chapters/sitemap/[__metadata_id__]",
   "/sitemaps/library-lessons/sitemap/[__metadata_id__]",
@@ -57,6 +58,12 @@ const { values } = parseArgs({
 });
 
 const dist = resolve(values.dist);
+
+const metadataSources = [
+  "/robots.txt",
+  "/sitemap.xml",
+  ...(SITES_WITHOUT_LIBRARY.has(values.app) ? [] : LIBRARY_METADATA_SOURCES),
+];
 
 async function json<T>(file: string): Promise<T> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Invalid build artifact shapes fail at the owning boundary.
@@ -306,7 +313,7 @@ async function checkStatic(): Promise<void> {
     ...required.map((source) =>
       routeArtifacts({ isPlaceholder, manifest, metadata: false, source }),
     ),
-    ...METADATA_SOURCES.map((source) =>
+    ...metadataSources.map((source) =>
       routeArtifacts({ isPlaceholder, manifest, metadata: true, source }),
     ),
   ]);

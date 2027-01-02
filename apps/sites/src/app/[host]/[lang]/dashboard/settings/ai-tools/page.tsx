@@ -9,7 +9,7 @@ import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { listBrandConnections } from "@zoonk/core/brands/connections/list-connections";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

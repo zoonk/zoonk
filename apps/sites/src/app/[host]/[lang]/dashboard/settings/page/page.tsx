@@ -4,7 +4,7 @@ import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getTeamSite } from "@/lib/site";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
 import { getSiteProfile } from "@zoonk/core/brands/sites/site-content";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";

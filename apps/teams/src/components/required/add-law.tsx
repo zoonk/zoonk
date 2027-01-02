@@ -1,0 +1,92 @@
+"use client";
+
+import { useChange } from "@/components/use-change";
+import { addLawAction } from "@/lib/actions/required-actions";
+import { getRequirementPath } from "@/lib/required-paths";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+import { carryGiving } from "./carried-giving";
+import { type Schedule, ScheduleSheet } from "./law-schedule";
+import { type WayTaught } from "./no-course";
+import { useRecordWords } from "./use-record-words";
+
+/**
+ * The one press of a law's page. It puts the law on the company's list and goes on to who gets it, or to who was
+ * taught where no course of ours is. First it asks which of the law's schedules is theirs, where it has more than one.
+ */
+export function AddLaw({
+  cardId,
+  company,
+  insteadOf,
+  place,
+  schedules,
+  size,
+  taught,
+}: {
+  cardId: string;
+  company: string;
+  /** The draft they came from. */
+  insteadOf?: string;
+  /** Where it's for, when that isn't where the company is. */
+  place: string | null;
+  /** None where the law has the same dates for everybody. */
+  schedules?: readonly Schedule[];
+  /** Left out in a bottom bar, which decides it. */
+  size?: "lg";
+  taught: WayTaught;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const recordWords = useRecordWords();
+  const { change, pending } = useChange();
+  const [isAsking, setIsAsking] = useState(false);
+
+  const add = (schedule: string | null) =>
+    change(
+      () =>
+        addLawAction({
+          company,
+          input: { cardId, insteadOf, place: place ?? undefined, schedule },
+        }),
+      {
+        onReady: ({ id }) => {
+          setIsAsking(false);
+
+          if (taught === "here") {
+            carryGiving(id);
+          }
+
+          router.push(getRequirementPath(company, id, taught === "here" ? "" : "/taught"));
+        },
+      },
+    );
+
+  const press = () => (schedules ? setIsAsking(true) : add(null));
+
+  const words =
+    taught === "here"
+      ? t({
+          description:
+            "A button. Opens who gets a course, a conversation to practice or a language.",
+          message: "Give it to…",
+        })
+      : recordWords({ isInPerson: taught === "inPerson" });
+
+  return (
+    <>
+      <EnterButton busy={pending} onClick={press} size={size}>
+        {words}
+      </EnterButton>
+      {isAsking && schedules && (
+        <ScheduleSheet
+          busy={pending}
+          onClose={() => setIsAsking(false)}
+          onPick={add}
+          schedules={schedules}
+        />
+      )}
+    </>
+  );
+}

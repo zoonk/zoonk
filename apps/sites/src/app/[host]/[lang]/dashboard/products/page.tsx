@@ -5,7 +5,7 @@ import { ProductRows } from "@/components/dashboard/products/product-rows";
 import { RemovedProducts } from "@/components/dashboard/products/removed-products";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

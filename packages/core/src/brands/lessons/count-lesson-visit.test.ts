@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { inspect } from "node:util";
 import { type User, db, eq, foundRow, inArray, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -204,10 +205,10 @@ describe(countLessonVisit, () => {
     const charges = await listCharges(organizationId);
 
     expect(charges).toMatchObject([
-      { amountMicros: FINISHED_LESSON_MICROS, kind: "lesson", lessonId: lesson.id },
+      { amountMicros: BigInt(FINISHED_LESSON_MICROS), kind: "lesson", lessonId: lesson.id },
     ]);
 
-    expect(JSON.stringify(charges)).not.toContain(user.id);
+    expect(inspect(charges)).not.toContain(user.id);
 
     const period = await getBillPeriod(organizationId);
 
@@ -271,21 +272,32 @@ describe(countLessonVisit, () => {
           .set({ monthlyLimitMicros: 49_150_000n })
           .where(eq(tables.brandSites.organizationId, organizationId));
 
+        const period = foundRow(
+          await db
+            .insert(tables.brandPeriods)
+            .values({
+              endsAt: foundRow(subscription.periodEnd),
+              organizationId,
+              startsAt: foundRow(subscription.periodStart),
+              subscriptionId: subscription.id,
+            })
+            .returning(),
+        );
+
         await db
-          .insert(tables.brandPeriods)
+          .insert(tables.brandHolds)
           .values({
-            endsAt: foundRow(subscription.periodEnd),
+            heldMicros: 50_001,
             organizationId,
-            reservedMicros: 50_001n,
-            startsAt: foundRow(subscription.periodStart),
-            subscriptionId: subscription.id,
+            periodId: period.id,
+            workKey: `system:${randomUUID()}`,
           });
       },
       raise: ({ organizationId }: Company) =>
         db
-          .update(tables.brandPeriods)
-          .set({ reservedMicros: 0n })
-          .where(eq(tables.brandPeriods.organizationId, organizationId)),
+          .update(tables.brandHolds)
+          .set({ settledAt: new Date() })
+          .where(eq(tables.brandHolds.organizationId, organizationId)),
     },
   ])(
     "saves a finish the company can't pay for, and never bills it later, when $change",

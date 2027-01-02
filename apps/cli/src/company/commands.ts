@@ -1,6 +1,7 @@
-import commands from "../brand-commands.json" with { type: "json" };
+import brandCommands from "../brand-commands.json" with { type: "json" };
+import teamCommands from "../team-commands.json" with { type: "json" };
 
-export type BrandOption = {
+export type CompanyOption = {
   about?: string;
   choices?: string[];
   fallback?: boolean | number | string;
@@ -8,20 +9,44 @@ export type BrandOption = {
   type: string;
 };
 
-export type BrandCommand = {
+export type CompanyCommand = {
   arguments: string[];
   command: string;
   description: string;
-  /** Its request comes from a JSON file. */
-  file: boolean;
   method: string;
-  options: BrandOption[];
+  options: CompanyOption[];
   path: string;
+  /** How its JSON file is written, for one that needs a file. */
+  request: string | null;
   summary: string;
 };
 
-/** Made from the API's own list (`pnpm openapi:generate`), so the two never differ. */
-export const BRAND_COMMANDS: BrandCommand[] = commands;
+export type Group = {
+  /** Made from the API's own list (`pnpm openapi:generate`), so the two never differ. */
+  commands: CompanyCommand[];
+  env: "ZOONK_BRAND" | "ZOONK_TEAM";
+  start: string;
+  name: "brand" | "team";
+  product: "brands" | "teams";
+};
+
+export const BRAND: Group = {
+  commands: brandCommands,
+  env: "ZOONK_BRAND",
+  name: "brand",
+  product: "brands",
+  start: "Make a page at https://brands.zoonk.com",
+};
+
+export const TEAM: Group = {
+  commands: teamCommands,
+  env: "ZOONK_TEAM",
+  name: "team",
+  product: "teams",
+  start: "Open one at https://teams.zoonk.com",
+};
+
+export const GROUPS = [BRAND, TEAM] as const;
 
 /** `requestKey` is `--request-key`. */
 export function toFlag(name: string): string {
@@ -29,13 +54,12 @@ export function toFlag(name: string): string {
 }
 
 /** The longest name wins: `changes status` over `changes`. */
-export function findBrandCommand(
+export function findCommand(
+  { commands }: Group,
   words: readonly string[],
-): { command: BrandCommand; rest: string[] } | null {
-  const [found] = BRAND_COMMANDS.map((command) => ({
-    command,
-    length: command.command.split(" ").length,
-  }))
+): { command: CompanyCommand; rest: string[] } | null {
+  const [found] = commands
+    .map((command) => ({ command, length: command.command.split(" ").length }))
     .filter(({ command, length }) => words.slice(0, length).join(" ") === command.command)
     .toSorted((left, right) => right.length - left.length);
 

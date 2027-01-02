@@ -1,5 +1,6 @@
 "use server";
 
+import { showChange } from "@zoonk/core/cache/show-change";
 import { answerClaimedJob } from "@zoonk/core/people/proof/company-answers";
 import { type ClaimedJobAnswer } from "@zoonk/core/people/proof/contract";
 import { profileDateSchema } from "@zoonk/core/people/public/contract";
@@ -7,7 +8,6 @@ import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
 
 const inputSchema = z.object({
   answer: z.object({

@@ -17,7 +17,7 @@ Testing a task can cost far more than running it for learners does. Take each st
 3. **The cases the change can reach,** one run each, named in the PR.
 4. **The whole suite,** one run a case, once: only in the PR that picks the task's model or changes a rule every case reads.
 
-Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-app.md#local-ai-budget)), learners keep what production runs, and the handoff opens with the smallest check that would settle it and its forecast.
+Run a case several times only where answers change from run to run and a run costs a fraction of a cent, such as a small model's classifier. When what's missing could still reverse the choice and costs more than the branch may spend ([local AI budget](../../.agents/guides/local-ai-budget.md)), learners keep what production runs, and the handoff opens with the smallest check that would settle it and its forecast.
 
 ### What decides
 

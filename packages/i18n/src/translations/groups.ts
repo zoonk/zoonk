@@ -4,13 +4,14 @@ import { type Shape, comparable, shapeOf } from "./messages.ts";
 export const WEB_PACKAGES = [
   "main",
   "brands",
-  "brand-prices",
+  "company-prices",
   "learner-web",
   "learn",
   "editor",
   "player",
   "sites",
   "people",
+  "teams",
   "api",
 ] as const;
 

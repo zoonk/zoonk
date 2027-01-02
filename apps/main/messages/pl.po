@@ -120,9 +120,10 @@ msgctxt "zP4GPk"
 msgid "Mock exams"
 msgstr "Egzaminy próbne"
 
+#. [profiles] The people who work at a company, each with their own page.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/components/brands/profile-page.tsx
-msgctxt "Tpy00S"
+msgctxt "profiles"
 msgid "People"
 msgstr "Osoby"
 
@@ -357,44 +358,20 @@ msgid "We couldn’t switch goals. Try again."
 msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "60v8Pt"
-msgid "Search or ask"
-msgstr "Szukaj lub zapytaj"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Przejdź do strony, wykonaj działanie lub zadaj pytanie."
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
-#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
-#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
-#: src/app/[lang]/continue/page.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Anuluj"
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr "Szukaj lub zapytaj"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Szukaj lub zapytaj…"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "BSij1a"
-msgid "close"
-msgstr "zamknij"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "3ATcmQ"
-msgid "move"
-msgstr "poruszaj się"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
-msgctxt "-9qP4Y"
-msgid "open"
-msgstr "otwórz"
 
 #. A search result's description for the page of a brand with no line of its own. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
@@ -600,6 +577,14 @@ msgstr "{count, plural, one {# profil} few {# profile} many {# profili} other {#
 msgctxt "IPuXf7"
 msgid "Log in again"
 msgstr "Zaloguj się ponownie"
+
+#: src/app/[lang]/(app)/(settings)/_components/sign-in-again-dialog.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-dialogs.tsx
+#: src/app/[lang]/(app)/(settings)/settings/privacy/delete-account-row.tsx
+#: src/app/[lang]/continue/page.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Anuluj"
 
 #. Stands in for the learner's name on the certificate drawn on the Profile page while the name field is empty.
 #. Shown on a certificate where the learner's name goes, until they add one to their profile.
@@ -951,6 +936,7 @@ msgctxt "2mLJuF"
 msgid "Uploads today"
 msgstr "Wysyłanie plików dziś"
 
+#. [plan-name] The free plan's name.
 #: src/app/[lang]/(app)/(settings)/subscription/free-allowance.tsx
 #: src/components/pricing/pricing-words.ts
 msgctxt "tf1lIh"
@@ -2540,25 +2526,13 @@ msgctxt "N56hoG"
 msgid "Your browser didn’t open the Zoonk app. Close this page and sign in with Apple again in the app."
 msgstr "Twoja przeglądarka nie otworzyła aplikacji Zoonk. Zamknij tę stronę i ponownie zaloguj się w aplikacji przez Apple."
 
-#. Signing the learner in failed.
-#: src/app/auth/callback/route.ts
-msgctxt "XYaSLa"
-msgid "We couldn’t sign you in."
-msgstr "Nie udało się cię zalogować."
-
-#: src/app/auth/callback/route.ts
-#: src/components/tools/map-maker.tsx
-msgctxt "FazwRl"
-msgid "Try again"
-msgstr "Spróbuj ponownie"
-
 #. On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name.
 #: src/components/brands/brand-header.tsx
 msgctxt "DedT4t"
 msgid "Courses by Zoonk"
 msgstr "Kursy przygotowane przez Zoonk"
 
-#. On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.
+#. [claim-company] On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.
 #: src/components/brands/brand-header.tsx
 msgctxt "le8UtS"
 msgid "Is this your company?"
@@ -4057,7 +4031,7 @@ msgctxt "marketing.Gi58au"
 msgid "A course on anything you’re curious about"
 msgstr "Kurs na każdy temat, który cię ciekawi"
 
-#. A page for people learning any subject out of curiosity.
+#. [any-topic] A page for people learning any subject out of curiosity.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.Icxn6f"
 msgid "Any subject"
@@ -7482,11 +7456,6 @@ msgid "Get updates"
 msgstr "Otrzymuj aktualności"
 
 #: src/components/public/public-footer.tsx
-msgctxt "k7JNE3"
-msgid "© {year} Zoonk"
-msgstr "© {year} Zoonk"
-
-#: src/components/public/public-footer.tsx
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Stopka"
@@ -7616,6 +7585,11 @@ msgstr "Utwórz moją mapę"
 msgctxt "mindMapMaker.9VxvTZ"
 msgid "The file this map came from isn’t in your library anymore. Add it again to make the map."
 msgstr "Pliku, z którego powstała ta mapa, nie ma już w twojej bibliotece. Dodaj go ponownie, aby utworzyć mapę."
+
+#: src/components/tools/map-maker.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Spróbuj ponownie"
 
 #: src/components/tools/public-map-view.tsx
 msgctxt "mindMapMaker.lYgKI3"

@@ -1,5 +1,5 @@
 /**
- * The product screens this site lays on its posters, captured by `marketing:brand-stills`
+ * The product screens this site lays on its posters, captured by `marketing:site-stills --site brands`
  * from the studio's demo pages (`/demo/<screen>`), whole and at a phone's width. The capture script
  * reads this list too, so it imports nothing.
  *

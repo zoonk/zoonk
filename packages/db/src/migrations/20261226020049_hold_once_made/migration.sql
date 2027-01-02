@@ -1,0 +1,1 @@
+ALTER TABLE "brand_holds" ADD COLUMN "once_made" boolean DEFAULT false NOT NULL;
