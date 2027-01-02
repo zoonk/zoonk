@@ -290,12 +290,14 @@ private struct StudentPartScreen: View {
     Group {
       switch page.part {
       case .days:
-        StudentPartList(read: store.days[page.personID], title: page.part.title) {
+        StudentPartList(
+          read: store.days[page.personID], title: page.part.title, name: page.name
+        ) {
           Missed(read: $0)
         }
       case .family:
         StudentPartList(
-          read: store.families[page.personID], title: page.part.title,
+          read: store.families[page.personID], title: page.part.title, name: page.name,
           others: [person, dependencies.talks.talks]
         ) { family in
           if let person = person.value {
@@ -303,8 +305,10 @@ private struct StudentPartScreen: View {
           }
         }
       case .notes:
-        StudentPartList(read: store.notes[page.personID], title: page.part.title, others: [person])
-        {
+        StudentPartList(
+          read: store.notes[page.personID], title: page.part.title, name: page.name,
+          others: [person]
+        ) {
           Notes(read: $0)
         } action: { read in
           if person.value?.student.may.writeNotes == true {
@@ -324,7 +328,7 @@ private struct StudentPartScreen: View {
             .besideTitle()
           }
         }
-      case .work: StudentWorkPart(personID: page.personID, person: person)
+      case .work: StudentWorkPart(personID: page.personID, name: page.name, person: person)
       }
     }
     .barTitleAfterHero(String(localized: page.part.title))
@@ -336,6 +340,8 @@ private struct StudentPartScreen: View {
 struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>: View {
   let read: Resource<Value>
   let title: LocalizedStringResource
+  /// Whose it is.
+  let name: String
   var others: [any CachedResource] = []
   @ViewBuilder let content: (Value) -> Content
   /// At the end of the title.
@@ -346,7 +352,7 @@ struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>
       switch read.state {
       case .loaded(let value):
         ZoonkList {
-          Section { PageHeader(title) { action(value) } }
+          Section { PageHeader(title, supporting: Text(verbatim: name)) { action(value) } }
           content(value)
         }
       case .failed, .empty: PageNotRead(read)
@@ -359,10 +365,12 @@ struct StudentPartList<Value: Equatable & Sendable, Content: View, Action: View>
 
 extension StudentPartList where Action == EmptyView {
   init(
-    read: Resource<Value>, title: LocalizedStringResource, others: [any CachedResource] = [],
-    @ViewBuilder content: @escaping (Value) -> Content
+    read: Resource<Value>, title: LocalizedStringResource, name: String,
+    others: [any CachedResource] = [], @ViewBuilder content: @escaping (Value) -> Content
   ) {
-    self.init(read: read, title: title, others: others, content: content) { _ in EmptyView() }
+    self.init(read: read, title: title, name: name, others: others, content: content) { _ in
+      EmptyView()
+    }
   }
 }
 

@@ -62,21 +62,26 @@ async function Students({ params }: Params) {
     getMyAreas({ schoolId }),
   ]);
 
-  const pathOf = (personId: string) => {
+  const waiting = new Set(paths.needs.flatMap(({ personIds }) => personIds));
+
+  const readPath = (personId: string) => {
     const path = paths.paths.find((one) => one.personId === personId);
 
-    return (
-      path && {
-        needs: path.stillNeeds
-          ? t({
-              description:
-                "Said by a screen reader of a student who finished a learning path and still can't do what it was for.",
-              message: "still needs a hand",
-            })
-          : undefined,
-        share: path.done / path.of,
-      }
-    );
+    const needs = path?.stillNeeds
+      ? t({
+          description:
+            "Said by a screen reader of a student who finished a learning path and still can't do what it was for.",
+          message: "still needs a hand",
+        })
+      : t({
+          description: "[skill-level] A student got most of the last questions on a skill wrong.",
+          message: "Needs a hand",
+        });
+
+    return {
+      needs: path?.stillNeeds || waiting.has(personId) ? needs : undefined,
+      path: path && { share: path.done / path.of },
+    };
   };
 
   // A school that keeps its own list adds a student to the school, and says the class there.
@@ -98,8 +103,8 @@ async function Students({ params }: Params) {
               href: getStudentPath(personId),
               name: called,
               number: isNumbered ? number : null,
-              path: pathOf(personId),
               personId,
+              ...readPath(personId),
             }))}
           />
         </>

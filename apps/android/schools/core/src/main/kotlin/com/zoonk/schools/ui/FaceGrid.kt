@@ -172,6 +172,8 @@ fun StudentFaces(
     numbers: List<Long> = emptyList(),
     /** By person. Whoever is on none has no ring. */
     paths: Map<String, PathShare> = emptyMap(),
+    /** Whoever needs a hand and is on no path for it. */
+    waiting: Set<String> = emptySet(),
     onClick: (SchoolPerson) -> Unit,
 ) {
     FaceGrid {
@@ -179,7 +181,12 @@ fun StudentFaces(
             val number = numbers.getOrNull(index)
             val path = paths[student.id]
             val walked = path?.let { stringResource(R.string.school_path_share, it.done, it.of) }
-            val needs = if (path?.stillNeeds == true) stringResource(R.string.school_path_still_needs) else null
+            val needs =
+                when {
+                    path?.stillNeeds == true -> stringResource(R.string.school_path_still_needs)
+                    student.id in waiting -> stringResource(R.string.school_level_needs_hand)
+                    else -> null
+                }
             FaceResult(
                 student.id,
                 initialsOf(student.name),
@@ -188,7 +195,7 @@ fun StudentFaces(
                 line = null,
                 share = path?.let { it.done.toFloat() / it.of.coerceAtLeast(1) },
                 keepsRing = true,
-                needed = path?.stillNeeds == true,
+                needed = needs != null,
                 alerts = student.alerts,
             ) { onClick(student) }
         }

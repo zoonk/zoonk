@@ -164,7 +164,7 @@ internal fun StudentScreen(
                     }
                 var writing by rememberSaveable(id) { mutableStateOf(false) }
                 val mayAdd = may.writeNotes && detail == DetailOf.Notes
-                ThingHead(stringResource(heading), readout = {
+                ThingHead(stringResource(heading), line = page.name, readout = {
                     if (mayAdd) {
                         OutlinedButton(
                             onClick = {

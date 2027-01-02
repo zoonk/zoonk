@@ -187,6 +187,23 @@ export function PathsScreen({
 
   const giveReady = () => give(ready, { isAll: ready.length === going.length });
 
+  const makeButton = count > 0 && (
+    <Button
+      busy={isAsking}
+      onClick={() => make(asks, () => void readPickedAgain())}
+      size="xl"
+      type="button"
+      variant={ready.length > 0 ? "outline" : "default"}
+    >
+      {t({
+        description:
+          "[button] Has the lessons and questions some learning paths are missing written.",
+        message: "Make {count, plural, one {# activity} other {# activities}}",
+        values: { count },
+      })}
+    </Button>
+  );
+
   return (
     <>
       <ul className="flex flex-col">
@@ -215,41 +232,13 @@ export function PathsScreen({
               }))
           }
         >
-          <BottomBarActions
-            secondary={
-              count > 0 &&
-              ready.length > 0 && (
-                <Button
-                  busy={isGiving}
-                  onClick={giveReady}
-                  size="xl"
-                  type="button"
-                  variant="outline"
-                >
-                  {giveReadyWords}
-                </Button>
-              )
-            }
-          >
-            {count > 0 && (
-              <Button
-                busy={isAsking}
-                onClick={() => make(asks, () => void readPickedAgain())}
-                size="xl"
-                type="button"
-              >
-                {t({
-                  description:
-                    "[button] Has the lessons and questions some learning paths are missing written.",
-                  message: "Make {count, plural, one {# activity} other {# activities}}",
-                  values: { count },
-                })}
-              </Button>
-            )}
-            {count === 0 && ready.length > 0 && (
+          <BottomBarActions secondary={ready.length > 0 && makeButton}>
+            {ready.length > 0 ? (
               <Button busy={isGiving} onClick={giveReady} size="xl" type="button">
-                {giveWords}
+                {count > 0 ? giveReadyWords : giveWords}
               </Button>
+            ) : (
+              makeButton
             )}
           </BottomBarActions>
         </BottomBar>

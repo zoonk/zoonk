@@ -11,8 +11,10 @@ type Student = {
   name: { full: string; short: string };
   /** Theirs in the class, where the school calls it by its numbers. */
   number?: number | null;
-  /** How far along the path they're on they are, and what it still asks of whoever is looking. */
-  path?: { needs: string | undefined; share: number };
+  /** What they need of whoever is looking, as it's said of them. */
+  needs?: string;
+  /** How far along the path they're on they are. */
+  path?: { share: number };
   personId: string;
   share?: number;
 };
@@ -35,7 +37,7 @@ function Alerts({ alerts }: { alerts: readonly string[] }) {
 export function StudentWall({ label, students }: { label: string; students: readonly Student[] }) {
   return (
     <FaceWall aria-label={label} className="max-lg:justify-between">
-      {students.map(({ alerts = [], detail, href, name, number, path, personId, share }) => (
+      {students.map(({ alerts = [], detail, href, name, needs, number, path, personId, share }) => (
         <FaceWallPerson
           detail={
             (detail ?? number ?? null) !== null || alerts.length > 0 ? (
@@ -45,12 +47,14 @@ export function StudentWall({ label, students }: { label: string; students: read
               </>
             ) : undefined
           }
+          dot={needs}
+          dotTone="needed"
+          keepsRing={path !== undefined}
           key={personId}
           label={name.short}
           open={{ href }}
           person={{ id: personId, name: name.full }}
           share={path?.share ?? share}
-          {...(path && { dot: path.needs, dotTone: "needed", keepsRing: true })}
         />
       ))}
     </FaceWall>

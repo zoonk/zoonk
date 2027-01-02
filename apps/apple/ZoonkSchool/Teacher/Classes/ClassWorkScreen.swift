@@ -297,7 +297,7 @@ private struct GivenList: View {
         "\(one.done) of \(one.of)", tableName: "Today",
         comment: "How many students are at school today, of the whole class."
       )
-      .typeStyle(.meta.monospacedDigit())
+      .typeStyle(.data)
       .foregroundStyle(.mutedForeground)
       .fixedSize()
       .accessibilityHidden(true)

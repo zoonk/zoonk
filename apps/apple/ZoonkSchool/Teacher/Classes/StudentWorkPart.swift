@@ -28,6 +28,7 @@ struct StudentWorkPart: View {
   @State private var changing: PathToChange?
 
   let personID: String
+  let name: String
   let person: Resource<SeenPerson>
 
   var body: some View {
@@ -36,7 +37,7 @@ struct StudentWorkPart: View {
     let road = store.classes.roads[personID]
 
     StudentPartList(
-      read: store.paths.work[personID], title: StudentPart.work.title,
+      read: store.paths.work[personID], title: StudentPart.work.title, name: name,
       others: [person, learning, road]
     ) { work in
       let subjects = learning.value?.subjects.filter { !$0.skills.isEmpty } ?? []

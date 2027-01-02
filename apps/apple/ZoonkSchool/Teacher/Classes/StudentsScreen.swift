@@ -67,7 +67,9 @@ private struct SeenStudents: View {
         Section {
           FaceWall(
             people: seen.students.map { student in
-              face(student, path: paths?.value?.paths.first { $0.personId == student.personId })
+              face(
+                student, path: paths?.value?.paths.first { $0.personId == student.personId },
+                isWaiting: needs.contains { $0.personIds.contains(student.personId) })
             }
           )
           .listBlock()
@@ -77,27 +79,28 @@ private struct SeenStudents: View {
     .loads(reads, refreshable: false)
   }
 
-  /// Its ring is how far along their path they are, and an amber dot somebody who did all of it and still
-  /// needs a hand.
+  /// Its ring is how far along their path they are, and an amber dot somebody who needs a hand: on no path
+  /// for it, or after all of theirs.
   private func face(
-    _ student: SeenClass.StudentsPayloadPayload, path: SchoolSchemas.StudentPathShare?
+    _ student: SeenClass.StudentsPayloadPayload, path: SchoolSchemas.StudentPathShare?,
+    isWaiting: Bool
   ) -> FaceWall.Person {
-    FaceWall.Person(
+    let needs: String? =
+      if path?.stillNeeds == true {
+        String(
+          localized: "still needs a hand", table: "Paths",
+          comment:
+            "Said by a screen reader of a student who finished a learning path and still can't do what it was for."
+        )
+      } else if isWaiting { LevelMark.name(of: .needsHand) } else { nil }
+    let said = [path.map { PathDots.words(done: $0.done, of: $0.of) }, needs].compactMap(\.self)
+
+    return FaceWall.Person(
       id: student.personId, name: ShownName(student.name),
       share: path.map { Double($0.done) / Double(max($0.of, 1)) }, keepsRing: true,
-      hasDot: path?.stillNeeds == true, dotTone: .needed,
+      hasDot: needs != nil, dotTone: .needed,
       notes: TileNotes(alerts: student.alerts, number: isNumbered ? student.number : nil),
-      said: path.map { path in
-        [
-          PathDots.words(done: path.done, of: path.of),
-          path.stillNeeds
-            ? String(
-              localized: "still needs a hand", table: "Paths",
-              comment:
-                "Said by a screen reader of a student who finished a learning path and still can't do what it was for."
-            ) : nil,
-        ].compactMap(\.self).joined(separator: ", ")
-      }
+      said: said.isEmpty ? nil : said.joined(separator: ", ")
     ) { router.open(StudentPage(personID: student.personId, name: student.name.full)) }
   }
 

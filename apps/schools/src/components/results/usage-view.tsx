@@ -59,12 +59,18 @@ export function UsageView({
       {month && cells.length > 0 ? (
         <>
           <h2 className="text-base font-semibold">
-            {t({
-              description:
-                "Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.",
-              message: "Who did some work in {month}",
-              values: { month: sayMonth(month) },
-            })}
+            {months.length > 1
+              ? t({
+                  description:
+                    "Over a grid of shares by grade and subject: how many students finished or handed in any work in the month picked above it.",
+                  message: "Who did some work",
+                })
+              : t({
+                  description:
+                    "Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.",
+                  message: "Who did some work in {month}",
+                  values: { month: sayMonth(month) },
+                })}
           </h2>
           <ResultsGrid
             cells={cells.map(({ each, gradeKey, share, subjectKey }) => {

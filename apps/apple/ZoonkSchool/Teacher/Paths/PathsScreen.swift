@@ -122,6 +122,7 @@ private struct PathsScreen: View {
       .buttonStyle(.mainAction)
     case .make(let count, let ready):
       if ready > 0 {
+        makeButton(count).buttonStyle(.outline)
         BusyButton(isBusy: giving.running != nil, action: give) {
           Text(
             "Give what’s ready to \(ready) students", tableName: "Paths",
@@ -129,16 +130,19 @@ private struct PathsScreen: View {
               "[button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later."
           )
         }
-        .buttonStyle(.outline)
+        .buttonStyle(.mainAction)
+      } else {
+        makeButton(count).buttonStyle(.mainAction)
       }
-      BusyButton(isBusy: making.running != nil, action: make) {
-        Text(
-          "Make \(count) activities", tableName: "Paths",
-          comment:
-            "[button] Has the lessons and questions some learning paths are missing written.")
-      }
-      .buttonStyle(.mainAction)
     case .nothing, nil: EmptyView()
+    }
+  }
+
+  private func makeButton(_ count: Int) -> some View {
+    BusyButton(isBusy: making.running != nil, action: make) {
+      Text(
+        "Make \(count) activities", tableName: "Paths",
+        comment: "[button] Has the lessons and questions some learning paths are missing written.")
     }
   }
 

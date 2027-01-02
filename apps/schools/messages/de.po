@@ -676,6 +676,15 @@ msgctxt "tHE4YS"
 msgid "still needs a hand"
 msgstr "braucht noch Hilfe"
 
+#. [skill-level] A student got most of the last questions on a skill wrong.
+#: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
+#: src/components/person/person-cover.tsx
+#: src/components/student/use-level-names.ts
+#: src/lib/workbook/learning-columns.ts
+msgctxt "p-u32v"
+msgid "Needs a hand"
+msgstr "Braucht Hilfe"
+
 #. Puts a student on the week's list.
 #: src/app/[lang]/(app)/classes/[classId]/students/page.tsx
 #: src/app/[lang]/(app)/people/add/student/page.tsx
@@ -10493,6 +10502,12 @@ msgctxt "Q153-e"
 msgid "{count, plural, one {Give what’s ready to # student} other {Give what’s ready to # students}}"
 msgstr "{count, plural, one {Fertiges an # Person geben} other {Fertiges an # Lernende geben}}"
 
+#. [button] Has the lessons and questions some learning paths are missing written.
+#: src/components/paths/paths-screen.tsx
+msgctxt "EaN3ay"
+msgid "Make {count, plural, one {# activity} other {# activities}}"
+msgstr "{count, plural, one {# Aktivität} other {# Aktivitäten}} erstellen"
+
 #. Activities nobody wrote wait until the school picks a plan.
 #: src/components/paths/paths-screen.tsx
 msgctxt "BezYJR"
@@ -10504,12 +10519,6 @@ msgstr "Was noch nicht erstellt ist, wartet auf den Tarif Ihrer Schule"
 msgctxt "uJPBAV"
 msgid "Being made. It takes a few minutes."
 msgstr "Wird erstellt. Das dauert ein paar Minuten."
-
-#. [button] Has the lessons and questions some learning paths are missing written.
-#: src/components/paths/paths-screen.tsx
-msgctxt "EaN3ay"
-msgid "Make {count, plural, one {# activity} other {# activities}}"
-msgstr "{count, plural, one {# Aktivität} other {# Aktivitäten}} erstellen"
 
 #. Under an activity nobody has written. {kind} is a lesson or a practice.
 #: src/components/paths/stop-row.tsx
@@ -11128,14 +11137,6 @@ msgstr "Zu Hause bekommt niemand Nachrichten"
 msgctxt "9eYFCr"
 msgid "See the path"
 msgstr "Lernweg ansehen"
-
-#. [skill-level] A student got most of the last questions on a skill wrong.
-#: src/components/person/person-cover.tsx
-#: src/components/student/use-level-names.ts
-#: src/lib/workbook/learning-columns.ts
-msgctxt "p-u32v"
-msgid "Needs a hand"
-msgstr "Braucht Hilfe"
 
 #. Records that a student is leaving the school, with their last day.
 #: src/components/person/person-menu.tsx
@@ -11941,6 +11942,12 @@ msgstr "Richtige Antworten, {count, plural, one {# Person} other {# Lernende}} a
 msgctxt "TBovrx"
 msgid "Month"
 msgstr "Monat"
+
+#. Over a grid of shares by grade and subject: how many students finished or handed in any work in the month picked above it.
+#: src/components/results/usage-view.tsx
+msgctxt "L1rvvu"
+msgid "Who did some work"
+msgstr "Wer etwas erledigt hat"
 
 #. Over a grid of shares by grade and subject: how many students finished or handed in any work that month. {month} is a month's name.
 #: src/components/results/usage-view.tsx

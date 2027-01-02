@@ -60,6 +60,8 @@ function PieceRow({ piece: { done, id, kind, of, picture, title } }: { piece: Pi
         message: "{count, number} of {of, number}",
         values: { count: done, of },
       })}
+      {/* As wide as the others' arrow, so the counts end together. */}
+      {!id && <span aria-hidden="true" className="w-5 shrink-0" />}
     </PictureRow>
   );
 }

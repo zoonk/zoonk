@@ -152,6 +152,11 @@ internal fun ClassStudents(
             students,
             if (numbered) numbers else emptyList(),
             paths?.paths.orEmpty().associate { it.personId to PathShare(it.done, it.of, it.stillNeeds) },
+            paths
+                ?.needs
+                .orEmpty()
+                .flatMap { it.personIds }
+                .toSet(),
         ) { navigator.open(StudentPage(it.id, it.name)) }
     }
 }

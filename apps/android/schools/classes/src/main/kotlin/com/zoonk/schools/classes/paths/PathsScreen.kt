@@ -230,7 +230,7 @@ private fun Modifier.faint() =
         colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     }
 
-/** One button for [rows], nobody left out among them: what's missing first, with what's ready over it, and then giving all of them. Null with nothing to press or say. */
+/** One button for [rows], nobody left out among them: giving what's ready, with what's missing over it, and making it when nothing is. Null with nothing to press or say. */
 private fun giveBar(
     rows: List<PathRow>,
     /** What nobody wrote waits until the school picks a plan. */
@@ -257,23 +257,21 @@ private fun giveBar(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            if (missing > 0) {
+            val make: @Composable () -> Unit = {
+                Text(pluralStringResource(R.plurals.school_path_make, missing, missing), textAlign = TextAlign.Center)
+            }
+            if (ready.isNotEmpty()) {
                 TaskActions { main ->
-                    if (ready.isNotEmpty()) {
-                        OutlinedButton({ model.give(rows) }, Modifier.taskOption(), busy = model.isGiving) {
-                            Text(pluralStringResource(R.plurals.school_path_give_ready, students, students), textAlign = TextAlign.Center)
-                        }
+                    if (missing > 0) {
+                        OutlinedButton({ model.make(rows) }, Modifier.taskOption(), busy = model.isAsking) { make() }
                     }
-                    Button({ model.make(rows) }, main, busy = model.isAsking) {
-                        Text(pluralStringResource(R.plurals.school_path_make, missing, missing), textAlign = TextAlign.Center)
-                    }
-                }
-            } else if (ready.isNotEmpty()) {
-                TaskActions { main ->
                     Button({ model.give(rows) }, main, busy = model.isGiving) {
-                        Text(pluralStringResource(R.plurals.school_path_give, students, students), textAlign = TextAlign.Center)
+                        val give = if (missing > 0) R.plurals.school_path_give_ready else R.plurals.school_path_give
+                        Text(pluralStringResource(give, students, students), textAlign = TextAlign.Center)
                     }
                 }
+            } else if (missing > 0) {
+                TaskActions { main -> Button({ model.make(rows) }, main, busy = model.isAsking) { make() } }
             }
         }
     }

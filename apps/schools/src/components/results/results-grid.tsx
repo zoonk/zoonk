@@ -33,6 +33,8 @@ const NONE = "–";
 const RING_CLASS =
   "relative flex min-w-0 flex-col items-center gap-1 self-start rounded-xl py-1 text-center outline-none";
 
+const RING_SIZE = "size-15 sm:size-19";
+
 /** How many of a grade did something. None of it is low: a class nobody gave anything isn't behind. */
 function RingSquare({
   cell: { href, label, ring, share, value },
@@ -44,7 +46,7 @@ function RingSquare({
   const drawn = (
     <>
       <span className="sr-only">{`${name}, ${label}`}</span>
-      <ProgressRing className="size-15 sm:size-19" share={share ?? 0}>
+      <ProgressRing className={RING_SIZE} share={share ?? 0}>
         <span className="text-sm font-semibold tracking-tight tabular-nums sm:text-lg">
           {value}
         </span>
@@ -71,15 +73,31 @@ function RingSquare({
 }
 
 /** One grade in one subject. What's low is the one thing with a color, and with no test it's a dash. */
-function Square({ cell, name }: { cell: GridCell | undefined; name: string }) {
+function Square({
+  cell,
+  isBesideRings,
+  name,
+}: {
+  cell: GridCell | undefined;
+  /** Its dash is where the others' numbers are, with no square of its own. */
+  isBesideRings: boolean;
+  name: string;
+}) {
   if (!cell || (cell.share === null && !cell.isWriting)) {
     return (
       <span
         aria-label={[name, cell?.label ?? NONE].join(", ")}
-        className={cn(SQUARE_CLASS, "bg-muted/40 text-muted-foreground text-xl")}
+        className={cn(
+          "text-muted-foreground",
+          isBesideRings ? RING_CLASS : cn(SQUARE_CLASS, "bg-muted/40 text-xl"),
+        )}
         role="img"
       >
-        {NONE}
+        {isBesideRings ? (
+          <span className={cn("grid place-items-center", RING_SIZE)}>{NONE}</span>
+        ) : (
+          NONE
+        )}
       </span>
     );
   }
@@ -195,6 +213,7 @@ export function ResultsGrid({
           {grades.map((grade) => (
             <Square
               cell={byPlace.get(`${grade.key}:${subjectKey}`)}
+              isBesideRings={hasRings}
               key={grade.key}
               name={[say(name), say(grade.name)].join(", ")}
             />

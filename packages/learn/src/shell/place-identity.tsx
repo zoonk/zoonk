@@ -17,7 +17,9 @@ export function PlaceIdentity({
       href={href}
     >
       {mark}
-      <span className="truncate text-sm font-semibold">{name}</span>
+      <span className="lg:text-compact line-clamp-2 min-w-0 text-sm leading-4 font-semibold tracking-tight">
+        {name}
+      </span>
     </LearnLink>
   );
 }
