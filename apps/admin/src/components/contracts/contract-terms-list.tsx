@@ -82,6 +82,9 @@ export function ContractTermsList({
         </DetailField>
       )}
       <DetailField label="From">{describeDays(contract)}</DetailField>
+      {contract.stopsOn && contract.endsOn && contract.stopsOn < contract.endsOn && (
+        <DetailField label="Stops on">{formatDay(contract.stopsOn)}</DetailField>
+      )}
       <DetailField label="Price">{price ?? "None, it's a trial"}</DetailField>
       {contract.aiInside !== null && contract.currency && (
         <DetailField label="AI">

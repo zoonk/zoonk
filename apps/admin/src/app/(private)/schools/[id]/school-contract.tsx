@@ -7,14 +7,14 @@ import { planLabel } from "@/components/contracts/contract-words";
 import { DetailField, DetailFields } from "@/components/detail-field";
 import { Link } from "@/components/link";
 import { formatDay } from "@/lib/format";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { Suspense } from "react";
 import { STUDENTS } from "../school-words";
 import { ContentLimit } from "./content-use";
 import { toFacts } from "./plan-draft";
 
-function describeCovers({ coveredIds }: ShownContract, { school, schools }: SchoolCustomerDetail) {
+function describeCovers({ coveredIds }: Contract, { school, schools }: SchoolCustomerDetail) {
   if (school.kind !== "network") {
     return null;
   }
@@ -25,7 +25,7 @@ function describeCovers({ coveredIds }: ShownContract, { school, schools }: Scho
 }
 
 /** What they told us before we agreed on anything. */
-export function RequestSection({ request }: { request: ShownContract }) {
+export function RequestSection({ request }: { request: Contract }) {
   return (
     <AdminSection title="What they asked">
       <p className="text-sm leading-6 whitespace-pre-line">{request.askedFor}</p>
@@ -34,13 +34,7 @@ export function RequestSection({ request }: { request: ShownContract }) {
 }
 
 /** Its network's plan, or the card it pays with: what it has with nothing signed here. */
-function OtherPlan({
-  customer: { currentPlanId, plans, school },
-}: {
-  customer: SchoolCustomerDetail;
-}) {
-  const plan = plans.find(({ id }) => id === currentPlanId);
-
+function OtherPlan({ customer: { plan, school } }: { customer: SchoolCustomerDetail }) {
   if (!plan) {
     return <AdminSectionEmpty>No plan yet.</AdminSectionEmpty>;
   }
@@ -58,7 +52,7 @@ function OtherPlan({
             "Card, in the app"
           )}
         </DetailField>
-        {plan.endsOn && <DetailField label="Until">{formatDay(new Date(plan.endsOn))}</DetailField>}
+        {plan.endsOn && <DetailField label="Until">{formatDay(plan.endsOn)}</DetailField>}
       </DetailFields>
     </AdminSection>
   );
@@ -95,6 +89,8 @@ export function SchoolContract({ customer }: { customer: SchoolCustomerDetail })
                 currency={contract.currency}
                 fileHref={(paymentId) => `/schools/${school.id}/files?of=${paymentId}`}
                 payments={contract.payments}
+                priceUnit={contract.priceUnit}
+                soFar={[]}
                 today={today}
               />
             </AdminSection>

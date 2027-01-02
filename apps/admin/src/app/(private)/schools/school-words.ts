@@ -60,8 +60,8 @@ const STAGE_WORDS: Record<SchoolCustomer["stage"], string> = {
   asked: "Asked to talk",
   declined: "Declined",
   ended: "Ended",
-  neverStarted: "Never started",
   none: "No plan",
+  takenBack: "Taken back",
   trial: "Trial",
   upcoming: "Not started",
 };

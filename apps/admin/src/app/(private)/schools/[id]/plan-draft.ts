@@ -1,9 +1,9 @@
 import "server-only";
 import { type ContractDraft, getYearEnd } from "@/components/contracts/contract-draft";
+import { type Contract } from "@zoonk/core/contracts/contract";
 import { getDayAfter } from "@zoonk/core/contracts/contract-needs";
 import { readProposal } from "@zoonk/core/contracts/contract-proposal";
 import { type ContractFacts } from "@zoonk/core/contracts/contract-terms";
-import { type ShownContract } from "@zoonk/core/contracts/shown-contract";
 import { type SchoolCustomerDetail } from "@zoonk/core/schools/staff/get-customer";
 import { daysBetweenIsoDays, toIsoDay } from "@zoonk/utils/calendar-day";
 import { getContentCurrency } from "@zoonk/utils/countries";
@@ -22,7 +22,7 @@ const NO_FACTS: ContractFacts = {
   orderNumber: null,
 };
 
-export function toFacts(contract: ShownContract): ContractFacts {
+export function toFacts(contract: Contract): ContractFacts {
   const {
     contactEmail,
     contactName,
@@ -46,17 +46,19 @@ export function toFacts(contract: ShownContract): ContractFacts {
   };
 }
 
-function getStart(running: ShownContract | null, today: string): string {
-  if (!running?.endsOn) {
+function getStart(running: Contract | null, today: string): string {
+  const endsOn = running?.stopsOn;
+
+  if (!endsOn) {
     return today;
   }
 
-  const left = daysBetweenIsoDays({ from: today, to: toIsoDay(running.endsOn) });
-  return left >= 0 && left <= RENEWAL_DAYS ? (getDayAfter(running) ?? today) : today;
+  const left = daysBetweenIsoDays({ from: today, to: toIsoDay(endsOn) });
+  return left >= 0 && left <= RENEWAL_DAYS ? (getDayAfter({ endsOn }) ?? today) : today;
 }
 
 /** Who to call and what to remember goes on. The order and the file are the other contract's. */
-function toNextFacts(contract: ShownContract | null): ContractFacts {
+function toNextFacts(contract: Contract | null): ContractFacts {
   return contract
     ? { ...toFacts(contract), fileName: null, fileUrl: null, orderNumber: null }
     : NO_FACTS;
@@ -89,7 +91,7 @@ export function withProposal(draft: ContractDraft, written: string | undefined):
 }
 
 /** Who asked to talk, or whoever we last knew there. */
-function findContact(contracts: readonly ShownContract[], current: ShownContract | null) {
+function findContact(contracts: readonly Contract[], current: Contract | null) {
   const request = contracts.find(({ state }) => state === "asked");
   return request ?? current ?? contracts[0] ?? null;
 }
