@@ -237,6 +237,8 @@
     "zoonk/unique-sibling-keys": "error"
   },
   "overrides": [
+    // oxlint's port has no types, so it reports `some()` over a literal list, where `includes()` refuses a wider value: https://github.com/oxc-project/oxc/issues/32782
+    { "files": ["**/*.{ts,tsx,mts}"], "rules": { "unicorn/prefer-includes": "off" } },
     // Code Vercel builds or runs. A variable it reads goes in `turbo.json`: `env` when it changes what
     // a build writes, `passThroughEnv` otherwise. `allowList` is only for what no one sets in Vercel:
     // our own code, Next.js, Vercel or the system does. Turborepo finds NEXT_PUBLIC_ by itself.

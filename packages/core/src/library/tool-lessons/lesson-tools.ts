@@ -104,7 +104,7 @@ export function describeLessonTool(
     description: `${forSchool ? withSchoolLimits({ description, id: template.id }) : description} On a try: ${presentation.exercise} After it: ${presentation.result}`,
     heard: HEARD_TOOLS.has(template.id),
     id: template.id,
-    number: checks.some((kind) => kind === "numeric"),
+    number: checks.includes("numeric"),
     schema: JSON.stringify(withoutFields(schema, filledFields(template))),
     shows: isShownTool(template.id),
   };

@@ -102,7 +102,7 @@ final class MaterialComposer {
   private var submitted = false
 
   func restore(_ draft: StartMaterialDraft) {
-    guard draft.isCurrent, let saved = draft.read.value, items.isEmpty, !submitted else { return }
+    guard draft.isCurrent, items.isEmpty, !submitted, let saved = draft.restored() else { return }
     items = saved.sources.map { source in
       BoxMaterial(
         sent: AttachedSource(id: source.id, title: source.title, readStatus: source.readStatus))
