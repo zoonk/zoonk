@@ -12,8 +12,9 @@ import {
 import { needsPrivateCheck } from "../../../lesson-player/_utils/private-check";
 import { toStoredAnswer } from "../../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, type LessonStepCheckResult } from "../../../lesson-player/contract";
+import { type GivenScreen } from "../../../lesson-player/given-lesson";
 import { type PlayableLibraryStep } from "../../../lesson-player/playable-lesson";
-import { type LoadedScreen, playsHere } from "./given-content";
+import { playsHere } from "./given-content";
 import { readSavedAnswer, toUnmarkedResult } from "./own-answers";
 import { type OwnVerdict, isMarked } from "./saved-verdict";
 import { toJson } from "./to-json";
@@ -32,7 +33,7 @@ type Asked = {
   answers: readonly TeamsOwnAnswer[];
   isDone: boolean;
   receivedAt: Date;
-  screen: LoadedScreen;
+  screen: GivenScreen;
   sent: SentAnswer;
   startedAt: Date;
 };

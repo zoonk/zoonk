@@ -3,6 +3,7 @@ import { STUDENT_TRANSCRIBER } from "@zoonk/ai/_utils/ai-exit";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { type SpokenAudio, isValidSpokenAudio } from "../../library/language/_utils/spoken-audio";
 import {
   MAX_SPOKEN_ANSWER_DURATION_MS,
@@ -14,7 +15,6 @@ import { defineSchoolChange } from "../access/define-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { askAboutStudent } from "../ai/ask-about-student";
 import { defineSchoolTask } from "../phone/define-school-task";
-import { loadScreen } from "../work/answer-lesson";
 import { holdLessonWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
 import { decideAnswer } from "../work/record-answers";
@@ -37,7 +37,7 @@ async function hearLine(input: z.output<typeof spoken>, audio: SpokenAudio) {
     return { status: "unreadable" as const };
   }
 
-  const screen = await loadScreen(stepId);
+  const screen = await loadGivenScreen(stepId);
 
   if (!screen || !("step" in screen.loaded) || screen.loaded.step.kind !== "spokenAnswer") {
     return { status: "notThere" as const };

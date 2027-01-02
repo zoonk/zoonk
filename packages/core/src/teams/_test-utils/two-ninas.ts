@@ -5,12 +5,12 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { memoryFactFixture } from "@zoonk/testing/fixtures/memory";
 import { chargeHold, settleHold } from "../../brands/billing/charges";
 import { claimUsageFor } from "../../entitlements/claim-usage";
+import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { runOwnCapability } from "../access/run-own-capability";
 import { loadToPlay } from "../lessons/_utils/given-content";
 import { saveGivenLesson } from "../lessons/saved-lessons";
 import { sayItHelped } from "../lessons/say-it-helped";
 import { makeCourseTopics, makeTeamTopics } from "../results/make-topics";
-import { answerScreen } from "./answer-screen";
 import { placeAt, playAs } from "./given-course";
 import { type Persona, type TeamsWorld } from "./teams-world";
 

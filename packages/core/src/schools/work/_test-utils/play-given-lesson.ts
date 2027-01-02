@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { type Assignment, foundRow, tables } from "@zoonk/db";
 import { asSchool, type schoolClassFixture } from "../../../_test-utils/school-class";
 import { type LessonStepAnswer } from "../../../lesson-player/contract";
+import { loadGivenScreen } from "../../../lesson-player/given-lesson";
 import { type SchoolsDb } from "../../access/in-schools";
 import { answerLesson } from "../answer-given-lesson";
-import { loadScreen } from "../answer-lesson";
 import { finishGivenLesson } from "../finish-lesson";
 import { openClassLesson } from "../give-lesson";
 import { loadGivenScreens, toLessonContent } from "../given-lesson";
@@ -113,7 +113,7 @@ export async function answerAs(
     workId: string;
   },
 ) {
-  const screen = await loadScreen(stepId);
+  const screen = await loadGivenScreen(stepId);
 
   if (!screen) {
     throw new Error("Expected the screen to be there.");

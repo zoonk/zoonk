@@ -189,6 +189,7 @@ export async function restoreWorkAnswers({
       })),
     completions: rows
       .filter((row) => row.verdict === "practice")
+      // copied-on-purpose: a school and a company each keep answers in a table of their own.
       .flatMap((row) => {
         const { answer } = readLessonAnswer(row);
         const original = findOriginal(rows, row);

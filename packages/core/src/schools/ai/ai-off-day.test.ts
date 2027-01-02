@@ -5,6 +5,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeAll, describe, expect, it } from "vitest";
+import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { addSchoolSession } from "../_test-utils/school-session";
 import { setSettings } from "../_test-utils/set-settings";
 import { asSomeone } from "../_test-utils/sign-in";
@@ -16,7 +17,6 @@ import { writeSchool } from "../seed/write-school";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { getMyDay } from "../student/get-my-day";
 import { getMySubjects } from "../student/get-my-subjects";
-import { answerScreen } from "../work/_test-utils/answer-screen";
 import { answerQuestions } from "../work/answer-questions";
 import { FIRST_VERSION } from "../work/assignment-content";
 import { loadGivenLesson, toLessonContent } from "../work/given-lesson";

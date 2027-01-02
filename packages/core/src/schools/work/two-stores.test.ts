@@ -10,13 +10,14 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { schoolClassFixture } from "../../_test-utils/school-class";
+import { activityLessonFixture } from "../../lesson-player/_test-utils/activity-lesson";
+import { type AnswerPair, answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
-import { type AnswerPair, answerScreen } from "./_test-utils/answer-screen";
 import {
   answerAs,
   finishAs,
@@ -229,14 +230,7 @@ describe("a lesson kept by Zoonk and by a school", () => {
   });
 
   it.each(ACTIVITY_GROUPS)("agrees on activities, and calls no model: %s", async (...templates) => {
-    const both = await setUp(() =>
-      playableLessonFixture({
-        steps: templates.map((template) => ({
-          content: activityContentFixtures[template],
-          kind: "activity" as const,
-        })),
-      }),
-    );
+    const both = await setUp(() => activityLessonFixture(templates));
 
     const answered: { school: object; template: string; zoonk: object }[] = [];
 

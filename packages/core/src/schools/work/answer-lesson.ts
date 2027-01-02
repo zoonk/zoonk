@@ -1,16 +1,11 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
-import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { isFixedSince } from "../../content-fixes/fixed-since";
+import { findSettlingAnswer } from "../../lesson-player/_utils/answer-recording";
 import { checkSaved, toCheckResult } from "../../lesson-player/_utils/check-results";
-import { findSettlingAnswer } from "../../lesson-player/_utils/closing-answer";
-import {
-  findFixedScreens,
-  loadStepToCheck,
-  toExcused,
-} from "../../lesson-player/_utils/fixed-screens";
+import { toExcused } from "../../lesson-player/_utils/fixed-screens";
 import {
   type LessonAnswerVerdict,
   gradeLessonAnswer,
@@ -25,6 +20,7 @@ import {
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
+import { type GivenScreen, loadGivenScreen } from "../../lesson-player/given-lesson";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { listAskedQuestions } from "./asked-question";
 import {
@@ -82,32 +78,11 @@ export type LessonAnswerOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
   | { status: "invalid" | "notFound" | "runEnded" };
 
-/**
- * One screen as it's graded, read with the ordinary connection before the school's transaction opens.
- * Whoever answers it names only its id, so `answerLesson` checks that it belongs to their work.
- */
-export async function loadScreen(stepId: string) {
-  const row = isUuid(stepId) ? await findGivenStepRow(stepId) : null;
-
-  if (!row) {
-    return null;
-  }
-
-  const [loaded, fixed] = await Promise.all([
-    loadStepToCheck({ covered: false, row, saved: null, userId: null }),
-    findFixedScreens({ screens: [row], startedAt: row.generatedAt }),
-  ]);
-
-  return { fixedAt: fixed.get(row.id) ?? null, loaded, row };
-}
-
 export async function loadAnsweredScreen({ stepId }: { stepId: string }) {
   // Taken before the screen is read, which can reorder two answers sent together.
   const receivedAt = new Date();
-  return { receivedAt, screen: await loadScreen(stepId) };
+  return { receivedAt, screen: await loadGivenScreen(stepId) };
 }
-
-type LoadedScreen = NonNullable<Awaited<ReturnType<typeof loadScreen>>>;
 
 type AnsweredScreen = {
   answer: LessonStepAnswer;
@@ -116,7 +91,7 @@ type AnsweredScreen = {
   held: LessonTry;
   input: LessonAnswerInput;
   receivedAt: Date;
-  screen: LoadedScreen;
+  screen: GivenScreen;
   step: PlayableLibraryStep;
   verdict: LessonAnswerVerdict;
 };
@@ -248,7 +223,7 @@ export type AnswerSubmission = {
   input: LessonAnswerInput;
   /** Taken before anything could reorder two answers sent together. */
   receivedAt: Date;
-  screen: LoadedScreen;
+  screen: GivenScreen;
 };
 
 /** The screen as this try shows it. Null for one that isn't there to answer, or not a second time. */

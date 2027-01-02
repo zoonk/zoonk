@@ -11,6 +11,7 @@ import {
 import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
@@ -18,7 +19,6 @@ import { setSettings } from "../_test-utils/set-settings";
 import { startSeededLesson } from "../_test-utils/start-seeded-lesson";
 import { changeSchool } from "../access/run-school-capability";
 import { type AiHelp } from "../places/place-schema";
-import { answerScreen } from "../work/_test-utils/answer-screen";
 import { openClassLesson } from "../work/give-lesson";
 import { loadGivenLesson } from "../work/given-lesson";
 import { startLesson } from "../work/play-lesson";

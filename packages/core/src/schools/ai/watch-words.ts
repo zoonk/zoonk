@@ -5,6 +5,7 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import {
@@ -17,7 +18,6 @@ import {
 } from "../due/school-due";
 import { startTellingHelpers } from "../due/start-due-work";
 import { reportWords } from "../safety/open-asks";
-import { loadScreen } from "../work/answer-lesson";
 import { readAssignmentContent } from "../work/assignment-content";
 import { openWords } from "../work/own-words";
 import { decideAnswer } from "../work/record-answers";
@@ -112,7 +112,7 @@ async function readQuestion({ is, question }: Watched): Promise<string> {
     return question;
   }
 
-  const screen = await loadScreen(question);
+  const screen = await loadGivenScreen(question);
   return screen && "step" in screen.loaded ? (getStepQuestion(screen.loaded.step) ?? "") : "";
 }
 

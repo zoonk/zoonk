@@ -1,10 +1,10 @@
-import { type LessonStepAnswer } from "../../../lesson-player/contract";
-import { type PlayableLibraryStep } from "../../../lesson-player/playable-lesson";
 import {
   type ActivityAnswer,
   activityAnswerSchema,
-} from "../../../library/activities/activity-answer-schema";
-import { getActivityExpected } from "../../../library/activities/activity-expected";
+} from "../../library/activities/activity-answer-schema";
+import { getActivityExpected } from "../../library/activities/activity-expected";
+import { type LessonStepAnswer } from "../contract";
+import { type PlayableLibraryStep } from "../playable-lesson";
 
 /** Null where a shape has no such answer worth making up. */
 export type AnswerPair = { right: LessonStepAnswer | null; wrong: LessonStepAnswer | null };

@@ -10,6 +10,7 @@ import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer, isBuiltAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
 import { findSharedVerdict } from "../../lesson-player/_utils/grade-typed-step";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
+import { type GivenScreen, loadGivenScreen } from "../../lesson-player/given-lesson";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { matching } from "../access/matching";
 import { type OwnDb } from "../access/own-db";
@@ -17,7 +18,6 @@ import { runOwnCapability } from "../access/run-own-capability";
 import { type TeamsActor } from "../access/teams-actor";
 import { type TeamsAnswer, refuse } from "../access/teams-answer";
 import { holdForCompany } from "../money/hold-for-company";
-import { type LoadedScreen, loadScreen } from "./_utils/given-content";
 import { readSavedAnswer, toSavedAnswer } from "./_utils/own-answers";
 import { holdPart } from "./_utils/own-part";
 import { isStrict } from "./given";
@@ -42,7 +42,7 @@ async function findUnmarked(
 }
 
 /** What a model said when somebody on zoonk.com typed the same. A company's own lesson never has one. */
-function findKnownVerdict(answer: LessonStepAnswer, screen: LoadedScreen | null) {
+function findKnownVerdict(answer: LessonStepAnswer, screen: GivenScreen | null) {
   return !screen || "outcome" in screen.loaded
     ? null
     : findSharedVerdict({ answer, lesson: screen.row.lesson, step: screen.loaded.step });
@@ -146,7 +146,7 @@ async function markWords({
 }: {
   answer: LessonStepAnswer;
   holdId: string | null;
-  screen: LoadedScreen | null;
+  screen: GivenScreen | null;
   userId: string;
 }) {
   if (!screen || "outcome" in screen.loaded) {
@@ -175,7 +175,7 @@ async function markAnswer({
   marking: Marking;
 }) {
   // Read before the write opens.
-  const screen = await loadScreen(marking.stepId);
+  const screen = await loadGivenScreen(marking.stepId);
   const isKnown = (await findKnownVerdict(answer, screen)) !== null;
 
   const started = await runOwnCapability({

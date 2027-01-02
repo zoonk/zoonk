@@ -6,12 +6,12 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { innerOwn } from "../_test-utils/capabilities";
 import { playAs, writeCourse } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";
 import { type TeamsWorld, makeTeamsWorld } from "../_test-utils/teams-world";
 import { runOwnCapability } from "../access/run-own-capability";
-import { loadScreen } from "./_utils/given-content";
 import { answerGiven } from "./answer-given";
 
 vi.mock("@zoonk/ai/tasks/grading/grade-typed-answer", { spy: true });
@@ -49,7 +49,7 @@ async function answerInWords(world: TeamsWorld) {
 
 /** As anybody's answer to the same screen is marked on zoonk.com. */
 async function gradeOnZoonk({ stepId, text }: { stepId: string; text: string }) {
-  const screen = await loadScreen(stepId);
+  const screen = await loadGivenScreen(stepId);
 
   if (!screen || "outcome" in screen.loaded) {
     throw new Error("Expected a screen to answer");

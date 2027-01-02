@@ -7,6 +7,8 @@ import {
 } from "@zoonk/testing/fixtures/playable-lessons";
 import { type PlayableStepKind } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
+import { activityLessonFixture } from "../../lesson-player/_test-utils/activity-lesson";
+import { type AnswerPair, answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
@@ -15,7 +17,6 @@ import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { updateLessonPlace } from "../../lesson-player/update-lesson-place";
-import { type AnswerPair, answerScreen } from "../_test-utils/answer-screen";
 import { placeAt, playAs, writeCourse } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";
 import { makeTeamsWorld } from "../_test-utils/teams-world";
@@ -218,14 +219,7 @@ describe("a lesson somebody takes alone and one their company gave", () => {
   });
 
   it.each(GROUPS)("agrees on activities: %s", async (...templates) => {
-    const both = await setUp(() =>
-      playableLessonFixture({
-        steps: templates.map((template) => ({
-          content: activityContentFixtures[template],
-          kind: "activity" as const,
-        })),
-      }),
-    );
+    const both = await setUp(() => activityLessonFixture(templates));
 
     const answered: { atWork: object; own: object; template: string }[] = [];
 

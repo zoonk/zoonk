@@ -81,6 +81,7 @@ export async function loadLanguagePath(courseId: string): Promise<LanguagePath |
       userId: { isNull: true },
       visibility: "public",
     },
+    // copied-on-purpose: Drizzle types a query by what it says, and each reads its own columns.
     with: {
       courseChapters: {
         columns: { level: true },

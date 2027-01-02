@@ -1,9 +1,8 @@
 import "server-only";
 import { loadScreensToFinish } from "../../../lesson-player/_utils/completion-steps";
-import { findFixedScreens, loadStepToCheck } from "../../../lesson-player/_utils/fixed-screens";
-import { findCompletionLesson, findGivenStepRow } from "../../../lesson-player/_utils/lesson-rows";
+import { findCompletionLesson } from "../../../lesson-player/_utils/lesson-rows";
 import { showLessonSteps } from "../../../lesson-player/_utils/shown-step-options";
-import { getLoadedPlayableLesson } from "../../../lesson-player/get-playable-library-lesson";
+import { loadLessonAt as loadVersion } from "../../../lesson-player/given-lesson";
 import {
   type PlayableLibraryLesson,
   type PlayableLibraryStep,
@@ -30,23 +29,8 @@ export function playsHere(step: PlayableLibraryStep): boolean {
 }
 
 /** With its answers, so it never leaves the server like this: `showGivenLesson` lays it out. */
-export async function loadLessonAt({
-  lessonId,
-  version,
-}: LessonAt): Promise<PlayableLibraryLesson | null> {
-  const current = await getLoadedPlayableLesson(lessonId);
-
-  // The map belongs to the current screens, so a version that was replaced has none.
-  const loaded =
-    current?.version === version ? current : await getLoadedPlayableLesson(lessonId, version);
-
-  if (loaded?.result.status !== "ready") {
-    return null;
-  }
-
-  const { lesson } = loaded.result;
-  const steps = lesson.steps.filter((step) => playsHere(step));
-  return steps.length > 0 ? { ...lesson, steps } : null;
+export function loadLessonAt(at: LessonAt): Promise<PlayableLibraryLesson | null> {
+  return loadVersion({ ...at, plays: playsHere });
 }
 
 async function loadScreens({
@@ -76,24 +60,6 @@ export async function loadToPlay(at: LessonAt) {
 }
 
 export type LoadedLesson = NonNullable<Awaited<ReturnType<typeof loadToPlay>>>;
-
-/** Whoever answers names its id alone, so the caller checks whose lesson it's in. */
-export async function loadScreen(stepId: string) {
-  const row = await findGivenStepRow(stepId);
-
-  if (!row) {
-    return null;
-  }
-
-  const [loaded, fixed] = await Promise.all([
-    loadStepToCheck({ covered: false, row, saved: null, userId: null }),
-    findFixedScreens({ screens: [row], startedAt: row.generatedAt }),
-  ]);
-
-  return { fixedAt: fixed.get(row.id) ?? null, loaded, row };
-}
-
-export type LoadedScreen = NonNullable<Awaited<ReturnType<typeof loadScreen>>>;
 
 type Seeded = { givenId: string; lessonId: string; round: number; userId: string };
 

@@ -8,8 +8,8 @@ import {
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { loadToPlay } from "../lessons/_utils/given-content";
-import { answerScreen } from "./answer-screen";
 import { placeAt, playAs } from "./given-course";
 import { type Persona, type TeamsWorld } from "./teams-world";
 

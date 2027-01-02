@@ -2,37 +2,17 @@ import "server-only";
 import { readTaughtWords } from "../../language/words/learn-lesson-words";
 import { loadScreensToFinish } from "../../lesson-player/_utils/completion-steps";
 import { findCompletionLesson } from "../../lesson-player/_utils/lesson-rows";
-import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
+import { loadLessonAt } from "../../lesson-player/given-lesson";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
 import { listAskedQuestions } from "./asked-question";
 import { type AssignmentContent } from "./assignment-content";
 import { playsInSchool } from "./plays-in-school";
 
-/**
- * The lesson at the version it was given, with what was corrected in place since. Its screens hold their
- * answers: lay it out with `showGivenLesson` before it leaves. Null when it isn't there, or that version
- * has nothing to play.
- */
-export async function loadGivenLesson({
-  lessonId,
-  version,
-}: {
+export function loadGivenLesson(at: {
   lessonId: string;
   version: number;
 }): Promise<PlayableLibraryLesson | null> {
-  const current = await getLoadedPlayableLesson(lessonId);
-
-  // The lesson's map belongs to its current screens, so only a version that isn't current loses it.
-  const loaded =
-    current?.version === version ? current : await getLoadedPlayableLesson(lessonId, version);
-
-  if (loaded?.result.status !== "ready") {
-    return null;
-  }
-
-  const { lesson } = loaded.result;
-  const steps = lesson.steps.filter((step) => playsInSchool(step));
-  return steps.length > 0 ? { ...lesson, steps } : null;
+  return loadLessonAt({ ...at, plays: playsInSchool });
 }
 
 /** What the lesson's questions say on the day it's given. */

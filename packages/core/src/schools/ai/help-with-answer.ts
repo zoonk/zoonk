@@ -9,10 +9,10 @@ import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answe
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { type LessonStepCheckResult } from "../../lesson-player/contract";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { type SchoolsDb } from "../access/in-schools";
 import { workInSchool } from "../access/work-in-school";
 import { defineSchoolTask } from "../phone/define-school-task";
-import { loadScreen } from "../work/answer-lesson";
 import { holdWork } from "../work/hold-work";
 import { readLessonAnswer } from "../work/lesson-answers";
 import { openWords, sealWords } from "../work/own-words";
@@ -157,7 +157,7 @@ export function readWaitingAnswer({
     ask: async ({ schoolId }) => {
       const [claimed, screen] = await Promise.all([
         claimHelp({ help: "verdict", practiceId, schoolId, stepId, workId }),
-        loadScreen(stepId),
+        loadGivenScreen(stepId),
       ]);
 
       if (!claimed || !screen || !("step" in screen.loaded)) {
@@ -229,7 +229,7 @@ export async function explainGivenAnswer({ stepId, workId }: Question): Promise<
     ask: async ({ schoolId }) => {
       const [claimed, screen] = await Promise.all([
         claimHelp({ help: "explanation", schoolId, stepId, workId }),
-        loadScreen(stepId),
+        loadGivenScreen(stepId),
       ]);
 
       if (!screen || !("step" in screen.loaded)) {

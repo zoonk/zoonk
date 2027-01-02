@@ -2,7 +2,7 @@ import "server-only";
 import { type LearningEvent, type TransactionClient, asc, db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
-import { findSettlingAnswer } from "./closing-answer";
+import { findSettlingAnswer } from "./answer-recording";
 import { findOpenedRun, hasFinishedLesson } from "./lesson-runs";
 
 export type OpenedRun = { lessonId: string; run: LearningEvent };

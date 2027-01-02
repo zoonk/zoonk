@@ -5,12 +5,13 @@ import { z } from "zod";
 import { withoutDrawing } from "../../lesson-player/_utils/drawn-board";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { lessonStepAnswerSchema } from "../../lesson-player/contract";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { defineOwnChange, defineOwnRead } from "../access/define-teams-capability";
 import { notThere } from "../access/teams-answer";
 import { answerScreen } from "./_utils/answer-screen";
-import { getGivenSeed, loadLessonAt, loadScreen } from "./_utils/given-content";
+import { getGivenSeed, loadLessonAt } from "./_utils/given-content";
 import { type MissedQuestion } from "./_utils/missed-questions";
 import { toSavedAnswer } from "./_utils/own-answers";
 import { holdPart } from "./_utils/own-part";
@@ -72,7 +73,7 @@ export const answerReturn = defineOwnChange({
   }),
   load: async ({ stepId }) => {
     const receivedAt = new Date();
-    return { receivedAt, screen: await loadScreen(stepId) };
+    return { receivedAt, screen: await loadGivenScreen(stepId) };
   },
   name: "answerReturn",
   output: z.object({ outcome: answerOutcomeSchema }),
