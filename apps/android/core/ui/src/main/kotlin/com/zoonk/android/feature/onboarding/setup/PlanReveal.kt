@@ -433,7 +433,7 @@ private fun FirstSetLine(first: FirstSet) {
         label = setProgressWords(stops.map { it.status }),
         // The plan is ready, so its next stop shows its own mark; a lesson still being written says so on its row.
         state = NextStopState.Ready,
-        goesOn = first.next.following != null,
+        goesOn = true,
     )
 }
 

@@ -99,18 +99,20 @@ fun StopsLine(
                     else -> SMALL_STOP
                 }
             }
-        // Each stop sits in the middle of its span: this is the room left beside its mark.
-        val beside = { index: Int ->
-            (span / 2 - (widths.getOrNull(index) ?: 0.dp) / 2 - if (index == next) STOP_HALO else 0.dp).coerceAtLeast(0.dp)
-        }
+        // Each stop sits in the middle of its span, or the first one on the edge.
+        val half = { index: Int -> (widths.getOrNull(index) ?: 0.dp) / 2 + if (index == next) STOP_HALO else 0.dp }
+        val firstCenter = if (fromEdge) half(0) else span / 2
+        val lastCenter = firstCenter + span * (count - 1)
+        val lead = (firstCenter - half(0)).coerceAtLeast(0.dp)
+        val tail = (maxWidth - lastCenter - half(stops.lastIndex)).coerceAtLeast(0.dp)
         val success = MaterialTheme.colorScheme.tertiary
         val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Row(
             Modifier
                 .fillMaxWidth()
                 .then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier)
-                .then(if (goesOn) Modifier.drawBehind { pathOn(trackColor, beside(stops.lastIndex)) } else Modifier)
-                .padding(start = if (fromEdge) 0.dp else beside(0)),
+                .then(if (goesOn) Modifier.drawBehind { pathOn(trackColor, tail) } else Modifier)
+                .padding(start = lead),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             stops.forEachIndexed { index, stop ->

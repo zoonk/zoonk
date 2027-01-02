@@ -16,7 +16,7 @@ struct UpNextLine: View {
 
     StopsLine(
       stops: stops.map(\.lineStop), next: stops.firstIndex { $0.key == key }, state: state,
-      runsOn: next.following != nil,
+      runsOn: true,
       label: Text(
         "\(counted.count(where: \.isOver)) of \(counted.count) done",
         tableName: "Session",
