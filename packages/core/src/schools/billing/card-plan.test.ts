@@ -353,8 +353,9 @@ describe("a school that pays by card", () => {
     await pay(schoolId);
     await signInStaffWithPasskey();
 
-    const day = (daysAgo: number) => toIsoDay(dayAgo(daysAgo));
-    const sent = agreed({ terms: { endsOn: day(-364), startsOn: day(-1) } });
+    const sent = agreed({
+      terms: { endsOn: toIsoDay(dayAgo(-364)), startsOn: toIsoDay(dayAgo(-1)) },
+    });
 
     await expect(giveSchoolPlan({ schoolId, sent })).resolves.toMatchObject({
       plans: [{ isCard: true }],
