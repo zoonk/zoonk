@@ -74,6 +74,7 @@
           "learnerId": "533123f3-cc16-79a0-82f9-3e710a18d578",
           "given": {
             "isAiOn": true,
+            "isHeard": true,
             "lesson": {
               "description": "Make more of a mix without changing it.",
               "id": "6925802f-526e-89db-8db9-5be51201e481",
