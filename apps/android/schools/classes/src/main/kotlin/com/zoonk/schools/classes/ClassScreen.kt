@@ -42,6 +42,7 @@ import com.zoonk.schools.today.DayStep
 import com.zoonk.schools.today.HowItWentSheet
 import com.zoonk.schools.today.HowItWentViewModel
 import com.zoonk.schools.today.MeetingCover
+import com.zoonk.schools.today.PlanItButton
 import com.zoonk.schools.today.hasBegun
 import com.zoonk.schools.today.meetingKey
 import com.zoonk.schools.today.pickNow
@@ -275,7 +276,13 @@ private fun ClassHome(
         } else if (teaches && subject != null) {
             val meeting = moment.meeting
             val todayAtSchool = now.atZone(ZoneId.of(LocalPeopleHere.current.school?.timeZone ?: "UTC")).toLocalDate()
-            val coming = day?.next?.takeIf { it.classId == seen.id && it.classSubjectId == subject.id }
+            val coming =
+                day
+                    ?.classes
+                    ?.find { it.classId == seen.id }
+                    ?.subjects
+                    ?.find { it.classSubjectId == subject.id }
+                    ?.takeIf { it.next != null || it.topic != null }
             if (meeting != null) {
                 val model = viewModel(key = meeting.meetingKey) { HowItWentViewModel(app.today) }
                 val take = { navigator.open(AttendancePage(seen.id, meeting.day.toString(), meeting.roll?.slot)) }
@@ -292,7 +299,7 @@ private fun ClassHome(
                     step = stepOf(meeting, now),
                     model = model,
                     onAttendance = take,
-                    onOpen = { web("$path/plan$query") },
+                    onOpen = null,
                     onNote = { aboutKey = meeting.meetingKey },
                     classTime =
                         when {
@@ -301,19 +308,22 @@ private fun ClassHome(
                             else -> meeting.starts?.let { showClockTime(it) }.orEmpty()
                         },
                 )
-            } else if (coming != null && seen.hasLessons && may.plan) {
-                val plan = coming.plans.firstOrNull()
-                val date = showNearDay(coming.day.toJavaLocalDate(), todayAtSchool)
+            } else if (coming != null && may.plan) {
+                val topic = coming.topic
                 SchoolCover(
-                    plan?.title ?: subject.name.readName(language, seen.languages),
+                    topic?.title ?: subject.name.readName(language, seen.languages),
                     PictureKind.Plan,
-                    line = listOfNotNull(date, coming.starts?.let { showClockTime(it) }).joinToString(),
-                    art = { SubjectPicture(subject.key, it, seen.languages, plan?.picture) },
+                    line =
+                        coming.next?.let {
+                            listOf(showNearDay(it.day.toJavaLocalDate(), todayAtSchool), showClockTime(it.starts)).joinToString()
+                        },
+                    art = { SubjectPicture(subject.key, it, seen.languages, topic?.picture) },
                 ) {
-                    if (plan != null) {
-                        CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { web("plans/${plan.id}") }
+                    val planId = topic?.planId
+                    if (planId != null) {
+                        CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { web("plans/$planId") }
                     } else {
-                        CoverButton(stringResource(R.string.school_today_plan_it), inBrowser = true) { web("$path/plan$query") }
+                        PlanItButton(seen.id, subject.id)
                     }
                 }
             }

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ClassState
@@ -25,6 +26,7 @@ import com.zoonk.schools.ui.SchoolCrest
 import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.Taken
+import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showClockTime
 
@@ -38,33 +40,44 @@ fun MeetingCover(
     step: DayStep,
     model: HowItWentViewModel,
     onAttendance: () -> Unit,
-    onOpen: () -> Unit,
+    /** Opens the class, from anywhere but its own page. */
+    onOpen: (() -> Unit)?,
     onNote: () -> Unit,
+    isOwed: Boolean = false,
     classTime: String? = null,
 ) {
     val plan = meeting.plans.firstOrNull()
+    val topic = plan?.title ?: meeting.topic?.title
+    val subject = meeting.subjectName?.readName(currentLocale().language, meeting.languages)
     val taken = meeting.roll?.taken
     val finish = !offline && step == DayStep.HowItWent
     val openWeb = rememberOpenSchoolPage()
     val title =
         when {
-            !finish -> plan?.title ?: name
+            !finish -> topic ?: name
             plan != null -> stringResource(R.string.school_today_finish)
             else -> stringResource(R.string.school_today_did_have, meeting.className)
         }
     val line =
         if (finish) {
-            listOfNotNull(name, plan?.title).joinToString()
+            listOfNotNull(name, topic).joinToString()
         } else if (classTime != null) {
             factsLine(classTime, meeting.note?.let { "“$it”" })
         } else {
-            factsLine(name.takeIf { it != title }, meeting.starts?.let { showClockTime(it) }, meeting.note?.let { "“$it”" })
+            // With nothing said of what it's about, the class is the title and its subject the line.
+            val under = if (topic != null || subject == null) name else subject
+            val isOn = step != DayStep.Ready && !isOwed
+            factsLine(
+                under.takeIf { it != title },
+                meeting.starts?.takeUnless { isOn }?.let { showClockTime(it) },
+                meeting.note?.takeIf { isOn }?.let { "“$it”" },
+            )
         }
     SchoolCover(
         title,
         PictureKind.Plan,
         line = line,
-        art = { SubjectPicture(meeting.subjectKey, it, meeting.languages, plan?.picture) },
+        art = { SubjectPicture(meeting.subjectKey, it, meeting.languages, plan?.picture ?: meeting.topic?.picture) },
         tag = crest?.let { { SchoolCrest(it, isNamed = true) } },
         chip = taken?.takeIf { classTime == null }?.let { { HereChip(Taken(it.here, it.of), onAttendance) } },
     ) {
@@ -85,8 +98,8 @@ fun MeetingCover(
                 FinishChoices(meeting, model, onNote)
             }
 
-            plan != null && hasLessons -> {
-                val start = step == DayStep.Start && meeting.state == ClassState.PLANNED
+            plan != null -> {
+                val start = hasLessons && step == DayStep.Start && meeting.state == ClassState.PLANNED
                 CoverButton(
                     stringResource(if (start) R.string.school_today_start_class else R.string.school_today_open_plan),
                     inBrowser = true,
@@ -95,16 +108,26 @@ fun MeetingCover(
                 }
             }
 
-            hasLessons && meeting.classSubjectId != null -> {
-                CoverButton(stringResource(R.string.school_today_plan_it), inBrowser = true) {
-                    openWeb("classes/${meeting.classId}/plan?subject=${meeting.classSubjectId}")
-                }
+            meeting.topic != null || onOpen == null -> {
+                PlanItButton(meeting.classId, meeting.topic?.classSubjectId ?: meeting.classSubjectId)
             }
 
-            classTime == null -> {
+            else -> {
                 CoverButton(stringResource(R.string.school_today_open_class), onClick = onOpen)
             }
         }
+    }
+}
+
+/** Opens the class's plans on the website, where what comes next is a press from being planned. */
+@Composable
+fun PlanItButton(
+    classId: String,
+    subjectId: String?,
+) {
+    val openWeb = rememberOpenSchoolPage()
+    CoverButton(stringResource(R.string.school_today_plan_it), inBrowser = true) {
+        openWeb("classes/$classId/plan" + subjectId?.let { "?subject=$it" }.orEmpty())
     }
 }
 

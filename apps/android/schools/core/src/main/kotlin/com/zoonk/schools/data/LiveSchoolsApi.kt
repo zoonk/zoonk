@@ -75,7 +75,7 @@ class LiveTodayApi(
 ) : TodayApi {
     /** With tomorrow, so an app left open overnight has the new day before there's a signal. */
     override suspend fun teacher(session: AuthenticatedSession): ListTodayOutput =
-        api.ask(session) { teaching.listToday(ListTodayInput(bringsTomorrow = true)) }.data
+        api.ask(session) { teaching.listToday(ListTodayInput(bringsTomorrow = true, bringsTopics = true)) }.data
 
     override suspend fun town(session: AuthenticatedSession): OpenTownOutput = api.ask(session) { tasks.openTown(NOTHING_SENT) }.data
 

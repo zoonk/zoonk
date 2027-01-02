@@ -315,28 +315,41 @@ internal fun TeacherDay(
                 onAttendance = { takeAttendance(cover) },
                 onOpen = { open(cover) },
                 onNote = { aboutKey = cover.meetingKey },
+                isOwed = cover === owed,
             )
         }
 
         next != null -> {
             val plan = next.plans.firstOrNull()
-            val name = next.subjectName?.takeIf { only != null }?.readName(locale.language, next.languages) ?: next.className
+            val topic = plan?.title ?: next.topic?.title
+            val subject = next.subjectName?.readName(locale.language, next.languages)
+            val name = subject?.takeIf { only != null } ?: next.className
+            val under = if (topic != null || subject == null) name else subject
             val date = showNearDay(next.day.toJavaLocalDate(), dayAt(next.schoolId))
             val line =
-                next.starts?.let { stringResource(R.string.school_today_with_time, name, date, showClockTime(it)) }
-                    ?: listOf(name, date).joinToString()
+                next.starts?.let { stringResource(R.string.school_today_with_time, under, date, showClockTime(it)) }
+                    ?: listOf(under, date).joinToString()
             SchoolCover(
-                plan?.title ?: name,
+                topic ?: name,
                 PictureKind.Plan,
                 line = line,
-                art = { SubjectPicture(next.subjectKey, it, next.languages, plan?.picture) },
+                art = { SubjectPicture(next.subjectKey, it, next.languages, plan?.picture ?: next.topic?.picture) },
                 tag = schoolOf(next.schoolId)?.let { { SchoolCrest(it, isNamed = true) } },
             ) {
-                if (plan != null && today.schools.any { it.id == next.schoolId && it.hasLessons }) {
-                    CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { openWeb("plans/${plan.id}") }
-                } else {
-                    CoverButton(stringResource(R.string.school_today_open_class)) {
-                        navigator.open(ClassPage(next.classId, next.className, next.classSubjectId))
+                val coming = next.topic
+                when {
+                    plan != null -> {
+                        CoverButton(stringResource(R.string.school_today_open_plan), inBrowser = true) { openWeb("plans/${plan.id}") }
+                    }
+
+                    coming != null -> {
+                        PlanItButton(next.classId, coming.classSubjectId)
+                    }
+
+                    else -> {
+                        CoverButton(stringResource(R.string.school_today_open_class)) {
+                            navigator.open(ClassPage(next.classId, next.className, next.classSubjectId))
+                        }
                     }
                 }
             }

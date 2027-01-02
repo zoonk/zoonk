@@ -126,9 +126,10 @@ private struct OwnClasses: View {
             && !$0.times.isOver(at: now)
         }
         let next = one.next?.value1
-        let topic = today.meetings.first {
-          $0.classId == one.classId && $0.day == next?.day && $0.starts == next?.starts
-        }?.plans.first?.title
+        let topic =
+          today.meetings.first {
+            $0.classId == one.classId && $0.day == next?.day && $0.starts == next?.starts
+          }?.plans.first?.title ?? one.subjects.first?.topic?.value1.title
 
         ClassCard(
           name: one.className, about: topic ?? subject(one), state: isOn ? .now : .plain,

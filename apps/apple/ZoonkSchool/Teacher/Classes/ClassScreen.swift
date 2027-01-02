@@ -413,18 +413,17 @@ private struct ClassCover: View {
   var body: some View {
     switch day.cover {
     case .meeting(let meeting, let isOwed): SchoolShelf { cover(meeting, isOwed: isOwed) }
-    case .next(let next):
-      SchoolShelf {
-        let planned = next.plans.first { $0.title != nil }
-        shown(planned?.title, planned?.picture, when: when(next.day, next.starts)) {
-          planAction(next.plans.first?.id)
+    case .next, .test, nil:
+      let coming = day.today.classes.first { $0.classId == seen.id }?.subjects
+        .first { $0.classSubjectId == subject.id }
+      let next = coming?.next?.value1
+      let topic = coming?.topic?.value1
+      if next != nil || topic != nil {
+        SchoolShelf {
+          shown(
+            topic?.title, topic?.picture, when: next.map { when($0.day, $0.starts) } ?? ""
+          ) { planAction(topic?.planId) }
         }
-      }
-    case .test, nil:
-      if let next = day.today.classes.first(where: { $0.classId == seen.id })?.subjects
-        .first(where: { $0.classSubjectId == subject.id })?.next?.value1
-      {
-        SchoolShelf { shown(nil, nil, when: when(next.day, next.starts)) { planAction(nil) } }
       }
     }
   }
@@ -438,9 +437,8 @@ private struct ClassCover: View {
         art: day.picture(of: meeting), name: seen.name)
     } else {
       let isOn = step != .ready && !isOwed
-      let planned = meeting.plans.first { $0.title != nil }
       shown(
-        planned?.title, planned?.picture,
+        meeting.topicTitle, meeting.topicPicture,
         when: isOn
           ? String(
             localized: "Now", table: "Teacher", comment: "A class is on at this moment.")
@@ -454,10 +452,12 @@ private struct ClassCover: View {
           }
           .buttonStyle(.mainAction)
         } else if !day.isOffline {
-          if step == .ready || meeting.state != .planned || meeting.plans.isEmpty {
-            planAction(meeting.plans.first?.id)
-          } else if seen.hasLessons, let plan = meeting.plans.first {
+          if let plan = meeting.plans.first, seen.hasLessons, step != .ready,
+            meeting.state == .planned
+          {
             StartClassButton(planID: plan.id)
+          } else {
+            planAction(meeting.plans.first?.id)
           }
         }
       }
@@ -474,14 +474,10 @@ private struct ClassCover: View {
   }
 
   @ViewBuilder private func planAction(_ planID: String?) -> some View {
-    if let planID, seen.hasLessons {
+    if let planID {
       SeePlanButton(planID: planID)
-    } else if planID == nil, seen.may.plan {
-      WebPageButton(
-        words: Text("Plan it", tableName: "Teacher", comment: "[button] Plans a class."),
-        page: seen.address("plan", query: ["subject": subject.id])
-      )
-      .buttonStyle(.mainAction)
+    } else if seen.may.plan {
+      PlanItButton(classID: seen.id, subjectID: subject.id)
     }
   }
 

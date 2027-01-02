@@ -69,7 +69,8 @@ final class TodayStore {
 
     teacher = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       try await client.ask(session) {
-        try await $0.listToday(body: .json(.init(bringsTomorrow: true))).ok.body.json.data
+        try await $0.listToday(body: .json(.init(bringsTomorrow: true, bringsTopics: true)))
+          .ok.body.json.data
       }
     }
     town = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in

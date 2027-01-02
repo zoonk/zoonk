@@ -47,6 +47,7 @@ function toMeeting({
     state: starts === "08:00" ? "taught" : "planned",
     subjectKey: "math",
     subjectName: {},
+    topic: null,
   };
 }
 

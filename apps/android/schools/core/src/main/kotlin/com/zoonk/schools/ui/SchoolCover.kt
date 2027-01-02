@@ -121,7 +121,7 @@ fun SchoolCover(
                         style = style,
                     )
                 }
-                chip?.invoke()
+                chip?.let { Box(Modifier.padding(top = if (line.isNullOrBlank()) 8.dp else 0.dp)) { it() } }
             }
             if (fields != null) {
                 Spacer(Modifier.height(16.dp))

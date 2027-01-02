@@ -21,6 +21,16 @@ extension TeacherMeeting {
   var key: String { "\(classId):\(classSubjectId ?? ""):\(day):\(starts ?? "")" }
 
   var rollPlace: RollPlace { RollPlace(classID: classId, day: day, slot: roll?.slot) }
+
+  /// What it's about: what's planned, or what would come next.
+  var topicTitle: String? {
+    let titles = plans.compactMap(\.title).joined(separator: ", ")
+    return titles.isEmpty ? topic?.value1.title : titles
+  }
+
+  var topicPicture: WirePicture? {
+    plans.lazy.compactMap(\.picture).first ?? topic?.value1.picture
+  }
 }
 
 /// A teacher's day in every school they work at, as the web sorts it: the one thing the page is about,
@@ -347,9 +357,7 @@ extension OwnDay {
   }
 
   func picture(of meeting: TeacherMeeting) -> Art {
-    .topic(
-      meeting.plans.lazy.compactMap(\.picture).first, subject: meeting.subjectKey,
-      languages: meeting.languages)
+    .topic(meeting.topicPicture, subject: meeting.subjectKey, languages: meeting.languages)
   }
 
   static var takeAttendance: String { String(localized: "Take attendance", table: "Today") }

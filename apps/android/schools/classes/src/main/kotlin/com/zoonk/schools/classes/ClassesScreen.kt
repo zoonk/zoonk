@@ -176,9 +176,13 @@ private fun Classes(
                                 start != null && end != null && start <= now && now < end
                             }
                         val next = meetings.find { it.day == row.next?.day && it.starts == row.next.starts }
-                        val upcoming = day?.next?.takeIf { it.classId == row.classId && it.day == row.next?.day }
-                        val topic = next?.plans?.firstOrNull()?.title ?: upcoming?.plans?.firstOrNull()?.title
                         val own = taught[row.classId]
+                        val topic =
+                            next?.plans?.firstOrNull()?.title ?: own
+                                ?.subjects
+                                ?.firstOrNull()
+                                ?.topic
+                                ?.title
                         val subject =
                             own
                                 ?.subjects

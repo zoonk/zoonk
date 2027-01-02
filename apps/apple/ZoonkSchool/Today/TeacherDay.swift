@@ -140,11 +140,6 @@ private struct MeetingCover: View {
   let isOwed: Bool
   let question: FinishQuestion
 
-  private var topic: String? {
-    let titles = meeting.plans.compactMap(\.title).joined(separator: ", ")
-    return titles.isEmpty ? nil : titles
-  }
-
   private var name: String {
     day.name(className: meeting.className, subject: day.subject(of: meeting))
   }
@@ -157,7 +152,7 @@ private struct MeetingCover: View {
       FinishCover(question: question, art: day.picture(of: meeting), name: name, crest: crest)
     } else {
       SchoolCover(
-        day.picture(of: meeting), title: topic ?? name,
+        day.picture(of: meeting), title: meeting.topicTitle ?? name,
         line: line(isOn: step != .ready && !isOwed), crest: crest
       ) {
         action(step)
@@ -175,7 +170,7 @@ private struct MeetingCover: View {
   private func line(isOn: Bool) -> String {
     let subject = day.subject(of: meeting)
     // With nothing said of what it's about, the class is the title and its subject the line.
-    let under = topic != nil || name == subject ? name : subject ?? ""
+    let under = meeting.topicTitle != nil || name == subject ? name : subject ?? ""
     guard isOn else { return when(under, starts: meeting.starts) }
     let note = meeting.note.flatMap { $0.isEmpty ? nil : "“\($0)”" }
     return [under, note].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
@@ -187,12 +182,14 @@ private struct MeetingCover: View {
         .buttonStyle(.mainAction)
     } else if day.isOffline {
       EmptyView()
-    } else if let plan = meeting.plans.first, day.hasLessons(at: meeting.schoolId) {
-      if step == .ready || meeting.state != .planned {
-        SeePlanButton(planID: plan.id)
-      } else {
+    } else if let plan = meeting.plans.first {
+      if step != .ready, meeting.state == .planned, day.hasLessons(at: meeting.schoolId) {
         StartClassButton(planID: plan.id)
+      } else {
+        SeePlanButton(planID: plan.id)
       }
+    } else if let topic = meeting.topic?.value1 {
+      PlanItButton(classID: meeting.classId, subjectID: topic.classSubjectId)
     } else {
       OpenClassButton(classID: meeting.classId, name: meeting.className)
     }
@@ -209,7 +206,9 @@ private struct NextCover: View {
   let next: TeacherToday.NextPayload
 
   var body: some View {
-    let topic = next.plans.compactMap(\.title).joined(separator: ", ")
+    let coming = next.topic?.value1
+    let planned = next.plans.compactMap(\.title).joined(separator: ", ")
+    let topic = planned.isEmpty ? coming?.title : planned
     let subject = next.subjectName.map {
       SchoolSubject.name($0.additionalProperties, in: next.languages)
     }
@@ -217,16 +216,18 @@ private struct NextCover: View {
 
     SchoolCover(
       .topic(
-        next.plans.lazy.compactMap(\.picture).first, subject: next.subjectKey,
+        next.plans.lazy.compactMap(\.picture).first ?? coming?.picture, subject: next.subjectKey,
         languages: next.languages),
-      title: topic.isEmpty ? name : topic,
+      title: topic ?? name,
       line: when(
-        topic.isEmpty && name != subject ? subject ?? "" : name,
+        topic == nil && name != subject ? subject ?? "" : name,
         day: SchoolDay.inLine(next.day, today: day.date(at: next.schoolId)), starts: next.starts),
       crest: day.crest(at: next.schoolId)
     ) {
-      if let plan = next.plans.first, day.hasLessons(at: next.schoolId) {
+      if let plan = next.plans.first {
         SeePlanButton(planID: plan.id)
+      } else if let coming {
+        PlanItButton(classID: next.classId, subjectID: coming.classSubjectId)
       } else {
         OpenClassButton(classID: next.classId, name: next.className)
       }
@@ -264,11 +265,10 @@ struct FinishCover: View {
   var crest: SchoolCrest?
 
   var body: some View {
-    let topic = question.meeting.plans.compactMap(\.title).joined(separator: ", ")
-
     SchoolCover(
       art, title: question.title,
-      line: [name, topic].filter { !$0.isEmpty }.joined(separator: ", "), crest: crest,
+      line: [name, question.meeting.topicTitle].compactMap(\.self).joined(separator: ", "),
+      crest: crest,
       failure: question.problem
     ) {
       FinishAnswers(question: question)
@@ -302,6 +302,20 @@ struct SeePlanButton: View {
       words: Text(
         "See the plan", tableName: "Today", comment: "[button] Opens the plan of a class."),
       page: WebAddress.school("plans/\(planID)")
+    )
+    .buttonStyle(.mainAction)
+  }
+}
+
+/// Opens the class's plans on the web, where what comes next is a press from being planned.
+struct PlanItButton: View {
+  let classID: String
+  let subjectID: String
+
+  var body: some View {
+    WebPageButton(
+      words: Text("Plan it", tableName: "Teacher", comment: "[button] Plans a class."),
+      page: WebAddress.school("classes/\(classID)/plan", query: ["subject": subjectID])
     )
     .buttonStyle(.mainAction)
   }

@@ -336,16 +336,18 @@ private struct FinishSheet: View {
 
   var body: some View {
     let meeting = question.meeting
-    let topic = meeting.plans.compactMap(\.title).joined(separator: ", ")
 
     DetailsSheet(
       title: Text(verbatim: question.title), note: question.problem.map { BarNote($0) }
     ) {
       Section {
         VStack(alignment: .leading, spacing: 16) {
-          Text(verbatim: [meeting.className, topic].filter { !$0.isEmpty }.joined(separator: ", "))
-            .typeStyle(.reading)
-            .foregroundStyle(.mutedForeground)
+          Text(
+            verbatim: [meeting.className, meeting.topicTitle].compactMap(\.self)
+              .joined(separator: ", ")
+          )
+          .typeStyle(.reading)
+          .foregroundStyle(.mutedForeground)
           SharedButtonRow { FinishAnswers(question: question) { dismiss() } }
             .controlSize(.large)
           HStack(spacing: 4) {
