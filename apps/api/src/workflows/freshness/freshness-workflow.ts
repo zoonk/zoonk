@@ -12,12 +12,12 @@ import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { lookUpExamDays } from "../research/exam-days";
 import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
-import { findAndStoreSources } from "../research/research-sources";
+import { findNoticeSources } from "../research/shared-exam";
 import { lookUpExamPay } from "../research/steps/exam-pay-step";
 import { planSharedExamSearchStep } from "../research/steps/plan-research-step";
+import { loadOwnNotice } from "./load-own-notice";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
 import { loadBlueprintIdentityStep } from "./steps/load-blueprint-identity-step";
-import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
 import {
   recordFailedSourceNoticeStep,
   recordSourceNoticeStep,
@@ -49,12 +49,12 @@ async function searchNextNotice({
     wait: "later",
   });
 
-  const { board, notDownloaded, sourceIds } = await findAndStoreSources({
+  const { board, notDownloaded, sourceIds } = await findNoticeSources({
     analytics,
+    background: true,
+    identity,
     plan,
-    requireOfficial: true,
     serviceTier: chooseServiceTier({ wait: "later" }),
-    topic: "exam",
   });
 
   await readExamBlueprint({
@@ -95,7 +95,7 @@ async function applyChanges({
   }
 
   if (check.blueprintUpdate) {
-    const notice = await loadBlueprintNoticeStep(check.blueprintUpdate.examBlueprintId);
+    const notice = await loadOwnNotice({ analytics, ...check.blueprintUpdate });
 
     if (notice) {
       await readExamBlueprint({

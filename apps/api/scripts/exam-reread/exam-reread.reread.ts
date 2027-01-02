@@ -1,5 +1,6 @@
 /* oxlint-disable no-console -- This tool reports what each re-read would save. */
 import { readFile, writeFile } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { type get as getBlob } from "@vercel/blob";
 import { type toBlueprintContent } from "@zoonk/core/library/exams/blueprint-content";
 import { readBlueprintContent } from "@zoonk/core/library/exams/save-exam-blueprint";
@@ -159,13 +160,21 @@ async function readAgain(production: Production) {
   dropped.length = 0;
   const before = spend.usd;
   const run = await start(readNoticeAgainWorkflow, [{ examBlueprintId }]);
-  const { status } = await run.returnValue;
+  const [ended] = await Promise.allSettled([run.returnValue]);
 
   const saved = foundRow(
     await db.query.examBlueprints.findFirst({ where: { id: examBlueprintId } }),
   );
 
   const content = readBlueprintContent(saved);
+
+  // The reading is saved before the graphs are updated, so a run that stops there still shows what it paid for.
+  if (ended.status === "rejected" && isDeepStrictEqual(content, production.content)) {
+    throw ended.reason;
+  }
+
+  const status =
+    ended.status === "fulfilled" ? ended.value.status : `stopped: ${String(ended.reason)}`;
 
   return {
     content,
@@ -222,7 +231,9 @@ test(
       );
     }
 
-    const unchanged = results.filter(({ changed }) => changed.length === 0).length;
+    const unchanged = results.filter(
+      ({ changed, status }) => status === "read" && changed.length === 0,
+    ).length;
 
     console.log(
       `${unchanged} of ${runs} re-reads changed no stored fact. Spent $${spend.usd.toFixed(2)}.`,

@@ -83,12 +83,6 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
     const claims = toFacts({
       claims: [
         { id, settled: material && isInLearnerNotes({ documents, subject }), statement: name },
-        subject.questions !== null && {
-          id: `${id}.questions`,
-          statement: subject.choiceGroup
-            ? `${name}, one of the options of "${subject.choiceGroup}", has ${subject.questions} questions when a candidate takes it`
-            : `${name} has ${subject.questions} questions`,
-        },
         subject.weight !== null && {
           id: `${id}.weight`,
           statement: `${name} is worth ${Math.round(subject.weight * PERCENT)}% of the final score`,
@@ -106,11 +100,26 @@ function subjectFacts({ documents, extraction, found, material }: FactSource): F
       passages,
     });
 
+    // A table can count a subject's questions in points ("DISCIPLINA | PONTOS"), and only the line
+    // with the whole test's total says each question is worth one.
+    const counts = toFacts({
+      claims: [
+        subject.questions !== null && {
+          id: `${id}.questions`,
+          statement: subject.choiceGroup
+            ? `${name}, one of the options of "${subject.choiceGroup}", has ${subject.questions} questions when a candidate takes it`
+            : `${name} has ${subject.questions} questions`,
+        },
+      ],
+      documents,
+      passages: uniquePassages([...passages, ...(extraction.mock?.passages ?? [])]),
+    });
+
     const groups = groupFacts({ documents, extraction, found, id, name, passages, subject });
 
     const onlyFor = onlyForFacts({ documents, extraction, found, id, name, passages, subject });
 
-    return [...claims, ...groups, ...onlyFor];
+    return [...claims, ...counts, ...groups, ...onlyFor];
   });
 }
 

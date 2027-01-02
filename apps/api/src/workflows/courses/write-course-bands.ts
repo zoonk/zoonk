@@ -6,6 +6,7 @@ import {
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { type CourseOutlineContext } from "./course-outline-run";
+import { lookUpOutlineLaws, nameOutlineLaws } from "./read-outline-laws";
 import { replanWaitingGoals } from "./replan-waiting-goals";
 import {
   coverBandSkillsStep,
@@ -22,9 +23,10 @@ async function writeBand({
   context: CourseOutlineContext;
   plan: BandPlan;
 }) {
-  const { anchors, plan, taughtSkillIds } = await deliverCourseContent(
-    coverBandSkillsStep({ ...context, plan: needed }),
-  );
+  const [{ anchors, plan, taughtSkillIds }, named] = await Promise.all([
+    deliverCourseContent(coverBandSkillsStep({ ...context, plan: needed })),
+    nameOutlineLaws({ context, plan: needed }),
+  ]);
 
   if (taughtSkillIds.length > 0) {
     await replanWaitingGoals({ context, goalIds: [], skillIds: taughtSkillIds });
@@ -37,7 +39,14 @@ async function writeBand({
     return [];
   }
 
-  const { chapters, early, provenance } = await writeOutlineBandStep({ ...context, plan });
+  const lawSourceIds = await lookUpOutlineLaws({ context, named, plan });
+
+  const { chapters, early, provenance } = await writeOutlineBandStep({
+    ...context,
+    lawSourceIds,
+    plan,
+  });
+
   const skills = [...plan.skills, ...plan.extensions.map((extension) => extension.skill)];
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- The first failed chapter is rethrown below, once the saved ones keep their place, and fails the run.

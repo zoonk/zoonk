@@ -1,16 +1,24 @@
 import { type SituationCheck, checkSituations } from "@/lib/language-course-checks";
 import { type TaskCodeChecks } from "@/lib/types";
+import { includesAny } from "@/lib/words";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseOutlineParams } from "@zoonk/ai/tasks/curriculum/course-outline";
 import { countReadingChapters } from "@zoonk/ai/tasks/curriculum/language-course-rules";
 import { selectOutlineChapters } from "@zoonk/core/library/curriculum/select-outline-chapters";
 
-export type CourseOutlineExpected = { existingBand?: true; tool?: string };
+export type CourseOutlineExpected = {
+  existingBand?: true;
+  /** What the title of every chapter on a law the skills name holds, for its lessons to find it. */
+  lawName?: string;
+  /** Matters some lesson names, each one a part the skills ask for. */
+  teaches?: string[];
+  tool?: string;
+};
 
 type OutlineTool = { essential: boolean; name: string };
 
 type OutlineChapter = {
-  lessons?: { reading?: true; scene?: true; title: string }[];
+  lessons?: { canDo?: string; description?: string; reading?: true; scene?: true; title: string }[];
   skillKeys?: string[];
   title: string;
   tools: OutlineTool[];
@@ -153,6 +161,49 @@ export function countUncoveredSkills({ output, testCase }: Parameters<TaskCodeCh
   }).missing.length;
 }
 
+const PART_NUMBER =
+  /\b(?:livro|título|capítulo|seção|seções|subseção|subseções|sección|artigos?|artículos?|book|title|chapter|section|subsection|articles?)\s+(?:[IVXLC]+|\d+)\b/iu;
+
+/** A part's number tells a learner nothing, and a lesson finds its law by its chapter's title. */
+function checkLawLessons({
+  chapters,
+  expected,
+}: {
+  chapters: OutlineChapter[];
+  expected: CourseOutlineExpected | undefined;
+}): (string | null)[] {
+  const { lawName, teaches = [] } = expected ?? {};
+
+  if (!lawName) {
+    return [];
+  }
+
+  const onLaw = chapters.filter(({ skillKeys = [] }) => skillKeys.length > 0);
+  const lessons = onLaw.flatMap((chapter) => chapter.lessons ?? []);
+
+  const numbered = [
+    ...onLaw.map(({ title }) => title),
+    ...lessons.flatMap(({ canDo = "", description = "", title }) => [title, description, canDo]),
+  ].filter((text) => PART_NUMBER.test(text));
+
+  const unnamed = onLaw.filter(({ title }) => !includesAny(title, [lawName]));
+
+  const missing = teaches.filter(
+    (matter) =>
+      !lessons.some(({ description = "", title }) =>
+        includesAny(`${title} ${description}`, [matter]),
+      ),
+  );
+
+  return [
+    numbered.length > 0 ? `Named by a part's number: ${numbered.join("; ")}.` : null,
+    unnamed.length > 0
+      ? `Chapters that don't name their law: ${unnamed.map(({ title }) => title).join("; ")}.`
+      : null,
+    missing.length > 0 ? `No lesson teaches: ${missing.join(", ")}.` : null,
+  ];
+}
+
 const SITUATION_CRITERIA = {
   order: "order",
   shape: "levelFit",
@@ -270,8 +321,12 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
   const situations = checkLanguageBand({ chapters: kept, expected, params });
   const misshapen = situations.filter(({ problem }) => problem !== null);
 
+  const lawLessons = checkLawLessons({ chapters: kept, expected });
+  const lawProblems = lawLessons.filter((problem) => problem !== null);
+
   const problems = [
     ...checked.problems,
+    ...lawProblems,
     ...misshapen.map(({ problem }) => problem),
     dropped > 0 && `Production would discard ${dropped} of ${chapters.length} chapters.`,
     !found && `No chapter names the tool the course practices with (${toolName}).`,
@@ -283,6 +338,7 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
     criteria: [
       ...(checked.hasToolProblems || !found ? ["levelFit"] : []),
       ...(checked.hasAreaProblems || leavesSkillsOut || dropped > 0 ? ["coverage"] : []),
+      ...(lawProblems.length > 0 ? ["granularity"] : []),
       ...new Set(misshapen.map(({ criterion }) => SITUATION_CRITERIA[criterion])),
     ],
     passed:
@@ -290,8 +346,10 @@ export const checkCourseOutlineOutput: TaskCodeChecks<CourseOutlineExpected> = (
       Number(Boolean(pattern) && found) +
       Number(coversSkills && !leavesSkillsOut) +
       situations.length -
-      misshapen.length,
+      misshapen.length +
+      lawLessons.length -
+      lawProblems.length,
     problems,
-    total: total + situations.length,
+    total: total + situations.length + lawLessons.length,
   };
 };

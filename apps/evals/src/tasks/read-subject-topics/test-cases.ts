@@ -1,4 +1,9 @@
 import { type TestCase } from "@/lib/types";
+import { normalizeString } from "@zoonk/utils/string";
+import {
+  BCB_2026_AUDITOR_DOCUMENTS,
+  BCB_2026_DATA_DISCIPLINES,
+} from "../extract-exam-blueprint/test-cases";
 import { type SubjectTopicsEvalInput } from "./generate";
 import { type SubjectTopicsExpected } from "./task";
 
@@ -213,6 +218,20 @@ function cisspInput(name: string): SubjectTopicsEvalInput {
     subjects: CISSP_DOMAINS,
   };
 }
+
+/** The blueprint reading's subjects for the Banco Central's Auditor, whose candidates take one profile. */
+const BCB_SUBJECTS = [
+  ...[
+    "Língua Portuguesa",
+    "Língua Inglesa",
+    "Raciocínio Lógico Matemático",
+    "Legislação e Ética",
+  ].map((name) => ({ choiceGroup: null, group: "Conhecimentos Gerais (Módulo I)", name })),
+  ...["Supervisão", "Política Econômica", "Inteligência de Dados", "Segurança Cibernética"].map(
+    (name) => ({ choiceGroup: "Perfil", group: "Conhecimentos Específicos (Módulo II)", name }),
+  ),
+  { choiceGroup: null, group: "Prova Discursiva", name: "Prova Discursiva" },
+];
 
 export const TEST_CASES: TopicsCase[] = [
   {
@@ -492,6 +511,32 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
       subjects: [
         { choiceGroup: null, group: "Conhecimentos em Direito", name: "Legislação Interna" },
       ],
+    },
+  },
+  {
+    // Item 10.2's table counts these eight disciplines, so each is a heading over the sentences its
+    // numbered paragraph lists: read as items, they left the profile eight topics.
+    expected: {
+      absent: ["fundamentos, arquitetura, modelagem", "gestao de ameacas", "microeconomia"],
+      headings: BCB_2026_DATA_DISCIPLINES.map((name) => normalizeString(name)),
+      minTopics: 50,
+      present: [
+        "metadados tecnicos, operacionais e de negocio",
+        "modelagem dimensional",
+        "controle de versao com git",
+        "processamento distribuido e big data",
+        "analise de sobrevivencia",
+        "governanca de modelos analiticos e de ia",
+      ],
+    },
+    id: "pt-bcb-2026-numbered-disciplines",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: BCB_2026_AUDITOR_DOCUMENTS,
+      exam: "Concurso do Banco Central do Brasil, Auditor",
+      subject: BCB_SUBJECTS.findIndex((subject) => subject.name === "Inteligência de Dados"),
+      subjects: BCB_SUBJECTS,
     },
   },
 ];

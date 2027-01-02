@@ -103,6 +103,11 @@ export function buildNoticeFramePrompt({
   };
 }
 
+/**
+ * Every course the draft names reaches the skills' writer: a subject that joins disciplines
+ * ("Accounting" with economics and auditing) lists one course as its main one, and each skill goes
+ * in its own discipline's.
+ */
 export function extendNoticeFrame({
   draft,
   graph,
@@ -160,12 +165,7 @@ export function extendNoticeFrame({
 
   const missing = sections.filter((section) => subjects.includes(section.subject));
 
-  const used = new Set([
-    ...graph.courses.map((course) => course.key),
-    ...missing.map((section) => section.course),
-  ]);
-
-  return { courses: courses.filter((course) => used.has(course.key)), phases, sections: missing };
+  return { courses, phases, sections: missing };
 }
 
 function nextCourseKey(courses: readonly { key: string }[]): string {

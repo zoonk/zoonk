@@ -1,6 +1,6 @@
 const LINE_START = String.raw`(?:^|[\n\f])[^\S\n\f]*`;
 const ORDINAL = String.raw`(?:\.?[º°ª]|o\b|er\b)?`;
-const CJK_NUMERALS = "〇零一二三四五六七八九十百千";
+export const CJK_NUMERALS = "〇零一二三四五六七八九十百千";
 const CJK_SUFFIX = String.raw`[の之][\d${CJK_NUMERALS}]+`;
 /**
  * "4-A", "4a", "2000e-1", "12 bis" and "32の二": one rule for headings and hints, so the two read
