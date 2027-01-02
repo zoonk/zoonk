@@ -12,6 +12,9 @@ export function dropNullCharacters(text: string): string {
   return text.replaceAll("\u0000", "");
 }
 
+/** One a model now and then writes inside a word. Tabs and line breaks are a text's own. */
+export const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
+
 /** Recomposed after, so Japanese voiced kana ("が") and Korean syllables ("한") stay whole. */
 export function removeAccents(str: string): string {
   return str

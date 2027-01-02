@@ -1,5 +1,6 @@
-import "server-only";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
+import "server-only";
+import { CONTROL_CHARACTER } from "@zoonk/utils/string";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -43,8 +44,6 @@ function chooseReader({ language, model }: { language: string; model?: string })
  * "Idée"), which would fail a right picture, so such a reading throws and its step reads the
  * picture again.
  */
-const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
-
 const schema = z.object({
   lines: z.array(
     z.string().refine((line) => !CONTROL_CHARACTER.test(line), "A line has a control character."),

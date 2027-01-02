@@ -1,4 +1,4 @@
-import { ITEM_NUMBER } from "@zoonk/utils/string";
+import { CONTROL_CHARACTER, ITEM_NUMBER } from "@zoonk/utils/string";
 import { type BlueprintExtraction, type ReadingCorrection } from "./extract-exam-blueprint";
 
 /** What a subject's own read copies from its syllabus (`readSubjectTopics`). */
@@ -30,7 +30,7 @@ const FORMULA_START =
 const PRIVATE_GLYPH = /[\uE000-\uF8FF]/gu;
 
 /** Gemini now and then writes one inside a word it copies ("Formulaç\u0003ão"). */
-const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/gu;
+const CONTROL_CHARACTERS = new RegExp(CONTROL_CHARACTER, "gu");
 
 /**
  * A PDF's text scatters a formula into letters and a symbol font's private glyphs no learner can
@@ -51,7 +51,7 @@ function toReadableTopic(topic: string): string {
   return topic
     .slice(0, cut)
     .replaceAll(PRIVATE_GLYPH, "")
-    .replaceAll(CONTROL_CHARACTER, "")
+    .replaceAll(CONTROL_CHARACTERS, "")
     .replaceAll(/\s+/gu, " ")
     .replace(/[\s,;:]+$/u, "")
     .trim();
