@@ -4,12 +4,12 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -99,17 +99,18 @@ fun StopsLine(
                     else -> SMALL_STOP
                 }
             }
-        // From the last stop's mark to the end of its span.
-        val pathOnWidth =
-            (span / 2 - (widths.lastOrNull() ?: 0.dp) / 2 - if (next == stops.lastIndex) STOP_HALO else 0.dp).coerceAtLeast(0.dp)
+        // Each stop sits in the middle of its span: this is the room left beside its mark.
+        val beside = { index: Int ->
+            (span / 2 - (widths.getOrNull(index) ?: 0.dp) / 2 - if (index == next) STOP_HALO else 0.dp).coerceAtLeast(0.dp)
+        }
         val success = MaterialTheme.colorScheme.tertiary
         val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
         Row(
             Modifier
                 .fillMaxWidth()
                 .then(if (through) Modifier.drawBehind { pathThrough(success, trackColor) } else Modifier)
-                .then(if (goesOn) Modifier.drawBehind { pathOn(trackColor, pathOnWidth) } else Modifier),
-            horizontalArrangement = if (fromEdge) Arrangement.Start else Arrangement.Center,
+                .then(if (goesOn) Modifier.drawBehind { pathOn(trackColor, beside(stops.lastIndex)) } else Modifier)
+                .padding(start = if (fromEdge) 0.dp else beside(0)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             stops.forEachIndexed { index, stop ->
