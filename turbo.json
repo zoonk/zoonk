@@ -153,7 +153,12 @@
     "start": { "cache": false, "dependsOn": ["build", "^start"], "persistent": true },
     "test": {
       "dependsOn": ["^db:setup:test", "transit"],
-      "inputs": ["$TURBO_DEFAULT$", "!**/AGENTS.md", "!**/README.md"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/AGENTS.md",
+        "!**/README.md",
+        "$TURBO_ROOT$/scripts/e2e/shard-partition.mts"
+      ]
     },
     "test:workflow": {
       "dependsOn": ["^db:setup:test", "transit"],

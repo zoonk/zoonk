@@ -3,7 +3,7 @@ import { type TransactionClient, desc } from "@zoonk/db";
 import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { z } from "zod";
 import { toMonthCents } from "../../../brands/billing/_utils/bill-amounts";
-import { readBillTerms } from "../../../brands/billing/_utils/bill-terms";
+import { type BillTerms, readBillTerms } from "../../../brands/billing/_utils/bill-terms";
 import { listHeld } from "../../../brands/billing/_utils/held";
 import { getCeilingState } from "../../../brands/billing/_utils/note-bill";
 import { sumOtherMonths } from "./ai-ceiling";
@@ -23,10 +23,19 @@ export type ShownCeiling = z.output<typeof ceilingSchema>;
 
 export async function readShownCeiling(
   db: TransactionClient,
-  { now, organizationId }: { now: Date; organizationId: string },
+  {
+    now,
+    organizationId,
+    terms: known = readBillTerms(db, organizationId),
+  }: {
+    now: Date;
+    organizationId: string;
+    /** For whoever reads them anyway. */
+    terms?: Promise<BillTerms>;
+  },
 ): Promise<ShownCeiling | null> {
   const [terms, held, months] = await Promise.all([
-    readBillTerms(db, organizationId),
+    known,
     listHeld(db, [organizationId]),
     db.query.brandPeriods.findMany({
       limit: 2,

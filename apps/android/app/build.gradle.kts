@@ -5,6 +5,7 @@ plugins {
     id("zoonk.android.compose")
     alias(libs.plugins.aboutlibraries.android)
     alias(libs.plugins.androidx.baselineprofile)
+    alias(libs.plugins.google.services) apply false
     alias(libs.plugins.sentry.android)
 }
 

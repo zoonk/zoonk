@@ -42,9 +42,15 @@ export async function findOpeners(
       .map(({ organizationId, personId }) => [organizationId, personId] as const),
   );
 
+  const personIds = [...first.values()].flatMap((id) => id ?? []);
+
+  if (personIds.length === 0) {
+    return new Map();
+  }
+
   const people = await everyCompanyDb(db).query.teamsPeople.findMany({
     columns: { id: true, organizationId: true, userId: true },
-    where: { id: { in: [...first.values()].flatMap((id) => id ?? []) } },
+    where: { id: { in: personIds } },
   });
 
   return new Map(
@@ -59,6 +65,10 @@ export async function listUnpaidOpened(
   db: TransactionClient,
   userIds: readonly string[],
 ): Promise<Map<string, string[]>> {
+  if (userIds.length === 0) {
+    return new Map();
+  }
+
   const marks = new Map(userIds.map((userId) => [toOpenedMark(userId), userId]));
 
   const [people, deleted] = await Promise.all([

@@ -39,7 +39,7 @@ function toMatrix({
   return stated.length > 0 ? { matrix: [...new Set(stated.map((line) => toTopic(line)))] } : {};
 }
 
-function toTopicGroups({
+function toGroupedTopics({
   documents,
   stated,
   subject,
@@ -47,7 +47,7 @@ function toTopicGroups({
   documents: ExtractionDocument[];
   stated: ReadonlySet<string>;
   subject: ExtractionSubject;
-}): { topicGroups?: TopicGroup[] } {
+}): { topicGroups?: TopicGroup[]; topics: string[] } {
   const headings = subject.topicHeadings ?? [];
 
   const named = new Set(
@@ -57,14 +57,14 @@ function toTopicGroups({
     }),
   );
 
-  const groups = groupTopicsByHeading({
+  const { groups, topics } = groupTopicsByHeading({
     headings: headings
       .filter((heading) => named.has(heading.name))
       .map((heading) => ({ ...heading, firstTopic: toTopic(heading.firstTopic) })),
     topics: subject.topics.map((topic) => ({ kept: stated.has(topic), text: toTopic(topic) })),
   });
 
-  return groups.length > 0 ? { topicGroups: groups } : {};
+  return { topics, ...(groups.length > 0 && { topicGroups: groups }) };
 }
 
 export function toSubjectTopics({
@@ -79,11 +79,10 @@ export function toSubjectTopics({
     subject: keepStatedSentences({ documents, subject }),
   });
 
-  const stated = findStatedTopics({ documents, subject: read });
+  const stated = new Set(findStatedTopics({ documents, subject: read }));
 
   return {
-    topics: [...new Set(stated.map((topic) => toTopic(topic)))],
     ...toMatrix({ documents, subject: read }),
-    ...toTopicGroups({ documents, stated: new Set(stated), subject: read }),
+    ...toGroupedTopics({ documents, stated, subject: read }),
   };
 }

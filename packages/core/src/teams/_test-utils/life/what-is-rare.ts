@@ -2,6 +2,8 @@ import { type Script } from "./live";
 import { type Step } from "./make-life";
 
 const COST = 20;
+/** More than half of what a company may use before its first bill is paid. */
+const DEAR = 3000;
 const MONTH = 31;
 const MORNING = 600;
 
@@ -28,19 +30,20 @@ const THREE_FAIL = [1, 2, 3].flatMap((index) => [
   end(`m${index}`, false),
 ]);
 
-/** What comes of one random life in fifty, so a few of them always show it. */
-export const WHAT_IS_RARE: Script = {
+const bring = (isLate: boolean): Step => ({
+  by: "Ada",
+  isLate,
+  left: [],
+  list: "L1",
+  moved: [],
+  people: [{ email: true, first: null, name: "Cy Qaa" }],
+  what: "bring a list",
+});
+
+const PAYS: Script = {
   since: "2027-05-03",
   steps: [
-    {
-      by: "Ada",
-      isLate: false,
-      left: [],
-      list: "L1",
-      moved: [],
-      people: [{ email: true, first: null, name: "Cy Qaa" }],
-      what: "bring a list",
-    },
+    bring(false),
     { isHeard: true, what: "add a card" },
     { what: "cancel the card" },
     { what: "keep the card" },
@@ -78,3 +81,33 @@ export const WHAT_IS_RARE: Script = {
   ],
   timeZone: "America/New_York",
 };
+
+const NEVER_PAID: Script = {
+  since: "2027-05-03",
+  steps: [
+    bring(true),
+    { isTwice: false, what: "our jobs run" },
+    { what: "pay in vain" },
+    { isHeard: true, what: "add a card" },
+    make("m1", "one", "lesson"),
+    make("m2", "other", "lesson"),
+    {
+      isMade: true,
+      isTwice: false,
+      late: null,
+      names: ["m1", "m2"],
+      what: "it's there or it fails",
+    },
+    { cents: DEAR, name: "m3", what: "use AI" },
+    { cents: DEAR, name: "m4", what: "use AI" },
+    make("m5", "one", "lesson"),
+    { days: MONTH + 2, jobs: "cut", minute: MORNING + 10, what: "wait" },
+  ],
+  timeZone: "America/New_York",
+};
+
+/** What comes of one random life in twenty or fewer, so each run has it without living until one does. */
+export const WHAT_IS_RARE = [
+  { name: "once it pays", script: PAYS },
+  { name: "before its first bill is paid", script: NEVER_PAID },
+];

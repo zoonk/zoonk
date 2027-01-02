@@ -36,28 +36,32 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: core and api 1 of 3
+          # `balancedSequencer` spreads Core's and the API's files by how long each takes, so these end
+          # together. Each also spends time setting up. `pnpm test:seconds` times the files again.
+          - part: core and api 1 of 6
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=1/3 --exclude '**/a-company-at-random*.test.ts' --exclude '**/every-change.test.ts'"
-          - part: core and api 2 of 3
+            args: "-- --shard=1/6"
+          - part: core and api 2 of 6
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=2/3 --exclude '**/a-company-at-random*.test.ts' --exclude '**/every-change.test.ts'"
-          - part: core and api 3 of 3
+            args: "-- --shard=2/6"
+          - part: core and api 3 of 6
             task: test
             filter: "--filter=@zoonk/core --filter=api"
-            args: "-- --shard=3/3 --exclude '**/a-company-at-random*.test.ts' --exclude '**/every-change.test.ts'"
-          # Three files that take longer than the rest of a shard, and a shard gets all three.
-          - part: companies at random
+            args: "-- --shard=3/6"
+          - part: core and api 4 of 6
             task: test
-            filter: "--filter=@zoonk/core"
-            args: "-- a-company-at-random"
-          # One file that takes most of a shard's time limit alone.
-          - part: every change of a plan
+            filter: "--filter=@zoonk/core --filter=api"
+            args: "-- --shard=4/6"
+          - part: core and api 5 of 6
             task: test
-            filter: "--filter=@zoonk/core"
-            args: "-- every-change"
+            filter: "--filter=@zoonk/core --filter=api"
+            args: "-- --shard=5/6"
+          - part: core and api 6 of 6
+            task: test
+            filter: "--filter=@zoonk/core --filter=api"
+            args: "-- --shard=6/6"
           - part: player 1 of 2
             task: test
             filter: "--filter=@zoonk/player"

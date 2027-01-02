@@ -2,6 +2,7 @@ import { beforeEach, describe, it, vi } from "vitest";
 import { answerBilling } from "../../brands/billing/answer-billing";
 import { billingAskSchema } from "../../brands/billing/billing-ask";
 import { asStaff } from "../_test-utils/as-staff";
+import { watched } from "../_test-utils/check-plan";
 import { listPlanCases, listSomePlanCases, namePlanCase } from "../_test-utils/plan-cases";
 import { expectPlanCase } from "../_test-utils/walk-every-plan";
 
@@ -22,6 +23,20 @@ vi.mock("../../staff/_utils/staff-session", () => ({ getStaffSessionUser: vi.fn(
 vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready", userId: STAFF })),
 }));
+
+/**
+ * Our team's list reads every company there is, and this asks for it after each step. Other files' companies are in the
+ * same database, so it would take longer with each of them.
+ */
+vi.mock(import("../staff/teams-customers-db"), async (load) => {
+  const { readCompanies, ...others } = await load();
+
+  return {
+    ...others,
+    readCompanies: async (client) =>
+      (await readCompanies(client)).filter(({ organizationId }) => organizationId === watched.id),
+  };
+});
 
 const STAFF = "01a2a55d-0000-7000-8000-000000000001";
 const CASE_MS = 60_000;

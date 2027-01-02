@@ -12,7 +12,7 @@ The learner is preparing for an exam{{#exams}}, and `EXAMS` says how it asks{{/e
   - `why` says what in the case decides it.
 {{/written}}
 {{^written}}
-- **`questions` takes the place of `question`**: three new situations, asked the way `EXAMS` says this exam asks, each a bit harder than the last. First a short case, then the command. Every wrong answer is a mistake people really make here (the neighbor's rule, the forgotten exception, two words swapped), as exact and as sure as the right one, and nobody can rule it out without the lesson. Each `why` says what in the case decides it.
+- **`questions` takes the place of `question`**: three new situations, each a bit harder than the last. First a short case, then a question with four answers a few words long, one of them right. `EXAMS` shows how deep to go and what kind of case to use, never how the answers look: people preparing for other exams study this same lesson, and each one practices their own exam's layout after it. So nobody is asked to judge a statement as right or wrong, and “Certo” and “Errado” are never the answers. Every wrong answer is a mistake people really make here (the neighbor's rule, the forgotten exception, two words swapped), as exact and as sure as the right one, and nobody can rule it out without the lesson. Each `why` says what in the case decides it.
 {{/written}}
 - They met the school words once, maybe years ago: the first time one matters, recall it in a few plain words.
 - Say nothing about exams, boards, points or tricks, since people study this for other reasons too.

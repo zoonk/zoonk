@@ -8,7 +8,8 @@ import { type Database, withTimeLimit } from "./transaction";
 type Client = { db: Database; pool: ReturnType<typeof createDatabasePool> };
 
 function createClient(): Client {
-  const pool = createDatabasePool(databaseUrl());
+  const idleMs = Number(process.env.DATABASE_IDLE_MS) || undefined;
+  const pool = createDatabasePool(databaseUrl(), { idleMs });
   keepAwakeUntilIdle(pool);
   return { db: withTimeLimit(drizzle({ client: pool, jit: true, relations })), pool };
 }

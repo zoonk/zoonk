@@ -45,12 +45,19 @@ function withRunApps(environment: TestEnvironment): TestEnvironment {
   };
 }
 
+/**
+ * Production closes an idle connection within milliseconds. A test that pauses for longer would open another for its
+ * next query, and Postgres plans every query of a new one from nothing.
+ */
+const IDLE_MS = 1000;
+
 /** Overrides a development URL in the shell, so migrations, Vitest, Playwright and E2E share one. */
 export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
   const directory = resolve(import.meta.dirname, "..");
   const url = getLocalDatabaseUrl(mode);
 
   const defaults = {
+    DATABASE_IDLE_MS: String(IDLE_MS),
     DATABASE_URL: url,
     DATABASE_URL_UNPOOLED: url,
     MAIN_APP_URL: NO_APP_URL,
