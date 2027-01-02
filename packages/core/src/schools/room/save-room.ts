@@ -7,6 +7,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
 import { holdTest } from "../tests/hold-test";
+import { MOST_WITH_CARDS } from "../tests/test-rules";
 import { answerQuestions } from "../work/answer-questions";
 import {
   type AssignmentContent,
@@ -20,7 +21,6 @@ import { type RoomSet, listAsked, openRoomSet } from "./room-set";
 import { listWhoAnswers } from "./who-answers";
 
 const MOST_STUDENTS = 200;
-const MOST_QUESTIONS = 16;
 /** Longer than any set we seal. */
 const MOST_SEALED = 200_000;
 
@@ -51,7 +51,7 @@ const saveRoomInput = z.strictObject({
       }),
     )
     .min(1)
-    .max(MOST_QUESTIONS),
+    .max(MOST_WITH_CARDS),
   /** Who asked, as the phone was told when it opened. It can change hands before it sends. */
   by: uuidSchema(),
   classSubjectId: uuidSchema(),

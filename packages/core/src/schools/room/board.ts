@@ -15,6 +15,7 @@ import { type ClassGoal, classGoalSchema, readClassGoal } from "../goal/class-go
 import { type SharedPlan } from "../library/library-contract";
 import { getSharedPlan } from "../library/shared-items";
 import { hasLessons } from "../plans/school-plan";
+import { MOST_WITH_CARDS } from "../tests/test-rules";
 import { toJson } from "../work/to-json";
 import { loadBoardLesson, readClassForLesson } from "./board-lesson";
 import { boardStepSchema, readBoardStep } from "./board-step";
@@ -25,7 +26,6 @@ import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./roo
 /** A teacher who forgets it leaves nothing on the wall for the next class. */
 const SHOWN_FOR_MS = MS_PER_HOUR;
 const MOST_IN_A_ROOM = 200;
-const MOST_QUESTIONS = 16;
 const MOST_SCREENS = 200;
 /** As many as the last question of a lesson has things to put in their place, with room to spare. */
 const MOST_BEATS = 12;
@@ -82,9 +82,9 @@ export type RoomBoard = z.infer<typeof boardSchema>;
 
 const shownSchema = z.discriminatedUnion("kind", [
   z.strictObject({
-    at: z.int().min(0).max(MOST_QUESTIONS),
+    at: z.int().min(0).max(MOST_WITH_CARDS),
     kind: z.literal("question"),
-    length: z.int().min(1).max(MOST_QUESTIONS),
+    length: z.int().min(1).max(MOST_WITH_CARDS),
     questionId: uuidSchema(),
     race: raceSchema.nullable(),
     sealed: z.string().max(MOST_SEALED),
