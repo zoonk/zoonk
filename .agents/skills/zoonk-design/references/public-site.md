@@ -36,7 +36,7 @@ The message marks one line in `<em>`: the second, or the first in a language tha
 
 ## Shared parts
 
-- **The small sites (brands, schools) share one frame** in `packages/ui/src/components`: `SiteMenuBar`, `SitePageFrame`, `SiteLegalLine`, `SiteAnswers`, `SitePrices` and `SiteNotFound`. Each site passes its own words, links and pages, so a third one starts from these.
+- **The small sites (brands, schools, teams) share one frame** in `packages/ui/src/components`: `SiteFrame`, `SiteMenu`, `SiteFoot`, `SiteAnswers`, `SitePricesField` and `SiteNotFound`. Each site passes its own words, links and pages, so the next one starts from these.
 - One header and footer on every public page, with every language in the footer. No email address on a public page: "Ask us" and "Write to us" open Help's form.
 - The header has four words: Solutions, Features, Pricing and Download. The phone's menu opens on the same four, its lists closed. Courses and Brands are chips under the Solutions menu's posters (`getSolutionsMenuPages`), and so is the next page a visitor may look for, never a fifth word.
 - The way to the apps is `/download`: the stores' own badges (`StoreBadges`), never redrawn or tilted, Apple's first, only the phone's own store on a phone, and a code to scan on a computer. Everything else that offers the app (the footer, the account menu, Settings, search) reads "Get the app" and opens it, except the header's "Download".
