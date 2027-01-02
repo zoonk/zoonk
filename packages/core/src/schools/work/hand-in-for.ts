@@ -24,7 +24,7 @@ const inAssignment = z.strictObject({ assignmentId: uuidSchema() });
  * Another photo joins the same try.
  */
 export const handInFor = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   /** `ending` for a photo `storeWorkFileFor` is about to store. Null when there's only the paper. */
   input: inAssignment.extend({

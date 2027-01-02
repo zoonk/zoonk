@@ -13,7 +13,7 @@ import { NO_READING } from "./reading-place";
  * or that's how they like it. It's done, with no number.
  */
 export const heardInPerson = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), enrollmentId: uuidSchema() }),
   name: "heardInPerson",

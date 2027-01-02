@@ -18,7 +18,7 @@ export function hasDueDay({
 
 /** More days for what a class already has, fewer, or any day. What students handed in stays as it is. */
 export const changeDueDay = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({ assignmentId: uuidSchema(), dueOn: z.iso.date().nullable() }),
   name: "changeDueDay",

@@ -272,7 +272,7 @@ function toFields(decision: WorkDecision | null, reply: string | null) {
 
 /** A teacher has read a try: it's done, or they'd like another one. `unchecked` puts it back. */
 export const checkWork = defineSchoolChange({
-  alsoChanges: ["learning"],
+  alsoChanges: ["learning", "marks"],
   area: "work",
   input: z.strictObject({
     /** For a text, what the teacher made of each point, whoever suggested it. */
