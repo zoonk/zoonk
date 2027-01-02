@@ -1,6 +1,7 @@
 package com.zoonk.schools.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -21,17 +23,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.ListRowChevron
 import com.zoonk.android.ui.components.ProgressMark
@@ -67,6 +71,8 @@ fun SchoolCover(
     kind: PictureKind,
     modifier: Modifier = Modifier,
     line: String? = null,
+    /** What the line says, opened by it. */
+    onLine: (() -> Unit)? = null,
     picture: LessonIcon? = null,
     ground: CoverGround = CoverGround.Next,
     art: (@Composable (Dp) -> Unit)? = null,
@@ -104,12 +110,15 @@ fun SchoolCover(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!line.isNullOrBlank()) {
+                val style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium
+                if (!line.isNullOrBlank() && onLine != null) {
+                    OpenLine(line, style = style, onClick = onLine)
+                } else if (!line.isNullOrBlank()) {
                     Text(
                         line,
                         Modifier.padding(top = if (wide) 8.dp else 4.dp, end = 8.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                        style = style,
                     )
                 }
                 chip?.invoke()
@@ -127,6 +136,23 @@ fun SchoolCover(
                 note()
             }
         }
+    }
+}
+
+/** A quiet line that opens what it says, such as "3 questions ›". */
+@Composable
+fun OpenLine(
+    words: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(words, Modifier.weight(1f, fill = false), color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+        ListRowChevron()
     }
 }
 
@@ -173,10 +199,7 @@ fun Pager(
     onClick: () -> Unit,
 ) {
     if (of < 2) return
-    TextButton(onClick, edge = ButtonEdge.End) {
-        Text(stringResource(R.string.school_attendance_here, current, of), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        ListRowChevron()
-    }
+    OpenLine(stringResource(R.string.school_attendance_here, current, of), onClick = onClick)
 }
 
 @Composable

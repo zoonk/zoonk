@@ -22,6 +22,7 @@ import com.zoonk.schools.student.buddy.PickBuddyCard
 import com.zoonk.schools.student.buddy.ownBuddy
 import com.zoonk.schools.student.language.LanguageCover
 import com.zoonk.schools.student.work.ItemDoor
+import com.zoonk.schools.student.work.PathDots
 import com.zoonk.schools.student.work.Picture
 import com.zoonk.schools.student.work.StartButton
 import com.zoonk.schools.student.work.rememberItemOpener
@@ -98,6 +99,11 @@ internal fun ColumnScope.DayNow(
     val checked = stringResource(R.string.school_today_from_teacher)
     val workLine: @Composable (DayItem) -> String? = { item ->
         when {
+            // A path has no day. Its card says what comes next on it.
+            item.path != null -> {
+                stringResource(if (item.kind == AssignmentKind.PRACTICE) R.string.school_path_practice else R.string.school_path_lesson)
+            }
+
             item.kind == AssignmentKind.TEST -> {
                 testDay(item)
             }
@@ -150,6 +156,7 @@ internal fun ColumnScope.DayNow(
                 PictureKind.Lesson,
                 line = factsLine(if (overview != null) first.subject.name.readName(locale.language, languages) else null, workLine(first)),
                 art = { first.Picture(it, languages) },
+                chip = first.path?.let { { PathDots(it) } },
             ) { StartButton(first, opener, Modifier.fillMaxWidth()) }
         }
 

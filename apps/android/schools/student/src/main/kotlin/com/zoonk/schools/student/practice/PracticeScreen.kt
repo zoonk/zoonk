@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.rememberAnswerCues
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.PreloadPictures
@@ -45,6 +46,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.schools.R
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.Practice
 import com.zoonk.schools.navigation.PracticePage
@@ -57,6 +59,8 @@ import com.zoonk.schools.student.study.NotRead
 import com.zoonk.schools.student.study.StudyEnd
 import com.zoonk.schools.student.study.StudyLabel
 import com.zoonk.schools.student.study.StudyMenu
+import com.zoonk.schools.student.study.goOn
+import com.zoonk.schools.student.study.page
 import com.zoonk.android.R as ZoonkR
 
 @Composable
@@ -67,6 +71,7 @@ internal fun PracticeScreen(
 ) {
     val model = viewModel { PracticeViewModel(page.assignmentId, app.practices) }
     val state by model.practice.collectShown()
+    val onPath by remember { app.students.nextStop(page.assignmentId) }.collectShown()
     val close: () -> Unit = { navigator.back() }
     val finished = model.finished
     val played = model.played
@@ -83,8 +88,15 @@ internal fun PracticeScreen(
                         StudyLabel(stringResource(ZoonkR.string.practice_try_again), ZoonkR.drawable.ic_replay, isHeard)
                     }
                 }
-                Button(onClick = close, modifier = main) {
-                    StudyLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, isHeard)
+                val next = onPath.value?.next
+                if (next != null) {
+                    Button(onClick = { navigator.goOn(next.page) }, modifier = main) {
+                        StudyLabel(stringResource(R.string.school_study_next), ZoonkR.drawable.ic_arrow_forward, isHeard)
+                    }
+                } else {
+                    Button(onClick = close, modifier = main) {
+                        StudyLabel(stringResource(ZoonkR.string.player_done), ZoonkR.drawable.ic_home, isHeard)
+                    }
                 }
             }
         }

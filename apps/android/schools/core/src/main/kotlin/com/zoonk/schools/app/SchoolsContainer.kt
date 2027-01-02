@@ -51,6 +51,7 @@ import com.zoonk.schools.data.LiveGivenLessonApi
 import com.zoonk.schools.data.LiveHelpApi
 import com.zoonk.schools.data.LiveOwnTestApi
 import com.zoonk.schools.data.LiveOwnWorkApi
+import com.zoonk.schools.data.LivePathsApi
 import com.zoonk.schools.data.LivePracticeApi
 import com.zoonk.schools.data.LiveReadingApi
 import com.zoonk.schools.data.LiveSchoolSessionApi
@@ -60,6 +61,7 @@ import com.zoonk.schools.data.LiveWaysIn
 import com.zoonk.schools.data.NOTHING_SENT
 import com.zoonk.schools.data.OwnTestStore
 import com.zoonk.schools.data.OwnWorkStore
+import com.zoonk.schools.data.PathsStore
 import com.zoonk.schools.data.PracticeStore
 import com.zoonk.schools.data.ReadingStore
 import com.zoonk.schools.data.RollKind
@@ -156,6 +158,7 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
+    val paths = PathsStore(LivePathsApi(api), cache)
     val writing = WritingStore(api, cache)
     val talks = TalksStore(LiveTalksApi(api), cache)
     val family = FamilyStore(LiveFamilyApi(api), cache)

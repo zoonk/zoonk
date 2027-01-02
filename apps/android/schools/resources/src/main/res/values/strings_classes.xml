@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Over the classes someone teaches, when they also see their school's others. -->
     <string name="school_classes_yours">Your classes</string>
     <string name="school_classes_none">You don’t have a class yet</string>
@@ -18,19 +18,16 @@
     <string name="school_class_new_test">New test</string>
     <!-- [button] Asks the whole class questions on a skill some students are missing. -->
     <string name="school_class_practice_together">Practice with the class</string>
+    <!-- Ends a list of a few names, such as “Isaac, Kira and 2 others”. -->
     <plurals name="school_class_more_students">
-        <item quantity="one">%d more</item>
-        <item quantity="other">%d more</item>
+        <item quantity="one">%d other</item>
+        <item quantity="other">%d others</item>
     </plurals>
     <!-- [school-need] A class nobody was put in yet. -->
     <string name="school_class_no_students">No students yet</string>
     <!-- %1$s is a skill a group of students needs help with. -->
     <string name="school_class_stuck">Stuck on: %1$s</string>
     <string name="school_class_they_said">They said</string>
-    <!-- How many of the skills a student met in one subject they know now. -->
-    <string name="school_student_knows" tools:ignore="PluralsCandidate">Knows %1$d of %2$d skills</string>
-    <!-- Before the name of a skill a student doesn't know yet. -->
-    <string name="school_student_still_learning">Still learning:</string>
     <!-- Over how one child has learned to write so far. -->
     <string name="school_student_writing">Writing</string>
     <!-- For TalkBack: a photo of the page a child wrote on. -->
@@ -93,8 +90,6 @@
     <string name="school_class_teach_again">Teach it again</string>
     <!-- On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them. -->
     <string name="school_student_silent">Gets no messages</string>
-    <!-- [button] Opens practice that would help a few students. -->
-    <string name="school_class_practice">Find them practice</string>
     <plurals name="school_class_need_count">
         <item quantity="one">%1$d needs a hand</item>
         <item quantity="other">%1$d need a hand</item>
@@ -105,9 +100,6 @@
     <string name="school_student_work">Work</string>
     <string name="school_student_away">Days away</string>
     <string name="school_student_report">Report card</string>
-    <string name="school_student_learning">Still learning</string>
-    <!-- [button] Opens practice that would help one student. -->
-    <string name="school_student_find">Find practice for %1$s</string>
     <!-- [about-student] Nobody wrote a note about a student yet. -->
     <string name="school_student_no_notes">No notes yet</string>
     <string name="school_student_no_days">No attendance yet</string>
@@ -120,7 +112,6 @@
     <string name="school_student_no_work">No work yet</string>
     <string name="school_student_ask_adult">Ask the office to add an adult</string>
     <string name="school_student_unreached">Nobody at home gets messages</string>
-    <string name="school_student_practice">Give practice</string>
     <string name="school_classes_first">Make your first class</string>
     <string name="school_student_add_adult">Add an adult</string>
     <!-- [button] Opens what there is to print about a class. -->

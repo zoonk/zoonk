@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.schools.api.models.MarkScale
+import com.zoonk.schools.api.models.OpenPathsOutputSubjectsInner
 import com.zoonk.schools.api.models.PaperFacts
 import com.zoonk.schools.api.models.PaperFactsStudentsInner
-import com.zoonk.schools.api.models.PaperFactsSubjectsInner
 import com.zoonk.schools.api.models.PlaceWords
 import com.zoonk.schools.data.isMarked
 
@@ -19,7 +19,7 @@ import com.zoonk.schools.data.isMarked
 fun YearResult(
     paper: PaperFacts,
     scale: MarkScale?,
-    row: @Composable (subject: PaperFactsSubjectsInner, year: Double) -> Unit,
+    row: @Composable (subject: OpenPathsOutputSubjectsInner, year: Double) -> Unit,
 ) {
     val student = paper.students.firstOrNull() ?: return
     val ended = student.outcome?.let(paper.words::nameOf)

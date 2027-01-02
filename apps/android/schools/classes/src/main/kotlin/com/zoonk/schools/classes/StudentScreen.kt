@@ -2,10 +2,7 @@ package com.zoonk.schools.classes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,7 +10,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,16 +26,12 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.questions.ItemLine
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SectionHeader
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
@@ -51,14 +43,17 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
 import com.zoonk.schools.api.models.SchoolAreaAction
-import com.zoonk.schools.api.models.SeeClassOutput
 import com.zoonk.schools.api.models.SeeNotesOutput
 import com.zoonk.schools.api.models.SeeNotesOutputNotesInner
 import com.zoonk.schools.api.models.SeePersonOutput
 import com.zoonk.schools.api.models.SeeStudentDaysOutputDaysInner.State
 import com.zoonk.schools.api.models.SeeStudentFamilyOutputInner
 import com.zoonk.schools.api.models.SeeStudentLearningOutput
+import com.zoonk.schools.api.models.SeeStudentWorkOutput
+import com.zoonk.schools.api.models.StudentSkill
 import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.classes.paths.PathsPage
+import com.zoonk.schools.data.PathsAsked
 import com.zoonk.schools.navigation.NewMessagePage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.navigation.SentMessagePage
@@ -78,10 +73,8 @@ import com.zoonk.schools.ui.PersonFace
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
 import com.zoonk.schools.ui.SchoolCover
-import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.TalkRow
 import com.zoonk.schools.ui.ThingHead
-import com.zoonk.schools.ui.readName
 import com.zoonk.schools.ui.relationName
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.shownName
@@ -146,6 +139,7 @@ internal fun StudentScreen(
                     read.value
                 }
             val learning = if (may.seeLearning && (detail == null || detail == DetailOf.Work)) app.classes.knows(id) else null
+            val work = if (may.seeLearning && (detail == null || detail == DetailOf.Work)) app.paths.work(id) else null
             val days = if (may.seeAttendance && (detail == null || detail == DetailOf.Days)) app.classes.days(id) else null
             val web = rememberOpenSchoolPage()
             val canReach = areas?.get("contacts") == SchoolAreaAction.CHANGE
@@ -211,11 +205,7 @@ internal fun StudentScreen(
                             leading = { MarkIcon(ZoonkR.drawable.ic_error, tint = MaterialTheme.zoonk.warning) },
                         )
                     }
-                    val learned = learning?.collectShown()?.value?.value
-                    val next =
-                        learned?.subjects?.firstOrNull { subject ->
-                            subject.toLearn.isNotEmpty() && group?.subjects.orEmpty().any { it.key == subject.key && it.mayGiveWork }
-                        }
+                    val need = findNeed(learning?.collectShown()?.value?.value, work?.collectShown()?.value?.value)
                     // Whoever can't change it reads it on the family's card, and the cover is what they can do.
                     val isSilent = student.hears?.isEmpty() == true
                     if (isSilent && canReach) {
@@ -233,17 +223,16 @@ internal fun StudentScreen(
                                 ) { web("people/$id/family") }
                             }
                         }
-                    } else if (group != null && next != null) {
-                        val skill = next.toLearn.first()
-                        val subject = group.subjects.first { it.key == next.key && it.mayGiveWork }
+                    } else if (need != null) {
                         SchoolCover(
-                            skill.name,
+                            need.skill.name,
                             PictureKind.Practice,
+                            picture = need.skill.picture,
                             ground = CoverGround.Needed,
-                            line = stringResource(R.string.school_student_learning),
+                            line = stringResource(R.string.school_level_needs_hand),
                         ) {
-                            CoverButton(stringResource(R.string.school_student_find, student.name.short), inBrowser = true) {
-                                web("classes/${group.id}/give?for=$id&skill=${skill.id}&subject=${subject.id}")
+                            CoverButton(stringResource(R.string.school_path_see)) {
+                                navigator.open(PathsPage(PathsAsked(need.classId, need.classSubjectId, listOf(id), need.skill.id)))
                             }
                         }
                     }
@@ -259,7 +248,7 @@ internal fun StudentScreen(
                         if (learning != null || seesWork) {
                             Door(
                                 stringResource(R.string.school_student_work),
-                                PictureKind.Lesson,
+                                PictureKind.TheirWork,
                             ) { navigator.open(StudentDetail(page, DetailOf.Work)) }
                         }
                         if (may.seeAttendance) {
@@ -307,18 +296,23 @@ internal fun StudentScreen(
 
                 DetailOf.Work -> {
                     val road = if (seesWork) app.classes.road(id) else null
-                    val work = learning?.collectShown()?.value?.value
+                    val skills = learning?.collectShown()?.value?.value
+                    val did = work?.collectShown()?.value?.value
                     val writing =
                         road
                             ?.collectShown()
                             ?.value
                             ?.value
                             ?.road
-                    if (work != null) Knows(work, group, id)
+                    if (did != null) StudentPaths(id, did, app, navigator)
+                    if (skills != null) StudentSkills(skills) { navigator.open(SkillPage(id, it.id, it.name)) }
                     if (writing != null) Part(stringResource(R.string.school_student_writing)) { WritingRoad(writing, app) }
-                    val ready = (learning == null || work != null) && (road == null || road.collectShown().value.value != null)
-                    if (ready && work?.subjects.isNullOrEmpty() &&
-                        writing == null
+                    val today = did?.today
+                    if (did != null && today != null && did.done.isNotEmpty()) StudentDone(did.done, today.toJavaLocalDate())
+                    val parts = listOfNotNull(learning, work, road)
+                    val isRead = parts.map { it.collectShown().value.value }.all { it != null }
+                    if (isRead && writing == null && did?.paths.isNullOrEmpty() && did?.done.isNullOrEmpty() &&
+                        skills?.subjects.orEmpty().all { it.skills.isEmpty() }
                     ) {
                         SchoolCover(
                             stringResource(R.string.school_student_no_work),
@@ -337,7 +331,7 @@ internal fun StudentScreen(
                                 },
                         )
                     }
-                    WhatDidNotLoad(listOfNotNull(learning, road))
+                    WhatDidNotLoad(parts)
                 }
 
                 DetailOf.Days -> {
@@ -416,28 +410,10 @@ private fun WhatDidNotLoad(parts: List<Resource<*>>) {
 @Composable
 private fun Part(
     title: String,
-    picture: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (trailing == null) {
-            SectionHeader(title)
-        } else {
-            FlowRow(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    picture?.invoke()
-                    SectionHeader(title, Modifier.padding(end = 12.dp))
-                }
-                trailing()
-            }
-        }
-        content()
-    }
+) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    SectionHeader(title)
+    content()
 }
 
 @Composable
@@ -451,70 +427,24 @@ private fun Detail(
     style = MaterialTheme.zoonkType.data,
 )
 
-/** By subject, how many of the skills they met they know, and the ones they don't know yet by name. */
-@Composable
-private fun Knows(
-    learning: SeeStudentLearningOutput,
-    group: SeeClassOutput?,
-    personId: String,
-) {
-    val web = rememberOpenSchoolPage()
-    val language = currentLocale().language
-    for (subject in learning.subjects) {
-        key(subject.key) {
-            Part(
-                subject.name.readName(language, learning.languages),
-                picture = { SubjectPicture(subject.key, 36.dp, learning.languages) },
-                trailing = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (subject.known == subject.met) DoneMark(Modifier.size(14.dp))
-                        Text(
-                            stringResource(R.string.school_student_knows, subject.known.toInt(), subject.met.toInt()),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
-                },
-            ) {
-                if (subject.toLearn.isNotEmpty()) {
-                    val still = stringResource(R.string.school_student_still_learning)
-                    val taught = group?.subjects?.firstOrNull { it.key == subject.key && it.mayGiveWork }
-                    var expanded by rememberSaveable { mutableStateOf(false) }
-                    val short = !expanded && subject.toLearn.size > 6
-                    DayRows(if (short) subject.toLearn.take(5) else subject.toLearn) { skill ->
-                        ListRow(
-                            onClick =
-                                if (taught == null) {
-                                    null
-                                } else {
-                                    { web("classes/${group.id}/give?for=$personId&skill=${skill.id}&subject=${taught.id}") }
-                                },
-                            headline = {
-                                ItemLine(
-                                    skill.name,
-                                    Modifier.semantics { contentDescription = "$still ${skill.name}" },
-                                    MaterialTheme.typography.bodyLarge,
-                                )
-                            },
-                            leading = { MarkIcon(ZoonkR.drawable.ic_circle_dashed, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                            meta =
-                                if (taught ==
-                                    null
-                                ) {
-                                    null
-                                } else {
-                                    ({ Text(stringResource(R.string.school_student_practice), style = MaterialTheme.typography.bodySmall) })
-                                },
-                        )
-                    }
-                    if (short) {
-                        TextButton({ expanded = true }, edge = ButtonEdge.Start) {
-                            Text(stringResource(R.string.school_look_more, subject.toLearn.size - 5))
-                        }
-                    }
-                }
-            }
-        }
+/** One skill a student needs a hand with, where whoever is reading may give them a path for it. */
+private class Need(
+    val classId: String,
+    val classSubjectId: String,
+    val skill: StudentSkill,
+)
+
+/** What they need a hand with first in a subject whoever is reading gives work in, with no path open there. */
+private fun findNeed(
+    learning: SeeStudentLearningOutput?,
+    work: SeeStudentWorkOutput?,
+): Need? {
+    val classId = work?.classId ?: return null
+    val open = work.paths.filterNot { it.isFinished }.map { it.classSubjectId }
+    return learning?.subjects.orEmpty().firstNotNullOfOrNull { subject ->
+        val first = subject.skills.firstOrNull()?.takeIf { it.level == StudentSkill.Level.NEEDS_HAND }
+        val id = subject.classSubjectId
+        if (first != null && id != null && subject.mayGive && id !in open) Need(classId, id, first) else null
     }
 }
 
