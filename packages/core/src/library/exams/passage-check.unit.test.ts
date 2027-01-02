@@ -102,6 +102,40 @@ describe(findQuotedEntries, () => {
     ]);
   });
 
+  it("reads a row whose quote leaves out a long cell, as the SAT's guide lists each domain's skills", () => {
+    const claim =
+      "Measures the ability to apply quantitative reasoning about ratios, rates and units";
+
+    const skills =
+      "Ratios, rates, proportional relationships, and units; Percentages; 1-variable data: distributions and measures of center and spread; 2-variable data: models and scatterplots; Probability and conditional probability; Inference from sample statistics and margin of error; Evaluating statistical claims: observational studies and experiments";
+
+    const text = `| Problem-Solving and Data Analysis | ${claim} | ${skills} | 5–7 questions |`;
+
+    const read = (passage: string) =>
+      findQuotedEntries({ names: ["Problem-Solving and Data Analysis"], passage, text });
+
+    const row = [
+      {
+        entry: expect.stringMatching(/experiments \| 5-7 questions$/u),
+        name: "Problem-Solving and Data Analysis",
+      },
+    ];
+
+    expect(read(`Problem-Solving and Data Analysis | ${claim} | 5–7 questions`)).toStrictEqual(row);
+    expect(read("Problem-Solving and Data Analysis … 5–7 questions")).toStrictEqual(row);
+  });
+
+  it("doesn't join rows a nested table puts on one line", () => {
+    const skills =
+      "equations, systems, inequalities, functions, graphs, models, rates, ratios, units";
+
+    const text = `| Algebra | ${skills} | 20% |  | Algebra | ${skills} | 80% |`;
+
+    expect(findQuotedEntries({ names, passage: "Algebra | 80%", text })).toStrictEqual([
+      { entry: `algebra | ${skills} | 80`, name: "Algebra" },
+    ]);
+  });
+
   it("reads only the quoted occurrence of a heading on a long line", () => {
     const text = `${"Algebra 20% | ".repeat(150)}${"1,".repeat(30)} Algebra 80%`;
 

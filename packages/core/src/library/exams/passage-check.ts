@@ -162,22 +162,39 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   }));
 }
 
-/** An ellipsis can stand for a description cell, such as a list of the skills a domain tests. */
 const MAX_SKIPPED_WORDS = 8;
 const MAX_ELLIPSIS_WORDS = 32;
 const MAX_EXTRA_CHARACTERS = 240;
 
-type WordAt = Span & { word: string };
+/**
+ * Cells a quote may leave out between two it keeps, such as a domain's description and the skills it
+ * tests, which can run to dozens of words. Few, since a nested table puts many rows on one line.
+ */
+const MAX_SKIPPED_CELLS = 2;
+const MAX_SKIPPED_CELL_CHARACTERS = 1000;
+
+/** `bars` counts the cell borders ("|") before the word. */
+type WordAt = Span & { bars: number; word: string };
 
 function toWordsAt(text: string): WordAt[] {
-  return [...text.matchAll(WORD_PATTERN)].map((match) => ({
-    end: match.index + match[0].length,
-    start: match.index,
-    word: match[0],
-  }));
+  const words: WordAt[] = [];
+  let bars = 0;
+  let last = 0;
+
+  for (const match of text.matchAll(WORD_PATTERN)) {
+    const end = match.index + match[0].length;
+    bars += text.slice(last, match.index).split("|").length - 1;
+    words.push({ bars, end, start: match.index, word: match[0] });
+    last = end;
+  }
+
+  return words;
 }
 
-/** Only adjacent words may wrap. Omitted cells must sit on the line of the words around them. */
+/**
+ * Only adjacent words may wrap. What a quote leaves out sits on the line of the words around it: a
+ * few words, or whole cells of a table row.
+ */
 function findPassageSpans({ page, passage }: { page: string; passage: string }): Span[] {
   const quote = joinHyphenatedWords(passage);
   const words = toWordsAt(quote);
@@ -195,6 +212,9 @@ function findPassageSpans({ page, passage }: { page: string; passage: string }):
       : MAX_SKIPPED_WORDS,
   );
 
+  const startsCell = (index: number) =>
+    (pageWords[index]?.bars ?? 0) > (pageWords[index - 1]?.bars ?? 0);
+
   function matchFrom({ first, from }: { first: WordAt; from: number }): Span[] {
     if (first.word !== words[0]?.word) {
       return [];
@@ -202,21 +222,37 @@ function findPassageSpans({ page, passage }: { page: string; passage: string }):
 
     let matched = 0;
     let last = from;
+    let cellCharacters = 0;
 
     for (let index = from; index < pageWords.length; index += 1) {
       const at = pageWords[index];
       const previous = pageWords[last];
-      const skipped = index - last - 1;
 
-      if (!at || !previous || at.end - first.start > maxLength || skipped > (gaps[matched] ?? 0)) {
+      if (!at || !previous) {
         return [];
       }
 
-      if (at.word === words[matched]?.word) {
+      const gapCharacters = at.start - previous.end;
+
+      const isNear =
+        index - last - 1 <= (gaps[matched] ?? 0) &&
+        at.end - first.start - cellCharacters <= maxLength;
+
+      const canSkipCells =
+        startsCell(last + 1) &&
+        at.bars - previous.bars <= MAX_SKIPPED_CELLS + 1 &&
+        gapCharacters <= MAX_SKIPPED_CELL_CHARACTERS;
+
+      if (!isNear && !canSkipCells) {
+        return [];
+      }
+
+      if (at.word === words[matched]?.word && (isNear || startsCell(index))) {
         if (index - last > 1 && page.slice(previous.end, at.start).includes("\n")) {
           return [];
         }
 
+        cellCharacters += isNear ? 0 : gapCharacters;
         matched += 1;
         last = index;
 
