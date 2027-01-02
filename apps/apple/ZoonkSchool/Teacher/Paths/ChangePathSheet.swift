@@ -76,7 +76,7 @@ struct ChangePathSheet: View {
       if path.stops.count < ProposedPath.mostStops { additions(to: path, read) }
     }
     .loads(read, work, refreshable: false)
-    .onChange(of: now == nil) { _, isGone in if isGone, work.value != nil { dismiss() } }
+    .onChange(of: work.value != nil && now == nil) { _, isGone in if isGone { dismiss() } }
     .onDisappear { change.leave() }
   }
 
