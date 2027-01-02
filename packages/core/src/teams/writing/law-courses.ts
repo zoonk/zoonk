@@ -89,6 +89,7 @@ export async function holdLawCourses(
   tx: TransactionClient,
   { organizationId, trainingIds }: { organizationId: string; trainingIds: readonly string[] },
 ): Promise<{
+  cardIds: string[];
   courseOf: ReadonlyMap<string, LawCourse | null>;
   languages: readonly string[];
   ourId: string;
@@ -119,6 +120,7 @@ export async function holdLawCourses(
   const byCard = new Map(courses.map((course) => [course.cardId, course]));
 
   return {
+    cardIds,
     courseOf: new Map(
       [...cardOf].map(([trainingId, cardId]) => [trainingId, byCard.get(cardId) ?? null]),
     ),

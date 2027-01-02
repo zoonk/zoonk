@@ -6,11 +6,12 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "@zoonk/core/library/generation/content-analytics";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import { type PlacementBatch } from "@zoonk/core/library/items/write-skill-items";
 import { settle } from "../_shared/workflow-report";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { writeRequestedDrawings } from "./item-drawings";
-import { readItemGuideline } from "./read-item-guideline";
+import { readItemSources } from "./read-item-sources";
 import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
 import { checkItemKeysStep } from "./steps/item-keys-step";
 import {
@@ -74,7 +75,7 @@ async function addRequestedDrawings({
   written,
 }: {
   batch: PlacementBatch & { wait: CallWait };
-  sources: string | null;
+  sources: ItemSources;
   written: WrittenBatch;
 }): Promise<WrittenBatch> {
   const { quickFormat, skills, ...context } = batch;
@@ -120,8 +121,7 @@ async function preparePlacementBatch(
 ): Promise<string[]> {
   const { analytics, quickFormat, skills, wait, workflowRunId } = batch;
   const [first] = skills;
-  const guideline = await readItemGuideline({ analytics, skills, wait, workflowRunId });
-  const sources = guideline?.sources ?? null;
+  const sources = await readItemSources({ analytics, skills, wait, workflowRunId });
   const batchWritten = await writePlacementBatchStep({ ...batch, sources });
 
   if (!first || !batchWritten) {
@@ -140,7 +140,7 @@ async function preparePlacementBatch(
 
   const selectAll = taps.filter(({ item }) => item.format === "multipleChoice");
 
-  const check = { language: first.language, optionLanguage: first.targetLanguage, wait };
+  const check = { language: first.language, optionLanguage: first.targetLanguage, sources, wait };
   const checkAnalytics = toContentAnalytics({ analytics, scope: first, workflowRunId });
 
   const checkKeys = (
@@ -178,7 +178,7 @@ async function preparePlacementBatch(
     provenance: written.provenance,
     quickFormat,
     skills,
-    source: guideline?.source,
+    source: sources.source,
     workflowRunId,
   });
 }

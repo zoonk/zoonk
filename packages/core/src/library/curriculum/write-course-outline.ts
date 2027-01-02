@@ -23,6 +23,7 @@ import {
   findEarlyOutlineChapter,
   relabelOutlineRun,
 } from "./early-outline-chapter";
+import { loadOutlineLaws } from "./outline-laws";
 import { replanGoalsWaitingOnSkills } from "./replan-waiting-goals";
 import {
   type OutlineChapter,
@@ -106,6 +107,7 @@ export async function writeOutlineBand({
 
   const { data, provenance } = await generateCourseOutline({
     ...toOutlineParams(input),
+    laws: await loadOutlineLaws(input.lawSourceIds ?? []),
     serviceTier,
   });
 
@@ -152,6 +154,7 @@ async function streamWaitedBand({
   const outline = await streamCourseOutline({
     ...toOutlineParams(input),
     isEarlyChapter: (chapter) => chapter.skillKeys.includes(waitedKey),
+    laws: await loadOutlineLaws(input.lawSourceIds ?? []),
     saveEarlyChapter: async ({ before, chapter, provenance }) => {
       const kept = pickChapters({ outline: { chapters: before, uncoveredSkillKeys: [] }, plan });
       const position = plan.nextPosition + kept.length;

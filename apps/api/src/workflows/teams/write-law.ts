@@ -39,7 +39,7 @@ export async function writeLaw(job: Extract<TeamsJob, { job: "writeLaw" }>): Pro
   try {
     await writeWhole(next);
   } finally {
-    await deliverCourseContent(settleLawsAfterStep(next.courseId));
+    await deliverCourseContent(settleLawsAfterStep(next.requestId));
     await writeLaw(job);
   }
 }

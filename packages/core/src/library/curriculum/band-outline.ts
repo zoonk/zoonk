@@ -37,6 +37,23 @@ export function pickChapters({ outline, plan }: { outline: CourseOutline; plan: 
   return selectOutlineChapters({ chapters: outline.chapters, plan });
 }
 
+/**
+ * The skills whose laws an outline reads first: a notice names rules by their parts alone, so an
+ * exam's skill can be "Seção VIII" with nothing that says what it's about.
+ */
+export function listLawSkills({
+  plan,
+  scope,
+}: {
+  plan: BandPlan;
+  scope: CurriculumScope;
+}): GoalSkillRef[] {
+  const readsLaws =
+    Boolean(scope.exams?.length) && !scope.targetLanguage && !plan.material && !plan.product;
+
+  return readsLaws ? [...plan.skills, ...plan.extensions.map(({ skill }) => skill)] : [];
+}
+
 /** The band chapter each skill no band chapter teaches gets its chapter after, if the band has one. */
 export type BandAnchors = Record<string, string | null>;
 
@@ -101,6 +118,8 @@ export function toChapterMoves({
 export type BandInput = Pick<CourseOutlineNeed, "skillAreas"> & {
   analytics?: ContentAnalytics;
   courseId: string;
+  /** The stored texts of the laws its skills name. */
+  lawSourceIds?: readonly string[];
   plan: BandPlan;
   scope: CurriculumScope;
   workflowRunId: string;

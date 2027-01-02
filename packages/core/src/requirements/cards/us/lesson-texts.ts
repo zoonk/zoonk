@@ -212,7 +212,7 @@ export const CA_VIOLENCE_DRAFTS: OfficialText = {
   articles: { "drafts of 2026": "Please submit your comments by August 17, 2026" },
   id: "ca-violence-drafts",
   name: "Cal/OSHA’s drafts of the new rule",
-  readOn: "2026-12-24",
+  readOn: "2027-01-02",
   title: "Cal/OSHA: Workplace Violence Prevention in General Industry, new section 3343",
   url: "https://www.dir.ca.gov/dosh/doshreg/Workplace-Violence-in-General-Industry/",
 };

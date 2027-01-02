@@ -36,6 +36,10 @@ export type SolveItemsParams = {
   select?: OptionSelect;
   /** What every item is about: a passage, a case, a chart's data, a recording's script or a law's articles. */
   stimulus?: string | null;
+  /** Excerpts of the laws and guidelines the items were written from, which learners don't see. */
+  officialText?: string | null;
+  /** Names of the laws the items rest on whose text couldn't be read. */
+  unreadLaws?: readonly string[];
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -113,16 +117,28 @@ function toSolution({
   return { format: "multipleChoice", picks, work };
 }
 
+function formatLaws({
+  officialText,
+  unreadLaws = [],
+}: Pick<SolveItemsParams, "officialText" | "unreadLaws">): Record<string, string> {
+  return {
+    ...(officialText ? { OFFICIAL_TEXT: officialText } : {}),
+    ...(unreadLaws.length > 0 ? { UNREAD_LAWS: unreadLaws.join(" | ") } : {}),
+  };
+}
+
 /** Solves the items without their keys. Each solution is in its item's place, and null when the model skipped it. */
 export async function solveItems(params: SolveItemsParams) {
   const {
     analytics,
     items,
     model = defaultModel,
+    officialText,
     reasoning = defaultReasoning,
     select = 1,
     serviceTier,
     stimulus,
+    unreadLaws = [],
     useFallback = true,
   } = params;
 
@@ -134,8 +150,10 @@ export async function solveItems(params: SolveItemsParams) {
     variants: {
       both: multipleChoice && trueFalse,
       multipleChoice,
+      officialText: Boolean(officialText),
       source: Boolean(stimulus),
       trueFalse,
+      unreadLaws: unreadLaws.length > 0,
     },
   });
 
@@ -143,6 +161,7 @@ export async function solveItems(params: SolveItemsParams) {
 
   const userPrompt = formatUntrustedInput({
     ...(stimulus ? { SOURCE: stimulus } : {}),
+    ...formatLaws({ officialText, unreadLaws }),
     QUESTIONS: JSON.stringify(questions, null, 1),
   });
 
@@ -183,9 +202,10 @@ const testSolutions = z.object({
 
 export async function solveTestTasks({
   analytics,
+  officialText,
   questions,
-}: {
-  analytics?: AiGenerationContext;
+  unreadLaws = [],
+}: Pick<SolveItemsParams, "analytics" | "officialText" | "unreadLaws"> & {
   questions: readonly ({ question: string } & (
     | { format: "typed" | "numeric"; context: string | null }
     | { format: "order"; steps: string[] }
@@ -200,10 +220,14 @@ export async function solveTestTasks({
     reasoning: defaultReasoning,
     schema: testSolutions,
     serviceTier: undefined,
-    systemPrompt: testTaskPrompt,
+    systemPrompt: selectPromptVariants({
+      template: testTaskPrompt,
+      variants: { officialText: Boolean(officialText), unreadLaws: unreadLaws.length > 0 },
+    }),
     task: "solve-items",
     useFallback: true,
     userPrompt: formatUntrustedInput({
+      ...formatLaws({ officialText, unreadLaws }),
       QUESTIONS: JSON.stringify(
         questions.map((question, index) => ({ ...question, item: index + 1 })),
       ),

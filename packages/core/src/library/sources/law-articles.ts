@@ -1,6 +1,6 @@
 const LINE_START = String.raw`(?:^|[\n\f])[^\S\n\f]*`;
 const ORDINAL = String.raw`(?:\.?[º°ª]|o\b|er\b)?`;
-const CJK_NUMERALS = "〇零一二三四五六七八九十百千";
+export const CJK_NUMERALS = "〇零一二三四五六七八九十百千";
 const CJK_SUFFIX = String.raw`[の之][\d${CJK_NUMERALS}]+`;
 /**
  * "4-A", "4a", "2000e-1", "12 bis" and "32の二": one rule for headings and hints, so the two read
@@ -26,7 +26,7 @@ const ARTICLE_NUMBER = new RegExp(
 );
 
 /** Fewer articles than this aren't a law's text, which then keeps its ordinary pages. */
-const MIN_LAW_ARTICLES = 3;
+export const MIN_LAW_ARTICLES = 3;
 
 const MAX_PIECE_CHARACTERS = 3000;
 
@@ -123,8 +123,12 @@ function toDocumentParts(headings: readonly Heading[]): number[] {
   }, []);
 }
 
+/** A law laid out in a table's cell, as São Paulo's state site does, keeps its line breaks as tags. */
+const LINE_BREAK_TAG = /<br\s*\/?>/giu;
+
 /** Every article of the text, whole and in order; empty when it has no article headings. */
-export function splitLawArticles(text: string): LawArticleText[] {
+export function splitLawArticles(source: string): LawArticleText[] {
+  const text = source.replaceAll(LINE_BREAK_TAG, "\n");
   const headings = findHeadings(text);
   const parts = toDocumentParts(headings);
 
@@ -141,7 +145,7 @@ export function splitLawArticles(text: string): LawArticleText[] {
   });
 }
 
-function toLines(text: string): string[] {
+export function toLines(text: string): string[] {
   return text
     .split(/[\n\f]/u)
     .map((line) => line.trim())
@@ -163,14 +167,20 @@ function toPieces(lines: readonly string[]): string[][] {
   }, []);
 }
 
-function toLabel(article: LawArticleText): string {
+/** Names an article across its text's parts; one split into pieces adds `, part 2` to it. */
+export function toArticleLabel(article: Pick<LawArticleText, "documentPart" | "heading">): string {
   return article.documentPart > 1
     ? `Text ${article.documentPart}, ${article.heading}`
     : article.heading;
 }
 
+/** Whether a piece's label is this article's: "Art. 5º, part 2" is a piece of "Art. 5º". */
+export function isArticlePiece({ label, piece }: { label: string; piece: string }): boolean {
+  return piece === label || piece.startsWith(`${label}, part `);
+}
+
 function toArticlePieces(article: LawArticleText): LawArticlePiece[] {
-  const label = toLabel(article);
+  const label = toArticleLabel(article);
   const [first = [], ...rest] = toPieces(toLines(article.text));
 
   return [first, ...rest.map((lines) => [article.heading, ...lines])].map((lines, index) => ({

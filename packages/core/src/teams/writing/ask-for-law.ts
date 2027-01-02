@@ -140,29 +140,20 @@ async function askForCourse(
   return rested.length === toWrite.length ? "owed" : "tooMany";
 }
 
-/** One whose law is newer than our last daily round gets its lessons' names here, which no model writes. */
+/** A law, or a language of it, that's newer than our last daily round gets its lessons' names here, which no model writes. */
 async function holdNamedCourses(
   tx: TransactionClient,
   asked: { organizationId: string; trainingIds: readonly string[] },
 ): ReturnType<typeof holdLawCourses> {
   const held = await holdLawCourses(tx, asked);
-  const unnamed = [...(held?.courseOf ?? [])].flatMap(([id, course]) => (course ? [] : [id]));
 
-  if (!held || unnamed.length === 0) {
-    return held;
+  if (!held) {
+    return null;
   }
 
-  const trainings = await systemDb(tx, asked.organizationId).query.teamsTrainings.findMany({
-    columns: { cardId: true },
-    where: { id: { in: unnamed } },
-  });
-
-  await nameLawCourses(tx, {
-    cardIds: trainings.flatMap(({ cardId }) => cardId ?? []),
-    organizationId: held.ourId,
-  });
-
-  return holdLawCourses(tx, asked);
+  const { cardIds, ourId } = held;
+  const named = await nameLawCourses(tx, { cardIds, organizationId: ourId });
+  return named > 0 ? holdLawCourses(tx, asked) : held;
 }
 
 /**

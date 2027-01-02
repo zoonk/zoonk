@@ -8,7 +8,7 @@ import { type DrawingRequest } from "@zoonk/ai/tasks/items/item-schemas";
 import { type ItemSetDrawing, writeItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { type ItemSetTarget } from "../../lookahead/item-set-targets";
 import { type ItemSetToStore, type WrittenSetItem } from "./create-item-set";
-import { type ItemGuideline } from "./item-guideline";
+import { type ItemSources } from "./item-sources";
 import { prepareWrittenItemSet } from "./prepare-item-set";
 
 export type SetWrite = {
@@ -17,7 +17,7 @@ export type SetWrite = {
   wait: CallWait;
   first: ItemSetTarget["skills"][number];
   goalId?: string;
-  guideline: ItemGuideline | null;
+  sources: ItemSources;
   tables: ConfirmedDataTable[];
   target: ItemSetTarget;
 };
@@ -34,7 +34,7 @@ export async function draftItemSet({
   drawing,
   first,
   goalId,
-  guideline,
+  sources,
   tables,
   target,
   count,
@@ -64,8 +64,9 @@ export async function draftItemSet({
       name: skill.name,
       usedSituations: skill.usedSituations,
     })),
-    sources: guideline?.sources,
+    sources: sources.text,
     targetLanguage: first.targetLanguage,
+    unreadLaws: sources.unreadLaws,
     usedTitles,
   });
 
@@ -85,7 +86,7 @@ export async function draftItemSet({
       skillIds: skills.map((skill) => skill.id),
       tables,
       written,
-      writtenFrom: guideline?.source,
+      writtenFrom: sources.source,
     });
 
   return { prepared, provenance, request: data.request };
