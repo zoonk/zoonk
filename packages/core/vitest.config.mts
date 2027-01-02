@@ -85,6 +85,8 @@ export default defineConfig({
   test: {
     env: { ...getAppRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
+    // A hook writes a test's rows, so it takes as long as one.
+    hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
       { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },

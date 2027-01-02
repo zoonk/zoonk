@@ -72,6 +72,8 @@ export default defineConfig({
     environment: "node",
     // Real Workflow execution runs in its own config (`vitest.workflow.config.mts`).
     exclude: ["**/node_modules/**", "**/e2e/**", "**/*.integration.test.ts"],
+    // A hook writes a test's rows, so it takes as long as one.
+    hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
       {

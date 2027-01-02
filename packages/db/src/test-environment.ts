@@ -88,7 +88,8 @@ export const DATABASE_TEST_WORKERS = Math.min(
   availableParallelism(),
 );
 
-const CI_DATABASE_TIMEOUT_MS = 15_000;
+/** For a stuck test, and not for one of GitHub's machines in a bad minute, when everything takes ten times as long. */
+const CI_DATABASE_TIMEOUT_MS = 60_000;
 /** While other agents build, a test can take ten times as long here. CI finds the stuck ones. */
 const LOCAL_DATABASE_TIMEOUT_MS = 120_000;
 export const DATABASE_TEST_TIMEOUT_MS = process.env.CI
