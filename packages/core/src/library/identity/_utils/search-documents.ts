@@ -29,7 +29,6 @@ export const COURSE_DOCUMENT = {
   language: sql`c.language`,
   parts: sql`ARRAY[c.title, c.normalized_title, c.description]`,
   table: sql`courses`,
-  title: sql`c.title`,
 } satisfies IndexedDocument;
 
 export const MIND_MAP_DOCUMENT = {
