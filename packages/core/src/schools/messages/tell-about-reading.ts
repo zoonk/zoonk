@@ -15,7 +15,7 @@ export const ABOUT_READING = {
 } satisfies Filter<"schoolMessages">;
 
 /**
- * Tells every family that a device may listen to their child read, before it does. The words are ours in each of
+ * Tells every family that a device listens to their child read aloud and speak a language. The words are ours in each of
  * their languages, and what they write back goes to whoever sent it. Once for a school: whoever presses second, on
  * any screen, finds it sent.
  */

@@ -7,7 +7,6 @@ import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
 import { cn } from "@zoonk/ui/lib/utils";
-import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { RomanizationText } from "../../components/romanization-text";

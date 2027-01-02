@@ -68,9 +68,9 @@ async function Promises() {
           <Promise icon={ShieldCheckIcon} title={t("Never used to train AI.")}>
             {t("What a student writes, says or gets wrong never teaches a model.")}
           </Promise>
-          <Promise icon={ToggleLeftIcon} title={t("For students, AI is off to start.")}>
+          <Promise icon={ToggleLeftIcon} title={t("Your school turns AI on.")}>
             {t(
-              "Nothing answers a student or reads their work until your school turns it on. A family can say no for their child.",
+              "Until then, nothing answers a student or reads their work. Only speaking exercises listen from the start, and we keep no recording. A family can say no for their child.",
             )}
           </Promise>
           <Promise icon={GraduationCapIcon} title={t("A person decides.")}>
@@ -155,7 +155,7 @@ async function SafetyQuestions() {
           answer: t({
             description: "Answers “Do you keep recordings of children?”",
             message:
-              "Only one a student records to hand in, as their work. When your school turns it on, we also listen to students read aloud or speak in a language lesson. That sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read.",
+              "Only one a student records to hand in, as their work. When they read aloud or speak in a language lesson, the sound is used for a few seconds and then it’s gone. What stays is the words, and how fast they read. If your school or a family turns listening off, students still do the exercises and hear themselves on their own device.",
           }),
           question: t({
             description:

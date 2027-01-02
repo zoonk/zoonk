@@ -519,6 +519,25 @@ describe("what a school may change", () => {
     expect(limitAiHelp({ asked: "off", code: "KE", grade: renamed }).help).toBe("off");
     expect(Object.keys(BRAZIL)).not.toContain("ai");
   });
+
+  it("keeps listening to what a student says apart from help that writes", () => {
+    const grades = findPlace({ code: "BR" }).stages.flatMap((stage) => stage.grades);
+
+    const listens = (code: string, keys: string[]) =>
+      keys.map((key) => {
+        const grade = grades.find((one) => one.key === key);
+        return grade && limitAiHelp({ asked: "on", code, grade, use: "listening" }).help;
+      });
+
+    expect(listens("BR", ["pequenas", "5", "6", "EM1"])).toStrictEqual([
+      "off",
+      "with-teacher",
+      "on",
+      "on",
+    ]);
+
+    expect(listens("US", ["5", "6"])).toStrictEqual(["on", "on"]);
+  });
 });
 
 describe("every place", () => {

@@ -128,6 +128,7 @@ export function AiSettings() {
               grades: grades.map((grade) => ({
                 help: "off" as const,
                 key: grade.key,
+                listens: "on",
                 most: "on" as const,
                 name: grade.name,
               })),

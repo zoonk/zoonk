@@ -64,7 +64,7 @@ describe("a school's own say on AI", () => {
 
   beforeEach(forbidAi);
 
-  it("starts off for every student and everything that reads about one", async () => {
+  it("starts with students heard, and off for what writes to one or reads their work", async () => {
     const settings = await read();
     const grades = settings?.stages.flatMap((stage) => stage.grades) ?? [];
 
@@ -77,7 +77,7 @@ describe("a school's own say on AI", () => {
       messages: true,
       plansAndTests: true,
       questions: true,
-      readAloud: false,
+      readAloud: true,
       writing: false,
     });
   });
@@ -122,7 +122,7 @@ describe("a school's own say on AI", () => {
     );
   });
 
-  it("lets a child be heard or have a page read only where they may use AI, and a teacher their tools", async () => {
+  it("lets a child have a page read only where they may use AI, be heard in every grade, and a teacher their tools", async () => {
     for (const tool of ["handwriting", "readAloud", "writing"] as const) {
       // oxlint-disable-next-line no-await-in-loop -- One change after another.
       await change({ isOn: true, tool });
@@ -136,7 +136,7 @@ describe("a school's own say on AI", () => {
     // Nobody has the class open.
     await change({ grades: ["6"], help: "with-teacher" });
 
-    await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
+    await expect(listOpen()).resolves.toStrictEqual([false, true, true]);
 
     const { classSubjectId, schoolId } = world.home;
     const openUntil = new Date(Date.now() + MS_PER_HOUR);
@@ -154,7 +154,7 @@ describe("a school's own say on AI", () => {
     // A teacher being there opens nothing in a grade that's off.
     await setGrade("5");
 
-    await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
+    await expect(listOpen()).resolves.toStrictEqual([false, true, true]);
 
     // Turned on where it was allowed, and the country allows none.
     await change({ grades: ["5"], help: "on" });
@@ -163,6 +163,13 @@ describe("a school's own say on AI", () => {
 
     const where = { id: world.home.schoolId } satisfies Filter<"schools">;
     await db.update(tables.schools).set({ place: "BR" }).where(matching.schools(where));
+
+    // There a teacher leads it, and one has the class open.
+    await expect(listOpen()).resolves.toStrictEqual([false, true, true]);
+
+    await workInSchool(schoolId, ({ db: client }) =>
+      client.delete(tables.classSessions).where(eq(tables.classSessions.openUntil, openUntil)),
+    );
 
     await expect(listOpen()).resolves.toStrictEqual([false, false, true]);
 

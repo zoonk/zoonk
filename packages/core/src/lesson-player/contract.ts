@@ -21,12 +21,13 @@ export const MAX_TYPED_ANSWER_LENGTH = 1000;
 
 const typedTextSchema = z.string().trim().min(1).max(MAX_TYPED_ANSWER_LENGTH);
 
-/** Hooks never record answers; spokenAnswer here is the typed speech fallback. */
+/** Hooks never record answers; spokenAnswer here is the typed speech fallback. `said`: aloud, with nobody listening, so it counts neither way. */
 export const lessonStepAnswerSchema = z
   .discriminatedUnion("kind", [
     z.object({ kind: z.literal("check"), optionId: z.string().min(1).max(MAX_STEP_ID_LENGTH) }),
     z.object({ kind: z.literal("typedAnswer"), text: typedTextSchema }),
     z.object({ kind: z.literal("spokenAnswer"), text: typedTextSchema }),
+    z.object({ kind: z.literal("said") }),
     z.object({ answer: activityAnswerSchema, kind: z.literal("activity") }),
     ...selectedAnswerSchema.options,
   ])

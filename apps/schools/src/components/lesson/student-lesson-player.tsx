@@ -22,6 +22,7 @@ function StudentLessonVisit({
   classSubjectId,
   courseId,
   isAiOn,
+  isHeard: isListening,
   learnerId,
   lesson,
   onPath,
@@ -36,9 +37,10 @@ function StudentLessonVisit({
       createStudentAdapters({
         given: { assignmentId, classSubjectId, courseId, learnerId, lessonId: lesson.id, version },
         isAiOn,
+        isListening,
         onEnd: setEnd,
       }),
-    [assignmentId, classSubjectId, courseId, isAiOn, learnerId, lesson.id, version],
+    [assignmentId, classSubjectId, courseId, isAiOn, isListening, learnerId, lesson.id, version],
   );
 
   const completion = useCallback<

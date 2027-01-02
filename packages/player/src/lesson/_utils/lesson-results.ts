@@ -62,6 +62,16 @@ export function fromLocalGrade(graded: GradedStepAnswer): LessonStepResult {
   };
 }
 
+/** Said aloud with nobody listening: done, and neither right nor wrong. */
+export const SAID_RESULT: LessonStepResult = {
+  ...BLANK_RESULT,
+  answerText: null,
+  checked: false,
+  correctAnswer: null,
+  feedback: null,
+  isCorrect: false,
+};
+
 export function fromServerCheck({
   answerText,
   result,

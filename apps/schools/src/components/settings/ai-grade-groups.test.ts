@@ -8,6 +8,7 @@ type Grade = Stage["grades"][number];
 const grade = (key: string, over: Partial<Grade> = {}): Grade => ({
   help: "off",
   key,
+  listens: "on",
   most: "on",
   name: { en: key },
   ...over,

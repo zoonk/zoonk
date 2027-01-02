@@ -4,6 +4,13 @@ import { tellAboutReadingAction } from "@/lib/message-actions";
 import { useChange } from "@/lib/use-change";
 import { getReadingNotice } from "@zoonk/core/schools/messages/family-words/reading-notice";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListRowButton,
+  ListRowContent,
+  ListRowDescription,
+  ListRowIcon,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
@@ -15,47 +22,48 @@ import {
   DrawerFooter,
   DrawerPopup,
   DrawerTitle,
+  DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
-import { CopyIcon } from "lucide-react";
+import { CopyIcon, MessageSquareTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 /**
- * Listening to children is turned on only from here, once their families were told: by a message, each in their
- * own language, or with the words copied for however else the school writes to them.
+ * What a device that listens to children does, for their families: sent as a message, each in their own
+ * language, or copied for however else the school writes to them.
  */
 export function TellFamilies({
   maySend,
-  onOpenChange,
-  onTurnOn,
-  open,
   schoolId,
   toldAt,
 }: {
   /** False where this person writes to no families, and copying is the way. */
   maySend: boolean;
-  onOpenChange: (open: boolean) => void;
-  onTurnOn: () => void;
-  open: boolean;
   schoolId: string;
-  /** When this was last sent to them. */
+  /** When this was sent to them. */
   toldAt: string | null;
 }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const formatDay = useFormatMomentDate();
   const notice = getReadingNotice(locale);
-  const [isCopied, setIsCopied] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   const { change, pending } = useChange({
     nobodyToTell: t("No family gets messages here yet. Copy it and send it your way."),
   });
 
-  const isTold = toldAt !== null || isCopied;
+  const sent = toldAt && t("Sent {day}", { day: formatDay(toldAt) });
 
-  const send = () => change(() => tellAboutReadingAction({ schoolId }));
+  const title = t({
+    description: "A row, and the sheet it opens: a short notice for a school to send to families.",
+    message: "Tell families",
+  });
+
+  const send = () =>
+    change(() => tellAboutReadingAction({ schoolId }), { onDone: () => setIsOpen(false) });
 
   const copy = async () => {
     const { error } = await safeAsync(() => navigator.clipboard.writeText(notice.join("\n\n")));
@@ -63,21 +71,24 @@ export function TellFamilies({
     if (error) {
       showErrorToast(t("Couldn’t copy it"));
     } else {
-      setIsCopied(true);
       showSuccessToast(t("Copied"));
     }
   };
 
   return (
-    <Drawer onOpenChange={onOpenChange} open={open}>
+    <Drawer onOpenChange={setIsOpen} open={isOpen}>
+      <DrawerTrigger render={<ListRowButton />}>
+        <ListRowIcon>
+          <MessageSquareTextIcon />
+        </ListRowIcon>
+        <ListRowContent>
+          <ListRowTitle>{title}</ListRowTitle>
+          {sent && <ListRowDescription>{sent}</ListRowDescription>}
+        </ListRowContent>
+      </DrawerTrigger>
       <DrawerPopup>
         <SheetHeader>
-          <DrawerTitle>
-            {t({
-              description: "Over a short notice for a school to send to its students' families.",
-              message: "Tell families first",
-            })}
-          </DrawerTitle>
+          <DrawerTitle>{title}</DrawerTitle>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4">
           <div className="bg-muted/60 flex flex-col gap-3 rounded-2xl p-4 text-base leading-7">
@@ -85,17 +96,17 @@ export function TellFamilies({
               <p key={words}>{words}</p>
             ))}
           </div>
-          {toldAt && (
+          {sent && (
             <p className="flex items-center gap-2 text-sm">
               <DoneMark />
-              {t("Sent {day}", { day: formatDay(toldAt) })}
+              {sent}
             </p>
           )}
         </DrawerContent>
         <DrawerFooter>
           <div className="flex w-full gap-2">
             <Button
-              className="sm:flex-1"
+              className="flex-1"
               icon={<CopyIcon aria-hidden="true" />}
               onClick={() => void copy()}
               size="lg"
@@ -103,22 +114,7 @@ export function TellFamilies({
             >
               {t("Copy")}
             </Button>
-            {isTold || !maySend ? (
-              <EnterButton
-                className="flex-1"
-                disabled={!isTold}
-                onClick={() => {
-                  onOpenChange(false);
-                  onTurnOn();
-                }}
-                size="lg"
-              >
-                {t({
-                  description: "[button] Turns a tool on for a school.",
-                  message: "Turn it on",
-                })}
-              </EnterButton>
-            ) : (
+            {maySend && !toldAt && (
               <EnterButton busy={pending} className="flex-1" onClick={send} size="lg">
                 {t("Send it to families")}
               </EnterButton>

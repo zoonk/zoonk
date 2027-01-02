@@ -20707,6 +20707,22 @@
           {
             "type": "object",
             "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "said"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false,
+            "description": "A line said aloud where nobody could listen, which the learner compared with the recording by ear. It counts neither way."
+          },
+          {
+            "type": "object",
+            "properties": {
               "answer": {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
               },
@@ -42046,6 +42062,9 @@
               "isAiOn": {
                 "type": "boolean"
               },
+              "isHeard": {
+                "type": "boolean"
+              },
               "lesson": {
                 "$ref": "#/components/schemas/PlayableLesson"
               },
@@ -42068,6 +42087,7 @@
             },
             "required": [
               "isAiOn",
+              "isHeard",
               "lesson",
               "run",
               "signing"

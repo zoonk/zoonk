@@ -5,7 +5,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatClock } from "../_utils/clock";
 import { useAppLocale } from "../_utils/locale";
 import { SpeechStatusIcon, useSpeechActionLabel } from "./speech-parts";
@@ -84,16 +84,31 @@ export function RecordingPlayer({
   );
 }
 
-export function TakePlayer({ take }: { take: Recording }) {
+/**
+ * `playsAfter`: the same line said well, which plays once with the take right after it, so the learner
+ * hears the two together. Null plays the take alone, and without it nothing plays until it's asked for.
+ */
+export function TakePlayer({ playsAfter, take }: { playsAfter?: string | null; take: Recording }) {
   const t = useExtracted();
   const { cancel, speak, state } = useSpokenAudio(useAppLocale());
   const [time, setTime] = useState<PlaybackTime | null>(null);
   const label = useSpeechActionLabel(state, t("Play the recording"));
   const source = useRef<string | null>(null);
 
+  const playBoth = useEffectEvent((url: string) => {
+    if (playsAfter !== undefined) {
+      speak({
+        segments: [playsAfter, url].flatMap((audioUrl) =>
+          audioUrl ? [{ audioUrl, text: null }] : [],
+        ),
+      });
+    }
+  });
+
   useEffect(() => {
     const url = URL.createObjectURL(take.audio);
     source.current = url;
+    playBoth(url);
 
     return () => {
       cancel();

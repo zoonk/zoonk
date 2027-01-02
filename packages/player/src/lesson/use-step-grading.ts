@@ -2,26 +2,19 @@
 
 import { MAX_ANSWER_DURATION_MS } from "@zoonk/core/learner/contract";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
-import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
 import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
-import { settleWithin } from "@zoonk/utils/timeout";
+import { createUuid } from "@zoonk/utils/uuid";
 import { type Dispatch, useEffect, useRef } from "react";
-import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
-import { readMemoryHelp } from "./_utils/memory-help";
+import { SAID_RESULT, fromServerCheck } from "./_utils/lesson-results";
 import { type UngradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-player-types";
 import { type HeldCheck } from "./use-held-answers";
+import { CHECK_BOUNDS, boundedGrade, useSpokenGrading } from "./use-spoken-grading";
 
 export type CheckContext = { answer: LessonStepAnswer; step: PlayableLibraryStep };
 
 type RecordContext = CheckContext & { attemptId: string; isCorrect: boolean };
-
-/** @internal */
-export const CHECK_BOUNDS = {
-  slowMs: CHECK_SLOW_MS,
-  timeoutMs: { spoken: 60_000, typed: 45_000 },
-} as const;
 
 /** Reads the clock only on the device, so a page can be drawn before anyone opens it. */
 function useAnswerDuration(stepStartedAt: number | null): () => number {
@@ -37,12 +30,7 @@ function useAnswerDuration(stepStartedAt: number | null): () => number {
   };
 }
 
-async function boundedGrade<T>(ms: number, request: () => Promise<T>): Promise<T | null> {
-  const settled = await settleWithin({ ms, request }).catch(() => null);
-  return settled?.status === "settled" ? settled.value : null;
-}
-
-type Grading = {
+export type Grading = {
   adapters: LessonPlayerAdapters;
   dispatch: Dispatch<LessonPlayerAction>;
   ensureRun: () => Promise<{ runId: string } | null>;
@@ -174,85 +162,20 @@ export function useStepGrading(options: Grading) {
     dispatch({ stepId: step.id, type: "checkFailed" });
   };
 
-  // After a missed start, grade every later take on this step as heard.
-  const missedStartRef = useRef<string | null>(null);
+  const submitSpokenAnswer = useSpokenGrading({
+    ...options,
+    keepSaid: (stepId) => {
+      const attemptId = createUuid();
+      const answer = { kind: "said" } as const;
+      const step = state.steps[stepId];
 
-  const submitSpokenAnswer = async ({
-    attemptId,
-    audio,
-    durationMs: spokenMs,
-    micStartupMs,
-    stepId,
-  }: {
-    attemptId: string;
-    audio: Blob;
-    durationMs: number;
-    micStartupMs?: number;
-    stepId: string;
-  }) => {
-    const step = state.steps[stepId];
-
-    if (!step || !adapters.gradeSpokenAnswer || state.phase !== "playing") {
-      return;
-    }
-
-    dispatch({ stepId, type: "checkStarted" });
-    const { gradeSpokenAnswer } = adapters;
-    const measured = micStartupMs !== undefined && missedStartRef.current !== stepId;
-
-    const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.spoken, () =>
-      keepGrade({
-        request: ensureRun().then((run) =>
-          run
-            ? gradeSpokenAnswer({
-                attemptId,
-                audio,
-                durationMs: spokenMs,
-                ...(measured && { micStartupMs }),
-                ...(state.openerIds.includes(stepId) && { runId: run.runId }),
-                stepId,
-                ...readMemoryHelp({ helped: state.helped, step }),
-              })
-            : null,
-        ),
-        stepId,
-      }),
-    );
-
-    if (outcome?.status === "graded") {
-      dispatch({
-        counts: outcome.grade.checked !== false,
-        result: fromSpokenGrade({ audio, grade: outcome.grade, step }),
-        stepId,
-        type: "checkResolved",
-      });
-
-      void resendUnsaved();
-      return;
-    }
-
-    const issue =
-      outcome?.status === "limitReached" ||
-      outcome?.status === "signUpRequired" ||
-      outcome?.status === "slowDown" ||
-      outcome?.status === "missedStart" ||
-      outcome?.status === "noSpeech"
-        ? outcome
-        : undefined;
-
-    if (outcome?.status === "missedStart") {
-      missedStartRef.current = stepId;
-    }
-
-    dispatch({
-      failedTake: issue
-        ? undefined
-        : { attemptId, audio, durationMs: spokenMs, micStartupMs, stepId },
-      issue,
-      stepId,
-      type: "checkFailed",
-    });
-  };
+      if (step) {
+        const result = { ...SAID_RESULT, attemptId, savePending: true };
+        dispatch({ answer, counts: false, result, stepId, type: "checkResolved" });
+        recordInBackground({ answer, attemptId, isCorrect: false, step });
+      }
+    },
+  });
 
   return { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer };
 }

@@ -22,6 +22,8 @@ const inSchool = z.strictObject({ schoolId: uuidSchema() });
 const gradeSchema = z.object({
   help: z.enum(AI_HELP),
   key: z.string(),
+  /** The most it may listen to them here, whatever help they get. */
+  listens: z.enum(AI_HELP),
   /** The most the country allows. */
   most: z.enum(AI_HELP),
   name: localizedSchema,
@@ -40,14 +42,14 @@ const settingsSchema = z.object({
   stages: z.array(
     z.object({ grades: z.array(gradeSchema), key: z.string(), name: localizedSchema }),
   ),
-  /** When families were last told that a device may listen to their children. */
+  /** When families were told that a device listens to their children. */
   toldAboutReading: z.iso.datetime().nullable(),
   tools: z.record(z.enum(AI_TOOLS), z.boolean()),
 });
 
 export type AiSettings = z.output<typeof settingsSchema>;
 
-const OFF = { help: "off", most: "off", source: null } as const;
+const OFF = { help: "off", listens: "off", most: "off", source: null } as const;
 
 /** The grades the school teaches: its open year's, or the place's before it has one. */
 async function readStages({
@@ -86,7 +88,11 @@ export const seeAiSettings = defineSchoolRead({
         grade,
         ...(isTooYoungForAi({ grade, school })
           ? OFF
-          : limitAiHelp({ asked: ai[grade.key] ?? "off", code: school.place, grade })),
+          : {
+              ...limitAiHelp({ asked: ai[grade.key] ?? "off", code: school.place, grade }),
+              listens: limitAiHelp({ asked: "on", code: school.place, grade, use: "listening" })
+                .help,
+            }),
       })),
       stage,
     }));
@@ -100,7 +106,13 @@ export const seeAiSettings = defineSchoolRead({
       law: law?.url ?? null,
       mayTellFamilies: hasFamilies(school) && may("change", "messages"),
       stages: limited.map(({ grades, stage }) => ({
-        grades: grades.map(({ grade: { key, name }, help, most }) => ({ help, key, most, name })),
+        grades: grades.map(({ grade: { key, name }, help, listens, most }) => ({
+          help,
+          key,
+          listens,
+          most,
+          name,
+        })),
         key: stage.key,
         name: stage.name,
       })),

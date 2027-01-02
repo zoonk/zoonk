@@ -6,15 +6,9 @@ import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { RecordCue } from "@zoonk/learn/speech/record-cue";
 import { useRecordNote } from "@zoonk/learn/speech/record-note";
-import {
-  type MicrophoneProblem,
-  type Recording,
-  useVoiceRecorder,
-} from "@zoonk/learn/speech/use-voice-recorder";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
@@ -23,9 +17,11 @@ import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { useLessonPrompt } from "../lesson-prompt";
 import { ExerciseStepView } from "./exercise-step";
+import { HearYourself } from "./hear-yourself";
 import { LessonAnswerField } from "./lesson-answer-field";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
 import { LineFromMemory, TargetText } from "./spoken-line";
+import { type Take, useMicrophoneLine, useTake } from "./use-take";
 
 function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   if (issue?.status === "missedStart" || issue?.status === "noSpeech") {
@@ -35,58 +31,12 @@ function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   return { limit: issue, problem: null };
 }
 
-function useTake(stepId: string) {
-  const { actions } = useLessonPlayer();
-  const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
-
-  const onRecorded = (recording: Recording) =>
-    actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId });
-
-  const recorder = useVoiceRecorder({ onRecorded });
-
-  const startRecording = async () => {
-    setMicProblem(null);
-    actions.startRecording();
-
-    const started = await recorder.start();
-
-    if (started === "blocked" || started === "unavailable") {
-      setMicProblem(started);
-    }
-  };
-
-  return {
-    isRecording: recorder.status === "acquiring" || recorder.status === "recording",
-    micProblem,
-    recorder,
-    startRecording,
-  };
-}
-
 /** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
-function RecordAnswer({
-  take: { micProblem, recorder, startRecording },
-}: {
-  take: ReturnType<typeof useTake>;
-}) {
-  const t = useExtracted();
+function RecordAnswer({ take: { micProblem, recorder, startRecording } }: { take: Take }) {
   const { state } = useLessonPlayer();
   const isRecording = recorder.status === "recording";
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
-
-  const micLine =
-    micProblem === "blocked"
-      ? t({
-          description:
-            "The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.",
-          message: "Allow the microphone in your browser settings, then press Record.",
-        })
-      : micProblem &&
-        t({
-          description:
-            "The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.",
-          message: "We can’t use your microphone. Check it, then press Record.",
-        });
+  const micLine = useMicrophoneLine(micProblem);
 
   const note = useRecordNote({
     problem,
@@ -193,6 +143,10 @@ function SayLine({
         )}
 
         {mode === "speak" && !isLocked && <RecordAnswer take={take} />}
+
+        {answer?.kind === "said" && canSpeak && (
+          <HearYourself line={step.listening?.sentence?.audioUrl ?? null} take={take} />
+        )}
 
         {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
         {mode === null && !canSpeak && (

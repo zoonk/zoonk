@@ -95,7 +95,12 @@ async function hearLine(input: z.output<typeof spoken>, audio: SpokenAudio) {
     workId,
   });
 
-  if (!text?.trim()) {
+  // Turned off meanwhile, past the day's limit or nobody answered: never their fault, so they aren't asked again.
+  if (text === null) {
+    return { status: "unheard" as const };
+  }
+
+  if (!text.trim()) {
     return { status: "noSpeech" as const };
   }
 
@@ -143,9 +148,11 @@ export const sendSpokenLine = defineSchoolTask({
       return { data: answer.grade, status: "ready" };
     }
 
-    return answer.status === "notThere"
-      ? { status: "notFound" }
-      : { reason: "unreadable", status: "refused" };
+    if (answer.status === "notThere") {
+      return { status: "notFound" };
+    }
+
+    return { reason: answer.status === "unheard" ? "unheard" : "unreadable", status: "refused" };
   },
 });
 

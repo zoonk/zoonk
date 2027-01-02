@@ -40,12 +40,19 @@ export const BRAZIL: PlaceFile = {
     title: { en: "Notice of absences", pt: "Comunicação de faltas" },
     to: { en: "Child protection council", pt: "Conselho Tutelar" },
   },
+  // What the resolution limits by grade is generative AI, and telling what was said makes nothing. Art. 22 lets a
+  // teacher lead children of the first five grades in anything else.
   ai: [
     { for: EARLY_CHILDHOOD, most: "off", source: aiResolution("art. 21, § 1º") },
-    { for: ["anos-iniciais"], most: "off", source: aiResolution("art. 22, § 2º") },
-    { for: ["anos-finais"], most: "with-teacher", source: aiResolution("art. 23") },
+    {
+      for: ["anos-iniciais"],
+      listens: "with-teacher",
+      most: "off",
+      source: aiResolution("art. 22, § 2º"),
+    },
+    { for: ["anos-finais"], listens: "on", most: "with-teacher", source: aiResolution("art. 23") },
     // No article sets a limit for this stage alone; § 3º never lets a teacher's oversight go.
-    { for: ["medio"], most: "with-teacher", source: aiResolution("art. 18, § 3º") },
+    { for: ["medio"], listens: "on", most: "with-teacher", source: aiResolution("art. 18, § 3º") },
   ],
   areas: [
     { key: "languages", name: { en: "Languages", pt: "Linguagens" } },

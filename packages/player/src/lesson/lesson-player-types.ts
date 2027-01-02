@@ -136,6 +136,9 @@ export type SpokenAnswerOutcome =
   | { status: "missedStart" }
   | { status: "noSpeech" };
 
+/** Nobody may listen, or nobody could: the learner compares it by ear, and it counts neither way. */
+export type Unheard = { status: "unheard" };
+
 export type ActivityHintOutcome =
   | ({ status: "hinted" } & ActivityHint)
   | { status: "alreadyAsked" }
@@ -224,7 +227,7 @@ export type LessonPlayerAdapters = {
     stepId: string;
     /** Whether a line to say from memory was shown first; absent for any other line. */
     usedHelp?: boolean;
-  }) => Promise<SpokenAnswerOutcome>;
+  }) => Promise<SpokenAnswerOutcome | Unheard>;
   hint?: (input: ActivityHintInput & { stepId: string }) => Promise<ActivityHintOutcome>;
   runCode?: RunCode;
   /** "I said it right" on a wrong spoken verdict, and sending that take; without them it isn't offered. */

@@ -34,7 +34,7 @@ export function useFamilyHistoryWords(): Partial<Record<string, string>> {
     stopMessages: t("Family stopped messages"),
     takeBackAbsence: t("Coming after all"),
     takeBackMessage: t("Message taken back"),
-    tellAboutReading: t("Families told about reading aloud"),
+    tellAboutReading: t("Families told what listens to students"),
     writeInTalk: t("Message sent"),
     writeToTeacher: t("Family wrote to a teacher"),
   };

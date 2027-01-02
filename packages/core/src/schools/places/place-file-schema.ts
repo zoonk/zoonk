@@ -77,7 +77,18 @@ export const placeFileSchema = schoolChangesSchema.extend({
       "Whom the law has a school tell once a student missed as much as `attendance.warnAt`. A person sends it",
     ),
   ai: z
-    .array(z.strictObject({ ...reach, most: z.enum(AI_HELP) }))
+    .array(
+      z.strictObject({
+        ...reach,
+        listens: z
+          .enum(AI_HELP)
+          .optional()
+          .describe(
+            "The most it may listen to a student say a text or a line and compare it, where the place's rule on that is another. Missing: as `most`",
+          ),
+        most: z.enum(AI_HELP),
+      }),
+    )
     .optional()
     .describe("The most help a student may get from AI. Read live, never copied into a year"),
   answerCards: z

@@ -27,7 +27,7 @@ export function AiChoice({
 
   const without = t({
     description: "What a family's no to AI changes for their child at school.",
-    message: "{name} does the same work, without AI’s help. It counts the same.",
+    message: "{name} does the same work without AI, and no device listens. It counts the same.",
     values: { name },
   });
 

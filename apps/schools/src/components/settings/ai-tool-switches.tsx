@@ -17,7 +17,6 @@ import {
   PenLineIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { TellFamilies } from "./tell-families";
 
 type Tool = keyof Settings["tools"];
@@ -54,6 +53,39 @@ function useOffIn({ languages, stages }: Settings): string | null {
     : null;
 }
 
+/** Where a device listens less than everywhere. Nothing where the switch alone says it all. */
+function useHeardWhere({ languages, stages }: Settings): string | null {
+  const t = useExtracted();
+  const language = useAppLocale();
+  const grades = stages.flatMap((stage) => stage.grades);
+
+  const nameThose = (most: "off" | "with-teacher") =>
+    nameGrades({
+      every: grades.map(({ key, name }) => ({
+        key,
+        name: readName({ language, languages, name }),
+      })),
+      grades: grades.filter(({ listens }) => listens === most).map(({ key }) => key),
+      locale: language,
+    });
+
+  if (grades.every(({ listens }) => listens === "off")) {
+    return t({
+      description: "No device listens to these students, and the school can't change it.",
+      message: "Off in every grade.",
+    });
+  }
+
+  return grades.some(({ listens }) => listens === "with-teacher")
+    ? t({
+        description:
+          "{grades} is a run of grades, such as Grade 1 – Grade 5: a device listens to them only while their teacher has the class open.",
+        message: "In {grades}, only with the teacher, by law.",
+        values: { grades: nameThose("with-teacher") },
+      })
+    : null;
+}
+
 type ToolRow = { description?: string; icon: React.ReactNode; label: string; tool: Tool };
 
 /** What AI does for students, where their grade may use it, and what it does for their teachers. */
@@ -67,16 +99,18 @@ export function AiToolSwitches({
   settings: Settings;
 }) {
   const t = useExtracted();
-  const [isTelling, setIsTelling] = useState(false);
+  const heardWhere = useHeardWhere(settings);
   const offIn = useOffIn(settings);
 
   const ofStudents: ToolRow[] = [
     { icon: <EyeIcon />, label: t("Reads handwriting"), tool: "handwriting" },
+  ];
+
+  const ofVoices: ToolRow[] = [
     {
       description: t({
-        description:
-          "Under the switch that lets AI listen to students read. It's true of our tests.",
-        message: "Being tested. We’ve tried it on adults’ voices, not on children’s.",
+        description: "Under the switch that lets a device listen to students speak.",
+        message: "Off, they still do the exercises and compare by ear. We never keep a recording.",
       }),
       icon: <MicIcon />,
       label: t("Listen to students read and speak"),
@@ -114,6 +148,7 @@ export function AiToolSwitches({
   const groups = (
     settings.hasLessons
       ? [
+          { note: heardWhere, rows: ofVoices, title: t("Speaking and reading aloud") },
           { note: offIn, rows: ofStudents, title: t("For students") },
           { note: null, rows: [...ofTeachers, ...ofFamilies], title: t("For teachers") },
         ]
@@ -133,25 +168,20 @@ export function AiToolSwitches({
                 key={tool}
                 label={label}
                 leading={icon}
-                onCheckedChange={(isOn) =>
-                  isOn && tool === "readAloud" && settings.hasFamilies
-                    ? setIsTelling(true)
-                    : onSave({ isOn, tool })
-                }
+                onCheckedChange={(isOn) => onSave({ isOn, tool })}
               />
             ))}
+            {rows === ofVoices && settings.hasFamilies && settings.tools.readAloud && (
+              <TellFamilies
+                maySend={settings.mayTellFamilies}
+                schoolId={schoolId}
+                toldAt={settings.toldAboutReading}
+              />
+            )}
           </ListGroup>
           {note && <PageSectionFooter>{note}</PageSectionFooter>}
         </PageSection>
       ))}
-      <TellFamilies
-        maySend={settings.mayTellFamilies}
-        onOpenChange={setIsTelling}
-        onTurnOn={() => onSave({ isOn: true, tool: "readAloud" })}
-        open={isTelling}
-        schoolId={schoolId}
-        toldAt={settings.toldAboutReading}
-      />
     </>
   );
 }

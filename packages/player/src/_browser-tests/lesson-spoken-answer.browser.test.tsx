@@ -16,7 +16,7 @@ import {
   type LessonStartOutcome,
   type SpokenAnswerOutcome,
 } from "../lesson/lesson-player-types";
-import { CHECK_BOUNDS } from "../lesson/use-step-grading";
+import { CHECK_BOUNDS } from "../lesson/use-spoken-grading";
 import { buildLesson } from "../preview/preview-lesson";
 import { spokenAnswerStep, spokenSentenceStep, teachingStep } from "../preview/preview-steps";
 
@@ -115,6 +115,44 @@ describe("spoken answers", () => {
     await expect.element(retry).not.toBeInTheDocument();
 
     await expect.element(page.getByText("Not checked this time")).not.toBeInTheDocument();
+  });
+
+  it("has a line nobody may hear compared by ear, and goes on with no verdict", async () => {
+    allowMicrophone();
+    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "unheard" });
+    const lesson = buildLesson([spokenAnswerStep(), teachingStep("summary")]);
+
+    const checkStep = vi
+      .fn<LessonPlayerAdapters["checkStep"]>()
+      .mockResolvedValue({ status: "failed" });
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson, { checkStep, gradeSpokenAnswer }),
+      lesson,
+    });
+
+    await sayIt();
+
+    await expect.element(page.getByRole("button", { name: /recording|audio/u })).toBeVisible();
+
+    await expect
+      .element(page.getByRole("region", { name: "Answer feedback" }))
+      .not.toBeInTheDocument();
+
+    await expect.poll(() => checkStep.mock.calls[0]?.[0].answer).toStrictEqual({ kind: "said" });
+
+    // As often as they like, and only on the device.
+    await page.getByRole("button", { name: "Say it again" }).click();
+    await page.getByRole("button", { name: /^Stop/u }).click();
+
+    await expect.element(page.getByRole("button", { name: "Say it again" })).toBeVisible();
+    expect(gradeSpokenAnswer).toHaveBeenCalledOnce();
+
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect
+      .element(page.getByRole("button", { name: "Say it again" }))
+      .not.toBeInTheDocument();
   });
 
   it("keeps the way back in place, turned off, while a recording is checked", async () => {

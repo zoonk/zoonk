@@ -389,7 +389,7 @@ describe("reading aloud", () => {
   });
 
   it("can't be given with the tool off, and isn't heard for a family that said no", async () => {
-    await setTools({});
+    await setTools({ readAloud: false });
 
     await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
 
@@ -412,14 +412,12 @@ describe("reading aloud", () => {
     await sayAi(true);
   });
 
-  it("is neither given nor heard in a grade the school left off", async () => {
-    await setTools({ readAloud: true });
-    const { assignmentId, attempt } = await begin();
-    await setTools({ readAloud: true }, "off");
+  it("is given and heard before the school turns anything on, in a grade with no other help", async () => {
+    await setTools({}, "off");
+    const { assignmentId } = await begin();
+    const seen = await ready(asStudent(() => askSchool(seeReadAloud, { assignmentId })));
 
-    await expect(giveText()).resolves.toMatchObject({ reason: "notThere", status: "refused" });
-
-    await expectUnheard({ assignmentId, attempt });
+    expect(seen).toMatchObject({ canListen: true });
   });
 
   it("has no way to store a sound: nothing in this folder can write a file", () => {

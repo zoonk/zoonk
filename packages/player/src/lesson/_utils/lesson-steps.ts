@@ -62,6 +62,10 @@ export function givenSpokenMode({ answer, step }: Answered) {
     return "type";
   }
 
+  if (answer?.kind === "said") {
+    return "speak";
+  }
+
   if (!step.listening) {
     return null;
   }

@@ -124,7 +124,13 @@ function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved
       : state;
   }
 
-  return isAtEnd(state) ? state : resolveCheck(state, action);
+  if (isAtEnd(state)) {
+    return state;
+  }
+
+  const { answer, stepId } = action;
+  const answers = answer ? { ...state.answers, [stepId]: answer } : state.answers;
+  return resolveCheck({ ...state, answers }, action);
 }
 
 const SERVER_ACTION_TYPES = [

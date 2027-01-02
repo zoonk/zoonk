@@ -133,6 +133,7 @@ const RIGHT_ANSWERS: Record<
     answers: (served) => [{ arrangedWords: linesOf(served), kind: "reply" }],
     steps: () => [exerciseStep({ kind: "reply" })],
   },
+  said: null,
   spokenAnswer: null,
   translation: null,
   typedAnswer: null,

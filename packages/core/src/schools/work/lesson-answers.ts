@@ -127,6 +127,27 @@ function toRestoredWaiting({
   };
 }
 
+/** A line heard as wrong that they said was right: done, and it counts neither way. */
+function toRestoredDispute(row: LessonAnswerRow): LibraryLessonRun["answers"] {
+  const { answer } = readLessonAnswer(row);
+
+  return answer?.kind === "spokenAnswer"
+    ? [
+        {
+          answer: null,
+          answeredAt: row.answeredAt.toISOString(),
+          isCorrect: false,
+          result: {
+            ...toCheckResult({ savedMistake: false, verdict: NOT_CHECKED }),
+            answerText: answer.text,
+            disputed: true,
+          },
+          stepId: row.questionKey,
+        },
+      ]
+    : [];
+}
+
 function byArrival(a: LessonAnswerRow, b: LessonAnswerRow) {
   return a.answeredAt.getTime() - b.answeredAt.getTime();
 }
@@ -189,6 +210,7 @@ export async function restoreWorkAnswers({
 
   return [
     ...restored,
+    ...rows.filter((row) => row.verdict === "practice").flatMap((row) => toRestoredDispute(row)),
     ...rows
       .filter((row) => row.verdict === "waiting")
       .map((row) => toRestoredWaiting({ readsNext, row, steps: lesson.steps })),

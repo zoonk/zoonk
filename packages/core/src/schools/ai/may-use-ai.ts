@@ -130,10 +130,28 @@ export function isTooYoungForAi({
   return kind === "solo" && !keepsRecords && !isGrownUp(grade);
 }
 
-/** What the school chose for a grade, never past what its place allows today. */
-function getHelp({ grade, school }: { grade: Grade; school: Omit<Rules, "aiStop"> }): AiHelp {
-  const asked = isTooYoungForAi({ grade, school }) ? undefined : school.settings.ai[grade.key];
-  return asked ? limitAiHelp({ asked, code: school.place, grade }).help : "off";
+/**
+ * What the school chose for a grade, never past what its place allows today. Listening to a student say a line has
+ * a switch of its own for every grade, and a limit of its own.
+ */
+function getHelp({
+  grade,
+  school,
+  tool,
+}: {
+  grade: Grade;
+  school: Omit<Rules, "aiStop">;
+  tool?: StudentTool;
+}): AiHelp {
+  if (isTooYoungForAi({ grade, school })) {
+    return "off";
+  }
+
+  const isListening = tool === "readAloud";
+  const asked = isListening ? "on" : (school.settings.ai[grade.key] ?? "off");
+  const use = isListening ? "listening" : "help";
+
+  return limitAiHelp({ asked, code: school.place, grade, use }).help;
 }
 
 /** Whether anyone in these grades could use a tool of theirs, at some moment. For what a teacher is offered to give. */
@@ -146,14 +164,17 @@ export function isToolForGrades({
   school: Rules;
   tool: StudentTool;
 }): boolean {
-  return isAiToolOn(school, tool) && grades.some((grade) => getHelp({ grade, school }) !== "off");
+  return (
+    isAiToolOn(school, tool) && grades.some((grade) => getHelp({ grade, school, tool }) !== "off")
+  );
 }
 
 /**
  * Whether a model may hear about this student right now. Decided from what's saved and from today's law,
  * never from what a caller says: off unless the school turned it on for the grade and its year is open, never past what the
  * place allows, not at all once the family said no, and for "with the teacher" only while one has the class
- * open. A `tool` of theirs has to be on besides, and the school has to have something left this month.
+ * open. A `tool` of theirs has to be on besides, and the school has to have something left this month. Listening
+ * is on for every grade until the school turns its switch off.
  */
 export async function mayUseAi({
   db,
@@ -176,7 +197,7 @@ export async function mayUseAi({
   }
 
   const { classId, grade, personId } = found;
-  const help = getHelp({ grade, school: { ...school, settings } });
+  const help = getHelp({ grade, school: { ...school, settings }, tool });
 
   if (help === "off" || (await familySaidNo(db, personId))) {
     return false;

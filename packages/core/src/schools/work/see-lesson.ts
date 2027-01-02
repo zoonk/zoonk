@@ -79,6 +79,8 @@ export const seeGivenLesson = defineSchoolRead({
       .object({
         /** Whether a model may help with it now, asked again before each time it does. */
         isAiOn: z.boolean(),
+        /** Whether a line they say aloud is heard and checked. Where it isn't, they compare it by ear, and nothing is sent. */
+        isHeard: z.boolean(),
         lesson: shaped("PlayableLesson"),
         /** Null before they start. */
         run: shaped("GivenLessonRun").nullable(),
@@ -102,7 +104,7 @@ export const seeGivenLesson = defineSchoolRead({
     const {
       assignment,
       found,
-      loaded: { lesson: full, rows },
+      loaded: { lesson, rows },
     } = player;
 
     const enrollmentId = found.student.id;
@@ -110,17 +112,14 @@ export const seeGivenLesson = defineSchoolRead({
 
     const asked = { db, enrollmentId, now, school, startedAt: work?.startedAt };
 
-    const heard =
-      full.steps.some((step) => step.kind === "spokenAnswer") &&
+    const isHeard =
+      lesson.steps.some((step) => step.kind === "spokenAnswer") &&
       (await mayUseAi({ ...asked, tool: "readAloud" }));
-
-    const lesson = heard
-      ? full
-      : { ...full, steps: full.steps.filter((step) => step.kind !== "spokenAnswer") };
 
     return {
       given: {
         isAiOn: await mayUseAi(asked),
+        isHeard,
         lesson: showGivenLesson({ enrollmentId, lesson, round }),
         run: work && (await toGivenRun({ answers, lesson, rows, work })),
         signing:

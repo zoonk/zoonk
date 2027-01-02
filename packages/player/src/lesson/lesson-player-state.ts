@@ -141,6 +141,8 @@ export type LessonPlayerAction =
     }
   | { answer: LessonPlayerAnswer | null; stepId: string; type: "selectAnswer" }
   | {
+      /** For an answer nobody typed or picked, such as a line said aloud. */
+      answer?: LessonPlayerAnswer;
       counts: boolean;
       /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
       isTry?: boolean;

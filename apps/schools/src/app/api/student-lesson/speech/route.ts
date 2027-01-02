@@ -23,7 +23,9 @@ export const POST = appPostRoute("studentLineRoute", async (request) => {
     },
   );
 
-  return result.status === "ready"
-    ? { grade: result.data, status: "graded" }
-    : { status: "noSpeech" };
+  if (result.status === "ready") {
+    return { grade: result.data, status: "graded" };
+  }
+
+  return { status: "reason" in result && result.reason === "unheard" ? "unheard" : "noSpeech" };
 });

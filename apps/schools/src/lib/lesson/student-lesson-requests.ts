@@ -12,6 +12,7 @@ import {
   type LessonCheckOutcome,
   type LessonPlayerAdapters,
   type SpokenAnswerOutcome,
+  type Unheard,
 } from "@zoonk/player/lesson/lesson-player-types";
 import { type z } from "zod";
 import { toCompletion } from "./to-completion";
@@ -44,10 +45,13 @@ type FinishAnswer = (LessonEnd & { status: "finished" }) | { status: "failed" | 
 export function createStudentAdapters({
   given: { assignmentId, classSubjectId, courseId, learnerId, lessonId, version },
   isAiOn,
+  isListening,
   onEnd,
 }: {
   given: GivenPlace;
   isAiOn: boolean;
+  /** False where nobody may hear this student: what they say never leaves the device. */
+  isListening: boolean;
   onEnd: (end: LessonEnd) => void;
 }): LessonPlayerAdapters {
   const work = { id: "" };
@@ -89,6 +93,10 @@ export function createStudentAdapters({
         })) ?? { status: "failed" },
     }),
     gradeSpokenAnswer: async ({ attemptId, audio, durationMs, stepId, usedHelp }) => {
+      if (!isListening) {
+        return { status: "unheard" };
+      }
+
       const body = new FormData();
       body.set("attemptId", attemptId);
       body.set("stepId", stepId);
@@ -101,9 +109,10 @@ export function createStudentAdapters({
       }
 
       return (
-        (await postToApp<SpokenAnswerOutcome>({ body, path: "/api/student-lesson/speech" })) ?? {
-          status: "failed",
-        }
+        (await postToApp<SpokenAnswerOutcome | Unheard>({
+          body,
+          path: "/api/student-lesson/speech",
+        })) ?? { status: "failed" }
       );
     },
     spokenTakes: {

@@ -76,7 +76,10 @@ export function useShownVerdict(): ShownVerdict | null {
 
   const result = state.results[step.id];
 
-  if (step.kind === "activity" && step.content.practice && !result?.checked) {
+  if (
+    answer?.kind === "said" ||
+    (step.kind === "activity" && step.content.practice && !result?.checked)
+  ) {
     return null;
   }
 

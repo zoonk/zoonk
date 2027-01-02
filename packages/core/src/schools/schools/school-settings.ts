@@ -44,7 +44,7 @@ export const schoolSettingsSchema = z.strictObject({
   aiTools: z
     .partialRecord(z.enum(AI_TOOLS), z.boolean())
     .default({})
-    .describe("What a teacher may ask AI to do. Missing, it's off when it reads about a student"),
+    .describe("What AI may do. Missing, it's off when it writes to a student or reads their work"),
   calmTime: z
     .string()
     .regex(CALM_TIME)
