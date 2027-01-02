@@ -52,11 +52,7 @@ private struct ClassWorkScreen: View {
     .toolbar {
       if let all = read.value, !all.work.isEmpty {
         ToolbarItem(placement: .topBarTrailing) {
-          WebPageButton(
-            words: Text(
-              "Class report", tableName: "Teacher",
-              comment: "One page about what a class did in a term and what it knows."),
-            page: address("report", in: all))
+          ClassReportLink(page: address("report", in: all))
         }
       }
     }
@@ -155,6 +151,25 @@ private struct ClassWorkScreen: View {
           classID: page.classID, className: page.className, classSubjectID: one.classSubjectId,
           testID: one.id))
     }
+  }
+}
+
+/// What the class did in a term and what it knows, on a page the web has. Not a `WebPageButton`: a bar draws
+/// a label by its icon alone.
+private struct ClassReportLink: View {
+  let page: URL
+
+  var body: some View {
+    Link(destination: page) {
+      HStack(spacing: 6) {
+        Text(
+          "Class report", tableName: "Teacher",
+          comment: "One page about what a class did in a term and what it knows.")
+        OutsideMark()
+      }
+      .typeStyle(.button)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
