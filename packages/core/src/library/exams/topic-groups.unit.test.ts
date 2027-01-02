@@ -19,10 +19,31 @@ describe(groupTopicsByHeading, () => {
           kept("Transformações químicas"),
         ],
       }),
-    ).toStrictEqual([
-      { name: "Física", topics: ["1 Energia", "2 Calor"] },
-      { name: "Química", topics: ["Transformações químicas"] },
-    ]);
+    ).toStrictEqual({
+      groups: [
+        { name: "Física", topics: ["1 Energia", "2 Calor"] },
+        { name: "Química", topics: ["Transformações químicas"] },
+      ],
+      topics: ["Introdução", "1 Energia", "2 Calor", "Transformações químicas"],
+    });
+  });
+
+  it("names an item two headings list after each one, so neither topic is lost", () => {
+    expect(
+      groupTopicsByHeading({
+        headings: [
+          { firstTopic: "Objetivo", name: "Estoques" },
+          { firstTopic: "Objetivo", name: "Ativo imobilizado" },
+        ],
+        topics: [kept("Objetivo"), kept("Mensuração"), kept("Objetivo"), kept("Depreciação")],
+      }),
+    ).toStrictEqual({
+      groups: [
+        { name: "Estoques", topics: ["Estoques: Objetivo", "Mensuração"] },
+        { name: "Ativo imobilizado", topics: ["Ativo imobilizado: Objetivo", "Depreciação"] },
+      ],
+      topics: ["Estoques: Objetivo", "Mensuração", "Ativo imobilizado: Objetivo", "Depreciação"],
+    });
   });
 
   it("drops headings out of order or whose topics are gone, and groups nothing with one left", () => {
@@ -36,6 +57,6 @@ describe(groupTopicsByHeading, () => {
         ],
         topics: [kept("A"), kept("B"), { kept: false, text: "C" }],
       }),
-    ).toStrictEqual([]);
+    ).toStrictEqual({ groups: [], topics: ["A", "B"] });
   });
 });

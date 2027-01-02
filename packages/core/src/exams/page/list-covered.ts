@@ -36,10 +36,16 @@ function toItems(topics: readonly string[]): Item[] {
     return { number: numbered?.number ?? null, text: numbered?.text ?? topic };
   });
 
-  // A heading the notice left unnumbered: "Ética" right before "1.1 Princípios".
+  const leavesHeadingsUnnumbered = items[0]?.number === null;
+
+  // A heading the notice left unnumbered: "Ética" right before "1.1 Princípios". In a list that opens
+  // on a numbered one, the line can be the last of the heading above, so it stands for no other.
   return items.map((item, index) => {
     const next = items[index + 1]?.number;
-    const parent = next?.endsWith(".1") ? next.slice(0, -".1".length) : null;
+
+    const parent =
+      leavesHeadingsUnnumbered && next?.endsWith(".1") ? next.slice(0, -".1".length) : null;
+
     return { ...item, number: item.number ?? parent };
   });
 }

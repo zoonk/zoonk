@@ -25,4 +25,12 @@ describe(listCovered, () => {
       "Lei nº 8.112/1990",
     ]);
   });
+
+  it("keeps a heading's topics when the line above them belongs to the heading before", () => {
+    expect(
+      listCovered({
+        topics: ["1 Ética", "1.1 Princípios", "Códigos de conduta", "2.1 Crase", "2.2 Gramática"],
+      }),
+    ).toStrictEqual(["Ética", "Códigos de conduta", "Crase", "Gramática"]);
+  });
 });
