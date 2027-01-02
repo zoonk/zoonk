@@ -41,8 +41,8 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.CoverGround
 import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.LocalHasAlarm
-import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
@@ -153,10 +153,7 @@ internal fun HereHeading(
         if (open == null) {
             SectionHeader(title)
         } else {
-            TextButton(open, edge = ButtonEdge.Start) {
-                SectionHeader(title)
-                OutsideMark()
-            }
+            TextButton(open, edge = ButtonEdge.Start, trailingIcon = { InBrowserIcon() }) { SectionHeader(title) }
         }
         val count =
             came?.let { stringResource(if (partial) R.string.school_today_here_so_far else R.string.school_look_here, it.here, it.of) }

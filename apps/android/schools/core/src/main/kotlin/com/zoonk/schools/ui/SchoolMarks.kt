@@ -44,7 +44,9 @@ fun SchoolCrest(
     isNamed: Boolean = false,
 ) {
     val named = if (isNamed) Modifier.semantics { contentDescription = school.name } else Modifier
-    Box(named) { CompanyMark(BrandMark(school.name, school.crestUrl, school.color), modifier, companyMarkSize(size), isReadable = true) }
+    Box(modifier.then(named)) {
+        CompanyMark(BrandMark(school.name, school.crestUrl, school.color), size = companyMarkSize(size), isReadable = true)
+    }
 }
 
 @Composable
