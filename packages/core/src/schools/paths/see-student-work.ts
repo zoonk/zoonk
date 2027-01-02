@@ -11,7 +11,6 @@ import { pictureSkills } from "../library/skill-pictures";
 import { readPlaceNow } from "../people/place-now";
 import { hasLessons } from "../plans/school-plan";
 import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
-import { listRunningTries } from "../tests/list-running-tries";
 import { mayReadResults } from "../tests/may-read-results";
 import { countAsked } from "../tests/own-questions";
 import { readTestRules } from "../tests/test-rules";
@@ -281,19 +280,13 @@ export const seeStudentWork = defineSchoolRead({
       return newest && isPathShown(newest, now) ? [newest] : [];
     });
 
-    const running = await listRunningTries({
-      db,
-      now,
-      school,
-      teaches,
-      where: { works: { personId } },
-    });
-
     const readable = await listReadable({
       answerIds: shown.flatMap(({ answerIds }) => answerIds),
       db,
-      running,
+      now,
+      school,
       subjects,
+      teaches,
     });
 
     const said = await readSaid({ answerIds: readable, db, timeZone });

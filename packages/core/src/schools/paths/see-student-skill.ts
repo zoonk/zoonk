@@ -19,7 +19,6 @@ import { listReadable, readSaid, saidAnswerSchema } from "../skills/read-said";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { placeInSubjects } from "../skills/read-skill-subjects";
 import { SKILL_LEVELS, findSkillLevel } from "../skills/skill-level";
-import { listRunningTries } from "../tests/list-running-tries";
 import { toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { isRunning, readPaths } from "./read-paths";
@@ -96,15 +95,14 @@ export const seeStudentSkill = defineSchoolRead({
 
     const { subjects } = await readStudentReach({ actor, classId, db, may, now, personId, school });
 
-    const running = await listRunningTries({
+    const answerIds = await listReadable({
+      answerIds: standing.answerIds,
       db,
       now,
       school,
+      subjects,
       teaches,
-      where: { works: { personId } },
     });
-
-    const answerIds = await listReadable({ answerIds: standing.answerIds, db, running, subjects });
 
     const answers = await readSaid({ answerIds, db, timeZone: school.timeZone });
 
