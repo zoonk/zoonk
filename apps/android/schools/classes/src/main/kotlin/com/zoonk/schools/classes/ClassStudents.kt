@@ -85,10 +85,14 @@ internal fun Taught(
 
 internal fun SeeClassOutput.people() = students.map { SchoolPerson(it.personId, it.name.full, it.name.short, it.alerts) }
 
+/** A class can share a mistake. Past these, the rest are a number. */
+private const val MOST_NAMED = 6
+
+/** Which students something is about, by what they're called in their class: "Breno, Diogo, Elisa, and 4 others". */
 @Composable
-private fun nameStudents(
+internal fun nameStudents(
     names: List<String>,
-    most: Int,
+    most: Int = MOST_NAMED,
 ): String {
     val more = names.size - most
     val rest = if (more > 0) listOf(pluralStringResource(R.plurals.school_class_more_students, more, more)) else emptyList()

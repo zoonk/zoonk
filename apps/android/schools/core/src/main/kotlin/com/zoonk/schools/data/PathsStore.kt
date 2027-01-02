@@ -5,20 +5,23 @@ import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
+import com.zoonk.android.data.recode
+import com.zoonk.android.feature.maps.BaseMaps
+import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.schools.api.models.AddToPathInput
 import com.zoonk.schools.api.models.AskForStopsInput
 import com.zoonk.schools.api.models.GivePathsInput
 import com.zoonk.schools.api.models.GivePathsOutput
 import com.zoonk.schools.api.models.OpenPathsInput
 import com.zoonk.schools.api.models.OpenPathsOutput
+import com.zoonk.schools.api.models.PracticeQuestionWithAnswer
 import com.zoonk.schools.api.models.SeeClassPathsInput
 import com.zoonk.schools.api.models.SeeClassPathsOutput
-import com.zoonk.schools.api.models.SeeStopQuestionsInput
+import com.zoonk.schools.api.models.SeePracticeQuestionsInput
 import com.zoonk.schools.api.models.SeeStudentSkillInput
 import com.zoonk.schools.api.models.SeeStudentSkillOutput
 import com.zoonk.schools.api.models.SeeStudentWorkInput
 import com.zoonk.schools.api.models.SeeStudentWorkOutput
-import com.zoonk.schools.api.models.StopQuestion
 import com.zoonk.schools.api.models.TakeBackWorkInput
 import kotlinx.serialization.Serializable
 import java.util.UUID
@@ -49,7 +52,7 @@ interface PathsApi {
         session: AuthenticatedSession,
         classSubjectId: String,
         itemIds: List<String>,
-    ): List<StopQuestion>
+    ): List<QuestionWithAnswer>
 
     suspend fun work(
         session: AuthenticatedSession,
@@ -90,6 +93,7 @@ interface PathsApi {
 
 class LivePathsApi(
     private val api: SchoolsClients,
+    private val maps: BaseMaps,
 ) : PathsApi {
     override suspend fun ofClass(
         session: AuthenticatedSession,
@@ -114,9 +118,10 @@ class LivePathsApi(
         session: AuthenticatedSession,
         classSubjectId: String,
         itemIds: List<String>,
-    ): List<StopQuestion> {
-        val sent = SeeStopQuestionsInput(classSubjectId = classSubjectId.id(), itemIds = itemIds.map { it.id() })
-        return api.ask(session) { work.seeStopQuestions(sent) }.data
+    ): List<QuestionWithAnswer> {
+        val sent = SeePracticeQuestionsInput(classSubjectId = classSubjectId.id(), itemIds = itemIds.map { it.id() })
+        val read = maps.prepareFor(api.ask(session) { work.seePracticeQuestions(sent) }.data)
+        return read.map { it.recode<PracticeQuestionWithAnswer, QuestionWithAnswer>() }
     }
 
     override suspend fun work(
@@ -190,7 +195,7 @@ class PathsStore(
             api.toGive(session!!, asked) ?: notThere()
         }
     private val questions =
-        cache.keyed<StopAsked, List<StopQuestion>>(Audience.SignedIn) { session, stop ->
+        cache.keyed<StopAsked, List<QuestionWithAnswer>>(Audience.SignedIn) { session, stop ->
             api.questions(session!!, stop.classSubjectId, stop.itemIds)
         }
     private val works =
@@ -205,11 +210,11 @@ class PathsStore(
 
     fun toGive(asked: PathsAsked): Resource<OpenPathsOutput> = toGive[asked]
 
-    /** What a practice would ask. */
+    /** What a practice would ask, with its answers. */
     fun questions(
         classSubjectId: String,
         itemIds: List<String>,
-    ): Resource<List<StopQuestion>> = questions[StopAsked(classSubjectId, itemIds)]
+    ): Resource<List<QuestionWithAnswer>> = questions[StopAsked(classSubjectId, itemIds)]
 
     /** The paths a student is on and what they did. */
     fun work(personId: String): Resource<SeeStudentWorkOutput> = works[personId]
@@ -234,6 +239,9 @@ class PathsStore(
         added: AddToPathInput,
         key: UUID,
     ): MutationResult<Unit> = cache.mutate(given) { api.add(it, added, key) }
+
+    /** They're on another path by now, or it changed: what's on screen is read again. */
+    fun lookAgain() = cache.invalidate(about)
 
     suspend fun takeOut(assignmentId: String): MutationResult<Boolean> = cache.mutate(given) { api.takeOut(it, assignmentId) }
 }

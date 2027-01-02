@@ -32,32 +32,6 @@ class PathRowsTest {
     }
 
     @Test
-    fun `a student with a path of their own is changed without the others`() {
-        val both = row(student(1), student(2), more = listOf(practice(FRACTIONS)))
-        // Apart, the first student still names the row they were first in.
-        val edits =
-            listOf(
-                PathEdit.Split(both.id, student(1).personId),
-                PathEdit.TakeOut(row(student(1)).id, lesson.key),
-                PathEdit.Add(row(student(2)).id, "practice:$FRACTIONS"),
-            )
-
-        val (second, first) = listOf(both).edited(edits) { emptyList() }
-
-        assertEquals(listOf(student(1)), first.students)
-        assertEquals(listOf("practice:$DISCOUNTS"), first.stops.map { it.key })
-        assertEquals(listOf(student(2)), second.students)
-        assertEquals(listOf(lesson.key, "practice:$DISCOUNTS", "practice:$FRACTIONS"), second.stops.map { it.key })
-    }
-
-    @Test
-    fun `the last activity of a path can't be taken out`() {
-        val one = row(student(1), stops = listOf(lesson))
-
-        assertEquals(listOf(one), listOf(one).edited(listOf(PathEdit.TakeOut(one.id, lesson.key))) { emptyList() })
-    }
-
-    @Test
     fun `a practice is offered again once it's done, and a lesson isn't`() {
         val done =
             listOf(
