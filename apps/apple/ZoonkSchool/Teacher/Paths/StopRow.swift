@@ -143,7 +143,11 @@ struct StopRow: View {
         }
       }
       .buttonStyle(.press)
-      .accessibilityAddTraits(isOpen ? .isSelected : [])
+      .accessibilityValue(
+        isOpen
+          ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
+          : Text(
+            "Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed"))
     } else {
       words.accessibilityElement(children: .combine)
     }

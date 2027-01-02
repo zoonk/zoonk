@@ -79,7 +79,8 @@ struct StopPicture: View {
     .overlay(alignment: .bottomTrailing) {
       Group {
         if stop.state == .making {
-          ProgressView().controlSize(.mini)
+          // Its circle keeps its size.
+          ProgressView().controlSize(.mini).dynamicTypeSize(.large)
         } else {
           Image(systemName: stop.kind.symbol)
             .resizable().scaledToFit()
