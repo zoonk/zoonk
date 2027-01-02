@@ -89,3 +89,24 @@ test("a row's press area over the row above is found, and a button drawn on a ca
 
   assert.deepEqual(readCoveredControls("a"), []);
 });
+
+test("a row the page can scroll out from under a pinned bar isn't covered, and one it can't is", () => {
+  document.body.innerHTML = `<a aria-label="Stage 2" data-box="0,0,390,59" href="/stage"></a>
+    <div data-box="0,0,390,103" style="position: sticky"><a aria-label="All" data-box="14,64,54,30" href="/all"></a></div>`;
+
+  const links = [...document.querySelectorAll("a")].toReversed();
+  const reaches = [new DOMRect(14, 50, 54, 58), new DOMRect(0, 0, 390, 59)];
+
+  document.elementsFromPoint = (_, y) =>
+    links.filter((_link, index) => {
+      const reach = reaches[index];
+      return reach && y >= reach.top && y <= reach.bottom;
+    });
+
+  vi.stubGlobal("scrollY", 163);
+  assert.deepEqual(readCoveredControls("a"), []);
+
+  vi.stubGlobal("scrollY", 0);
+  assert.deepEqual(readCoveredControls("a"), ['a press nearest to "Stage 2" opens "All"']);
+  vi.unstubAllGlobals();
+});

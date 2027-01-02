@@ -22,6 +22,8 @@ declare global {
     rings: (element: Element) => number[];
     /** To a tenth of a pixel. */
     round: (value: number) => number;
+    /** `over` is in a bar pinned to the frame, and the page scrolls far enough to bring `element` out from under it. */
+    scrollsClear: (element: Element, over: Element) => boolean;
     shownInLayout: (element: HTMLElement) => boolean;
     shown: (element: Element) => boolean;
     union: (rects: InkBox[]) => InkBox | null;
@@ -50,6 +52,26 @@ export function installPageHelpers() {
       getComputedStyle(element).clipPath !== "inset(50%)" &&
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     );
+  }
+
+  function scrollsClear(element: Element, over: Element) {
+    let bar: Element | null = over;
+
+    while (bar && !["fixed", "sticky"].includes(getComputedStyle(bar).position)) {
+      bar = bar.parentElement;
+    }
+
+    if (!bar || bar.contains(element)) {
+      return false;
+    }
+
+    const { bottom, top } = element.getBoundingClientRect();
+    const edge = bar.getBoundingClientRect();
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+
+    return edge.top + edge.bottom < innerHeight
+      ? edge.bottom - top <= scrollY
+      : bottom - edge.top <= left;
   }
 
   function label(element: Element, visibleOnly = false) {
@@ -331,6 +353,7 @@ export function installPageHelpers() {
     rgba,
     rings,
     round,
+    scrollsClear,
     shown,
     shownInLayout,
     union,
