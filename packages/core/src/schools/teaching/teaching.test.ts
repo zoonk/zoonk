@@ -189,7 +189,7 @@ describe("a teacher's plans", () => {
     const { classSubjectId, items, planOne } = await makeMathTeacher();
     const [{ title } = { title: "" }] = await nameItems([items.first]);
 
-    const topic = { classSubjectId, picture: null, title };
+    const topic = { classSubjectId, isWritten: true, picture: null, title };
 
     await expect(readTopics()).resolves.toStrictEqual([
       { ...topic, planId: null },

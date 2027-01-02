@@ -13920,6 +13920,9 @@
           "classSubjectId": {
             "type": "string"
           },
+          "isWritten": {
+            "type": "boolean"
+          },
           "picture": {
             "$ref": "#/components/schemas/LessonIcon"
           },
@@ -13933,6 +13936,7 @@
         },
         "required": [
           "classSubjectId",
+          "isWritten",
           "picture",
           "planId",
           "title"

@@ -22,6 +22,7 @@ import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDate
+import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
@@ -324,16 +325,22 @@ internal fun TeacherDay(
             val topic = plan?.title ?: next.topic?.title
             val subject = next.subjectName?.readName(locale.language, next.languages)
             val name = subject?.takeIf { only != null } ?: next.className
-            val under = if (topic != null || subject == null) name else subject
+            val under = (if (topic != null || subject == null) name else subject).takeIf { it != (topic ?: name) }
             val date = showNearDay(next.day.toJavaLocalDate(), dayAt(next.schoolId))
+            val time = next.starts?.let { showClockTime(it) }
             val line =
-                next.starts?.let { stringResource(R.string.school_today_with_time, under, date, showClockTime(it)) }
-                    ?: listOf(under, date).joinToString()
+                when {
+                    under == null -> listOfNotNull(date, time).joinToString(" ").labelCased(locale)
+                    time == null -> "$under, $date"
+                    else -> stringResource(R.string.school_today_with_time, under, date, time)
+                }
+            val isUnwritten = next.topic?.isWritten == false
             SchoolCover(
                 topic ?: name,
                 PictureKind.Plan,
                 line = line,
-                art = { SubjectPicture(next.subjectKey, it, next.languages, plan?.picture ?: next.topic?.picture) },
+                ground = if (isUnwritten) CoverGround.Unwritten else CoverGround.Next,
+                art = { SubjectPicture(next.subjectKey, it, next.languages, plan?.picture ?: next.topic?.picture, isUnwritten) },
                 tag = schoolOf(next.schoolId)?.let { { SchoolCrest(it, isNamed = true) } },
             ) {
                 val coming = next.topic

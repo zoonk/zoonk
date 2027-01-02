@@ -120,6 +120,10 @@ private struct DayCover: View {
 private func when(_ name: String, day: String? = nil, starts: String?) -> String {
   let time = starts.map(SchoolDay.time)
 
+  guard !name.isEmpty else {
+    return [day, time].compactMap(\.self).joined(separator: " ").labelCased(.appLanguage)
+  }
+
   if let day, let time {
     return String(
       localized: "\(name), \(day) at \(time)", table: "Today",
@@ -128,7 +132,14 @@ private func when(_ name: String, day: String? = nil, starts: String?) -> String
     )
   }
 
-  return [name, day ?? time].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
+  return [name, day ?? time].compactMap(\.self).joined(separator: ", ")
+}
+
+/// Under what a class is about: which one it is. With nothing said of that, the class is the title and its
+/// subject goes here.
+private func lineUnder(_ name: String, subject: String?, topic: String?) -> String {
+  if topic != nil { return name }
+  return name == subject ? "" : subject ?? ""
 }
 
 /// The class that's on, next today or over with its attendance owed.
@@ -168,9 +179,8 @@ private struct MeetingCover: View {
 
   /// Under what the class is about: which one it is, and when or what its last one left written.
   private func line(isOn: Bool) -> String {
-    let subject = day.subject(of: meeting)
-    // With nothing said of what it's about, the class is the title and its subject the line.
-    let under = meeting.topicTitle != nil || name == subject ? name : subject ?? ""
+    let under = lineUnder(
+      name, subject: day.subject(of: meeting), topic: meeting.topicTitle)
     guard isOn else { return when(under, starts: meeting.starts) }
     let note = meeting.note.flatMap { $0.isEmpty ? nil : "“\($0)”" }
     return [under, note].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: ", ")
@@ -220,9 +230,9 @@ private struct NextCover: View {
         languages: next.languages),
       title: topic ?? name,
       line: when(
-        topic == nil && name != subject ? subject ?? "" : name,
+        lineUnder(name, subject: subject, topic: topic),
         day: SchoolDay.inLine(next.day, today: day.date(at: next.schoolId)), starts: next.starts),
-      crest: day.crest(at: next.schoolId)
+      crest: day.crest(at: next.schoolId), ground: coming?.isWritten == false ? .unwritten : .next
     ) {
       if let plan = next.plans.first {
         SeePlanButton(planID: plan.id)

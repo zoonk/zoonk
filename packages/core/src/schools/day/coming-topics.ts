@@ -9,6 +9,8 @@ import { type Today } from "./list-today";
 export const comingTopicSchema = z
   .object({
     classSubjectId: z.string(),
+    /** Its plan is there already, so planning it is no wait. */
+    isWritten: z.boolean(),
     picture: lessonIconSchema,
     planId: z.string().nullable(),
     title: z.string(),
@@ -19,6 +21,7 @@ function toTopic(coming: ComingLesson | null | undefined) {
   return coming?.lesson
     ? {
         classSubjectId: coming.classSubjectId,
+        isWritten: coming.lesson.isWritten,
         picture: coming.lesson.picture,
         planId: coming.lesson.planId,
         title: coming.lesson.title,

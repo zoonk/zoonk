@@ -7,7 +7,6 @@ import { readName } from "@zoonk/core/schools/places/read-name";
 import { type ComingLesson } from "@zoonk/core/schools/teaching/get-plan-list";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { formatClockTime } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { SavedOnPhone } from "../attendance/saved-on-phone";
 import { SchoolCrest } from "../class/school-crest";
@@ -19,6 +18,7 @@ import { GetReady, StartClass } from "./class-actions";
 import { FinishAnswers, FinishRest, useFinishTitle } from "./finish-question";
 import { type DayStep } from "./pick-now";
 import { useFinish } from "./use-finish";
+import { pickUnder, useUnder, useWhen } from "./use-under";
 import { type WaitingLine } from "./use-waiting-lines";
 import { getLinePicture } from "./use-waiting-things";
 
@@ -28,27 +28,6 @@ type School = Today["schools"][number];
 export type NameClass = (
   one: Pick<TodayMeeting, "className" | "languages" | "subjectName">,
 ) => string;
-
-/** On which day and at what time, for a class that isn't on. */
-function useWhen() {
-  const t = useExtracted();
-  const locale = useAppLocale();
-
-  return ({ day, name, starts }: { day?: string; name: string; starts: string | null }) => {
-    const time = starts && formatClockTime({ locale, time: starts });
-
-    if (day && time) {
-      return t({
-        description:
-          "[date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. {day} is written for the middle of a line.",
-        message: "{name}, {day} at {time}",
-        values: { day, name, time },
-      });
-    }
-
-    return [name, day ?? time].filter(Boolean).join(", ");
-  };
-}
 
 function Line({ children, school }: { children: React.ReactNode; school: School | null }) {
   return school ? (
@@ -76,32 +55,6 @@ function getTopic({ coming, meeting }: { coming: ComingLesson | null; meeting: T
     // One that stands for all of a class's subjects goes by the one it's about.
     subjectName: meeting.subjectName ?? (title ? coming?.subjectName : null) ?? null,
     title,
-  };
-}
-
-/** Under what the class is about: which one it is, and when or what its last one left written. */
-function useUnder() {
-  const locale = useAppLocale();
-  const showWhen = useWhen();
-
-  return ({
-    isOn,
-    meeting: { languages, note, starts, subjectName },
-    name,
-    topic,
-  }: {
-    isOn: boolean;
-    meeting: Pick<TodayMeeting, "languages" | "note" | "starts" | "subjectName">;
-    name: string;
-    topic: string | undefined;
-  }): string => {
-    const subject = subjectName && readName({ language: locale, languages, name: subjectName });
-    // With nothing said of what it's about, the class is the title and its subject the line.
-    const under = topic || name === subject ? name : (subject ?? "");
-
-    return isOn
-      ? [under, note && `“${note}”`].filter(Boolean).join(", ")
-      : showWhen({ name: under, starts });
   };
 }
 
@@ -222,6 +175,13 @@ export function ClassCover({
     meeting.plans.length === 0 &&
     coming?.lesson?.isWritten === false;
 
+  const under = sayUnder({
+    isOn: step !== "ready" && !isOwed,
+    meeting: { ...meeting, subjectName },
+    name,
+    topic: title,
+  });
+
   const startsClass = isKept ? null : (
     <StartClass
       coming={coming}
@@ -244,16 +204,7 @@ export function ClassCover({
         )
       }
       chip={roll?.taken && <HereChip href={rollHref} taken={roll.taken} />}
-      line={
-        <Line school={school}>
-          {sayUnder({
-            isOn: step !== "ready" && !isOwed,
-            meeting: { ...meeting, subjectName },
-            name,
-            topic: title,
-          })}
-        </Line>
-      }
+      line={under && <Line school={school}>{under}</Line>}
       note={isUnsent ? <SavedOnPhone /> : isToWrite && t("Ready in about 10 minutes")}
       title={title ?? name}
     />
@@ -288,7 +239,7 @@ export function NextClassCover({
         <Line school={school}>
           {showWhen({
             day,
-            name: lesson || name === subject ? name : subject,
+            name: pickUnder({ name, subject, topic: lesson?.title }),
             starts: time?.starts ?? null,
           })}
         </Line>

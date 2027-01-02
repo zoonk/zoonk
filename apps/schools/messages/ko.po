@@ -16407,12 +16407,6 @@ msgctxt "qW0R1w"
 msgid "We email you when a student asks for you."
 msgstr "학생이 찾으면 이메일로 알려 드려요."
 
-#. [date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. {day} is written for the middle of a line.
-#: src/components/today/day-cover.tsx
-msgctxt "tqnFXo"
-msgid "{name}, {day} at {time}"
-msgstr "{name}, {day} {time}"
-
 #. Messages from families that nobody at school opened since yesterday.
 #: src/components/today/families-waiting.tsx
 msgctxt "maP0AI"
@@ -16928,6 +16922,12 @@ msgstr "답을 기다리는 중"
 msgctxt "pJa5zf"
 msgid "Choose how"
 msgstr "방법 선택"
+
+#. [date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. {day} is written for the middle of a line.
+#: src/components/today/use-under.ts
+msgctxt "tqnFXo"
+msgid "{name}, {day} at {time}"
+msgstr "{name}, {day} {time}"
 
 #: src/components/today/use-waiting-lines.ts
 msgctxt "L6O_xy"
