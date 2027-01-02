@@ -12,6 +12,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatReadersKnow } from "../_utils/readers-know";
 import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
+import computerRules from "../lesson-spec/learner-computer.prompt.md";
 import {
   LESSON_KIND_RULES,
   type LessonKindParams,
@@ -161,6 +162,7 @@ export async function briefLesson(params: LessonBriefParams) {
     learnerRegion: params.country,
     template: selectPromptVariants({
       template: promptTemplate
+        .replace("{{COMPUTER}}", () => computerRules.trimEnd())
         .replace("{{KINDS}}", () => LESSON_KIND_RULES.trimEnd())
         .replace("{{TOOLS}}", () =>
           toBulletList(tools.map(({ description, id }) => `\`${id}\`: ${description}`)),

@@ -2,6 +2,7 @@
 
 import { type SpeakingCard as SpeakingCardData } from "@zoonk/core/language/exam-speaking/speaking-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -97,6 +98,7 @@ export function SpeakingCard({
       aria-label={t("Your card")}
       className={cn(SURFACE_CLASS, "flex flex-col gap-4 p-4 sm:p-5")}
       data-slot="speaking-card"
+      dir={getTextDirection(language)}
       lang={language}
     >
       <div className="flex flex-col gap-1.5">

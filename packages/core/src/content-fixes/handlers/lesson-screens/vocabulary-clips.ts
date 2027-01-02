@@ -49,7 +49,9 @@ export function clipRequests({
       id,
       key,
       language: targetLanguage,
-      ...(reading ? { readingKey, readingLanguage: reading.learnerLanguage } : {}),
+      ...(reading ? { readingKey } : {}),
+      // Left out, not undefined: a stored fix is compared with the same one read back from JSON.
+      ...(reading?.learnerLanguage ? { readingLanguage: reading.learnerLanguage } : {}),
       target: model === "Word" ? "word" : "sentence",
     });
   }

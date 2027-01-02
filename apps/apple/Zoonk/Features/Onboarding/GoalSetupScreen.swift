@@ -114,7 +114,7 @@ struct GoalLoadFailure: View {
 struct StepLoading: View {
   var body: some View {
     PageLoading()
-      .background(Color(.systemBackground))
+      .background(.page)
   }
 }
 

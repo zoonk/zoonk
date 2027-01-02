@@ -47,7 +47,11 @@ async function scheduleReviews({
   userLanguage: string;
   words: string[];
 }) {
-  const found = await findPronunciationReviewWords({ missedIn, targetLanguage, words });
+  const found = await findPronunciationReviewWords({
+    missedIn: missedIn === null ? null : { line: missedIn, romanization: null },
+    targetLanguage,
+    words,
+  });
 
   return found
     ? db.transaction((tx) =>

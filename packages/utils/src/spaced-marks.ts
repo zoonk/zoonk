@@ -43,7 +43,7 @@ export function keepSpacedMarks(text: string): string {
   return keepWordsWhole(text.replaceAll(SPACED_MARK_GAP, "\u00A0"));
 }
 
-const MARK_AT_START = /^[\u00A0\u202F]?[\p{Pe}\p{Pf}.,:;?!…%]+(?![\p{L}\p{N}])/u;
+const MARK_AT_START = /^[\u00A0\u202F]?[\p{Pe}\p{Pf}.,:;?!…%،؛؟۔]+(?![\p{L}\p{N}])/u;
 
 /**
  * The closing marks a text starts with, and what follows them. CSS lets a line break beside an

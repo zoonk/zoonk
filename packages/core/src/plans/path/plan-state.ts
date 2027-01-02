@@ -33,7 +33,8 @@ const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
   /**
    * The learner asked for it by name: a language plan teaches it wherever its course does, and an
-   * exam's gives lessons on it though it belongs to the written test (`outcome`).
+   * exam's keeps it through a new reading of its notice and gives lessons on it though it belongs
+   * to the written test (`outcome`).
    */
   asked: z.boolean().optional(),
   courseIds: z.array(z.string()).optional(),

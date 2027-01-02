@@ -18,6 +18,7 @@ import { type ComponentProps, type ReactNode } from "react";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TaskBody } from "../_components/task-layout";
 import { formatClock } from "../_utils/clock";
+import { TaughtText } from "../language/taught-text";
 import { TaskFrame } from "../shell/task-frame";
 import { CallControls, CallTurn } from "./call-control";
 import { type CallEnding, CallFoot } from "./call-foot";
@@ -57,20 +58,22 @@ function Transcript({
           <LearnerBubble
             // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
-            lang={language}
           >
             <span className="sr-only">{t("You:")} </span>
-            {keepSpacedMarks(inReadingScript({ language, script: readingScript, text: turn.text }))}
+            <TaughtText language={language}>
+              {keepSpacedMarks(
+                inReadingScript({ language, script: readingScript, text: turn.text }),
+              )}
+            </TaughtText>
           </LearnerBubble>
         ) : (
           <p
             className="text-reading max-w-[80%] self-start leading-relaxed"
             // oxlint-disable-next-line react/no-array-index-key -- Transcript bubbles are stateless and fragments have no stable ids.
             key={index}
-            lang={language}
           >
             <span className="sr-only">{`${name}:`} </span>
-            {keepSpacedMarks(turn.text)}
+            <TaughtText language={language}>{keepSpacedMarks(turn.text)}</TaughtText>
           </p>
         ),
       )}

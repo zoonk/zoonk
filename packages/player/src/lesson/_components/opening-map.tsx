@@ -17,6 +17,7 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { useEscapeCancel } from "@zoonk/ui/hooks/use-keyboard";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
@@ -57,7 +58,9 @@ function OpeningMapIdea({
           {number}
         </ListRowLeading>
         <ListRowContent>
-          <ListRowTitle>{idea.label ? keepSpacedMarks(idea.label) : position}</ListRowTitle>
+          <ListRowTitle>
+            {idea.label ? isolateRightToLeft(keepSpacedMarks(idea.label)) : position}
+          </ListRowTitle>
           {idea.label && <span className="sr-only">{position}</span>}
         </ListRowContent>
         {idea.icon && (
@@ -71,7 +74,7 @@ function OpeningMapIdea({
       </CollapsibleTrigger>
       <CollapsibleContent>
         <p className="text-muted-foreground pb-4 text-sm wrap-anywhere @[16rem]/ideas:ps-11">
-          {idea.about && keepSpacedMarks(idea.about)}
+          {idea.about && isolateRightToLeft(keepSpacedMarks(idea.about))}
         </p>
       </CollapsibleContent>
     </Collapsible>

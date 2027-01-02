@@ -7,7 +7,7 @@ import { CoverPaper } from "./cover-paper";
 import { COVER_ART_WIDTH, COVER_ROOM, coverSize, coverSquare } from "./cover-size";
 import { type Ground, getGround } from "./ground";
 import { KindIcon, type LearnKind } from "./kind-tile";
-import { LessonIconDrawing } from "./lesson-icon-drawing";
+import { LessonIconSvgDrawing } from "./lesson-icon-drawing";
 import { LessonPicture } from "./lesson-picture";
 
 /**
@@ -164,7 +164,7 @@ function SubjectPaper({ subject }: { subject: CoverSubject }) {
 
   return subject.picture ? (
     <CoverPaper size={PAPER_PICTURE}>
-      <LessonIconDrawing
+      <LessonIconSvgDrawing
         className={subject.kind === "lesson" ? "text-success" : undefined}
         icon={subject.picture}
         size={PAPER_PICTURE}

@@ -10224,6 +10224,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "Deine Rolle"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "Schwerpunkte"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10587,11 +10593,6 @@ msgstr "Dein Plan hat sich geändert, während diese Ansicht geöffnet war. Es w
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "Schwerpunkt entfernen"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "Schwerpunkte"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

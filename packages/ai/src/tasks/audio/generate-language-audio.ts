@@ -13,6 +13,7 @@ import {
   judgeClip,
   pickFallbackClip,
 } from "./judge-clip";
+import { type WordReading } from "./language-audio-prompt";
 import { planClipVoicing } from "./plan-clip-voicing";
 import { type SpeechModelName } from "./speech-models";
 import {
@@ -47,6 +48,7 @@ async function voiceAndHear({
   language,
   model,
   plan,
+  reading,
   text,
   usage,
 }: {
@@ -54,6 +56,7 @@ async function voiceAndHear({
   language: string;
   model: SpeechModelName;
   plan: ClipVoicingPlan;
+  reading?: WordReading;
   text: string;
   usage?: LanguageAudioUsage;
 }): Promise<Outcome> {
@@ -64,6 +67,7 @@ async function voiceAndHear({
     language,
     lookAlike: plan.lookAlike,
     model,
+    ...(reading ? { reading } : {}),
     requestedModel,
     text,
     ...(usage ? { usage } : {}),
@@ -159,6 +163,7 @@ export async function generateLanguageAudio({
   checkEnding,
   language,
   model,
+  reading,
   text,
   usage,
 }: {
@@ -166,6 +171,8 @@ export async function generateLanguageAudio({
   checkEnding?: boolean;
   language: string;
   model?: SpeechModelName;
+  /** Said as asked, but not heard back here: a caller that stores it ahead checks it. */
+  reading?: WordReading;
   text: string;
   usage?: LanguageAudioUsage;
 }): Promise<SafeReturn<VoicedClip>> {
@@ -175,6 +182,7 @@ export async function generateLanguageAudio({
       ...(checkEnding === undefined ? {} : { checkEnding }),
       language,
       ...(model ? { model } : {}),
+      ...(reading ? { reading } : {}),
       text,
       ...(usage ? { usage } : {}),
     });
@@ -184,6 +192,7 @@ export async function generateLanguageAudio({
       language,
       models: plan.models,
       plan,
+      ...(reading ? { reading } : {}),
       text,
       ...(usage ? { usage } : {}),
     });

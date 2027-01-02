@@ -62,6 +62,7 @@ const goalSchema = z.object({
   targetPosition: z.string(),
   targetScore: z.string(),
   title: z.string(),
+  weakTopics: z.array(z.string()),
 });
 
 // oxlint-disable-next-line eslint/sort-keys -- The model decides whether to ask before writing any goals.

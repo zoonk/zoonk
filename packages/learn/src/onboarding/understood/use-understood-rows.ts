@@ -13,6 +13,7 @@ import {
   type UnderstoodGoalView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalPurpose } from "@zoonk/utils/goal-purpose";
+import { readStringArray } from "@zoonk/utils/json";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
@@ -88,6 +89,11 @@ export type GoalFacts = Pick<GoalDraft, "kind" | "language" | "displayName"> & {
 function readText(details: GoalFacts["details"], key: string): string | null {
   const value = details?.[key];
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+function readExamNames(draft: GoalFacts, key: "examSubjects" | "weakTopics"): string[] {
+  const names = draft.kind === "exam" ? readStringArray(draft.details?.[key]) : [];
+  return names.filter((name) => name.trim());
 }
 
 /**
@@ -271,14 +277,9 @@ export function useUnderstoodRows(timeZone: string) {
     regionChoices: readonly RegionChoice[];
   }): UnderstoodRow[] => {
     const levelNote = readText(draft.details, "levelNote");
-    const subjects = draft.details?.examSubjects;
-
-    const names =
-      draft.kind === "exam" && Array.isArray(subjects)
-        ? subjects.filter(
-            (subject): subject is string => typeof subject === "string" && Boolean(subject.trim()),
-          )
-        : [];
+    const formatNames = new Intl.ListFormat(locale, { type: "unit" });
+    const subjects = readExamNames(draft, "examSubjects");
+    const weakTopics = readExamNames(draft, "weakTopics");
 
     const rows: (UnderstoodRow | null | false)[] = [
       instrumentRow({ draft, instrumentChoices }) ?? {
@@ -287,10 +288,15 @@ export function useUnderstoodRows(timeZone: string) {
         label: t("Goal"),
         value: draft.displayName ?? "",
       },
-      names.some((value) => !isSaidInTitle({ title: draft.displayName ?? "", value })) && {
+      subjects.some((value) => !isSaidInTitle({ title: draft.displayName ?? "", value })) && {
         id: "examSubjects",
         label: t("Subjects"),
-        value: new Intl.ListFormat(locale, { type: "unit" }).format(names),
+        value: formatNames.format(subjects),
+      },
+      weakTopics.length > 0 && {
+        id: "weakTopics",
+        label: t("Where to focus"),
+        value: formatNames.format(weakTopics),
       },
       dateRow({ draft, examDates }),
       ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),

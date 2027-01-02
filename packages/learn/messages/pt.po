@@ -10224,6 +10224,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "Sua função"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "Onde focar"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10587,11 +10593,6 @@ msgstr "Seu plano mudou enquanto esta tela estava aberta, então nada foi salvo.
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "Remover foco"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "Onde focar"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

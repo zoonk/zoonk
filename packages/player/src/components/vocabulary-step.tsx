@@ -2,6 +2,7 @@
 
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";
@@ -11,9 +12,11 @@ import { RomanizationText } from "./romanization-text";
 
 export function VocabularyStep({
   children,
+  language,
   step,
 }: {
   children?: React.ReactNode;
+  language: string;
   step: SerializedStep;
 }) {
   const t = useExtracted();
@@ -27,7 +30,7 @@ export function VocabularyStep({
   const pronunciation = (
     <PlayerReadSceneStack className="gap-2">
       <p className="text-title lg:text-[2.5rem] lg:leading-11">
-        {keepSpacedMarks(word.word)}
+        <TaughtText language={language}>{keepSpacedMarks(word.word)}</TaughtText>
         {audio && <PromptAudioAfterText audio={audio} />}
       </p>
 

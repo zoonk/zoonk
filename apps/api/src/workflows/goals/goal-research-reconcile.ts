@@ -12,6 +12,7 @@ import { type BuiltCurriculum } from "./goal-curriculum";
 import { outlinePlanAhead } from "./goal-outlines";
 import { type GoalRunContext } from "./goal-run-context";
 import { preparePlacementItems } from "./placement-items";
+import { setUpOwed } from "./plan-setup";
 import { reconcileNoticeGraph } from "./reconcile-notice-graph";
 import {
   checkGraphCoverageStep,
@@ -83,6 +84,12 @@ function keepExamGraph({
     provenance: curriculum.provenance,
     scope,
   });
+}
+
+/** Before the wait ends, so the learner's first look at the plan has all of its setup. */
+async function finishSetup(goalId: string): Promise<boolean> {
+  const [setup] = await settle("planSetup", [setUpOwed(goalId)]);
+  return setup.status === "fulfilled" && setup.value;
 }
 
 /** Once the step gives up, the wait runs out by itself. */
@@ -221,7 +228,9 @@ async function landReading({
     await retryPlanConflicts(applyNoticeGraphStep, { ...input, blueprintId, droppedSkillIds });
   }
 
-  if (early || changed) {
+  const isSetUp = await finishSetup(goalId);
+
+  if (early || changed || isSetUp) {
     await fitPlanTopics({ analytics: context.analytics, goalId, wait: "learner" });
   }
 
@@ -229,7 +238,7 @@ async function landReading({
   await endNoticeWait(goalId);
   await proposeNoticeChangeStep({ goalId });
 
-  if (changed) {
+  if (changed || isSetUp) {
     await Promise.all([
       outlinePlanAhead({ context, forGuest: researched.isGuest, goalId }),
       preparePlacementItems({ ...context, forPlacement: true, goalId }),
@@ -282,6 +291,7 @@ export async function reconcileResearch({ researchId, ...input }: ReconcileInput
   const goalId = input.inputs.goal.id;
   const [outcome] = await settle("researchReconcile", [reconcile({ ...input, researchId })]);
 
+  await finishSetup(goalId);
   await endNoticeWait(goalId);
 
   if (outcome.status === "rejected") {

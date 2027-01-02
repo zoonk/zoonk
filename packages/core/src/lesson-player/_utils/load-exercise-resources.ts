@@ -4,6 +4,7 @@ import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
 import { readPhrase } from "../../library/language/_utils/read-phrase";
 import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
+import { LATIN_READING } from "../../library/language/_utils/word-reading";
 import {
   listTargetBankWords,
   normalizeWordKey,
@@ -69,9 +70,20 @@ async function loadTargetWords({
 
   // Later rows win a tile's merged audio, so the oldest voiced spelling comes last.
   return tx.query.words.findMany({
-    columns: { audioUrl: true, id: true, romanization: true, targetLanguage: true, word: true },
+    columns: {
+      audioUrl: true,
+      id: true,
+      readingKey: true,
+      romanization: true,
+      targetLanguage: true,
+      word: true,
+    },
     orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-    where: { readingKey: "", targetLanguage, ...spelledInAnyCase([...new Set(texts)]) },
+    where: {
+      OR: [{ readingKey: "" }, { readingKey: { like: `${LATIN_READING}%` } }],
+      targetLanguage,
+      ...spelledInAnyCase([...new Set(texts)]),
+    },
   });
 }
 
@@ -165,10 +177,11 @@ function toLessonResources({
   const taught = new Set(words.map(({ word }) => word.toLowerCase()));
   const keyOf = (word: string) => normalizeWordKey({ language: targetLanguage, word });
   const shown = new Set(offered.map((word) => keyOf(word)));
+  const shownWords = targetWords.filter(({ word }) => shown.has(keyOf(word)));
 
   return {
-    distractorWords: targetWords.filter(
-      ({ word }) => shown.has(keyOf(word)) && !taught.has(word.toLowerCase()),
+    distractorWords: shownWords.filter(
+      ({ readingKey, word }) => readingKey === "" && !taught.has(word.toLowerCase()),
     ),
     lessonSentences: lessonSentences.map((link) => ({
       audioUrl: link.sentence.audioUrl,
@@ -183,6 +196,7 @@ function toLessonResources({
       translationDistractors: link.translationDistractors,
     })),
     lessonWords: words,
+    readTiles: shownWords.filter(({ readingKey }) => readingKey !== ""),
     wordHints: new Map(
       lessonWords.flatMap((link): [string, PlayableWordHints][] => {
         const note = link.note ?? null;

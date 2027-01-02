@@ -27,14 +27,16 @@ async function toSpeechClipOutcome(response: Response): Promise<SpeechClipOutcom
 export async function requestSpeechClip({
   language,
   personal = false,
+  romanization,
   text,
 }: {
   language: string;
   personal?: boolean;
+  romanization?: string;
   text: string;
 }): Promise<SpeechClipOutcome> {
   const response = await postFromBrowser({
-    body: { language, personal, text },
+    body: { language, personal, text, ...(romanization && { romanization }) },
     path: "/v1/speech-clips",
   });
 

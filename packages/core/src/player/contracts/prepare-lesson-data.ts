@@ -8,6 +8,7 @@ import {
 } from "../../library/steps/contract/step-contract";
 import {
   type LessonLanguages,
+  type ReadTileWord,
   buildFillBlankOptions,
   buildSentenceWordOptions,
   buildWordBankOptions,
@@ -268,6 +269,8 @@ export type ExerciseResources = {
   distractorWords: DistractorWord[];
   lessonSentences: SentenceDataInput[];
   lessonWords: SerializedWord[];
+  /** Words with more than one reading, a row each, for the tiles of a line that settles it. */
+  readTiles?: ReadTileWord[];
 };
 
 /** Serializes only supported exercises; malformed content is omitted rather than failing the lesson. */
@@ -297,6 +300,7 @@ export function serializeExerciseSteps({
     language: languages.targetLanguage,
     lessonWords: serializedLessonWords,
     lineSounds: readLineSounds(resources.lessonSentences),
+    readTiles: resources.readTiles,
     sentenceWordMap,
   };
 

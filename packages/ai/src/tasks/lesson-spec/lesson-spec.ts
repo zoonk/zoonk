@@ -20,6 +20,7 @@ import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
+import computerRules from "./learner-computer.prompt.md";
 import {
   LESSON_KIND_RULES,
   type LessonKindParams,
@@ -35,7 +36,11 @@ import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
 import { practiceFitSchema } from "./practice-gap";
 
-const systemPrompt = `${specTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd())}${LESSON_KIND_RULES}`;
+const lessonRules = specTemplate
+  .replace("{{COMPUTER}}", () => computerRules.trimEnd())
+  .replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
+
+const systemPrompt = `${lessonRules}${LESSON_KIND_RULES}`;
 
 /**
  * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen

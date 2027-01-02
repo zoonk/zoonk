@@ -144,7 +144,7 @@ private struct LessonExampleFrame<Content: View>: View {
         .typeStyle(.note.weight(.medium))
         .foregroundStyle(.mutedForeground)
         .padding(.horizontal, 6)
-        .background(Color(.systemBackground))
+        .background(.page)
         .alignmentGuide(.top) { $0.height / 2 }
         .padding(.leading, 12)
       }

@@ -2,6 +2,7 @@ import "server-only";
 import { getCurrentHold } from "@zoonk/ai/provenance/hold";
 import { isOpenPhrase } from "@zoonk/ai/tasks/audio/clip-voicing-plan";
 import { generateLanguageAudio } from "@zoonk/ai/tasks/audio/generate-language-audio";
+import { type WordReading } from "@zoonk/ai/tasks/audio/language-audio-prompt";
 import { type MediaAsset, db, foundRow, tables } from "@zoonk/db";
 import { type SafeReturn, withoutPayload } from "@zoonk/utils/error";
 import { getPrivateAudioFolder } from "@zoonk/utils/user-blobs";
@@ -135,6 +136,7 @@ async function voiceClip({
   analytics,
   language,
   ownerId,
+  reading,
   reuseKey,
   text,
   waitingLearnerId,
@@ -142,6 +144,7 @@ async function voiceClip({
   analytics: SpeechClipAnalytics;
   language: string;
   ownerId: string | null;
+  reading?: WordReading;
   reuseKey: string;
   text: string;
   waitingLearnerId: string;
@@ -160,6 +163,7 @@ async function voiceClip({
         analytics: { ...analytics, contentScope: ownerId ? "personal" : "shared" },
         checkEnding: false,
         language,
+        ...(reading ? { reading } : {}),
         text,
       })),
       holdId: getCurrentHold(),
@@ -192,7 +196,8 @@ async function voiceClip({
     candidate: { durationMs: voiced.durationMs, provenance: voiced.provenance, url: upload.data },
     holdId,
     language,
-    owedTo: isOpenPhrase(text) ? waitingLearnerId : null,
+    // The check would voice it again from its text alone, which doesn't say the reading.
+    owedTo: isOpenPhrase(text) && !reading ? waitingLearnerId : null,
     ownerId,
     reuseKey,
     text,

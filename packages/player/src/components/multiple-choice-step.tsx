@@ -2,6 +2,7 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { usePromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
@@ -29,7 +30,7 @@ function TextToRead({
     <div className="flex flex-col gap-2" data-slot="text-to-read">
       <p
         className={asked ? "text-lg leading-relaxed" : "text-readout text-5xl leading-tight"}
-        dir="auto"
+        dir={getTextDirection(language)}
         lang={language}
       >
         {keepSpacedMarks(children)}

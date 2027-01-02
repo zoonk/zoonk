@@ -617,7 +617,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-podcasts-and-trip-b2", {
     expected: {
-      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      goals: [{ kind: "language", noLevel: true, targetLanguage: "de", targetScore: /^B2$/u }],
       route: "goals",
     },
     goal: "I studied German before and want to understand podcasts, plus travel to Berlin",
@@ -880,7 +880,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("en-learn-refresh-weekdays", {
-    expected: { goals: [{ kind: "learn", purpose: "refresh" }], route: "goals" },
+    expected: { goals: [{ kind: "learn", noLevel: true, purpose: "refresh" }], route: "goals" },
     goal: "refresh the calculus I studied in college, on weekdays after dinner",
     language: "en",
   }),
@@ -1090,6 +1090,88 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "1月の共通テストで英語と数学を伸ばしたい",
     language: "ja",
   }),
+  testCase("en-exam-weak-topic-keeps-the-whole-exam", {
+    expected: {
+      goals: [{ examName: /SAT/u, examSubjects: null, kind: "exam", weakTopics: [/slope/iu] }],
+      route: "goals",
+    },
+    goal: "I'm taking the SAT, but I keep getting stuck on slopes",
+    language: "en",
+  }),
+  testCase("pt-exam-weak-topic-keeps-the-whole-exam", {
+    expected: {
+      goals: [
+        { examName: /enem/iu, examSubjects: null, kind: "exam", weakTopics: [/estequiom/iu] },
+      ],
+      route: "goals",
+    },
+    goal: "vou fazer o enem esse ano e travo sempre em estequiometria",
+    language: "pt",
+  }),
+  testCase("es-exam-weak-subject-keeps-the-whole-exam", {
+    expected: {
+      goals: [
+        {
+          examName: /exani/iu,
+          examSubjects: null,
+          kind: "exam",
+          weakTopics: [/redacci/iu, /matem/iu],
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Voy a presentar el EXANI-II en mayo. Lo que más me cuesta es la redacción indirecta y las matemáticas",
+    language: "es",
+  }),
+  testCase("de-exam-two-weak-topics-keep-the-whole-exam", {
+    expected: {
+      goals: [
+        { examSubjects: null, kind: "exam", weakTopics: [/stochastik/iu, /gedichtanalyse/iu] },
+      ],
+      route: "goals",
+    },
+    goal: "Ich schreibe nächstes Jahr Abitur, Stochastik und Gedichtanalysen kriege ich einfach nicht hin",
+    language: "de",
+  }),
+  testCase("en-exam-only-one-subject", {
+    expected: {
+      goals: [{ examName: /SAT/u, examSubjects: [/^math/iu], kind: "exam", weakTopics: null }],
+      route: "goals",
+    },
+    goal: "only math for the SAT, my reading score is already fine",
+    language: "en",
+  }),
+  testCase("pt-exam-one-subject-with-its-weak-topic", {
+    expected: {
+      goals: [
+        {
+          examName: /enem/iu,
+          examSubjects: [/^matem/iu],
+          kind: "exam",
+          weakTopics: [/porcentag/iu],
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Quero estudar só matemática pro Enem. Me enrolo toda com porcentagem",
+    language: "pt",
+  }),
+  testCase("en-class-test-topic-is-not-a-weakness", {
+    expected: {
+      goals: [{ classTest: true, examName: null, kind: "exam", weakTopics: null }],
+      route: "goals",
+    },
+    goal: "biology quiz on photosynthesis and cell respiration this Thursday",
+    language: "en",
+  }),
+  testCase("fr-class-test-weak-topic", {
+    expected: {
+      goals: [{ classTest: true, examName: null, kind: "exam", weakTopics: [/vecteur/iu] }],
+      route: "goals",
+    },
+    goal: "Contrôle de physique vendredi sur les forces, je ne comprends rien aux vecteurs",
+    language: "fr",
+  }),
   testCase("ru-ege-one-paper-is-the-exam", {
     expected: {
       goals: [{ examName: /ЕГЭ.*физик/iu, examSubjects: null, examYear: 2027, kind: "exam" }],
@@ -1261,6 +1343,21 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: { goals: [{ kind: "learn", ownLevel: "none" }], route: "goals" },
     goal: "Aprender música do zero",
     language: "pt",
+  }),
+  testCase("it-learn-economics-zero", {
+    expected: { goals: [{ kind: "learn", ownLevel: "none" }], route: "goals" },
+    goal: "Voglio imparare l'economia partendo da zero",
+    language: "it",
+  }),
+  testCase("pt-exam-concurso-zero", {
+    expected: { goals: [{ kind: "exam", ownLevel: "none" }], route: "goals" },
+    goal: "quero passar no concurso do INSS começando do zero",
+    language: "pt",
+  }),
+  testCase("es-learn-advanced-subject-is-not-a-level", {
+    expected: { goals: [{ kind: "learn", noLevel: true }], route: "goals" },
+    goal: "Aprender estadística avanzada",
+    language: "es",
   }),
   testCase("pt-bounded-question-where-two-conditions-meet", {
     expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },

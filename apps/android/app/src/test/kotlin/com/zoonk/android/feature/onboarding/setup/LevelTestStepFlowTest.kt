@@ -290,8 +290,8 @@ class LevelTestStepFlowTest {
                         .build()
                 }.build()
         return SpeechPlayer(
-            clips = { _, language, text, _ ->
-                asked += language to text
+            clips = { _, language, spoken ->
+                asked += language to spoken.text.orEmpty()
                 throw ApiException(ApiError.Unavailable)
             },
             files = VoiceFiles(folder.root, http, { false }, session, Dispatchers.Main.immediate),

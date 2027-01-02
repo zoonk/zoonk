@@ -544,7 +544,10 @@ describe(proposeNoticeChange, () => {
       throw new Error("The library needs two skills");
     }
 
-    const setup = await skillFixture({ name: "Use the learner's setup" });
+    const [setup, slope] = await Promise.all([
+      skillFixture({ name: "Use the learner's setup" }),
+      skillFixture({ name: "Calculate slope" }),
+    ]);
 
     const setupSkill = {
       ...finance,
@@ -560,6 +563,8 @@ describe(proposeNoticeChange, () => {
         { ...finance, area: "Finance", topics: ["Budget laws"] },
         { ...logic, area: "Logic", topics: [] },
         setupSkill,
+        // What onboarding's hard topic brought in, with no change of the plan to say so.
+        { ...setupSkill, asked: true, name: slope.name, skillId: slope.id },
       ],
     };
 
@@ -591,6 +596,7 @@ describe(proposeNoticeChange, () => {
     expect(parsePlanGraph(after.graph).skills.map((skill) => skill.skillId)).toStrictEqual([
       finance.skillId,
       setup.id,
+      slope.id,
     ]);
   });
 

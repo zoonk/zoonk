@@ -1,13 +1,21 @@
 import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
-import { type Course, type TransactionClient, db, sameAs, sql } from "@zoonk/db";
+import { type Course, type SQL, type TransactionClient, db, sameAs, sql } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { contentIdentityKey, getContentCountryScope } from "../../content-country";
 import { type CourseIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
 import { COURSE_DOCUMENT } from "../_utils/search-documents";
-import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
+import {
+  MAX_IDENTITY_CANDIDATES,
+  type TextSearch,
+  findRankedIds,
+  toIndexedMatchesSql,
+  toSearchQuery,
+  toSearchVector,
+} from "../_utils/text-search-sql";
+import { toTitleTsQuery } from "../text-search-query";
 
 type CourseTitleRequest = Pick<
   CourseIdentityRequest,
@@ -46,6 +54,41 @@ async function findExactCourse(request: CourseIdentityRequest): Promise<string |
   return course?.id ?? null;
 }
 
+/**
+ * Text search ranks a wordy description above a bare title, so "Java" could miss "Java programming".
+ * It also drops the "C" of "C++" in French and reads "Javaプログラミング" as one word, so a title that
+ * holds the other comes first whatever its words.
+ */
+async function findClosestTitleIds({
+  filters,
+  language,
+  title,
+}: {
+  filters: SQL;
+  language: string;
+  title: string;
+}): Promise<string[]> {
+  const name = normalizeString(title);
+  const holds = sql`(strpos(${name}, c.normalized_title) > 0 OR strpos(c.normalized_title, ${name}) > 0)`;
+  const words = toSearchQuery({ language, query: toTitleTsQuery(title) });
+  const titleWords = toSearchVector({ language: sql`${language}`, parts: sql`ARRAY[c.title]` });
+
+  const sharing = toIndexedMatchesSql({ document: COURSE_DOCUMENT, query: words });
+
+  // 2 divides the rank by the title's length, so "Java programming" comes before a longer title.
+  const { rows } = await db.execute<{ id: string }>(sql`
+    SELECT c.id FROM courses c
+    WHERE c.id IN (
+      SELECT c.id FROM courses c WHERE ${filters} AND ${holds}
+      UNION
+      SELECT c.id FROM ${sharing} WHERE ${filters} AND ${titleWords} @@ ${words}
+    )
+    ORDER BY ${holds} DESC, ts_rank(${titleWords}, ${words}, 2) DESC, c.created_at
+    LIMIT ${MAX_IDENTITY_CANDIDATES}`);
+
+  return rows.map((row) => row.id);
+}
+
 async function findCourseCandidateIds({
   request,
   search,
@@ -59,9 +102,7 @@ async function findCourseCandidateIds({
     return [];
   }
 
-  return findRankedIds({
-    document: COURSE_DOCUMENT,
-    filters: sql`c.organization_id = ${organization.id}::uuid
+  const filters = sql`c.organization_id = ${organization.id}::uuid
       AND c.audience IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
       AND c.country IS NOT DISTINCT FROM ${getContentCountryScope(request)}
       AND c.language = ${request.language}
@@ -69,9 +110,14 @@ async function findCourseCandidateIds({
       AND c.instrument IS NULL
       AND c.format <> 'exam'
       AND (c.format = 'language') = ${request.format === "language"}
-      AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
-    search,
-  });
+      AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`;
+
+  const [byTitle, byText] = await Promise.all([
+    findClosestTitleIds({ filters, language: request.language, title: request.title }),
+    findRankedIds({ document: COURSE_DOCUMENT, filters, search }),
+  ]);
+
+  return [...new Set([...byTitle, ...byText])];
 }
 
 export async function loadCourseCandidates(

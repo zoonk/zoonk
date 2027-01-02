@@ -381,6 +381,94 @@ describe("resources reviewed with a screen list", () => {
     });
   });
 
+  it("moves one lesson to its own reading of a sentence, and leaves the other lessons' alone", async () => {
+    const text = `מה שלומך ${crypto.randomUUID()}?`;
+    const { lesson, sentence, steps, word } = await skilledLanguageLesson({ wordText: text });
+
+    await Promise.all([
+      db
+        .update(tables.lessons)
+        .set({ targetLanguage: "he" })
+        .where(eq(tables.lessons.id, lesson.id)),
+      db
+        .update(tables.words)
+        .set({
+          readingKey: "latin:ma shlomkha?",
+          romanization: "ma shlomkha?",
+          targetLanguage: "he",
+        })
+        .where(eq(tables.words.id, word.id)),
+      db
+        .update(tables.sentences)
+        .set({
+          audioUrl: "https://blob.test/to-a-woman.mp3",
+          romanization: "ma shlomekh?",
+          sentence: text,
+          targetLanguage: "he",
+        })
+        .where(eq(tables.sentences.id, sentence.id)),
+    ]);
+
+    const kept = steps.filter((step) => step.sentenceId !== sentence.id).map(({ id }) => ({ id }));
+
+    const declared = {
+      distractors: [],
+      explanation: "Para um homem.",
+      key: "to-a-man",
+      otherSentenceOrders: [],
+      otherTranslationOrders: [],
+      romanization: "ma shlomkha?",
+      sentence: text,
+      translation: "Como vai?",
+      translationDistractors: [],
+    };
+
+    await signInProposer();
+
+    const fix = await proposeFix({
+      changes: [
+        {
+          id: lesson.id,
+          model: "Lesson",
+          setScreens: {
+            screens: [...kept, { kind: "reading", sentence: declared.key }],
+            sentences: [declared],
+            version: 1,
+          },
+        },
+      ],
+      reason: "This lesson talks to a man.",
+    });
+
+    mockClipVoice();
+    const needs = await listPendingFixMedia(fix.id);
+
+    await Promise.all(
+      needs.flatMap((need) =>
+        need.kind === "clip" ? [recordFixClip({ fixId: fix.id, need })] : [],
+      ),
+    );
+
+    await applyFix(fix.id);
+
+    const link = await db.query.lessonSentences
+      .findFirst({ where: { lessonId: lesson.id }, with: { sentence: true } })
+      .then(foundRow);
+
+    expect(link.sentence).toMatchObject({
+      audioUrl: expect.any(String),
+      romanization: "ma shlomkha?",
+      sentence: text,
+    });
+
+    await expect(
+      db.query.sentences.findFirst({ where: { id: sentence.id } }),
+    ).resolves.toMatchObject({
+      audioUrl: "https://blob.test/to-a-woman.mp3",
+      romanization: "ma shlomekh?",
+    });
+  });
+
   it("requires a checked picture, names every missing clip, and links the reviewed asset", async () => {
     const { lesson, reading } = await publishedLesson();
     const asset = await mediaAssetFixture({ checkOwedAt: new Date() });

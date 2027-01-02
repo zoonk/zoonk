@@ -224,6 +224,7 @@ export async function linkVocabularyMedia(
                 ...provenance,
                 id: sentence.id,
                 organizationId: sentence.organizationId,
+                readingKey: link.readingKey ?? "",
                 romanization: sentence.romanization,
                 sentence: sentence.sentence,
                 targetLanguage: link.language,
@@ -236,6 +237,7 @@ export async function linkVocabularyMedia(
                 matching.sentences({
                   ...where,
                   organizationId: sentence.organizationId,
+                  readingKey: link.readingKey ?? "",
                   romanization: sameAs(sentence.romanization),
                   sentence: sentence.sentence,
                 }),

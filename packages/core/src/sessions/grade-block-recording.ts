@@ -36,11 +36,11 @@ async function recordTake({
     return { status: "notFound" as const };
   }
 
-  const { language: targetLanguage, prompt, targetText } = step.content;
+  const { language: targetLanguage, prompt, romanization = null, targetText } = step.content;
 
   const reviewWords = await findPronunciationReviewWords({
     lessonId: lesson.lessonId,
-    missedIn: targetText,
+    missedIn: { line: targetText, romanization },
     targetLanguage,
     words: grade.wordsToPractice.map((word) => word.text),
   });

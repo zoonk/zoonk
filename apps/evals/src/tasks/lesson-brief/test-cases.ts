@@ -4,6 +4,7 @@ import {
   type LessonBriefInput,
 } from "./brief-case";
 import { KIND_CASES } from "./kind-cases";
+import { SETUP_CASES } from "./setup-cases";
 
 function lesson(
   id: string,
@@ -182,4 +183,5 @@ The warehouse closes at 19:00.`,
     },
   ),
   ...KIND_CASES,
+  ...SETUP_CASES,
 ];

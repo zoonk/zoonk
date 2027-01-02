@@ -1,0 +1,131 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d2aa64ab-25e1-4e9a-99a8-a7270867aeb7",
+  "prevIds": ["5f87b385-ae89-47e3-a216-0278bc6c813f"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sentences",
+        "sentences_organization_id_target_language_sentence_key"
+      ],
+      "writes": [
+        "s|idx|public.sentences_organization_id_target_language_sentence_key",
+        "n|idx|public.sentences_organization_id_target_language_sentence_key",
+        "e|idx|public.sentences_organization_id_target_language_sentence_key",
+        "n|rel|public.sentences_organization_id_target_language_sentence_key"
+      ],
+      "reads": [
+        "n|tbl|public.sentences",
+        "n|sch|public",
+        "e|col|public.sentences.organization_id",
+        "e|col|public.sentences.target_language",
+        "e|col|public.sentences.sentence"
+      ],
+      "sharedWrites": ["e|uniqueness|public.sentences.organization_id.sentence.target_language"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "sentences", "reading_key"],
+      "writes": [
+        "s|col|public.sentences.reading_key",
+        "n|col|public.sentences.reading_key",
+        "e|col|public.sentences.reading_key"
+      ],
+      "reads": ["n|tbl|public.sentences", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sentences",
+        "sentences_organization_id_target_language_sentence_reading_key_key"
+      ],
+      "writes": [
+        "s|idx|public.sentences_organization_id_target_language_sentence_reading_key_key",
+        "n|idx|public.sentences_organization_id_target_language_sentence_reading_key_key",
+        "e|idx|public.sentences_organization_id_target_language_sentence_reading_key_key",
+        "n|rel|public.sentences_organization_id_target_language_sentence_reading_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.sentences",
+        "n|sch|public",
+        "n|col|public.sentences.organization_id",
+        "n|col|public.sentences.target_language",
+        "n|col|public.sentences.sentence",
+        "n|col|public.sentences.reading_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sentences",
+        "name": "reading_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sentences",
+        "name": "sentences_organization_id_target_language_sentence_reading_key_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "organization_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "target_language",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sentence",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "reading_key",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"sentences_organization_id_target_language_sentence_key\"]"
+    }
+  ]
+}

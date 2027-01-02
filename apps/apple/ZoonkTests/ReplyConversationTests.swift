@@ -30,8 +30,8 @@ final class ReplyConversationTests: XCTestCase {
     var automatic: [Bool] = []
     let audio = LessonAudio(
       play: { _, _, _, _ in .ended },
-      speak: { text, _, _, _, autoplay, _ in
-        played.append(text)
+      speak: { line, _, _, autoplay, _ in
+        played.append(line.text)
         automatic.append(autoplay)
       }, stop: { _ in })
 
@@ -45,7 +45,7 @@ final class ReplyConversationTests: XCTestCase {
     }
     prompt.toggle(first, audio: audio)
     try await waitForTestCondition { prompt.playingLine == nil }
-    XCTAssertEqual(played, [next.text, first.text])
+    XCTAssertEqual(played, [next.line.text, first.line.text])
     XCTAssertEqual(automatic, [true, false])
   }
 

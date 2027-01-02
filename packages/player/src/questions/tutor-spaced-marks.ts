@@ -1,4 +1,5 @@
 import { isBoxedInlineCode } from "@zoonk/learn/code/inline-code";
+import { LINE_BOX, isolateRightToLeftPieces } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks, splitMarkAtStart } from "@zoonk/utils/spaced-marks";
 
 type HastNode = {
@@ -53,6 +54,43 @@ function keepMarks(node: HastNode): void {
   });
 }
 
+const INLINE_TAGS = new Set(["a", "code", "del", "em", "strong"]);
+
+type TextPiece = { apart: boolean; node: HastNode | null; text: string };
+
+function getPieces({ apart, node }: { apart: boolean; node: HastNode }): TextPiece[] {
+  if (node.type === "text") {
+    return [{ apart, node, text: node.value ?? "" }];
+  }
+
+  const isMath = node.properties?.className?.includes("language-math");
+
+  if (!isMath && INLINE_TAGS.has(node.tagName ?? "")) {
+    return node.children?.flatMap((child) => getPieces({ apart: true, node: child })) ?? [];
+  }
+
+  if (!isMath && node.tagName !== "pre") {
+    isolateLines(node);
+  }
+
+  return [{ apart: false, node: null, text: LINE_BOX }];
+}
+
+function isolateLines({ children = [] }: HastNode): void {
+  const pieces = children.flatMap((node) => getPieces({ apart: false, node }));
+
+  for (const [index, value] of isolateRightToLeftPieces(pieces).entries()) {
+    const node = pieces[index]?.node;
+
+    if (node) {
+      node.value = value;
+    }
+  }
+}
+
 export function rehypeKeepSpacedMarks() {
-  return keepMarks;
+  return (root: HastNode) => {
+    isolateLines(root);
+    keepMarks(root);
+  };
 }

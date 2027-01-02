@@ -245,7 +245,7 @@ export async function writeVocabulary({
       const sentence = await db.query.sentences
         .findFirst({
           columns: { id: true },
-          where: { organizationId, sentence: entry.text, targetLanguage },
+          where: { organizationId, readingKey: "", sentence: entry.text, targetLanguage },
         })
         .then(foundRow);
 

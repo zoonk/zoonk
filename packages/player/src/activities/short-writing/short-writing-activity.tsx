@@ -50,6 +50,7 @@ export function ShortWritingActivity({
               </p>
             ) : (
               <Textarea
+                dir="auto"
                 aria-labelledby={`${labelId}-${id}`}
                 className={TEXT_CLASS}
                 maxLength={WRITING_LIMIT}

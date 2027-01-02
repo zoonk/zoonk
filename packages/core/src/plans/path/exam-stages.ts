@@ -262,7 +262,7 @@ export function cutExamSections<Item extends ChapterLesson>({
   groups,
   items,
   openStage = null,
-  order: { asked: deeper, lessonOrders, proven, topics },
+  order: { asked: deeper, lessonOrders, named, proven, topics },
   prerequisites,
 }: {
   chapterMoves?: ChapterMoves;
@@ -327,6 +327,7 @@ export function cutExamSections<Item extends ChapterLesson>({
         }));
     }),
     lessons: rest,
+    named,
     opening: opened?.some((item) => item === first) ? opening : null,
     prerequisites,
     proven,
