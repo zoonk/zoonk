@@ -96,7 +96,8 @@ internal fun SentMessageScreen(
                 )
             }
         }
-        PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
+        val title = sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message)
+        PageScaffold(onBack, title = { Text(title) }, columnWidth = PAGE_WIDTH) { bars ->
             LazyVerticalGrid(
                 FaceCells(glyphScale()),
                 Modifier.padding(bars).centeredColumn(PAGE_WIDTH),
@@ -107,7 +108,7 @@ internal fun SentMessageScreen(
                 item("said", span = { GridItemSpan(maxLineSpan) }, contentType = "said") {
                     Column(Modifier.padding(bottom = 32.dp), Arrangement.spacedBy(24.dp)) {
                         ThingHead(
-                            sent.audience?.let { audienceName(it) } ?: stringResource(R.string.school_writing_message),
+                            title,
                             art = sent.audience?.className?.let { name -> { size -> ClassCircle(name, size = size, isNamed = true) } },
                         )
                         Said(sent)

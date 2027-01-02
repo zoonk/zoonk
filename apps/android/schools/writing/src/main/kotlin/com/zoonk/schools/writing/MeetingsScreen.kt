@@ -94,11 +94,12 @@ internal fun MeetingsScreen(
                 for (time in open) Time(time, school.timeZone, model.cancelling != null) { model.cancel(time.id) }
             }
         }
-        PageScaffold(onBack, columnWidth = PAGE_WIDTH) { bars ->
+        val title = stringResource(R.string.school_meetings_when)
+        PageScaffold(onBack, title = { Text(title) }, columnWidth = PAGE_WIDTH) { bars ->
             ColumnList(PAGE_WIDTH, Modifier.padding(bars)) {
                 item("title", contentType = "title") {
                     Column(Modifier.padding(bottom = 28.dp), Arrangement.spacedBy(24.dp)) {
-                        ThingHead(stringResource(R.string.school_meetings_when), art = { KindPicture(PictureKind.Plan, it) })
+                        ThingHead(title, art = { KindPicture(PictureKind.Plan, it) })
                         MeetingWeek(
                             times,
                             zone,

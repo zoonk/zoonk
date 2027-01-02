@@ -113,7 +113,7 @@ internal fun StudentScreen(
     val message = seen?.writeHome(page.personId, schoolClass?.id)
 
     ResourcePage(
-        if (detail == null) schoolClass?.name.orEmpty() else page.name,
+        if (detail == null) page.name else stringResource(detail.title),
         resource,
         state,
         onBack = { navigator.back() },
@@ -155,16 +155,9 @@ internal fun StudentScreen(
                     null
                 }
             if (detail != null) {
-                val heading =
-                    when (detail) {
-                        DetailOf.Work -> R.string.school_student_work
-                        DetailOf.Days -> R.string.school_student_away
-                        DetailOf.Notes -> R.string.school_student_notes_page
-                        DetailOf.Family -> R.string.school_student_family
-                    }
                 var writing by rememberSaveable(id) { mutableStateOf(false) }
                 val mayAdd = may.writeNotes && detail == DetailOf.Notes
-                ThingHead(stringResource(heading), line = page.name, readout = {
+                ThingHead(stringResource(detail.title), line = page.name, readout = {
                     if (mayAdd) {
                         OutlinedButton(
                             onClick = {

@@ -75,8 +75,9 @@ internal fun ClassWork(
             .map { it.id }
     val web = rememberOpenSchoolPage()
     var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
+    val title = stringResource(if (state.value?.hasLessons == false) R.string.school_place_tests else R.string.school_class_work)
     ResourcePage(
-        page.name,
+        title,
         resource,
         state,
         onBack = { navigator.back() },
@@ -97,7 +98,7 @@ internal fun ClassWork(
             val give = stringResource(if (read.hasLessons) R.string.school_class_give else R.string.school_class_new_test)
             val givePath = "classes/${page.classId}/give" + subjectId?.let { "?subject=$it" }.orEmpty()
             ThingHead(
-                stringResource(if (read.hasLessons) R.string.school_class_work else R.string.school_place_tests),
+                title,
                 readout = {
                     if (read.mayGive && hasWork) {
                         Button({ web(givePath) }, trailingIcon = { InBrowserIcon() }) { Text(give) }

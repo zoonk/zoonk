@@ -73,7 +73,7 @@ fun EntryProviderScope<NavKey>.townEntries(
     entry<TownSchoolPage> { page ->
         val school = remember(page.schoolId) { app.today.townSchool(page.schoolId) }
         val state by school.collectShown()
-        ResourcePage(stringResource(R.string.school_town_schools), school, state, onBack = { navigator.back() }) { TownSchoolParts(it) }
+        ResourcePage(page.name, school, state, onBack = { navigator.back() }) { TownSchoolParts(it) }
     }
 }
 

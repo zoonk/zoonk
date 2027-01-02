@@ -128,6 +128,7 @@ private fun Roll(
 
     PageScaffold(
         onBack = onBack,
+        title = { Text(title) },
         // With no signal only today is on the phone.
         actions = {
             if (mayTake && roll.hasCards) {

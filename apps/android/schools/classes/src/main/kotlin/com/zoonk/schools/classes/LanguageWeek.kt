@@ -375,7 +375,7 @@ internal fun LanguageWeek(
     val progress = placement?.collectShown()?.value
     val place = progress?.value
     ResourcePage(
-        if (page.person == null) page.title else stringResource(R.string.school_language_week),
+        if (page.person == null) page.title else student?.name?.full ?: stringResource(R.string.school_language_week),
         resource,
         state,
         onBack = { navigator.back() },

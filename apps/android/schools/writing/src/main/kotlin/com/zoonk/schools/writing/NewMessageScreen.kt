@@ -180,9 +180,12 @@ private fun Writing(
         )
     }
 
+    val forOne = people.singleOrNull()?.takeIf { isForOne }
+    val title = forOne?.let { formatList(it.adults, currentLocale()) } ?: stringResource(R.string.school_writing_new)
     PageScaffold(
         onBack,
         Modifier.imePadding(),
+        title = { Text(title) },
         bottomBar = {
             val trouble = if (isGone) R.string.school_writing_class_changed else model.failed
             trouble?.let { InlineFailure(stringResource(it)) }
@@ -204,12 +207,7 @@ private fun Writing(
                 .padding(pagePadding()),
             Arrangement.spacedBy(28.dp),
         ) {
-            val forOne = people.singleOrNull()?.takeIf { isForOne }
-            if (forOne == null) {
-                PageTitleRow(stringResource(R.string.school_writing_new))
-            } else {
-                PageHeader(formatList(forOne.adults, currentLocale()), factsLine(forOne.name, recipients?.className))
-            }
+            if (forOne == null) PageTitleRow(title) else PageHeader(title, factsLine(forOne.name, recipients?.className))
             if (recipients != null && !isForOne) {
                 WhoFor(recipients, who, picked) { group, ids ->
                     picked = ids

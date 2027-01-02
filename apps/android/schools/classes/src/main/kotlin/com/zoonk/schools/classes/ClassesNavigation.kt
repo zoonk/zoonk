@@ -1,8 +1,10 @@
 package com.zoonk.schools.classes
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.zoonk.schools.R
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.classes.paths.PathsPage
 import com.zoonk.schools.classes.paths.PathsScreen
@@ -21,7 +23,14 @@ internal data class StudentsPage(
     val page: ClassPage,
 ) : ClassDestination
 
-internal enum class DetailOf { Work, Days, Notes, Family }
+internal enum class DetailOf(
+    @param:StringRes val title: Int,
+) {
+    Work(R.string.school_student_work),
+    Days(R.string.school_student_away),
+    Notes(R.string.school_student_notes_page),
+    Family(R.string.school_student_family),
+}
 
 @Serializable
 internal data class StudentDetail(

@@ -84,9 +84,10 @@ internal fun ChooseFamily(
     val talks by app.talks.talks.collectShown()
     val search = rememberTextFieldState()
     val query = search.text.toString().trim()
-    ResourcePage(stringResource(R.string.school_messages), resource, state, onBack = { navigator.back() }) { list ->
+    val title = stringResource(R.string.school_writing_address)
+    ResourcePage(title, resource, state, onBack = { navigator.back() }) { list ->
         PageColumn {
-            ThingHead(stringResource(R.string.school_writing_address))
+            ThingHead(title)
             OutlinedTextField(
                 search,
                 Modifier.fillMaxWidth(),

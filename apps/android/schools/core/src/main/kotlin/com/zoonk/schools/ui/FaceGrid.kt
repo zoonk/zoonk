@@ -360,14 +360,15 @@ fun ProgressFace(
     needed: Boolean = false,
 ) {
     val face = size * 0.82f
+    val person: @Composable BoxScope.() -> Unit = {
+        PersonFace(personId, initials, size = face)
+        if (needed) NeededDot(face * 0.2f, Modifier.align(Alignment.TopEnd).padding((size - face) / 2))
+    }
     if (share != null && (keepsRing || share < 1f)) {
-        GoalRing(share, size = size) {
-            PersonFace(personId, initials, size = face)
-            if (needed) NeededDot(face * 0.2f, Modifier.align(Alignment.TopEnd).padding((size - face) / 2))
-        }
+        GoalRing(share, size = size, content = person)
     } else {
         Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-            PersonFace(personId, initials, size = face)
+            person()
             if (share != null) FaceCheck(size, MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
         }
     }
