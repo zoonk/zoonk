@@ -3,10 +3,14 @@ import { db, eq, foundRow, getAddressWhere, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, pressAsOwner, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
+import { runTogether } from "../../_test-utils/learner-lock";
 import { runBrandAction } from "../approvals/run-brand-action";
 import { getBrandProfile } from "../directory/get-brand-profile";
 import { getSite } from "../sites/get-site";
+import { lockNames } from "./address";
 import { checkPickedAddress } from "./check-picked-address";
+
+const NAMES_LOCK = /pg_advisory_xact_lock/u;
 
 const judge = vi.hoisted(() =>
   vi.fn<(input: { others: string[] }) => Promise<{ data: { verdict: string } }>>(),
@@ -107,22 +111,17 @@ describe("Changing a page's address", () => {
     const [one, two] = await Promise.all([company(), company()]);
     const wanted = newName();
     await Promise.all([one.pick(wanted), two.pick(wanted)]);
-    const answers = [];
 
-    for (const { action, owner } of [one, two]) {
-      // oxlint-disable-next-line no-await-in-loop -- The mocked request is one person's at a time.
-      await signInAs(owner);
-      answers.push(runBrandAction(action(wanted)));
-      // oxlint-disable-next-line no-await-in-loop -- Each reads who's signed in before the next is.
-      await new Promise((resolve) => {
-        setTimeout(resolve, 20);
-      });
-    }
+    const answers = await runTogether({
+      lock: lockNames,
+      runs: [one, two].map(({ action, owner }) => async () => {
+        await signInAs(owner);
+        return runBrandAction(action(wanted));
+      }),
+      statement: NAMES_LOCK,
+    });
 
-    const settled = await Promise.all(answers);
-    const statuses = settled.map(({ status }) => status);
-
-    expect(statuses.toSorted()).toStrictEqual(["done", "refused"]);
+    expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["done", "refused"]);
     await expect(findAt(wanted)).resolves.toHaveLength(1);
   });
 
@@ -132,7 +131,11 @@ describe("Changing a page's address", () => {
     await Promise.all(names.map((name) => own.pick(name)));
     await signInAs(own.owner);
 
-    const answers = await Promise.all(names.map((name) => runBrandAction(own.action(name))));
+    const answers = await runTogether({
+      lock: lockNames,
+      runs: names.map((name) => () => runBrandAction(own.action(name))),
+      statement: NAMES_LOCK,
+    });
 
     expect(answers.map(({ status }) => status).toSorted()).toStrictEqual(["done", "refused"]);
 
