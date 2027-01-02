@@ -113,11 +113,13 @@ struct StopsLine: View {
                     .offset(x: -width / 2)
                 }
 
-                if runsOn, index == stops.count - 1, index != next {
-                  Rectangle()
-                    .fill(.surface3)
-                    .frame(width: width / 2, height: 2)
-                    .offset(x: width / 4)
+                if runsOn, index == stops.count - 1 {
+                  LinearGradient(
+                    colors: [.surface3, .surface3.opacity(0)], startPoint: .leading,
+                    endPoint: .trailing
+                  )
+                  .frame(width: width / 2, height: 2)
+                  .frame(width: width, alignment: .trailing)
                 }
 
                 Group {
@@ -146,16 +148,6 @@ struct StopsLine: View {
           .fill(.surface3)
           .frame(minWidth: 12, maxWidth: .infinity)
           .frame(height: 2)
-      }
-
-      if runsOn {
-        LinearGradient(
-          colors: [.surface3, .surface3.opacity(0)], startPoint: .leading, endPoint: .trailing
-        )
-        .frame(minWidth: 16, maxWidth: 40)
-        .frame(height: 2)
-        // Clear of the next stop's halo.
-        .padding(.leading, next == stops.count - 1 ? 8 : 0)
       }
     }
   }
