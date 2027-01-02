@@ -61,6 +61,18 @@ describe("the day of a test on paper", () => {
     await expect(readMine()).resolves.toMatchObject([{ dueOn: null, givenOn: null }]);
   });
 
+  it("is the day it was given when it's for any day, however long ago somebody began it", async () => {
+    const id = await school.draft();
+    vi.setSystemTime(new Date(`${FRIDAY}T15:00:00Z`));
+    await ready(changeSchool(giveTest, { assignmentId: id, when: null }));
+
+    await expect(
+      school.within((db) =>
+        db.query.assignments.findFirst({ columns: { createdAt: true }, where: { id } }),
+      ),
+    ).resolves.toStrictEqual({ createdAt: new Date() });
+  });
+
   it("goes by with the pile unread, and nobody owes it or is told they didn't hand it in", async () => {
     const assignmentId = await school.draft();
     await ready(changeSchool(giveTest, { assignmentId, when: on(THURSDAY) }));

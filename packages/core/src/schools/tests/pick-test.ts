@@ -77,7 +77,8 @@ export function pickFirstTest({
   candidates,
   skillIds,
 }: Pick<Parameters<typeof pickTest>[0], "candidates" | "skillIds">): string[] {
-  const asked = skillIds
+  // Two topics may ask the same one.
+  const asked = [...new Set(skillIds)]
     .filter((skillId) => candidates.some((item) => item.skillId === skillId))
     .slice(0, FIRST_TEST_SKILLS);
 
