@@ -57,6 +57,9 @@ function getExamOrder({
     ),
     kind: "exam",
     lessonOrders,
+    named: settings.focusParts.flatMap((part) =>
+      settings.focusAreas.includes(part.area) ? [part.skillIds] : [],
+    ),
     proven: exam?.proven ?? new Set(),
     topics: new Map(
       skills.map(({ area, missed, skillId, value }) => [

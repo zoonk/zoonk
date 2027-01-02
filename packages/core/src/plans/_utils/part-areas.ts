@@ -41,8 +41,14 @@ function withPartAreas({
       return operation;
     }
 
+    const narrowed = operation.kind === "focusAreas" ? (operation.parts ?? []) : [];
+
     const parts = [...partAreas].flatMap(([part, whole]) =>
-      operation.areas.includes(whole) && !operation.areas.includes(part) ? [part] : [],
+      operation.areas.includes(whole) &&
+      !operation.areas.includes(part) &&
+      !narrowed.some(({ area }) => area === whole)
+        ? [part]
+        : [],
     );
 
     return parts.length > 0 ? { ...operation, areas: [...operation.areas, ...parts] } : operation;

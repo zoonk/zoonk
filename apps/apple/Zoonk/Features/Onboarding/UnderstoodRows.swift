@@ -108,6 +108,8 @@ struct UnderstoodFacts: Decodable {
     /// Set only for a public exam the learner names, which has an official notice or calendar.
     let examName: String?
     let examSubjects: [String]?
+    /// What of the exam the learner said is hard for them, which their plan opens with.
+    let weakTopics: [String]?
     let examMonth: Int?
     let examYear: Int?
   }
@@ -165,6 +167,15 @@ enum UnderstoodRows {
           label: LocalizedStringResource(
             "Subjects", table: "Onboarding", comment: "Exam subjects to choose or review"),
           value: subjects.formatted(.list(type: .and).locale(locale))))
+    }
+
+    if facts.kind == "exam", let topics = facts.details?.weakTopics, !topics.isEmpty {
+      rows.append(
+        UnderstoodRow(
+          id: "weakTopics",
+          label: LocalizedStringResource(
+            "Where to focus", table: "Plan", comment: "Setting: the subjects to focus on"),
+          value: topics.formatted(.list(type: .and).locale(locale))))
     }
 
     if let date = dateRow(facts: facts, examDates: goal.examDates, today: today) {

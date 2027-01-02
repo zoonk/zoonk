@@ -6,7 +6,11 @@ import {
   interpretPlanEdit,
   planEditKindClassifier,
 } from "@zoonk/ai/tasks/plans/plan-edit-intent";
-import { CLASS_TEST_FOCUS_TEST_CASES, FOCUS_PART_TEST_CASES } from "./focus-part-cases";
+import {
+  CLASS_TEST_FOCUS_TEST_CASES,
+  FOCUS_PART_TEST_CASES,
+  WEAK_TOPIC_TEST_CASES,
+} from "./focus-part-cases";
 import { PERSONA_TEST_CASES } from "./persona-cases";
 import { type PlanEditExpected, scorePlanEditIntent } from "./scorer";
 import { TEST_CASES } from "./test-cases";
@@ -47,5 +51,6 @@ export const planEditIntentTask: Task<PlanEditParams, unknown, PlanEditExpected>
     ...PERSONA_TEST_CASES,
     ...FOCUS_PART_TEST_CASES,
     ...CLASS_TEST_FOCUS_TEST_CASES,
+    ...WEAK_TOPIC_TEST_CASES,
   ].map((testCase) => withBuddyKind(testCase)),
 };

@@ -98,7 +98,11 @@ async function createPlanAndOutlines({
     await saveExamSkillGraphStep({ courseIdsByKey, graph, idsByKey, inputs, provenance, scope });
   }
 
-  await setUpPlan({ goalId, tasks: setupTasks });
+  await setUpPlan({
+    goalId,
+    // A focus names the plan's own topics, which the notice's reading is about to settle.
+    tasks: waitsForNotice ? setupTasks.filter((task) => task !== "focus") : setupTasks,
+  });
 
   // Before the learner first sees the plan, so a topic with too many lessons shows the right ones.
   await fitPlanTopics({ analytics: context.analytics, goalId, wait: "learner" });

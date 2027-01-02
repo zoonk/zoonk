@@ -49,6 +49,7 @@ export type RawUnderstoodGoal = {
   targetPosition: string;
   targetScore: string;
   title: string;
+  weakTopics: string[];
 };
 
 export type RawGoalUnderstanding = {
@@ -117,6 +118,8 @@ export type UnderstoodGoal = {
   targetPosition?: string;
   targetScore?: string;
   title: string;
+  /** What of the exam the learner says is hard for them: their plan gives it more, and keeps the rest. */
+  weakTopics?: string[];
 };
 
 /**

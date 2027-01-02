@@ -19,6 +19,7 @@ import { getExamTarget } from "./_utils/plan-exam-target";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { savePlanPrimaryCourse } from "./_utils/save-plan-primary-course";
 import { trackPlanCreated } from "./_utils/track-plan-created";
+import { readWeakTopics } from "./_utils/weak-topics";
 import { checkNoticeLanding, getNoticeWaitEnd } from "./notice-wait";
 import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
@@ -150,7 +151,13 @@ async function planFromGraph({
   }
 
   const setupTasks: PlanSetupTask[] = isFirst
-    ? ["placement", ...(target.asksNotice ? (["notice"] as const) : [])]
+    ? [
+        ...(goal.kind === "exam" && readWeakTopics(goal.details).length > 0
+          ? (["focus"] as const)
+          : []),
+        "placement",
+        ...(target.asksNotice ? (["notice"] as const) : []),
+      ]
     : [];
 
   const plan = {

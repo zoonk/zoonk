@@ -1142,6 +1142,7 @@
     "./plans/chapter-lessons-contract": "./src/plans/chapter-lessons-contract.ts",
     "./plans/copy-linked-plan": "./src/plans/copy-linked-plan.ts",
     "./plans/create-goal-plan": "./src/plans/create-goal-plan.ts",
+    "./plans/focus-weak-topics": "./src/plans/focus-weak-topics.ts",
     "./plans/get-bases-advice": "./src/plans/get-bases-advice.ts",
     "./plans/get-goal-plan": "./src/plans/get-goal-plan.ts",
     "./plans/get-lesson-goal-connection": "./src/plans/get-lesson-goal-connection.ts",

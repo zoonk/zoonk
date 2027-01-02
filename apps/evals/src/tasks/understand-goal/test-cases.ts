@@ -1090,6 +1090,88 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "1月の共通テストで英語と数学を伸ばしたい",
     language: "ja",
   }),
+  testCase("en-exam-weak-topic-keeps-the-whole-exam", {
+    expected: {
+      goals: [{ examName: /SAT/u, examSubjects: null, kind: "exam", weakTopics: [/slope/iu] }],
+      route: "goals",
+    },
+    goal: "I'm taking the SAT, but I keep getting stuck on slopes",
+    language: "en",
+  }),
+  testCase("pt-exam-weak-topic-keeps-the-whole-exam", {
+    expected: {
+      goals: [
+        { examName: /enem/iu, examSubjects: null, kind: "exam", weakTopics: [/estequiom/iu] },
+      ],
+      route: "goals",
+    },
+    goal: "vou fazer o enem esse ano e travo sempre em estequiometria",
+    language: "pt",
+  }),
+  testCase("es-exam-weak-subject-keeps-the-whole-exam", {
+    expected: {
+      goals: [
+        {
+          examName: /exani/iu,
+          examSubjects: null,
+          kind: "exam",
+          weakTopics: [/redacci/iu, /matem/iu],
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Voy a presentar el EXANI-II en mayo. Lo que más me cuesta es la redacción indirecta y las matemáticas",
+    language: "es",
+  }),
+  testCase("de-exam-two-weak-topics-keep-the-whole-exam", {
+    expected: {
+      goals: [
+        { examSubjects: null, kind: "exam", weakTopics: [/stochastik/iu, /gedichtanalyse/iu] },
+      ],
+      route: "goals",
+    },
+    goal: "Ich schreibe nächstes Jahr Abitur, Stochastik und Gedichtanalysen kriege ich einfach nicht hin",
+    language: "de",
+  }),
+  testCase("en-exam-only-one-subject", {
+    expected: {
+      goals: [{ examName: /SAT/u, examSubjects: [/^math/iu], kind: "exam", weakTopics: null }],
+      route: "goals",
+    },
+    goal: "only math for the SAT, my reading score is already fine",
+    language: "en",
+  }),
+  testCase("pt-exam-one-subject-with-its-weak-topic", {
+    expected: {
+      goals: [
+        {
+          examName: /enem/iu,
+          examSubjects: [/^matem/iu],
+          kind: "exam",
+          weakTopics: [/porcentag/iu],
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Quero estudar só matemática pro Enem. Me enrolo toda com porcentagem",
+    language: "pt",
+  }),
+  testCase("en-class-test-topic-is-not-a-weakness", {
+    expected: {
+      goals: [{ classTest: true, examName: null, kind: "exam", weakTopics: null }],
+      route: "goals",
+    },
+    goal: "biology quiz on photosynthesis and cell respiration this Thursday",
+    language: "en",
+  }),
+  testCase("fr-class-test-weak-topic", {
+    expected: {
+      goals: [{ classTest: true, examName: null, kind: "exam", weakTopics: [/vecteur/iu] }],
+      route: "goals",
+    },
+    goal: "Contrôle de physique vendredi sur les forces, je ne comprends rien aux vecteurs",
+    language: "fr",
+  }),
   testCase("ru-ege-one-paper-is-the-exam", {
     expected: {
       goals: [{ examName: /ЕГЭ.*физик/iu, examSubjects: null, examYear: 2027, kind: "exam" }],

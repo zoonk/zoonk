@@ -9,7 +9,10 @@ import { refreshGoalPath } from "./refresh-goal-path";
 
 export { type PlanSetupTask } from "@zoonk/db";
 
-const SETUP_ORDER: readonly PlanSetupTask[] = ["placement", "notice"];
+/** `focus` calls a model for each topic, so its run has steps of its own (`focus-weak-topics.ts`). */
+type StepTask = Exclude<PlanSetupTask, "focus">;
+
+const SETUP_ORDER: readonly PlanSetupTask[] = ["focus", "placement", "notice"];
 
 /** No test places an instrument's learner: their level answer does. */
 async function placeNewInstrumentPlan(goalId: string): Promise<void> {
@@ -31,7 +34,7 @@ async function placeNewPlan(goalId: string): Promise<void> {
   await applyPlacementToNewPlan(goalId);
 }
 
-const SETUP_TASKS: Record<PlanSetupTask, (goalId: string) => Promise<void>> = {
+const SETUP_TASKS: Record<StepTask, (goalId: string) => Promise<void>> = {
   notice: askAboutNoticeDay,
   placement: placeNewPlan,
 };
@@ -45,7 +48,7 @@ export async function runPlanSetupTask({
   task,
 }: {
   goalId: string;
-  task: PlanSetupTask;
+  task: StepTask;
 }): Promise<void> {
   if (!(await isPlanSetupTaskOwed({ goalId, task }))) {
     return;

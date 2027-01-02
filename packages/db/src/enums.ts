@@ -368,7 +368,7 @@ export const PlanItemStatus = {
 } as const;
 export type PlanItemStatus = (typeof PlanItemStatus)[keyof typeof PlanItemStatus];
 
-export const PlanSetupTask = { placement: "placement", notice: "notice" } as const;
+export const PlanSetupTask = { placement: "placement", notice: "notice", focus: "focus" } as const;
 export type PlanSetupTask = (typeof PlanSetupTask)[keyof typeof PlanSetupTask];
 
 /**

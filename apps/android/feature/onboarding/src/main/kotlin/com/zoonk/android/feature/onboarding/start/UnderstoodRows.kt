@@ -156,6 +156,7 @@ class UnderstoodRows(
         return listOfNotNull(
             instrumentRow(goal) ?: nameRow(goal).copy(editable = EditableField.DisplayName),
             subjectsRow(draft),
+            weakTopicsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),
         ) + languageRows(goal.facts(), keepLanguage) + listOfNotNull(purposeRow(goal)) +
@@ -186,16 +187,28 @@ class UnderstoodRows(
             )
         }
 
+    private fun examNames(
+        draft: PathGoalDraftOutput,
+        key: String,
+    ): List<String> {
+        if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return emptyList()
+        return (draft.details?.get(key) as? JsonArray).orEmpty().mapNotNull {
+            (it as? JsonPrimitive)
+                ?.takeIf { name -> name.isString }
+                ?.content
+                ?.trim()
+                ?.takeIf(String::isNotEmpty)
+        }
+    }
+
+    /** What of the exam the learner said is hard for them, which their plan opens with. */
+    private fun weakTopicsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
+        val topics = examNames(draft, "weakTopics").ifEmpty { return null }
+        return UnderstoodRow("weakTopics", text(R.string.plan_where_to_focus), ListFormatter.getInstance(locale).format(topics))
+    }
+
     private fun subjectsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
-        if (draft.kind != PathGoalDraftOutput.Kind.EXAM) return null
-        val subjects =
-            (draft.details?.get("examSubjects") as? JsonArray)?.mapNotNull {
-                (it as? JsonPrimitive)
-                    ?.takeIf { subject -> subject.isString }
-                    ?.content
-                    ?.trim()
-                    ?.takeIf(String::isNotEmpty)
-            } ?: return null
+        val subjects = examNames(draft, "examSubjects")
         if (subjects.all { isSaidIn(draft.displayName.orEmpty(), it) }) return null
         return UnderstoodRow("examSubjects", text(R.string.onboarding_row_subjects), ListFormatter.getInstance(locale).format(subjects))
     }

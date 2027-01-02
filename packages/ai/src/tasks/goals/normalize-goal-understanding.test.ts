@@ -38,6 +38,7 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     targetPosition: "",
     targetScore: "",
     title: "Understand quantum physics",
+    weakTopics: [],
     ...overrides,
   };
 }

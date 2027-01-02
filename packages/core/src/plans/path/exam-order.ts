@@ -23,6 +23,8 @@ export type ExamOrder = {
   /** The keys of lessons the learner asked for to go deeper. */
   asked: ReadonlySet<string>;
   lessonOrders: SkillLessonOrders;
+  /** The topics of each part of the exam the learner asked for by name (`focusParts`). */
+  named: readonly (readonly string[])[];
   proven: ReadonlySet<string>;
   topics: ReadonlyMap<string, ExamTopic>;
 };
