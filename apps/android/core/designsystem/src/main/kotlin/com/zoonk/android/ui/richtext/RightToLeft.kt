@@ -13,7 +13,10 @@ fun isRightToLeft(language: String): Boolean =
 fun isolateIn(
     language: String,
     text: String,
-): String = if (isRightToLeft(language)) "$ISOLATE$text$END_ISOLATE" else text
+): String {
+    val isPlain = WITHOUT_EDGE_MARKS.matches(text) && !OTHER_LETTER.containsMatchIn(text)
+    return if (isRightToLeft(language) && !isPlain) "$ISOLATE$text$END_ISOLATE" else text
+}
 
 private const val ISOLATE = "\u2067"
 private const val END_ISOLATE = "\u2069"
