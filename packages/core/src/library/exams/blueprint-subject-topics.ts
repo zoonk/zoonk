@@ -7,24 +7,8 @@ import { type TopicGroup, groupTopicsByHeading } from "./topic-groups";
 
 type ExtractionSubject = BlueprintExtraction["subjects"][number];
 
-/** "Lei X. Disponível em: <https://…>", or an address with a few words of its own before it. */
-const LINK_NOTE =
-  /[\s,.;(–-]*(?:\p{L}+\s+(?:em|en|at|on|sur|unter|su)\s*:?\s*)?<?(?:https?:\/\/|www\.)\S+.*$/su;
-
-/** "a) Ethics": a letter counts items without saying which one sits inside which, as a number does. */
-const ITEM_LETTER = /^\p{L}\)\s+/u;
-
-/** The list goes on in the next item: "Lei X (artigos 3º ao 19) e", never "o número e". */
-const NEXT_ITEM = /(?<=[\d)\],;])\s+(?:e|and|y|et|und)$/u;
-
-/** A topic as a learner reads it, once the documents were found to state it word for word. */
 function toTopic(topic: string): string {
-  return topic
-    .trim()
-    .replace(ITEM_LETTER, "")
-    .replace(LINK_NOTE, "")
-    .replace(NEXT_ITEM, "")
-    .replace(/[.;,:]+$/u, "");
+  return topic.trim().replace(/[.;,:]+$/u, "");
 }
 
 function withoutAddedNumbers({

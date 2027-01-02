@@ -2,48 +2,80 @@ import { type ExamStructure } from "../../library/exams/blueprint-contract";
 
 type Subject = Pick<ExamStructure["subjects"][number], "topicGroups" | "topics">;
 
+type Item = { number: string | null; text: string };
+
 const MIN_HEADINGS = 2;
 
 /** Past about two lines on a phone, an item's own list of what it holds follows its name. */
 const LONG_ITEM = 90;
 
-/** "2.1 ", "4. ", "7.1 - ", "a) ": how a notice counts an item, never a year that opens one. */
-const ITEM_MARK = /^\s*(?:(?<number>\d{1,3}(?:\.\d{1,3})*)[.)]?|\p{L}\))\s+(?:[-–—]\s+)?(?=\S)/u;
+/** "2.1 ", "4. ", "7.1 - ": a notice's own count, never a year that opens an item. */
+const ITEM_NUMBER = /^\s*(?<number>\d{1,3}(?:\.\d{1,3})*)[.)]?\s+(?:[-–—]\s+)?(?<text>\S.*)$/su;
+
+const ITEM_LETTER = /^\s*\p{L}\)\s+(?=\S)/u;
+
+const ADDRESS = String.raw`<?(?:https?://|www\.)[^\s>)]+>?`;
+
+/** "Disponível em: <https://…>", in its own brackets or not, with every address it gives. */
+const LINK_NOTE = new RegExp(
+  String.raw`[\s,.;]*\(?(?:(?:dispon[ií]ve(?:l|is)|disponibles?|available)\s+(?:em|en|at|on)\s*:?\s*)?${ADDRESS}(?:\s+(?:e|y|and)\s+${ADDRESS})*\)?`,
+  "giu",
+);
 
 /** "Estoques: objetivo, alcance" or "Estoques. Objetivo", but not "Lei n. 8.112" or "art. 5". */
 const NAME_END = /:\s|(?<=\p{L}{4})\.\s+(?=\p{Lu})/u;
 
-function toDepth(topic: string): number | null {
-  return ITEM_MARK.exec(topic)?.groups?.number?.split(".").length ?? null;
+function toItems(topics: readonly string[]): Item[] {
+  const found = topics.map((topic) => ITEM_NUMBER.exec(topic)?.groups);
+  const numbers = found.flatMap((item) => item?.number ?? []);
+  // A lone number that isn't a first item counts nothing: "5 pillars of Islam".
+  const isCounted = numbers.length > 1 || numbers[0] === "1";
+
+  const items = topics.map((topic, index) => {
+    const numbered = isCounted ? found[index] : undefined;
+    return { number: numbered?.number ?? null, text: numbered?.text ?? topic };
+  });
+
+  // A heading the notice left unnumbered: "Ética" right before "1.1 Princípios".
+  return items.map((item, index) => {
+    const next = items[index + 1]?.number;
+    const parent = next?.endsWith(".1") ? next.slice(0, -".1".length) : null;
+    return { ...item, number: item.number ?? parent };
+  });
 }
 
-/** The items at the top of the notice's own numbering. */
-function listTopItems(topics: readonly string[]): string[] {
-  const numbered = topics.map((topic) => toDepth(topic));
-  const first = numbered[0] ?? 1;
+function listTopItems(items: readonly Item[]): Item[] {
+  const numbers = new Set(items.map((item) => item.number));
+  const lastNumbered = items.findLastIndex((item) => item.number !== null);
+  const opensInside = items[0]?.number?.includes(".") ?? false;
 
-  // "1.1 Ethics" then "Codes of conduct": only a list that opens on a sub-item leaves those inside it unnumbered.
-  const unnumbered = first > 1 ? first + 1 : 1;
-  const depths = numbered.map((depth) => depth ?? unnumbered);
-  const top = Math.min(...depths);
+  const hasParent = ({ number }: Item) =>
+    number !== null &&
+    number
+      .split(".")
+      .some((_, index, parts) => index > 0 && numbers.has(parts.slice(0, index).join(".")));
 
-  return topics.filter((_, index) => depths[index] === top);
+  // "1.1 Ethics", "Codes of conduct", "1.2 Governance": the unnumbered lines are what 1.1 holds.
+  return items.filter(
+    (item, index) =>
+      !hasParent(item) && !(opensInside && item.number === null && index < lastNumbered),
+  );
 }
 
-function toName(topic: string): string {
-  const text = topic.replace(ITEM_MARK, "");
-  const end = text.length > LONG_ITEM ? text.search(NAME_END) : -1;
-  return end > 0 ? text.slice(0, end) : text;
+function toName(text: string): string {
+  const name = text.replace(ITEM_LETTER, "").replaceAll(LINK_NOTE, "").trim();
+  const end = name.length > LONG_ITEM ? name.search(NAME_END) : -1;
+  return end > 0 ? name.slice(0, end).trim() : name;
 }
 
-/** What a subject covers, short enough to scan: the plan has every item under these. */
 export function listCovered({ topicGroups = [], topics }: Subject): string[] {
   if (topicGroups.length >= MIN_HEADINGS) {
     return topicGroups.map((group) => group.name);
   }
 
-  const items = listTopItems(topics);
-  const shown = items.length >= MIN_HEADINGS ? items : topics;
+  const items = toItems(topics);
+  const top = listTopItems(items);
+  const shown = top.length >= MIN_HEADINGS ? top : items;
 
-  return [...new Set(shown.map((topic) => toName(topic)))];
+  return [...new Set(shown.map((item) => toName(item.text)).filter(Boolean))];
 }

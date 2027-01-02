@@ -144,6 +144,14 @@ function materialInput({
   };
 }
 
+/** From the syllabus of the TJSP's notice nº 02/2026. */
+const TJSP_INTERNAL_RULES = `6. Legislação Interna:
+6.1. Resolução TJSP nº 850/2021 (Regulamenta o teletrabalho no âmbito do Tribunal de Justiça do Estado de São Paulo e dá outras providências). Disponível em: <https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/196070>
+6.2. Resolução TJSP nº 963/2025 (Dispõe sobre a governança e utilização do sistema eproc nas unidades do Poder Judiciário do Estado de São Paulo e dá outras providências). Disponível em: <https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/229313>
+6.2. Lei Complementar n° 1.111/ 2010 (Institui o Plano de Cargos e Carreiras dos servidores do Tribunal de Justiça do Estado de São Paulo e dá providências correlatas)
+6.3. Regimento Interno do Tribunal de Justiça
+6.4. Normas da Corregedoria Geral da Justiça: Tomo I – Capítulo II: Seção I – subseções I e II. Disponível em: <https://www.tjsp.jus.br/Corregedoria/Comunicados/NormasJudiciais>`;
+
 /** Two subjects of the annex of the CFC's notice nº 03/2026, whose items are lettered and titled in capitals. */
 const CFC_ANNEX = `2. CONTABILIDADE DE CUSTOS
 A) CONCEITOS, OBJETIVOS E FINALIDADES DA CONTABILIDADE DE CUSTOS: Conceito de gastos, custos, despesas, investimento e perdas. Princípios e conceitos contábeis aplicados à Contabilidade de Custos.
@@ -463,6 +471,26 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
       subjects: [
         { choiceGroup: null, group: null, name: "Contabilidade de Custos" },
         { choiceGroup: null, group: null, name: "Contabilidade Aplicada ao Setor Público" },
+      ],
+    },
+  },
+  {
+    // Each item also said where to read it online, and that address became part of the topic.
+    expected: {
+      absent: ["http", "disponivel em"],
+      maxTopics: 5,
+      minTopics: 5,
+      present: ["resolucao tjsp nº 850/2021", "resolucao tjsp nº 963/2025", "regimento interno"],
+    },
+    id: "pt-tjsp-items-with-addresses",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: [{ text: TJSP_INTERNAL_RULES, title: "Edital nº 02/2026 – Concurso do TJSP" }],
+      exam: "Concurso TJSP, Escrevente Técnico Judiciário",
+      subject: 0,
+      subjects: [
+        { choiceGroup: null, group: "Conhecimentos em Direito", name: "Legislação Interna" },
       ],
     },
   },
