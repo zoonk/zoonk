@@ -150,7 +150,7 @@ private struct StuckGroup {
 /// Who needs something from their teacher, one thing at a time: the students with no path yet first, then
 /// each mistake several made alike. Going to the next does nothing about this one.
 private struct StudentsCover: View {
-  private static let mostNamed = (needs: 3, stuck: 4)
+  private static let mostNamed = (needs: StudentNames.fewest, stuck: 4)
 
   @Environment(SchoolRouter.self) private var router
   @State private var index = 0

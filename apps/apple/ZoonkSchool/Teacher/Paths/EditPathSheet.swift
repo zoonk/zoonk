@@ -15,7 +15,8 @@ struct EditPathSheet: View {
   var body: some View {
     DetailsSheet(
       title: Text(withSigns: path.goal.name),
-      subtitle: Text(verbatim: StudentNames.words(path.students.map(\.name.short)))
+      subtitle: Text(
+        verbatim: StudentNames.words(path.students.map(\.name.short), most: StudentNames.fewest))
     ) {
       Section {
         ForEach(path.stops) { stop in
@@ -134,6 +135,8 @@ struct EditPathSheet: View {
           Text(verbatim: student.name.short).typeStyle(.rowTitle)
         } end: {
           Button {
+            // What was being looked for was for all of them.
+            finding.leave()
             change { $0.split(student, from: path) }
             opened.key = path.key(of: student)
           } label: {
