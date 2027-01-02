@@ -108,9 +108,15 @@ const ZERO_DECIMAL_CURRENCIES = new Set([
   "xpf",
 ]);
 
+const CENTS = 2;
+
 /** Stripe counts most currencies in cents; a zero-decimal currency, such as yen, in whole units. */
+export function getMinorDigits(currency: string): number {
+  return ZERO_DECIMAL_CURRENCIES.has(currency.toLowerCase()) ? 0 : CENTS;
+}
+
 export function toMajorUnits({ amount, currency }: PriceInfo): number {
-  return ZERO_DECIMAL_CURRENCIES.has(currency.toLowerCase()) ? amount : amount / 100;
+  return amount / 10 ** getMinorDigits(currency);
 }
 
 function getNarrowSymbol(currency: string, locale: string): string | undefined {

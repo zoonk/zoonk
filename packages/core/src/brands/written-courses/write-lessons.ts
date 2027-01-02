@@ -10,8 +10,15 @@ import {
   type ContentAnalytics,
   toContentAnalytics,
 } from "../../library/generation/content-analytics";
+import { readHouseWords } from "../../teams/company/house-words";
+import { listCourseRules } from "../../teams/trainings/training-need";
 import { type CourseBrief, readBrief } from "./_utils/course-brief";
-import { loadCulturePages, loadOpeningMaterial, loadTeamPages } from "./company-pages";
+import {
+  findCourseReading,
+  loadCulturePages,
+  loadOpeningMaterial,
+  loadTeamPages,
+} from "./company-pages";
 import { type CourseTarget } from "./course-target";
 import { readWrittenCourse } from "./written-course";
 
@@ -53,7 +60,56 @@ export async function findCultureTarget(target: CourseTarget): Promise<CourseTar
   return (await readBrief(culture)) ? culture : null;
 }
 
-export type WrittenLessons = { chapter: BrandAnswer; provenance: LibraryProvenance };
+export type WrittenLessons = {
+  chapter: BrandAnswer;
+  provenance: LibraryProvenance;
+  /** The rules a team's course is held to, each with its lesson's place in `chapter`. */
+  rules: { id: string; lesson: number }[];
+};
+
+type WriterOptions = Pick<BrandPathOptions, "analytics" | "language">;
+
+async function writeForTeam({
+  brief: { need, organizationId },
+  courseId,
+  options,
+}: {
+  brief: CourseBrief;
+  courseId: string;
+  options: WriterOptions;
+}) {
+  const [company, reading, rules, houseWords] = await Promise.all([
+    db.query.organizations
+      .findFirst({ columns: { kind: true, name: true }, where: { id: organizationId } })
+      .then(foundRow),
+    findCourseReading(courseId),
+    listCourseRules({ organizationId }, courseId),
+    readHouseWords(organizationId),
+  ]);
+
+  const written = await writeTeamPath({
+    ...options,
+    company: company.name,
+    drawn: company.kind === "teams",
+    houseWords,
+    need,
+    pages: await loadTeamPages({
+      courseId,
+      organizationId,
+      pickedOnly: reading?.pickedOnly,
+      query: `${need.title} ${need.summary}`,
+    }),
+    rules: rules.map(({ words }) => words),
+  });
+
+  return {
+    ...written,
+    rules: rules.flatMap(({ id }, index) => {
+      const lesson = written.taughtIn[index] ?? null;
+      return lesson === null ? [] : [{ id, lesson }];
+    }),
+  };
+}
 
 async function writeFor({
   brief,
@@ -63,37 +119,32 @@ async function writeFor({
 }: {
   brief: CourseBrief;
   courseId: string;
-  options: Pick<BrandPathOptions, "analytics" | "language">;
+  options: WriterOptions;
   target: CourseTarget;
 }) {
   const { need, organizationId } = brief;
 
+  if (target.kind === "team") {
+    return writeForTeam({ brief, courseId, options });
+  }
+
   if (target.kind === "culture") {
     const pages = await loadCulturePages({ courseId, organizationId });
-    return writeBrandCulture({ ...options, company: need.title, pages });
+    return { ...(await writeBrandCulture({ ...options, company: need.title, pages })), rules: [] };
   }
 
-  if (target.kind === "opening") {
-    const [material, culture] = await Promise.all([
-      loadOpeningMaterial({ courseId, openingId: target.id }),
-      listCultureLessons(brief),
-    ]);
-
-    return writeOpeningPath({
-      ...options,
-      ...material,
-      cultureLessons: culture.map(({ lesson }) => lesson.title),
-    });
-  }
-
-  const [{ name: company }, pages] = await Promise.all([
-    db.query.organizations
-      .findFirst({ columns: { name: true }, where: { id: organizationId } })
-      .then(foundRow),
-    loadTeamPages({ courseId, organizationId, query: `${need.title} ${need.summary}` }),
+  const [material, culture] = await Promise.all([
+    loadOpeningMaterial({ courseId, openingId: target.id }),
+    listCultureLessons(brief),
   ]);
 
-  return writeTeamPath({ ...options, company, need, pages });
+  const written = await writeOpeningPath({
+    ...options,
+    ...material,
+    cultureLessons: culture.map(({ lesson }) => lesson.title),
+  });
+
+  return { ...written, rules: [] };
 }
 
 export async function writeLessons({
@@ -120,6 +171,6 @@ export async function writeLessons({
     language: brief.language,
   };
 
-  const { data, provenance } = await writeFor({ brief, courseId, options, target });
-  return { chapter: data, provenance };
+  const { data, provenance, rules } = await writeFor({ brief, courseId, options, target });
+  return { chapter: data, provenance, rules };
 }

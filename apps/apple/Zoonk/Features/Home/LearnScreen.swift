@@ -111,6 +111,7 @@ private struct LearnStartGoal: View {
   @Environment(PeopleStore.self) private var people
   @State private var showsPage = false
   @State private var step: PageStep?
+  @Environment(SettingsStore.self) private var settings
   @State private var composer = MaterialComposer()
   @State private var goal = SentGoal(words: "")
 
@@ -125,7 +126,7 @@ private struct LearnStartGoal: View {
       GoalStartEntry(
         keepsTitle: hasExplanation,
         notesFreeStart: isVisitor,
-        goal: $goal, composer: composer)
+        goal: $goal, composer: composer, coveredBy: settings.allowance.value?.coveredBy)
       if let mission = page?.value, mission.next != nil {
         PageMissionRow(mission: mission) { showsPage = true }
       }
@@ -148,7 +149,7 @@ private struct LearnStartGoal: View {
         }
       }
     }
-    .loads(onboarding.resume, refreshable: false)
+    .loads(onboarding.resume, settings.allowance, refreshable: false)
     .onDisappear { composer.leave() }
   }
 

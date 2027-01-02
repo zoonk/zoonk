@@ -12,7 +12,7 @@ const VARIANTS = /buttonVariants\(\{(?<options>[^}]*)\}\)/u;
  * opens over the page, and a self-contained thing on it (a card, a row, a field's box, a notice, Learn's next lesson).
  */
 const HOLDS_ITS_ACTION =
-  /(?:Actions|Bar|Box|Card|Composer|CoverFrame|Dialog|Drawer|Field|Footer|Notice\w*|Popup|Row|Sheet|Suggestion\w*|Surface|Toast|li|td)$/u;
+  /(?:Actions|Bar|Box|Card|Composer|CoverFrame|Dialog|DoorPage|Drawer|Field|Footer|Notice\w*|Popup|Row|Sheet|Suggestion\w*|Surface|Toast|li|td)$/u;
 
 function isMainAction(context, node) {
   const name = elementName(node);

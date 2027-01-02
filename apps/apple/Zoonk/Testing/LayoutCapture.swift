@@ -1610,7 +1610,7 @@
     }
 
     /// A row with no chevron keeps the room its group's chevrons take, the gap before them
-    /// included, while main's `ListRowChevronSpace` is the chevron's own slot. So a kept room that
+    /// included, while main's `ListRowEndSpace` is the chevron's own slot. So a kept room that
     /// holds the other rows' chevrons is written as their column, and its row ends where they end.
     private static func keptSlots(_ elements: [[String: Any]]) -> (
       elements: [[String: Any]], edges: [String: Double]

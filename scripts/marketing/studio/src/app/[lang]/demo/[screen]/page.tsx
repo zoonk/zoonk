@@ -26,6 +26,7 @@ import {
 } from "../../../../demo/demo-writing";
 import { PERSON_SCREENS } from "../../../../demo/person-screens";
 import { isDemoScreen } from "../../../../demo/screens";
+import { TEAM_SCREENS } from "../../../../demo/team-demo";
 
 type Props = { params: Promise<{ screen: string }> };
 
@@ -106,10 +107,10 @@ const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
-  const BrandScreen = BRAND_SCREENS[screen];
+  const DrawnScreen = BRAND_SCREENS[screen] ?? TEAM_SCREENS[screen];
 
-  if (BrandScreen) {
-    return <BrandScreen />;
+  if (DrawnScreen) {
+    return <DrawnScreen />;
   }
 
   const PersonScreen = PERSON_SCREENS[screen];

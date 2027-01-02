@@ -2,7 +2,8 @@ import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match
 import { readLearnerLines } from "@zoonk/ai/tasks/language/_utils/learner-quotes";
 import { z } from "zod";
 import { SHOWN_BLANK } from "../../../lesson-player/_utils/step-question";
-import { type CallFeedback, type ConversationTurn } from "../conversation-contract";
+import { type ConversationTurn } from "../../../live-calls/conversation-turn-contract";
+import { type CallFeedback } from "../conversation-contract";
 
 /** More choices than this read as a list to compare, not a reply to pick. */
 const MAX_WRONG_REPLIES = 3;

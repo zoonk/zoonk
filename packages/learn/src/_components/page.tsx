@@ -47,6 +47,8 @@ export function Page({
       className={cn(
         PAGE_COLUMN_CLASS,
         "flex flex-col gap-7 has-[>[data-slot=bottom-bar]]:flex-1 *:data-[slot=bottom-bar]:order-last *:data-[slot=bottom-bar]:mt-auto *:data-[slot=bottom-bar]:self-stretch",
+        // The same where a box of no size of its own holds the page's blocks, such as one that's `inert` for a moment.
+        "has-[>.contents>[data-slot=bottom-bar]]:flex-1 [&>.contents>[data-slot=bottom-bar]]:order-last [&>.contents>[data-slot=bottom-bar]]:mt-auto [&>.contents>[data-slot=bottom-bar]]:self-stretch",
         // The bar's own margin is taken by `mt-auto`, so the last rows keep clear of its note here.
         "[&>:has(+[data-slot=bottom-bar])]:mb-(--page-cover-over)",
         measure && [

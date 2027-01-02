@@ -4,7 +4,7 @@ import { getSessionCookieName } from "@zoonk/auth/cookies";
 import { codeLanguageCatalog } from "@zoonk/core/library/activities/programs/program-languages";
 import { CONTRACT_PATH, projectContract } from "../contract/project.mts";
 import { createOpenAPIDocument } from "../src/lib/openapi/create-document";
-import { createBrandOpenAPIDocument } from "./brand-tools/brand-openapi";
+import { createCompanyOpenAPIDocument } from "./brand-tools/brand-openapi";
 import { createCliManifest } from "./brand-tools/cli-manifest";
 import { createToolsDoc } from "./brand-tools/tools-doc";
 
@@ -17,21 +17,23 @@ function toJson(value: unknown): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-/** The companies' API and what's made from it: their docs publish the document, and their CLI reads its commands. */
-const BRAND_ARTIFACTS = [
+const APPS = resolve(import.meta.dirname, "../..");
+
+/** Each product's API and what's made from it: its docs publish the document, and the command line reads its commands. */
+const COMPANY_ARTIFACTS = [
+  { group: "brand", product: "brands" } as const,
+  { group: "team", product: "teams" } as const,
+].flatMap(({ group, product }) => [
   {
-    create: () => toJson(createBrandOpenAPIDocument()),
-    path: resolve(import.meta.dirname, "../../brands/public/docs/openapi.json"),
+    create: () => toJson(createCompanyOpenAPIDocument(product)),
+    path: resolve(APPS, product, "public/docs/openapi.json"),
   },
   {
-    create: () => toJson(createCliManifest()),
-    path: resolve(import.meta.dirname, "../../cli/src/brand-commands.json"),
+    create: () => toJson(createCliManifest(product)),
+    path: resolve(APPS, `cli/src/${group}-commands.json`),
   },
-  {
-    create: createToolsDoc,
-    path: resolve(import.meta.dirname, "../../brands/public/docs/tools.md"),
-  },
-];
+  { create: () => createToolsDoc(product), path: resolve(APPS, product, "public/docs/tools.md") },
+]);
 
 async function checkArtifact(path: string, expected: string) {
   const current = await readFile(path, "utf8").catch(() => null);
@@ -59,12 +61,15 @@ async function main() {
     ...CODE_LANGUAGE_CATALOG_PATHS.map((path) => ({ content: catalog, path })),
   ];
 
-  const brandArtifacts = BRAND_ARTIFACTS.map(({ create, path }) => ({ content: create(), path }));
+  const companyArtifacts = COMPANY_ARTIFACTS.map(({ create, path }) => ({
+    content: create(),
+    path,
+  }));
 
   const save = process.argv.includes("--check") ? checkArtifact : writeFile;
 
   await Promise.all(
-    [...artifacts, ...brandArtifacts].map(({ content, path }) => save(path, content)),
+    [...artifacts, ...companyArtifacts].map(({ content, path }) => save(path, content)),
   );
 }
 

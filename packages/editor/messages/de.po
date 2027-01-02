@@ -175,6 +175,177 @@ msgctxt "Egy6OC"
 msgid "Undone"
 msgstr "Rückgängig gemacht"
 
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/use-draft-publish.ts
+msgctxt "XPKvU_"
+msgid "The lesson is updated"
+msgstr "Die Lektion wurde aktualisiert"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "Die letzte Übung bleibt."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "Die Lektion braucht diese Seite."
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "Wiederherstellen"
+
+#. Takes a screen out of a lesson.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "xw6vdR"
+msgid "Take it out"
+msgstr "Herausnehmen"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "xinieF"
+msgid "Screen {number}: {words}"
+msgstr "Seite {number}: {words}"
+
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr "Seite {number}"
+
+#. The last screen of a lesson: a map of what it taught.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "JnkeAS"
+msgid "What it taught"
+msgstr "Was vermittelt wurde"
+
+#. Over a lesson somebody was changing, after somebody else published a change to it: theirs had no place left. {count} is how many of theirs.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "CpsQ0l"
+msgid "{count, plural, one {The lesson changed, so one of your changes is gone.} other {The lesson changed, so # of your changes are gone.}}"
+msgstr "{count, plural, one {Die Lektion wurde geändert, deshalb ist eine deiner Änderungen weggefallen.} other {Die Lektion wurde geändert, deshalb sind # deiner Änderungen weggefallen.}}"
+
+#. Somebody changed words on a lesson's picture. {words} is what they typed, which is longer than its place there.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+msgctxt "S-McaH"
+msgid "“{words}” doesn’t fit on the picture. Say it in fewer words."
+msgstr "„{words}“ passt nicht auf das Bild. Sag es mit weniger Wörtern."
+
+#. Throws away edits that aren't live yet.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+msgctxt "nmpevl"
+msgid "Discard"
+msgstr "Verwerfen"
+
+#. Puts an edit live on a company's page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#. [navigation-action] Goes to a list's next page.
+#: src/drawn-lesson/drawn-lesson-editor.tsx
+#: src/page-lesson/maker-bar.tsx
+msgctxt "9-Ddtu"
+msgid "Next"
+msgstr "Weiter"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "dBIHPQ"
+msgid "What the button says"
+msgstr "Was auf dem Button steht"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "wvWY-O"
+msgid "One or two words"
+msgstr "Ein oder zwei Wörter"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "uvhYq0"
+msgid "What came out"
+msgstr "Was herausgekommen ist"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "PVF3BE"
+msgid "What to do"
+msgstr "Was zu tun ist"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "E9zfbI"
+msgid "What it says"
+msgstr "Inhalt"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr "Titel"
+
+#: src/drawn-lesson/drawn-line.tsx
+msgctxt "iEhh6m"
+msgid "Why"
+msgstr "Warum"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "Y3gdBy"
+msgid "What people see first"
+msgstr "Was man zuerst sieht"
+
+#: src/drawn-lesson/drawn-screen.tsx
+msgctxt "88ChWn"
+msgid "What comes out"
+msgstr "Was herauskommt"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "SzGUe4"
+msgid "{name}, not finished"
+msgstr "{name}, nicht abgeschlossen"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/lesson/lesson-editor.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "iwp2S0"
+msgid "Screens"
+msgstr "Seiten"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "Nach links scrollen"
+
+#: src/drawn-lesson/drawn-strip.tsx
+#: src/page-lesson/lesson-strip.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "Nach rechts scrollen"
+
+#. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
+#: src/drawn-lesson/number-left.tsx
+msgctxt "kOJdfK"
+msgid "The picture still shows {number}. Ask for a change, and it’s drawn again for the new number."
+msgstr "Das Bild zeigt noch {number}. Bitte um eine Änderung, dann wird es mit der neuen Zahl noch einmal gezeichnet."
+
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "RkzGRZ"
+msgid "Words on the picture"
+msgstr "Wörter auf dem Bild"
+
+#. [picture-words] A button over words drawn on a lesson's picture, for somebody who edits the lesson. {words} is what they say.
+#: src/drawn-lesson/picture-words.tsx
+msgctxt "DqCcpJ"
+msgid "Change “{words}” on the picture"
+msgstr "„{words}“ auf dem Bild ändern"
+
 #: src/lesson/add-screen.tsx
 msgctxt "ZBrwOC"
 msgid "Show an example"
@@ -334,39 +505,14 @@ msgid "Fill this in."
 msgstr "Füll das aus."
 
 #: src/lesson/lesson-editor.tsx
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "iwp2S0"
-msgid "Screens"
-msgstr "Seiten"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "xxTFGn"
 msgid "New screen"
 msgstr "Neue Seite"
 
 #: src/lesson/lesson-editor.tsx
-#: src/page-lesson/use-draft-publish.ts
-msgctxt "XPKvU_"
-msgid "The lesson is updated"
-msgstr "Die Lektion wurde aktualisiert"
-
-#: src/lesson/lesson-editor.tsx
 msgctxt "hO0-pA"
 msgid "Making the new pictures and audio. It takes a minute."
 msgstr "Wir erstellen die neuen Bilder und Audiodateien. Das dauert eine Minute."
-
-#. Throws away edits that aren't live yet.
-#: src/lesson/lesson-editor.tsx
-msgctxt "nmpevl"
-msgid "Discard"
-msgstr "Verwerfen"
-
-#. Puts an edit live on a company's page.
-#: src/lesson/lesson-editor.tsx
-#: src/page-lesson/maker-bar.tsx
-msgctxt "syEQFE"
-msgid "Publish"
-msgstr "Veröffentlichen"
 
 #: src/lesson/lesson-history.tsx
 msgctxt "jJ_VTG"
@@ -1304,21 +1450,6 @@ msgid "{name}, needs a picture"
 msgstr "{name}: Bild fehlt"
 
 #: src/page-lesson/lesson-strip.tsx
-msgctxt "SzGUe4"
-msgid "{name}, not finished"
-msgstr "{name}, nicht abgeschlossen"
-
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "jzFcrt"
-msgid "Scroll left"
-msgstr "Nach links scrollen"
-
-#: src/page-lesson/lesson-strip.tsx
-msgctxt "-lsh8v"
-msgid "Scroll right"
-msgstr "Nach rechts scrollen"
-
-#: src/page-lesson/lesson-strip.tsx
 msgctxt "sI6Dzc"
 msgid "Where it leads"
 msgstr "Wohin es führt"
@@ -1355,12 +1486,6 @@ msgstr "Noch nicht gespeichert. Wir versuchen es weiter, und bis dahin ist es au
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Fertig"
-
-#. [navigation-action] Goes to a list's next page.
-#: src/page-lesson/maker-bar.tsx
-msgctxt "9-Ddtu"
-msgid "Next"
-msgstr "Weiter"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
@@ -1425,14 +1550,6 @@ msgstr "Kein Bild? Sag es mit Worten"
 msgctxt "jvo0vs"
 msgid "Save"
 msgstr "Speichern"
-
-#. Takes a screen out of a lesson.
-#: src/page-lesson/screen-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Aus der Lektion entfernen"
 
 #. Example of the line over a chart in a lesson that sells an invoicing product.
 #: src/page-lesson/screen-editor.tsx
@@ -1680,6 +1797,7 @@ msgctxt "_Sabix"
 msgid "Answer {place} is right"
 msgstr "Antwort {place} ist richtig"
 
+#. [answer-number] One of the answers to a question, by its number.
 #: src/page-lesson/try-screen.tsx
 msgctxt "xczFb2"
 msgid "Answer {place}"
@@ -2544,15 +2662,15 @@ msgctxt "ev0bTC"
 msgid "Paste the address of a video on YouTube, Vimeo, Wistia, Loom or Mux."
 msgstr "Füg die Adresse eines Videos auf YouTube, Vimeo, Wistia, Loom oder Mux ein."
 
-#. The moment of a video where the part a lesson plays starts.
+#. [video-moment] The moment of a video where the part a lesson plays starts.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "9tuudg"
+msgctxt "videoStartsAt"
 msgid "Starts at"
 msgstr "Startzeit"
 
-#. The moment of a video where the part a lesson plays ends.
+#. [video-moment] The moment of a video where the part a lesson plays ends.
 #: src/page-lesson/video-drawer.tsx
-msgctxt "5Vrzee"
+msgctxt "videoEndsAt"
 msgid "Ends at"
 msgstr "Endzeit"
 
@@ -2585,9 +2703,9 @@ msgctxt "4ziD1v"
 msgid "Has a due date"
 msgstr "Mit Fälligkeitsdatum"
 
-#. Example of a name for the wrong one of two pictures of an invoice.
+#. [undated-picture] Example of a name for the wrong one of two pictures of an invoice.
 #: src/page-lesson/which-screen.tsx
-msgctxt "065UXh"
+msgctxt "undatedPicture"
 msgid "No date"
 msgstr "Ohne Datum"
 
@@ -2603,15 +2721,33 @@ msgctxt "Y-XZ7R"
 msgid "Back to editing"
 msgstr "Zurück zur Bearbeitung"
 
+#. A pencil over a lesson somebody reads as people get it, for whoever may change it. Opens this screen where it's changed.
+#: src/preview/edit-screen.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#. In the chat beside a lesson somebody tries before they have an account, when they ask something that has no answer written yet.
 #: src/preview/preview-player.tsx
-msgctxt "yj7u7v"
-msgid "Learners can ask anything about this screen. This preview only has the answers already written for it."
-msgstr "Lernende können alles zu dieser Seite fragen. In dieser Vorschau gibt es nur die Antworten, die bereits dafür erstellt wurden."
+msgctxt "13HSP5"
+msgid "With an account you can ask anything about this screen."
+msgstr "Mit einem Konto kannst du alles zu dieser Seite fragen."
 
 #: src/preview/preview-player.tsx
-msgctxt "6RyVvp"
-msgid "Learners’ answers get checked. This preview can’t check what someone writes or says."
-msgstr "Die Antworten der Lernenden werden geprüft. In dieser Vorschau können wir nicht prüfen, was jemand schreibt oder sagt."
+msgctxt "imNkbj"
+msgid "People can ask anything about this screen. This preview only has the answers already written for it."
+msgstr "Lernende können alles zu dieser Seite fragen. Diese Vorschau enthält nur die Antworten, die schon dafür geschrieben wurden."
+
+#. Under an answer in somebody's own words that nothing checked, beside the lesson's own answer.
+#: src/preview/preview-player.tsx
+msgctxt "UE52zR"
+msgid "Compare it with this one"
+msgstr "Vergleiche sie mit dieser Antwort"
+
+#: src/preview/preview-player.tsx
+msgctxt "EEhDRF"
+msgid "People’s answers get checked. This preview can’t check what someone writes or says."
+msgstr "Die Antworten von Lernenden werden geprüft. Diese Vorschau kann nicht prüfen, was jemand schreibt oder sagt."
 
 #: src/preview/try-lesson.tsx
 msgctxt "9mR7Kq"

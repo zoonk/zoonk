@@ -5,10 +5,10 @@ import { MOST_FONT_FILES } from "@zoonk/core/brands/look/font-limits";
 import { readLookAgain } from "@zoonk/core/brands/look/read-look-again";
 import { changeBrandLogo } from "@zoonk/core/brands/pages/change-brand-logo";
 import { addProductPicture } from "@zoonk/core/brands/products/add-product-picture";
+import { showChange } from "@zoonk/core/cache/show-change";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { showChange } from "./show-change";
 
 export async function changeLogoAction(file: Unchecked<File | null>) {
   if (file !== null && !(file instanceof File)) {

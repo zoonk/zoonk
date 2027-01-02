@@ -1,3 +1,4 @@
+import { SitePrice } from "@zoonk/ui/components/site-prices";
 import { type PriceWords } from "./price-words";
 
 /** A price as long as "119,000" is set smaller, so it stays on the card's one line. */
@@ -22,19 +23,21 @@ export function Price({ amount, note, per }: PriceWords) {
   const { after, before, isLong, number } = splitPrice(amount);
 
   return (
-    <p className="st-price" data-long={isLong || undefined}>
+    <SitePrice
+      isLong={isLong}
+      per={
+        per && (
+          <>
+            {per}
+            {note && <span className="block">{note}</span>}
+          </>
+        )
+      }
+    >
       <span className="sr-only">{amount}</span>
-      <span aria-hidden="true" className="st-price-amount">
-        {before && <i>{before}</i>}
-        <b>{number}</b>
-        {after && <i>{after}</i>}
-      </span>
-      {per && (
-        <span className="st-price-per">
-          {per}
-          {note && <span className="block">{note}</span>}
-        </span>
-      )}
-    </p>
+      {before && <i aria-hidden="true">{before}</i>}
+      <b aria-hidden="true">{number}</b>
+      {after && <i aria-hidden="true">{after}</i>}
+    </SitePrice>
   );
 }

@@ -3,6 +3,7 @@ import { type Filter, db, foundRow, matching, sql, tables } from "@zoonk/db";
 import { collectJsonStrings } from "@zoonk/utils/json";
 import { readLessonMapSentences } from "../../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { SETTLED_NOTICE } from "../../library/sources/settled-notice";
 import { noteGoneLines } from "../draft-asks/note-gone-lines";
 import { listPaidDocuments } from "./_utils/paid-documents";
 
@@ -151,13 +152,7 @@ export async function settleChangedPage({
       (
         await tx
           .update(tables.sources)
-          .set({
-            noticeFailures: 0,
-            unnoticedChangedAt: null,
-            unnoticedChanges: null,
-            unnoticedFromHash: null,
-            unnoticedRevision: sql`${tables.sources.unnoticedRevision} + ${1}`,
-          })
+          .set(SETTLED_NOTICE)
           .where(matching.sources({ id: sourceId, unnoticedRevision: revision }))
       ).rowCount ?? 0;
 

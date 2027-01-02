@@ -1,6 +1,7 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { type SeededPast, type SeededToday, writeSeed, writeSeedPersonaCopy } from "@zoonk/db/seed";
+import { seedTeams } from "../teams/seed/seed-teams";
 import { buildSeededPast } from "./build-seeded-past";
 import { buildSeededToday } from "./build-seeded-today";
 import { createSeededOnboardingGoal } from "./create-seeded-onboarding-goal";
@@ -115,6 +116,7 @@ export async function seedPath() {
     Promise.resolve(),
   );
 
+  await seedTeams(now);
   return { learners };
 }
 

@@ -1,4 +1,5 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
+import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { readSocialLink } from "@zoonk/utils/social-link";
 import { getSocialNetwork } from "@zoonk/utils/social-networks";
 import { webUrlSchema } from "@zoonk/utils/web-url";
@@ -16,10 +17,6 @@ import { sharedRowHandler } from "./shared-row";
 
 const text = z.string().trim().min(1);
 const date = z.iso.date().nullable();
-
-function toDay(value: Date | null): string | null {
-  return value?.toISOString().slice(0, 10) ?? null;
-}
 
 function toDate(value: string | null | undefined): Date | null | undefined {
   return typeof value === "string" ? new Date(value) : value;
@@ -199,9 +196,9 @@ export const productReleaseSet = sharedRowHandler({
         row: {
           name: row.name,
           normalizedName: row.normalizedName,
-          releasedAt: toDay(row.releasedAt),
+          releasedAt: row.releasedAt && toIsoDay(row.releasedAt),
           releasedMonthOnly: row.releasedMonthOnly,
-          supportEndsAt: toDay(row.supportEndsAt),
+          supportEndsAt: row.supportEndsAt && toIsoDay(row.supportEndsAt),
           version: row.version,
         },
         unit: { id: row.productId, kind: "product" },

@@ -1,6 +1,6 @@
 import { type SpokenDispute, dismissDispute, isDisputed } from "@zoonk/learn/speech/spoken-dispute";
+import { omitKeys } from "@zoonk/utils/records";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
-import { omitKeys } from "./records";
 
 function dropLastMiss(
   misses: LessonPlayerState["misses"],

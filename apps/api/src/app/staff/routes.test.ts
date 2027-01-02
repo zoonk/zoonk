@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { db, eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
@@ -7,6 +8,7 @@ import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as repairDuplicateExam } from "./duplicate-exam-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
+import { POST as keepLawCourses } from "./law-courses/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
 import { POST as countRecords } from "./records/count/route";
@@ -30,7 +32,7 @@ const exampleMap = {
   },
 };
 
-const routes = [
+const routes: { call: () => Promise<Response>; path: string; scopes?: string[] }[] = [
   { call: () => getModels(), path: "/staff/models" },
   {
     call: () =>
@@ -51,6 +53,11 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
+  },
+  {
+    call: () => keepLawCourses(),
+    path: "/staff/law-courses",
+    scopes: [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE],
   },
   {
     call: () =>
@@ -117,8 +124,8 @@ describe("staff route authorization", () => {
     await expect(forbidden.json()).resolves.toMatchObject({ error: { code: "FORBIDDEN" } });
   });
 
-  it.each(routes)("$path rechecks the role on the next call", async ({ call }) => {
-    const { user } = await signInStaff();
+  it.each(routes)("$path rechecks the role on the next call", async ({ call, scopes }) => {
+    const { user } = await signInStaff({ scopes });
     const before = await call();
 
     expect([200, 404]).toContain(before.status);

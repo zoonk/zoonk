@@ -2,10 +2,11 @@ import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties"
 import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { startOnce } from "../_shared/run-token";
+import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import {
   draftChapterCoversStep,
+  listCourseCoversStep,
   listCoversAheadStep,
   saveChapterCoversStep,
 } from "./steps/lesson-covers-steps";
@@ -40,6 +41,22 @@ export async function chapterCoversWorkflow({
   return covers ? saveChapterCoversStep(covers) : "skipped";
 }
 
+function startChapterCovers(input: ChapterCoversInput): Promise<string> {
+  return startOnce(chapterCoversWorkflow, [input], getChapterCoversToken(input.chapterId));
+}
+
+/** The covers of a course a company just named, and the course's own picture. */
+export async function writeCourseCovers({ courseId }: { courseId: string }): Promise<void> {
+  const chapterIds = await listCourseCoversStep(courseId);
+
+  await settle(
+    "courseCovers",
+    chapterIds.map(async (chapterId) =>
+      waitForRun(await startChapterCovers({ analytics: {}, chapterId, guestId: null })),
+    ),
+  );
+}
+
 type GoalCoversInput = { goalId: string; platform?: AnalyticsPlatform | null };
 
 /** @public Tests run it whole. */
@@ -57,13 +74,7 @@ export async function goalCoversWorkflow({ goalId, platform }: GoalCoversInput):
 
   await settle(
     "chapterCoversStart",
-    chapterIds.map((chapterId) =>
-      startOnce(
-        chapterCoversWorkflow,
-        [{ analytics, chapterId, guestId }],
-        getChapterCoversToken(chapterId),
-      ),
-    ),
+    chapterIds.map((chapterId) => startChapterCovers({ analytics, chapterId, guestId })),
   );
 }
 

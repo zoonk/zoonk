@@ -1,6 +1,6 @@
 import { type LearnerWord } from "@zoonk/db";
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
 import { toUTCMidnight } from "@zoonk/utils/date";
-import { addDays, daysBetween } from "../../plans/path/plan-date";
 import { WORD_INTERVAL_DAYS } from "./word-intervals";
 
 const LAST_STAGE = WORD_INTERVAL_DAYS.length - 1;

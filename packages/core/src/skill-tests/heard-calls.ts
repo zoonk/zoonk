@@ -3,11 +3,11 @@ import { type HeardCall, type SkillTest, db, eq, foundRow, sql, tables } from "@
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { sumOf } from "@zoonk/utils/number";
-import { getLiveCallProvider } from "../language/conversations/_utils/live-call-providers";
+import { getLiveCallProvider } from "../live-calls/_utils/live-call-providers";
 import {
   MAX_CONVERSATION_TURNS,
   MAX_CONVERSATION_TURN_LENGTH,
-} from "../language/conversations/conversation-turn-limits";
+} from "../live-calls/conversation-turn-limits";
 
 type Speech = HeardCall["speech"][number];
 type Turn = Pick<Speech, "speaker" | "text">;

@@ -23,7 +23,13 @@ import { setGoalRebuildAudience } from "./goal-rebuild-follow-up";
 // A claim from a stopped workflow expires after one maximum-length step.
 const AUDIENCE_CLAIM_MINUTES = 15;
 
-type AudienceClaim = { evidence: AudienceEvidence; hash: string; id: string; userId: string };
+type AudienceClaim = {
+  evidence: AudienceEvidence;
+  hash: string;
+  holdId?: string;
+  id: string;
+  userId: string;
+};
 
 type ClaimResult = { claim: AudienceClaim | null; retired: boolean };
 
@@ -118,7 +124,13 @@ async function claimGoalAudience({
       const viewer = await getEntitlementViewerFor(goal.userId, tx);
 
       const usage = viewer
-        ? await claimUsageInWrite({ kind: "assist", targetId, transaction: tx, viewer })
+        ? await claimUsageInWrite({
+            kind: "assist",
+            subject: { goalId },
+            targetId,
+            transaction: tx,
+            viewer,
+          })
         : null;
 
       if (usage?.decision.status !== "allowed") {
@@ -135,7 +147,8 @@ async function claimGoalAudience({
           .returning({ id: tables.goals.id }),
       );
 
-      return { claim: { evidence, hash, id, userId: goal.userId }, retired: false };
+      const { holdId } = usage.decision;
+      return { claim: { evidence, hash, holdId, id, userId: goal.userId }, retired: false };
     },
   );
 
@@ -165,7 +178,13 @@ export async function judgeGoalAudience({
 
   const { data } = await judgePractitionerAudience({
     ...claim.evidence,
-    analytics: { ...analytics, contentScope: "personal", distinctId: claim.userId, goalId },
+    analytics: {
+      ...analytics,
+      contentScope: "personal",
+      distinctId: claim.userId,
+      goalId,
+      holdId: claim.holdId,
+    },
   });
 
   return { hash: claim.hash, id: claim.id, practitioner: data.practitioner, userId: claim.userId };

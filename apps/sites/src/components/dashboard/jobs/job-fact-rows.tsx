@@ -47,7 +47,7 @@ function PayRow({ edit, noteOf, toRow, words }: RowsProps) {
     <FactRow
       {...toRow("pay")}
       add={t({ description: "Adds what a job pays.", message: "Add the pay" })}
-      name={t({ description: "What a job pays.", message: "Pay" })}
+      name={t({ description: "[job-pay] What a job pays.", message: "Pay" })}
       note={noteOf("pay", "payCurrency", "payMax", "payMin", "payPeriod")}
       value={(pay.min !== null || pay.words !== null) && <JobPay pay={pay} />}
     >

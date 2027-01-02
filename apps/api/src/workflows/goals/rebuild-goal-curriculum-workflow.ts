@@ -7,8 +7,8 @@ import {
   type GoalContentInput,
   getGoalContentToken,
   goalContentWorkflow,
-  reportMissingGoal,
 } from "./goal-content-workflow";
+import { reportMissingGoal } from "./report-goal-failure";
 import {
   admitGoalRebuildStep,
   finishGoalRebuildStep,

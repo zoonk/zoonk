@@ -77,7 +77,7 @@ private struct BrandPage: View {
               Link(destination: url) {
                 Text(
                   "Is this your company?", tableName: "Brands",
-                  comment: "Opens how to claim the page."
+                  comment: "[claim-company] Opens how to claim the page."
                 ).softLink().contentShape(NearestHitArea())
               }
             }
@@ -88,7 +88,8 @@ private struct BrandPage: View {
           Text("Products", tableName: "Brands", comment: "What a company makes.").tag(
             BrandTab.products)
           Text("Jobs", tableName: "Brands").tag(BrandTab.jobs)
-          Text("People", tableName: "Brands", comment: "People at a company.").tag(BrandTab.people)
+          Text("People", tableName: "Brands", comment: "[profiles] People at a company.").tag(
+            BrandTab.people)
         }
       }
       .sectionSpacing(20)

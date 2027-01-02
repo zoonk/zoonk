@@ -6,7 +6,10 @@ import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
 import { commandUsage } from "./help.ts";
 import { type ApiRequest } from "./http.ts";
-import { type LessonActivitiesCommand, lessonActivitiesCommand } from "./lesson-activities.ts";
+import { LAW_LESSON_COMMANDS } from "./law-lesson-commands.ts";
+import { type LawLessonsCommand } from "./law-lessons.ts";
+import { type LessonActivitiesCommand } from "./lesson-activities.ts";
+import { LESSON_ACTIVITY_COMMANDS } from "./lesson-activity-commands.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { shapeModels } from "./output.ts";
 import {
@@ -24,6 +27,7 @@ export type Command =
   | { name: "logout" }
   | { name: "disputedTakes" }
   | DrawingsCommand
+  | LawLessonsCommand
   | LessonActivitiesCommand
   | {
       name: "request";
@@ -94,18 +98,8 @@ const COMMANDS = new Map<string, CommandSpec>([
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],
-  [
-    "staff lesson-activities",
-    { arguments: "any", build: lessonActivitiesCommand, options: ["ids-file", "out", "resume"] },
-  ],
-  [
-    "staff lesson-tips",
-    {
-      arguments: "any",
-      build: (args, options) => lessonActivitiesCommand(args, options, "tip"),
-      options: ["ids-file", "out", "resume"],
-    },
-  ],
+  ...LAW_LESSON_COMMANDS,
+  ...LESSON_ACTIVITY_COMMANDS,
   [
     "staff models",
     {
@@ -269,6 +263,7 @@ function parseCommandLine(argv: string[]) {
       allowPositionals: true,
       args: argv,
       options: {
+        again: { type: "boolean" },
         api: { type: "string" },
         apply: { type: "boolean" },
         batch: { type: "string" },

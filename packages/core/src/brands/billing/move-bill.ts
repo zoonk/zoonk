@@ -56,7 +56,7 @@ export async function moveBill(
 
   await tx
     .update(tables.brandPeriods)
-    .set({ closedAt: now, reservedMicros: 0n })
+    .set({ closedAt: now })
     .where(matching.brandPeriods({ closedAt: { isNull: true }, organizationId: to }));
 
   await tx

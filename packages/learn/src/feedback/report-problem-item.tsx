@@ -26,7 +26,7 @@ export function ReportProblemItem({ screen, target }: { screen: string; target?:
   );
 }
 
-export function SendFeedbackItem({ screen }: { screen: string }) {
+export function SendFeedbackItem({ label, screen }: { label?: string; screen: string }) {
   const t = useExtracted("feedback");
   const feedback = useContentFeedback();
 
@@ -37,10 +37,12 @@ export function SendFeedbackItem({ screen }: { screen: string }) {
   return (
     <DropdownMenuItem
       aria-haspopup="dialog"
-      onClick={() => feedback.openFeedbackForm({ context: { screen }, isReport: false })}
+      onClick={() =>
+        feedback.openFeedbackForm({ context: { screen }, isReport: false, title: label })
+      }
     >
       <MessageSquareIcon aria-hidden="true" />
-      {t("Send feedback")}
+      {label ?? t("Send feedback")}
     </DropdownMenuItem>
   );
 }

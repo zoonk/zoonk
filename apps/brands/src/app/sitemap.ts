@@ -1,5 +1,6 @@
-import { DOC_SLUGS, getDocPath } from "@/docs/slugs";
+import { DOC_SLUGS } from "@/docs/slugs";
 import { PAGES, getAlternates } from "@/lib/alternates";
+import { getDocPath } from "@zoonk/ui/lib/site-docs";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { type MetadataRoute } from "next";

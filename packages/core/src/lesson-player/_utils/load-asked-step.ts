@@ -13,7 +13,7 @@ export async function loadAskedStep({
   /** Its line was asked from memory, so it has the tiles the line is built from. */
   covered: boolean;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
-  userId: string;
+  userId: string | null;
 }): Promise<PlayableLibraryStep | undefined> {
   const [step] = await withTaughtWordings({
     languages: row.lesson,

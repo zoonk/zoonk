@@ -180,10 +180,17 @@ export async function findCourseReading(courseId: string): Promise<CourseReading
       userId: { isNull: true },
       visibility: "private",
     },
+    with: { organization: { columns: { kind: true } } },
   });
 
   if (teamCourse?.organizationId) {
-    return { courseId, organizationId: teamCourse.organizationId, productIds: [], uses: TEAM_USES };
+    return {
+      courseId,
+      organizationId: teamCourse.organizationId,
+      pickedOnly: teamCourse.organization?.kind === "teams",
+      productIds: [],
+      uses: TEAM_USES,
+    };
   }
 
   // Only a course the company owns, written for its jobs, reads its pages.

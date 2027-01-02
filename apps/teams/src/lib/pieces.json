@@ -1,0 +1,138 @@
+{
+  "screens": {
+    "lesson": {
+      "de": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/de-dark-e03cd611.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/de-light-0b7f9245.webp",
+          "width": 1080
+        }
+      },
+      "en": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/en-dark-6e284bac.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/en-light-8fe201dc.webp",
+          "width": 1080
+        }
+      },
+      "es": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/es-dark-dc5a3106.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/es-light-a8632f6d.webp",
+          "width": 1080
+        }
+      },
+      "fr": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/fr-dark-3a9c1bd0.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/fr-light-0654adf4.webp",
+          "width": 1080
+        }
+      },
+      "it": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/it-dark-14087c51.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/it-light-1512a980.webp",
+          "width": 1080
+        }
+      },
+      "ja": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/ja-dark-69d89e01.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/ja-light-cf0e853d.webp",
+          "width": 1080
+        }
+      },
+      "ko": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/ko-dark-8a47aff4.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/ko-light-29f2d692.webp",
+          "width": 1080
+        }
+      },
+      "pl": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/pl-dark-c72e0b8d.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/pl-light-464229c7.webp",
+          "width": 1080
+        }
+      },
+      "pt": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/pt-dark-26aa8081.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/pt-light-a3c945f5.webp",
+          "width": 1080
+        }
+      },
+      "tr": {
+        "dark": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/tr-dark-eb5a9093.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2112,
+          "src": "/marketing/stills/lesson/tr-light-f3f88d00.webp",
+          "width": 1080
+        }
+      }
+    }
+  },
+  "shareCards": {
+    "de": "/marketing/share-card/de.jpg",
+    "en": "/marketing/share-card/en.jpg",
+    "es": "/marketing/share-card/es.jpg",
+    "fr": "/marketing/share-card/fr.jpg",
+    "it": "/marketing/share-card/it.jpg",
+    "ja": "/marketing/share-card/ja.jpg",
+    "ko": "/marketing/share-card/ko.jpg",
+    "pl": "/marketing/share-card/pl.jpg",
+    "pt": "/marketing/share-card/pt.jpg",
+    "tr": "/marketing/share-card/tr.jpg"
+  }
+}

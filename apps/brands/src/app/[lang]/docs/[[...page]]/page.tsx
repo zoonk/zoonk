@@ -1,16 +1,18 @@
 import { NotFoundPage } from "@/components/not-found-page";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { DocArticle } from "@/docs/doc-article";
-import { getDocMap } from "@/docs/doc-map";
-import { DocNav, DocNavBar } from "@/docs/doc-nav";
-import { findDocSlug, readDoc } from "@/docs/docs";
-import { LoadGuide } from "@/docs/load-guide";
-import { DOC_SLUGS, getDocPath } from "@/docs/slugs";
+import { GuideLink } from "@/docs/docs-link";
+import { DOC_SLUGS } from "@/docs/slugs";
+import { getAppLocale } from "@/i18n/locale";
+import { getPathname } from "@/i18n/navigation";
+import { readDoc } from "@zoonk/page-markdown/read-doc";
 import { NotFoundStatus } from "@zoonk/ui/components/not-found-status";
+import { DocPage } from "@zoonk/ui/components/site-docs";
+import { FIRST_DOC, findDocSlug, getDocMetadata, getDocPath } from "@zoonk/ui/lib/site-docs";
 import { BRANDS_URL } from "@zoonk/utils/url";
-import { type Metadata } from "next";
+import { type Metadata, type Route } from "next";
 import { getExtracted } from "next-intl/server";
+import "./docs.css";
 
 type Props = PageProps<"/[lang]/docs/[[...page]]">;
 
@@ -20,49 +22,26 @@ export const ensureStatic = "navigation";
 export const instant = { unstable_disableValidation: true };
 
 export function generateStaticParams() {
-  return DOC_SLUGS.map((slug) => ({ page: slug === "index" ? [] : [slug] }));
+  return DOC_SLUGS.map((slug) => ({ page: slug === FIRST_DOC ? [] : [slug] }));
 }
 
-async function getDoc(params: Props["params"]) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page } = await params;
-  const slug = findDocSlug(page);
+  const slug = findDocSlug(DOC_SLUGS, page);
 
   if (!slug) {
-    return null;
-  }
-
-  const markdown = await readDoc(slug);
-  const [, title = ""] = /^# (?<title>.+)$/mu.exec(markdown) ?? [];
-  const [, lead = ""] = /^# .+\n+(?<lead>[^#\n].*)$/mu.exec(markdown) ?? [];
-  return { lead, markdown, slug, title };
-}
-
-/** The guide is in English in every language, so each page is one address in search. */
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const doc = await getDoc(params);
-
-  if (!doc) {
     const t = await getExtracted();
     return { robots: { follow: false, index: false }, title: t("Page not found") };
   }
 
-  const { lead, slug, title } = doc;
-  const path = getDocPath(slug);
-
-  return {
-    alternates: {
-      canonical: new URL(path, BRANDS_URL).toString(),
-      types: { "text/markdown": `/docs/${slug}.md` },
-    },
-    description: lead.replaceAll(/[*`]|\[|\]\([^)]*\)/gu, ""),
-    title,
-  };
+  return getDocMetadata({ markdown: await readDoc(slug), site: BRANDS_URL, slug });
 }
 
-export default async function DocPage({ params }: Props) {
-  const [doc, index] = await Promise.all([getDoc(params), readDoc("index")]);
+export default async function Page({ params }: Props) {
+  const { page } = await params;
+  const slug = findDocSlug(DOC_SLUGS, page);
 
-  if (!doc) {
+  if (!slug) {
     return (
       <>
         <NotFoundPage />
@@ -71,21 +50,26 @@ export default async function DocPage({ params }: Props) {
     );
   }
 
-  const { markdown, slug } = doc;
-  const map = getDocMap(index);
+  const [index, locale, markdown] = await Promise.all([
+    readDoc(FIRST_DOC),
+    getAppLocale(),
+    readDoc(slug),
+  ]);
 
   return (
-    <div className="st flex min-h-dvh flex-col overflow-x-clip" data-slot="public-page">
-      <SiteHeader current="docs" tone="paper" />
-      <DocNavBar current={slug} map={map} />
-      <div className="st-wrap brands-doc-page flex-1">
-        <DocNav current={slug} map={map} />
-        <main>
-          <DocArticle markdown={markdown} />
-        </main>
-      </div>
-      <SiteFooter />
-      <LoadGuide />
-    </div>
+    <DocPage
+      current={slug}
+      footer={<SiteFooter />}
+      header={<SiteHeader current="docs" tone="paper" />}
+      index={index}
+      link={GuideLink}
+      markdown={markdown}
+      paths={DOC_SLUGS.map((other) => {
+        const href = getDocPath(other);
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `href` is typed, and its language in front is plain text.
+        return getPathname({ href, locale }) as Route;
+      })}
+      slugs={DOC_SLUGS}
+    />
   );
 }

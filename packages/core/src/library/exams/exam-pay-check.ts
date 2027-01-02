@@ -2,7 +2,8 @@ import { type ExamPayFinding } from "@zoonk/ai/tasks/research/find-exam-pay";
 import { CURRENCY_MARKS, CURRENCY_WORDS } from "@zoonk/utils/money-marks";
 import { parseWrittenNumber } from "../sources/written-numbers";
 import { type ExamPay, examPaySchema } from "./exam-pay-contract";
-import { type Span, findQuotedLines, normalizeText } from "./passage-check";
+import { type Span, findQuotedLines } from "./passage-check";
+import { normalizeText } from "./passage-text";
 
 /** Official notices of India write "Rs.", which no currency list has. */
 const NOTICE_MARKS: ReadonlyMap<string, string> = new Map([["Rs", "INR"]]);

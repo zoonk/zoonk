@@ -7,18 +7,18 @@ import { type publishBrandChanges } from "./publish-brand-changes";
  * fields that happened to while the rest went live. `finishing` (some of it couldn't be written yet),
  * `preparing` and `limitReached` finish later with `publishPreparedChanges`.
  */
-export type PublishAnswer =
+export type PublishAnswer = Answered | { status: "published" };
+
+type Answered =
   | BrandRefusal
   | {
       batchId: string;
       kept?: string[];
       status: "finishing" | "limitReached" | "preparing" | "published";
     }
-  | { status: "changed" | "invalid" | "published" | "subscriptionNeeded" };
+  | { status: "changed" | "invalid" | "subscriptionNeeded" };
 
-export function toPublishAnswer(
-  result: Awaited<ReturnType<typeof publishBrandChanges>>,
-): PublishAnswer {
+export function toPublishAnswer(result: Awaited<ReturnType<typeof publishBrandChanges>>): Answered {
   if (result.status === "published") {
     if (result.fixes.some((fix) => fix.status === "approved")) {
       return { batchId: result.batchId, status: "finishing" };

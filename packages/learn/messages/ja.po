@@ -59,6 +59,19 @@ msgctxt "MgRkLo"
 msgid "For professionals"
 msgstr "実務者向け"
 
+#: src/_components/cap-words.ts
+#: src/speech/record-note.tsx
+#: src/writing/writing-rewrite.tsx
+#: src/writing/writing-start.tsx
+msgctxt "8vWw5H"
+msgid "This needs a free account"
+msgstr "無料アカウントが必要です"
+
+#: src/_components/cap-words.ts
+msgctxt "4_RbDS"
+msgid "This is paused for now"
+msgstr "現在、一時停止中です"
+
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -85,6 +98,8 @@ msgstr "スキップ"
 #: src/_components/chapter-mark.tsx
 #: src/_components/lesson-list.tsx
 #: src/_components/lessons-meter.tsx
+#: src/_components/picture-card.tsx
+#: src/_components/picture-row.tsx
 #: src/generation/generation-step-label.ts
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
@@ -145,6 +160,7 @@ msgid "Edit {field}"
 msgstr "{field}を編集する"
 
 #: src/_components/closer-row.tsx
+#: src/_components/person-face.tsx
 #: src/_components/stop-row.tsx
 #: src/language/checklist-rows.tsx
 #: src/missions/mission-copy.tsx
@@ -247,8 +263,25 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "このマップの作成には、無料で使えるレッスン数がまだ足りません"
 
+#. The button on a block of program code, right after it copied the code.
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
+#: src/mind-maps/mind-map-share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
+
+#. The button on a block of program code, which copies the code.
+#: src/_components/copy-words-bar.tsx
+#: src/certificates/certificate-copy-button.tsx
+#: src/code/copy-code.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "コピー"
+
 #. Read aloud for a thin bar: how much of a lesson the learner has already done.
-#: src/_components/cover.tsx
+#: src/_components/cover-progress.tsx
 msgctxt "dYp90P"
 msgid "Lesson progress"
 msgstr "レッスンの進み具合"
@@ -288,7 +321,7 @@ msgctxt "odXlk8"
 msgid "Log in"
 msgstr "ログイン"
 
-#. Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
+#. [from-file] Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.
 #: src/_components/data-note.tsx
 msgctxt "AZEEHw"
 msgid "From {file}"
@@ -414,13 +447,14 @@ msgstr "ダウンロードの準備ができませんでした。もう一度お
 #: src/_components/test-out-start-link.tsx
 #: src/buddies/delete-conversation.tsx
 #: src/certificates/certificate-name.tsx
-#: src/language/conversation/call-control.tsx
+#: src/live-call/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
 #: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
 #: src/plan/plan-change-dialog.tsx
+#: src/shell/palette.tsx
 #: src/stages/goal-actions.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
@@ -552,14 +586,6 @@ msgid "Keep going with a free account. Everything you learned comes with you."
 msgstr "無料アカウントで続けましょう。学んだことはすべて引き継がれます。"
 
 #: src/_components/help-limit-notice.tsx
-#: src/speech/record-note.tsx
-#: src/writing/writing-rewrite.tsx
-#: src/writing/writing-start.tsx
-msgctxt "8vWw5H"
-msgid "This needs a free account"
-msgstr "無料アカウントが必要です"
-
-#: src/_components/help-limit-notice.tsx
 msgctxt "oT5H08"
 msgid "That’s all you can try without an account"
 msgstr "アカウントなしで試せるのはここまでです"
@@ -638,6 +664,16 @@ msgstr "無料アカウントで続ける"
 msgctxt "YfDe19"
 msgid "You’ve used your free lessons"
 msgstr "無料レッスンを使い切りました"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "05Jnek"
+msgid "New lessons are paused for now"
+msgstr "新しいレッスンは現在、一時停止中です"
+
+#: src/_components/help-limit-notice.tsx
+msgctxt "0ruHIx"
+msgid "New lessons are back"
+msgstr "新しいレッスンをまた始められます"
 
 #: src/_components/help-limit-notice.tsx
 msgctxt "5SLMld"
@@ -731,11 +767,12 @@ msgstr "学習計画に含まれる"
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
 #: src/home/home-cover.tsx
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/dropped-call-screen.tsx
+#: src/language/conversation/call-limit-screen.tsx
 #: src/language/exam-speaking/your-calls.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/call-problem.tsx
+#: src/live-call/dropped-call-screen.tsx
 #: src/mind-maps/mind-map-aside.tsx
 #: src/mind-maps/mind-map-row.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -947,6 +984,33 @@ msgctxt "mA2Wor"
 msgid "{correct, plural, =0 {<number>#</number> of {answered} right} one {<number>#</number> of {answered} right} other {<number>#</number> of {answered} right}}"
 msgstr "{correct, plural, =0 {<number>#</number>問正解（全{answered}問）} other {<number>#</number>問正解（全{answered}問）}}"
 
+#: src/_components/movable-rows.tsx
+#: src/_components/sortable-list-drag.tsx
+msgctxt "TkDZ5b"
+msgid "Stopped moving {item}. It stays where it was."
+msgstr "{item}の移動を中止しました。元の位置のままです。"
+
+#: src/_components/movable-rows.tsx
+msgctxt "fefU-9"
+msgid "{item} dropped at {place}."
+msgstr "「{item}」を「{place}」の位置に置きました。"
+
+#: src/_components/movable-rows.tsx
+msgctxt "tJkMxK"
+msgid "{item} is over {place}."
+msgstr "「{item}」は「{place}」の上にあります。"
+
+#: src/_components/movable-rows.tsx
+msgctxt "eW8Xrz"
+msgid "Picked up {item}."
+msgstr "「{item}」をつかみました。"
+
+#. A button. Drags a row of a list to another place. {item} is the row.
+#: src/_components/movable-rows.tsx
+msgctxt "scB-9e"
+msgid "Move {item}"
+msgstr "「{item}」を移動"
+
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
@@ -976,6 +1040,41 @@ msgstr "左にスクロールする"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "右にスクロールする"
+
+#. Read aloud for squares or a bar: how many of the people a course was given to have finished it.
+#: src/_components/people-meter.tsx
+msgctxt "2AloPe"
+msgid "{done, number} of {total, plural, one {# person} other {# people}} done"
+msgstr "{total, plural, other {#人}}中{done, number}人が完了"
+
+#. Read aloud right after how many people have finished a course: how many more have started it.
+#: src/_components/people-meter.tsx
+msgctxt "V1zt2d"
+msgid ", {count, number} under way"
+msgstr "、{count, number}人が受講中"
+
+#. Read aloud right after a person's name: they've started a course and haven't finished it.
+#: src/_components/person-face.tsx
+msgctxt "iqrQX3"
+msgid ", under way"
+msgstr "、受講中"
+
+#. Read aloud after a few people's names, as the last item of the list: how many more there are.
+#. Ends a short list of an exam's heaviest subjects: how many others it has.
+#: src/_components/person-face.tsx
+#: src/how-it-works/worth-list.tsx
+#: src/plan/plan-suggestion-context.tsx
+msgctxt "GYQ3G4"
+msgid "{count, plural, one {# more} other {# more}}"
+msgstr "{count, plural, other {+#}}"
+
+#: src/_components/picture-card.tsx
+#: src/_components/stop-row.tsx
+#: src/onboarding/steps/reveal-body.tsx
+#: src/speech/record-cue.tsx
+msgctxt "2LhxfA"
+msgid "Getting ready…"
+msgstr "準備しています…"
 
 #: src/_components/practice-outcome-message.tsx
 #: src/writing/writing-closing-rows.tsx
@@ -1027,7 +1126,7 @@ msgstr "結果を見る"
 
 #. Sends the learner's reply in a lesson's conversation to be checked.
 #: src/_components/question-actions.tsx
-#: src/language/conversation/call-reply.tsx
+#: src/live-call/call-reply.tsx
 #: src/research/request-material-box.tsx
 msgctxt "9WRlF4"
 msgid "Send"
@@ -1146,6 +1245,7 @@ msgstr "保存できませんでした。もう一度お試しください。"
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
+#: src/shell/place-more-tab.tsx
 msgctxt "rbrahO"
 msgid "Close"
 msgstr "閉じる"
@@ -1171,11 +1271,6 @@ msgstr "少し休憩してください。{minutes, plural, other {#分後にも�
 msgctxt "NNTjVW"
 msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
 msgstr "項目を移動するには、SpaceキーかEnterキーを押し、矢印キーで移動してから、もう一度SpaceキーかEnterキーを押して置きます。Escapeキーでキャンセルできます。"
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "TkDZ5b"
-msgid "Stopped moving {item}. It stays where it was."
-msgstr "{item}の移動を中止しました。元の位置のままです。"
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1214,26 +1309,6 @@ msgstr "最終確認：{date}"
 msgctxt "iTdtVS"
 msgid "Open the source"
 msgstr "出典を開く"
-
-#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
-#. [button] Closes the practice result.
-#: src/_components/stage-lessons.tsx
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/how-it-works/how-it-works.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
-#: src/mistakes/practice-done.tsx
-#: src/onboarding/understood/understood-screen.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
-#: src/writing/writing-result-actions.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "完了"
 
 #. Read aloud after tomorrow's weekday, where the learner can ask for a study reminder.
 #: src/_components/stage-objects.tsx
@@ -1281,7 +1356,8 @@ msgstr "スキップ"
 #: src/_components/steps-bar.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/_components/verdict-explain.tsx
-#: src/language/conversation/call-problem.tsx
+#: src/language/conversation/call-limit-screen.tsx
+#: src/live-call/call-problem.tsx
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
@@ -1370,13 +1446,6 @@ msgctxt "x0QO1R"
 msgid "“Think you know it? Show me.”"
 msgstr "「わかったつもりか？答えで見せてみろ。」"
 
-#: src/_components/stop-row.tsx
-#: src/onboarding/steps/reveal-body.tsx
-#: src/speech/record-cue.tsx
-msgctxt "2LhxfA"
-msgid "Getting ready…"
-msgstr "準備しています…"
-
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
 msgctxt "TWsknG"
@@ -1422,11 +1491,13 @@ msgid "Screen options"
 msgstr "画面のオプション"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "eOJ4QU"
 msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
 #: src/_components/task-header.tsx
+#: src/shell/place-frame.tsx
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
@@ -1535,6 +1606,11 @@ msgstr "{entry}、{other}と組み合わせ済み"
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
 msgstr "{total, plural, other {フェーズ{number, number}（#レッスン中{done, number}レッスン完了）}}"
+
+#: src/_components/use-readable-files.ts
+msgctxt "M-FLul"
+msgid "Use a PDF, Word, PowerPoint, text or image file up to 20 MB."
+msgstr "PDF、Word、PowerPoint、テキスト、画像のファイルをお使いください（20 MBまで）。"
 
 #. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/use-set-progress-text.ts
@@ -2388,21 +2464,6 @@ msgctxt "6Vl5-v"
 msgid "{buddy} grew up!"
 msgstr "{buddy}が成長しました！"
 
-#. The button on a block of program code, right after it copied the code.
-#: src/certificates/certificate-copy-button.tsx
-#: src/code/copy-code.tsx
-#: src/mind-maps/mind-map-share-sheet.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "コピーしました"
-
-#. The button on a block of program code, which copies the code.
-#: src/certificates/certificate-copy-button.tsx
-#: src/code/copy-code.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "コピー"
-
 #: src/certificates/certificate-copy-button.tsx
 #: src/mind-maps/mind-map-share-sheet.tsx
 msgctxt "lbr3Lq"
@@ -2646,6 +2707,7 @@ msgstr "証明書"
 #: src/home/home-picked-stage.tsx
 #: src/onboarding/onboarding-bar.tsx
 #: src/shell/learn-bar.tsx
+#: src/shell/place-back.tsx
 msgctxt "KeiV4d"
 msgid "Back to {page}"
 msgstr "{page}に戻る"
@@ -2782,7 +2844,7 @@ msgstr "言いたいことを伝えるリアルタイムの会話です。音声
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #: src/challenge/challenge-call-intro.tsx
 #: src/language-aim/language-focus-words.ts
-#: src/language/conversation/conversation-live.tsx
+#: src/live-call/live-call-screen.tsx
 msgctxt "gegfoA"
 msgid "Conversation"
 msgstr "会話"
@@ -3545,6 +3607,12 @@ msgctxt "0Azlrb"
 msgid "Manage"
 msgstr "管理する"
 
+#. [lesson-help] Name of the help inside a lesson, on its button and its panel.
+#: src/conversation/tutor-identity.tsx
+msgctxt "lessonHelp"
+msgid "Help"
+msgstr "ヘルプ"
+
 #: src/conversation/tutor-mock-rows.tsx
 #: src/mock/mock-frame.tsx
 #: src/practice/practice-screen.tsx
@@ -4283,6 +4351,25 @@ msgstr "1問間違えると、正解1問分のスコアが引かれます"
 msgctxt "lJLTFK"
 msgid "A wrong answer costs {share} of a right one"
 msgstr "1問間違えると、正解1問分のスコアの{share}が引かれます"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/how-it-works/how-it-works.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/missions/onboarding-missions-list.tsx
+#: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/week/week-added.tsx
+#: src/writing/writing-result-actions.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "完了"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
@@ -5445,13 +5532,6 @@ msgctxt "UIUcbm"
 msgid "{count, plural, one {# question} other {# questions}}"
 msgstr "{count, plural, other {#問}}"
 
-#. Ends a short list of an exam's heaviest subjects: how many others it has.
-#: src/how-it-works/worth-list.tsx
-#: src/plan/plan-suggestion-context.tsx
-msgctxt "GYQ3G4"
-msgid "{count, plural, one {# more} other {# more}}"
-msgstr "{count, plural, other {+#}}"
-
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
 msgctxt "OIMmZ8"
@@ -5634,172 +5714,6 @@ msgctxt "M010uo"
 msgid ", not yet"
 msgstr "、まだです"
 
-#: src/language/conversation/call-control.tsx
-msgctxt "9PtnbA"
-msgid "All goals done. {name} will wrap up after your answer."
-msgstr "すべての目標を達成しました。答えたあと、{name}さんが会話を締めくくります。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "QK4WCr"
-msgid "Almost time. {name} will say goodbye after your answer."
-msgstr "もうすぐ終了です。答えたあと、{name}さんがお別れのあいさつをします。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "5Xm82-"
-msgid "Take your time."
-msgstr "ゆっくりで大丈夫です。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Rg43lU"
-msgid "Answer {name} out loud."
-msgstr "声に出して{name}さんに答えてください。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "hNhwvz"
-msgid "Tip: {goal}"
-msgstr "ヒント：{goal}"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "Yyp8xw"
-msgid "Reconnecting…"
-msgstr "再接続しています…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "TFeaSI"
-msgid "{name} answers first."
-msgstr "{name}さんが先に話します。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "qAF84R"
-msgid "Calling {name}…"
-msgstr "{name}さんを呼び出しています…"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "f4awpI"
-msgid "{name} is saying goodbye"
-msgstr "{name}さんがお別れのあいさつをしています"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "-Uxg8O"
-msgid "Listen, then answer."
-msgstr "話を聞いてから答えてください。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "0YrKIJ"
-msgid "{name} is talking"
-msgstr "{name}さんが話しています"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "IDdLoL"
-msgid "Unmute to answer out loud, or type your reply."
-msgstr "ミュートを解除して声に出して答えるか、返事を入力してください。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HOzFdo"
-msgid "Muted"
-msgstr "ミュート中"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "t7GzWJ"
-msgid "Type your reply below."
-msgstr "下の欄に返事を入力してください。"
-
-#: src/language/conversation/call-control.tsx
-msgctxt "HcxmJB"
-msgid "Your turn"
-msgstr "答える番です"
-
-#. Call status while Zoonk hears the learner speak.
-#: src/language/conversation/call-control.tsx
-msgctxt "GdiyKL"
-msgid "Listening…"
-msgstr "聞いています…"
-
-#: src/language/conversation/call-control.tsx
-#: src/language/conversation/call-problem.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "eisS9Z"
-msgid "Call ended"
-msgstr "会話が終わりました"
-
-#. [call-hints] The control that reveals suggested phrases during a practice call.
-#: src/language/conversation/call-control.tsx
-msgctxt "callHintsHelp"
-msgid "Help"
-msgstr "ヘルプ"
-
-#: src/language/conversation/call-control.tsx
-#: src/skill-test/skill-test-live-footer.tsx
-msgctxt "x82IOl"
-msgid "Mute"
-msgstr "ミュートする"
-
-#: src/language/conversation/call-control.tsx
-#: src/skill-test/skill-test-live-footer.tsx
-msgctxt "3JVa6k"
-msgid "End"
-msgstr "終了する"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "RMqmiK"
-msgid "Allow the microphone to talk with {name}."
-msgstr "{name}さんと会話するには、マイクの使用を許可してください。"
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "KBc0tZ"
-msgid "Type instead"
-msgstr "文字入力に切り替える"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "aUNKrh"
-msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
-msgstr "マイクが接続されているか、ほかのアプリで使われていないか確認してください。文字入力でも会話できます。"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "F_Geut"
-msgid "Check that a microphone is connected and no other app is using it."
-msgstr "マイクが接続されていること、ほかのアプリがマイクを使っていないことを確認してください。"
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-msgctxt "K_5HK9"
-msgid "We can’t use your microphone"
-msgstr "マイクを使用できません"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "doNUkv"
-msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
-msgstr "ブラウザの設定でZoonkにマイクの使用を許可すると、{name}さんと話せます。文字入力でも会話できます。"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "1UOdGe"
-msgid "Allow the microphone for Zoonk in your browser settings."
-msgstr "ブラウザの設定でZoonkにマイクの使用を許可してください。"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "lLV_X_"
-msgid "Your microphone is off"
-msgstr "マイクがオフです"
-
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/call-preview.tsx
-msgctxt "XOvOCR"
-msgid "The call didn’t start. Try again in a moment."
-msgstr "会話を始められませんでした。少し待ってから、もう一度試してください。"
-
-#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
-#: src/language/conversation/call-intro-footer.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "7YNWfY"
-msgid "Call {name}"
-msgstr "{name}さんと会話練習をする"
-
-#: src/language/conversation/call-intro-footer.tsx
-msgctxt "dCb7CD"
-msgid "Start call"
-msgstr "会話を始める"
-
 #: src/language/conversation/call-limit-message.tsx
 msgctxt "ZJuJDK"
 msgid "No more calls today"
@@ -5834,6 +5748,12 @@ msgid "{count, plural, one {A phrase you can use} other {Phrases you can use}}"
 msgstr "{count, plural, =1 {使えるフレーズ} other {使えるフレーズ集}}"
 
 #: src/language/conversation/call-preview.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "XOvOCR"
+msgid "The call didn’t start. Try again in a moment."
+msgstr "会話を始められませんでした。少し待ってから、もう一度試してください。"
+
+#: src/language/conversation/call-preview.tsx
 #: src/language/conversation/call-situation.tsx
 #: src/language/exam-speaking/speaking-practice-screen.tsx
 msgctxt "FK8v6_"
@@ -5849,83 +5769,6 @@ msgstr "会話を準備しています"
 msgctxt "tXuVy9"
 msgid "This takes about half a minute."
 msgstr "30秒ほどかかります。"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "OheLSd"
-msgid "This happens sometimes. Try again in a moment."
-msgstr "うまくつながらないことがあります。少し待ってからもう一度試してください。"
-
-#: src/language/conversation/call-problem.tsx
-#: src/skill-test/skill-test-call-stopped.tsx
-msgctxt "pAnIgK"
-msgid "The call didn’t connect"
-msgstr "会話に接続できませんでした"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "qxVLmW"
-msgid "Still rating your speaking. This is taking longer than usual."
-msgstr "引き続きスピーキングを評価しています。通常より時間がかかっています。"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "-SDjOU"
-msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
-msgstr "試験の評価基準に沿ってスピーキングを評価しています。通常30秒ほどかかります。"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "pUiJI5"
-msgid "Still writing your feedback. This is taking longer than usual."
-msgstr "引き続きフィードバックを作成しています。通常より時間がかかっています。"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "isO0rt"
-msgid "Writing your feedback…"
-msgstr "フィードバックを作成しています…"
-
-#: src/language/conversation/call-problem.tsx
-msgctxt "MwxQTf"
-msgid "We couldn’t save the call."
-msgstr "会話を保存できませんでした。"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "yAly4X"
-msgid "It’s open in another tab or on another device. End it there first."
-msgstr "別のタブまたは別の端末で開いています。先にそちらを終了してください。"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "7yTNWI"
-msgid "You’re in another call"
-msgstr "別の会話が進行中です"
-
-#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "Nla-By"
-msgid "It’s the same for everyone right now. Try again later."
-msgstr "現在、どなたも利用できません。しばらくしてからもう一度お試しください。"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "hFgARl"
-msgid "Calls are paused"
-msgstr "会話機能を一時停止しています"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "bSm8pu"
-msgid "Start a new call to keep practicing."
-msgstr "新しい会話を始めて、練習を続けましょう。"
-
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "ZXosfu"
-msgid "This call has ended"
-msgstr "この会話は終了しました"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "pEugDB"
-msgid "Type your reply"
-msgstr "返答を入力"
-
-#: src/language/conversation/call-reply.tsx
-msgctxt "Gh0GOH"
-msgid "Or type your reply"
-msgstr "または返答を入力"
 
 #: src/language/conversation/call-result-steps.tsx
 msgctxt "gc2Yof"
@@ -6018,34 +5861,6 @@ msgid "Repeating sentences"
 msgstr "文の復唱"
 
 #: src/language/conversation/conversation-live.tsx
-msgctxt "hYkLAU"
-msgid "You:"
-msgstr "自分："
-
-#. The name of a study step: a live voice call in the language being learned.
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/use-unit-call-name.ts
-msgctxt "f-GKc4"
-msgid "Call"
-msgstr "会話"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "E6r0bc"
-msgid "Scroll to latest"
-msgstr "最新のメッセージまでスクロールする"
-
-#: src/language/conversation/conversation-live.tsx
-msgctxt "HmaKic"
-msgid "{time} left"
-msgstr "残り{time}"
-
-#. [call-timer] Labels the timer or time progress for the current voice call.
-#: src/language/conversation/conversation-live.tsx
-msgctxt "6klpOH"
-msgid "Call time"
-msgstr "会話の経過時間"
-
-#: src/language/conversation/conversation-live.tsx
 #: src/language/exam-speaking/exam-task-intro.tsx
 msgctxt "7UDjVv"
 msgid "Your task"
@@ -6055,11 +5870,6 @@ msgstr "タスク"
 msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "会話の目標とフレーズ"
-
-#: src/language/conversation/conversation-parts.tsx
-msgctxt "faIr2X"
-msgid "Listen to {text}"
-msgstr "「{text}」を聞く"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -6082,27 +5892,12 @@ msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "声に出して練習する単語"
 
-#: src/language/conversation/dropped-call-screen.tsx
-#: src/skill-test/skill-test-call-stopped.tsx
-msgctxt "VCAZn4"
-msgid "The call dropped"
-msgstr "会話の接続が切れました"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "253hZZ"
-msgid "Call again, or end the call to get feedback on what you said."
-msgstr "もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。"
-
-#: src/language/conversation/dropped-call-screen.tsx
-msgctxt "vxEY29"
-msgid "Leave call"
-msgstr "会話を終了する"
-
-#: src/language/conversation/dropped-call-screen.tsx
-#: src/skill-test/skill-test-call-stopped.tsx
-msgctxt "p5AWJt"
-msgid "Call again"
-msgstr "もう一度つなぐ"
+#: src/language/conversation/conversation-result.tsx
+#: src/live-call/call-control.tsx
+#: src/live-call/call-problem.tsx
+msgctxt "eisS9Z"
+msgid "Call ended"
+msgstr "会話が終わりました"
 
 #: src/language/conversation/focus-step.tsx
 #: src/language/conversation/speaking-mock-result.tsx
@@ -6115,6 +5910,31 @@ msgstr "まず取り組むこと"
 msgctxt "0NsJN4"
 msgid "Call length"
 msgstr "会話時間"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "qxVLmW"
+msgid "Still rating your speaking. This is taking longer than usual."
+msgstr "引き続きスピーキングを評価しています。通常より時間がかかっています。"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "-SDjOU"
+msgid "Rating your speaking on the exam’s criteria. It usually takes about half a minute."
+msgstr "試験の評価基準に沿ってスピーキングを評価しています。通常30秒ほどかかります。"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "pUiJI5"
+msgid "Still writing your feedback. This is taking longer than usual."
+msgstr "引き続きフィードバックを作成しています。通常より時間がかかっています。"
+
+#: src/language/conversation/saving-line.tsx
+msgctxt "isO0rt"
+msgid "Writing your feedback…"
+msgstr "フィードバックを作成しています…"
+
+#: src/language/conversation/speak-button.tsx
+msgctxt "faIr2X"
+msgid "Listen to {text}"
+msgstr "「{text}」を聞く"
 
 #: src/language/conversation/speaking-mock-result.tsx
 msgctxt "UVsIGR"
@@ -6164,6 +5984,20 @@ msgstr "この模試にはスコアがありません"
 msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "準備ができたら、別の模試に挑戦してください。"
+
+#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/call-intro-footer.tsx
+msgctxt "7YNWfY"
+msgid "Call {name}"
+msgstr "{name}に電話する"
+
+#. The name of a study step: a live voice call in the language being learned.
+#: src/language/conversation/use-unit-call-name.ts
+#: src/live-call/live-call-screen.tsx
+msgctxt "f-GKc4"
+msgid "Call"
+msgstr "会話"
 
 #: src/language/exam-speaking/exam-speaking-criteria.tsx
 msgctxt "W-DuOW"
@@ -6836,6 +6670,12 @@ msgctxt "1GaF7i"
 msgid "We couldn’t hear the whole sentence. Try again."
 msgstr "文全体を聞き取れませんでした。もう一度お試しください。"
 
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/live-call/call-intro-footer.tsx
+msgctxt "K_5HK9"
+msgid "We can’t use your microphone"
+msgstr "マイクを使用できません"
+
 #. Before recording a sentence. “Speak now” must match the cue shown when the microphone is on.
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "JpnnKo"
@@ -7047,6 +6887,251 @@ msgstr "もう一度再生できません。模試は本番のルールに従い
 msgctxt "TztQA0"
 msgid "Transcript"
 msgstr "文字起こし"
+
+#: src/live-call/call-control.tsx
+msgctxt "9PtnbA"
+msgid "All goals done. {name} will wrap up after your answer."
+msgstr "すべての目標を達成しました。答えたあと、{name}さんが会話を締めくくります。"
+
+#: src/live-call/call-control.tsx
+msgctxt "QK4WCr"
+msgid "Almost time. {name} will say goodbye after your answer."
+msgstr "もうすぐ終了です。答えたあと、{name}さんがお別れのあいさつをします。"
+
+#: src/live-call/call-control.tsx
+msgctxt "5Xm82-"
+msgid "Take your time."
+msgstr "ゆっくりで大丈夫です。"
+
+#: src/live-call/call-control.tsx
+msgctxt "Rg43lU"
+msgid "Answer {name} out loud."
+msgstr "声に出して{name}さんに答えてください。"
+
+#: src/live-call/call-control.tsx
+msgctxt "hNhwvz"
+msgid "Tip: {goal}"
+msgstr "ヒント：{goal}"
+
+#: src/live-call/call-control.tsx
+msgctxt "Yyp8xw"
+msgid "Reconnecting…"
+msgstr "再接続しています…"
+
+#: src/live-call/call-control.tsx
+msgctxt "TFeaSI"
+msgid "{name} answers first."
+msgstr "{name}さんが先に話します。"
+
+#: src/live-call/call-control.tsx
+msgctxt "qAF84R"
+msgid "Calling {name}…"
+msgstr "{name}さんを呼び出しています…"
+
+#: src/live-call/call-control.tsx
+msgctxt "dPEkC0"
+msgid "{name} is hanging up"
+msgstr "{name}が会話を終了しています"
+
+#: src/live-call/call-control.tsx
+msgctxt "f4awpI"
+msgid "{name} is saying goodbye"
+msgstr "{name}さんがお別れのあいさつをしています"
+
+#: src/live-call/call-control.tsx
+msgctxt "-Uxg8O"
+msgid "Listen, then answer."
+msgstr "話を聞いてから答えてください。"
+
+#: src/live-call/call-control.tsx
+msgctxt "0YrKIJ"
+msgid "{name} is talking"
+msgstr "{name}さんが話しています"
+
+#: src/live-call/call-control.tsx
+msgctxt "IDdLoL"
+msgid "Unmute to answer out loud, or type your reply."
+msgstr "ミュートを解除して声に出して答えるか、返事を入力してください。"
+
+#: src/live-call/call-control.tsx
+msgctxt "HOzFdo"
+msgid "Muted"
+msgstr "ミュート中"
+
+#: src/live-call/call-control.tsx
+msgctxt "t7GzWJ"
+msgid "Type your reply below."
+msgstr "下の欄に返事を入力してください。"
+
+#: src/live-call/call-control.tsx
+msgctxt "HcxmJB"
+msgid "Your turn"
+msgstr "答える番です"
+
+#. Call status while Zoonk hears the learner speak.
+#: src/live-call/call-control.tsx
+msgctxt "GdiyKL"
+msgid "Listening…"
+msgstr "聞いています…"
+
+#. [call-hints] The control that reveals suggested phrases during a practice call.
+#: src/live-call/call-control.tsx
+msgctxt "callHintsHelp"
+msgid "Help"
+msgstr "ヘルプ"
+
+#: src/live-call/call-control.tsx
+#: src/skill-test/skill-test-live-footer.tsx
+msgctxt "x82IOl"
+msgid "Mute"
+msgstr "ミュートする"
+
+#: src/live-call/call-control.tsx
+#: src/skill-test/skill-test-live-footer.tsx
+msgctxt "3JVa6k"
+msgid "End"
+msgstr "終了する"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "RMqmiK"
+msgid "Allow the microphone to talk with {name}."
+msgstr "{name}さんと会話するには、マイクの使用を許可してください。"
+
+#: src/live-call/call-intro-footer.tsx
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "KBc0tZ"
+msgid "Type instead"
+msgstr "文字入力に切り替える"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "aUNKrh"
+msgid "Check that a microphone is connected and no other app is using it, or do this call by typing."
+msgstr "マイクが接続されているか、ほかのアプリで使われていないか確認してください。文字入力でも会話できます。"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "F_Geut"
+msgid "Check that a microphone is connected and no other app is using it."
+msgstr "マイクが接続されていること、ほかのアプリがマイクを使っていないことを確認してください。"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "doNUkv"
+msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
+msgstr "ブラウザの設定でZoonkにマイクの使用を許可すると、{name}さんと話せます。文字入力でも会話できます。"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "1UOdGe"
+msgid "Allow the microphone for Zoonk in your browser settings."
+msgstr "ブラウザの設定でZoonkにマイクの使用を許可してください。"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "lLV_X_"
+msgid "Your microphone is off"
+msgstr "マイクがオフです"
+
+#: src/live-call/call-intro-footer.tsx
+msgctxt "dCb7CD"
+msgid "Start call"
+msgstr "会話を始める"
+
+#: src/live-call/call-problem.tsx
+msgctxt "OheLSd"
+msgid "This happens sometimes. Try again in a moment."
+msgstr "うまくつながらないことがあります。少し待ってからもう一度試してください。"
+
+#: src/live-call/call-problem.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "pAnIgK"
+msgid "The call didn’t connect"
+msgstr "会話に接続できませんでした"
+
+#: src/live-call/call-problem.tsx
+msgctxt "MwxQTf"
+msgid "We couldn’t save the call."
+msgstr "会話を保存できませんでした。"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "別のタブまたは別の端末で開いています。先にそちらを終了してください。"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "7yTNWI"
+msgid "You’re in another call"
+msgstr "別の会話が進行中です"
+
+#. Under the title "Calls are paused": the pause applies to every learner, not only this one.
+#: src/live-call/call-refusal-copy.ts
+msgctxt "Nla-By"
+msgid "It’s the same for everyone right now. Try again later."
+msgstr "現在、どなたも利用できません。しばらくしてからもう一度お試しください。"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "hFgARl"
+msgid "Calls are paused"
+msgstr "会話機能を一時停止しています"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "bSm8pu"
+msgid "Start a new call to keep practicing."
+msgstr "新しい会話を始めて、練習を続けましょう。"
+
+#: src/live-call/call-refusal-copy.ts
+msgctxt "ZXosfu"
+msgid "This call has ended"
+msgstr "この会話は終了しました"
+
+#: src/live-call/call-reply.tsx
+msgctxt "pEugDB"
+msgid "Type your reply"
+msgstr "返答を入力"
+
+#: src/live-call/call-reply.tsx
+msgctxt "Gh0GOH"
+msgid "Or type your reply"
+msgstr "または返答を入力"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "253hZZ"
+msgid "Call again, or end the call to get feedback on what you said."
+msgstr "もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。"
+
+#: src/live-call/dropped-call-screen.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "VCAZn4"
+msgid "The call dropped"
+msgstr "会話の接続が切れました"
+
+#: src/live-call/dropped-call-screen.tsx
+msgctxt "vxEY29"
+msgid "Leave call"
+msgstr "会話を終了する"
+
+#: src/live-call/dropped-call-screen.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "p5AWJt"
+msgid "Call again"
+msgstr "もう一度つなぐ"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "hYkLAU"
+msgid "You:"
+msgstr "自分："
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "E6r0bc"
+msgid "Scroll to latest"
+msgstr "最新のメッセージまでスクロールする"
+
+#: src/live-call/live-call-screen.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "残り{time}"
+
+#. [call-timer] Labels the timer or time progress for the current voice call.
+#: src/live-call/live-call-screen.tsx
+msgctxt "6klpOH"
+msgid "Call time"
+msgstr "会話の経過時間"
 
 #. "It" is the note Zoonk keeps about the learner, edited in this dialog.
 #: src/memory/memory-fact-row.tsx
@@ -7356,7 +7441,7 @@ msgctxt "mindMapsSavedTab"
 msgid "Saved"
 msgstr "保存済み"
 
-#. A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
+#. [your-maps] A tab's name on the Mind maps page: the maps the learner made themselves from a topic or their own material.
 #: src/mind-maps/mind-maps-screen.tsx
 msgctxt "PeLLG7"
 msgid "Yours"
@@ -9530,6 +9615,11 @@ msgid "No more new goals today"
 msgstr "今日はこれ以上新しい目標を始められません"
 
 #: src/onboarding/goal-errors.ts
+msgctxt "goalErrors.4_RbDS"
+msgid "This is paused for now"
+msgstr "現在、一時停止中です"
+
+#: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.CHYPYI"
 msgid "You’ve started all the new goals you can"
 msgstr "新しく始められる目標の上限に達しました"
@@ -9662,6 +9752,12 @@ msgstr "学習の始め方"
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "どのくらい知っていますか？"
+
+#. Under the box where somebody types what they want to learn, and on their subscription page, when the company they work for pays for it. {company} is that company.
+#: src/onboarding/paid-by-note.tsx
+msgctxt "M1_s5d"
+msgid "{company} pays for this and can’t see it"
+msgstr "費用は{company}が負担します。学習内容が{company}に見えることはありません"
 
 #: src/onboarding/personalize-detail.ts
 msgctxt "iPwPtj"
@@ -12217,7 +12313,7 @@ msgctxt "taDaN1"
 msgid "floor of"
 msgstr "床関数の"
 
-#. Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
+#. [math] Screen reader words for the limits of a sum or an integral in a formula, said after its symbol: "∫ from 0 to 2".
 #: src/rich-text/use-spoken-text.ts
 msgctxt "AMoKX0"
 msgid "from {lower} to {upper}"
@@ -12949,6 +13045,47 @@ msgctxt "goalSwitcher.gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
 
+#: src/shell/palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr "閉じる"
+
+#: src/shell/palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr "移動"
+
+#: src/shell/palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr "開く"
+
+#: src/shell/place-account.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "ログアウト"
+
+#: src/shell/place-account.tsx
+msgctxt "fU-RHj"
+msgid "{name}, account"
+msgstr "{name}さん、アカウント"
+
+#: src/shell/place-frame.tsx
+msgctxt "ZKtRoA"
+msgid "Skip to content"
+msgstr "本文に移動する"
+
+#: src/shell/place-frame.tsx
+msgctxt "JZy6jo"
+msgid "Sidebar"
+msgstr "サイドバー"
+
+#. [more-tab] The last tab of a phone's tab bar, for the pages it has no room for. One short word.
+#: src/shell/place-more-tab.tsx
+msgctxt "moreTab"
+msgid "More"
+msgstr "その他"
+
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"
 msgid "We couldn’t switch goals. Try again."
@@ -13462,6 +13599,7 @@ msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "フェーズ{first, number}〜{last, number}"
 
+#. [buddy] Opens the chat with the learner's buddy, {name}.
 #: src/stages/stages-menu.tsx
 msgctxt "bH47Z4"
 msgid "Ask {name}"

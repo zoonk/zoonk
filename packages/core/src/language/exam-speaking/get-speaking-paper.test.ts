@@ -1,5 +1,5 @@
-import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-session";
-import { isGptLiveAvailable } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
+import { isGeminiLiveAvailable } from "@zoonk/ai/tasks/live-calls/gemini-live/gemini-live-session";
+import { isGptLiveAvailable } from "@zoonk/ai/tasks/live-calls/gpt-live/gpt-live-session";
 import { db, eq, tables } from "@zoonk/db";
 import { languageConversationFixture, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";

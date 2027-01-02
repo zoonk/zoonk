@@ -4,12 +4,12 @@ import { publishPagePartAction } from "@/lib/dashboard/change-actions";
 import { addProductPictureAction } from "@/lib/dashboard/page-actions";
 import { type TeamProduct } from "@zoonk/core/brands/products/team-products";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { PictureField, usePictureProblems } from "@zoonk/learner-web/company/picture-field";
 import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";
-import { PictureField, usePictureProblems } from "../picture-field";
 import { usePublish } from "../use-publish";
 
 export function ProductPicture({

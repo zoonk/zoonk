@@ -7,7 +7,7 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { countWords } from "@zoonk/utils/string";
 import { z } from "zod";
-import { conversationTurnsSchema } from "../language/conversations/conversation-turn-contract";
+import { conversationTurnsSchema } from "../live-calls/conversation-turn-contract";
 import { WRITING_WORDS } from "./skill-test-contract";
 import { writingTask } from "./talk";
 

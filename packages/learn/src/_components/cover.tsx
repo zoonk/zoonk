@@ -1,21 +1,34 @@
-"use client";
-
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
-import { useExtracted } from "next-intl";
-import { useFormatShare } from "../_utils/percent";
 import { CoverPaper } from "./cover-paper";
 import { COVER_ART_WIDTH, COVER_ROOM, coverSize, coverSquare } from "./cover-size";
+import { type Ground, getGround } from "./ground";
 import { KindIcon, type LearnKind } from "./kind-tile";
-import { LessonIconSvgDrawing } from "./lesson-icon";
+import { LessonIconSvgDrawing } from "./lesson-icon-drawing";
 import { LessonPicture } from "./lesson-picture";
 
-/** What a cover is about: a lesson by its own picture, anything else by its mark. */
+/**
+ * What a cover is about: a lesson by its own picture, the rest of Learn's by their marks. Outside
+ * Learn it's a sticker or any drawing, such as faces, on the ground its screen gives it.
+ */
 export type CoverSubject =
   | { kind: Exclude<LearnKind, "lesson"> | "goalEnd" }
+  | {
+      /** As large as it draws itself: `CoverFaces`, a crest. */
+      drawing: React.ReactNode;
+      ground: Ground;
+      kind: "drawing";
+    }
+  | {
+      ground: Ground;
+      /** Not ready yet: a line drawing with no color behind it. */
+      held?: boolean;
+      kind: "sticker";
+      picture: LessonIcon | null;
+    }
   | {
       /** A lesson that can't start yet, which keeps its place without its color. */
       held?: boolean;
@@ -36,10 +49,20 @@ const TINT_CLASS = {
   practice: "bg-kind-review/15",
   review: "bg-kind-review/15",
   test: "bg-kind-mock/15",
-} as const satisfies Readonly<Record<CoverSubject["kind"], string>>;
+} as const satisfies Readonly<Record<LearnKind | "goalEnd", string>>;
 
-function getTint(subject: CoverSubject): string {
-  return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : TINT_CLASS[subject.kind];
+function getTint(subject: CoverSubject): { className?: string; style?: React.CSSProperties } {
+  if ("held" in subject && subject.held) {
+    return { className: "bg-surface-3/60" };
+  }
+
+  return "ground" in subject ? getGround(subject.ground) : { className: TINT_CLASS[subject.kind] };
+}
+
+function hasPicture(
+  subject: CoverSubject,
+): subject is Extract<CoverSubject, { picture: LessonIcon | null }> & { picture: LessonIcon } {
+  return "picture" in subject && subject.picture !== null;
 }
 
 const PICTURE_SIZE = 160;
@@ -49,7 +72,6 @@ const MARK = { phone: 3.5, wide: 5.5 };
 const LARGE_MARK = { phone: 3.5, wide: 3.5 };
 /** A lesson's picture is a sticker, put down by hand. */
 const STICKER_TILT = "6deg";
-const PERCENT = 100;
 
 /** A picture or a face, which a low panel shrinks (`CoverArt`). */
 function CoverObject({
@@ -80,10 +102,19 @@ function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubje
     );
   }
 
-  if (subject.kind === "lesson" && subject.picture) {
+  if (subject.kind === "drawing") {
+    return <span className="relative flex">{subject.drawing}</span>;
+  }
+
+  if (hasPicture(subject)) {
     return (
       <CoverObject isLarge={isLarge} tilt={isLarge ? undefined : STICKER_TILT}>
-        <LessonPicture drawn={subject.held} picture={subject.picture} size={PICTURE_SIZE} />
+        <LessonPicture
+          className={subject.kind === "sticker" ? "text-muted-foreground" : undefined}
+          drawn={subject.held}
+          picture={subject.picture}
+          size={PICTURE_SIZE}
+        />
       </CoverObject>
     );
   }
@@ -100,7 +131,7 @@ function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubje
       {subject.kind === "goalEnd" ? (
         <FlagIcon aria-hidden="true" />
       ) : (
-        <KindIcon kind={subject.kind} />
+        <KindIcon kind={subject.kind === "sticker" ? "lesson" : subject.kind} />
       )}
     </span>
   );
@@ -111,7 +142,11 @@ const PAPER_MARK = 46;
 
 /** The paper behind a cover's own picture or mark; what's held goes without, as it does without color. */
 function SubjectPaper({ subject }: { subject: CoverSubject }) {
-  if (subject.kind !== "lesson") {
+  if (subject.kind === "drawing") {
+    return null;
+  }
+
+  if (subject.kind !== "lesson" && subject.kind !== "sticker") {
     return (
       <CoverPaper size={PAPER_MARK}>
         {subject.kind === "challenge" && <TricksterFace className="size-full" />}
@@ -129,11 +164,19 @@ function SubjectPaper({ subject }: { subject: CoverSubject }) {
 
   return subject.picture ? (
     <CoverPaper size={PAPER_PICTURE}>
-      <LessonIconSvgDrawing className="text-success" icon={subject.picture} size={PAPER_PICTURE} />
+      <LessonIconSvgDrawing
+        className={subject.kind === "lesson" ? "text-success" : undefined}
+        icon={subject.picture}
+        size={PAPER_PICTURE}
+      />
     </CoverPaper>
   ) : (
     <CoverPaper size={PAPER_MARK}>
-      <KindIcon className="text-success" kind="lesson" size={PAPER_MARK} />
+      <KindIcon
+        className={subject.kind === "lesson" ? "text-success" : undefined}
+        kind="lesson"
+        size={PAPER_MARK}
+      />
     </CoverPaper>
   );
 }
@@ -143,6 +186,7 @@ export function CoverPicture({
   className,
   isLarge = false,
   paper,
+  style,
   subject,
   ...props
 }: Omit<React.ComponentProps<"span">, "role"> & {
@@ -152,44 +196,23 @@ export function CoverPicture({
   paper?: React.ReactNode;
   subject: CoverSubject;
 }) {
+  const tint = getTint(subject);
+
   return (
     <span
       className={cn(
         "relative flex items-center justify-center overflow-hidden",
-        getTint(subject),
+        tint.className,
         className,
       )}
       data-kind={subject.kind}
       data-slot="cover-picture"
+      style={{ ...tint.style, ...style }}
       {...props}
     >
       {paper}
       <CoverMark isLarge={isLarge} subject={subject} />
       {children}
-    </span>
-  );
-}
-
-export function CoverProgress({ share }: { share: number }) {
-  const t = useExtracted();
-  const formatShare = useFormatShare();
-
-  return (
-    <span
-      aria-label={t({
-        description:
-          "Read aloud for a thin bar: how much of a lesson the learner has already done.",
-        message: "Lesson progress",
-      })}
-      aria-valuemax={100}
-      aria-valuemin={0}
-      aria-valuenow={Math.round(share * PERCENT)}
-      aria-valuetext={formatShare(share)}
-      className="bg-foreground/12 absolute inset-x-0 bottom-0 h-1 forced-color-adjust-none"
-      data-slot="cover-progress"
-      role="progressbar"
-    >
-      <span className="bg-success block h-full" style={{ width: `${share * PERCENT}%` }} />
     </span>
   );
 }
@@ -275,9 +298,17 @@ export function CoverBody({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export function CoverTitle({ children, className, ...props }: React.ComponentProps<"h2">) {
+export function CoverTitle({
+  as: Heading = "h2",
+  children,
+  className,
+  ...props
+}: React.ComponentProps<"h2"> & {
+  /** `h1` where the cover is the whole page, whose name this is then. */
+  as?: "h1" | "h2";
+}) {
   return (
-    <h2
+    <Heading
       className={cn(
         "long-words max-w-lg text-lg leading-snug font-semibold tracking-tight text-balance wrap-anywhere @min-[32rem]/cover:text-2xl @min-[32rem]/cover:leading-tight",
         className,
@@ -286,7 +317,7 @@ export function CoverTitle({ children, className, ...props }: React.ComponentPro
       {...props}
     >
       {children}
-    </h2>
+    </Heading>
   );
 }
 
@@ -322,7 +353,7 @@ export function CoverActions({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-2 *:min-w-fit *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start",
+        "flex flex-wrap gap-2 *:min-w-fit *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start @min-[32rem]/cover:*:min-w-max",
         className,
       )}
       data-slot="cover-actions"

@@ -1,4 +1,4 @@
-import { normalizeText } from "./passage-check";
+import { normalizeText } from "./passage-text";
 
 /** The quote's pieces in its order: an ellipsis stands for the words it left out. */
 function holdsInOrder({ pieces, text }: { pieces: string[]; text: string }): boolean {

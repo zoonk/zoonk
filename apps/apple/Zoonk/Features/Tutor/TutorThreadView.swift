@@ -55,7 +55,10 @@ struct TutorThreadView<Header: View>: View {
       buddyName: summary.buddyDisplayName,
       suggestions: suggestions ?? scope.suggestions,
       scopeHint: scope.panelDescription,
-      placeholder: placeholder ?? Text("Ask \(summary.buddyDisplayName)", tableName: "Tutor"),
+      placeholder: placeholder
+        ?? Text(
+          "Ask \(summary.buddyDisplayName)", tableName: "Tutor",
+          comment: "[buddy] Opens the chat with the learner's buddy"),
       draft: draft,
       isPage: isPage,
       composerFocus: composerFocus,

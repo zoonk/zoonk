@@ -16,7 +16,7 @@ struct DataNote: View {
           Text(
             "From \(fileName)", tableName: "Player",
             comment:
-              "Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
+              "[from-file] Under a chart of the person's own numbers: the name of the file they sent, such as sales.csv."
           )
         } else {
           Text(

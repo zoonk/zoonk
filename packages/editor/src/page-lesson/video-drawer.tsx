@@ -89,7 +89,9 @@ export function VideoDrawer({
       <div className="grid grid-cols-2 gap-3">
         <TextField
           label={t({
-            description: "The moment of a video where the part a lesson plays starts.",
+            description:
+              "[video-moment] The moment of a video where the part a lesson plays starts.",
+            id: "videoStartsAt",
             message: "Starts at",
           })}
           maxLength={MAX_MOMENT}
@@ -100,7 +102,9 @@ export function VideoDrawer({
         {hasEnd && (
           <TextField
             label={t({
-              description: "The moment of a video where the part a lesson plays ends.",
+              description:
+                "[video-moment] The moment of a video where the part a lesson plays ends.",
+              id: "videoEndsAt",
               message: "Ends at",
             })}
             maxLength={MAX_MOMENT}

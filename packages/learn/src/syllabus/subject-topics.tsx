@@ -13,8 +13,8 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
@@ -241,7 +241,7 @@ function TopicGroupRow({
     return (
       <ListRow>
         <GroupLine {...props} />
-        {room.chevron && <ListRowChevronSpace />}
+        {room.chevron && <ListRowEndSpace />}
       </ListRow>
     );
   }

@@ -24,7 +24,7 @@ vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearch
 const READING_POLL_MS = 5000;
 
 async function writtenPath() {
-  return taskResult({
+  const written = taskResult({
     description: "Send reminders that work.",
     lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
       (title) => ({
@@ -40,6 +40,8 @@ async function writtenPath() {
     title: "Paid on time",
     tools: [],
   });
+
+  return { ...written, taughtIn: [] };
 }
 
 describe("a course for a company's team", () => {

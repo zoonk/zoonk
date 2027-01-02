@@ -59,7 +59,6 @@ function OwnBar({
             {...(isEmpty ? cvSheet : publishSheet).opener}
             className="grow lg:grow-0"
             onClick={() => onOpen(isEmpty ? "cv" : "publish")}
-            size="lg"
           >
             {isEmpty
               ? t({

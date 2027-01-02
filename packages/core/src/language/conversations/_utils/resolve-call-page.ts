@@ -103,7 +103,7 @@ async function readExam({ source, userId }: Request): Promise<SourceDetails | nu
 
   const [waiting, open, lastTries] = await Promise.all([
     findWaitingExamTask({ ...setup, task }),
-    hasSpeakingAccess(),
+    hasSpeakingAccess(goalId),
     loadLastTries(setup),
   ]);
 

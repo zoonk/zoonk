@@ -288,7 +288,7 @@
       "comment" : "Someone you follow passed a test."
     },
     "People" : {
-      "comment" : "People found by name.\nPeople you follow."
+      "comment" : "[profiles] People found by name.\n[profiles] People you follow."
     },
     "People who do it" : {
       "comment" : "People already doing this job."

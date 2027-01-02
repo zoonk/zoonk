@@ -208,6 +208,30 @@ export async function unthrottle(cdp: CDPSession) {
   });
 }
 
+/**
+ * axe measures what shows of a target, and a row halfway under a pinned bar shows too little of itself
+ * until the page scrolls. Sent to the page, where axe and the page's helpers are.
+ */
+function leaveOutScrolledUnder({ violations }: { violations: Violations }): Violations {
+  const isUnderBar = ({ any, element }: Violations[number]["nodes"][number]) =>
+    any.some(
+      ({ id, relatedNodes = [] }) =>
+        id === "target-size" &&
+        relatedNodes.length > 0 &&
+        relatedNodes.every(
+          (over) =>
+            element && over.element && globalThis.zoonkPage.passingBar(element, over.element),
+        ),
+    );
+
+  return violations
+    .map((violation) => ({
+      ...violation,
+      nodes: violation.nodes.filter((node) => !isUnderBar(node)),
+    }))
+    .filter(({ nodes }) => nodes.length > 0);
+}
+
 /** Scanned with more contrast asked for, where the app keeps WCAG AA; its regular look is softer. */
 async function scanAccessibility(page: Page, where: string) {
   await page.evaluate(stillAnimations);
@@ -231,7 +255,7 @@ async function scanAccessibility(page: Page, where: string) {
   await page.emulateMedia({ contrast: "more" });
 
   const violations: Violations = await page.evaluate(
-    `axe.run({ exclude: [${JSON.stringify(SANDBOXED_FRAME)}] }, { resultTypes: ['violations'], rules: ${JSON.stringify(WCAG_TARGET_SIZE_RULE)} }).then((results) => results.violations)`,
+    `axe.run({ exclude: [${JSON.stringify(SANDBOXED_FRAME)}] }, { elementRef: true, resultTypes: ['violations'], rules: ${JSON.stringify(WCAG_TARGET_SIZE_RULE)} }).then(${String(leaveOutScrolledUnder)})`,
   );
 
   // Excluding a frame also excludes its element; check its own rules without entering it.

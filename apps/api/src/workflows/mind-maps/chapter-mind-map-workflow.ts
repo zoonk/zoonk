@@ -2,7 +2,7 @@ import { getWorkflowMetadata, sleep } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce } from "../_shared/run-token";
-import { settleHoldStep } from "../brands/steps/hold-steps";
+import { underHold } from "../brands/under-hold";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import { type ChapterMindMapInput } from "./chapter-mind-map-input";
@@ -117,16 +117,18 @@ export async function chapterMindMapWorkflow(
   const { distinctId, goalId, holdId } = analytics ?? {};
 
   try {
-    try {
-      return await makeMap({
+    return await underHold(holdId, async (onMade) => {
+      const map = await makeMap({
         input,
         run: { analytics: { distinctId, goalId, holdId, runId }, chapterId },
       });
-    } finally {
-      if (holdId) {
-        await settleHoldStep(holdId);
+
+      if (map.hasImage) {
+        onMade();
       }
-    }
+
+      return map;
+    });
   } catch (error) {
     await failMindMapStep({ chapterId, runId });
     throw error;

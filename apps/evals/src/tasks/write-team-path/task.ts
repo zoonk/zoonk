@@ -10,7 +10,8 @@ import { TEST_CASES, type TeamPathExpected } from "./test-cases";
 const checkPath: TaskCodeChecks<TeamPathExpected> = (run) => {
   const checked = checkBrandPath({
     ...run,
-    findFlaws: ({ lessons }) => findPathFlaws({ lessons, max: 10, min: 2 }),
+    findFlaws: ({ lessons }) =>
+      findPathFlaws({ lessons, max: 10, min: run.testCase.expected?.atLeast ?? 2 }),
   });
 
   const text = collectJsonStrings(JSON.parse(run.output)).join("\n");

@@ -1,8 +1,8 @@
 import { listSitemapCourses } from "@/data/sitemaps/courses";
 import { type SitemapResource, getSitemapPageIds } from "@/data/sitemaps/sitemap-page-ids";
 import { getCourseVariantRules } from "@/lib/metadata/course-variant-robots";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
+import { inEveryLanguage } from "@zoonk/utils/robots";
 import { SITE_URL } from "@zoonk/utils/url";
 import { type MetadataRoute } from "next";
 
@@ -13,11 +13,6 @@ function getSitemapUrls(resource: SitemapResource): string[] {
   return getSitemapPageIds(resource).map(
     (id) => `${SITE_URL}/sitemaps/${resource}/sitemap/${id}.xml`,
   );
-}
-
-/** Each language's address written out, since some crawlers don't read `/*`. */
-function inEveryLanguage(path: string): string[] {
-  return [path, ...SUPPORTED_LOCALES.map((locale) => `/${locale}${path}`)];
 }
 
 /**
