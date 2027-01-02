@@ -6,7 +6,7 @@ import {
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { type CourseOutlineContext } from "./course-outline-run";
-import { readOutlineLaws } from "./read-outline-laws";
+import { lookUpOutlineLaws, nameOutlineLaws } from "./read-outline-laws";
 import { replanWaitingGoals } from "./replan-waiting-goals";
 import {
   coverBandSkillsStep,
@@ -23,9 +23,10 @@ async function writeBand({
   context: CourseOutlineContext;
   plan: BandPlan;
 }) {
-  const { anchors, plan, taughtSkillIds } = await deliverCourseContent(
-    coverBandSkillsStep({ ...context, plan: needed }),
-  );
+  const [{ anchors, plan, taughtSkillIds }, named] = await Promise.all([
+    deliverCourseContent(coverBandSkillsStep({ ...context, plan: needed })),
+    nameOutlineLaws({ context, plan: needed }),
+  ]);
 
   if (taughtSkillIds.length > 0) {
     await replanWaitingGoals({ context, goalIds: [], skillIds: taughtSkillIds });
@@ -38,7 +39,7 @@ async function writeBand({
     return [];
   }
 
-  const lawSourceIds = await readOutlineLaws({ context, plan });
+  const lawSourceIds = await lookUpOutlineLaws({ context, named, plan });
 
   const { chapters, early, provenance } = await writeOutlineBandStep({
     ...context,

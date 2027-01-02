@@ -1,5 +1,6 @@
 import "server-only";
 import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { toContentAnalytics } from "../generation/content-analytics";
 import { findCurrentSources } from "../lessons/lesson-laws";
 import { describeLawContents } from "../sources/law-parts";
@@ -27,9 +28,6 @@ export async function nameSkillLaws({
   return data.laws;
 }
 
-/** Room for a code of 1,500 articles' table of parts beside a few ordinary laws. */
-const MAX_LAWS_CHARACTERS = 100_000;
-
 export async function loadOutlineLaws(
   sourceIds: readonly string[],
 ): Promise<{ name: string; parts: string }[]> {
@@ -38,15 +36,11 @@ export async function loadOutlineLaws(
   }
 
   const sources = await findCurrentSources(sourceIds);
-  const unique = new Map([...sources.values()].map((source) => [source.id, source]));
 
-  const laws = [...unique.values()].flatMap(({ extractedText, title }) =>
-    extractedText ? [{ name: title, parts: describeLawContents(extractedText) }] : [],
-  );
-
-  return laws.filter(
-    (_, index) =>
-      laws.slice(0, index + 1).reduce((total, { parts }) => total + parts.length, 0) <=
-      MAX_LAWS_CHARACTERS,
-  );
+  return uniqueBy([...sources.values()], (source) => source.id)
+    .map(({ extractedText, title }) => ({
+      name: title,
+      parts: describeLawContents(extractedText ?? ""),
+    }))
+    .filter(({ parts }) => parts.length > 0);
 }

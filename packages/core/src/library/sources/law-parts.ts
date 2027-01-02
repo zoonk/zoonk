@@ -71,10 +71,13 @@ const SHORT_LAW_CHARACTERS = 12_000;
 
 const OPENING_CHARACTERS = 120;
 
+/** What the openings of a law with no parts may take, shared among all its articles. */
+const MAX_OPENINGS_CHARACTERS = 30_000;
+
 /**
  * What a law holds, short enough to plan lessons from: a short one's whole text, a longer one's
  * table of parts ("Seção VIII Da Ordem dos Serviços: Art. 87 – Art. 91"), or how each article opens
- * in one with no parts.
+ * in one with no parts. Empty for a long text not written in articles.
  */
 export function describeLawContents(text: string): string {
   if (text.length <= SHORT_LAW_CHARACTERS) {
@@ -84,9 +87,16 @@ export function describeLawContents(text: string): string {
   const articles = splitLawArticles(text);
   const parts = listParts({ articles, text });
 
-  return parts.length > 0
-    ? parts.map(({ first, heading, last }) => `${heading}: ${first} – ${last}`).join("\n")
-    : articles
-        .map((article) => article.text.replaceAll(/\s+/gu, " ").slice(0, OPENING_CHARACTERS))
-        .join("\n");
+  if (parts.length > 0) {
+    return parts.map(({ first, heading, last }) => `${heading}: ${first} – ${last}`).join("\n");
+  }
+
+  const opening = Math.min(
+    OPENING_CHARACTERS,
+    Math.floor(MAX_OPENINGS_CHARACTERS / Math.max(articles.length, 1)),
+  );
+
+  return articles
+    .map((article) => article.text.replaceAll(/\s+/gu, " ").slice(0, opening))
+    .join("\n");
 }
