@@ -141,7 +141,7 @@ class ListeningPlayerTest {
                 }.build()
         val sessions = FakeSession(AuthenticatedSession("ana", "token", "local"))
         return SpeechPlayer(
-            clips = SpeechClips { _, _, _, _ -> error("A recording has no text to voice") },
+            clips = SpeechClips { _, _, _ -> error("A recording has no text to voice") },
             files = VoiceFiles(folder.root, http, { false }, sessions, Dispatchers.Unconfined),
             output = output,
             sessions = sessions,

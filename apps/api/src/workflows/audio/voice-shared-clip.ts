@@ -6,20 +6,26 @@ import { voiceClip } from "./voice-clip";
 export async function voiceSharedClip({
   analytics,
   language,
+  readingKey,
+  romanization,
   text,
 }: {
   analytics?: ContentAnalytics;
   language: string;
+  /** With `romanization`, for a text that can be said more than one way. */
+  readingKey?: string;
+  romanization?: string;
   text: string;
 }): Promise<void> {
   const voiced = await voiceClip({
     ...(analytics ? { analytics } : {}),
     destination: { kind: "speechClip", ownerId: null },
     language,
+    ...(readingKey && romanization ? { reading: { romanization } } : {}),
     text,
   });
 
   if (voiced.status === "voiced") {
-    await storeSharedSpeechClipStep({ candidate: voiced.candidate, language, text });
+    await storeSharedSpeechClipStep({ candidate: voiced.candidate, language, readingKey, text });
   }
 }

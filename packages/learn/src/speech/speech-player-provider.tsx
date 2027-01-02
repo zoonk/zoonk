@@ -16,6 +16,7 @@ export type SpeechClipOutcome =
 export type VoiceText = (input: {
   language: string;
   personal?: boolean;
+  romanization?: string;
   text: string;
 }) => Promise<SpeechClipOutcome>;
 
@@ -53,8 +54,13 @@ const MS_PER_SECOND = 1000;
 
 const SpeechPlayerContext = createContext<SpeechPlayer | null>(null);
 
-function clipKey({ language, personal = false, text }: Parameters<VoiceText>[0]): string {
-  return `${language}\n${String(personal)}\n${text}`;
+function clipKey({
+  language,
+  personal = false,
+  romanization = "",
+  text,
+}: Parameters<VoiceText>[0]): string {
+  return `${language}\n${String(personal)}\n${romanization}\n${text}`;
 }
 
 type Playback = { finish: (end: PlaybackEnd) => void; owner: PlaybackOwner };

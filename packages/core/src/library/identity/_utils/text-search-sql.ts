@@ -29,7 +29,7 @@ export function toSearchVector({ language, parts }: SearchDocument): SQL {
   return sql`library_search_vector(${language}, ${parts})`;
 }
 
-function toSearchQuery({ language, query }: { language: string; query: string }): SQL {
+export function toSearchQuery({ language, query }: { language: string; query: string }): SQL {
   return sql`to_tsquery(library_search_config(${language}), ${query})`;
 }
 

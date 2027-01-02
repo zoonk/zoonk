@@ -31,7 +31,7 @@ struct CompanyLessonScreen: View {
           PageLoading()
         }
       }
-      .background(Color(.background).ignoresSafeArea())
+      .background(.page)
       .navigationTitle(Text(verbatim: lesson.value?.title ?? ""))
       .toolbarTitleDisplayMode(.inline)
       .toolbar(removing: isToolbarVertical ? .title : nil)

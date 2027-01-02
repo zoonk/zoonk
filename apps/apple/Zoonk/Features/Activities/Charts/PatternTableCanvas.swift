@@ -229,6 +229,7 @@ struct PatternTableCanvas: View {
               }
               .frame(width: 36, height: 20)
           }
+          .environment(\.layoutDirection, stem.isRightToLeft ? .rightToLeft : .leftToRight)
         }
       }
       // The ring and the 44-point target reach past the word, so the word keeps its column's edge

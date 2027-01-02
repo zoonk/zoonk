@@ -1,5 +1,6 @@
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
+import { getTextDirection } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { CheckIcon, XIcon } from "lucide-react";
 import { type ChangedPart } from "../_utils/changed-words";
@@ -38,7 +39,7 @@ export function ChangedLine({
       </LineMarker>
       <span className="sr-only">{lead}</span>
       <span className="min-w-0">
-        <span dir={lang ? "auto" : undefined} lang={lang}>
+        <span dir={lang && getTextDirection(lang)} lang={lang}>
           {parts.map((part, index) =>
             part.changed ? (
               <span

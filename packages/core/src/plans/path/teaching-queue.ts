@@ -54,8 +54,11 @@ export function getSteer({
   settings: PlanSettings;
   skillId: string;
 }): { focused: boolean; reduced: boolean } {
-  const part = settings.focusParts.find((focusPart) => focusPart.area === area);
-  const focused = settings.focusAreas.includes(area) && (!part || part.skillIds.includes(skillId));
+  const parts = settings.focusParts.filter((part) => part.area === area);
+
+  const focused =
+    settings.focusAreas.includes(area) &&
+    (parts.length === 0 || parts.some((part) => part.skillIds.includes(skillId)));
 
   return { focused, reduced: !focused && settings.reducedAreas.includes(area) };
 }

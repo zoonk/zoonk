@@ -4,6 +4,8 @@ import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brie
 export type LessonBriefExpected = {
   /** Words its facts have to hold, exactly as the learner's pages write them. */
   facts?: readonly string[];
+  /** What its facts say, each before the next, such as where a program comes from, then its command. */
+  factsInOrder?: readonly string[];
   made: "drawing" | "tool";
   /** How many lessons its idea takes, or the fewest it can. Any number when absent. */
   lessons?: number | { atLeast: number };

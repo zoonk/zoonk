@@ -12,6 +12,7 @@ import {
   lessonSkillFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
@@ -26,6 +27,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { SPEECH_PROVENANCE, mockClipVoice, voicedClip } from "../../audio/_test-utils/clip-voice";
 import { findPronunciationReviewWords } from "../../language/pronunciation/schedule-pronunciation-reviews";
 import { getPlayableLibraryLesson } from "../../lesson-player/get-playable-library-lesson";
+import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { claimLibraryGeneration } from "../claims/generation-claim";
 import { STEP_CONTRACT_VERSION, parseStepContent } from "../steps/contract/step-contract";
 import { type languageLessonDraft, uniqueDraft } from "./_test-utils/language-lesson-draft";
@@ -94,6 +96,14 @@ async function writeInChapter(chapterId: string, position: number, draft: Draft)
   });
 
   return vi.mocked(generateLanguageLesson).mock.calls.at(-1)?.[0];
+}
+
+type PlayedExercise = Extract<PlayableLibraryStep, { exercise: unknown }>;
+
+async function playedExercise(lessonId: string, matches: (step: PlayedExercise) => boolean) {
+  const played = await getPlayableLibraryLesson({ lessonId });
+  const steps = played?.status === "ready" ? played.lesson.steps : [];
+  return foundRow(steps.filter((step) => "exercise" in step).find((step) => matches(step)));
 }
 
 describe(writeLanguageLessonDraft, () => {
@@ -379,16 +389,10 @@ describe(writeLanguageLessonDraft, () => {
         await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
 
         return async () => {
-          const played = await getPlayableLibraryLesson({ lessonId: lesson.id });
-          const steps = played?.status === "ready" ? played.lesson.steps : [];
-
-          const card = steps.find(
-            (step) => "exercise" in step && step.exercise.word?.word === word,
+          const card = await playedExercise(
+            lesson.id,
+            ({ exercise }) => exercise.word?.word === word,
           );
-
-          if (!card || !("exercise" in card)) {
-            throw new Error("Missing vocabulary card");
-          }
 
           return {
             lessonId: lesson.id,
@@ -461,6 +465,122 @@ describe(writeLanguageLessonDraft, () => {
     await pair("en", "address", "Á-dres", "a-DRÉS", ["ˈædɹɛs", "əˈdɹɛs"], ["endereço", "abordar"]);
     await pair("zh", "行", "xíng", "háng", ["ɕiŋ˧˥", "xɑŋ˧˥"], ["funcionar", "ramo de negócios"]);
     await pair("en", "lead", "liid", "léd", ["liːd", "lɛd"], ["guiar", "chumbo"]);
+  });
+
+  it("shows and plays each lesson's own reading of a line both spell alike", async () => {
+    await aiOrganizationFixture();
+    mockSession(crypto.randomUUID());
+    mockClipVoice();
+    const chapter = await libraryChapterFixture({ language: "pt", targetLanguage: "he" });
+
+    // "ma X-ekh?" to a woman and "ma X-kha?" to a man, spelled alike.
+    const you = crypto.randomUUID().replaceAll(/[^a-f]/gu, "");
+
+    const spelled = you.replaceAll(/[a-f]/gu, (letter) =>
+      "אבגדהו".charAt("abcdef".indexOf(letter)),
+    );
+
+    const text = `שלום, מה ${spelled}ך?`;
+
+    async function publish(ending: string, position?: number) {
+      const said = `${you}${ending}`;
+
+      const { lesson, workflowRunId } = await claimLanguageLesson({
+        language: "pt",
+        level: "beginner",
+        targetLanguage: "he",
+        ...(position !== undefined && { chapterId: chapter.id }),
+      });
+
+      if (position !== undefined) {
+        await chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position });
+      }
+
+      const draft = uniqueDraft(crypto.randomUUID());
+      const [word, ...words] = draft.words;
+      const [line, ...lines] = draft.sentences;
+
+      mockDraft({
+        ...draft,
+        sentences: [
+          { ...line!, distractors: [], romanization: `shalom, ma ${said}?`, sentence: text },
+          ...lines,
+        ],
+        words: [
+          { ...word!, readingIpa: ending, romanization: `ma ${said}?`, word: `מה ${spelled}ך?` },
+          ...words,
+        ],
+      });
+
+      await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+      return async () => {
+        const built = await playedExercise(
+          lesson.id,
+          ({ exercise, kind }) => kind === "reading" && exercise.sentence?.sentence === text,
+        );
+
+        const tile = built.exercise.wordBankOptions.find(({ word: shown }) =>
+          shown.startsWith(spelled),
+        );
+
+        const [practiced] = await loadPracticeWords({
+          learnerLanguage: "pt",
+          lessonId: lesson.id,
+          line: { line: text, romanization: `shalom, ma ${said}?` },
+          targetLanguage: "he",
+          words: [{ heard: null, status: "missed", text: `${spelled}ך` }],
+        });
+
+        const review = await findPronunciationReviewWords({
+          lessonId: lesson.id,
+          missedIn: { line: text, romanization: `shalom, ma ${said}?` },
+          targetLanguage: "he",
+          words: [`${spelled}ך`],
+        });
+
+        return {
+          lineClip: built.exercise.sentence?.audioUrl,
+          lineId: built.exercise.sentence?.id,
+          practicedClip: practiced?.audioUrl,
+          reviewedIn: review?.missedIn?.id,
+          romanization: built.exercise.sentence?.romanization,
+          tile: tile?.romanization,
+          tileClip: tile?.audioUrl,
+        };
+      };
+    }
+
+    const toWoman = await publish("ekh", 0);
+    const before = await toWoman();
+    const toMan = await publish("kha", 1);
+    const after = await toMan();
+    const again = await publish("ekh");
+
+    await expect(toWoman()).resolves.toStrictEqual(before);
+    await expect(again()).resolves.toStrictEqual(before);
+
+    for (const [lesson, said] of [
+      [before, `${you}ekh`],
+      [after, `${you}kha`],
+    ] as const) {
+      expect(lesson).toStrictEqual({
+        lineClip: expect.any(String),
+        lineId: expect.any(String),
+        practicedClip: lesson.tileClip,
+        reviewedIn: lesson.lineId,
+        romanization: `shalom, ma ${said}?`,
+        tile: said,
+        tileClip: expect.any(String),
+      });
+
+      expect(voiceClipWithModel).toHaveBeenCalledWith(
+        expect.objectContaining({ reading: { romanization: `shalom, ma ${said}?` }, text }),
+      );
+    }
+
+    expect(after.lineClip).not.toBe(before.lineClip);
+    expect(after.tileClip).not.toBe(before.tileClip);
   });
 
   it("keeps a silent reading playable and out of a voiced sibling's practice and recording", async () => {
@@ -639,6 +759,8 @@ describe(writeLanguageLessonDraft, () => {
       ],
     };
 
+    const earlier = await libraryLessonFixture({ language: "pt", targetLanguage: "ja" });
+
     const [savedRent, savedDeposit, savedQuestion] = await Promise.all([
       wordFixture({
         organizationId: organization.id,
@@ -664,6 +786,29 @@ describe(writeLanguageLessonDraft, () => {
         .then(foundRow),
     ]);
 
+    const spoken = { inView: true, language: "ja", prompt: "Quanto é?", targetText: questionText };
+
+    const [said] = await Promise.all([
+      libraryStepFixture({
+        content: { ...spoken, romanization: "Yachin wa?" },
+        kind: "spokenAnswer",
+        lessonId: earlier.id,
+        sentenceId: savedQuestion.id,
+      }),
+      db
+        .insert(tables.lessonSentences)
+        .values({
+          explanation: "",
+          lessonId: earlier.id,
+          model: "test",
+          position: 0,
+          promptVersion: "test",
+          runId: "test",
+          sentenceId: savedQuestion.id,
+          translation: "Quanto é?",
+        }),
+    ]);
+
     const { lesson, workflowRunId } = await claimLanguageLesson({
       language: "pt",
       targetLanguage: "ja",
@@ -673,6 +818,10 @@ describe(writeLanguageLessonDraft, () => {
     mockClipVoice();
 
     await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+    await expect(
+      db.query.steps.findFirst({ columns: { content: true }, where: { id: said.id } }),
+    ).resolves.toMatchObject({ content: { romanization: `yachin wa ikura desu ka ${key}` } });
 
     const [words, sentence] = await Promise.all([
       db.query.words.findMany({ where: { id: { in: [savedRent.id, savedDeposit.id] } } }),

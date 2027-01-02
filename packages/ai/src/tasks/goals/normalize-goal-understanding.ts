@@ -5,6 +5,7 @@ import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
   type GoalUnderstanding,
+  MAX_WEAK_TOPICS,
   type RawGoalUnderstanding,
   type RawUnderstoodGoal,
   type UnderstoodGoal,
@@ -23,7 +24,7 @@ function cleanText(value: string | undefined): string | undefined {
 }
 
 /** A copied "medicina" makes a plan line read "medicina na UFMG…". */
-function cleanCourseName(value: string): string | undefined {
+function cleanHeading(value: string): string | undefined {
   const text = cleanText(value);
   return text && `${text.charAt(0).toLocaleUpperCase()}${text.slice(1)}`;
 }
@@ -135,6 +136,7 @@ type ExamFields = Pick<
   | "examSubjects"
   | "examTarget"
   | "examYear"
+  | "weakTopics"
 >;
 
 /**
@@ -161,6 +163,12 @@ function cleanExamFields({
     examSubjects: exam ? cleanTexts(goal.examSubjects) : undefined,
     examTarget: publicExam ? (goal.examTarget ?? undefined) : undefined,
     examYear: exam ? cleanYear(goal.examYear) : undefined,
+    weakTopics: exam
+      ? cleanTexts(goal.weakTopics.map((topic) => cleanHeading(topic) ?? ""))?.slice(
+          0,
+          MAX_WEAK_TOPICS,
+        )
+      : undefined,
   };
 }
 
@@ -246,7 +254,7 @@ function normalizeGoal({
     role: cleanText(goal.role),
     subject: cleanText(goal.subject) ?? title,
     subjectIsDiscipline: goal.kind === "learn" && goal.subjectIsDiscipline,
-    targetCourse: cleanCourseName(goal.targetCourse),
+    targetCourse: cleanHeading(goal.targetCourse),
     targetDate,
     targetLanguage,
     targetPosition: cleanText(goal.targetPosition),

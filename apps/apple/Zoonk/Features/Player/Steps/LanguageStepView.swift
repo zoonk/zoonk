@@ -234,7 +234,7 @@ final class LessonPromptAudio {
     playingLine = line
     task = Task {
       guard !Task.isCancelled else { return }
-      await speak(line.text, line.language, nil, 1)
+      await speak(line.line, nil, 1)
       if !Task.isCancelled { playingLine = nil }
     }
   }
@@ -566,6 +566,8 @@ extension LessonAudio {
 struct LessonWordBank<Tiles: View>: View {
   @Environment(\.stacksContent) private var isStacked
   let isChecked: Bool
+  /// Whether the tiles are in the language the lesson teaches, not the learner's own.
+  let isTaught: Bool
   @ViewBuilder let tiles: Tiles
 
   var body: some View {
@@ -575,7 +577,8 @@ struct LessonWordBank<Tiles: View>: View {
       }
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text("Word bank", tableName: "Player"))
-      .frame(maxHeight: .infinity, alignment: .bottom)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+      .runsAsTaught(isTaught)
     }
   }
 }
@@ -584,7 +587,28 @@ extension LanguageExercise.WordOption {
   fileprivate var label: String { tileWord ?? word }
 }
 
+/// Rows of words in the language a lesson teaches run the way it's read.
+private struct TaughtDirection: ViewModifier {
+  @Environment(\.lessonLanguage) private var lessonLanguage
+  @Environment(\.layoutDirection) private var layoutDirection
+
+  let isTaught: Bool
+
+  private var direction: LayoutDirection {
+    guard isTaught, let lessonLanguage else { return layoutDirection }
+    return Locale.Language(identifier: lessonLanguage).isRightToLeft ? .rightToLeft : .leftToRight
+  }
+
+  func body(content: Content) -> some View {
+    content.environment(\.layoutDirection, direction)
+  }
+}
+
 extension View {
+  fileprivate func runsAsTaught(_ isTaught: Bool = true) -> some View {
+    modifier(TaughtDirection(isTaught: isTaught))
+  }
+
   fileprivate func revealsAnswer(_ context: LessonStepContext) -> some View {
     background {
       if context.result != nil { Color.clear.scrollsIntoSightWhenShown().id(context.isLocked) }
@@ -636,6 +660,7 @@ private struct FillBlankView: View {
           }
         }
       }
+      .runsAsTaught()
 
       if let reading = exercise.templateReading {
         Text(reading)
@@ -647,7 +672,7 @@ private struct FillBlankView: View {
     .revealsAnswer(context)
 
     let slots = placed
-    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
+    LessonWordBank(isChecked: context.isLocked && context.result != nil, isTaught: true) {
       ForEach(Array(exercise.fillBlankOptions.enumerated()), id: \.offset) { index, option in
         LessonWordTile(
           word: option.label, romanization: option.romanization,
@@ -666,7 +691,7 @@ private struct FillBlankView: View {
 
   /// The closing punctuation right after a blank, which never starts a line without it.
   private static func splitMark(_ segment: String) -> (mark: String, rest: String) {
-    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)/)
+    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…،؛؟۔]+(?=\s|$)/)
     let mark = match.map { String($0.output) } ?? ""
     return (mark, String(segment.dropFirst(mark.count)))
   }
@@ -796,8 +821,6 @@ struct ArrangeWordsView: View {
   let part: LessonStepPart
   @Binding var cantListen: Bool
 
-  @Environment(\.lessonLanguage) private var lessonLanguage
-  @Environment(\.layoutDirection) private var layoutDirection
   private var isListening: Bool { exercise.kind == .listening }
   private var isReply: Bool { exercise.kind == .reply }
 
@@ -806,12 +829,6 @@ struct ArrangeWordsView: View {
     case .reading(let words), .reply(let words), .listening(let words): words
     default: []
     }
-  }
-
-  private var wordsDirection: LayoutDirection {
-    guard let lessonLanguage else { return layoutDirection }
-    return Locale.Language(identifier: lessonLanguage).characterDirection == .rightToLeft
-      ? .rightToLeft : .leftToRight
   }
 
   private var slots: [Int?] {
@@ -974,7 +991,7 @@ struct ArrangeWordsView: View {
       }
     }
     // The hint is the interface's, so only placed words flow the way the lesson's language reads.
-    .environment(\.layoutDirection, arranged.isEmpty ? layoutDirection : wordsDirection)
+    .runsAsTaught(!arranged.isEmpty && !isListening)
     .padding(.bottom, 12)
     .overlay(alignment: .bottom) { RowDivider() }
     .revealsAnswer(context)
@@ -989,7 +1006,7 @@ struct ArrangeWordsView: View {
       row
     }
 
-    LessonWordBank(isChecked: context.isLocked && context.result != nil) {
+    LessonWordBank(isChecked: context.isLocked && context.result != nil, isTaught: !isListening) {
       ForEach(exercise.wordBankOptions.indices, id: \.self) { index in
         let option = exercise.wordBankOptions[index]
 

@@ -93,6 +93,8 @@ A guess, a check or the application gets a picture when the learner has to see s
 
 When the skill is telling separate things apart by sight, use a check with picture options, including for the application (no template, visualKind none). Specify 2–4 separate drawings in the brief, one per option, at the same scale. Ask for one pick. Cross the decisive feature with a tempting incidental one within that set. Before calling something one judgment, try independent cases or claims about the same object. Never generate standard symbols or signs, even in the background. Use only supplied vetted art, otherwise describe the marks or use printed words and assess interpretation alone.
 
+{{COMPUTER}}
+
 # Activities
 
 {{ACTIVITIES}}

@@ -112,14 +112,28 @@ export function ExerciseStepView({
       return <AlphabetStep step={exercise} />;
     case "vocabulary":
       return (
-        <VocabularyStep step={exercise}>
+        <VocabularyStep language={targetLanguage} step={exercise}>
           {hasWordHints(step.wordHints) && <WordHints hints={step.wordHints} />}
         </VocabularyStep>
       );
     case "fillBlank":
-      return <FillBlankStep {...shared} isLocked={isLocked} result={stepResult} />;
+      return (
+        <FillBlankStep
+          {...shared}
+          isLocked={isLocked}
+          language={targetLanguage}
+          result={stepResult}
+        />
+      );
     case "listening":
-      return <ListeningStep {...shared} isLocked={isLocked} result={stepResult} />;
+      return (
+        <ListeningStep
+          {...shared}
+          isLocked={isLocked}
+          language={targetLanguage}
+          result={stepResult}
+        />
+      );
     case "matchColumns":
       return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":
@@ -136,7 +150,14 @@ export function ExerciseStepView({
         />
       );
     case "translation":
-      return <TranslationStep {...shared} definesWords={definesWords} result={stepResult} />;
+      return (
+        <TranslationStep
+          {...shared}
+          definesWords={definesWords}
+          language={targetLanguage}
+          result={stepResult}
+        />
+      );
     default:
       return null;
   }

@@ -144,7 +144,7 @@ async function resolveSet<Model extends VocabularyModel>(
 
   if (row.readingKey && changesReading(row, text, checked.romanization)) {
     return refuse(
-      "Declare the new reading in the lesson’s setScreens words so it gets its own recording.",
+      `Declare the new reading in the lesson’s setScreens ${TABLE[model]} so it gets its own recording.`,
     );
   }
 
@@ -280,7 +280,7 @@ function setTargets(stored: SetStored<VocabularyModel>) {
 
 const RULES = {
   Sentence:
-    "A shared sentence's text and romanization. New text can't match another sentence of the language. A new clip is voiced before it can be approved, and approving writes both; { keepClip: true } next to set keeps the clip it has instead, for new text that says exactly what the clip already says (a number in digits spelled out the way the clip reads it), and the approver hears it. A revert puts the old text's clip back. Every lesson showing it changes at once: its spoken screens copy the new text, and its word orders are written again.",
+    "A shared sentence's text and romanization. One that can be said more than one way has a row for each, whose reading a lesson changes by declaring the sentence in its setScreens. New text can't match another sentence of the language. A new clip is voiced before it can be approved, and approving writes both; { keepClip: true } next to set keeps the clip it has instead, for new text that says exactly what the clip already says (a number in digits spelled out the way the clip reads it), and the approver hears it. A revert puts the old text's clip back. Every lesson showing it changes at once: its spoken screens copy the new text, and its word orders are written again.",
   Word: "A shared word's text and romanization. New text can't match another word of the language, and only its case can change while lessons' reading, fill-in-the-blank or distractor tiles find it by its text: fix those tiles first. A new clip is voiced before it can be approved, and approving writes both; { keepClip: true } next to set keeps the clip it has instead, for new text that says exactly what the clip already says, and the approver hears it. A revert puts the old text's clip back. Pronunciation guides stay unless the fix sets them (WordPronunciation).",
 } as const satisfies Record<VocabularyModel, string>;
 

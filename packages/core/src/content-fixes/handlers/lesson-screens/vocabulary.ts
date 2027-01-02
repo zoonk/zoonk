@@ -1,60 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient } from "@zoonk/db";
-import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { readingKey } from "../../../library/language/_utils/word-reading";
+import { findManyReadWords } from "../../../library/language/_utils/many-read-words";
+import { wordReading } from "../../../library/language/_utils/word-reading";
 import { translationDistractorEffects } from "../word-distractors";
+import { declaredSentence, declaredWord, readVocabularyBank } from "./declared-vocabulary";
 import { type ScreenList, type ScreenSnapshot, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 import { clipRequests } from "./vocabulary-clips";
 import { type Declaration, declarationRomanization, pushScriptProblems } from "./vocabulary-rules";
-
-async function readVocabularyBank(
-  db: TransactionClient,
-  { lesson, list, problems }: { lesson: ScreenLesson; list: ScreenList; problems: string[] },
-) {
-  const { before, targetLanguage } = lesson;
-  const declaredWords = list.words?.flatMap((row) => ("word" in row ? [row.word] : [])) ?? [];
-
-  const declaredSentences =
-    list.sentences?.flatMap((row) => ("sentence" in row ? [row.sentence] : [])) ?? [];
-
-  if (new Set(declaredWords).size !== declaredWords.length) {
-    problems.push("words: declare each shared word only once.");
-  }
-
-  if (new Set(declaredSentences).size !== declaredSentences.length) {
-    problems.push("sentences: declare each shared sentence only once.");
-  }
-
-  const org = before.words[0]?.organizationId ?? before.sentences[0]?.organizationId;
-
-  const organization =
-    declaredWords.length + declaredSentences.length > 0
-      ? await db.query.organizations.findFirst({
-          columns: { id: true, slug: true },
-          where: org ? { id: org } : { slug: AI_ORG_SLUG },
-        })
-      : null;
-
-  const scope = organization && {
-    organizationId: organization.id,
-    targetLanguage: targetLanguage ?? "",
-  };
-
-  const [bankWords, bankSentences] = await Promise.all([
-    scope && declaredWords.length > 0
-      ? db.query.words.findMany({ where: { ...scope, word: { in: [...declaredWords] } } })
-      : [],
-    scope && declaredSentences.length > 0
-      ? db.query.sentences.findMany({
-          where: { ...scope, sentence: { in: [...declaredSentences] } },
-        })
-      : [],
-  ]);
-
-  return { bankSentences, bankWords, organization: organization ?? null };
-}
 
 function editSentence(
   row: ScreenSnapshot["sentences"][number],
@@ -105,63 +59,6 @@ export function distractorEffects({
   });
 }
 
-function declaredWord({
-  bankWords,
-  entry,
-  learnerLanguage,
-  path,
-  problems,
-  targetLanguage,
-}: {
-  bankWords: Awaited<ReturnType<typeof readVocabularyBank>>["bankWords"];
-  entry: Extract<NonNullable<ScreenList["words"]>[number], { key: string }>;
-  learnerLanguage: string;
-  path: string;
-  problems: string[];
-  targetLanguage: string;
-}) {
-  const key = readingKey({
-    language: targetLanguage,
-    readingIpa: entry.readingIpa,
-    romanization: entry.romanization ?? null,
-  });
-
-  const row = bankWords.find(
-    (candidate) => candidate.word === entry.word && candidate.readingKey === key,
-  );
-
-  if ((key || entry.pronunciationTip) && !entry.pronunciation) {
-    problems.push(`${path}.pronunciation: give the guide for this reading.`);
-  }
-
-  if (
-    !key &&
-    bankWords.some((candidate) => candidate.word === entry.word && candidate.readingKey)
-  ) {
-    problems.push(`${path}: specify readingIpa for this spelling.`);
-  }
-
-  const romanization = declarationRomanization({
-    entry,
-    language: targetLanguage,
-    model: "Word",
-    path,
-    problems,
-    row,
-  });
-
-  const reading = key
-    ? {
-        ...(key.startsWith("ipa:") ? { ipa: key.slice("ipa:".length) } : {}),
-        learnerLanguage,
-        romanization,
-        translation: entry.translation,
-      }
-    : undefined;
-
-  return { key, reading, romanization, row };
-}
-
 function link(
   problems: string[],
   refs: Map<string, string>,
@@ -200,6 +97,12 @@ export async function resolveVocabulary(
     lesson,
     list,
     problems,
+  });
+
+  const manyRead = await findManyReadWords({
+    cards: list.words?.filter((entry) => "word" in entry),
+    targetLanguage: targetLanguage ?? "",
+    tx: db,
   });
 
   const { declareClip, media, mediaLinks } = clipRequests({
@@ -293,12 +196,21 @@ export async function resolveVocabulary(
         return [];
       }
 
-      const row = bankSentences.find((candidate) => candidate.sentence === entry.sentence);
-
       if (!organization || !targetLanguage) {
         problems.push(`${path}.sentence: choose a lesson with a shared vocabulary language.`);
         return [];
       }
+
+      const { key: reading, row } = declaredSentence({
+        bankSentences,
+        entry,
+        language: targetLanguage,
+        manyRead,
+        path,
+        problems,
+      });
+
+      const romanization = romanize({ entry, model: "Sentence", path, row });
 
       const id = row?.id ?? allocated?.after.sentences[index]?.id ?? randomUUID();
 
@@ -308,6 +220,8 @@ export async function resolveVocabulary(
           id,
           model: "Sentence",
           path: `${path}.sentence`,
+          reading: wordReading({ readingKey: reading, romanization }),
+          readingKey: reading,
           text: entry.sentence,
         });
       }
@@ -327,7 +241,7 @@ export async function resolveVocabulary(
             ? (allocated?.after.sentences[index]?.ordersOwedAt ?? new Date().toISOString())
             : null,
           organizationId: organization.id,
-          romanization: romanize({ entry, model: "Sentence", path, row }),
+          romanization,
         },
       ];
     }) ?? before.sentences;

@@ -29,6 +29,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.richtext.isolateRightToLeft
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonMap
 
@@ -51,7 +52,7 @@ internal fun OpeningMap(map: LessonMap) {
                 val position = stringResource(R.string.player_idea_position, number, count(map.ideas.size))
                 val open = expanded == index
                 ListRow(
-                    headline = { Text(idea.label ?: position) },
+                    headline = { Text(idea.label?.let(::isolateRightToLeft) ?: position) },
                     onClick = { expanded = if (open) null else index },
                     expanded = open,
                     leading = {
@@ -71,7 +72,7 @@ internal fun OpeningMap(map: LessonMap) {
                 )
                 if (open) {
                     Text(
-                        idea.about.orEmpty(),
+                        isolateRightToLeft(idea.about.orEmpty()),
                         modifier = Modifier.padding(start = LIST_ITEM_INSET + 44.dp, end = LIST_ITEM_INSET, bottom = 12.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,

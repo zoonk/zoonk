@@ -4,12 +4,15 @@ import { getPromptLanguageName } from "../_utils/prompt-language";
 import { type SpeechModelName, speechModels } from "./speech-models";
 import { getSpeechRequest } from "./speech-request";
 
-/** Which reading of a spelling a word needs: its IPA, or its romanization when that says it. */
+/**
+ * Which reading of a spelling a word or line needs: its IPA, or its romanization when that says it.
+ * A line and a tile come without a meaning, since their romanization already tells readings apart.
+ */
 export type WordReading = {
   ipa?: string;
-  learnerLanguage: string;
+  learnerLanguage?: string;
   romanization: string | null;
-  translation: string;
+  translation?: string;
 };
 
 /** One voice for every clip, so a word sounds the same in every lesson and screen. */
@@ -29,7 +32,7 @@ const WORD_IPA_TEMPLATE =
  * stress the syllable after ˈ, the voice gets more words wrong.
  */
 function describeSpokenReading({ language, reading }: { language: string; reading: WordReading }) {
-  const meaningLanguage = getPromptLanguageName({ language: reading.learnerLanguage });
+  const { learnerLanguage, translation } = reading;
   const [, stressed, ...otherStresses] = reading.ipa?.split("ˈ") ?? [];
 
   const sound = reading.ipa
@@ -41,7 +44,13 @@ function describeSpokenReading({ language, reading }: { language: string; readin
       ? ` Its strongest syllable is /${stressed}/: say that one longer, louder and higher than the rest.`
       : "";
 
-  return `Say the ${language} word that is ${sound}, meaning ${JSON.stringify(reading.translation)} in ${meaningLanguage}.${stress}`;
+  if (!learnerLanguage || !translation) {
+    return `Say the ${language} text that is ${sound}.${stress}`;
+  }
+
+  const meaningLanguage = getPromptLanguageName({ language: learnerLanguage });
+
+  return `Say the ${language} word that is ${sound}, meaning ${JSON.stringify(translation)} in ${meaningLanguage}.${stress}`;
 }
 
 /**

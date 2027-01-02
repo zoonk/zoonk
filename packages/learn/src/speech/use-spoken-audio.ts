@@ -12,7 +12,13 @@ import {
 type SpokenText =
   | string
   | { audioUrl: string; text: null }
-  | { audioUrl: string | null; personal?: boolean; text: string };
+  | {
+      audioUrl: string | null;
+      personal?: boolean;
+      /** How the line reads, when it's shown: one spelling can be said more than one way. */
+      romanization?: string | null;
+      text: string;
+    };
 
 export type SpokenAudioState =
   | { status: "idle" | "loading" | "playing" }
@@ -62,13 +68,18 @@ function loadSegment({
 
   return segment.audioUrl
     ? Promise.resolve({ status: "ready", url: segment.audioUrl })
-    : player.load({ language, text: segment.text, ...(segment.personal && { personal: true }) });
+    : player.load({
+        language,
+        text: segment.text,
+        ...(segment.personal && { personal: true }),
+        ...(segment.romanization && { romanization: segment.romanization }),
+      });
 }
 
 function withoutRecording(segments: readonly SpokenText[], index: number): SpokenText[] {
   return segments.map((segment, position) =>
     position === index && typeof segment !== "string" && segment.text !== null
-      ? segment.text
+      ? { ...segment, audioUrl: null }
       : segment,
   );
 }

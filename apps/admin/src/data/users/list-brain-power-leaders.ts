@@ -80,28 +80,26 @@ function listBrainPowerByUser({
   offset: number;
   startDate: Date;
 }) {
-  return (
-    db
-      .select({
-        brainPowerEarned: sum(tables.dailyProgress.brainPowerEarned).mapWith(Number),
-        lessonsCompleted: sum(tables.dailyProgress.lessonsCompleted).mapWith(Number),
-        timeSpentSeconds: sum(tables.dailyProgress.timeSpentSeconds).mapWith(Number),
-        userId: tables.dailyProgress.userId,
-      })
-      .from(tables.dailyProgress)
-      // Every day in the period, so activities and time on a day without Brain Power still count.
-      .where(
-        matching.dailyProgress({
-          date: { gte: startDate, lte: endDate },
-          user: { storeReviewer: false },
-        }),
-      )
-      .groupBy(tables.dailyProgress.userId)
-      .having(sql`${sum(tables.dailyProgress.brainPowerEarned)} > 0`)
-      .orderBy(desc(sum(tables.dailyProgress.brainPowerEarned)), asc(tables.dailyProgress.userId))
-      .limit(limit)
-      .offset(offset)
-  );
+  return db
+    .select({
+      brainPowerEarned: sum(tables.dailyProgress.brainPowerEarned).mapWith(Number),
+      lessonsCompleted: sum(tables.dailyProgress.lessonsCompleted).mapWith(Number),
+      timeSpentSeconds: sum(tables.dailyProgress.timeSpentSeconds).mapWith(Number),
+      userId: tables.dailyProgress.userId,
+    })
+    .from(tables.dailyProgress)
+    // Every day in the period, so activities and time on a day without Brain Power still count.
+    .where(
+      matching.dailyProgress({
+        date: { gte: startDate, lte: endDate },
+        user: { storeReviewer: false },
+      }),
+    )
+    .groupBy(tables.dailyProgress.userId)
+    .having(sql`${sum(tables.dailyProgress.brainPowerEarned)} > 0`)
+    .orderBy(desc(sum(tables.dailyProgress.brainPowerEarned)), asc(tables.dailyProgress.userId))
+    .limit(limit)
+    .offset(offset);
 }
 
 function getBrainPowerProgressWhere({ endDate, startDate }: { endDate: Date; startDate: Date }) {

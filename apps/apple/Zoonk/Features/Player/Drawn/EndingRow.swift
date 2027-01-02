@@ -114,7 +114,7 @@ struct EndingRow: View {
         alignment: size.kind == .words ? .leading : .topLeading
       )
       .answerSurface(tone)
-      .background(Color(.background), in: .rect(cornerRadius: Radius.xl, style: .continuous))
+      .background(.page, in: .rect(cornerRadius: Radius.xl, style: .continuous))
       .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: tone)
   }
 
@@ -283,7 +283,7 @@ private struct LandedMark: View {
     DrawnIcon(icon: icon, size: Self.iconSize)
       .scaleEffect(size * 0.69 / Self.iconSize)
       .frame(width: size, height: size)
-      .background(Color(.background), in: .circle)
+      .background(.page, in: .circle)
       .overlay(Circle().strokeBorder(.success, lineWidth: 1.5))
       .visualEffect { content, proxy in
         let own = proxy.frame(in: .global)

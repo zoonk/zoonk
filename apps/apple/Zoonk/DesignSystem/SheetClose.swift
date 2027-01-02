@@ -17,6 +17,7 @@ extension View {
   func zoonkSheet() -> some View {
     zoonkStyles()
       .presentationBackground(Color(.background))
+      .environment(\.pageColor, Color(.background))
       .sheetColumn()
       .environment(\.isInSheet, true)
       .countsAsOpenSheet()

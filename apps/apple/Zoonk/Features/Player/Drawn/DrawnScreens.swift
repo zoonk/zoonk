@@ -35,7 +35,8 @@ extension View {
     } else {
       padding(.vertical, 8)
         .background {
-          Color(.background)
+          Rectangle()
+            .fill(.page)
             .padding(-12)
             .blur(radius: 6)
         }

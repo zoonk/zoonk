@@ -1,21 +1,17 @@
 import "server-only";
-import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
-import { asc, db, eq, foundRow, matching, sameAs, tables } from "@zoonk/db";
+import { asc, db, matching, sameAs, tables } from "@zoonk/db";
 import { normalizeWordKey } from "../../../player/contracts/build-word-bank-options";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
 import { spelledInAnyCase } from "./any-case";
-import { computesRomanization, isInStoredScript, toStoredRomanization } from "./romanization";
+import { type ReadTile } from "./line-readings";
+import { findManyReadWords } from "./many-read-words";
+import { computesRomanization, toStoredRomanization } from "./romanization";
+import { type SharedVocabularyInput, inStoredScript, saveSentences } from "./shared-sentences";
 import { readingKey } from "./word-reading";
 
-type SharedVocabularyInput = {
-  content: LanguageLessonContent;
-  learnerLanguage: string;
-  organizationId: string;
-  provenance: LibraryProvenance;
-  targetLanguage: string;
-};
-
 export type SharedVocabulary = {
+  /** The spellings with more than one reading, this lesson's own cards included. */
+  manyRead: string[];
   wordIdsByText: Map<string, string>;
   sentenceIdsByText: Map<string, string>;
 };
@@ -23,6 +19,8 @@ export type SharedVocabulary = {
 type BankWordsInput = {
   organizationId: string;
   provenance: LibraryProvenance;
+  /** Tiles whose sound depends on their line, each with a row and a clip of its own. */
+  readTiles?: readonly ReadTile[];
   /** How each word is read in the lesson's lines, by the word as a tile shows it. */
   romanizations?: ReadonlyMap<string, string>;
   targetLanguage: string;
@@ -33,7 +31,7 @@ function findBankWords({
   organizationId,
   targetLanguage,
   texts,
-}: Omit<BankWordsInput, "provenance" | "romanizations">) {
+}: Omit<BankWordsInput, "provenance" | "readTiles" | "romanizations">) {
   return db.query.words.findMany({
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { organizationId, readingKey: "", targetLanguage, ...spelledInAnyCase(texts) },
@@ -60,20 +58,6 @@ function pickRowByKey({ language, rows }: { language: string; rows: WordRow[] })
 }
 
 /**
- * Serbian is stored in Cyrillic, so a Latin row would be a second copy of a word learners already
- * have; the lesson's code check sends such text back to its writer before it gets here.
- */
-function inStoredScript({
-  targetLanguage,
-  texts,
-}: {
-  targetLanguage: string;
-  texts: readonly string[];
-}): string[] {
-  return texts.filter((text) => isInStoredScript({ language: targetLanguage, text }));
-}
-
-/**
  * A shared word keeps the reading it has, but for one that sets its ending apart: "watashi-wa" for
  * "watashiwa".
  */
@@ -91,19 +75,60 @@ function improvesReading({
   );
 }
 
+async function saveReadTiles({
+  organizationId,
+  provenance,
+  readTiles,
+  targetLanguage,
+}: Omit<BankWordsInput, "romanizations" | "texts"> & { readTiles: readonly ReadTile[] }) {
+  if (readTiles.length === 0) {
+    return [];
+  }
+
+  const shared = { ...toProvenanceData(provenance), organizationId, targetLanguage };
+
+  await db
+    .insert(tables.words)
+    .values(readTiles.map((tile) => ({ ...shared, ...tile })))
+    .onConflictDoNothing();
+
+  const rows = await db.query.words.findMany({
+    columns: { id: true },
+    where: {
+      OR: readTiles.map(({ readingKey: key, word }) => ({ readingKey: key, word })),
+      organizationId,
+      targetLanguage,
+    },
+  });
+
+  return rows.map((row) => row.id);
+}
+
 /**
  * A tile shows its own text and only borrows its row's audio, so a bank word reuses a row that
  * differs only in case (a voiced one first). Lesson words keep rows of their exact text instead:
- * their screens show the row's text, and German "Sie" isn't "sie".
+ * their screens show the row's text, and German "Sie" isn't "sie". Returns the rows' ids.
  */
 export async function saveBankWords({
   organizationId,
   provenance,
+  readTiles = [],
   romanizations = new Map(),
   targetLanguage,
-  texts,
-}: BankWordsInput): Promise<Map<string, string>> {
+  texts: offered,
+}: BankWordsInput): Promise<string[]> {
   const toKey = (word: string) => normalizeWordKey({ language: targetLanguage, word });
+  const offeredKeys = new Set(offered.map((word) => toKey(word)));
+  const ownTiles = readTiles.filter((tile) => offeredKeys.has(toKey(tile.word)));
+  const ownKeys = new Set(ownTiles.map((tile) => toKey(tile.word)));
+  const texts = offered.filter((word) => !ownKeys.has(toKey(word)));
+
+  const ownIds = await saveReadTiles({
+    organizationId,
+    provenance,
+    readTiles: ownTiles,
+    targetLanguage,
+  });
 
   const readings = new Map([...romanizations].map(([word, read]) => [toKey(word), read]));
 
@@ -154,12 +179,7 @@ export async function saveBankWords({
     rows: await findBankWords({ organizationId, targetLanguage, texts }),
   });
 
-  return new Map(
-    texts.flatMap((text) => {
-      const row = rows.get(toKey(text));
-      return row ? [[text, row.id]] : [];
-    }),
-  );
+  return [...new Set([...ownIds, ...texts.flatMap((text) => rows.get(toKey(text))?.id ?? [])])];
 }
 
 async function saveWords({
@@ -265,76 +285,17 @@ async function saveWords({
   });
 }
 
-async function saveSentences({
-  content,
-  organizationId,
-  provenance,
-  targetLanguage,
-}: SharedVocabularyInput) {
-  const written = toProvenanceData(provenance);
-
-  const romanizations = new Map(
-    content.sentences.map((sentence) => [sentence.sentence, sentence.romanization]),
-  );
-
-  const texts = inStoredScript({
-    targetLanguage,
-    texts: content.sentences.map((sentence) => sentence.sentence),
-  });
-
-  const romanizationOf = (sentence: string) =>
-    toStoredRomanization({
-      language: targetLanguage,
-      romanization: romanizations.get(sentence) ?? null,
-      text: sentence,
-    });
-
-  if (texts.length > 0) {
-    await db
-      .insert(tables.sentences)
-      .values(
-        texts.map((sentence) => ({
-          ...written,
-          organizationId,
-          romanization: romanizationOf(sentence),
-          sentence,
-          targetLanguage,
-        })),
-      )
-      .onConflictDoNothing();
-  }
-
-  const rows = await db.query.sentences.findMany({
-    where: { organizationId, sentence: { in: [...texts] }, targetLanguage },
-  });
-
-  await Promise.all(
-    rows.flatMap((row) => {
-      const romanization = romanizationOf(row.sentence);
-
-      return romanization && romanization !== row.romanization
-        ? [
-            db
-              .update(tables.sentences)
-              .set({ ...written, romanization })
-              .where(eq(tables.sentences.id, row.id))
-              .returning({ id: tables.sentences.id })
-              .then(foundRow),
-          ]
-        : [];
-    }),
-  );
-
-  return new Map(rows.map((row) => [row.sentence, row.id]));
-}
-
 export async function saveSharedVocabulary(
   input: SharedVocabularyInput,
 ): Promise<SharedVocabulary> {
-  const [wordIdsByText, sentenceIdsByText] = await Promise.all([
+  const { content, targetLanguage } = input;
+
+  const [wordIdsByText, manyRead] = await Promise.all([
     saveWords(input),
-    saveSentences(input),
+    findManyReadWords({ cards: content.words, targetLanguage }),
   ]);
 
-  return { sentenceIdsByText, wordIdsByText };
+  const sentenceIdsByText = await saveSentences({ ...input, manyRead });
+
+  return { manyRead, sentenceIdsByText, wordIdsByText };
 }

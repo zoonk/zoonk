@@ -68,7 +68,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -148,6 +147,7 @@ import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
@@ -607,10 +607,6 @@ internal fun WorkedExampleView(
                         marking != null
                     },
                 marksTerms = marksTerms,
-                textStyle =
-                    MaterialTheme.zoonkType.lessonText.copy(
-                        fontWeight = FontWeight.SemiBold,
-                    ),
             )
             StepPicture(step, PictureFrame.Inline)
             LessonStepVisual(worked.visual)
@@ -1010,7 +1006,7 @@ private fun MarkedLine(
             ?.heard
             ?.words
             .orEmpty()
-    val said = style.copy(localeList = LocaleList(spoken.language))
+    val said = inLanguage(style, spoken.language)
 
     if (words.none { it.status == SpokenWordResult.Status.CORRECT }) {
         Text(text, modifier, style = said)

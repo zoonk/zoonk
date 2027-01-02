@@ -40,14 +40,14 @@ function addSkills({
     [...state.graph.skills, ...(state.graph.extraSkills ?? [])].map((skill) => skill.skillId),
   );
 
-  const asked = goalKind === "language" ? { asked: true } : {};
+  const asked = goalKind === "language" || goalKind === "exam" ? { asked: true } : {};
   const named = new Set(skills.map((skill) => skill.skillId));
   const writtenTests = goalKind === "exam" ? getWrittenTestAreas(state.graph) : new Set();
 
   // One the plan already names can be a topic it has no lessons on, which the learner now asks for.
   const current = state.graph.skills.map((skill) =>
     named.has(skill.skillId)
-      ? { ...skill, ...asked, ...(goalKind === "exam" && skill.outcome && { asked: true }) }
+      ? { ...skill, ...((goalKind === "language" || skill.outcome) && asked) }
       : skill,
   );
 
@@ -66,7 +66,7 @@ function addSkills({
         area,
         ...asked,
         // Lessons on a written test are asked for, and answers still show what they can do.
-        ...(writtenTests.has(area) && { asked: true, outcome: true }),
+        ...(writtenTests.has(area) && { outcome: true }),
         ...(added.courseId && { courseIds: [added.courseId] }),
         lessons: added.lessons,
         name: added.name,

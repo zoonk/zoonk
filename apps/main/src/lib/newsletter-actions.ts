@@ -7,20 +7,12 @@ import {
 import { setNewsletter } from "@zoonk/core/newsletter/set-newsletter";
 import { subscribeEmailToNewsletter } from "@zoonk/core/newsletter/subscribe-email-to-newsletter";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
-import { isBot } from "@zoonk/utils/bot";
-import { logWarning } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
-import { checkBotId } from "botid/server";
 
 export async function subscribeToNewsletterAction(
   locale: Unchecked<string>,
   email: Unchecked<string>,
 ): Promise<boolean> {
-  if (await isBot(checkBotId)) {
-    logWarning("BotID blocked a site newsletter signup");
-    return true;
-  }
-
   const parsed = newsletterSignupSchema.safeParse({ email, locale });
 
   if (!parsed.success) {

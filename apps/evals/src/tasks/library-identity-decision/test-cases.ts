@@ -1100,6 +1100,163 @@ const PAIR_CASES: LibraryIdentityDecisionTestCase[] = [
       language: "pt",
     },
   }),
+  pairCase({
+    candidate: { title: "Java" },
+    id: "en-course-java-programming",
+    reuse: true,
+    subject: {
+      goal: "Learn to program in Java",
+      item: { title: "Java programming" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: { title: "JavaScript programming" },
+    id: "en-course-javascript-short-name",
+    reuse: true,
+    subject: {
+      goal: "Build interactive websites",
+      item: { title: "JavaScript" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Python" },
+    id: "pt-course-python-programming",
+    reuse: true,
+    subject: {
+      goal: "Automatizar tarefas no trabalho",
+      item: { title: "Programação em Python" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Programación en JavaScript" },
+    id: "es-course-javascript-programming",
+    reuse: true,
+    subject: {
+      goal: "Crear páginas web interactivas",
+      item: { title: "JavaScript" },
+      kind: "course",
+      language: "es",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "Python ist eine Programmiersprache, mit der du Aufgaben automatisierst, Daten auswertest und eigene Programme schreibst.",
+      title: "Python",
+    },
+    id: "de-course-python-programming",
+    reuse: true,
+    subject: {
+      goal: "Aufgaben im Büro automatisieren",
+      item: { title: "Python-Programmierung" },
+      kind: "course",
+      language: "de",
+    },
+  }),
+  pairCase({
+    candidate: { title: "SAT Test Strategy" },
+    id: "en-course-sat-strategy-name",
+    reuse: true,
+    subject: {
+      goal: "Prepare for the SAT",
+      item: { title: "SAT Test-Taking Strategies" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Estratégia para Concursos" },
+    id: "pt-course-exam-strategy-name",
+    reuse: true,
+    subject: {
+      goal: "Concurso de analista legislativo",
+      item: { title: "Estratégias para Concursos Públicos" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Contabilidade Pública" },
+    id: "pt-course-public-sector-accounting-name",
+    reuse: true,
+    subject: {
+      goal: "Concurso de auditor de controle externo",
+      item: { title: "Contabilidade Aplicada ao Setor Público" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Databases" },
+    id: "en-course-database-systems-name",
+    reuse: true,
+    subject: {
+      goal: "Become a backend developer",
+      item: { title: "Database systems" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: { title: "JavaScript" },
+    id: "en-course-java-javascript",
+    reuse: false,
+    subject: {
+      goal: "Learn to program in Java",
+      item: { title: "Java" },
+      kind: "course",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Programación en Java" },
+    id: "es-course-javascript-java",
+    reuse: false,
+    subject: {
+      goal: "Crear páginas web interactivas",
+      item: { title: "JavaScript" },
+      kind: "course",
+      language: "es",
+    },
+  }),
+  pairCase({
+    candidate: { title: "Databases" },
+    id: "en-course-sql-databases",
+    reuse: false,
+    subject: { goal: "Query data at work", item: { title: "SQL" }, kind: "course", language: "en" },
+  }),
+  pairCase({
+    candidate: { title: "Programação" },
+    id: "pt-course-java-programming-field",
+    reuse: false,
+    subject: {
+      goal: "Trabalhar com desenvolvimento de sistemas",
+      item: { title: "Programação em Java" },
+      kind: "course",
+      language: "pt",
+    },
+  }),
+  pairCase({
+    candidate: {
+      description:
+        "Python is a programming language for automating tasks, working with data and building programs.",
+      title: "Python",
+    },
+    id: "en-course-python-data-analysis",
+    reuse: false,
+    subject: {
+      goal: "Analyze data at work",
+      item: { title: "Python for data analysis" },
+      kind: "course",
+      language: "en",
+    },
+  }),
 ];
 
 const OTHER_CANDIDATES = 4;

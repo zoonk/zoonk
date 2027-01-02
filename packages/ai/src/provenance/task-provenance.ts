@@ -129,7 +129,7 @@ export function buildTaskProvenance({
 
   return {
     /** A partial sum would hide unpriced steps from the ledger's unknown-cost count. */
-    costUsd: costs.some((cost) => cost === undefined) ? undefined : sumKnown(costs),
+    costUsd: costs.includes(undefined) ? undefined : sumKnown(costs),
     credential: gateway.credential,
     gatewayCostUsd: sumKnown(steps.map((step) => step.gatewayCostUsd)),
     generatedAt,

@@ -2,6 +2,7 @@ public enum PasskeyPromptError: Error, Equatable, Sendable {
   case alreadyAdded
   case canceled
   case failed
+  case guidedAccess
 }
 
 /// The device's passkey prompt over one screen. Requests and responses are WebAuthn's own JSON, as

@@ -69,7 +69,7 @@ describe(saveBankWords, () => {
       texts: ["стан", "stan"],
     });
 
-    expect([...ids.keys()]).toStrictEqual(["стан"]);
+    expect(ids).toHaveLength(1);
 
     await expect(
       db.query.words.findMany({
