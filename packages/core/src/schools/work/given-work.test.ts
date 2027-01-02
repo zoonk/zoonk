@@ -351,6 +351,17 @@ describe("work a teacher gives", () => {
       reason: "held",
     });
 
+    // A tablet where the page is still open would put other words in their place.
+    await expect(
+      asAva(() =>
+        changeSchool(handIn, { assignmentId, over: ["It's pale."], text: "I don't know." }),
+      ),
+    ).resolves.toMatchObject({ reason: "held" });
+
+    await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
+      { text: "It's pale." },
+    );
+
     await ready(
       world.as("principal", () =>
         changeSchool(endHold, { holdId: held.id, schoolId: world.home.schoolId }),

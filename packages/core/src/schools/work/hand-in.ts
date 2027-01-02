@@ -223,6 +223,14 @@ export const handIn = defineSchoolChange({
     const { db, now, school } = given;
     const { student, task } = await findOwnTask(given, assignmentId);
 
+    // Every hold takes one lock for the school, so a class handing in at once asks for it only over what's there.
+    const sent = await db.query.works.findFirst({
+      columns: { id: true },
+      where: { assignmentId, enrollmentId: student.id, state: "handedIn" },
+    });
+
+    const shown = { id: student.id };
+    const isHeld = sent && (await areRecordsHeld(db, { now, schoolId: school.id, shown }));
     const work = await holdHandIn({ assignmentId, db, now, student });
     const atSchool = readWorkText(work);
     const written = text ?? atSchool;
@@ -231,7 +239,14 @@ export const handIn = defineSchoolChange({
       return { after: {}, before: null, output: { isToRead: false, workId: work.id } };
     }
 
-    if (!knowsText({ atSchool, over, text: written })) {
+    if (isHeld) {
+      return refuse("held");
+    }
+
+    // Another device handed it in a moment ago, so nobody asked whether it may change.
+    const isJustSent = work.state === "handedIn" && !sent;
+
+    if (isJustSent || !knowsText({ atSchool, over, text: written })) {
       return refuse("changed");
     }
 
