@@ -53,11 +53,11 @@ const SHARED_LOCK_TESTS = [
   "src/library/exams/find-exam.test.ts",
 ];
 
-/** It empties the table of rates, which the bills of every company read. */
-const EMPTY_TABLE_TEST = "src/teams/money/first-exchange-rate.test.ts";
+/** It takes a currency's rate away, which the bills of every company in it read. */
+const MISSING_RATE_TEST = "src/teams/money/first-exchange-rate.test.ts";
 
 const SERIAL_DATABASE_TESTS = [
-  EMPTY_TABLE_TEST,
+  MISSING_RATE_TEST,
   MISSION_COMPLETION_TEST,
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,

@@ -1,4 +1,4 @@
-import { db, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { describe, expect, it, vi } from "vitest";
 import { createFakeStripe } from "../../_test-utils/fake-stripe";
 import { setMoney } from "../_test-utils/paying-team";
@@ -32,8 +32,9 @@ describe(openTeamsCheckout, () => {
         words: "£4 for each person",
       });
 
-    // All of them: none was stored yet.
-    await db.delete(tables.exchangeRates);
+    // Only its own is missing: another currency's rate mustn't count for it.
+    await setMoney();
+    await db.delete(tables.exchangeRates).where(eq(tables.exchangeRates.currency, "gbp"));
 
     try {
       bank.mockRejectedValueOnce(new Error("The bank didn't answer"));
