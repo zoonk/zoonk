@@ -71,16 +71,19 @@ internal fun StudentPaths(
 ) {
     val classId = work.classId ?: return
     val today = work.today?.toJavaLocalDate() ?: return
-    var changingId by rememberSaveable(personId) { mutableStateOf<String?>(null) }
+    // The path and its subject.
+    var changing by rememberSaveable(personId) { mutableStateOf<Pair<String, String>?>(null) }
     for (path in work.paths) {
         key(path.id) {
-            GivenPath(path, today, onChange = { changingId = path.id }) {
+            GivenPath(path, today, onChange = { changing = path.id to path.classSubjectId }) {
                 navigator.open(SkillPage(personId, path.goal.id, path.goal.name))
             }
         }
     }
-    work.paths.find { it.id == changingId }?.let { path ->
-        GivenPathSheet(path, classId, personId, app, onClose = { changingId = null })
+    changing?.let { (pathId, subjectId) ->
+        // They may be on another one by now, which is the one to change.
+        val path = work.paths.find { it.id == pathId } ?: work.paths.find { it.classSubjectId == subjectId && !it.isFinished }
+        if (path != null) GivenPathSheet(path, classId, personId, app, onClose = { changing = null })
     }
 }
 

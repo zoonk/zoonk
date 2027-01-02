@@ -5,6 +5,9 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftHandle
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.SessionKind
 import com.zoonk.android.data.value
 import com.zoonk.schools.api.models.AddToPathInput
@@ -29,7 +32,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -37,7 +42,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.util.UUID
 
 internal fun id(number: Int) = UUID(0x4000, Long.MIN_VALUE + number).toString()
@@ -151,21 +158,40 @@ class PathsViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var session: AuthenticatedSession
+
     private suspend fun TestScope.storeOf(api: FakePaths): PathsStore {
         val people = FakeSessionApi(mutableMapOf("grace" to who("adult", "Grace", "a")))
         val sessions = SchoolSessions(people, MemoryPeople(), backgroundScope, onChange = {}, onLeft = {}).apply { restore() }
         sessions.open(NewSession("grace", SessionKind.Account))
+        session = checkNotNull(sessions.current)
         return PathsStore(api, AppCache(sessions, backgroundScope))
     }
 
-    private fun PathsViewModel.shown(store: PathsStore): List<PathRow> =
-        checkNotNull(proposed.state.value.value).rows.edited(edits) {
-            store
-                .toGive(it)
-                .state.value.value
-                ?.rows
-                .orEmpty()
+    private suspend fun TestScope.modelOf(
+        store: PathsStore,
+        handle: SavedStateHandle = SavedStateHandle(),
+        draft: DraftHandle<PathChanges>? = null,
+    ): PathsViewModel =
+        PathsViewModel(PathsAsked(CLASS), store, draft, handle).also {
+            it.proposed.load()
+            runCurrent()
         }
+
+    /** The rows that would be given, as the page has them. */
+    private fun PathsViewModel.shown(store: PathsStore): List<PathRow> =
+        checkNotNull(proposed.state.value.value)
+            .rows
+            .with(checkNotNull(changes)) {
+                store
+                    .toGive(it)
+                    .state.value.value
+                    ?.rows
+                    .orEmpty()
+            }.going()
 
     @Test
     fun `a press whose answer was lost sends the same paths with the same key`() =
@@ -173,15 +199,14 @@ class PathsViewModelTest {
             val api = FakePaths(listOf(row(student(1), student(2))))
             val store = storeOf(api)
             val handle = SavedStateHandle()
-            val model = PathsViewModel(PathsAsked(CLASS), store, handle)
-            model.proposed.load()
+            val model = modelOf(store, handle)
 
             api.isOffline = true
             model.give(model.shown(store))
             assertNull(model.given.value)
             api.isOffline = false
             // Android closed the app in between.
-            val again = PathsViewModel(PathsAsked(CLASS), store, handle)
+            val again = modelOf(store, handle)
             again.give(again.shown(store))
 
             assertEquals(JustGiven(students = 2, isAll = true), again.given.value)
@@ -194,12 +219,11 @@ class PathsViewModelTest {
             val first = row(student(1), student(2))
             val api = FakePaths(listOf(first))
             val store = storeOf(api)
-            val model = PathsViewModel(PathsAsked(CLASS), store, SavedStateHandle())
-            model.proposed.load()
+            val model = modelOf(store)
 
             api.isOffline = true
             model.give(model.shown(store))
-            model.edit(PathEdit.TakeOut(first.id, lesson.key))
+            model.takeOut(first, lesson)
             model.give(model.shown(store))
 
             assertNotEquals(api.given[0].second, api.given[1].second)
@@ -210,8 +234,7 @@ class PathsViewModelTest {
         runTest(UnconfinedTestDispatcher()) {
             val api = FakePaths(listOf(row(student(1)), row(student(2), stops = listOf(practice(FRACTIONS, FoundStop.State.MISSING)))))
             val store = storeOf(api)
-            val model = PathsViewModel(PathsAsked(CLASS), store, SavedStateHandle())
-            model.proposed.load()
+            val model = modelOf(store)
 
             model.give(model.shown(store))
 
@@ -221,20 +244,27 @@ class PathsViewModelTest {
         }
 
     @Test
-    fun `what a teacher changed stays once the rest is being made`() =
+    fun `what a teacher changed stays once the lesson is written, and when they come back to the page`() =
         runTest(UnconfinedTestDispatcher()) {
-            val two = listOf(unwritten(id(20)), practice(FRACTIONS, FoundStop.State.MISSING))
-            val first = row(student(1), student(2), stops = two)
-            val api = FakePaths(listOf(first))
+            val first = row(student(1), student(2), stops = listOf(unwritten(id(20)), practice(DISCOUNTS)))
+            val other = row(student(3), stops = first.stops)
+            val api = FakePaths(listOf(first, other))
             val store = storeOf(api)
-            val model = PathsViewModel(PathsAsked(CLASS), store, SavedStateHandle())
-            model.proposed.load()
-            model.edit(PathEdit.TakeOut(first.id, two[0].key))
+            val drafts = DraftStore(folder.root, backgroundScope, io = UnconfinedTestDispatcher(testScheduler))
+            drafts.follow { DraftsChange(next = session.accountId) }
+            val model = modelOf(store, draft = drafts.open(session, "paths", PathChanges.serializer()))
+            model.takeOut(first, first.stops[0])
+            model.leaveOut(other)
 
             model.make(model.shown(store))
+            api.rows = listOf(row(student(1), student(2), student(3)))
+            model.look()
+            val stayed = model.shown(store)
+            advanceTimeBy(1_000)
+            val back = modelOf(store, draft = drafts.open(session, "paths", PathChanges.serializer()))
 
-            val (shown) = model.shown(store)
-            assertEquals(listOf("practice:$FRACTIONS" to FoundStop.State.MAKING), shown.stops.map { it.key to it.state })
+            assertEquals(listOf(row(student(1), student(2), stops = listOf(practice(DISCOUNTS)), more = listOf(lesson))), stayed)
+            assertEquals(stayed, back.shown(store))
         }
 
     @Test
@@ -245,8 +275,7 @@ class PathsViewModelTest {
             val asked = PathsAsked(CLASS, MATH, listOf(student(1).personId), FRACTIONS)
             api.others = mapOf(asked to listOf(row(student(1), goal = FRACTIONS, stops = listOf(practice(FRACTIONS)))))
             val store = storeOf(api)
-            val model = PathsViewModel(PathsAsked(CLASS), store, SavedStateHandle())
-            model.proposed.load()
+            val model = modelOf(store)
 
             model.pick(first, FRACTIONS)
 

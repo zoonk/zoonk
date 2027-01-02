@@ -38,6 +38,7 @@ import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PictureFrame
+import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.SourcesChip
 import com.zoonk.android.ui.components.foldedPassage
@@ -72,6 +73,8 @@ fun ItemSupport(
     visual: LessonVisual?,
     modifier: Modifier = Modifier,
     contextStyle: TextStyle = MaterialTheme.zoonkType.passage,
+    /** How [image] was drawn, where its size isn't known. */
+    shape: PictureShape = PictureShape.Portrait,
 ) {
     if (context == null && image == null && visual == null) return
 
@@ -80,7 +83,7 @@ fun ItemSupport(
         image?.let { image ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 // Main caps a question's picture at 55% of the window, as a lesson's hero.
-                PrivatePicture(image.url, image.alt, image.width, image.height, PictureFrame.Hero)
+                PrivatePicture(image.url, image.alt, image.width, image.height, PictureFrame.Hero, shape = shape)
             }
         }
         visual?.let { LessonVisual(it, compact = true) }

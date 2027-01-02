@@ -158,7 +158,8 @@ class SchoolsContainer(
     val today = TodayStore(LiveTodayApi(api), cache)
 
     val classes = ClassesStore(api, cache)
-    val paths = PathsStore(LivePathsApi(api), cache)
+    private val maps = BaseMapStore(cache, ApiClients(apiRoot, api.http))
+    val paths = PathsStore(LivePathsApi(api, maps), cache)
     val writing = WritingStore(api, cache)
     val talks = TalksStore(LiveTalksApi(api), cache)
     val family = FamilyStore(LiveFamilyApi(api), cache)
@@ -175,7 +176,6 @@ class SchoolsContainer(
     val drafts = DraftStore(context, draftFiles, DRAFTS_SEAL, scope)
 
     val students = StudentStore(api, cache)
-    private val maps = BaseMapStore(cache, ApiClients(apiRoot, api.http))
     val lessons = GivenLessonStore(LiveGivenLessonApi(api, maps), cache)
     val ownWork = OwnWorkStore(LiveOwnWorkApi(api), cache)
     val openedFiles = OpenedFiles(context, api.http, images::isPrivate, sessions)

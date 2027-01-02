@@ -36,7 +36,6 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TitledSheet
@@ -56,6 +55,7 @@ import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.data.PathsAsked
 import com.zoonk.schools.data.PathsStore
 import com.zoonk.schools.data.SavedKey
+import com.zoonk.schools.data.refusal
 import com.zoonk.schools.ui.DidNotLoad
 import com.zoonk.schools.ui.OpenLine
 import com.zoonk.schools.ui.rememberOpenSchoolPage
@@ -98,7 +98,10 @@ internal class GivenPathViewModel(
         val added = AddToPathInput(assignmentId = UUID.fromString(path.stops.last().assignmentId), stop = stop.toGive())
         val result = store.add(added, tried.of(added))
         if (result is MutationResult.Done) tried.forget()
-        (result as? MutationResult.Failed)?.words()
+        val failed = result as? MutationResult.Failed
+        // The page was behind: read again, the path shows what it is by itself.
+        if (failed?.refusal == "notThere") store.lookAgain()
+        failed?.takeIf { it.refusal != "notThere" }?.words()
     }
 
     /** [send] answers with why it couldn't. */
@@ -197,17 +200,12 @@ internal fun GivenPathSheet(
     TitledSheet(path.goal.name, onDismiss = onClose) {
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             for (stop in path.stops) {
-                ListRow(
-                    headline = { Text(stop.title) },
-                    leading = { StopPicture(stop.shown(), 52.dp) },
-                    supporting = {
-                        Text(
-                            if (stop.isDone) {
-                                stringResource(R.string.school_attendance_done)
-                            } else {
-                                stopKind(stop.kind == PathStop.Kind.PRACTICE)
-                            },
-                        )
+                StopLine(
+                    stop.shown(),
+                    if (stop.isDone) {
+                        stringResource(R.string.school_attendance_done)
+                    } else {
+                        stopKind(stop.kind == PathStop.Kind.PRACTICE)
                     },
                     trailing =
                         if (stop.isOpened) {
@@ -223,7 +221,7 @@ internal fun GivenPathSheet(
             }
         }
         if (path.stops.size < MOST_STOPS) {
-            Additions(path, PathsAsked(classId, path.classSubjectId, listOf(personId), skillId), model, app.paths)
+            Additions(path, PathsAsked(classId, path.classSubjectId, listOf(personId), skillId), model, app)
         }
     }
 }
@@ -244,9 +242,9 @@ private fun Additions(
     path: StudentPath,
     asked: PathsAsked,
     model: GivenPathViewModel,
-    paths: PathsStore,
+    app: SchoolsContainer,
 ) {
-    val read = remember(asked) { paths.toGive(asked) }
+    val read = remember(asked) { app.paths.toGive(asked) }
     val state by read.collectShown()
     val scope = rememberCoroutineScope()
     when (val found = state) {
@@ -258,7 +256,7 @@ private fun Additions(
             if (more.isNotEmpty()) {
                 MoreStops {
                     for (stop in more) {
-                        StopRow(stop, asked, path.classSubjectId, paths, action = {
+                        StopRow(stop, asked, path.classSubjectId, app, action = {
                             StopButton(StopAction.Add, stop.title, busy = model.changing == stop.key) { model.add(path, stop) }
                         })
                     }
