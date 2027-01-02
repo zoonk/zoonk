@@ -31,8 +31,7 @@ struct SpeechClips: Sendable {
   /// The session's token, which a personal clip needs; nil while nobody is signed in.
   let token: @MainActor @Sendable () -> String?
   /// Only ever on a learner's tap. A clip still `checking` may be replaced by a new voicing.
-  let clip:
-    @Sendable (_ line: SpokenLine, _ personal: Bool, _ token: String) async throws -> Clip
+  let clip: @Sendable (_ line: SpokenLine, _ personal: Bool, _ token: String) async throws -> Clip
 }
 
 @MainActor
