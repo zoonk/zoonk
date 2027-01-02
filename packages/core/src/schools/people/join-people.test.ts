@@ -1,12 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { tables } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { addAnswers } from "../_test-utils/add-answers";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { type Account, signInToSchool } from "../_test-utils/sign-in";
 import { type OneSchool, writeColumns } from "../_test-utils/term-marks";
 import { ready } from "../_test-utils/test-school";
+import { seeAbsences } from "../absences/list-absences";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { forgetOldRecords } from "../data/forget-old-records";
 import { takeRecords } from "../data/take-records";
+import { listChildren } from "../families/list-children";
 import { seeGrades } from "../marks/see-grades";
 import { saveNote, seeNotes } from "../notes/person-notes";
 import { seeStudentWork } from "../paths/see-student-work";
@@ -17,16 +23,29 @@ const AVA = ["Ava", "Moss"] as const;
 /** The same child, typed in twice. */
 const AVA_M = ["Ava M.", "Moss"] as const;
 const BEN = ["Ben", "Ito"] as const;
+const PHONE = "+15125550142";
 const WORDS = "Helped a friend read";
 
 describe("a student in two records", () => {
+  let mother: Account;
   let school: OneSchool;
 
   beforeEach(async () => {
     freezeClock(new Date("2026-10-01T15:00:00Z"));
+    mother = await userFixture();
 
     school = await makeOneSchool({
       classes: [{ grade: "6", name: "6A", students: [AVA, AVA_M, BEN], subjects: ["math"] }],
+      // Only the second record says who the mother is.
+      families: [
+        {
+          children: [{ maySee: true, name: AVA_M }],
+          email: mother.email,
+          name: ["Maya", "Moss"],
+          phone: PHONE,
+          relation: "mother",
+        },
+      ],
     });
   });
 
@@ -87,6 +106,13 @@ describe("a student in two records", () => {
     };
   };
 
+  const seeAsMother = async () => {
+    await signInToSchool(mother);
+    const children = await ready(askSchool(listChildren, {}));
+    await school.signIn();
+    return children.map(({ className, id }) => [id, className]);
+  };
+
   it("has everything of both on one page and one row, and each gets its own back", async () => {
     await writeOnBoth();
     const { otherId, personId } = both();
@@ -111,5 +137,52 @@ describe("a student in two records", () => {
     );
 
     await expect(readPage()).resolves.toStrictEqual({ done: 0, levels: [], notes: [] });
+  });
+
+  it("is still seen by an adult who was only on the second one", async () => {
+    const { otherId, personId } = both();
+
+    await expect(seeAsMother()).resolves.toStrictEqual([[otherId, "6A"]]);
+
+    await ready(changeSchool(joinPeople, both()));
+    freezeClock(new Date("2026-10-02T15:00:00Z"));
+
+    await expect(seeAsMother()).resolves.toStrictEqual([[personId, "6A"]]);
+
+    await ready(changeSchool(splitPeople, both()));
+
+    await expect(seeAsMother()).resolves.toStrictEqual([[otherId, "6A"]]);
+  });
+
+  it("is found, with whom to call, from an absence written on the second one", async () => {
+    const { otherId, personId } = both();
+
+    await school.within((db) =>
+      db
+        .insert(tables.absences)
+        .values({
+          day: new Date("2026-10-01"),
+          personId: otherId,
+          state: "alarm",
+          story: [{ at: new Date().toISOString(), personId: null, step: "away" }],
+        }),
+    );
+
+    await ready(changeSchool(joinPeople, both()));
+
+    await expect(
+      ready(askSchool(seeAbsences, { schoolId: school.schoolId })),
+    ).resolves.toMatchObject({
+      absences: [{ className: "6A", personId, phones: [{ number: PHONE }] }],
+    });
+  });
+
+  it("is forgotten in both long after they left", async () => {
+    await writeOnBoth();
+    await ready(changeSchool(joinPeople, both()));
+
+    await forgetOldRecords({ now: new Date("2040-01-15"), schoolId: school.schoolId });
+
+    await expect(school.within((db) => db.query.personNotes.findMany())).resolves.toStrictEqual([]);
   });
 });

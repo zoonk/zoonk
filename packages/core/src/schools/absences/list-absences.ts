@@ -12,6 +12,7 @@ import { showAddress } from "../imports/read-contacts";
 import { mayOpenSickNotes } from "../messages/may-answer";
 import { readAsks } from "../messages/message-asks";
 import { nameAnswerFile } from "../messages/message-files";
+import { toKeptId } from "../people/person-ids";
 import { findPlace } from "../places/find-place";
 import { type StoryStep, isSaid, readStory } from "./absence-story";
 import { WITH_PLACES, findPlaceOn } from "./find-place-on";
@@ -259,7 +260,8 @@ export const seeAbsences = defineSchoolRead({
       with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
 
-    const personIds = absences.map(({ personId }) => personId);
+    // Under a second record of theirs it's still the same child: whom to call, and whether they're here.
+    const personIds = absences.map(({ person }) => toKeptId(person));
 
     const mayCall = may("see", "contacts");
 
@@ -298,6 +300,7 @@ export const seeAbsences = defineSchoolRead({
       const story = stories.get(absence.id) ?? [];
       const away = story.findLast(({ step }) => step === "away");
       const place = findPlaceOn(person, absence.day);
+      const childId = toKeptId(person);
       const isToday = absence.day.getTime() === today.getTime();
 
       return {
@@ -314,13 +317,13 @@ export const seeAbsences = defineSchoolRead({
         firstName: getFirstName(person),
         gradeKey: place?.gradeKey ?? null,
         heard: listHeard({ day: toIsoDay(absence.day), nameOf, story }),
-        here: (isToday && hereToday.get(person.id)) || null,
+        here: (isToday && hereToday.get(childId)) || null,
         initials: getInitials(person),
         lastSeenAt: away?.lastSeenAt?.toISOString() ?? null,
         name: getFullName(person),
-        personId: person.id,
+        personId: childId,
         phones: guardians
-          .filter(({ child }) => (child.mergedIntoId ?? child.id) === person.id)
+          .filter(({ child }) => toKeptId(child) === childId)
           .flatMap(({ adult, relation }) => {
             const phones = adult.contacts.filter(({ channel }) => PHONES.has(channel));
 

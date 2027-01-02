@@ -9,6 +9,7 @@ import { type SchoolsDb } from "../access/in-schools";
 import { seal } from "../access/seal";
 import { ROWS_A_WRITE } from "../due/rows-a-write";
 import { toNameFields, toNumberFields } from "../people/person-fields";
+import { toKeptId } from "../people/person-ids";
 import { findLanguage } from "../people/read-language";
 import { type Filled } from "./import-content";
 import { type ListAdult, type ListStaff, type ListStudent } from "./list-contract";
@@ -213,11 +214,6 @@ export async function saveContacts({
 const OWNER = {
   columns: { familyName: true, givenName: true, id: true, mergedIntoId: true },
 } as const;
-
-/** The record they sign in with, when the school once had two of them. */
-function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "mergedIntoId">): string {
-  return mergedIntoId ?? id;
-}
 
 /** The adults of these children, by every record each child was joined with. */
 function findParents(db: SchoolsDb, childIds: readonly string[]) {

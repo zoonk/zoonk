@@ -1,5 +1,11 @@
 import "server-only";
+import { type SchoolPerson } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+
+/** Who somebody is now: the record that was kept, when this one was joined to it. */
+export function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "mergedIntoId">): string {
+  return mergedIntoId ?? id;
+}
 
 /**
  * Everyone this person turned out to be: their own id, and those joined to it since. What's about the person and no class

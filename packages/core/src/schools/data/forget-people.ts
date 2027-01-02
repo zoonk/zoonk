@@ -11,7 +11,7 @@ const ABOUT_THEM = ["asks", "care", "contacts", "custody", "health", "learning",
 
 type Whose = { heldIds: readonly string[]; ids: readonly string[] };
 
-/** Everyone whose last class ended before a day, whichever of a joined person's rows it's on. */
+/** Everyone whose last class ended before a day, with each record that was joined to theirs. */
 async function findWhoLeft(
   db: SchoolsDb,
   { before, heldIds, schoolId }: { before: Date; heldIds: readonly string[]; schoolId: string },
@@ -19,7 +19,7 @@ async function findWhoLeft(
   const rows = (
     await db.execute<{ ids: string[] }>(sql`
     SELECT array_agg(DISTINCT person.id) AS ids FROM school_people AS person
-    JOIN enrollments ON enrollments.person_id = person.id
+    JOIN enrollments ON enrollments.person_id = COALESCE(person.merged_into_id, person.id)
     JOIN school_classes ON school_classes.id = enrollments.class_id
     JOIN school_years ON school_years.id = school_classes.year_id
     WHERE person.school_id = ${schoolId}::uuid
