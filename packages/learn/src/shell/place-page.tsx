@@ -14,7 +14,7 @@ import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
 /** No `className`: `Page` decides the room between a title and each block under it, the same on every page. */
-type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "measure">;
+type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "fills" | "measure">;
 
 /**
  * How a page stands beside a list (`ListDetailSplit`): `first` is what the list opened, whose way back is the list

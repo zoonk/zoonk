@@ -1,4 +1,3 @@
-import "server-only";
 import { type ContractProduct, type OrganizationContract, db, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";

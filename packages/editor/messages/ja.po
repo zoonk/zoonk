@@ -182,33 +182,6 @@ msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr "レッスンを更新しました"
 
-#. In place of “Take it out”, once somebody took every other practice out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "Y9hYvG"
-msgid "The last practice stays."
-msgstr "最後の練習は外せません。"
-
-#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "NYAzCQ"
-msgid "The lesson needs this one."
-msgstr "この画面はレッスンに必要です。"
-
-#. Brings back a screen somebody took out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "AimrTE"
-msgid "Put it back"
-msgstr "元に戻す"
-
-#. [screen] Takes a screen out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-#: src/page-lesson/screen-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-msgctxt "takeScreenOut"
-msgid "Take it out"
-msgstr "外す"
-
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"
 msgid "Screen {number}: {words}"
@@ -328,6 +301,33 @@ msgstr "左にスクロールする"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "右にスクロールする"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "最後の練習は外せません。"
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "この画面はレッスンに必要です。"
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "元に戻す"
+
+#. [screen] Takes a screen out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "takeScreenOut"
+msgid "Take it out"
+msgstr "外す"
 
 #. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
 #: src/drawn-lesson/number-left.tsx

@@ -256,6 +256,7 @@ msgstr "Um wen geht es?"
 #: src/app/[lang]/(app)/messages/page.tsx
 #: src/app/[lang]/(app)/messages/sent/[deliveryId]/page.tsx
 #: src/components/app/school-navigation.tsx
+#: src/components/messages/message-pending.tsx
 #: src/components/person/family-part.tsx
 #: src/components/roles/use-area-names.ts
 msgctxt "hMzcSq"
@@ -5325,7 +5326,6 @@ msgid "We couldn’t log {name} out. Try again."
 msgstr "{name} konnte nicht abgemeldet werden. Bitte noch einmal versuchen."
 
 #: src/components/enter/adult-here.tsx
-#: src/components/family/account-here.tsx
 msgctxt "Kvj7BS"
 msgid "Stay logged in"
 msgstr "Angemeldet bleiben"

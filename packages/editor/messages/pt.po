@@ -182,33 +182,6 @@ msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr "A aula foi atualizada"
 
-#. In place of “Take it out”, once somebody took every other practice out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "Y9hYvG"
-msgid "The last practice stays."
-msgstr "A última prática fica."
-
-#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "NYAzCQ"
-msgid "The lesson needs this one."
-msgstr "A aula precisa desta tela."
-
-#. Brings back a screen somebody took out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "AimrTE"
-msgid "Put it back"
-msgstr "Colocar de volta"
-
-#. [screen] Takes a screen out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-#: src/page-lesson/screen-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-msgctxt "takeScreenOut"
-msgid "Take it out"
-msgstr "Tirar"
-
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"
 msgid "Screen {number}: {words}"
@@ -328,6 +301,33 @@ msgstr "Rolar para a esquerda"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Rolar para a direita"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "A última prática fica."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "A aula precisa desta tela."
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "Colocar de volta"
+
+#. [screen] Takes a screen out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "takeScreenOut"
+msgid "Take it out"
+msgstr "Tirar"
 
 #. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
 #: src/drawn-lesson/number-left.tsx
