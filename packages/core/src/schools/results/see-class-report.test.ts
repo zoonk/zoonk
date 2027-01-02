@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addAnswers } from "../_test-utils/add-answers";
 import { makeOneSchool } from "../_test-utils/one-school";
@@ -9,10 +10,11 @@ import { setSettings } from "../_test-utils/set-settings";
 import { signInToSchool } from "../_test-utils/sign-in";
 import { loadTestCurriculum } from "../_test-utils/test-curriculum";
 import { ready } from "../_test-utils/test-school";
-import { askSchool } from "../access/run-school-capability";
+import { askSchool, changeSchool } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { changeSharedLibrary } from "../access/shared-library";
 import { listGradeItems } from "../library/shared-items";
+import { joinPeople } from "../people/join-people";
 import { type SeededName } from "../seed/seeded-ids";
 import { takeClassReport } from "./export-class-report";
 import { takeSchoolReport } from "./export-results";
@@ -43,6 +45,7 @@ describe("one term of a class", () => {
     answers: string,
     startsAt: Date,
     subject: "math" | "science" = "math",
+    about = skillId,
   ) =>
     school.within(async (db) => {
       const { assignmentId } = await addAnswers(db, {
@@ -50,7 +53,7 @@ describe("one term of a class", () => {
         answers,
         enrollmentId: school.enrollmentId(name),
         personId: school.personId(name),
-        skillId,
+        skillId: about,
         startsAt,
       });
 
@@ -146,6 +149,23 @@ describe("one term of a class", () => {
     const seen = await ready(askSchool(seeReportSkill, { ...asked, skillId }));
 
     expect(seen?.students.map(({ name }) => name.short)).toStrictEqual(["Ana"]);
+  });
+
+  it("keeps what only somebody's other record answered, once the office joined the two", async () => {
+    const { id, name } = await skillFixture();
+    await answer(CY, "RRRR", SECOND_TERM, "math", id);
+
+    await ready(
+      changeSchool(joinPeople, { otherId: school.personId(CY), personId: school.personId(BO) }),
+    );
+
+    // The other record's last day in the class still counts.
+    vi.setSystemTime(new Date(NOW.getTime() + MS_PER_DAY));
+
+    await expect(report()).resolves.toMatchObject({
+      skills: expect.arrayContaining([expect.objectContaining({ knows: 1, name })]),
+      students: 2,
+    });
   });
 
   it("leaves out words of a language somebody went over, and says no subject for paths in two", async () => {
