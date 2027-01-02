@@ -18,13 +18,17 @@ export type ConfirmedReading = {
   choiceGroups: NonNullable<ExamStructure["choiceGroups"]>;
   sourceHash: string | null;
   subjects: StoredSubject[];
-  /** What each written task asks about. Absent from a reading an older run had already loaded. */
-  taskSubjects?: string[][];
+  /** What each written task asks about, by its claim's id. Absent from a reading an older run had already loaded. */
+  taskSubjects?: Record<string, string[]>;
 };
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
 type Document = ExtractionDocument & { contentHash: string };
+
+function toTaskSubjectsId({ index, taskIndex }: { index: number; taskIndex: number }): string {
+  return `mock.sections.${index}.tasks.${taskIndex}.subjects`;
+}
 
 export function toConfirmedReading({
   edition,
@@ -48,8 +52,12 @@ export function toConfirmedReading({
         weight,
       }),
     ),
-    taskSubjects: (structure.mock?.sections ?? []).flatMap((section) =>
-      (section.tasks ?? []).flatMap(({ subjects }) => (subjects ? [subjects] : [])),
+    taskSubjects: Object.fromEntries(
+      (structure.mock?.sections ?? []).flatMap((section, index) =>
+        (section.tasks ?? []).flatMap(({ subjects }, taskIndex) =>
+          subjects ? [[toTaskSubjectsId({ index, taskIndex }), subjects]] : [],
+        ),
+      ),
     ),
   };
 }
@@ -159,7 +167,7 @@ function choiceIds({ extraction, stored }: { extraction: Extraction; stored: Con
   });
 }
 
-/** A written task on the same subjects as a stored one, such as each candidate's own specialty. */
+/** A written task on the same subjects as the stored one in its place, such as each candidate's own specialty. */
 function taskIds({ extraction, stored }: { extraction: Extraction; stored: ConfirmedReading }) {
   return (extraction.mock?.sections ?? []).flatMap((section, index) =>
     section.tasks.flatMap((task, taskIndex) => {
@@ -168,9 +176,9 @@ function taskIds({ extraction, stored }: { extraction: Extraction; stored: Confi
         subjects: extraction.subjects,
       }).map(({ name }) => name);
 
-      return read.length > 0 && (stored.taskSubjects ?? []).some((other) => isSameList(other, read))
-        ? [`mock.sections.${index}.tasks.${taskIndex}.subjects`]
-        : [];
+      const id = toTaskSubjectsId({ index, taskIndex });
+
+      return read.length > 0 && isSameList(stored.taskSubjects?.[id], read) ? [id] : [];
     }),
   );
 }

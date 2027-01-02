@@ -1,6 +1,7 @@
 import { type BlueprintExtraction } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { describe, expect, it } from "vitest";
-import { type ConfirmedReading, listConfirmedIds } from "./blueprint-confirmed";
+import { type ConfirmedReading, listConfirmedIds, toConfirmedReading } from "./blueprint-confirmed";
+import { type ExamStructure } from "./blueprint-contract";
 
 type Subject = BlueprintExtraction["subjects"][number];
 
@@ -48,6 +49,16 @@ function documents(annexHash: string) {
   ];
 }
 
+function toTaskSubjects(tasks: string[][]) {
+  return toConfirmedReading({
+    edition: { sourceHash: null },
+    structure: {
+      mock: { sections: [{ tasks: tasks.map((subjects) => ({ subjects })) }] },
+      subjects: [],
+    } as unknown as ExamStructure,
+  }).taskSubjects;
+}
+
 describe(listConfirmedIds, () => {
   it("settles what the stored reading of the same documents holds, and only that", () => {
     expect(
@@ -93,21 +104,23 @@ describe(listConfirmedIds, () => {
     ).toStrictEqual(new Set());
   });
 
-  it("settles a written task read on the stored one's subjects, never on others", () => {
-    const essay = { ...confirmed, taskSubjects: [["Química", "Premedicina"]] };
+  it("settles a written task only on the subjects stored for that task, never another's", () => {
+    const stored = { ...confirmed, taskSubjects: toTaskSubjects([["Química"], ["Premedicina"]]) };
 
-    const read = (subjects: string[]) =>
-      listConfirmedIds({
-        confirmed: essay,
-        documents: documents("annex-hash"),
-        extraction: {
-          ...extraction,
-          mock: { sections: [{ tasks: [{ subjects }] }] },
-        } as unknown as BlueprintExtraction,
-      });
+    const read = (tasks: string[][]) =>
+      [
+        ...listConfirmedIds({
+          confirmed: stored,
+          documents: documents("annex-hash"),
+          extraction: {
+            ...extraction,
+            mock: { sections: [{ tasks: tasks.map((subjects) => ({ subjects })) }] },
+          } as unknown as BlueprintExtraction,
+        }),
+      ].filter((id) => id.startsWith("mock."));
 
-    expect(read([GROUP])).toContain("mock.sections.0.tasks.0.subjects");
-    expect(read(["Química"])).not.toContain("mock.sections.0.tasks.0.subjects");
+    expect(read([["Química"], [GROUP]])).toStrictEqual(["mock.sections.0.tasks.0.subjects"]);
+    expect(read([["Premedicina"], ["Química"]])).toStrictEqual([]);
   });
 
   it("checks again a module now read as compulsory, as a choice of one, or quoted from nowhere", () => {
