@@ -2,12 +2,9 @@ import { reportRequestError } from "@zoonk/utils/sentry";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    const [{ startSentryLater }, { registerServerSinks }] = await Promise.all([
-      import("@zoonk/core/analytics/start-sentry-later"),
-      import("@zoonk/core/server-sinks"),
-    ]);
+    await import("../sentry.server.config");
 
-    startSentryLater(() => import("../sentry.server.config"));
+    const { registerServerSinks } = await import("@zoonk/core/server-sinks");
 
     // Better Auth serves sign-ins, sign-ups and Stripe's webhooks here as well as in the API.
     registerServerSinks();
