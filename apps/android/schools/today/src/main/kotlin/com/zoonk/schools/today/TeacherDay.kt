@@ -26,7 +26,6 @@ import com.zoonk.android.ui.format.labelCased
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.ListTodayOutputMeetingsInner
-import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
 import com.zoonk.schools.api.models.UntakenRoll
 import com.zoonk.schools.data.RollOnPhone
 import com.zoonk.schools.data.Waiting
@@ -44,7 +43,6 @@ import com.zoonk.schools.ui.RoadStop
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.SchoolCover
 import com.zoonk.schools.ui.SchoolCrest
-import com.zoonk.schools.ui.ShownSchool
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.WaitingCards
 import com.zoonk.schools.ui.WaitingList
@@ -56,11 +54,10 @@ import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showNearDay
 import com.zoonk.schools.ui.showPastDay
+import com.zoonk.schools.ui.shown
 import kotlinx.datetime.toJavaLocalDate
 import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
-
-private val ListTodayOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)
 
 /** A teacher's day in every school they work at: the class on now, the rest, and what waits for them. */
 @Composable

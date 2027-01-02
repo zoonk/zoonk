@@ -15,7 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,9 +45,9 @@ import com.zoonk.android.ui.scaffold.ResourceContent
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListClassesOutput
+import com.zoonk.schools.api.models.ListTodayOutput
 import com.zoonk.schools.api.models.SchoolAreaAction
 import com.zoonk.schools.api.models.SeeSchoolDayOutput
-import com.zoonk.schools.api.models.SeeSchoolDayOutputClassesInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
@@ -71,13 +70,15 @@ import com.zoonk.schools.ui.rememberNow
 import com.zoonk.schools.ui.rememberOpenSchoolPage
 import com.zoonk.schools.ui.showClockTime
 import com.zoonk.schools.ui.showNearDay
+import com.zoonk.schools.ui.shown
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import com.zoonk.android.R as ZoonkR
 
-/** A teacher's classes in one list, or a school's by grade, at the school the menu shows. */
+/** The classes a teacher teaches, in every school of theirs, then the rest of the school's by grade. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClassesScreen(
@@ -92,21 +93,11 @@ fun ClassesScreen(
     val state by list.collectShown()
     val isRefreshing by list.isRefreshing.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val refresh: () -> Unit = { listOfNotNull(list, day).forEach { scope.launch { it.refresh() } } }
+    val refresh: () -> Unit = { listOfNotNull(list, app.today.teacher, day).forEach { scope.launch { it.refresh() } } }
 
-    var opened by rememberSaveable(school.id) { mutableStateOf(false) }
     val body: @Composable (PaddingValues) -> Unit = { padding ->
         PullToRefreshBox(isRefreshing && state is LoadState.Loaded, refresh, Modifier.padding(padding).fillMaxSize()) {
-            ResourceContent(state, onRetry = refresh) { list ->
-                val only = list.classes.singleOrNull()
-                if (root && only != null && !opened) {
-                    LaunchedEffect(only.id) {
-                        opened = true
-                        navigator.open(ClassPage(only.id, only.name))
-                    }
-                }
-                Classes(list, day, app, onOpen = navigator::open)
-            }
+            ResourceContent(state, onRetry = refresh) { Classes(it, day, app, onOpen = navigator::open) }
         }
     }
     if (root) TabRootScaffold { body(it) } else PageScaffold(onBack = { navigator.back() }) { body(it) }
@@ -125,35 +116,26 @@ private fun Classes(
             ?.areas
             ?.get("classes") == SchoolAreaAction.CHANGE
     val locale = currentLocale()
-    val yours = stringResource(R.string.school_classes_yours)
     val nobody = stringResource(R.string.school_classes_nobody)
-    val groups = remember(list, locale, yours, nobody) { list.toGroups(locale.language, yours, nobody) }
-    val now by rememberNow()
+    val grades = remember(list, locale, nobody) { list.toGroups(locale.language, nobody) }
     val day =
-        if (list.classes.any { one -> one.subjects.any { it.isMine } }) {
-            app.today.teacher
-                .collectShown()
-                .value.value
-        } else {
-            null
-        }
-    val schedule = remember(day) { day?.meetings.orEmpty().groupBy { it.classId } }
-    val taught = remember(day) { day?.classes.orEmpty().associateBy { it.classId } }
-    val grades = groups.filterNot { it.isMine }
+        app.today.teacher
+            .collectShown()
+            .value.value
+    val own = remember(list, day) { listOwnClasses(list, day) }
     val attendance = if (grades.isEmpty()) null else schoolDay?.collectShown()?.value?.value
     // On a day without classes the circles say nothing.
     val hereToday = attendance?.takeIf { it.day == it.today }?.classes.orEmpty()
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
-    val grade = (grades.find { it.name == picked } ?: grades.firstOrNull()).takeIf { grades.sumOf { it.rows.size } > EASY_TO_SEE }
+    val now by rememberNow()
     PageColumn(gap = 28.dp) {
         PageTitleRow(stringResource(R.string.school_place_classes)) {
-            if (add && list.classes.isNotEmpty()) {
+            if (add && own.size + grades.size > 0) {
                 OutlinedIconButton({ web("classes/new") }) {
                     Icon(painterResource(ZoonkR.drawable.ic_add), stringResource(R.string.school_class_new))
                 }
             }
         }
-        if (list.classes.isEmpty()) {
+        if (own.isEmpty() && grades.isEmpty()) {
             if (add) {
                 SchoolCover(stringResource(R.string.school_classes_first), PictureKind.School) {
                     CoverButton(stringResource(R.string.school_class_new), inBrowser = true) { web("classes/new") }
@@ -162,51 +144,100 @@ private fun Classes(
                 SchoolCover(stringResource(R.string.school_classes_none), PictureKind.Nothing, ground = CoverGround.Calm)
             }
         }
-        groups.filter { it.isMine || grade == null || it == grade }.forEach { group ->
-            if (group == grade) GradePicker(grades, grade) { picked = it }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                group.name?.let { SectionHeader(it) }
-                Doors {
-                    for (row in group.rows) {
-                        val meetings = schedule[row.classId].orEmpty()
-                        val on =
-                            meetings.firstOrNull { meeting ->
-                                val start = meeting.start
-                                val end = meeting.end
-                                start != null && end != null && start <= now && now < end
-                            }
-                        val next = meetings.find { it.day == row.next?.day && it.starts == row.next.starts }
-                        val own = taught[row.classId]
-                        val topic =
-                            next?.plans?.firstOrNull()?.title ?: own
-                                ?.subjects
-                                ?.firstOrNull()
-                                ?.topic
-                                ?.title
-                        val subject =
-                            own
-                                ?.subjects
-                                ?.firstOrNull()
-                                ?.takeIf { own.next != null || own.subjects.size == 1 }
-                                ?.subjectName
-                                ?.readName(locale.language, list.languages)
-                        ListedClass(
-                            row,
-                            list.today?.toJavaLocalDate(),
-                            row.teachers ?: topic ?: subject,
-                            on != null,
-                            hereToday.find { it.id == row.classId }.takeUnless { group.isMine },
-                            now,
-                        ) { onOpen(ClassPage(row.classId, row.name)) }
-                    }
-                }
-            }
+        if (own.isNotEmpty()) OwnClasses(own, day, list, now, onOpen)
+        OtherClasses(grades, isUnderOwn = own.isNotEmpty()) { row ->
+            val here = hereToday.find { it.id == row.classId }
+            ClassCard(
+                row.name,
+                row.teachers,
+                line =
+                    here?.came?.let { stringResource(R.string.school_look_here, it.here, it.of) }
+                        ?: row.teachers?.takeIf { isClassNameCut(row.name) },
+                state = here?.circleAt(now) ?: CircleState.Plain,
+            ) { onOpen(ClassPage(row.classId, row.name)) }
         }
     }
 }
 
+/** Each with what it's about next and when. */
+@Composable
+private fun OwnClasses(
+    own: List<ClassRow>,
+    day: ListTodayOutput?,
+    list: ListClassesOutput,
+    now: Instant,
+    onOpen: (ClassPage) -> Unit,
+) {
+    val locale = currentLocale()
+    val schools = remember(day) { day?.schools.orEmpty().associateBy { it.id } }
+    val meetings = remember(day) { day?.meetings.orEmpty().groupBy { it.classId } }
+    val taught = remember(day) { day?.classes.orEmpty().associateBy { it.classId } }
+    Doors {
+        for (row in own) {
+            val school = schools[row.schoolId]
+            val today = school?.let { now.atZone(ZoneId.of(it.timeZone)).toLocalDate() } ?: list.today?.toJavaLocalDate()
+            val theirs = meetings[row.classId].orEmpty()
+            val isOn =
+                theirs.any { meeting ->
+                    val start = meeting.start
+                    val end = meeting.end
+                    start != null && end != null && start <= now && now < end
+                }
+            val subjects = taught[row.classId]?.subjects.orEmpty()
+            val next = subjects.firstOrNull()
+            val topic =
+                theirs
+                    .find { it.day.toJavaLocalDate() == row.day && it.starts == row.starts }
+                    ?.plans
+                    ?.firstOrNull()
+                    ?.title ?: next?.topic?.title
+            // What they give there next, or the one thing they give there.
+            val subject = next?.takeIf { row.day != null || subjects.size == 1 }?.subjectName
+            ClassCard(
+                row.name,
+                topic ?: subject?.readName(locale.language, theirs.firstOrNull()?.languages ?: list.languages),
+                line = if (isOn) stringResource(R.string.school_today_now) else row.showNext(today),
+                state = if (isOn) CircleState.Now else CircleState.Plain,
+                crest = school?.takeIf { schools.size > 1 }?.shown,
+            ) { onOpen(ClassPage(row.classId, row.name)) }
+        }
+    }
+}
+
+@Composable
+private fun ClassRow.showNext(today: LocalDate?): String? {
+    if (day == null || starts == null || today == null) return null
+    if (day == today) return showClockTime(starts)
+    return "${showNearDay(day, today)} ${showClockTime(starts)}".labelCased(currentLocale())
+}
+
 /** As many as somebody finds one in at a glance. With more, the grades narrow them. */
 private const val EASY_TO_SEE = 20
+
+/** The rest of a school's, by grade, with who has each. */
+@Composable
+private fun OtherClasses(
+    grades: List<ClassGroup>,
+    isUnderOwn: Boolean,
+    card: @Composable (ClassRow) -> Unit,
+) {
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val isLong = grades.sumOf { it.rows.size } > EASY_TO_SEE
+    val current = grades.find { it.name == picked } ?: grades.firstOrNull()
+    val others = stringResource(R.string.school_classes_others)
+    if (isLong && current != null) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (isUnderOwn) SectionHeader(others)
+            GradePicker(grades, current) { picked = it }
+        }
+    }
+    for (grade in if (isLong) listOfNotNull(current) else grades) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            (grade.name ?: others.takeIf { isUnderOwn && !isLong })?.let { SectionHeader(it) }
+            Doors { for (row in grade.rows) card(row) }
+        }
+    }
+}
 
 @Composable
 private fun GradePicker(
@@ -233,48 +264,4 @@ private fun GradePicker(
             )
         }
     }
-}
-
-@Composable
-private fun ListedClass(
-    row: ClassRow,
-    today: LocalDate?,
-    about: String?,
-    on: Boolean,
-    /** Today's attendance, for whoever sees it. */
-    attendance: SeeSchoolDayOutputClassesInner?,
-    now: Instant,
-    onOpen: () -> Unit,
-) {
-    val next =
-        when {
-            on -> {
-                stringResource(R.string.school_today_now)
-            }
-
-            row.next == null || today == null -> {
-                null
-            }
-
-            row.next.day.toJavaLocalDate() == today -> {
-                showClockTime(row.next.starts)
-            }
-
-            else -> {
-                stringResource(
-                    R.string.school_classes_next,
-                    showNearDay(row.next.day.toJavaLocalDate(), today),
-                    showClockTime(row.next.starts),
-                ).labelCased(currentLocale())
-            }
-        }
-    ClassCard(
-        row.name,
-        about,
-        line =
-            attendance?.came?.let { stringResource(R.string.school_look_here, it.here, it.of) }
-                ?: next ?: row.teachers?.takeIf { isClassNameCut(row.name) },
-        state = if (on) CircleState.Now else attendance?.circleAt(now) ?: CircleState.Plain,
-        onOpen = onOpen,
-    )
 }

@@ -20,6 +20,7 @@ import com.zoonk.android.ui.components.WHOLE_HEADLINE
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.ListTalksOutputInner
+import com.zoonk.schools.api.models.ListTodayOutputSchoolsInner
 import com.zoonk.schools.api.models.WhoAmIOutputSchoolsInner
 import com.zoonk.android.R as ZoonkR
 
@@ -105,3 +106,5 @@ private fun Who(
 }
 
 val WhoAmIOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)
+
+val ListTodayOutputSchoolsInner.shown get() = ShownSchool(name, color, crestUrl)

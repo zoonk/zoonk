@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Over the classes someone teaches, when they also see their school's others. -->
-    <string name="school_classes_yours">Your classes</string>
+    <!-- Over a school's classes that somebody doesn't teach, under their own. -->
+    <string name="school_classes_others">The others</string>
     <string name="school_classes_none">You don’t have a class yet</string>
     <plurals name="school_classes_students">
         <item quantity="one">%d student</item>
@@ -9,8 +9,6 @@
     </plurals>
     <!-- A subject that has no teacher. -->
     <string name="school_classes_nobody">No teacher yet</string>
-    <!-- [date-and-time] A day and the time a class starts, such as Thursday at 9:00. -->
-    <string name="school_classes_next">%1$s at %2$s</string>
     <string name="school_class_subjects">Subjects</string>
     <!-- [button] A teacher gives a class something to do. -->
     <string name="school_class_give">Give work</string>
