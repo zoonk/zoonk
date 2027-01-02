@@ -175,7 +175,7 @@ private struct GoalStartFlow: View {
         }
         .onChange(of: opensSavedMaterial, initial: true) { _, opens in
           if opens, saved == nil {
-            saved = onboarding.startMaterial()
+            saved = onboarding.startMaterial(for: learner.summary.value?.identity.userID)
           }
         }
         .loads(saved.map { opensSavedMaterial ? [$0.read] : [] } ?? [], refreshable: false)

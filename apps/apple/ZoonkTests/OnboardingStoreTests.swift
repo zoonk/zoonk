@@ -497,11 +497,7 @@ final class OnboardingStoreTests: XCTestCase {
 
   /// iCloud Keychain brings the new sign-in, and the account is the same, so Start stays open.
   func testStartStaysAfterTheLearnerSignsInAgainOnAnotherDevice() async throws {
-    let credentials = InMemorySessionCredentialStore(token: "first")
-    let session = SessionStore(
-      api: SwitchingAccountAPI(), credentialStore: credentials,
-      googleAuthentication: GoogleAuthenticationClient())
-    await session.restore()
+    let (session, credentials) = await signedInOnTwoDevices()
     let server = DraftServer(Self.draft(prompt: "test", goalsLeft: 2))
     let dependencies = AppDependencies(
       clients: .test(server), session: session, imageLoader: .gray, subscriptionStore: .live(),
@@ -652,6 +648,39 @@ final class OnboardingStoreTests: XCTestCase {
     XCTAssertEqual(store.clockOffset(run: "run", measured: 2), 2)
     XCTAssertEqual(store.clockOffset(run: "run", measured: 8), 2)
     XCTAssertEqual(store.clockOffset(run: "other", measured: 8), 8)
+  }
+
+  func testABoxKeptThroughANewSignInNeverOverwritesWhatTheOtherDeviceSaved() async throws {
+    let (session, credentials) = await signedInOnTwoDevices()
+    let store = makeStore(
+      transport: DraftServer(Self.draft(prompt: "test", goalsLeft: 2)), session: session)
+    let draft = store.startMaterial()
+    await draft.read.load()
+    await draft.save([Self.sourceID]).value
+    let composer = MaterialComposer()
+    composer.restore(draft)
+
+    try credentials.save("second")
+    await session.reconcileSynchronizedCredential()
+    let otherDevice = store.startMaterial()
+    await otherDevice.read.load()
+    await otherDevice.save([Self.otherSourceID]).value
+    composer.items = []
+    try await waitForTestCondition { draft.failed }
+
+    let reopened = store.startMaterial()
+    await reopened.read.load()
+    XCTAssertEqual(reopened.read.value?.sources.map(\.id), [Self.otherSourceID])
+  }
+
+  /// Saving another token is iCloud Keychain bringing the other device's sign-in.
+  private func signedInOnTwoDevices() async -> (SessionStore, InMemorySessionCredentialStore) {
+    let credentials = InMemorySessionCredentialStore(token: "first")
+    let session = SessionStore(
+      api: SwitchingAccountAPI(), credentialStore: credentials,
+      googleAuthentication: GoogleAuthenticationClient())
+    await session.restore()
+    return (session, credentials)
   }
 
   private func makeStore(

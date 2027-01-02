@@ -15,15 +15,18 @@ final class StartMaterialDraft {
 
   private let owner: AuthenticatedSession?
   private let learnerID: String?
+  /// What this visit last read or saved. A new session drops the read, whose next one may hold
+  /// another device's change.
+  private var confirmed: StartMaterial?
   private let cache: AppCache
   private let api: OnboardingAPI
   private let saves: QueuedSaves<StartMaterial>
 
-  init(cache: AppCache, api: OnboardingAPI) {
+  init(cache: AppCache, api: OnboardingAPI, learnerID: String?) {
     self.api = api
     self.cache = cache
     owner = cache.session.authenticatedSession
-    learnerID = cache.session.account?.user.id
+    self.learnerID = cache.session.account?.user.id ?? learnerID
     let read: Resource<StartMaterial> = cache.resource(audience: .signedIn) { session in
       guard let session else { return nil }
       return try await api.startMaterial(token: session.bearerToken)
@@ -32,14 +35,21 @@ final class StartMaterialDraft {
     saves = QueuedSaves(read, cache: cache)
   }
 
+  func restored() -> StartMaterial? {
+    confirmed = read.value
+    return confirmed
+  }
+
   @discardableResult
   func save(_ sourceIDs: [String]) -> Task<Void, Never> {
     Task {
       guard isCurrent else { return }
-      let result = await saves.save({ $0 }, invalidating: []) { [api, read] session in
-        guard let current = read.value else { throw APIError.unavailable }
-        return try await api.saveStartMaterial(
+      let result = await saves.save({ $0 }, invalidating: []) { [self] session in
+        guard let current = confirmed ?? read.value else { throw APIError.unavailable }
+        let saved = try await api.saveStartMaterial(
           sourceIDs: sourceIDs, revision: current.revision, token: session.bearerToken)
+        confirmed = saved
+        return saved
       } confirm: { _, saved in
         saved
       }
