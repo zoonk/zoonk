@@ -417,6 +417,25 @@ describe("a town's results", () => {
     ).resolves.toStrictEqual([{ capability: "exportTownResults" }]);
   });
 
+  it("keeps a month with nothing done in one square's table, where other grades did the subject", async () => {
+    const [cedar = "", birch = ""] = town.ids;
+    const use = { about: "use" as const, asked: 0, enrolled: 10, right: 0 };
+
+    await writeTallies(cedar, [
+      { ...use, done: 20, month: LAST_MONTH, students: 10 },
+      { ...use, done: 0, month: THIS_MONTH, students: 0 },
+    ]);
+
+    await writeTallies(birch, [{ ...use, done: 5, gradeKey: "7", month: THIS_MONTH, students: 5 }]);
+
+    const taken = await ready(takeTownResults({ ...everyDay(), language: "en", square: MATH }));
+
+    expect(taken.use.map(({ month, share }) => [month.slice(0, 7), share])).toStrictEqual([
+      ["2026-09", 1],
+      ["2026-10", 0],
+    ]);
+  });
+
   it("asks for the second step before the table leaves", async () => {
     await signInToSchool(office);
 

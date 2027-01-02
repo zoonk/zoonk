@@ -128,7 +128,8 @@ export const listTownRows = defineSchoolList({
       !square || (square.gradeKey === gradeKey && square.subjectKey === subjectKey);
 
     const used = await readTownUse(reading, asked.schoolId);
-    const use = keepUsedMonths(used.rows.filter((row) => isAsked(row)));
+    // A month nobody did anything in a square still says so, where others did that subject.
+    const use = keepUsedMonths(used.rows).filter((row) => isAsked(row));
     const names = nameTown({ inside, squares: [...read.counted, ...use], town });
 
     const placeOf = toPlaceOf(names);
