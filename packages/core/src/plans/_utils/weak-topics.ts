@@ -1,9 +1,7 @@
+import { MAX_WEAK_TOPICS } from "@zoonk/ai/tasks/goals/understood-goal";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { isSameNameWord, toNameWords } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
-
-/** Each one costs a model call to place, so a long list keeps the ones said first. */
-const MAX_WEAK_TOPICS = 3;
 
 /** What of their exam the learner said is hard for them, in their words (`details.weakTopics`). */
 export function readWeakTopics(details: unknown): string[] {

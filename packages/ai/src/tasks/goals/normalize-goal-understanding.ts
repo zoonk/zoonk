@@ -5,6 +5,7 @@ import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { LANGUAGE_CODE_PATTERN, toCanonicalLanguage } from "@zoonk/utils/languages";
 import {
   type GoalUnderstanding,
+  MAX_WEAK_TOPICS,
   type RawGoalUnderstanding,
   type RawUnderstoodGoal,
   type UnderstoodGoal,
@@ -163,7 +164,10 @@ function cleanExamFields({
     examTarget: publicExam ? (goal.examTarget ?? undefined) : undefined,
     examYear: exam ? cleanYear(goal.examYear) : undefined,
     weakTopics: exam
-      ? cleanTexts(goal.weakTopics.map((topic) => cleanHeading(topic) ?? ""))
+      ? cleanTexts(goal.weakTopics.map((topic) => cleanHeading(topic) ?? ""))?.slice(
+          0,
+          MAX_WEAK_TOPICS,
+        )
       : undefined,
   };
 }

@@ -6,6 +6,9 @@ export type UnderstoodGoalKind = "exam" | "language" | "learn";
 /** `conversational` is a language goal's only: past greetings and set phrases, before B1. */
 type UnderstoodOwnLevel = "advanced" | "basic" | "conversational" | "intermediate" | "none";
 
+/** Each one costs a model call to place in the plan, so the card shows only what the plan will use. */
+export const MAX_WEAK_TOPICS = 5;
+
 /** A learn goal asks for a whole subject (`field`) or one bounded thing inside one (`bounded`). */
 type UnderstoodBreadth = "field" | "bounded";
 

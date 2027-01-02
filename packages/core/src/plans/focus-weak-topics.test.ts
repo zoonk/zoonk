@@ -27,8 +27,16 @@ const NOW = new Date("2020-09-28T12:00:00Z");
 
 const READING = "Reading and Writing";
 const MATH = "Math";
+const ESSAY = "Essay";
 
-type CourseSkill = { area: string; lessons: number; name: string; planned?: false };
+type CourseSkill = {
+  area: string;
+  lessons: number;
+  name: string;
+  planned?: false;
+  title?: string;
+  written?: true;
+};
 
 const SKILLS: CourseSkill[] = [
   { area: READING, lessons: 4, name: "Find central ideas" },
@@ -36,7 +44,14 @@ const SKILLS: CourseSkill[] = [
   { area: MATH, lessons: 4, name: "Work with percentages" },
   { area: MATH, lessons: 4, name: "Interpret scatterplots" },
   { area: MATH, lessons: 4, name: "Linear equations in 2 variables" },
-  { area: MATH, lessons: 2, name: "Calculate slope", planned: false },
+  { area: ESSAY, lessons: 4, name: "Argue a position", written: true },
+  {
+    area: MATH,
+    lessons: 2,
+    name: "Graph lines",
+    planned: false,
+    title: "Slope as a rate of change",
+  },
 ];
 
 /** One course that teaches every skill, with a topic its exam's plan leaves out. */
@@ -56,7 +71,7 @@ async function examCourse() {
         Array.from({ length: spec.lessons }, async (_, index) => {
           const lesson = await libraryLessonFixture({
             homeChapterId: chapter.id,
-            title: `${spec.area} lesson ${position}.${index}`,
+            title: `${spec.title ?? spec.area} ${position}.${index}`,
           });
 
           await Promise.all([
@@ -73,11 +88,12 @@ async function examCourse() {
   const graph = {
     skills: taught
       .filter((skill) => skill.planned !== false)
-      .map(({ area, lessons, name, skillId }) => ({
+      .map(({ area, lessons, name, skillId, written }) => ({
         area,
         courseIds: [course.id],
         lessons,
         name,
+        outcome: written,
         round: 0,
         skillId,
         weight: null,
@@ -106,18 +122,18 @@ async function plannedExam({
   });
 
   await createGoalPath({ goalId: goal.id, graph });
-  return { goalId: goal.id, idOf, planId: plan.id };
+  return { goalId: goal.id, graph, idOf, planId: plan.id };
 }
 
 /** Where the model finds a topic in the plan. */
-function focusOn(skillId: string) {
+function focusOn(skillId: string, area = MATH) {
   return taskResult({
     leftOut: [],
     operations: [
       {
-        areas: [MATH],
+        areas: [area],
         kind: "focusAreas" as const,
-        parts: [{ area: MATH, name: "the topic", skillIds: [skillId] }],
+        parts: [{ area, name: "the topic", skillIds: [skillId] }],
       },
     ],
     summary: "",
@@ -154,10 +170,13 @@ describe("what a learner says is hard for them in their exam", () => {
   });
 
   it("opens the plan on each of them, and keeps the whole exam", async () => {
-    const { goalId, idOf, planId } = await plannedExam({ weakTopics: ["slopes", "percentages"] });
+    const { goalId, graph, idOf, planId } = await plannedExam({
+      weakTopics: ["slopes", "percentages"],
+    });
+
     const before = await readPlan(planId);
     const percentages = idOf("Work with percentages");
-    const slope = idOf("Calculate slope");
+    const slope = idOf("Graph lines");
 
     vi.mocked(interpretPlanEdit).mockImplementation(async ({ request }) =>
       focusOn(request.endsWith("slopes") ? idOf("Linear equations in 2 variables") : percentages),
@@ -167,9 +186,9 @@ describe("what a learner says is hard for them in their exam", () => {
 
     const after = await readPlan(planId);
 
-    expect(after.areas).toStrictEqual(new Set([READING, MATH]));
+    expect(after.areas).toStrictEqual(new Set([READING, MATH, ESSAY]));
 
-    // Only the course says slope by its name: the exam's plan had it inside linear equations.
+    // Only a lesson of the course says slope: the exam's plan had it inside linear equations.
     expect(new Set(after.topics)).toStrictEqual(new Set([...before.topics, slope]));
     expect(new Set(after.topics.slice(0, 2))).toStrictEqual(new Set([percentages, slope]));
 
@@ -182,6 +201,23 @@ describe("what a learner says is hard for them in their exam", () => {
     });
 
     await expect(listPlanSetupTasks(goalId)).resolves.not.toContain("focus");
+
+    // The exam's graph built again, as when two readings of its notice are joined.
+    await createGoalPath({ goalId, graph });
+
+    expect((await readPlan(planId)).topics).toContain(slope);
+  });
+
+  it("gives lessons on the written test to a learner who finds it hard", async () => {
+    const { goalId, idOf, planId } = await plannedExam({ weakTopics: ["the essay"] });
+    const essay = idOf("Argue a position");
+
+    expect((await readPlan(planId)).topics).not.toContain(essay);
+
+    vi.mocked(interpretPlanEdit).mockResolvedValue(focusOn(essay, ESSAY));
+    await runFocus(goalId);
+
+    expect((await readPlan(planId)).topics[0]).toBe(essay);
   });
 
   it("keeps the focus the learner already chose", async () => {

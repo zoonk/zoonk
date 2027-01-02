@@ -39,6 +39,11 @@ export async function listOwedWeakTopics(goalId: string): Promise<string[]> {
   return readWeakTopics(goal?.details);
 }
 
+function withLessonsOnWriting(context: PlanContext): PlanContext {
+  const skills = context.state.graph.skills.map((skill) => ({ ...skill, asked: true }));
+  return { ...context, state: { ...context.state, graph: { ...context.state.graph, skills } } };
+}
+
 /** Null when nothing in the plan teaches it. */
 export async function placeWeakTopic({
   goalId,
@@ -55,8 +60,11 @@ export async function placeWeakTopic({
 
   const request = `More time on what is hard for me: ${topic}`;
 
+  const headings = await loadSkillHeadings(context);
+
+  // A written test has no lessons until the learner asks for them, which naming it does.
   const { data } = await interpretPlanEdit({
-    ...toPlanEditInput({ context, headings: await loadSkillHeadings(context) }),
+    ...toPlanEditInput({ context: withLessonsOnWriting(context), headings }),
     kind: "focusAreas",
     request,
   });
@@ -127,23 +135,55 @@ async function findCourseSkills({
       },
       skillId: { notIn: state.graph.skills.map((skill) => skill.skillId) },
     },
-    with: { skill: { columns: { name: true } } },
+    with: { lesson: { columns: { title: true } }, skill: { columns: { name: true } } },
   });
 
-  const named = rows.filter((row) => namesTopic({ text: row.skill.name, topic }));
+  const bySkill = rows.filter((row) => namesTopic({ text: row.skill.name, topic }));
+  const byLesson = rows.filter((row) => namesTopic({ text: row.lesson.title, topic }));
   const beforeSkillId = wider[0]?.skillId ?? null;
 
-  return [...Map.groupBy(named, (row) => row.skillId)].map(([skillId, lessons]) => ({
+  // A lesson can teach two skills, and either one brings it.
+  const named = bySkill.length > 0 ? bySkill : uniqueBy(byLesson, (row) => row.lessonId);
+
+  return uniqueBy(named, (row) => row.skillId).map(({ skill, skillId }) => ({
     area,
     beforeSkillId,
     courseId,
-    lessons: Math.min(lessons.length, MAX_TOPIC_LESSONS),
-    name: lessons[0]?.skill.name ?? topic,
+    lessons: Math.min(rows.filter((row) => row.skillId === skillId).length, MAX_TOPIC_LESSONS),
+    name: skill.name,
     skillId,
   }));
 }
 
-type PlacedTopic = Omit<WeakTopicPlace, "topic"> & { added: AddedSkill[] };
+/** The written test's topics among these, which only get lessons once the learner asks for them. */
+function listWrittenSkills({
+  context,
+  place: { areas, parts },
+}: {
+  context: PlanContext;
+  place: WeakTopicPlace;
+}): AddedSkill[] {
+  const named = new Set(parts.flatMap((part) => part.skillIds));
+  const whole = new Set(areas.filter((area) => !parts.some((part) => part.area === area)));
+
+  return context.state.graph.skills.flatMap((skill) => {
+    const area = getSkillArea(skill);
+
+    return skill.outcome && !skill.asked && (whole.has(area) || named.has(skill.skillId))
+      ? [
+          {
+            area,
+            beforeSkillId: null,
+            lessons: skill.lessons,
+            name: skill.name,
+            skillId: skill.skillId,
+          },
+        ]
+      : [];
+  });
+}
+
+type PlacedTopic = WeakTopicPlace & { added: AddedSkill[] };
 
 /** What the course teaches on exactly that leads, instead of the wider skills the plan has it in. */
 async function toPlacedTopic({
@@ -153,22 +193,38 @@ async function toPlacedTopic({
   context: PlanContext;
   place: WeakTopicPlace;
 }): Promise<PlacedTopic> {
-  const { areas, parts, topic } = place;
-  const name = toPartName(topic);
-  const [main] = parts;
+  const [main] = place.parts;
 
-  const added =
+  const found =
     main && !isNamedInPlan({ context, place })
       ? await findCourseSkills({ area: main.area, context, place })
       : [];
 
-  return main && added.length > 0
+  return main && found.length > 0
     ? {
-        added,
+        added: found,
         areas: [main.area],
-        parts: [{ area: main.area, name, skillIds: added.map((skill) => skill.skillId) }],
+        parts: [{ ...main, skillIds: found.map((skill) => skill.skillId) }],
+        topic: place.topic,
       }
-    : { added, areas, parts: parts.map((part) => ({ ...part, name })) };
+    : { ...place, added: listWrittenSkills({ context, place }) };
+}
+
+/** What the learner gave less time or left out since stays so. */
+function keepOpenAreas({
+  context,
+  place,
+}: {
+  context: PlanContext;
+  place: WeakTopicPlace;
+}): WeakTopicPlace[] {
+  const { reducedAreas, skippedAreas } = context.state.settings;
+  const isOpen = (area: string) => !reducedAreas.includes(area) && !skippedAreas.includes(area);
+  const areas = place.areas.filter((area) => isOpen(area));
+
+  return areas.length > 0
+    ? [{ ...place, areas, parts: place.parts.filter((part) => isOpen(part.area)) }]
+    : [];
 }
 
 async function toFocusOperations({
@@ -178,25 +234,37 @@ async function toFocusOperations({
   context: PlanContext;
   places: readonly WeakTopicPlace[];
 }): Promise<PathOperation[]> {
-  const placed = await Promise.all(places.map((place) => toPlacedTopic({ context, place })));
+  const open = places.flatMap((place) => keepOpenAreas({ context, place }));
+  const placed = await Promise.all(open.map((place) => toPlacedTopic({ context, place })));
   const added = placed.flatMap((topic) => topic.added);
+  const narrowed = new Set(placed.flatMap(({ parts }) => parts.map((part) => part.area)));
 
-  // An area one topic takes whole stays whole, whatever part of it another names.
-  const whole = new Set(
-    placed.flatMap(({ areas, parts }) =>
-      areas.filter((area) => !parts.some((part) => part.area === area)),
-    ),
+  const parts = placed.flatMap((place) =>
+    place.parts.map((part) => ({ ...part, name: toPartName(place.topic) })),
   );
+
+  // "Math, mostly fractions": the whole subject is a part too, after its topic, so fractions lead.
+  const whole = placed.flatMap((place) =>
+    place.areas
+      .filter((area) => narrowed.has(area) && !place.parts.some((part) => part.area === area))
+      .map((area) => ({
+        area,
+        name: toPartName(place.topic),
+        skillIds: context.state.graph.skills.flatMap((skill) =>
+          getSkillArea(skill) === area ? [skill.skillId] : [],
+        ),
+      })),
+  );
+
+  const areas = [...new Set(placed.flatMap((topic) => topic.areas))];
 
   return [
     ...(added.length > 0
       ? [{ kind: "addSkills" as const, skills: uniqueBy(added, (skill) => skill.skillId) }]
       : []),
-    {
-      areas: [...new Set(placed.flatMap(({ areas }) => areas))],
-      kind: "focusAreas",
-      parts: placed.flatMap(({ parts }) => parts).filter((part) => !whole.has(part.area)),
-    },
+    ...(areas.length > 0
+      ? [{ areas, kind: "focusAreas" as const, parts: [...parts, ...whole] }]
+      : []),
   ];
 }
 
@@ -225,6 +293,11 @@ export async function focusWeakTopics({
         }
 
         const operations = await toFocusOperations({ context, places });
+
+        if (operations.length === 0) {
+          return null;
+        }
+
         const applied = await applyChangeOperations({ context, operations });
         return "error" in applied ? null : { state: applied.state };
       },
