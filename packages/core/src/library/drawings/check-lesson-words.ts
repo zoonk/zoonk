@@ -73,6 +73,9 @@ export function checkStart(
   }
 }
 
+/** With two answers it's a statement to judge, one exam's layout, and learners of every exam share the lesson. */
+const FEWEST_ANSWERS = 3;
+
 /** Two new names on one screen are one too many, and a drawing marks only the bold one. */
 export function checkNewNames(where: string, text: string, { hint }: Notes): void {
   if ((text.match(/\*\*[^*]+\*\*/gu) ?? []).length > 1) {
@@ -88,6 +91,13 @@ export function checkExamQuestions({ questions = [] }: LessonEnd, { note }: Note
   for (const [index, { answers }] of questions.entries()) {
     if (answers.filter(({ right }) => right).length !== 1) {
       note(`questions[${String(index)}].answers`, "needs exactly one right answer");
+    }
+
+    if (answers.length < FEWEST_ANSWERS) {
+      note(
+        `questions[${String(index)}].answers`,
+        "only two, so it's a statement to judge: ask a question with four answers",
+      );
     }
   }
 }

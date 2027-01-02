@@ -12,6 +12,14 @@ import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
 type WriteDrawnLessonInput = Pick<WriteDrawnLessonParams, "brief" | "plan" | "usedSituations">;
 
 const CHECKS = 10;
+const JUDGED_LESSON = "pt-just-cause-dismissal";
+
+/** Its candidates judge statements, and the lesson is also for those of exams that never do. */
+const RIGHT_OR_WRONG_EXAM = {
+  name: "Concurso do INSS, Técnico do Seguro Social",
+  style:
+    "trueFalse: Cada item é julgado como CERTO ou ERRADO, de acordo com o comando a que se refere. Cada item errado anula um item certo.",
+};
 
 function findLesson(id: string): DrawnLessonCase {
   const lesson = DRAWN_LESSONS.find((one) => one.id === id);
@@ -23,6 +31,22 @@ function findLesson(id: string): DrawnLessonCase {
   return lesson;
 }
 
+function toCase(
+  { brief, id, plan, usedSituations }: DrawnLessonCase,
+  exams: WriteDrawnLessonInput["brief"]["exams"] = brief.exams,
+) {
+  return {
+    id,
+    userInput: {
+      brief: { ...brief, exams },
+      language: brief.language,
+      lesson: id,
+      plan,
+      usedSituations,
+    },
+  };
+}
+
 /** The check every lesson passes before it's saved. */
 async function checkWrittenWords({
   output,
@@ -31,7 +55,8 @@ async function checkWrittenWords({
   output: string;
   testCase: TestCase;
 }): Promise<CodeCheckResult> {
-  const { brief, program } = findLesson(testCase.id);
+  const { brief, lesson } = testCase.userInput as WriteDrawnLessonInput & { lesson: string };
+  const { program } = findLesson(lesson);
   const { problems } = await checkWords({ answer: JSON.parse(output), brief, program });
   const all = [...problems.broken, ...problems.weak];
 
@@ -79,8 +104,13 @@ export const writeDrawnLessonTask: Task<WriteDrawnLessonInput & { lesson: string
     waits: "A learner may be waiting for the lesson",
   },
   requiresAnswerKeyCheck: true,
-  testCases: DRAWN_LESSONS.map(({ brief, id, plan, usedSituations }) => ({
-    id,
-    userInput: { brief, language: brief.language, lesson: id, plan, usedSituations },
-  })),
+  testCases: [
+    ...DRAWN_LESSONS.map((lesson) => toCase(lesson)),
+    // Written for a Certo or Errado exam, its last questions reached candidates who pick one of five.
+    {
+      ...toCase(findLesson(JUDGED_LESSON), [RIGHT_OR_WRONG_EXAM]),
+      id: "pt-exam-right-or-wrong",
+      origin: "production",
+    },
+  ],
 };

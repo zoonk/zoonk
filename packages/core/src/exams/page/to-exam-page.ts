@@ -15,15 +15,11 @@ import { listChoiceGroups } from "../choices/choice-groups";
 import { toChosenStructure } from "../choices/exam-choices";
 import { isWrittenSubject } from "../mocks/written-subject";
 import { type ExamPage, type ExamPageJob, type ExamPageSubject } from "./exam-page-contract";
+import { listCovered } from "./list-covered";
 
 type Subject = ExamStructure["subjects"][number];
 
-const MIN_HEADINGS = 2;
 const YEAR_DIGITS = 4;
-
-function listTopics({ topicGroups = [], topics }: Subject): string[] {
-  return topicGroups.length >= MIN_HEADINGS ? topicGroups.map((group) => group.name) : topics;
-}
 
 /** `onlyFor` already says whose subject it is, so the name doesn't repeat it: "English (Auditor)". */
 function nameSubject({
@@ -57,7 +53,7 @@ function toPart({
       .filter((option) => option !== taken)
       .map((option) => label(option)),
     questions: countStatedQuestions({ structure, subject }),
-    topics: listTopics(subject),
+    topics: listCovered(subject),
   });
 
   const choices = listChoiceGroups({ choiceGroups: structure.choiceGroups, subjects });

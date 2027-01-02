@@ -149,6 +149,27 @@ function materialInput({
   };
 }
 
+/** From the syllabus of the TJSP's notice nº 02/2026. */
+const TJSP_INTERNAL_RULES = `6. Legislação Interna:
+6.1. Resolução TJSP nº 850/2021 (Regulamenta o teletrabalho no âmbito do Tribunal de Justiça do Estado de São Paulo e dá outras providências). Disponível em: <https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/196070>
+6.2. Resolução TJSP nº 963/2025 (Dispõe sobre a governança e utilização do sistema eproc nas unidades do Poder Judiciário do Estado de São Paulo e dá outras providências). Disponível em: <https://esaj.tjsp.jus.br/gcn-frontend-vue/legislacao/find/229313>
+6.2. Lei Complementar n° 1.111/ 2010 (Institui o Plano de Cargos e Carreiras dos servidores do Tribunal de Justiça do Estado de São Paulo e dá providências correlatas)
+6.3. Regimento Interno do Tribunal de Justiça
+6.4. Normas da Corregedoria Geral da Justiça: Tomo I – Capítulo II: Seção I – subseções I e II. Disponível em: <https://www.tjsp.jus.br/Corregedoria/Comunicados/NormasJudiciais>`;
+
+/** Two subjects of the annex of the CFC's notice nº 03/2026, whose items are lettered and titled in capitals. */
+const CFC_ANNEX = `2. CONTABILIDADE DE CUSTOS
+A) CONCEITOS, OBJETIVOS E FINALIDADES DA CONTABILIDADE DE CUSTOS: Conceito de gastos, custos, despesas, investimento e perdas. Princípios e conceitos contábeis aplicados à Contabilidade de Custos.
+B) CLASSIFICAÇÃO E NOMENCLATURA DOS CUSTOS: Custos fixos, custos variáveis, custos diretos e indiretos; custos controláveis e não controláveis; Custos primários e custos de transformação.
+C) CONTROLE, REGISTRO CONTÁBIL, APURAÇÃO E ALOCAÇÃO DE CUSTOS: Custos dos produtos em elaboração e serviços em andamento, custo dos produtos acabados, equivalentes de produção e custos conjuntos. Apropriação dos custos conjuntos aos coprodutos e subprodutos. Custos com mão de obra direta e indireta. Custos com materiais diretos e indiretos. Custos com matéria-prima, material secundário e material de embalagem. Métodos de controle de estoques de materiais. Custos indiretos de fabricação e seus critérios de rateio. Departamentalização. Centros de custos. Custo dos produtos vendidos e dos serviços prestados.
+D) MÉTODOS DE CUSTEAMENTO: Custeio por Absorção, Custeio Variável, Custeio Baseado em Atividades (ABC) e Custeio Pleno (RKW).
+E) SISTEMAS DE ACUMULAÇÃO DE CUSTOS: Acumulação de custos por ordem de produção ou encomendas. Acumulação de custos por processo. Custo por produto, custo por processo e custo por atividade.
+F) APURAÇÃO DE CUSTOS PARA CONTROLE: Custos reais (históricos), estimados e projetados. Custo Padrão. Componentes do custo padrão (padrões físicos e padrões financeiros).
+3. CONTABILIDADE APLICADA AO SETOR PÚBLICO
+A) ESTRUTURA CONCEITUAL PARA ELABORAÇÃO E DIVULGAÇÃO DE INFORMAÇÃO CONTÁBIL DE PROPÓSITO GERAL PELAS ENTIDADES DO SETOR PÚBLICO: Função, Autoridade e Alcance da Estrutura Conceitual. Objetivos e Usuários da Informação Contábil de Propósito Geral das Entidades do Setor Público. Características Qualitativas. Entidade que reporta a Informação Contábil. Elementos das Demonstrações Contábeis. Mensuração de Ativos e Passivos nas Demonstrações Contábeis. Apresentação de Informação no Relatório Contábil de Propósito Geral das Entidades do Setor Público.
+B) CAIXA E EQUIVALENTES DE CAIXA: conceito de caixa e equivalentes de caixa. moeda estrangeira. aplicações financeiras do custo amortizado. aplicações financeiras vj pelo resultado. aplicações financeirosdo valor justo pelo pl. sitauções especiais: saldos negativos. depósitos restituíveis e valores vinculados. aspectos orçamentários.
+C) ESTOQUES: Objetivo, Alcance, Definições, Mensuração de Estoques, Reconhecimento no Resultado, Divulgação. Evidenciação e contabilização dos estoques.`;
+
 /** Each cited by its row in the outline's table of domain weights, as the reading quoted it. */
 const CISSP_DOMAINS = [
   { name: "Security and Risk Management", weight: "16%" },
@@ -440,6 +461,57 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
     language: "en",
     origin: "production",
     userInput: cisspInput("Software Development Security"),
+  },
+  {
+    // Each block was stored whole, letter and capitals included: paragraphs nobody could tick off.
+    expected: {
+      absent: ["ativo biologico", "metodos de custeamento", "a) conceitos"],
+      headings: [
+        "conceitos, objetivos e finalidades da contabilidade de custos",
+        "metodos de custeamento",
+        "apuracao de custos para controle",
+      ],
+      minTopics: 20,
+      present: [
+        "departamentalizacao",
+        "centros de custos",
+        "custos com mao de obra direta e indireta",
+        "acumulacao de custos por processo",
+        "custo padrao",
+      ],
+    },
+    id: "pt-cfc-lettered-blocks",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: [{ text: CFC_ANNEX, title: "Edital nº 03/2026 – Exame de Suficiência" }],
+      exam: "Exame de Suficiência do CFC",
+      subject: 0,
+      subjects: [
+        { choiceGroup: null, group: null, name: "Contabilidade de Custos" },
+        { choiceGroup: null, group: null, name: "Contabilidade Aplicada ao Setor Público" },
+      ],
+    },
+  },
+  {
+    // Each item also said where to read it online, and that address became part of the topic.
+    expected: {
+      absent: ["http", "disponivel em"],
+      maxTopics: 5,
+      minTopics: 5,
+      present: ["resolucao tjsp nº 850/2021", "resolucao tjsp nº 963/2025", "regimento interno"],
+    },
+    id: "pt-tjsp-items-with-addresses",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: [{ text: TJSP_INTERNAL_RULES, title: "Edital nº 02/2026 – Concurso do TJSP" }],
+      exam: "Concurso TJSP, Escrevente Técnico Judiciário",
+      subject: 0,
+      subjects: [
+        { choiceGroup: null, group: "Conhecimentos em Direito", name: "Legislação Interna" },
+      ],
+    },
   },
   {
     // Item 10.2's table counts these eight disciplines, so each is a heading over the sentences its
