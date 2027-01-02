@@ -15,7 +15,7 @@ import { getRoleAccess } from "../access/roles";
 import { getSchoolDay } from "../access/school-day";
 import { type SchoolFacts } from "../access/school-facts";
 import { type FoundTarget } from "../access/targets";
-import { isPhotoHeld } from "../data/hold-records";
+import { areRecordsHeld } from "../data/hold-records";
 import { deleteSchoolFiles, getSchoolFolder } from "../data/school-files";
 import { liveRole } from "../roles/role-rules";
 import { holdSession, lockSession, placeSchema } from "../teaching/plan-place";
@@ -160,7 +160,7 @@ export const removeBoardPhoto = defineSchoolChange({
 
     const shown = { classId: target.classId ?? "" };
 
-    if (await isPhotoHeld(db, { now, schoolId: school.id, shown })) {
+    if (await areRecordsHeld(db, { now, schoolId: school.id, shown })) {
       return refuse("held");
     }
 

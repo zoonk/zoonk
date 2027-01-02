@@ -86,7 +86,7 @@
     "Say more" : {},
     "Send" : {},
     "Sent" : {
-      "comment" : "[message] The school has what a family said."
+      "comment" : "[sent-message] The school has what a family said."
     },
     "Share" : {},
     "Sick" : {

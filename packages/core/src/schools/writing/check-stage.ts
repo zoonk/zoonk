@@ -6,7 +6,7 @@ import { z } from "zod";
 import { type SchoolActor, defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { type SchoolFacts } from "../access/school-facts";
-import { isPhotoHeld } from "../data/hold-records";
+import { areRecordsHeld } from "../data/hold-records";
 import { deleteSchoolFiles } from "../data/school-files";
 import { readName } from "../places/read-name";
 import { type AssignmentContent } from "../work/assignment-content";
@@ -200,7 +200,13 @@ export const setStagePhoto = defineSchoolChange({
   }),
   run: async ({ actor, db, now, school, target }, { classSubjectId, ending, enrollmentId }) => {
     const asked = { actor, classId: target.classId, db, enrollmentId, now, school };
-    const isHeld = await isPhotoHeld(db, { now, schoolId: school.id, shown: { id: enrollmentId } });
+
+    const isHeld = await areRecordsHeld(db, {
+      now,
+      schoolId: school.id,
+      shown: { id: enrollmentId },
+    });
+
     const { work } = await holdPage({ ...asked, subjectId: classSubjectId });
 
     if (isHeld && work.fileUrls.length > 0) {

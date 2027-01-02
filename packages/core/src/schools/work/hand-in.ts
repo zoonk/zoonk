@@ -6,6 +6,7 @@ import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { hasAiLeft } from "../ai/ai-stop";
 import { isAiToolChosen } from "../ai/ai-tools";
 import { oweWatch } from "../ai/watch-words";
+import { areRecordsHeld } from "../data/hold-records";
 import { deleteSchoolFiles } from "../data/school-files";
 import { startFirstRead } from "../due/start-due-work";
 import { oweFirstRead } from "../writing/read-writing";
@@ -273,7 +274,10 @@ export const handIn = defineSchoolChange({
   target: ({ assignmentId }) => ({ assignment: assignmentId }),
 });
 
-/** Until the teacher has read it, it's still the student's to change. */
+/**
+ * Until the teacher has read it, it's still the student's to change. What was handed in is the school's too, so it
+ * stays while the student's records are held. Before that it's only a draft.
+ */
 export const takeBackHandIn = defineSchoolChange({
   area: "learning",
   audiences: STUDENT,
@@ -283,7 +287,13 @@ export const takeBackHandIn = defineSchoolChange({
   name: "takeBackHandIn",
   needsLessons: true,
   output: ownWork,
-  run: async ({ db }, { workId }) => {
+  run: async ({ db, now, school }, { workId }) => {
+    const shown = { works: { id: workId } };
+
+    if (await areRecordsHeld(db, { now, schoolId: school.id, shown })) {
+      return refuse("held");
+    }
+
     const held = await holdWork(db, workId);
     const task = held && (await readHandInTask(db, held.assignment.id));
 

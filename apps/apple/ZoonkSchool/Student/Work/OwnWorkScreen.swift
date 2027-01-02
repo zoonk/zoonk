@@ -148,12 +148,12 @@ private struct OwnWorkScreen: View {
 extension HandInFlow.Trouble {
   @MainActor fileprivate var words: LocalizedStringResource {
     switch self {
-    case .alreadyRead: LocalizedStringResource("Your teacher has read it already", table: "Study")
     case .notSaved: NotSavedLine.words
     case .notSent:
       LocalizedStringResource("That file didn’t get through. Try again.", table: "Study")
     case .otherKind:
       LocalizedStringResource("That kind of file can’t be handed in", table: "Study")
+    case .stays: LocalizedStringResource("This has to stay as you handed it in", table: "Study")
     case .tooBig:
       LocalizedStringResource(
         "That file is too big. The most is \(PickedFile.mostMegabytes) MB.", table: "Study")

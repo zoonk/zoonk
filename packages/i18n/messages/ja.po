@@ -2429,12 +2429,6 @@ msgctxt "jIRLF7"
 msgid "{arg1} and {arg2} more"
 msgstr "{arg1}、ほか{arg2}語"
 
-#. [button] Opens work that came back from their teacher, with what the teacher wrote.
-#. [button] Opens what the school pays for.
-msgctxt "jLO5tV"
-msgid "See it"
-msgstr "見る"
-
 #. Under the goal box when a visitor without an account adds material. The link opens sign-up. %1$s is that link, “Create a free account”.
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
@@ -2555,13 +2549,6 @@ msgstr "写真を撮る"
 msgctxt "n3GSK6"
 msgid "−{arg1}"
 msgstr "−{arg1}"
-
-#. [message] The school has what a family said.
-#. [message] A message to a family arrived.
-#. [message] A message to families left.
-msgctxt "nLnk2b"
-msgid "Sent"
-msgstr "送信済み"
 
 #. Under a course page's last call
 msgctxt "nMbkXV"

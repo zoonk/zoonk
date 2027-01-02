@@ -84,7 +84,10 @@ export function GivenMenu({
         {hasTask && (
           <DropdownMenuItem onClick={() => setIsReading(true)}>
             <FileTextIcon aria-hidden="true" />
-            {t({ description: "[see-work] Shows what a class was asked to do.", message: "See it" })}
+            {t({
+              description: "[see-work] Shows what a class was asked to do.",
+              message: "See it",
+            })}
           </DropdownMenuItem>
         )}
         {mayShow && lessonId && (

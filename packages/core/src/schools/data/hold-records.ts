@@ -50,10 +50,11 @@ export async function readHeld(
 }
 
 /**
- * Whether a photo of any of these students has to stay. The history keeps what a note or a mark said, never what a
- * photo showed. Asked before the change holds any row, since every deletion of records takes this lock first.
+ * Whether the records of any of these students have to stay, for what the history can't give back: what a photo
+ * showed, or what a student handed in. Asked before the change holds any row, since every deletion of records takes
+ * this lock first.
  */
-export async function isPhotoHeld(
+export async function areRecordsHeld(
   db: SchoolsDb,
   { now, schoolId, shown }: { now: Date; schoolId: string; shown: Filter<"enrollments"> },
 ): Promise<boolean> {

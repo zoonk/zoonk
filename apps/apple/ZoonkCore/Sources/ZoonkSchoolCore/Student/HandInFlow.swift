@@ -129,7 +129,7 @@ public protocol DraftKeeping {
 public final class HandInFlow {
   /// What a press led to, said in passing.
   public enum Trouble: Hashable, Sendable {
-    case alreadyRead, notSaved, notSent, otherKind, tooBig, tooMany
+    case notSaved, notSent, otherKind, stays, tooBig, tooMany
   }
 
   /// A file that didn't get through and can go again.
@@ -420,7 +420,7 @@ public final class HandInFlow {
       } catch is CancellationError {
         // Nobody's here anymore.
       } catch {
-        trouble = error is SchoolRefusal && task?.state == .handedIn ? .alreadyRead : .notSaved
+        trouble = error is SchoolRefusal && task?.state == .handedIn ? .stays : .notSaved
       }
 
       isSending = false

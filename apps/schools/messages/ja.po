@@ -17883,10 +17883,11 @@ msgctxt "P0RDEK"
 msgid "A lesson"
 msgstr "レッスン"
 
+#. A student tried to take back work their teacher read, or that the school has to keep.
 #: src/components/work/use-hand-in.ts
-msgctxt "cZNsyh"
-msgid "Your teacher has read it already"
-msgstr "先生がもう読みました"
+msgctxt "zHKyvC"
+msgid "This has to stay as you handed it in"
+msgstr "提出したときのままにしておく必要があります"
 
 #: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"

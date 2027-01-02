@@ -17883,10 +17883,11 @@ msgctxt "P0RDEK"
 msgid "A lesson"
 msgstr "Una lezione"
 
+#. A student tried to take back work their teacher read, or that the school has to keep.
 #: src/components/work/use-hand-in.ts
-msgctxt "cZNsyh"
-msgid "Your teacher has read it already"
-msgstr "L’insegnante l’ha già letto"
+msgctxt "zHKyvC"
+msgid "This has to stay as you handed it in"
+msgstr "Il compito deve restare così com’è stato consegnato"
 
 #: src/components/work/use-work-files.ts
 msgctxt "bcoH_X"

@@ -12,7 +12,7 @@ import {
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
-import { isPhotoHeld } from "../data/hold-records";
+import { areRecordsHeld } from "../data/hold-records";
 import { deleteSchoolFiles } from "../data/school-files";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type SaveSheet, listSheetPictures, saveSheet } from "../tests/save-sheet";
@@ -60,7 +60,7 @@ async function settleStored({
   return workInSchool(schoolId, async ({ db }) => {
     const shown = { works: { id: workId } };
 
-    if (old.length > 0 && (await isPhotoHeld(db, { now: new Date(), schoolId, shown }))) {
+    if (old.length > 0 && (await areRecordsHeld(db, { now: new Date(), schoolId, shown }))) {
       await unclaimFile(db, { pathname, schoolId, workId });
       return false;
     }

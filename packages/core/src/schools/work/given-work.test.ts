@@ -14,6 +14,7 @@ import { makeHeardItem } from "../_test-utils/heard-item";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { endHold, holdRecords } from "../data/hold-records";
 import { addMarkColumn } from "../marks/columns";
 import { saveMarks } from "../marks/save-marks";
 import { listMyWork } from "../student/list-my-work";
@@ -331,6 +332,29 @@ describe("work a teacher gives", () => {
 
     await expect(asAva(() => ready(askSchool(seeHandIn, { assignmentId })))).resolves.toMatchObject(
       { files: [page], state: "handedIn", text: "It's pale." },
+    );
+
+    // A court asked for the school's records, and what was handed in is one of them.
+    const held = await ready(
+      world.as("principal", () =>
+        changeSchool(holdRecords, {
+          askedBy: "A court",
+          personId: null,
+          schoolId: world.home.schoolId,
+          until: "2099-12-31",
+          why: "A case",
+        }),
+      ),
+    );
+
+    await expect(asAva(() => changeSchool(takeBackHandIn, { workId }))).resolves.toMatchObject({
+      reason: "held",
+    });
+
+    await ready(
+      world.as("principal", () =>
+        changeSchool(endHold, { holdId: held.id, schoolId: world.home.schoolId }),
+      ),
     );
 
     // Changing their mind is fine until it's read.

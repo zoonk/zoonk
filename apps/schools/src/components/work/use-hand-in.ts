@@ -66,7 +66,13 @@ export function useHandIn({
         // Words typed here that never got there, since another device handed it in first.
         void draft.save();
       } else if (answer?.status === "refused") {
-        showErrorToast(t("Your teacher has read it already"));
+        showErrorToast(
+          t({
+            description:
+              "A student tried to take back work their teacher read, or that the school has to keep.",
+            message: "This has to stay as you handed it in",
+          }),
+        );
       } else {
         failed();
       }

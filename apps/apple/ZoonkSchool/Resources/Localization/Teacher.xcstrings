@@ -273,7 +273,7 @@
       "comment" : "[button] Closes the camera and shows which students no card was seen of."
     },
     "Sent" : {
-      "comment" : "[message] A message to families left."
+      "comment" : "[sent-message] A message to families left."
     },
     "Sent a file" : {},
     "Someone else" : {},

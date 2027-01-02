@@ -268,7 +268,7 @@
       }
     },
     "See it" : {
-      "comment" : "[button] Opens what the school pays for."
+      "comment" : "[see-work] Opens what the school pays for."
     },
     "See the plan" : {
       "comment" : "[button] Opens the plan of a class."

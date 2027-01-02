@@ -214,6 +214,7 @@
     "They show up here when your teacher shares them." : {
       "comment" : "A student's page of marks before their teacher shared any."
     },
+    "This has to stay as you handed it in" : {},
     "This lesson isn’t here" : {},
     "This question had a mistake" : {
       "comment" : "[answer-status] A question that turned out to have no right answer."
@@ -261,7 +262,6 @@
     "Your teacher has it" : {
       "comment" : "A student handed something in and their teacher has it now."
     },
-    "Your teacher has read it already" : {},
     "Your teacher is still reading it" : {
       "comment" : "[answer-status] The teacher hasn't read this answer yet."
     },
@@ -341,7 +341,7 @@
       "comment" : "On a button. Goes over the words of a language that come back today."
     },
     "See it" : {
-      "comment" : "[button] Opens work that came back from their teacher, with what the teacher wrote."
+      "comment" : "[see-work] Opens work that came back from their teacher, with what the teacher wrote."
     },
     "Talk to somebody" : {
       "comment" : "Where a grown-up student asks for a person at their college to talk to, with no reason asked."

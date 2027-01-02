@@ -77,7 +77,7 @@ extension ToldSchool {
     guard let said, said.childID == childID, said.next == .sent else { return nil }
     return BarNote(
       LocalizedStringResource(
-        "Sent", table: "Family", comment: "[message] The school has what a family said."),
+        "Sent", table: "Family", comment: "[sent-message] The school has what a family said."),
       tone: .status, reports: nil)
   }
 }

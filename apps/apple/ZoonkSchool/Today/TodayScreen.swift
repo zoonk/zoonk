@@ -101,7 +101,7 @@ private struct Bill: View {
           SchoolCover(.kind(.bill), title: title) {
             WebPageButton(
               words: Text(
-                "See it", tableName: "Today", comment: "[button] Opens what the school pays for."),
+                "See it", tableName: "Today", comment: "[see-work] Opens what the school pays for."),
               page: page
             )
             .buttonStyle(.mainAction)

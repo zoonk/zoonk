@@ -66,7 +66,7 @@ internal enum class HandInTrouble(
     @param:StringRes val words: Int,
 ) {
     NotSaved(ZoonkR.string.suggestion_save_failed),
-    AlreadyRead(R.string.school_work_already_read),
+    Stays(R.string.school_work_stays),
     TooBig(R.string.school_work_too_big),
     TooMany(R.string.school_work_too_many),
     OtherKind(R.string.school_work_other_kind),
@@ -368,7 +368,7 @@ internal class HandInViewModel(
                     if (done.code == REFUSED &&
                         task?.state == State.HANDED_IN
                     ) {
-                        HandInTrouble.AlreadyRead
+                        HandInTrouble.Stays
                     } else {
                         HandInTrouble.NotSaved
                     },
