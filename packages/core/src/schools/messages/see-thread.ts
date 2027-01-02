@@ -73,7 +73,7 @@ async function readConversation({
 
   const { adultId } = getSides(opened);
   // A family is asked about each message, by `keepTheirs`.
-  const theirs = adultId === readerId ? null : await listTheirs({ db, opened, reach });
+  const theirs = adultId === readerId ? null : await listTheirs({ opened, reach });
 
   const rows = await db.query.messageDeliveries.findMany({
     ...include,

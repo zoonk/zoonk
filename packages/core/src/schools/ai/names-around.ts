@@ -50,6 +50,7 @@ export async function listNamesAround(db: SchoolsDb, enrollmentId: string): Prom
     where: {
       OR: [
         { id: personId },
+        { mergedIntoId: personId },
         { enrollments: { classId } },
         { children: { childId: personId } },
         { adults: { adult: { children: { childId: personId } } } },

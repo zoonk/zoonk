@@ -9,6 +9,7 @@ import { type Account, signInToSchool, signOutOfSchool } from "../_test-utils/si
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
+import { joinPeople } from "../people/join-people";
 import { saveStudentEmails } from "../people/student-emails";
 import { saveRole, seeRoles } from "../roles/school-roles";
 import { giveRole } from "../roles/staff-roles";
@@ -379,6 +380,57 @@ describe("an invitation", () => {
         schoolId: school.schoolId,
       }),
     ).resolves.toStrictEqual({ reason: "studentEmail", status: "refused" });
+  });
+
+  it("gives nobody back a child they may not see, through another record of that child", async () => {
+    const theo = ["Theo", "Park"] as const;
+    const ava = ["Ava", "Park"] as const;
+    const again = ["Ava J.", "Park"] as const;
+    const account = await userFixture({ name: theo.join(" ") });
+
+    const school = await makeOneSchool({
+      classes: [{ grade: "6", name: "6A", students: [ava, again], subjects: ["math"] }],
+      families: [{ children: [{ maySee: false, name: ava }], name: theo, relation: "father" }],
+      staff: [{ email: account.email, name: theo, place: { inClass: "6A" }, role: "teacher" }],
+    });
+
+    // The office typed both of them in twice.
+    const typedAgain = await school.within((client) =>
+      addPerson(client, {
+        children: [{ childId: school.personId(again), maySee: true, relation: "father" }],
+        contacts: [{ address: account.email.toLowerCase(), channel: "email" }],
+        familyName: theo[1],
+        givenName: theo[0],
+        searchName: theo.join(" ").toLowerCase(),
+      }),
+    );
+
+    await ready(
+      changeSchool(joinPeople, { otherId: school.personId(again), personId: school.personId(ava) }),
+    );
+
+    const { invited } = await ready(
+      changeSchool(inviteFamilies, {
+        classId: school.classId("6A"),
+        isNew: false,
+        personIds: [typedAgain.id],
+      }),
+    );
+
+    await signInToSchool(account);
+
+    await expect(joinSchool({ code: invited[0]?.code ?? "" })).resolves.toMatchObject({
+      status: "ready",
+    });
+
+    await expect(
+      school.within((client) =>
+        client.query.guardians.findMany({
+          columns: { childId: true, maySee: true },
+          where: { adultId: school.personId(theo) },
+        }),
+      ),
+    ).resolves.toStrictEqual([{ childId: school.personId(ava), maySee: false }]);
   });
 
   it("typed wrong too often in a day opens nothing for that account, right or not", async () => {

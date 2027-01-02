@@ -59,12 +59,6 @@ export type StudentRecord = {
   }[];
 };
 
-/** What's about a person and no class of theirs, which a record joined to theirs keeps. */
-const ABOUT_THEM = {
-  adults: { with: { adult: { with: { contacts: true } } } },
-  notes: true,
-} as const;
-
 function readBatch(
   db: SchoolsDb,
   { after, asked }: { after: string | null; asked: StudentsAsked },
@@ -79,7 +73,10 @@ function readBatch(
       schoolId,
       ...(personId ? { id: personId } : after && { id: { gt: after } }),
     },
-    with: { ...ABOUT_THEM, merged: { columns: { id: true }, with: ABOUT_THEM } },
+    with: {
+      adults: { with: { adult: { with: { contacts: true } } } },
+      notes: { orderBy: { happenedOn: "desc" } },
+    },
   });
 }
 
@@ -249,29 +246,21 @@ function toRecord({
   person: Person;
   years: Awaited<ReturnType<typeof readYears>>;
 }): StudentRecord {
-  const records = [person, ...person.merged];
-  const ids = new Set(records.map(({ id }) => id));
-  const links = records.flatMap(({ adults }) => adults);
-
   return {
     // One adult's phone, or that there is one, isn't the other's to have.
     adults: isForFamily
       ? []
-      : [...new Map(links.map((link) => [link.adultId, link])).values()].map(
-          ({ adult, relation }) => ({
-            contacts: adult.contacts.map(({ address }) => address),
-            name: getFullName(adult),
-            relation,
-          }),
-        ),
+      : person.adults.map(({ adult, relation }) => ({
+          contacts: adult.contacts.map(({ address }) => address),
+          name: getFullName(adult),
+          relation,
+        })),
     birthDate: person.birthDate && toIsoDay(person.birthDate),
     homeAddress: !isForFamily && person.homeAddress ? unseal(person.homeAddress) : null,
     id: person.id,
     name: getFullName(person),
-    notes: records
-      .flatMap(({ notes }) => notes)
+    notes: person.notes
       .filter(({ familySees }) => familySees || !isForFamily)
-      .toSorted((a, b) => b.happenedOn.getTime() - a.happenedOn.getTime())
       .map(({ happenedOn, kind, words }) => ({
         kind,
         on: toIsoDay(happenedOn),
@@ -280,7 +269,7 @@ function toRecord({
     numbers: person.officialNumbers
       ? numbersSchema.parse(JSON.parse(unseal(person.officialNumbers)))
       : [],
-    years: years.filter(({ personId }) => ids.has(personId)).map(({ year }) => year),
+    years: years.filter(({ personId }) => personId === person.id).map(({ year }) => year),
   };
 }
 
@@ -302,7 +291,7 @@ export async function* readStudents({
     // oxlint-disable-next-line no-await-in-loop -- Each batch starts where the one before ended.
     const batch = await workInSchool(asked.schoolId, async ({ db, school }) => {
       const people = await readBatch(db, { after: last, asked });
-      const ids = people.flatMap(({ id, merged }) => [id, ...merged.map((other) => other.id)]);
+      const ids = people.map(({ id }) => id);
       const enrollments = await readEnrollments(db, { ids, isForFamily });
       const years = await readYears({ db, enrollments, isForFamily, language, now, school });
 

@@ -43,7 +43,7 @@ async function holdChild(db: SchoolsDb, personId: string): Promise<[string, ...s
   return [keptId, ...joined];
 }
 
-/** An adult has a link for each record of a child that was joined, and what any of them allows holds. */
+/** An adult who was on two records of a child has a link for each, and what any of them allows holds. */
 function joinRights(links: readonly Rights[]): Rights {
   return {
     getsMessages: links.some(({ getsMessages }) => getsMessages),

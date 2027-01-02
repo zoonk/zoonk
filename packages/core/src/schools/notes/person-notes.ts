@@ -6,7 +6,6 @@ import { defineSchoolChange, defineSchoolRead, refuse } from "../access/define-s
 import { getSchoolDay } from "../access/school-day";
 import { seal, unseal } from "../access/seal";
 import { startTellingHelpers } from "../due/start-due-work";
-import { listPersonIds } from "../people/person-ids";
 import { reportNote, unreportNote } from "../safety/open-asks";
 import { hasFamilies } from "../schools/has-families";
 import { nameWriters } from "./name-writers";
@@ -55,11 +54,7 @@ export const seeNotes = defineSchoolRead({
     const notes = await db.query.personNotes.findMany({
       limit: MOST_NOTES,
       orderBy: (row) => [desc(row.happenedOn), desc(row.createdAt)],
-      where: {
-        area: "notes",
-        personId: { in: await listPersonIds(db, personId) },
-        ...(!isStaff && { familySees: true }),
-      },
+      where: { area: "notes", personId, ...(!isStaff && { familySees: true }) },
     });
 
     const nameOf = await nameWriters(db, notes);
@@ -151,12 +146,7 @@ export const removeNote = defineSchoolChange({
   output: z.object({ removed: z.boolean() }),
   run: async ({ actor, db }, { noteId, personId }) => {
     const note = await db.query.personNotes.findFirst({
-      where: {
-        area: "notes",
-        id: noteId,
-        personId: { in: await listPersonIds(db, personId) },
-        writtenById: actor.personId,
-      },
+      where: { area: "notes", id: noteId, personId, writtenById: actor.personId },
     });
 
     if (!note) {

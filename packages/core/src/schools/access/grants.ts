@@ -78,13 +78,10 @@ type RoleRow = {
 
 type GuardianRow = {
   adultId: string;
-  /** Who the child is now, when the record this adult is on was joined to another. */
   childId: string;
   enrollments: OpenEnrollment[];
   id: string;
   maySee: boolean;
-  /** The record this adult is on, which messages to them name. */
-  recordId: string;
   schoolId: string;
 };
 
@@ -151,18 +148,18 @@ async function readRows({
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
           'id', guardian.id, 'schoolId', guardian.school_id, 'adultId', guardian.adult_id,
-          'childId', COALESCE(child.merged_into_id, child.id), 'recordId', child.id, 'maySee', guardian.may_see,
+          'childId', guardian.child_id, 'maySee', guardian.may_see,
           'enrollments', COALESCE((
             SELECT jsonb_agg(jsonb_build_object('id', enrollment.id, 'classId', enrollment.class_id,
               'gradeKey', enrollment.grade_key, 'personId', enrollment.person_id))
             FROM enrollments enrollment JOIN schools school ON school.id = enrollment.school_id
-            WHERE enrollment.person_id = COALESCE(child.merged_into_id, child.id)
+            WHERE enrollment.person_id = guardian.child_id
               AND enrollment.starts_on <= (${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE school.time_zone)::date
               AND (enrollment.ends_on IS NULL
                 OR enrollment.ends_on >= (${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE school.time_zone)::date)
           ), '[]')
         ) ORDER BY guardian.id)
-        FROM guardians guardian JOIN school_people child ON child.id = guardian.child_id
+        FROM guardians guardian
         WHERE guardian.adult_id = ANY (${sql.param(personIds)}::uuid[]) AND (guardian.may_see OR guardian.gets_messages)
       ), '[]') AS guardians`)
   ).rows;
@@ -242,11 +239,11 @@ function toFamilyGrants(guardians: readonly GuardianRow[], caller: SchoolCaller)
 
     return {
       audience: "recipient",
-      childIds: own.map(({ recordId }) => recordId),
+      childIds: own.map(({ childId }) => childId),
       onlyDeliveryId: deliveryId,
       personId,
       schoolId,
-      seenIds: own.flatMap(({ maySee, recordId }) => (maySee ? [recordId] : [])),
+      seenIds: own.flatMap(({ childId, maySee }) => (maySee ? [childId] : [])),
     };
   });
 

@@ -45,7 +45,7 @@ export const seeHealth = defineSchoolRead({
 
     const notes = await db.query.personNotes.findMany({
       orderBy: { createdAt: "asc" },
-      where: { area: "health", personId: { in: ids } },
+      where: { area: "health", personId },
     });
 
     const guardians = await db.query.guardians.findMany({
@@ -82,7 +82,7 @@ async function findHealthNote(
   { noteId, personId }: { noteId: string; personId: string },
 ): Promise<PersonNote> {
   const note = await db.query.personNotes.findFirst({
-    where: { area: "health", id: noteId, personId: { in: await listPersonIds(db, personId) } },
+    where: { area: "health", id: noteId, personId },
   });
 
   return note ?? refuse("notFound");
@@ -164,13 +164,10 @@ export const askToCorrectAlert = defineSchoolChange({
   name: "askToCorrectAlert",
   output: z.object({}),
   run: async ({ actor, db }, { personId, words }) => {
-    const childIds = await listPersonIds(db, personId);
-    await holdGuardians(db, childIds);
+    await holdGuardians(db, [personId]);
 
     const own = foundRow(
-      await db.query.guardians.findFirst({
-        where: { adultId: actor.personId, childId: { in: childIds } },
-      }),
+      await db.query.guardians.findFirst({ where: { adultId: actor.personId, childId: personId } }),
     );
 
     const alert = words === null ? null : { id: randomUUID(), words: seal(words) };

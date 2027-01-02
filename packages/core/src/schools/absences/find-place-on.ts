@@ -6,7 +6,7 @@ const PLACES = {
   with: { schoolClass: { columns: { name: true } } },
 } as const;
 
-/** An absence written under a second record of theirs is found by the classes of the one that was kept, which has them all. */
+/** Of two absences of one day, one stays on the record that was joined, whose classes are all on the one that was kept. */
 export const WITH_PLACES = {
   with: { enrollments: PLACES, mergedInto: { columns: {}, with: { enrollments: PLACES } } },
 } as const;

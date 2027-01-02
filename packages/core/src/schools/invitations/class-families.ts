@@ -43,8 +43,8 @@ async function listAdults({
   const guardians = await db.query.guardians.findMany({
     orderBy: { createdAt: "asc" },
     where: {
-      OR: [{ childId: { in: [...childIds] } }, { child: { mergedIntoId: { in: [...childIds] } } }],
       adult: { mergedIntoId: { isNull: true } },
+      childId: { in: [...childIds] },
       maySee: true,
     },
     with: {
@@ -55,13 +55,12 @@ async function listAdults({
           roles: { columns: { id: true }, limit: 1, where: liveRole(now) },
         },
       },
-      child: { columns: { mergedIntoId: true } },
     },
   });
 
-  return guardians.map(({ adult, child, childId, relation }) => ({
+  return guardians.map(({ adult, childId, relation }) => ({
     adult,
-    childId: child.mergedIntoId ?? childId,
+    childId,
     isIn: adult.logins.length > 0 || adult.contacts.some(({ sessions }) => sessions.length > 0),
     relation,
   }));

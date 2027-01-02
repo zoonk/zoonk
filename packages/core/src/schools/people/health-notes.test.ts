@@ -1,12 +1,14 @@
-import { eq, foundRow, tables } from "@zoonk/db";
+import { foundRow, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it } from "vitest";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
+import { ready } from "../_test-utils/test-school";
 import { inSchools } from "../access/in-schools";
 import { askSchool, changeSchool, openSchoolRecord } from "../access/run-school-capability";
 import { recordSecondStep } from "../access/second-step";
 import { workInSchool } from "../access/work-in-school";
 import { seeFamily, seeFamilyRequests } from "../families/family-people";
 import { askToCorrectAlert, saveHealthNote, seeHealth, settleAskedAlert } from "./health-notes";
+import { joinPeople } from "./join-people";
 import { seePerson } from "./see-person";
 
 const ALLERGY = "Peanut allergy. Her EpiPen is in the office";
@@ -112,14 +114,7 @@ describe("a child's health", () => {
       words: "Inhaler",
     });
 
-    await workInSchool(schoolId, ({ db }) =>
-      db
-        .update(tables.schoolPeople)
-        .set({ mergedIntoId: kept?.id })
-        .where(eq(tables.schoolPeople.id, second?.id ?? ""))
-        .returning()
-        .then(foundRow),
-    );
+    await ready(changeSchool(joinPeople, { otherId: second?.id ?? "", personId: kept?.id ?? "" }));
 
     await expect(askSchool(seePerson, { personId: kept?.id ?? "" })).resolves.toMatchObject({
       data: { student: { alerts: ["Inhaler"] } },

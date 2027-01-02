@@ -12,7 +12,7 @@ import { showAddress } from "../imports/read-contacts";
 import { FAMILY_LANGUAGES } from "../messages/family-words/family-words";
 import { pickLanguage } from "../messages/read-message";
 import { toNameFields } from "../people/person-fields";
-import { listPersonIds } from "../people/person-ids";
+import { listPersonIds, toKeptId } from "../people/person-ids";
 import { toJson } from "../work/to-json";
 import { holdGuardians, readAskedAlert } from "./asked-alert";
 
@@ -82,11 +82,9 @@ export const seeFamily = defineSchoolRead({
     schoolId: z.string(),
   }),
   run: async ({ actor, db, school }, { personId }) => {
-    const childIds = await listPersonIds(db, personId);
-
     const guardians = await db.query.guardians.findMany({
       orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { childId: { in: childIds } },
+      where: { childId: personId },
       with: { adult: true },
     });
 
@@ -157,13 +155,8 @@ export const askForAdult = defineSchoolChange({
   name: "askForAdult",
   output: z.object({}),
   run: async ({ actor, db }, { ask, personId }) => {
-    const childIds = await listPersonIds(db, personId);
-    await holdGuardians(db, childIds);
-
-    const where = {
-      adultId: actor.personId,
-      childId: { in: childIds },
-    } satisfies Filter<"guardians">;
+    await holdGuardians(db, [personId]);
+    const where = { adultId: actor.personId, childId: personId } satisfies Filter<"guardians">;
 
     const own = foundRow(await db.query.guardians.findFirst({ where }));
     const asked = readAsked(own);
@@ -253,7 +246,7 @@ export const seeFamilyRequests = defineSchoolRead({
       const asked = {
         by: getFullName(row.adult),
         child: getFullName(row.child),
-        childId: row.childId,
+        childId: toKeptId(row.child),
       };
 
       const alert = keepsHealth ? readAskedAlert(row) : null;

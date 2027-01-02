@@ -14,11 +14,11 @@ function toVoice(language: string, pathname: string | null) {
   return pathname ? toJson({ [language]: pathname }) : undefined;
 }
 
-/** The record a child's staff find them by, when this copy went out with an older one that was joined to it. */
+/** Which child this copy of a letter to many was for. */
 async function findChild(db: SchoolsDb, childIds: readonly string[]): Promise<string | null> {
   const [id] = childIds;
   const child = id ? await db.query.schoolPeople.findFirst({ where: { id } }) : null;
-  return child?.mergedIntoId ?? child?.id ?? null;
+  return child?.id ?? null;
 }
 
 /** Without whoever doesn't work here anymore. Somebody who wrote from a town's office has no record in this school. */

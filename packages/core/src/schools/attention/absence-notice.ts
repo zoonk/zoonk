@@ -7,7 +7,6 @@ import { defineSchoolRead } from "../access/define-school-capability";
 import { getSchoolDay } from "../access/school-day";
 import { readAttendanceCounts } from "../attendance/count-attendance";
 import { getFullName } from "../day/shown-name";
-import { listPersonIds } from "../people/person-ids";
 import { readPlaceNow } from "../people/place-now";
 import { getAttendanceShare } from "../places/attendance";
 import { findPlace } from "../places/find-place";
@@ -100,7 +99,7 @@ export const seeAbsenceNotice = defineSchoolRead({
     const adults = may("see", "contacts")
       ? await db.query.guardians.findMany({
           orderBy: { createdAt: "asc" },
-          where: { childId: { in: await listPersonIds(db, personId) } },
+          where: { childId: personId },
           with: { adult: true },
         })
       : [];

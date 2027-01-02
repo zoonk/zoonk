@@ -260,7 +260,7 @@ export const seeAbsences = defineSchoolRead({
       with: { ...WITH_MESSAGES.with, person: WITH_PLACES },
     });
 
-    // Under a second record of theirs it's still the same child: whom to call, and whether they're here.
+    // On a record that was joined to another it's still the same child: whom to call, and whether they're here.
     const personIds = absences.map(({ person }) => toKeptId(person));
 
     const mayCall = may("see", "contacts");

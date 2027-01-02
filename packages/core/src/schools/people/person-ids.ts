@@ -8,9 +8,9 @@ export function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "merged
 }
 
 /**
- * Everyone this person turned out to be: their own id, and those joined to it since. What's about the person and no class
- * of theirs, such as a note or an adult, stays on the record it was written on, so a read of it asks for all of them. The
- * classes and what was done in them move when two records are joined (`joinPeople`).
+ * Everyone this person turned out to be: their own id, and those joined to it since. Classes, adults and what anybody wrote
+ * about them are all on the one that was kept (`joinPeople`). How they log in, what's on the record itself, and what the
+ * kept one had too stay where they were, so a read of those asks for all of them.
  */
 export async function listPersonIds(db: SchoolsDb, personId: string): Promise<string[]> {
   const joined = await db.query.schoolPeople.findMany({

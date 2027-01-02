@@ -44,7 +44,6 @@ type AtSchool = {
  * to answer: what the school wrote stays there to be read.
  */
 export async function isStillHere({ childIds, db, now, school }: AtSchool): Promise<boolean> {
-  const ids = { in: [...childIds] };
   const today = getSchoolDay({ now, timeZone: school.timeZone });
   const oldest = getOldestToFinish(toIsoDay(today));
 
@@ -53,13 +52,12 @@ export async function isStillHere({ childIds, db, now, school }: AtSchool): Prom
     where: {
       // A class they were to change to and never did says nothing. One planned for them when they left does.
       OR: [{ endsOn: { isNull: true } }, BEGAN, { whyEnded: "left" }],
-      person: { OR: [{ id: ids }, { mergedIntoId: ids }, { merged: { id: ids } }] },
+      personId: { in: [...childIds] },
     },
-    with: { person: { columns: { id: true, mergedIntoId: true } } },
   });
 
-  // The last one of each, whichever of their records it's on.
-  const last = Map.groupBy(enrollments, ({ person }) => person.mergedIntoId ?? person.id);
+  // The last one of each.
+  const last = Map.groupBy(enrollments, ({ personId }) => personId);
 
   return [...last.values()].some(([enrollment]) => {
     const { endsOn, whyEnded } = enrollment ?? {};

@@ -14,11 +14,23 @@ import {
   isEnrollmentUsed,
   restoreEnd,
 } from "./enroll";
+import { type Moved, moveRecords, movedSchema, takeRecordsBack } from "./move-records";
 import { listPersonIds } from "./person-ids";
 import { endsSchema, toEnd } from "./place-ends";
 import { listSharedEmails } from "./student-emails";
 
-const alsoChanges = ["attendance", "classes", "contacts", "custody", "learning", "marks"] as const;
+const alsoChanges = [
+  "attendance",
+  "care",
+  "classes",
+  "contacts",
+  "custody",
+  "health",
+  "learning",
+  "marks",
+  "messages",
+  "notes",
+] as const;
 
 /**
  * Whether an adult may do something for one of two records and not for the other. Joined, what either allows would hold
@@ -71,9 +83,9 @@ async function endDoubles({
 }
 
 /**
- * Two records turn out to be one person. Every class the other had is this one's, with what was done in it, so whatever
- * reads a student's work, marks or days finds all of it. What's about the person stays on its own record, which
- * `listPersonIds` finds.
+ * Two records turn out to be one person. Every class the other had is this one's, with what was done in it, and so is what
+ * anybody wrote about them, so whatever reads a student finds all of it. How the other logs in stays on its own record,
+ * which `listPersonIds` finds.
  */
 export const joinPeople = defineSchoolChange({
   alsoChanges,
@@ -122,6 +134,8 @@ export const joinPeople = defineSchoolChange({
       .where(eq(tables.enrollments.personId, otherId))
       .returning({ id: tables.enrollments.id });
 
+    const about = await moveRecords(db, { from: otherId, to: personId });
+
     foundRow(
       await db
         .update(tables.schoolPeople)
@@ -138,6 +152,7 @@ export const joinPeople = defineSchoolChange({
     return {
       after: { mergedIntoId: personId, otherId },
       before: {
+        about,
         mergedIntoId: null,
         moved: moved.map(({ id }) => id),
         otherId,
@@ -149,9 +164,15 @@ export const joinPeople = defineSchoolChange({
   target: ({ personId }) => ({ person: personId }),
 });
 
-const joinSchema = z.object({ moved: z.array(uuidSchema()), places: endsSchema });
+const joinSchema = z.object({
+  about: movedSchema,
+  moved: z.array(uuidSchema()),
+  places: endsSchema,
+});
 
-/** The other record's classes, and how they were when the two were joined, a last day somebody had said too. */
+const NOTHING: Moved = { copiesOfBoth: [], copiesOfOther: [], rows: {} };
+
+/** What the other record brought, and how its classes were when the two were joined, a last day somebody had said too. */
 async function readJoin(
   db: SchoolsDb,
   { otherId, personId }: { otherId: string; personId: string },
@@ -165,10 +186,10 @@ async function readJoin(
     },
   });
 
-  return joinSchema.safeParse(row?.before).data ?? { moved: [], places: [] };
+  return joinSchema.safeParse(row?.before).data ?? { about: NOTHING, moved: [], places: [] };
 }
 
-/** They were two people after all: the other gets its record and its classes back. */
+/** They were two people after all: the other gets its record back, with its classes and what was written about it. */
 export const splitPeople = defineSchoolChange({
   alsoChanges,
   area: "people",
@@ -194,12 +215,14 @@ export const splitPeople = defineSchoolChange({
 
     await holdPeople(db, [personId, otherId]);
 
-    const { moved, places } = await readJoin(db, { otherId, personId });
+    const { about, moved, places } = await readJoin(db, { otherId, personId });
 
     await db
       .update(tables.enrollments)
       .set({ personId: otherId })
       .where(matching.enrollments({ id: { in: moved }, personId }));
+
+    await takeRecordsBack(db, { from: personId, moved: about, to: otherId });
 
     const ended = await db.query.enrollments.findMany({
       where: { personId: otherId, whyEnded: "joined" },
