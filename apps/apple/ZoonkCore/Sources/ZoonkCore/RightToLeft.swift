@@ -38,20 +38,23 @@ private enum RightToLeft {
   private static let isolate = "\u{2067}"
   private static let endIsolate = "\u{2069}"
 
-  private static let letter = #"[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]"#
+  private static let rtl = #"[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]"#
   private static let mark = #"[^\p{L}\p{Cc}\p{Pi}\p{Pf}\p{Ps}\p{Pe}"'\uFFFC]"#
-  private static let inBrackets = "\\(\(mark)*\(letter)(?:\(mark)|\(letter))*\\)"
+  /// `rtl` also holds vowel signs and digits, which `mark` matches too: a letter alone keeps the two
+  /// apart.
+  private static let letter = #"(?=\p{L})"# + rtl
+  private static let inBrackets = "\\((?=[^()]*\(letter))(?:\(mark)|\(letter))*\\)"
   /// Hebrew writes a quote mark inside an acronym (צה"ל).
-  private static let inWordQuote = "(?<=\(letter))[\"'](?=\(letter))"
+  private static let inWordQuote = "(?<=\(rtl))[\"'](?=\(rtl))"
 
   private static let phrase = regex(
-    "\(letter)(?:\(mark)*(?:\(letter)|\(inBrackets))|\(inWordQuote))*")
+    "\(letter)(?:\(mark)*(?:\(letter)|\(inBrackets))|\(inWordQuote))*\(rtl)*")
   private static let marksBefore = regex(#"(^|[\p{Pi}\p{Pf}\p{Ps}"'])((?!\s)\#(mark)+)$"#)
   private static let marksAfter = regex(#"^(\#(mark)+)(?<!\s)($|[\p{Pi}\p{Pf}\p{Pe}"'])"#)
   private static let line = regex(#"[^\n]+"#)
-  private static let anyLetter = regex(letter)
-  private static let otherLetter = regex(#"(?!\#(letter))\p{L}"#)
-  private static let withoutEdgeMarks = regex("^\(letter)(?:.*\(letter))?$")
+  private static let anyLetter = regex(rtl)
+  private static let otherLetter = regex(#"(?!\#(rtl))\p{L}"#)
+  private static let withoutEdgeMarks = regex("^\(rtl)(?:.*\(rtl))?$")
 
   private static func regex(_ pattern: String) -> NSRegularExpression {
     try! NSRegularExpression(pattern: pattern)
@@ -78,20 +81,30 @@ private enum RightToLeft {
   /// The marks beside a phrase are its own only when a quote, a bracket or a style closes around
   /// them.
   private static func phrases(in line: NSString, edges: [Int]) -> [Range<Int>] {
-    phrase.matches(in: line as String, range: NSRange(location: 0, length: line.length)).map {
-      let (start, end) = ($0.range.location, $0.range.location + $0.range.length)
-      let from = edges.last { $0 <= start }.flatMap { $0 < 0 ? nil : $0 }
-      let to = edges.first { $0 >= end }.flatMap { $0 > line.length ? nil : $0 }
+    let whole = NSRange(location: 0, length: line.length)
+    let phrases = phrase.matches(in: line as String, range: whole).map(\.range)
+
+    return phrases.enumerated().map { index, phrase in
+      let (start, end) = (phrase.location, phrase.upperBound)
+      let from = max(
+        edges.last { $0 <= start } ?? 0, index > 0 ? phrases[index - 1].upperBound : 0)
+      let to = min(
+        edges.first { $0 >= end } ?? line.length,
+        index + 1 < phrases.count ? phrases[index + 1].location : line.length)
       let before = groups(
-        marksBefore,
-        line.substring(with: NSRange(location: from ?? 0, length: start - (from ?? 0))))
-      let after = groups(
-        marksAfter, line.substring(with: NSRange(location: end, length: (to ?? line.length) - end)))
-      let opens = before.map { !$0[0].isEmpty || from != nil } ?? false
-      let closes = after.map { !$0[1].isEmpty || to != nil } ?? false
-      let first = start - (opens ? before![1].utf16.count : 0)
-      let last = end + (closes ? after![0].utf16.count : 0)
-      return first..<last
+        marksBefore, line.substring(with: NSRange(location: from, length: start - from)))
+      let after = groups(marksAfter, line.substring(with: NSRange(location: end, length: to - end)))
+      var opening = 0
+      var closing = 0
+
+      if let before, !before[0].isEmpty || edges.contains(from) {
+        opening = before[1].utf16.count
+      }
+      if let after, !after[1].isEmpty || edges.contains(to) {
+        closing = after[0].utf16.count
+      }
+
+      return (start - opening)..<(end + closing)
     }
   }
 

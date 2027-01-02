@@ -20,12 +20,15 @@ private const val END_ISOLATE = "\u2069"
 
 private const val RTL = "[\\u0590-\\u08FF\\uFB1D-\\uFDFF\\uFE70-\\uFEFC]"
 private const val MARK = "[^\\p{L}\\p{Cc}\\p{Pi}\\p{Pf}\\p{Ps}\\p{Pe}\"'\\uFFFC]"
-private const val IN_BRACKETS = "\\($MARK*$RTL(?:$MARK|$RTL)*\\)"
+
+/** [RTL] also holds vowel signs and digits, which [MARK] matches too: a letter alone keeps the two apart. */
+private const val LETTER = "(?=\\p{L})$RTL"
+private const val IN_BRACKETS = "\\((?=[^()]*$LETTER)(?:$MARK|$LETTER)*\\)"
 
 /** Hebrew writes a quote mark inside an acronym (צה"ל). */
 private const val IN_WORD_QUOTE = "(?<=$RTL)[\"'](?=$RTL)"
 
-private val PHRASE = Regex("$RTL(?:$MARK*(?:$RTL|$IN_BRACKETS)|$IN_WORD_QUOTE)*")
+private val PHRASE = Regex("$LETTER(?:$MARK*(?:$LETTER|$IN_BRACKETS)|$IN_WORD_QUOTE)*$RTL*")
 private val MARKS_BEFORE = Regex("(^|[\\p{Pi}\\p{Pf}\\p{Ps}\"'])((?!\\s)$MARK+)$")
 private val MARKS_AFTER = Regex("^($MARK+)(?<!\\s)($|[\\p{Pi}\\p{Pf}\\p{Pe}\"'])")
 private val LINE = Regex("[^\\n]+")
@@ -37,20 +40,21 @@ private val WITHOUT_EDGE_MARKS = Regex("$RTL(?:.*$RTL)?")
 private fun phrases(
     line: String,
     edges: List<Int>,
-): List<IntRange> =
-    PHRASE
-        .findAll(line)
-        .map { phrase ->
-            val start = phrase.range.first
-            val end = phrase.range.last + 1
-            val from = edges.lastOrNull { it <= start }
-            val to = edges.firstOrNull { it >= end }
-            val before = MARKS_BEFORE.find(line.substring((from ?: 0).coerceAtLeast(0), start))?.groupValues
-            val after = MARKS_AFTER.find(line.substring(end, (to ?: line.length).coerceAtMost(line.length)))?.groupValues
-            val opens = before != null && (before[1].isNotEmpty() || (from ?: -1) >= 0)
-            val closes = after != null && (after[2].isNotEmpty() || (to ?: Int.MAX_VALUE) <= line.length)
-            start - (if (opens) before[2].length else 0) until end + (if (closes) after[1].length else 0)
-        }.toList()
+): List<IntRange> {
+    val phrases = PHRASE.findAll(line).map { it.range }.toList()
+
+    return phrases.mapIndexed { index, phrase ->
+        val start = phrase.first
+        val end = phrase.last + 1
+        val from = maxOf(edges.lastOrNull { it <= start } ?: 0, phrases.getOrNull(index - 1)?.let { it.last + 1 } ?: 0)
+        val to = minOf(edges.firstOrNull { it >= end } ?: line.length, phrases.getOrNull(index + 1)?.first ?: line.length)
+        val before = MARKS_BEFORE.find(line.substring(from, start))?.groupValues
+        val after = MARKS_AFTER.find(line.substring(end, to))?.groupValues
+        val opens = before != null && (before[1].isNotEmpty() || from in edges)
+        val closes = after != null && (after[2].isNotEmpty() || to in edges)
+        start - (if (opens) before[2].length else 0) until end + (if (closes) after[1].length else 0)
+    }
+}
 
 private fun lineSpans(
     line: String,

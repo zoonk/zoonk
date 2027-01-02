@@ -80,6 +80,16 @@
     "drawn": ["⟦מה", " שלומך?⟧"]
   },
   {
+    "name": "an unclosed bracket before many vowel signs",
+    "pieces": [{ "apart": false, "text": "Diga שלום (שָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָ" }],
+    "drawn": ["Diga ⟦שלום⟧ (⟦שָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָָ⟧"]
+  },
+  {
+    "name": "vowel signs and an Arabic question mark",
+    "pieces": [{ "apart": false, "text": "Diga “כֵּן!” e كيف حالك؟ a ele" }],
+    "drawn": ["Diga “⟦כֵּן!⟧” e ⟦كيف حالك؟⟧ a ele"]
+  },
+  {
     "name": "left-to-right text",
     "pieces": [{ "apart": false, "text": "¿Cómo estás? “Bien!”" }],
     "drawn": ["¿Cómo estás? “Bien!”"]

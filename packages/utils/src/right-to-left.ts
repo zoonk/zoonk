@@ -12,12 +12,18 @@ export const LINE_BOX = "\uFFFC";
 
 const RTL = String.raw`[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]`;
 const MARK = String.raw`[^\p{L}\p{Cc}\p{Pi}\p{Pf}\p{Ps}\p{Pe}"'${LINE_BOX}]`;
-const IN_BRACKETS = String.raw`\(${MARK}*${RTL}(?:${MARK}|${RTL})*\)`;
+
+/** `RTL` also holds vowel signs and digits, which `MARK` matches too: a letter alone keeps the two apart. */
+const LETTER = String.raw`(?=\p{L})${RTL}`;
+const IN_BRACKETS = String.raw`\((?=[^()]*${LETTER})(?:${MARK}|${LETTER})*\)`;
 
 /** Hebrew writes a quote mark inside an acronym (צה"ל). */
 const IN_WORD_QUOTE = String.raw`(?<=${RTL})["'](?=${RTL})`;
 
-const PHRASE = new RegExp(`${RTL}(?:${MARK}*(?:${RTL}|${IN_BRACKETS})|${IN_WORD_QUOTE})*`, "gu");
+const PHRASE = new RegExp(
+  `${LETTER}(?:${MARK}*(?:${LETTER}|${IN_BRACKETS})|${IN_WORD_QUOTE})*${RTL}*`,
+  "gu",
+);
 
 const MARKS_BEFORE = new RegExp(
   `(?<open>^|[\\p{Pi}\\p{Pf}\\p{Ps}"'])(?<marks>(?!\\s)${MARK}+)$`,
@@ -40,18 +46,30 @@ type Span = { end: number; start: number };
 function getPhrases({ edges, line }: { edges: readonly number[]; line: string }): Span[] {
   const isEdge = new Set(edges);
 
-  return [...line.matchAll(PHRASE)].map(({ 0: phrase, index }) => {
-    const phraseEnd = index + phrase.length;
-    const from = edges.findLast((edge) => edge <= index) ?? 0;
-    const to = edges.find((edge) => edge >= phraseEnd) ?? line.length;
-    const before = MARKS_BEFORE.exec(line.slice(from, index))?.groups;
-    const after = MARKS_AFTER.exec(line.slice(phraseEnd, to))?.groups;
+  const phrases = [...line.matchAll(PHRASE)].map(({ 0: phrase, index }) => ({
+    end: index + phrase.length,
+    start: index,
+  }));
+
+  return phrases.map(({ end, start }, index) => {
+    const from = Math.max(
+      edges.findLast((edge) => edge <= start) ?? 0,
+      phrases[index - 1]?.end ?? 0,
+    );
+
+    const to = Math.min(
+      edges.find((edge) => edge >= end) ?? line.length,
+      phrases[index + 1]?.start ?? line.length,
+    );
+
+    const before = MARKS_BEFORE.exec(line.slice(from, start))?.groups;
+    const after = MARKS_AFTER.exec(line.slice(end, to))?.groups;
     const opens = before && (before.open !== "" || isEdge.has(from));
     const closes = after && (after.close !== "" || isEdge.has(to));
 
     return {
-      end: phraseEnd + (closes ? (after.marks?.length ?? 0) : 0),
-      start: index - (opens ? (before.marks?.length ?? 0) : 0),
+      end: end + (closes ? (after.marks?.length ?? 0) : 0),
+      start: start - (opens ? (before.marks?.length ?? 0) : 0),
     };
   });
 }
