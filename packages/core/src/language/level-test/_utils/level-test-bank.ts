@@ -46,6 +46,22 @@ export function readBank(row: Pick<LanguageLevelTest, "content"> | null): LevelT
   return bank.success && bank.data.questions.length > 0 ? bank.data : null;
 }
 
+/** Whether anybody can take this pair's test: its questions are written, and its recordings aren't still on their way. */
+export async function canTakeBank({ language, targetLanguage }: LanguagePair): Promise<boolean> {
+  const row = await db.query.languageLevelTests.findFirst({
+    columns: { id: true },
+    where: {
+      OR: [{ audioOwedAt: { isNull: true } }, { audioFailures: { gte: AUDIO_FAILURES } }],
+      // A pair that's only claimed has a row too.
+      RAW: (bank) => sql`jsonb_typeof(${bank.content} -> 'questions') = 'array'`,
+      language,
+      targetLanguage,
+    },
+  });
+
+  return row !== undefined;
+}
+
 export function findBankRow(pair: LanguagePair, client: TransactionClient = db) {
   return client.query.languageLevelTests
     .findFirst({ where: { ...pair } })

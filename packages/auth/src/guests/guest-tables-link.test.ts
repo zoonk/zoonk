@@ -29,6 +29,7 @@ const NOT_MOVED = new Set([
   "page_checks",
   "page_requests",
   "passkeys",
+  "school_logins",
   "past_usernames",
   "practice_lines",
   "practice_runs",

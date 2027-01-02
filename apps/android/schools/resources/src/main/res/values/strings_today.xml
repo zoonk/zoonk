@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="school_today_waiting">Waiting for you</string>
+    <string name="school_today_take_attendance">Take attendance</string>
+    <!-- Opens the class's own page. -->
+    <string name="school_today_open_class">Open the class</string>
+    <!-- [button] Opens the plan of a class. -->
+    <string name="school_today_open_plan">See the plan</string>
+    <!-- [button] A teacher starts giving a class. -->
+    <string name="school_today_start_class">Start class</string>
+    <!-- To whoever made a test: a teacher says the answer key of one of its questions is wrong. -->
+    <string name="school_today_key_to_check">Answer key to check</string>
+    <string name="school_today_no_internet">No internet</string>
+    <string name="school_today_attendance">Attendance</string>
+    <!-- How many students are here, of how many in the class. -->
+    <string name="school_today_attendance_taken">%1$d of %2$d</string>
+    <!-- A question of a test in a closed term has a wrong answer key, and somebody has to decide. %1$s is the class. -->
+    <string name="school_today_key_waiting">Wrong answer key, %1$s</string>
+    <!-- A question of a test had a wrong answer key, and every student got its point. %1$s is the class. -->
+    <string name="school_today_key_fixed">We corrected a question, %1$s</string>
+    <!-- %1$s is a new student and %2$s the class. -->
+    <string name="school_today_joins">%1$s joins %2$s</string>
+    <string name="school_today_no_classes">No classes coming up</string>
+    <string name="school_today_nobody_found">Nothing found. Try other words.</string>
+    <!-- Opens the day of a whole school, for whoever runs it. -->
+    <string name="school_today_whole_school">The whole school</string>
+    <string name="school_today_away">What you missed</string>
+    <!-- On a student's Today when nothing is left to do. -->
+    <string name="school_today_all_done">All done</string>
+    <!-- On a student's Today when no test or school event is near. -->
+    <string name="school_today_nothing_coming">Nothing coming up</string>
+    <string name="school_today_from_teacher">Your teacher checked it</string>
+    <string name="school_today_tests">Tests</string>
+    <!-- Takes a test they already handed in once more. -->
+    <string name="school_today_try_again">Try again</string>
+    <!-- A test a student missed, which only their teacher can give them. -->
+    <string name="school_today_with_teacher">With your teacher</string>
+    <!-- How long a lesson takes. -->
+    <string name="school_today_minutes">%1$d min</string>
+    <string name="school_child_late">Came in late</string>
+    <string name="school_child_no_classes">No classes today</string>
+    <string name="school_today_photo_unusable">That photo can’t be used. Take it again.</string>
+    <string name="school_today_for_next">For next class</string>
+    <string name="school_today_finish">Did you finish?</string>
+    <string name="school_today_did_have">Did %1$s have class?</string>
+    <!-- [pass-option] An answer to a question on the screen. -->
+    <string name="school_today_yes">Yes</string>
+    <!-- [pass-option] An answer to a question on the screen. -->
+    <string name="school_today_no">No</string>
+    <!-- [button] An answer to whether a class finished what was planned. -->
+    <string name="school_today_partial">Not all of it</string>
+    <!-- [button] An answer to whether a class happened. -->
+    <string name="school_today_did_not_meet">There was no class</string>
+    <!-- [button] Adds a note or a photo of the board for the next class. -->
+    <string name="school_today_board">Note or photo</string>
+    <string name="school_today_check_count">%1$d to check</string>
+    <!-- [date-and-time] A class with the day and the time it's next, such as “7B, Monday at 9:00”. -->
+    <string name="school_today_with_time">%1$s, %2$s at %3$s</string>
+    <!-- [timetable] A teacher's classes of one week. -->
+    <string name="school_today_week">Week</string>
+    <!-- [button] Plans what a class does next. -->
+    <string name="school_today_plan_it">Plan it</string>
+    <string name="school_today_nothing_waiting">Nothing waiting for you</string>
+    <string name="school_today_now">Now</string>
+    <!-- [button] Opens who did this week's minutes. -->
+    <string name="school_class_week">See who</string>
+    <!-- [button] Opens one school of a town. -->
+    <string name="school_town_see">See the school</string>
+    <string name="school_town_fine">Every school is fine</string>
+    <string name="school_town_today">No classes today</string>
+    <!-- Children who aren't at school, whom nobody explained yet. -->
+    <string name="school_today_unexplained" tools:ignore="PluralsCandidate">%1$d away, and nobody knows why</string>
+    <!-- [button] Opens who isn't at school. -->
+    <string name="school_today_see_who">See who</string>
+    <!-- On a button. Opens one class, such as 6A, whose attendance nobody took. -->
+    <string name="school_today_open_one">Open %1$s</string>
+    <!-- [button] Opens the classes it is about. -->
+    <string name="school_today_see_which">See which</string>
+    <string name="school_today_accounted">Everybody’s accounted for</string>
+    <string name="school_today_accounted_so_far">Everybody’s accounted for so far</string>
+    <string name="school_today_roll" tools:ignore="PluralsCandidate">%1$d here, %2$d away</string>
+    <string name="school_today_here_so_far" tools:ignore="PluralsCandidate">%1$d of %2$d here so far</string>
+    <!-- [button] Opens how a class takes a test. -->
+    <string name="school_today_choose_how">Choose how</string>
+</resources>

@@ -1,5 +1,5 @@
 import { db, eq, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, drawnSort } from "@zoonk/testing/fixtures/activity-contents";
 import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
@@ -141,8 +141,6 @@ describe(updateLessonPlace, () => {
 
   it("keeps a drawing that was played and what was tapped on the lesson's endings", async () => {
     const drawing = "0199d000-0000-7000-8000-0000000000aa";
-    const { categorize } = activityContentFixtures;
-    const part = { height: 60, width: 80, x: 0, y: 0 };
 
     const watch = {
       after: "It fell.",
@@ -157,22 +155,7 @@ describe(updateLessonPlace, () => {
       word: "Down",
     };
 
-    const board = {
-      ...categorize,
-      fields: {
-        ...categorize.fields,
-        drawn: {
-          asks: categorize.fields.items.map(({ id }) => ({
-            ask: "Where does it go?",
-            icon: "ball",
-            itemId: id,
-          })),
-          drawing,
-          endings: categorize.fields.groups.map(({ id }, place) => ({ groupId: id, part, place })),
-          kind: "endings" as const,
-        },
-      },
-    };
+    const board = drawnSort(drawing);
 
     const { lesson, user, steps } = await setupPlayableLesson({
       steps: [

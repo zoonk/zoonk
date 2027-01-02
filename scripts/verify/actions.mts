@@ -11,14 +11,18 @@ const actionsSchema = z
 
 const manifestSchema = z.object({ edge: actionsSchema, node: actionsSchema });
 
-const MANIFESTS = [".next/server", ".next/dev/server"].map((directory) =>
-  join("apps/main", directory, "server-reference-manifest.json"),
-);
-
-export function readActionNames(repository: string): Map<string, string> {
+export function readActionNames({
+  app,
+  repository,
+}: {
+  app: string;
+  repository: string;
+}): Map<string, string> {
   const names = new Map<string, string>();
 
-  for (const path of MANIFESTS) {
+  for (const directory of [".next/server", ".next/dev/server"]) {
+    const path = join("apps", app, directory, "server-reference-manifest.json");
+
     try {
       const manifest = manifestSchema.parse(
         JSON.parse(readFileSync(join(repository, path), "utf8")),

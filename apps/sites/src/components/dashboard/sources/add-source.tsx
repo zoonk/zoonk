@@ -93,7 +93,10 @@ function ChooseUse({ material, onClear }: { material: Material; onClear: () => v
           label,
           value,
         }))}
-        label={t("Who is it for?")}
+        label={t({
+          description: "[who-reads-it] Whom a document a company sends us is for.",
+          message: "Who is it for?",
+        })}
         onChange={setUse}
         stackOnPhone={false}
         value={use}

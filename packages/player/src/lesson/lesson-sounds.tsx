@@ -19,6 +19,7 @@ export function LessonSounds() {
   const isCorrect =
     stepId &&
     !revealed &&
+    answer?.kind !== "said" &&
     !isDrawnBoard(screen.step ?? undefined) &&
     !(screen.practice && !state.results[stepId]?.checked)
       ? state.results[stepId]?.isCorrect

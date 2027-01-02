@@ -56,7 +56,8 @@ export function GivenSheet({
             {onTakeBack && (
               <ActionRow busy={busy} icon={UndoIcon} onClick={onTakeBack}>
                 {t({
-                  description: "Menu item: people stop having something they were given to do.",
+                  description:
+                    "[button] Menu item: people stop having something they were given to do.",
                   message: "Take it back",
                 })}
               </ActionRow>

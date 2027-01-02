@@ -25,7 +25,7 @@ import {
   type LessonRunAnswers,
   type LessonStartOutcome,
 } from "../lesson/lesson-player-types";
-import { CHECK_BOUNDS } from "../lesson/use-step-grading";
+import { CHECK_BOUNDS } from "../lesson/use-spoken-grading";
 import { getPreviewEntry } from "../preview/preview-catalog";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, languageStep, teachingStep } from "../preview/preview-steps";

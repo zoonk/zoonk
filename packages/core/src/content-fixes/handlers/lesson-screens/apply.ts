@@ -130,6 +130,12 @@ async function settleVersion(
   }
 }
 
+function toQuestionHome(
+  lesson: Parameters<typeof getContentOwner>[0] & Pick<Lesson, "language" | "stage">,
+) {
+  return { contentOwner: getContentOwner(lesson), language: lesson.language, stage: lesson.stage };
+}
+
 export async function applyLessonScreens(
   tx: TransactionClient,
   change: StoredScreens,
@@ -148,6 +154,7 @@ export async function applyLessonScreens(
         language: true,
         organizationId: true,
         ownerId: true,
+        stage: true,
         visibility: true,
       },
       where: { id: lessonId },
@@ -158,7 +165,7 @@ export async function applyLessonScreens(
 
   if (change.newItems.length > 0) {
     const rows = change.newItems.map(({ id, question, skillId }) => ({
-      ...questionItemData({ contentOwner: getContentOwner(lesson), language, question, skillId }),
+      ...questionItemData({ ...toQuestionHome(lesson), question, skillId }),
       ...provenance,
       id,
     }));

@@ -442,6 +442,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
       let answer = isFirstCopy ? firstAttempts[id]?.answer ?? answers[id] : answers[id]
       if case .activity(let activity) = answer, activity.kind == "revealed" { return .done }
+      if shown?.checked == false { return .done }
 
       return switch verdict {
       case true?: .right
@@ -945,7 +946,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       misses = result.isCorrect ? [] : misses + Array(repeating: miss, count: missed)
     }
 
-    if isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil,
+    if isMiss, step.canSelfCorrect(answer: answers[stepId]), quickCheck == nil,
       !selfCorrected.contains(stepId)
     {
       if isFirst {
@@ -958,8 +959,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
-    // Tiles put right in place were still missed.
-    let wasMissed = isMiss || selfCorrected.contains(stepId)
+    // Tiles put right in place were still missed. A child who only hears the question is done once
+    // it's right.
+    let wasMissed = isMiss || (selfCorrected.contains(stepId) && !step.isHeard)
     let willRetry =
       wasMissed && quickCheck == nil
       && step.comesBack(answer: answers[stepId], targetLanguage: targetLanguage)
@@ -1628,7 +1630,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// Tiles the learner missed and left before putting them right.
   private func unfinishedFix(in known: [LessonRunAnswer]) -> LessonRunAnswer? {
     guard let last = known.last, last.counts, last.result.checked, !last.isCorrect,
-      let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
+      let answer = last.answer, steps[last.stepId]?.canSelfCorrect(answer: answer) == true,
       known.count(where: { $0.stepId == last.stepId && $0.counts }) == 1,
       queue.contains(last.stepId)
     else { return nil }
@@ -1977,6 +1979,22 @@ extension LessonStep {
     }
 
     return exercise.kind == .listening && exercise.sentence?.readsItself == true
+  }
+
+  /// It speaks for a child who doesn't read yet.
+  public var isHeard: Bool { heard != nil }
+
+  public var heard: HeardWriting? {
+    switch content {
+    case .check(let check): check.heard
+    case .explanation(let explanation): explanation.heard
+    default: nil
+    }
+  }
+
+  /// A first miss is given back to fix before it settles.
+  func canSelfCorrect(answer: LessonAnswer?) -> Bool {
+    isHeard || hasWordBank(answer: answer)
   }
 
   public func hasWordBank(answer: LessonAnswer?, spokenMode: SpokenAnswerMode? = nil) -> Bool {

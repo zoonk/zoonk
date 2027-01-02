@@ -3,6 +3,7 @@ import { type PictureCut } from "@zoonk/core/brands/draft-asks/contract";
 import { cutClip } from "@zoonk/editor/page-lesson/cut-clip";
 import { takeStill } from "@zoonk/editor/recording/take-still";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 
 async function cutOne({ clip, part, still }: PictureCut, file: File) {
   if (clip) {
@@ -31,16 +32,24 @@ export async function cutRecording({
 
   for (const cut of cuts) {
     // oxlint-disable-next-line no-await-in-loop -- One decode at a time; a screen without its picture says so in the draft.
-    const { data: taken } = await safeAsync(() => cutOne(cut, file));
+    const { data: taken, error: uncut } = await safeAsync(() => cutOne(cut, file));
+
+    if (uncut) {
+      logWarning("A picture couldn't be taken from a lesson's recording:", uncut);
+    }
 
     if (taken) {
       onPicture(taken.still);
     }
 
     // oxlint-disable-next-line no-await-in-loop -- As above.
-    const { data: sent } = await safeAsync(async () =>
+    const { data: sent, error: unsent } = await safeAsync(async () =>
       taken ? attachPicture({ ...taken, id: crypto.randomUUID() }) : null,
     );
+
+    if (unsent) {
+      logWarning("A picture from a lesson's recording wasn't saved:", unsent);
+    }
 
     pictures.push(sent?.status === "added" ? sent.picture.id : null);
   }

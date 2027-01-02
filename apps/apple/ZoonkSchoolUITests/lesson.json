@@ -1,0 +1,2849 @@
+{
+  "door": "school",
+  "lesson": { "assignmentId": "a0285788-08a7-7d9d-8872-173bc9f42905" },
+  "answers": [
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": null,
+          "email": null,
+          "buddy": null,
+          "kind": "student",
+          "name": "Amara Osei",
+          "schools": [
+            {
+              "areas": {},
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "hasLessons": true,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": false,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "533123f3-cc16-79a0-82f9-3e710a18d578",
+              "place": "US-OR",
+              "roles": [],
+              "timeZone": "America/Los_Angeles"
+            }
+          ],
+          "age": null
+        }
+      }
+    },
+    {
+      "operation": "checkLessonAnswer",
+      "sent": { "stepId": "b671abfe-831c-7125-8269-088f029666f5" },
+      "body": {
+        "data": {
+          "result": {
+            "checked": true,
+            "correctAnswer": null,
+            "corrections": [],
+            "expected": {
+              "answer": {
+                "kind": "assignment",
+                "pairs": {
+                  "situation-1": "ending-2",
+                  "situation-2": "ending-1",
+                  "situation-3": "ending-3"
+                }
+              },
+              "kind": "interaction",
+              "reasons": {
+                "situation-1": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4.",
+                "situation-2": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9.",
+                "situation-3": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8."
+              }
+            },
+            "feedback": "A mix stays the same only when both amounts are multiplied by the same number.",
+            "isCorrect": false,
+            "keyPoints": null,
+            "savedMistake": false,
+            "score": 0.6666666666666666,
+            "spelling": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeGivenLesson",
+      "body": {
+        "data": {
+          "learnerId": "533123f3-cc16-79a0-82f9-3e710a18d578",
+          "given": {
+            "isAiOn": true,
+            "isHeard": true,
+            "lesson": {
+              "description": "Make more of a mix without changing it.",
+              "id": "6925802f-526e-89db-8db9-5be51201e481",
+              "language": "en",
+              "title": "Paint that matches",
+              "canDo": "You'll scale a mix up and keep it the same.",
+              "chapter": {
+                "id": "8f2e48b1-89ae-8cff-8374-0dc298732acf",
+                "title": "Mixes and recipes"
+              },
+              "drawing": {
+                "colors": [
+                  { "day": "#00bc7dff", "night": "#00bc7dff" },
+                  { "day": "#65656b26", "night": "#8d8d9a26" },
+                  { "day": "#64646bff", "night": "#8f8f99ff" },
+                  { "day": "#121214ff", "night": "#ebebedff" },
+                  { "day": "#00000012", "night": "#ffffff13" },
+                  { "day": "#155dfcff", "night": "#155dfcff" },
+                  { "day": "#1111144d", "night": "#ebebee4d" },
+                  { "day": "#ffdf20ff", "night": "#ffdf20ff" },
+                  { "day": "#ffffffff", "night": "#0a0a0bff" },
+                  { "day": "#028a7fff", "night": "#70e5d3ff" },
+                  { "day": "#00675eff", "night": "#70e5d3ff" },
+                  { "day": "#007595ff", "night": "#007595ff" },
+                  { "day": "#b66c18ff", "night": "#f7c15fff" },
+                  { "day": "#854a00ff", "night": "#f7c15fff" },
+                  { "day": "#cbfbf1ff", "night": "#022f2eff" },
+                  { "day": "#000000ff", "night": "#000000ff" },
+                  { "day": "#9ae600ff", "night": "#9ae600ff" }
+                ],
+                "height": 230,
+                "pictures": [
+                  { "shapes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "spots": [] },
+                  { "shapes": [0, 12, 3, 4, 5, 6, 7, 8, 9, 10, 11], "spots": [] },
+                  { "shapes": [0, 12, 3, 4, 13, 14, 5, 6, 7, 8, 9, 10, 11], "spots": [] },
+                  {
+                    "shapes": [0, 1, 2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [0, 12, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      0, 12, 3, 4, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+                    ],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [0, 1, 2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [0, 30, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      0, 30, 3, 4, 31, 32, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29
+                    ],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
+                      52, 53
+                    ],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 54, 50, 51,
+                      52, 53
+                    ],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 57, 46, 47, 48, 54, 50, 51,
+                      52, 53, 58, 59
+                    ],
+                    "spots": []
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+                      79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 76, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 96, 97
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 49, 50, 51,
+                      52, 53, 99, 100, 101, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 110, 111, 112,
+                      50, 51, 52, 53, 113, 114, 101, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 115, 116
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 54, 50, 51,
+                      52, 53, 117, 100, 101, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 118, 46, 98, 48, 54, 50, 51,
+                      52, 53, 117, 100, 101, 102, 103, 104, 119, 120
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 121, 50, 51,
+                      52, 53, 99, 100, 122, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 118, 46, 98, 48, 121, 50, 51,
+                      52, 53, 99, 100, 122, 102, 103, 104, 119, 120
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 123, 50, 51,
+                      52, 53, 99, 100, 101, 102, 124, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 57, 46, 98, 48, 123, 50, 51,
+                      52, 53, 99, 100, 101, 102, 124, 104, 58, 59
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-9", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 98, 111, 112, 50,
+                      51, 52, 53, 125, 114, 101, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 126, 109, 98, 111, 112,
+                      50, 51, 52, 53, 125, 114, 101, 102, 103, 104, 127, 128
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 129, 111, 112,
+                      50, 51, 52, 53, 113, 114, 122, 102, 103, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 57, 109, 129, 111, 112,
+                      50, 51, 52, 53, 113, 114, 122, 102, 103, 104, 58, 59
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 130, 111, 112,
+                      50, 51, 52, 53, 113, 114, 101, 102, 124, 104
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 118, 109, 130, 111, 112,
+                      50, 51, 52, 53, 113, 114, 101, 102, 124, 104, 119, 120
+                    ],
+                    "spots": [
+                      { "height": 44, "width": 56, "x": 84, "y": 180, "id": "chip-8", "round": 0 },
+                      {
+                        "height": 44,
+                        "width": 56,
+                        "x": 160,
+                        "y": 180,
+                        "id": "chip-10",
+                        "round": 0
+                      },
+                      { "height": 44, "width": 56, "x": 236, "y": 180, "id": "chip-12", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      131, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78,
+                      79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      131, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 76, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      131, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 132, 133
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 134, 77, 78,
+                      79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 134, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  },
+                  {
+                    "shapes": [
+                      60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 134, 77,
+                      78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 115, 116
+                    ],
+                    "spots": [
+                      { "height": 88, "width": 325, "x": 2, "y": 4, "id": "mix-1", "round": 0 },
+                      { "height": 88, "width": 325, "x": 2, "y": 100, "id": "mix-2", "round": 0 }
+                    ]
+                  }
+                ],
+                "places": [
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 1, "sound": "pop" },
+                      { "ms": 900, "picture": 2, "sound": "click" }
+                    ],
+                    "label": "2 blue scoops and 3 yellow scoops: the paint matches.",
+                    "moves": [],
+                    "picture": 0
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 4, "sound": "pop" },
+                      { "ms": 900, "picture": 5, "sound": "click" }
+                    ],
+                    "label": "4 blue scoops and 6 yellow scoops: the paint matches.",
+                    "moves": [],
+                    "picture": 3
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 7, "sound": "pop" },
+                      { "ms": 900, "picture": 8, "sound": "click" }
+                    ],
+                    "label": "4 blue scoops and 5 yellow scoops: the paint too blue.",
+                    "moves": [],
+                    "picture": 6
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 10, "sound": "pop" },
+                      { "ms": 900, "picture": 11, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 6 and unknown.",
+                    "moves": [],
+                    "picture": 9
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 13, "sound": "pop" },
+                      { "ms": 900, "picture": 14, "sound": "click" }
+                    ],
+                    "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+                    "moves": [],
+                    "picture": 12
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 15, "sound": "pop" },
+                      { "ms": 900, "picture": 15, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and unknown.",
+                    "moves": [
+                      { "id": "chip-9", "label": "9 scoops", "kind": "tap", "to": 8 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 9 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 10 }
+                    ],
+                    "picture": 15
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 16, "sound": "pop" },
+                      { "ms": 900, "picture": 16, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, unknown and 15.",
+                    "moves": [
+                      { "id": "chip-8", "label": "8 scoops", "kind": "tap", "to": 11 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 12 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 13 }
+                    ],
+                    "picture": 16
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 13, "sound": "pop" },
+                      { "ms": 900, "picture": 17, "sound": "click" }
+                    ],
+                    "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+                    "moves": [
+                      { "id": "mix-1", "label": "Mix A is more blue", "kind": "tap", "to": 14 },
+                      { "id": "mix-2", "label": "Mix B is more blue", "kind": "tap", "to": 15 }
+                    ],
+                    "picture": 12
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 18, "sound": "pop" },
+                      { "ms": 900, "picture": 19, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 9.",
+                    "moves": [
+                      { "id": "chip-9", "label": "9 scoops", "kind": "tap", "to": 8 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 9 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 10 }
+                    ],
+                    "picture": 18
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 20, "sound": "pop" },
+                      { "ms": 900, "picture": 21, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 10.",
+                    "moves": [
+                      { "id": "chip-9", "label": "9 scoops", "kind": "tap", "to": 8 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 9 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 10 }
+                    ],
+                    "picture": 20
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 22, "sound": "pop" },
+                      { "ms": 900, "picture": 23, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 12.",
+                    "moves": [
+                      { "id": "chip-9", "label": "9 scoops", "kind": "tap", "to": 8 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 9 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 10 }
+                    ],
+                    "picture": 22
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 24, "sound": "pop" },
+                      { "ms": 900, "picture": 25, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 8 and 15.",
+                    "moves": [
+                      { "id": "chip-8", "label": "8 scoops", "kind": "tap", "to": 11 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 12 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 13 }
+                    ],
+                    "picture": 24
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 26, "sound": "pop" },
+                      { "ms": 900, "picture": 27, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 10 and 15.",
+                    "moves": [
+                      { "id": "chip-8", "label": "8 scoops", "kind": "tap", "to": 11 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 12 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 13 }
+                    ],
+                    "picture": 26
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 28, "sound": "pop" },
+                      { "ms": 900, "picture": 29, "sound": "click" }
+                    ],
+                    "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 12 and 15.",
+                    "moves": [
+                      { "id": "chip-8", "label": "8 scoops", "kind": "tap", "to": 11 },
+                      { "id": "chip-10", "label": "10 scoops", "kind": "tap", "to": 12 },
+                      { "id": "chip-12", "label": "12 scoops", "kind": "tap", "to": 13 }
+                    ],
+                    "picture": 28
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 31, "sound": "pop" },
+                      { "ms": 900, "picture": 32, "sound": "click" }
+                    ],
+                    "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+                    "moves": [
+                      { "id": "mix-1", "label": "Mix A is more blue", "kind": "tap", "to": 14 },
+                      { "id": "mix-2", "label": "Mix B is more blue", "kind": "tap", "to": 15 }
+                    ],
+                    "picture": 30
+                  },
+                  {
+                    "film": [
+                      { "ms": 600, "picture": 34, "sound": "pop" },
+                      { "ms": 900, "picture": 35, "sound": "click" }
+                    ],
+                    "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+                    "moves": [
+                      { "id": "mix-1", "label": "Mix A is more blue", "kind": "tap", "to": 14 },
+                      { "id": "mix-2", "label": "Mix B is more blue", "kind": "tap", "to": 15 }
+                    ],
+                    "picture": 33
+                  }
+                ],
+                "shapes": [
+                  {
+                    "id": "mural/:box",
+                    "height": 60,
+                    "width": 140,
+                    "x": 16,
+                    "y": 22,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "id": "new/:box",
+                    "height": 60,
+                    "width": 140,
+                    "x": 173,
+                    "y": 22,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "id": "~0",
+                    "anchor": "middle",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 20,
+                    "text": "?",
+                    "weight": 700,
+                    "width": 11.74,
+                    "x": 237.13,
+                    "y": 59
+                  },
+                  {
+                    "id": "~1",
+                    "anchor": "middle",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "mural",
+                    "weight": 400,
+                    "width": 33.12,
+                    "x": 69.44,
+                    "y": 15
+                  },
+                  {
+                    "id": "~2",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "new mix",
+                    "weight": 600,
+                    "width": 50.8,
+                    "x": 217.6,
+                    "y": 15
+                  },
+                  {
+                    "id": "group-0/rect0:box",
+                    "height": 84,
+                    "width": 149,
+                    "x": 90,
+                    "y": 118,
+                    "stroke": 4,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "id": "group-0/circle0:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 134,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle1:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 170,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle2:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 116,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle3:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 152,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle4:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 188,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "~3",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 14,
+                    "text": "2 blue, 3 yellow",
+                    "weight": 600,
+                    "width": 102.24,
+                    "x": 112.88,
+                    "y": 222
+                  },
+                  {
+                    "id": "new/:box",
+                    "height": 60,
+                    "width": 140,
+                    "x": 173,
+                    "y": 22,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "outline": "M124.93 85.35L201.88 82.67C206.3 82.51 210 85.97 210.16 90.38L210.79 108.37C210.94 112.79 207.49 116.49 203.07 116.65L126.12 119.33C121.7 119.49 118 116.03 117.84 111.62L117.21 93.63C117.06 89.21 120.51 85.51 124.93 85.35Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 130.79, "y": 107.66 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 10,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "matches",
+                    "weight": 700,
+                    "width": 66.84,
+                    "x": 130.79,
+                    "y": 107.66
+                  },
+                  {
+                    "id": "group-0/rect0:box",
+                    "height": 84,
+                    "width": 149,
+                    "x": 8,
+                    "y": 118,
+                    "stroke": 4,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "id": "group-0/circle0:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 52,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle1:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 88,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle2:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 34,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle3:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 70,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-0/circle4:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 106,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-1/rect0:box",
+                    "height": 84,
+                    "width": 149,
+                    "x": 172,
+                    "y": 118,
+                    "stroke": 4,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "id": "group-1/circle0:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 216,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-1/circle1:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 252,
+                    "y": 127,
+                    "fill": 5,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-1/circle2:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 198,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-1/circle3:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 234,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "group-1/circle4:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 270,
+                    "y": 165,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "~4",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 14,
+                    "text": "4 blue, 6 yellow",
+                    "weight": 600,
+                    "width": 101.94,
+                    "x": 113.03,
+                    "y": 222
+                  },
+                  {
+                    "id": "group-1/circle4:box",
+                    "height": 26,
+                    "width": 26,
+                    "x": 270,
+                    "y": 165,
+                    "dash": [4, 4],
+                    "stroke": 2,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 13
+                  },
+                  {
+                    "id": "~5",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 14,
+                    "text": "4 blue, 5 yellow",
+                    "weight": 600,
+                    "width": 102.5,
+                    "x": 112.75,
+                    "y": 222
+                  },
+                  {
+                    "id": "new/:box",
+                    "height": 60,
+                    "width": 140,
+                    "x": 173,
+                    "y": 22,
+                    "fill": 11,
+                    "kind": "box",
+                    "round": 14
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 12,
+                    "strokeWidth": 3,
+                    "outline": "M120.43 85.51L206.38 82.51C210.8 82.36 214.5 85.81 214.65 90.23L215.28 108.21C215.44 112.63 211.98 116.33 207.57 116.49L121.62 119.49C117.2 119.64 113.5 116.19 113.35 111.77L112.72 93.79C112.56 89.37 116.02 85.67 120.43 85.51Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 132.41, "y": 107.61 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 13,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "too blue",
+                    "weight": 700,
+                    "width": 63.6,
+                    "x": 132.41,
+                    "y": 107.61
+                  },
+                  {
+                    "id": "~6",
+                    "anchor": "middle",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "mural",
+                    "weight": 400,
+                    "width": 33.12,
+                    "x": 17.44,
+                    "y": 34
+                  },
+                  {
+                    "id": "~7",
+                    "height": 44,
+                    "width": 52,
+                    "x": 8,
+                    "y": 42,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "paint-0/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 80,
+                    "y": 42,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "~8",
+                    "height": 34,
+                    "width": 64,
+                    "x": 80,
+                    "y": 90,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~9",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "2",
+                    "weight": 700,
+                    "width": 11.68,
+                    "x": 106.16,
+                    "y": 113
+                  },
+                  {
+                    "id": "~10",
+                    "height": 34,
+                    "width": 64,
+                    "x": 80,
+                    "y": 128,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~11",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "3",
+                    "weight": 700,
+                    "width": 11.6,
+                    "x": 106.2,
+                    "y": 151
+                  },
+                  {
+                    "id": "paint-1/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 156,
+                    "y": 42,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "~12",
+                    "height": 34,
+                    "width": 64,
+                    "x": 156,
+                    "y": 90,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~13",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "4",
+                    "weight": 700,
+                    "width": 11.74,
+                    "x": 182.13,
+                    "y": 113
+                  },
+                  {
+                    "id": "~14",
+                    "height": 34,
+                    "width": 64,
+                    "x": 156,
+                    "y": 128,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~15",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "6",
+                    "weight": 700,
+                    "width": 11.18,
+                    "x": 182.41,
+                    "y": 151
+                  },
+                  {
+                    "id": "paint-2/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 232,
+                    "y": 42,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "~16",
+                    "height": 34,
+                    "width": 64,
+                    "x": 232,
+                    "y": 90,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~17",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "6",
+                    "weight": 700,
+                    "width": 11.18,
+                    "x": 258.41,
+                    "y": 113
+                  },
+                  {
+                    "id": "~18",
+                    "height": 34,
+                    "width": 64,
+                    "x": 232,
+                    "y": 128,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~19",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "?",
+                    "weight": 700,
+                    "width": 10.56,
+                    "x": 258.72,
+                    "y": 151
+                  },
+                  {
+                    "id": "~20",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "blue",
+                    "weight": 400,
+                    "width": 25.27,
+                    "x": 10,
+                    "y": 112
+                  },
+                  {
+                    "id": "~21",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "yellow",
+                    "weight": 400,
+                    "width": 37.81,
+                    "x": 10,
+                    "y": 150
+                  },
+                  {
+                    "id": "~22",
+                    "height": 16,
+                    "width": 16,
+                    "x": 56,
+                    "y": 99,
+                    "fill": 5,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "~23",
+                    "height": 16,
+                    "width": 16,
+                    "x": 56,
+                    "y": 137,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "~24",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "9",
+                    "weight": 700,
+                    "width": 11.26,
+                    "x": 258.37,
+                    "y": 151
+                  },
+                  {
+                    "id": "paint-0/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 80,
+                    "y": 42,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "paint-1/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 156,
+                    "y": 42,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "id": "paint-2/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 232,
+                    "y": 42,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "outline": "M148.93 4.35L225.88 1.67C230.3 1.51 234 4.97 234.16 9.38L234.79 27.37C234.94 31.79 231.49 35.49 227.07 35.65L150.12 38.33C145.7 38.49 142 35.03 141.84 30.62L141.21 12.63C141.06 8.21 144.51 4.51 148.93 4.35Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 154.79, "y": 26.66 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 10,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "matches",
+                    "weight": 700,
+                    "width": 66.84,
+                    "x": 154.79,
+                    "y": 26.66
+                  },
+                  {
+                    "id": "mix-1/rect0:box",
+                    "height": 88,
+                    "width": 325,
+                    "x": 2,
+                    "y": 4,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "mix-1/text0:words0",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 14,
+                    "text": "Mix A",
+                    "weight": 700,
+                    "width": 37.89,
+                    "x": 10,
+                    "y": 22
+                  },
+                  {
+                    "id": "mix-1/circle0:box",
+                    "height": 16,
+                    "width": 16,
+                    "x": 52,
+                    "y": 31,
+                    "fill": 5,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "mix-1/circle1:box",
+                    "height": 16,
+                    "width": 16,
+                    "x": 52,
+                    "y": 64,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "mix-1/text1:words0",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "blue",
+                    "weight": 400,
+                    "width": 25.27,
+                    "x": 10,
+                    "y": 44
+                  },
+                  {
+                    "id": "mix-1/text2:words0",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "yellow",
+                    "weight": 400,
+                    "width": 37.81,
+                    "x": 10,
+                    "y": 77
+                  },
+                  {
+                    "id": "mix-1/g0/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "2",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 94.91,
+                    "y": 45
+                  },
+                  {
+                    "id": "mix-1/g0/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "3",
+                    "weight": 600,
+                    "width": 10.1,
+                    "x": 94.95,
+                    "y": 77
+                  },
+                  {
+                    "id": "mix-1/g0/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M80 55L120 55",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "mix-1/g1/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "4",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 142.91,
+                    "y": 45
+                  },
+                  {
+                    "id": "mix-1/g1/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "6",
+                    "weight": 600,
+                    "width": 9.76,
+                    "x": 143.12,
+                    "y": 77
+                  },
+                  {
+                    "id": "mix-1/g1/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M128 55L168 55",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "mix-1/g2/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "6",
+                    "weight": 600,
+                    "width": 9.76,
+                    "x": 191.12,
+                    "y": 45
+                  },
+                  {
+                    "id": "mix-1/g2/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "9",
+                    "weight": 600,
+                    "width": 9.8,
+                    "x": 191.1,
+                    "y": 77
+                  },
+                  {
+                    "id": "mix-1/g2/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M176 55L216 55",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "paint-0/:box",
+                    "height": 58,
+                    "width": 66,
+                    "x": 250,
+                    "y": 24,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "mix-2/rect0:box",
+                    "height": 88,
+                    "width": 325,
+                    "x": 2,
+                    "y": 100,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "mix-2/text0:words0",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 14,
+                    "text": "Mix B",
+                    "weight": 700,
+                    "width": 37.52,
+                    "x": 10,
+                    "y": 118
+                  },
+                  {
+                    "id": "mix-2/circle0:box",
+                    "height": 16,
+                    "width": 16,
+                    "x": 52,
+                    "y": 127,
+                    "fill": 5,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "mix-2/circle1:box",
+                    "height": 16,
+                    "width": 16,
+                    "x": 52,
+                    "y": 160,
+                    "fill": 7,
+                    "stroke": 6,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 8
+                  },
+                  {
+                    "id": "mix-2/text1:words0",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "blue",
+                    "weight": 400,
+                    "width": 25.27,
+                    "x": 10,
+                    "y": 140
+                  },
+                  {
+                    "id": "mix-2/text2:words0",
+                    "color": 2,
+                    "kind": "text",
+                    "size": 13,
+                    "text": "yellow",
+                    "weight": 400,
+                    "width": 37.81,
+                    "x": 10,
+                    "y": 173
+                  },
+                  {
+                    "id": "mix-2/g0/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "1",
+                    "weight": 600,
+                    "width": 6.75,
+                    "x": 96.63,
+                    "y": 141
+                  },
+                  {
+                    "id": "mix-2/g0/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "2",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 94.91,
+                    "y": 173
+                  },
+                  {
+                    "id": "mix-2/g0/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M80 151L120 151",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "mix-2/g1/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "2",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 142.91,
+                    "y": 141
+                  },
+                  {
+                    "id": "mix-2/g1/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "4",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 142.91,
+                    "y": 173
+                  },
+                  {
+                    "id": "mix-2/g1/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M128 151L168 151",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "mix-2/g2/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "4",
+                    "weight": 600,
+                    "width": 10.18,
+                    "x": 190.91,
+                    "y": 141
+                  },
+                  {
+                    "id": "mix-2/g2/text1:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "8",
+                    "weight": 600,
+                    "width": 10.22,
+                    "x": 190.89,
+                    "y": 173
+                  },
+                  {
+                    "id": "mix-2/g2/path0:path",
+                    "fill": 15,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "outline": "M176 151L216 151",
+                    "kind": "path"
+                  },
+                  {
+                    "id": "paint-1/:box",
+                    "height": 58,
+                    "width": 66,
+                    "x": 250,
+                    "y": 120,
+                    "fill": 1,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "row-0/:box",
+                    "height": 66,
+                    "width": 42,
+                    "x": 127,
+                    "y": 22,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "kind": "box",
+                    "round": 9
+                  },
+                  {
+                    "id": "row-1/:box",
+                    "height": 66,
+                    "width": 42,
+                    "x": 175,
+                    "y": 118,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "kind": "box",
+                    "round": 9
+                  },
+                  {
+                    "id": "paint-0/:box",
+                    "height": 58,
+                    "width": 66,
+                    "x": 250,
+                    "y": 24,
+                    "fill": 0,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "paint-1/:box",
+                    "height": 58,
+                    "width": 66,
+                    "x": 250,
+                    "y": 120,
+                    "fill": 16,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "outline": "M93.45 194.45L233.36 189.57C237.78 189.41 241.48 192.87 241.64 197.28L242.27 215.27C242.42 219.69 238.97 223.39 234.55 223.55L94.64 228.43C90.22 228.59 86.52 225.13 86.36 220.72L85.73 202.73C85.58 198.31 89.03 194.61 93.45 194.45Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 107.8, "y": 216.47 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 10,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "B: more yellow",
+                    "weight": 700,
+                    "width": 112.85,
+                    "x": 107.8,
+                    "y": 216.47
+                  },
+                  {
+                    "id": "~25",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "8",
+                    "weight": 700,
+                    "width": 11.86,
+                    "x": 258.07,
+                    "y": 113
+                  },
+                  {
+                    "id": "chip-9/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 84,
+                    "y": 180,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "chip-9/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "9",
+                    "weight": 700,
+                    "width": 10,
+                    "x": 107,
+                    "y": 208
+                  },
+                  {
+                    "id": "chip-10/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 160,
+                    "y": 180,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "chip-10/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "10",
+                    "weight": 700,
+                    "width": 17.82,
+                    "x": 179.09,
+                    "y": 208
+                  },
+                  {
+                    "id": "chip-12/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 236,
+                    "y": 180,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "chip-12/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "12",
+                    "weight": 700,
+                    "width": 17.28,
+                    "x": 255.36,
+                    "y": 208
+                  },
+                  {
+                    "id": "~26",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "4",
+                    "weight": 700,
+                    "width": 11.74,
+                    "x": 106.13,
+                    "y": 113
+                  },
+                  {
+                    "id": "~27",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "6",
+                    "weight": 700,
+                    "width": 11.18,
+                    "x": 106.41,
+                    "y": 151
+                  },
+                  {
+                    "id": "~28",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "6",
+                    "weight": 700,
+                    "width": 11.18,
+                    "x": 182.41,
+                    "y": 113
+                  },
+                  {
+                    "id": "~29",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "9",
+                    "weight": 700,
+                    "width": 11.26,
+                    "x": 182.37,
+                    "y": 151
+                  },
+                  {
+                    "id": "~16",
+                    "height": 34,
+                    "width": 64,
+                    "x": 232,
+                    "y": 90,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~30",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "?",
+                    "weight": 700,
+                    "width": 10.56,
+                    "x": 258.72,
+                    "y": 113
+                  },
+                  {
+                    "id": "~18",
+                    "height": 34,
+                    "width": 64,
+                    "x": 232,
+                    "y": 128,
+                    "stroke": 4,
+                    "strokeWidth": 1,
+                    "kind": "box",
+                    "round": 6
+                  },
+                  {
+                    "id": "~31",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "15",
+                    "weight": 700,
+                    "width": 19.96,
+                    "x": 254.02,
+                    "y": 151
+                  },
+                  {
+                    "id": "chip-8/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 84,
+                    "y": 180,
+                    "fill": 8,
+                    "stroke": 4,
+                    "strokeWidth": 1.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "chip-8/text0:words0",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "8",
+                    "weight": 700,
+                    "width": 10.54,
+                    "x": 106.73,
+                    "y": 208
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 12,
+                    "strokeWidth": 3,
+                    "outline": "M102.44 194.14L224.37 189.88C228.79 189.73 232.49 193.18 232.64 197.6L233.27 215.59C233.43 220 229.97 223.71 225.56 223.86L103.63 228.12C99.21 228.27 95.51 224.82 95.36 220.4L94.73 202.41C94.57 198 98.03 194.29 102.44 194.14Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 116, "y": 216.18 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 13,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "A: more blue",
+                    "weight": 700,
+                    "width": 96.44,
+                    "x": 116,
+                    "y": 216.18
+                  },
+                  {
+                    "id": "chip-9/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 84,
+                    "y": 180,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "paint-2/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 232,
+                    "y": 42,
+                    "fill": 11,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 12,
+                    "strokeWidth": 3,
+                    "outline": "M144.43 4.51L230.38 1.51C234.8 1.36 238.5 4.81 238.65 9.23L239.28 27.21C239.44 31.63 235.98 35.33 231.57 35.49L145.62 38.49C141.2 38.64 137.5 35.19 137.35 30.77L136.72 12.79C136.56 8.37 140.02 4.67 144.43 4.51Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 156.41, "y": 26.61 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 13,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "too blue",
+                    "weight": 700,
+                    "width": 63.6,
+                    "x": 156.41,
+                    "y": 26.61
+                  },
+                  {
+                    "id": "~32",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "10",
+                    "weight": 700,
+                    "width": 20.08,
+                    "x": 253.96,
+                    "y": 151
+                  },
+                  {
+                    "id": "chip-10/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 160,
+                    "y": 180,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "~33",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "12",
+                    "weight": 700,
+                    "width": 19.46,
+                    "x": 254.27,
+                    "y": 151
+                  },
+                  {
+                    "id": "chip-12/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 236,
+                    "y": 180,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "chip-8/rect0:box",
+                    "height": 44,
+                    "width": 56,
+                    "x": 84,
+                    "y": 180,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "id": "paint-2/:box",
+                    "height": 44,
+                    "width": 64,
+                    "x": 232,
+                    "y": 42,
+                    "fill": 16,
+                    "kind": "box",
+                    "round": 10
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 12,
+                    "strokeWidth": 3,
+                    "outline": "M135.44 4.83L239.38 1.2C243.79 1.04 247.5 4.5 247.65 8.91L248.28 26.9C248.43 31.32 244.98 35.02 240.56 35.17L136.62 38.8C132.21 38.96 128.5 35.5 128.35 31.09L127.72 13.1C127.57 8.68 131.02 4.98 135.44 4.83Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 148, "y": 26.9 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 13,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "too yellow",
+                    "weight": 700,
+                    "width": 80.44,
+                    "x": 148,
+                    "y": 26.9
+                  },
+                  {
+                    "id": "~34",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "10",
+                    "weight": 700,
+                    "width": 20.08,
+                    "x": 253.96,
+                    "y": 113
+                  },
+                  {
+                    "id": "~35",
+                    "anchor": "middle",
+                    "color": 3,
+                    "kind": "text",
+                    "size": 18,
+                    "text": "12",
+                    "weight": 700,
+                    "width": 19.46,
+                    "x": 254.27,
+                    "y": 113
+                  },
+                  {
+                    "id": "mix-1/rect0:box",
+                    "height": 88,
+                    "width": 325,
+                    "x": 2,
+                    "y": 4,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/rect0:path",
+                    "fill": 8,
+                    "stroke": 9,
+                    "strokeWidth": 3,
+                    "outline": "M102.44 194.14L224.37 189.88C228.79 189.73 232.49 193.18 232.64 197.6L233.27 215.59C233.43 220 229.97 223.71 225.56 223.86L103.63 228.12C99.21 228.27 95.51 224.82 95.36 220.4L94.73 202.41C94.57 198 98.03 194.29 102.44 194.14Z",
+                    "kind": "path"
+                  },
+                  {
+                    "detail": true,
+                    "id": "ends/text0:words0",
+                    "pivot": { "x": 116, "y": 216.18 },
+                    "turn": -2,
+                    "anchor": "middle",
+                    "color": 10,
+                    "kind": "text",
+                    "size": 16,
+                    "text": "A: more blue",
+                    "weight": 700,
+                    "width": 96.44,
+                    "x": 116,
+                    "y": 216.18
+                  },
+                  {
+                    "id": "mix-2/rect0:box",
+                    "height": 88,
+                    "width": 325,
+                    "x": 2,
+                    "y": 100,
+                    "fill": 14,
+                    "stroke": 9,
+                    "strokeWidth": 2.5,
+                    "kind": "box",
+                    "round": 12
+                  }
+                ],
+                "width": 329,
+                "icons": {
+                  "cookie": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cookie-96-kZY9yX2IBtT3t3CP2NxeGwOPXiIUJC.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cookie-256-FSm1I7VURXww6BsDRtjRAQufK0hSeB.webp"
+                  },
+                  "popcorn": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/popcorn-96-SARl7L4ayX3UE8ZGH2ppVyS4Y9s2Ew.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/popcorn-256-NCMvO0ddCGmJIOZxONlYTwEo1eEhYN.webp"
+                  },
+                  "water jug": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-jug-96-rAaMs53a0OICdQkxmOWVTkyb3ZQERd.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-jug-256-kxYrerNuLSjQIuEZmizIDV2jUZzxCl.webp"
+                  },
+                  "paintbrush": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-96-66F72G55wYSjOh71SId3iTCSL94KBh.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-256-0g9Se13rVXYYveqTnra76LT9jm7xOj.webp"
+                  },
+                  "water glass": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-glass-96-YVtgikTaaDnn81MAgX5PudNYcDSAau.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-glass-256-tIs48ejPs5Y6fhfVUyEXIqMbO1qC8H.webp"
+                  },
+                  "paint bucket": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-96-V7zdGtJ9cfjset3ojMHnbFFYw7a2Rd.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-256-vGGXumPg8irsyXSY7YCNxKvuH0pvrT.webp"
+                  },
+                  "paint palette": {
+                    "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-96-sPIqgOxuZBP52sFi6Ln01Ah3FTYm7k.webp",
+                    "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-256-FbgydV6F3LjTeYO9pKm1Gyj75psZrt.webp"
+                  }
+                },
+                "id": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed"
+              },
+              "level": "beginner",
+              "skills": [
+                { "id": "d806e963-cf54-855e-8592-0cc61a59ece1", "name": "Find equal ratios" }
+              ],
+              "steps": [
+                {
+                  "content": {
+                    "drawn": {
+                      "kind": "pictures",
+                      "pictures": [
+                        { "icon": "water glass", "label": "one glass" },
+                        { "icon": "water jug", "label": "whole jug" }
+                      ]
+                    },
+                    "text": "One glass of lemonade tastes right, so you make a jug with more of everything. Friends painting a mural have the same puzzle. How can they make more green that matches?",
+                    "variant": "text"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "b1203006-7a2b-7988-8a1f-daa756a68f92",
+                  "kind": "hook",
+                  "marks": null,
+                  "position": 0,
+                  "skillId": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "kind": "uses",
+                      "rows": [
+                        {
+                          "does": "A double batch tastes the same",
+                          "icon": "cookie",
+                          "name": "Cookies"
+                        },
+                        {
+                          "does": "A new batch matches the wall",
+                          "icon": "paint bucket",
+                          "name": "Paint"
+                        },
+                        {
+                          "does": "A big bowl tastes like a small one",
+                          "icon": "popcorn",
+                          "name": "Snack mix"
+                        }
+                      ],
+                      "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:"
+                    },
+                    "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:\n- **Cookies**: A double batch tastes the same\n- **Paint**: A new batch matches the wall\n- **Snack mix**: A big bowl tastes like a small one",
+                    "title": "More of it, still the same",
+                    "exampleLineSlot": {
+                      "idea": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:"
+                    }
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "994ac402-a812-7df9-8e77-463c3b4d191d",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 0, "underline": null },
+                  "position": 1,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "after": "2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+                      "afterMarks": [],
+                      "kind": "watch",
+                      "marks": [],
+                      "place": 0,
+                      "press": "Mix the paint",
+                      "start": 0,
+                      "text": "Each circle is one scoop, all the same size. Watch the box named new mix.",
+                      "word": "the mural's green"
+                    },
+                    "text": "Each circle is one scoop, all the same size. Watch the box named new mix.\n\n2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+                    "title": "Friends mix a green for their mural"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "751c0089-7f78-7dbb-8962-6fa31d6bf238",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 1, "underline": null },
+                  "position": 2,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "after": "Each group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+                      "afterMarks": [],
+                      "kind": "watch",
+                      "marks": [],
+                      "place": 1,
+                      "press": "Mix the paint",
+                      "start": 1,
+                      "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.",
+                      "word": "same green"
+                    },
+                    "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.\n\nEach group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+                    "title": "What if they need more paint?"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "e2032178-e95d-7cfd-8798-0d3a2369f664",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 1, "underline": null },
+                  "position": 3,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "after": "The second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+                      "afterMarks": [],
+                      "kind": "watch",
+                      "marks": [],
+                      "place": 2,
+                      "press": "Mix the paint",
+                      "start": 2,
+                      "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.",
+                      "word": "too blue"
+                    },
+                    "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.\n\nThe second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+                    "title": "Why not just add 2 of each?"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "1b62260b-f522-77d0-82d6-d9e92616ac1f",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 1, "underline": null },
+                  "position": 4,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "after": "6 blue is 3 groups of 2, so it needs 9 yellow. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+                      "afterMarks": [],
+                      "kind": "watch",
+                      "marks": [],
+                      "place": 3,
+                      "press": "Mix the paint",
+                      "start": 3,
+                      "text": "Each column is one batch: blue on top, yellow under it. Watch the box with the question mark.",
+                      "word": "all three match"
+                    },
+                    "text": "Each column is one batch: blue on top, yellow under it. Watch the box with the question mark.\n\n6 blue is 3 groups of 2, so it needs 9 yellow. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+                    "title": "How much yellow goes with 6 blue?"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "3a288e59-ecd1-710d-8bd5-ecd55b6ef61b",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 1, "underline": null },
+                  "position": 5,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "after": "B starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+                      "afterMarks": [],
+                      "kind": "watch",
+                      "marks": [],
+                      "place": 4,
+                      "press": "Mix the paint",
+                      "start": 4,
+                      "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.",
+                      "word": "more yellow"
+                    },
+                    "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.\n\nB starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+                    "title": "Which mix is more yellow?"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "523417e9-2ca2-7774-8dc2-285f1f3f39df",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 1, "underline": null },
+                  "position": 6,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "ask": "Tap the yellow amount that matches the mural, then mix",
+                      "kind": "try",
+                      "misses": [
+                        {
+                          "line": "9 yellow is only 3 groups of 3, but 8 blue is 4 groups of 2. Pick more yellow.",
+                          "word": "Short on yellow",
+                          "places": [8]
+                        },
+                        {
+                          "line": "Going from 4:6 to 8:10 adds 4 to each, and that changes the mix. Double the 6 instead, so pick more yellow.",
+                          "word": "Short on yellow",
+                          "places": [9]
+                        }
+                      ],
+                      "other": {
+                        "line": "The yellow box is still empty. Tap one of the three numbers, then mix.",
+                        "word": "No amount yet"
+                      },
+                      "press": "Mix the paint",
+                      "start": 5,
+                      "text": "Now it's your turn. The friends have 8 blue scoops for a bigger batch.",
+                      "works": {
+                        "line": "8 blue is 4 groups of 2, so it takes 4 groups of 3 yellow. That's 12.",
+                        "word": "Same green",
+                        "places": [10]
+                      }
+                    },
+                    "text": "8 blue is 4 groups of 2, so it takes 4 groups of 3 yellow. That's 12.",
+                    "title": "Same green"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "1aba522b-85bd-7166-855c-d9864479717c",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 2, "underline": null },
+                  "position": 7,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "ask": "Tap the blue amount that matches the mural, then mix",
+                      "kind": "try",
+                      "misses": [
+                        {
+                          "line": "8 blue is only 4 groups of 2, but 15 yellow is 5 groups of 3. Pick more blue.",
+                          "word": "Short on blue",
+                          "places": [11]
+                        },
+                        {
+                          "line": "Going from 6:9 to 12:15 adds 6 to each, and that changes the mix. 15 yellow is 5 groups of 3, so pick less blue.",
+                          "word": "Too much blue",
+                          "places": [13]
+                        }
+                      ],
+                      "other": {
+                        "line": "The blue box is still empty. Tap one of the three numbers, then mix.",
+                        "word": "No amount yet"
+                      },
+                      "press": "Mix the paint",
+                      "start": 6,
+                      "text": "This time the yellow is known: 15 scoops. The blue is missing.",
+                      "works": {
+                        "line": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+                        "word": "Same green",
+                        "places": [12]
+                      }
+                    },
+                    "text": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+                    "title": "Same green"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "2feedebb-31f7-76b5-88fe-86085ca9c61a",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 2, "underline": null },
+                  "position": 8,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "drawn": {
+                      "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                      "ask": "Tap the mix that is more blue, then check it",
+                      "kind": "try",
+                      "misses": [
+                        {
+                          "line": "At 4 blue, B has 8 yellow and A has only 6. Pick the mix with less yellow for the same blue.",
+                          "word": "Mix B is yellower",
+                          "places": [15]
+                        }
+                      ],
+                      "other": {
+                        "line": "Find 4 blue in both tables and compare the yellow. Then tap Mix A or Mix B.",
+                        "word": "No mix picked"
+                      },
+                      "press": "Mix the paint",
+                      "start": 7,
+                      "text": "The friends want the bluer paint for the sky.",
+                      "works": {
+                        "line": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+                        "word": "Mix A is bluer",
+                        "places": [14]
+                      }
+                    },
+                    "text": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+                    "title": "Mix A is bluer"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "2ea35b36-de86-76d2-8c31-d59cc5502cac",
+                  "kind": "explanation",
+                  "marks": { "example": null, "icon": null, "ideaIndex": 2, "underline": null },
+                  "position": 9,
+                  "skillId": null,
+                  "baseMap": null,
+                  "picture": null
+                },
+                {
+                  "content": {
+                    "check": {
+                      "explanation": "A mix stays the same only when both amounts are multiplied by the same number.",
+                      "kind": "interaction"
+                    },
+                    "fields": {
+                      "drawn": {
+                        "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                        "asks": [
+                          {
+                            "ask": "Nuts come first. How does this batch compare?",
+                            "icon": "popcorn",
+                            "itemId": "situation-1"
+                          },
+                          {
+                            "ask": "Nuts come first. How does this one compare?",
+                            "icon": "popcorn",
+                            "itemId": "situation-2"
+                          },
+                          {
+                            "ask": "Nuts come first. And how about this batch?",
+                            "icon": "popcorn",
+                            "itemId": "situation-3"
+                          }
+                        ],
+                        "endings": [
+                          {
+                            "groupId": "ending-1",
+                            "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                            "place": 1
+                          },
+                          {
+                            "groupId": "ending-2",
+                            "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                            "place": 2
+                          },
+                          {
+                            "groupId": "ending-3",
+                            "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                            "place": 4
+                          }
+                        ],
+                        "kind": "endings"
+                      },
+                      "groups": [
+                        {
+                          "id": "ending-1",
+                          "label": "Same mix",
+                          "rule": "both amounts multiplied by 2"
+                        },
+                        {
+                          "id": "ending-2",
+                          "label": "Too much of the first",
+                          "rule": "2 scoops added to each amount"
+                        },
+                        {
+                          "id": "ending-3",
+                          "label": "More of the second",
+                          "rule": "at 4 blue, 8 yellow beats 6"
+                        }
+                      ],
+                      "items": [
+                        {
+                          "groupId": "ending-2",
+                          "id": "situation-1",
+                          "text": "2 cups of nuts, 4 cups of popcorn",
+                          "why": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4."
+                        },
+                        {
+                          "groupId": "ending-1",
+                          "id": "situation-2",
+                          "text": "3 cups of nuts, 9 cups of popcorn",
+                          "why": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9."
+                        },
+                        {
+                          "groupId": "ending-3",
+                          "id": "situation-3",
+                          "text": "2 cups of nuts, 8 cups of popcorn",
+                          "why": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8."
+                        }
+                      ]
+                    },
+                    "prompt": "The first batch of snack mix had 1 cup of nuts and 3 cups of popcorn.",
+                    "template": "categorize"
+                  },
+                  "image": null,
+                  "imagePending": false,
+                  "pictureWaitStartedAt": 1798584010230,
+                  "citation": null,
+                  "id": "b671abfe-831c-7125-8269-088f029666f5",
+                  "kind": "activity",
+                  "marks": null,
+                  "position": 10,
+                  "skillId": null,
+                  "minTolerance": null,
+                  "offersSolution": true,
+                  "roundedAnswer": null,
+                  "baseMap": null,
+                  "picture": null
+                }
+              ],
+              "summary": {
+                "ideas": [
+                  {
+                    "label": "Keeping a mix the same",
+                    "text": "Make more paint, dough or juice, and it still comes out the same.",
+                    "about": "Why a bigger batch can come out the wrong color, and where that matters.",
+                    "icon": {
+                      "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-96-V7zdGtJ9cfjset3ojMHnbFFYw7a2Rd.webp",
+                      "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-256-vGGXumPg8irsyXSY7YCNxKvuH0pvrT.webp"
+                    }
+                  },
+                  {
+                    "label": "Same mix or not",
+                    "text": "In a table, compare two mixes where the blue amount is the same.",
+                    "about": "What keeps the color, what changes it, and how a table shows it.",
+                    "cases": [
+                      {
+                        "line": "2 blue to 3 yellow, in that order",
+                        "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                        "place": 0,
+                        "realName": "ratio",
+                        "word": "The mural's green"
+                      },
+                      {
+                        "line": "both amounts multiplied by 2",
+                        "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                        "place": 1,
+                        "realName": "equivalent ratios",
+                        "word": "Same green"
+                      },
+                      {
+                        "line": "2 scoops added to each amount",
+                        "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                        "place": 2,
+                        "word": "Too blue"
+                      },
+                      {
+                        "line": "3 groups: 6 blue goes with 9 yellow",
+                        "part": { "height": 146, "width": 315, "x": 4, "y": 19 },
+                        "place": 3,
+                        "word": "All three match"
+                      },
+                      {
+                        "line": "at 4 blue, 8 yellow beats 6",
+                        "part": { "height": 204, "width": 329, "x": 0, "y": 1 },
+                        "place": 4,
+                        "word": "More yellow"
+                      }
+                    ],
+                    "icon": {
+                      "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-96-sPIqgOxuZBP52sFi6Ln01Ah3FTYm7k.webp",
+                      "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-256-FbgydV6F3LjTeYO9pKm1Gyj75psZrt.webp"
+                    }
+                  },
+                  {
+                    "label": "Fill in the table",
+                    "text": "Missing amount? Find how many groups, then multiply both amounts.",
+                    "about": "You find missing amounts, then tell two mixes apart.",
+                    "icon": {
+                      "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-96-66F72G55wYSjOh71SId3iTCSL94KBh.webp",
+                      "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-256-0g9Se13rVXYYveqTnra76LT9jm7xOj.webp"
+                    }
+                  }
+                ],
+                "shape": "hub",
+                "what": "Different amounts that make the same mix."
+              },
+              "targetLanguage": null
+            },
+            "run": null,
+            "signing": null
+          }
+        }
+      }
+    },
+    {
+      "operation": "startLesson",
+      "body": {
+        "data": {
+          "clockId": "0ff4c57b-14f7-4731-8561-f2d1edcf808e",
+          "run": {
+            "answers": [],
+            "optionalStepIds": [],
+            "replay": false,
+            "runId": "01a2c403-52d0-7016-9eee-92f161b74929",
+            "startedAt": "2026-12-29T22:54:41.709Z"
+          }
+        }
+      }
+    },
+    { "operation": "keepLessonPlace", "body": { "data": { "status": "updated" } } },
+    { "operation": "keepLessonClock", "body": { "data": { "status": "updated" } } },
+    {
+      "operation": "finishLesson",
+      "body": { "data": { "finished": { "right": 2, "waiting": 0, "wrong": 1 }, "goal": null } }
+    },
+    {
+      "operation": "seeGivenWork",
+      "body": {
+        "data": {
+          "courseId": "7c113ccb-ec9a-82f3-8451-f841af1358a5",
+          "official": {
+            "curriculum": "c0f7b38d-fa1f-53aa-9ea2-ef16bf6e24ea",
+            "gradeKey": "6",
+            "language": "en",
+            "stage": "youngTeens",
+            "subjectKey": "math"
+          },
+          "classSubjectId": "6a69be74-632b-734f-8767-c1656aa11477",
+          "lesson": { "lessonId": "6925802f-526e-89db-8db9-5be51201e481", "version": 1 }
+        }
+      }
+    },
+    {
+      "operation": "seeNextLesson",
+      "body": {
+        "data": {
+          "lesson": {
+            "id": "3110304c-7de9-8942-88d5-5c457f083c50",
+            "title": "A recipe for the whole class picnic",
+            "picture": null
+          }
+        }
+      }
+    }
+  ]
+}

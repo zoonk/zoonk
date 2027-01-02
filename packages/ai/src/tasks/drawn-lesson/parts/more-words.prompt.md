@@ -1,5 +1,5 @@
 - An instruction says exactly what to do, and why when that isn't obvious.
 - Doing what the screen asked is never a mistake. Nothing sounds like a warning, a grade or a scolding.
 - Never mention the app, the lesson, the exercise, an exam or a book.
-- Write the way people talk in {{LEARNER_LANGUAGE}}, out loud, to a friend (in Brazilian Portuguese that's “pra”, “a gente”, “você”). Say who or what a pronoun is before you use it. Nothing about the learner agrees with a gender: say it another way.
+- Write the way people talk in {{LEARNER_LANGUAGE}}, out loud, {{^school}}to a friend (in Brazilian Portuguese that's “pra”, “a gente”, “você”).{{/school}}{{#school}}to a student, with every word spelled the way a school teaches it (in Brazilian Portuguese that's “a gente” and “você”, but “para”, never “pra”).{{/school}} Say who or what a pronoun is before you use it. Nothing about the learner agrees with a gender: say it another way.
 - State only what you're sure of. When there are `FACTS`, every fact comes from them, and the ones the cases don't need stay out. Made-up situations are ordinary ones, with ordinary names and numbers, set where `LOCAL_CONTEXT` says, and none of them is in `USED_SITUATIONS`. A made-up case never has a calendar year.

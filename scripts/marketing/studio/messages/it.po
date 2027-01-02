@@ -2853,6 +2853,290 @@ msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
 msgstr "Salva questa posizione"
 
+#: src/demo/school-ask.tsx
+#: src/demo/school-class.tsx
+#: src/demo/school-family.tsx
+#: src/demo/school-principal.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-teacher.tsx
+#: src/demo/school-town.tsx
+msgctxt "schoolDemo.zWgbGg"
+msgid "Today"
+msgstr "Oggi"
+
+#: src/demo/school-ask.tsx
+msgctxt "schoolDemo.ILUiV0"
+msgid "Ask about your school"
+msgstr "Chiedi della tua scuola"
+
+#. A principal typed this question about the school's numbers.
+#: src/demo/school-ask.tsx
+msgctxt "schoolDemo.rUUGFi"
+msgid "which grade fell in math?"
+msgstr "quale anno è calato in matematica?"
+
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.31JG70"
+msgid "Which one is the same as 6/8?"
+msgstr "Quale è uguale a 6/8?"
+
+#: src/demo/school-camera.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.z-A3ay"
+msgid "Ratios test"
+msgstr "Verifica sui rapporti"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr "Biblioteca"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-teacher.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.MRCTCm"
+msgid "Tables of equal ratios"
+msgstr "Tabelle di rapporti uguali"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-give.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Il verde giusto"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bv6fnw"
+msgid "Fractions of the same size"
+msgstr "Frazioni della stessa grandezza"
+
+#: src/demo/school-code.tsx
+msgctxt "schoolDemo.EGyqZU"
+msgid "Same slice, another name"
+msgstr "Stessa fetta, un altro nome"
+
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.1WHtY_"
+msgid "Prices and speeds"
+msgstr "Prezzi e velocità"
+
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.K5RwoT"
+msgid "Percent of a number"
+msgstr "Percentuale di un numero"
+
+#: src/demo/school-family-letter.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.nZsKcI"
+msgid "Room 12"
+msgstr "Aula 12"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.y1Z3or"
+msgid "Language"
+msgstr "Italiano"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.pxUFUs"
+msgid "{child} reads aloud very well and helps their table with the hard words."
+msgstr "{child} legge molto bene ad alta voce e aiuta il suo gruppo con le parole difficili."
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.dPgwrL"
+msgid "Math"
+msgstr "Matematica"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.H-iapq"
+msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
+msgstr "Ora somma le frazioni con i disegni e si esercita con denominatori diversi."
+
+#. What a school asks a family. Sara is their child.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.cYdTO5"
+msgid "Can Sara go to the museum on Friday?"
+msgstr "Sara può andare al museo venerdì?"
+
+#. Over what a teacher may give a class. {name} is the class, such as 6A.
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.LEWPj-"
+msgid "What should {name} do?"
+msgstr "Cosa deve fare {name}?"
+
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.qm_eL5"
+msgid "Something else"
+msgstr "Altro"
+
+#: src/demo/school-keys.tsx
+msgctxt "schoolDemo.Z0sD8D"
+msgid "How students log in"
+msgstr "Come accedono gli studenti"
+
+#. The title of a lesson in a language: what you say while you have lunch.
+#: src/demo/school-language.tsx
+msgctxt "schoolDemo.E6vp3z"
+msgid "At lunch"
+msgstr "A pranzo"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.LjQ2Nj"
+msgid "one cookie"
+msgstr "un biscotto"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.xzHiVO"
+msgid "two cookies"
+msgstr "due biscotti"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.6ZR72D"
+msgid "three cookies"
+msgstr "tre biscotti"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.0KsZMH"
+msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
+msgstr "Liam ha un biscotto e ne riceve un altro. Quanti biscotti ha adesso?"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.7mbYvk"
+msgid "One more"
+msgstr "Ancora uno"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.-yksJM"
+msgid "Fractions and decimals on a line"
+msgstr "Frazioni e decimali sulla retta"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.-_UN91"
+msgid "A fraction of an amount"
+msgstr "La frazione di una quantità"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.dZwniV"
+msgid "Add and subtract fractions"
+msgstr "Sommare e sottrarre frazioni"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.6YrjM5"
+msgid "Change one unit into another"
+msgstr "Passare da un’unità all’altra"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.L4bzMh"
+msgid "Mix it by hand"
+msgstr "Mescola a mano"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.NpUsoB"
+msgid "Two mixes on the board. Which one is greener?"
+msgstr "Due miscele alla lavagna. Quale è più verde?"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.e1mIx5"
+msgid "Which green is this?"
+msgstr "Che verde è questo?"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.os1Y7O"
+msgid "In pairs, build three mixes that make the same green."
+msgstr "A coppie, create tre miscele che danno lo stesso verde."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.Uw2mSB"
+msgid "Put every pair’s mixes in one table and find the rule."
+msgstr "Mettete le miscele di tutte le coppie in una tabella e trovate la regola."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.EURfe-"
+msgid "One table for all"
+msgstr "Una tabella per tutti"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.l4eJSB"
+msgid "Five questions, alone."
+msgstr "Cinque domande, ognuno per sé."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.CNK-tx"
+msgid "What stayed"
+msgstr "Cosa è rimasto"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.Odwee7"
+msgid "Which mixes match?"
+msgstr "Quali miscele sono uguali?"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.MBqMTN"
+msgid "Your official curriculum"
+msgstr "Il tuo programma ufficiale"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.D3idYv"
+msgid "Settings"
+msgstr "Impostazioni"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.5qPAxv"
+msgid "Artificial intelligence"
+msgstr "Intelligenza artificiale"
+
+#. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.epBLXD"
+msgid "Lessons ready. <em>Tests graded.</em>"
+msgstr "Lezioni pronte. <em>Verifiche corrette.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.sLZgkv"
+msgid "for schools"
+msgstr "per le scuole"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Y3PD71"
+msgid "A plant in the dark"
+msgstr "Una pianta al buio"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr "Dieci domande sui rapporti"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.wcTWRH"
+msgid "My street, in 150 words"
+msgstr "La mia strada, in 150 parole"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr "Fine"
+
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.w2QYQi"
+msgid "18 of 24 students walk to school. What percent is that?"
+msgstr "18 studenti su 24 vanno a scuola a piedi. Che percentuale è?"
+
+#. Something a teacher may give a class.
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.C9TCI5"
+msgid "A test"
+msgstr "Una verifica"
+
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/demo/team-share-card.tsx
 msgctxt "teamDemo.1zzjMF"

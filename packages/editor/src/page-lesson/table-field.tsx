@@ -58,11 +58,13 @@ function NameCell({
         placeholder={
           column.at === 0
             ? t({
-                description: "Example of a column's name in a table of a product's plans.",
+                description:
+                  "[billing] Example of a column's name in a table of a product's plans.",
                 message: "Plan",
               })
             : t({
-                description: "Example of a column's name in a table of a product's plans.",
+                description:
+                  "[billing] Example of a column's name in a table of a product's plans.",
                 message: "Invoices a month",
               })
         }

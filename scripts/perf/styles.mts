@@ -68,7 +68,7 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     return PAGE_LESSON_CSS_BYTES;
   }
 
-  if (app === "main" || app === "teams") {
+  if (app === "main" || app === "schools" || app === "teams") {
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 

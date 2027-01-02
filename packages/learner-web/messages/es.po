@@ -264,7 +264,7 @@ msgctxt "DGAGhT"
 msgid "What the picture was asked to show"
 msgstr "Lo que se pidió mostrar en la imagen"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Full time or part time.
 #: src/brands/review-words.ts
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -286,7 +286,7 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "Destacada"
 
-#. Over who a company's lesson is for: “People deciding” or “People who have it”.
+#. [audience] Whom a lesson is for: “People deciding” or “People who have it”.
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1103,7 +1103,7 @@ msgctxt "PlRdRn"
 msgid "{amounts} an hour"
 msgstr "{amounts} por hora"
 
-#. What a job pays. {amounts} is money, one amount or from one to another.
+#. [pay] What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
@@ -1279,16 +1279,16 @@ msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "No pudimos abrir esa imagen. Prueba con un archivo PNG o JPEG."
 
-#: src/company/picture-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Esa imagen supera los 4 MB. Elige una más pequeña."
-
 #. [company-content] Takes the picture beside a name off.
 #: src/company/picture-field.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Quitar"
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Esa imagen supera los 4 MB. Elige una más pequeña."
 
 #. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
 #: src/company/product-part.tsx
@@ -2716,7 +2716,7 @@ msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
 msgstr "Confirmado por {company}"
 
-#. One of two kinds of thing to add: somewhere they worked.
+#. [somewhere-worked] One of two kinds of thing to add: somewhere they worked.
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"

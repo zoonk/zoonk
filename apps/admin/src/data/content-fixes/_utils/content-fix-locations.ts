@@ -1,5 +1,6 @@
 import "server-only";
 import { examName } from "@/lib/exam-name";
+import { listItemNames } from "@zoonk/core/schools/library/shared-items";
 import { type ContentFixUnit, db } from "@zoonk/db";
 import { getMainPageUrl } from "@zoonk/utils/url";
 
@@ -257,11 +258,26 @@ async function loadBrands(units: readonly Unit[]): Promise<[string, ContentFixLo
   ].map((row) => [row.id, { adminHref: null, language: null, mainUrl: null, trail: row.trail }]);
 }
 
+async function loadOfficialItems(ids: string[]) {
+  const items = await listItemNames(ids);
+
+  return items.map(({ code, id, title }): [string, ContentFixLocation] => [
+    id,
+    {
+      adminHref: null,
+      language: null,
+      mainUrl: null,
+      // Two states can use one code.
+      trail: ["Schools", [code, title].filter(Boolean).join(" ")],
+    },
+  ]);
+}
+
 const MISSING: ContentFixLocation = { adminHref: null, language: null, mainUrl: null, trail: [] };
 
 /** Where each fix's content lives now, read fresh: a fix keeps plain ids, so the content may be gone. */
 export async function loadContentFixLocations(units: readonly Unit[]) {
-  const [lessons, chapters, courses, items, levelTests, shared, vocabulary, brands] =
+  const [lessons, chapters, courses, items, levelTests, shared, vocabulary, brands, officialItems] =
     await Promise.all([
       loadLessons(idsOf(units, "lesson")),
       loadChapters(idsOf(units, "chapter")),
@@ -271,6 +287,7 @@ export async function loadContentFixLocations(units: readonly Unit[]) {
       loadShared(units),
       loadVocabulary(units),
       loadBrands(units),
+      loadOfficialItems(idsOf(units, "officialItem")),
     ]);
 
   const graphs: [string, ContentFixLocation][] = units
@@ -295,6 +312,7 @@ export async function loadContentFixLocations(units: readonly Unit[]) {
     ...shared,
     ...vocabulary,
     ...brands,
+    ...officialItems,
   ]);
 
   return (unit: Unit): ContentFixLocation => locations.get(unit.unitId) ?? MISSING;

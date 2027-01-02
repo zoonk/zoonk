@@ -42,6 +42,34 @@ const KNOWN_PUBLISHERS: readonly KnownPublisher[] = [
   },
 ];
 
+/**
+ * Publishers of textbooks and teaching material, and paid or shared-by-users platforms. What they
+ * sell is theirs, so nothing we write starts from it: not shown, not reworded, not read.
+ */
+const REFUSED_PUBLISHERS: readonly { domains: readonly string[]; names: readonly string[] }[] = [
+  { domains: ["ftd.com.br", "ftdeducacao.com.br"], names: ["ftd educação", "editora ftd"] },
+  { domains: ["moderna.com.br"], names: ["editora moderna"] },
+  { domains: ["santillana.com", "santillana.com.br"], names: ["santillana"] },
+  { domains: ["smeducacao.com.br", "grupo-sm.com"], names: ["sm educação", "edições sm"] },
+  {
+    domains: ["somoseducacao.com.br", "atica.com.br", "scipione.com.br", "editorasaraiva.com.br"],
+    names: ["somos educação", "editora ática", "editora scipione", "editora saraiva"],
+  },
+  { domains: ["editoradobrasil.com.br"], names: ["editora do brasil"] },
+  { domains: ["geekie.com.br"], names: ["geekie"] },
+  { domains: ["arvore.com.br"], names: ["árvore educação"] },
+  { domains: ["pearson.com", "savvas.com"], names: ["pearson education", "savvas"] },
+  { domains: ["mheducation.com", "mcgrawhill.com"], names: ["mcgraw hill", "mcgraw-hill"] },
+  { domains: ["hmhco.com"], names: ["houghton mifflin harcourt"] },
+  { domains: ["cengage.com"], names: ["cengage"] },
+  { domains: ["scholastic.com"], names: ["scholastic"] },
+  { domains: ["twinkl.com", "twinkl.com.br", "twinkl.co.uk"], names: ["twinkl"] },
+  { domains: ["teacherspayteachers.com"], names: ["teachers pay teachers"] },
+  { domains: ["education.com", "ixl.com"], names: ["ixl learning"] },
+  { domains: ["brainly.com", "brainly.com.br"], names: ["brainly"] },
+  { domains: ["scribd.com", "passeidireto.com", "studocu.com", "coursehero.com"], names: [] },
+];
+
 function findKnownPublisher({
   publisher,
   url,
@@ -53,6 +81,20 @@ function findKnownPublisher({
     (known) =>
       isOfficialSite({ domains: known.domains, url: url ?? null }) ||
       known.names.some((name) => mentionsName({ name, text: publisher ?? "" })),
+  );
+}
+
+export function isRefusedPublisher({
+  publisher,
+  url,
+}: {
+  publisher?: string | null;
+  url?: string | null;
+}): boolean {
+  return REFUSED_PUBLISHERS.some(
+    ({ domains, names }) =>
+      isOfficialSite({ domains, url: url ?? null }) ||
+      names.some((name) => mentionsName({ name, text: publisher ?? "" })),
   );
 }
 

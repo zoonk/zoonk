@@ -748,3 +748,34 @@
       0 0 0 4px var(--st-accent);
   }
 }
+
+/* Something to touch, lying among the pieces. */
+.st-play {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + (var(--at-x) - var(--scene-w) / 2) * var(--u));
+  top: calc(var(--at-y) * var(--u));
+  width: calc(var(--at-w) * var(--u));
+  overflow: hidden;
+  border-radius: calc(28 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  transform: rotate(calc(var(--at-r) * 1deg));
+
+  @media (width < 64rem) {
+    left: calc(50% + (var(--phone-x) - var(--scene-w) / 2) * var(--u));
+    top: calc(var(--phone-y) * var(--u));
+    width: calc(var(--phone-w) * var(--u));
+    border-radius: calc(22 * var(--u));
+    transform: rotate(calc(var(--phone-r) * 1deg));
+  }
+}
+
+.st-play-title {
+  padding: calc(20 * var(--u)) calc(24 * var(--u));
+  font-size: max(17px, calc(22 * var(--u)));
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}

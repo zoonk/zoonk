@@ -1,10 +1,10 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
- * Captures the pictures of the companies' site or the teams': every screen in its `pieces.ts` once per
- * language and theme, its share card in every language, and the characters it borrows from the web app.
- * Run it against `pnpm --filter studio studio`; the demo routes call no model.
+ * Captures the pictures of the companies' site, the teams' or the schools': every screen in its
+ * `pieces.ts` once per language and theme, its share card in every language, and the characters it
+ * borrows from the web app. Run it against `pnpm --filter studio studio`; the demo routes call no model.
  *
- * pnpm --filter studio marketing:site-stills --site <brands|teams> --base <studio URL> [--piece <name>] [--locale <code>]
+ * pnpm --filter studio marketing:site-stills --site <brands|schools|teams> --base <studio URL> [--piece <name>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -18,17 +18,20 @@ import {
   PIECES as BRANDS_PIECES,
   ENDS_WITH_ITS_WORDS,
 } from "../../apps/brands/src/lib/pieces.ts";
+import {
+  CAST as SCHOOLS_CAST,
+  PIECES as SCHOOLS_PIECES,
+} from "../../apps/schools/src/lib/pieces.ts";
 import { PIECES as TEAMS_PIECES } from "../../apps/teams/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Theme, measureGaps, openScreen, runJobs, save, sorted } from "./still-capture.mts";
 import { measureLines } from "./still-crops.mts";
 
+const listCast = (cast: readonly string[]) => cast.map((name) => `cast/${name}.svg`);
+
 const SITES = {
-  brands: {
-    art: BRANDS_CAST.map((name) => `cast/${name}.svg`),
-    pieces: BRANDS_PIECES,
-    shareCard: "brand-share-card",
-  },
+  brands: { art: listCast(BRANDS_CAST), pieces: BRANDS_PIECES, shareCard: "brand-share-card" },
+  schools: { art: listCast(SCHOOLS_CAST), pieces: SCHOOLS_PIECES, shareCard: "school-share-card" },
   teams: { art: [], pieces: TEAMS_PIECES, shareCard: "team-share-card" },
 };
 
@@ -94,8 +97,8 @@ async function main() {
     throw new Error("Pass --base with the running studio URL.");
   }
 
-  if (site !== "brands" && site !== "teams") {
-    throw new Error("Pass --site brands or --site teams.");
+  if (site !== "brands" && site !== "schools" && site !== "teams") {
+    throw new Error("Pass --site brands, --site schools or --site teams.");
   }
 
   const { art, pieces, shareCard } = SITES[site];
@@ -105,7 +108,8 @@ async function main() {
   const locales = values.locale ?? [...SUPPORTED_LOCALES];
   const wanted = (name: string) => !values.piece || values.piece.includes(name);
   const manifest = manifestSchema.parse(JSON.parse(await readFile(manifestFile, "utf8")));
-  const browser = await chromium.launch();
+  // Linux rounds each letter to a whole pixel, which spreads a word's letters apart.
+  const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 
   const screens = Object.entries(pieces)
     .filter(([name]) => wanted(name))

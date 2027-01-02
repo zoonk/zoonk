@@ -1,7 +1,7 @@
 import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
-import { db, sameAs } from "@zoonk/db";
+import { type ContentStage, db, sameAs } from "@zoonk/db";
 import { readHouseWords } from "../../teams/company/house-words";
 import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
 import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
@@ -14,6 +14,7 @@ import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 import { getTeamName } from "../lessons/_utils/lesson-sources";
 import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
+import { isFileLessonIdentityKey } from "../lessons/file-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
 import { toPrivateTo } from "../private-to";
 import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
@@ -25,6 +26,7 @@ import { getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSecondTakeSource } from "../second-takes/second-take-source";
 import { loadSecondTakeWrongAnswers } from "../second-takes/second-take-wrong-answers";
 import { type CurriculumScope } from "./curriculum-scope";
+import { type LessonForSpec, readLessonForSpec } from "./lesson-for-spec";
 import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 
 type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback"> &
@@ -33,9 +35,12 @@ type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "
 export type LessonSpecInputs = {
   /** A lesson of a company's page, which its people change line by line. */
   forBrand: boolean;
+  fromSchoolFile: boolean;
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
+  /** The age it's written for. Null for teens and adults. */
+  stage: ContentStage | null;
 };
 
 async function loadSecondTakeSpecInputs({
@@ -93,6 +98,7 @@ async function loadSecondTakeSpecInputs({
 
   return {
     forBrand: isBrandLesson({ chapter, lesson }),
+    fromSchoolFile: isFileLessonIdentityKey(lesson.identityKey),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -119,38 +125,9 @@ async function loadSecondTakeSpecInputs({
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },
     scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage, teamId },
+    stage: null,
   };
 }
-
-function readLessonForSpec(lessonId: string) {
-  return db.query.lessons
-    .findFirst({
-      columns: { spec: false, summary: false },
-      where: { id: lessonId },
-      with: {
-        homeChapter: {
-          with: {
-            homeCourse: {
-              columns: { audience: true, country: true, id: true, title: true },
-              with: {
-                ...COURSE_PRODUCT_SELECT.with,
-                organization: { columns: { kind: true, name: true } },
-              },
-            },
-          },
-        },
-        skills: {
-          orderBy: { createdAt: "asc" },
-          with: {
-            skill: { columns: { audience: true, country: true, identityKey: true, name: true } },
-          },
-        },
-      },
-    })
-    .then((row) => row ?? null);
-}
-
-type LessonForSpec = NonNullable<Awaited<ReturnType<typeof readLessonForSpec>>>;
 
 function readSecondTakeSpec(lesson: LessonForSpec, skillId: string) {
   const skill = lesson.skills.find((link) => link.skillId === skillId)?.skill;
@@ -209,6 +186,7 @@ async function loadDeepeningSpecInputs({
 
   return {
     forBrand: isBrandLesson({ chapter, lesson }),
+    fromSchoolFile: isFileLessonIdentityKey(lesson.identityKey),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -237,6 +215,7 @@ async function loadDeepeningSpecInputs({
       targetLanguage,
     },
     scope: { audience, country, generalGoal: null, language, targetLanguage, ...readers },
+    stage: lesson.stage,
   };
 }
 
@@ -301,6 +280,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
 
   return {
     forBrand: isBrandLesson({ chapter, lesson }),
+    fromSchoolFile: isFileLessonIdentityKey(lesson.identityKey),
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
@@ -327,5 +307,6 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       targetLanguage: lesson.targetLanguage,
       ...toPrivateTo(lesson),
     },
+    stage: lesson.stage,
   };
 }

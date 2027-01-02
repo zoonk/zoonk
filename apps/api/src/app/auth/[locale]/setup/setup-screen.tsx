@@ -11,15 +11,17 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getCallbackHref, getLoginHref, readRedirectTo } from "../../_utils/auth-redirect";
 import { type CompanyFrame } from "../../_utils/company-frame";
-import { getReturnAppUrl } from "../../_utils/return-app";
+import { getWayBack } from "../../_utils/return-app";
 import { SetupProfileForm } from "./setup-form";
 
 async function SetupProfile({
   asksUsername,
+  isSchool,
   locale,
   redirectTo,
 }: {
   asksUsername: boolean;
+  isSchool: boolean;
   locale: SupportedLocale;
   redirectTo: Promise<string | null>;
 }) {
@@ -29,7 +31,7 @@ async function SetupProfile({
     redirect(getLoginHref({ locale, redirectTo: returnTo }));
   }
 
-  if (session.user.name && session.user.username) {
+  if (session.user.name && (isSchool || session.user.username)) {
     redirect(getCallbackHref(returnTo));
   }
 
@@ -44,24 +46,34 @@ async function SetupProfile({
 
 /**
  * Prerendered for each language, and made for the company when its site sent the person, where the
- * username's addresses would mean nothing yet, so it's given without asking.
+ * username's addresses would mean nothing yet, so it's given without asking. At a school nobody gets one.
  */
 export async function SetupScreen({
   frame,
+  isSchool = false,
   searchParams,
-}: Pick<PageProps<"/auth/[locale]/setup">, "searchParams"> & { frame?: CompanyFrame }) {
+}: Pick<PageProps<"/auth/[locale]/setup">, "searchParams"> & {
+  frame?: CompanyFrame;
+  isSchool?: boolean;
+}) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
+  const asksUsername = !frame && !isSchool;
   const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
 
   return (
-    <AuthFrame {...frame} appUrl={redirectTo.then(getReturnAppUrl)}>
+    <AuthFrame {...frame} appUrl={redirectTo.then(getWayBack)}>
       <Setup>
         <AuthHeader>
           <AuthTitle>{t("What should we call you?")}</AuthTitle>
         </AuthHeader>
 
-        <Suspense fallback={<SetupFormSkeleton asksUsername={!frame} />}>
-          <SetupProfile asksUsername={!frame} locale={locale} redirectTo={redirectTo} />
+        <Suspense fallback={<SetupFormSkeleton asksUsername={asksUsername} />}>
+          <SetupProfile
+            asksUsername={asksUsername}
+            isSchool={isSchool}
+            locale={locale}
+            redirectTo={redirectTo}
+          />
         </Suspense>
       </Setup>
     </AuthFrame>

@@ -9,9 +9,10 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { RowOutside } from "@zoonk/ui/components/row-chevron";
 import { type SubscriptionProvider } from "@zoonk/utils/subscription";
 import { APPLE_SUBSCRIPTIONS_URL, GOOGLE_PLAY_SUBSCRIPTIONS_URL } from "@zoonk/utils/url";
-import { CreditCardIcon, ExternalLinkIcon, GiftIcon, MailIcon, SmartphoneIcon } from "lucide-react";
+import { CreditCardIcon, GiftIcon, MailIcon, SmartphoneIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 
 function SourceRowParts({
@@ -65,11 +66,8 @@ async function StoreRow({ provider }: { provider: "apple" | "google" }) {
       rel="noopener noreferrer"
       target="_blank"
     >
-      <SourceRowParts
-        icon={<SmartphoneIcon aria-hidden="true" />}
-        title={title}
-        trailing={<ExternalLinkIcon aria-hidden="true" className="text-muted-foreground size-4" />}
-      />
+      <SourceRowParts icon={<SmartphoneIcon aria-hidden="true" />} title={title} />
+      <RowOutside />
     </a>
   );
 }

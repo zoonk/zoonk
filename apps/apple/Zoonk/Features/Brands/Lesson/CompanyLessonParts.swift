@@ -99,3 +99,8 @@ extension RichTextBlock {
     if case .paragraph = self { false } else { true }
   }
 }
+
+extension Brand {
+  /// Who a video of its lesson says is showing it.
+  var videoSite: URL { URL(string: "https://\(slug).zoonk.app") ?? .zoonkSite }
+}

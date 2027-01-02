@@ -285,7 +285,7 @@ private fun QuestionStage(
     ) { part, inlineSet ->
         key(question.itemId) {
             if (part.showsScreen) {
-                RunMaterial(question, app, inlineSet)
+                RunMaterial(question, app.speech, inlineSet)
             }
             QuestionAnswer(
                 question = question,

@@ -243,6 +243,26 @@ msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "Log in with passkey"
 
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "Q9On5Y"
+msgid "Other ways in"
+msgstr "Other ways in"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "D39lfg"
+msgid "I’m a student"
+msgstr "I’m a student"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "I’m a parent or guardian"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "x3OaBC"
+msgid "I have an invitation"
+msgstr "I have an invitation"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -252,6 +272,11 @@ msgstr "Continue with Google"
 msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Continue with Apple"
+
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "VgqSST"
+msgid "Continue with Microsoft"
+msgstr "Continue with Microsoft"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
@@ -1232,7 +1257,7 @@ msgctxt "e8-G12"
 msgid "You’re in at {company}"
 msgstr "You’re in at {company}"
 
-#. Button in an email: opens the list of people waiting for a yes.
+#. [button] Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
 msgctxt "IKaBOt"
 msgid "See who"
@@ -1267,7 +1292,7 @@ msgctxt "2VYf9g"
 msgid "Bring your team in"
 msgstr "Bring your team in"
 
-#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#. [day] Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
 #: src/lib/teams/message-words.ts
 msgctxt "_RcEsy"
 msgid "For {day}"

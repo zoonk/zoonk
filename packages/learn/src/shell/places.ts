@@ -16,7 +16,8 @@ export type FramePlace = {
 
 export type PlaceLink = Pick<FramePlace, "href" | "icon" | "label">;
 
-function isUnder(pathname: string, href: string): boolean {
+/** The page itself, or one opened from it. */
+export function isUnder(pathname: string, href: string): boolean {
   const parts = pathname.split("/");
   return href.split("/").every((part, index) => part === "*" || part === parts[index]);
 }

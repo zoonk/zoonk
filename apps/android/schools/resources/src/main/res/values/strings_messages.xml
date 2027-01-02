@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="school_messages">Messages</string>
+    <!-- [button] Over the last messages of a conversation, shows the ones before them. -->
+    <string name="school_messages_earlier" tools:ignore="PluralsCandidate">%1$d earlier</string>
+    <string name="school_messages_none">No messages yet</string>
+    <!-- A message nobody read yet. -->
+    <string name="school_messages_new">New</string>
+    <!-- Before the last message of a conversation in a list, when the reader wrote it. -->
+    <string name="school_messages_you">You:</string>
+    <!-- A message went to every family of the school. -->
+    <string name="school_messages_to_school">Whole school</string>
+    <!-- A message went to every family of one class. %1$s is the class, such as 7B. -->
+    <string name="school_messages_to_class">All of %1$s</string>
+    <!-- A message went to the families of some students of one class. %1$d is how many and %2$s the class, such as 7B. -->
+    <plurals name="school_messages_to_some">
+        <item quantity="one">%1$d family in %2$s</item>
+        <item quantity="other">%1$d families in %2$s</item>
+    </plurals>
+    <!-- %1$s is a person's name. -->
+    <string name="school_messages_write_to">Write to %1$s</string>
+    <string name="school_messages_words">Your message</string>
+    <string name="school_messages_send">Send</string>
+    <!-- Under where a family and a teacher write to each other. -->
+    <string name="school_messages_kept">The school keeps these messages.</string>
+    <string name="school_messages_failed">That didn’t get through. Try again.</string>
+    <string name="school_messages_nobody">Nobody in this family gets messages now. The office can change that.</string>
+    <string name="school_messages_add_email">Nobody in this family gets messages yet. Add an email.</string>
+    <string name="school_messages_ask_email">Nobody in this family gets messages yet. Ask the office to add an email.</string>
+    <!-- A message to a family reached nobody. -->
+    <string name="school_messages_not_arrived">Didn’t arrive</string>
+    <string name="school_messages_on_its_way">On its way</string>
+    <!-- [message-read] A family opened a message. -->
+    <string name="school_messages_read">Read</string>
+    <!-- [sent-message] A message to a family arrived. -->
+    <string name="school_messages_sent">Sent</string>
+    <!-- On a button that plays what a family said aloud. -->
+    <string name="school_messages_voice">Their voice</string>
+    <string name="school_messages_voice_failed">That didn’t play. Try again.</string>
+    <string name="school_messages_aunt">%1$s, %2$s’s aunt</string>
+    <string name="school_messages_father">%1$s, %2$s’s father</string>
+    <string name="school_messages_grandfather">%1$s, %2$s’s grandfather</string>
+    <string name="school_messages_grandmother">%1$s, %2$s’s grandmother</string>
+    <string name="school_messages_guardian">%1$s, %2$s’s guardian</string>
+    <string name="school_messages_mother">%1$s, %2$s’s mother</string>
+    <string name="school_messages_uncle">%1$s, %2$s’s uncle</string>
+    <string name="school_messages_about">%1$s, about %2$s</string>
+</resources>

@@ -63,6 +63,7 @@ enum class Verdict(
 ) {
     Almost(R.string.player_verdict_almost, FeedbackTone.Almost),
     Correct(R.string.player_verdict_correct, FeedbackTone.Right),
+    ForTeacher(R.string.player_verdict_for_teacher, FeedbackTone.Neutral),
     Guess(R.string.player_verdict_guess, FeedbackTone.Neutral),
     GuessRight(R.string.player_verdict_guess_right, FeedbackTone.Right),
     Incorrect(R.string.player_verdict_incorrect, FeedbackTone.Wrong),
@@ -83,6 +84,7 @@ internal fun verdictOf(
     when {
         result.disputed -> Verdict.NotCounted
         kind == StepKind.Hook -> if (result.isCorrect) Verdict.GuessRight else Verdict.Guess
+        result.waitsForTeacher -> Verdict.ForTeacher
         !result.checked -> if (result.answerText == null) Verdict.SampleAnswer else Verdict.Unchecked
         result.isCorrect -> if (result.spelling != null) Verdict.Typo else Verdict.Correct
         (result.score ?: 0.0) > 0 -> Verdict.Almost
@@ -117,6 +119,7 @@ fun LessonPlayerState.shownVerdict(
     if (phase == LessonPhase.Completed) return null
     // A tool says what its own try did.
     if (missedTry != null && step.practice != null) return null
+    if (answers[step.id] == LessonAnswer.Said) return null
     val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     if (step.practice != null && !result.checked) return null
     val shown = shownStep(step, cantTalk, cantListen)
@@ -373,6 +376,7 @@ fun ShownVerdict.explains(
     language: String,
     boardMisses: Boolean,
     recap: Boolean,
+    asksWhy: Boolean = true,
 ): Boolean {
     if (fixing || result.disputed) return false
     val answer = barAnswer()
@@ -388,7 +392,7 @@ fun ShownVerdict.explains(
         rightReason() != null ||
         step.content.wordHints != null ||
         step.kind == StepKind.Reply ||
-        canAskWhy() ||
+        (asksWhy && canAskWhy()) ||
         boardMisses ||
         step.boardExplains(this.answer, result) ||
         recap ||
@@ -447,7 +451,7 @@ fun LessonVerdict(
     val answer = shown.barAnswer().takeUnless { shown.step.content is StepContent.SpokenAnswer }
     val unchecked =
         when {
-            result.checked || result.answerText == null -> null
+            result.checked || result.answerText == null || result.waitsForTeacher -> null
 
             // A line built from tiles shows the right one alone: the learner just goes on.
             shown.step.kind in BUILT_KINDS && result.correctAnswer != null -> null

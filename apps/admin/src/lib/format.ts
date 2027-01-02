@@ -95,3 +95,12 @@ export function formatPercent(
 export function formatCount(count: number, one: string, many = `${one}s`): string {
   return `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 }
+
+/** "today", "tomorrow" or "in 5 days", inside a sentence. */
+export function inDays(days: number): string {
+  if (days === 0) {
+    return "today";
+  }
+
+  return days === 1 ? "tomorrow" : `in ${days} days`;
+}

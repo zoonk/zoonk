@@ -5,6 +5,7 @@
   "exports": {
     "./addresses": "./src/addresses.ts",
     "./base.config": "./src/base.config.ts",
+    "./blob-store": "./src/blob-store.ts",
     "./counted-visits": "./src/counted-visits.ts",
     "./e2e-data": "./src/e2e-data.ts",
     "./fixtures": "./src/fixtures.ts",
@@ -19,7 +20,9 @@
     "./hydration": "./src/hydration.ts",
     "./open-blobs": "./src/open-blobs.ts",
     "./page-translation": "./src/page-translation.ts",
+    "./page-trouble": "./src/page-trouble.ts",
     "./passkeys": "./src/passkeys.ts",
+    "./session-cookies": "./src/session-cookies.ts",
     "./unique-tag": "./src/unique-tag.ts"
   },
   "scripts": {

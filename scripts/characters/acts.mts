@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { BUDDY_ACTS } from "../../packages/ui/src/components/_buddy/buddy-acts.ts";
 import { TRICKSTER_ACTS } from "../../packages/ui/src/components/_trickster/trickster-acts.ts";
 
-const SWIFT_DIR = "apps/apple/Zoonk/DesignSystem/Characters";
+const SWIFT_DIR = "apps/apple/ZoonkShared/DesignSystem/Characters";
 const KOTLIN_DIR = "apps/android/core/designsystem/src/main/kotlin/com/zoonk/android/ui/characters";
 
 type Pair = readonly [number, number];

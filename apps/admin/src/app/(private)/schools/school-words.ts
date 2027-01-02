@@ -1,0 +1,63 @@
+import { type PlaceWords } from "@/components/contracts/contract-places";
+import { type PeopleWords } from "@/components/contracts/contract-words";
+import { countryName } from "@/lib/country-name";
+import { formatCount, formatDate, inDays } from "@/lib/format";
+import { type CustomerNeed, type SchoolCustomer } from "@zoonk/core/schools/staff/customer-row";
+
+export const STUDENTS: PeopleWords = { many: "Students", one: "student" };
+export const SCHOOLS: PlaceWords = { many: "schools", one: "school", title: "Schools" };
+
+const COUNTRY_CODE = 2;
+
+/** "Brazil", for a school in any region of it. */
+export function countryOf(place: string): string {
+  return countryName(place.slice(0, COUNTRY_CODE));
+}
+
+export function describeNeed(need: CustomerNeed, { timeZone }: { timeZone: string }): string {
+  switch (need.kind) {
+    case "asked":
+      return `Asked to talk ${formatDate(need.since, { timeZone })}`;
+
+    case "confirm":
+      return "To be confirmed";
+
+    case "ended":
+      return `Ended ${formatCount(need.days, "day")} ago`;
+
+    case "endsSoon":
+      return `Ends ${inDays(need.days)}`;
+
+    case "late":
+      return `Payment ${formatCount(need.days, "day")} late`;
+
+    case "letIn":
+      return `Asked to let students in ${formatDate(need.since, { timeZone })}`;
+
+    case "over":
+      return `${formatCount(need.people, "student")} over`;
+
+    case "trialEndsSoon":
+      return `Trial ends ${inDays(need.days)}`;
+
+    case "wantsIn":
+      return `Asked to get in ${formatDate(need.since, { timeZone })}`;
+
+    // No default
+  }
+}
+
+const STAGE_WORDS: Record<SchoolCustomer["stage"], string> = {
+  active: "Active",
+  asked: "Asked to talk",
+  declined: "Declined",
+  ended: "Ended",
+  none: "No plan",
+  takenBack: "Taken back",
+  trial: "Trial",
+  upcoming: "Not started",
+};
+
+export function describeStage(stage: SchoolCustomer["stage"]): string {
+  return STAGE_WORDS[stage];
+}

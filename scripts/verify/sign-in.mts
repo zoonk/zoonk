@@ -2,6 +2,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { type APIRequestContext, request } from "@playwright/test";
 import { z } from "zod";
 import { AUTH_BASE_PATH } from "../../apps/api/src/lib/auth-base-path.ts";
+import { runInCore } from "../../apps/schools/e2e/run-in-core.ts";
 import { getMailboxCaptureUrl, getServiceUrl } from "../dev/config.mts";
 import { type Learner } from "./exposure.mts";
 import { redactQuery } from "./requests.mts";
@@ -119,11 +120,12 @@ async function signInWithCode({
 
 /** These apps have no sign-in of their own: their `/login` brings the session over from the API, and on to this page. */
 const AFTER_LOGIN = new Map([
+  ["schools", "/today"],
   ["sites", "/dashboard"],
   ["teams", "/c"],
 ]);
 
-async function openCompanySession({
+async function openAppSession({
   baseUrl,
   next,
   storageState,
@@ -150,6 +152,14 @@ async function openCompanySession({
   }
 }
 
+const schoolViewer = z.object({
+  names: z.array(z.string()),
+  schools: z.array(z.string()),
+  session: z
+    .object({ cookie: z.string(), id: z.string(), name: z.string(), token: z.string() })
+    .optional(),
+});
+
 export async function signIn({
   app,
   baseUrl,
@@ -160,7 +170,7 @@ export async function signIn({
   baseUrl: string;
   checkout: string;
   email: string;
-}) {
+}): Promise<{ learner: Learner; storageState: StorageState }> {
   const serviceUrl = (serviceName: string) =>
     getServiceUrl({ currentDirectory: checkout, serviceName });
 
@@ -172,6 +182,36 @@ export async function signIn({
     return signInWithCode({ app, baseUrl, email, mailboxUrl });
   }
 
+  const school =
+    app === "schools"
+      ? schoolViewer.parse(JSON.parse(await runInCore("school-viewer.ts", email, checkout)))
+      : undefined;
+
+  if (school?.session) {
+    const { cookie, id, name, token } = school.session;
+
+    const storageState: StorageState = {
+      cookies: [
+        {
+          domain: new URL(baseUrl).hostname,
+          expires: -1,
+          httpOnly: true,
+          name: cookie,
+          path: "/",
+          sameSite: "Lax",
+          secure: true,
+          value: token,
+        },
+      ],
+      origins: [],
+    };
+
+    return {
+      learner: { id, name, schoolNames: school.names, schools: school.schools },
+      storageState,
+    };
+  }
+
   const { learner, storageState } = await signInWithCode({
     app: "api",
     baseUrl: serviceUrl("api"),
@@ -179,5 +219,8 @@ export async function signIn({
     mailboxUrl,
   });
 
-  return { learner, storageState: await openCompanySession({ baseUrl, next, storageState }) };
+  return {
+    learner: { ...learner, schoolNames: school?.names, schools: school?.schools },
+    storageState: await openAppSession({ baseUrl, next, storageState }),
+  };
 }

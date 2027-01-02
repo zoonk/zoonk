@@ -1,0 +1,178 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ before" : {},
+    "%@: %@, %@." : {
+      "comment" : "An output and its change, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@, %3$@."
+          }
+        }
+      }
+    },
+    "%@: %@, choose the ending" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@, choose the ending"
+          }
+        }
+      }
+    },
+    "%@: %@." : {
+      "comment" : "A measured span on a chart, for VoiceOver\nAn output's value, for VoiceOver",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@."
+          }
+        }
+      }
+    },
+    "%@. %@: %@" : {
+      "comment" : "A model slider's spoken value with the output it drives",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@. %2$@: %3$@"
+          }
+        }
+      }
+    },
+    "A formula that works" : {},
+    "A line chart of %@ by %@, from %@ at %@ to %@ at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A line chart of %1$@ by %2$@, from %3$@ at %4$@ to %5$@ at %6$@."
+          }
+        }
+      }
+    },
+    "A pattern that works" : {},
+    "Any character" : {},
+    "Any digit" : {},
+    "Any letter, digit or underscore" : {},
+    "Any space" : {},
+    "At the start" : {},
+    "Before" : {},
+    "Can’t read this formula." : {},
+    "Can’t read what comes after “%@”." : {
+      "comment" : "Under a formula field. {start} is the start of the learner's formula, up to the part that can't be read."
+    },
+    "Correct answer: %@" : {},
+    "Divided by" : {},
+    "doesn’t match" : {},
+    "Don’t repeat a repeating group" : {},
+    "End of the text" : {},
+    "Endings for %@" : {},
+    "Examples for your formula" : {},
+    "For comparison, at %@ it’s %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "For comparison, at %1$@ it’s %2$@."
+          }
+        }
+      }
+    },
+    "Group" : {
+      "comment" : "[noun] A noun on a palette of pattern parts: a group of characters."
+    },
+    "matches" : {},
+    "Minus" : {},
+    "No what ifs switched on." : {},
+    "Now" : {},
+    "One of these characters" : {},
+    "One or more" : {},
+    "Optional" : {
+      "comment" : "[regex-quantifier] The regex ? button"
+    },
+    "Or" : {},
+    "Parentheses" : {},
+    "Parts of the chart to measure" : {},
+    "Plus sign" : {},
+    "Repeat a number of times" : {},
+    "Should give" : {},
+    "Sliders and a chart of %@ across %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sliders and a chart of %1$@ across %2$@."
+          }
+        }
+      }
+    },
+    "Start of the text" : {},
+    "Symbols" : {},
+    "There’s no %@ in this task. Use %@." : {
+      "comment" : "Under a formula field. {name} is a letter or cell the learner typed that the task doesn't have, like x; {names} lists the ones it has, like p, or A1 and B1.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "There’s no %1$@ in this task. Use %2$@."
+          }
+        }
+      }
+    },
+    "Times" : {},
+    "To the power of" : {},
+    "What ifs switched on: %@." : {},
+    "What-if events" : {},
+    "Which ending does %@ take?" : {},
+    "Your formula" : {},
+    "Your pattern" : {},
+    "Your result" : {},
+    "Zero or more" : {},
+    "%@ got in, and it should stay out." : {
+      "comment" : "The learner's pattern let through a text it has to keep out"
+    },
+    "%@ stayed out, and it should get in." : {
+      "comment" : "The learner's pattern kept out a text it has to let through"
+    },
+    "A text box for a formula, tested against examples." : {},
+    "A text box for a regular expression, tested against examples that should and shouldn’t match." : {},
+    "A text box for a spreadsheet formula, tested against example cells." : {},
+    "Close the bracket, then test it again." : {
+      "comment" : "The learner's formula has a bracket that was never closed"
+    },
+    "It stops halfway. Finish it, then test it again." : {
+      "comment" : "The learner's pattern or formula isn't complete"
+    },
+    "Show me" : {
+      "comment" : "Shows how something is measured on a chart, before the learner does the next one."
+    },
+    "Something went wrong. Please try again." : {},
+    "Test it" : {
+      "comment" : "Tries the pattern or formula the learner wrote on the examples."
+    },
+    "These get in" : {
+      "comment" : "Over the texts a pattern has to let through."
+    },
+    "These stay out" : {
+      "comment" : "Over the texts a pattern has to keep out."
+    },
+    "With %@ it should give %@. Yours gives %@." : {
+      "comment" : "The first example the learner's formula got wrong, like: With p = 2 it should…",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "With %1$@ it should give %2$@. Yours gives %3$@."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

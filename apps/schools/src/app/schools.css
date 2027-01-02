@@ -1,0 +1,184 @@
+/* What only the schools' site has: two prices for the size a visitor picks, and its promises. */
+
+.schools-size {
+  width: min(calc(620 * var(--u)), 100%);
+  margin: calc(48 * var(--u)) auto 0;
+
+  @media (width < 64rem) {
+    width: 100%;
+    margin-top: 32px;
+  }
+}
+
+.schools-size-words {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schools-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  width: min(calc(860 * var(--u)), 100%);
+  margin: calc(40 * var(--u)) auto 0;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  /* Side by side, one digit less never makes a price look bigger. */
+  & .st-price,
+  & .st-price[data-long] {
+    --price: calc(58 * var(--u));
+    margin-top: calc(20 * var(--u));
+
+    @media (width < 64rem) {
+      --price: 52px;
+    }
+  }
+
+  & .st-button {
+    width: 100%;
+    margin-top: 24px;
+  }
+}
+
+.schools-talk {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 32px);
+  text-align: start;
+}
+
+.schools-plan-name {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.schools-month {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.schools-bill-note {
+  margin-top: 28px;
+  text-align: center;
+
+  @media (width < 64rem) {
+    text-align: start;
+  }
+}
+
+.schools-promises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 56px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  & svg {
+    width: 32px;
+    height: 32px;
+    color: var(--st-accent);
+  }
+
+  & h2 {
+    margin-top: 14px;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  & p {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+    color: var(--st-muted);
+  }
+}
+
+.schools-mixer {
+  --mixer-blue: oklch(0.62 0.15 250);
+  --mixer-yellow: oklch(0.87 0.16 95);
+  padding: 0 calc(24 * var(--u)) calc(22 * var(--u));
+}
+
+.schools-batches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+}
+
+.schools-paint {
+  display: block;
+  height: calc(210 * var(--u));
+  border-radius: calc(18 * var(--u));
+
+  @media (width < 64rem) {
+    height: calc(150 * var(--u));
+  }
+}
+
+.schools-cups {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: calc(6 * var(--u));
+  margin-top: calc(12 * var(--u));
+
+  & i {
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: var(--mixer-blue);
+  }
+
+  &[data-color="yellow"] {
+    /* Two rows are kept, so nothing moves as cups are added. */
+    grid-template-rows: repeat(2, auto);
+    margin-top: calc(6 * var(--u));
+
+    & i {
+      background: var(--mixer-yellow);
+    }
+  }
+}
+
+.schools-mixer .st-range {
+  margin-top: calc(14 * var(--u));
+}
+
+.schools-mixer-why {
+  display: flex;
+  gap: 8px;
+  /* Its room is kept, so nothing moves when it's right. */
+  min-height: 48px;
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 560;
+
+  & svg {
+    flex: none;
+    width: 20px;
+    height: 24px;
+    color: var(--st-accent);
+  }
+}

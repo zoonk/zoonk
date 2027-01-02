@@ -1,0 +1,281 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ does the same work, without AI’s help. It counts the same." : {
+      "comment" : "What a family's no to AI changes for their child at school."
+    },
+    "%@ of %@" : {
+      "comment" : "A test's points, of how many.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "A message from your school" : {
+      "comment" : "The title of the page a school's message opens. It says nothing of the child."
+    },
+    "Add a way to reach you" : {},
+    "Add an allergy or a medicine" : {},
+    "Add an email or phone" : {},
+    "Add another way to reach you first." : {},
+    "Add someone" : {},
+    "AI may help %@" : {
+      "comment" : "A switch on a family's page. On, the school's AI may help this child."
+    },
+    "Another time" : {},
+    "Answer by voice" : {},
+    "Artificial intelligence" : {},
+    "As it was written" : {},
+    "Ask the office" : {},
+    "Ask to remove %@" : {},
+    "At home" : {},
+    "At school" : {
+      "comment" : "How a meeting happens."
+    },
+    "Aunt" : {},
+    "Book it" : {
+      "comment" : "[button] Takes the picked time for a meeting."
+    },
+    "Book them all" : {
+      "comment" : "[button] Takes every suggested time for a family's meetings."
+    },
+    "By phone" : {
+      "comment" : "How a meeting happens."
+    },
+    "By video" : {
+      "comment" : "How a meeting happens."
+    },
+    "Can’t go" : {
+      "comment" : "[button] Cancels a meeting with a teacher."
+    },
+    "Can’t pick them up" : {},
+    "Email or phone" : {},
+    "Ends" : {
+      "comment" : "The day a child's absence ends."
+    },
+    "Father" : {},
+    "First name" : {},
+    "Grandfather" : {},
+    "Grandmother" : {},
+    "Guardian" : {
+      "comment" : "An adult who answers for a child."
+    },
+    "How %@ is doing" : {
+      "comment" : "The title of a family's page with how their child is doing at school."
+    },
+    "How we reach you" : {},
+    "If you turn it off:" : {},
+    "Last name" : {},
+    "Listen" : {
+      "comment" : "[play-sound] A button that plays a sound"
+    },
+    "Messages don’t arrive here" : {},
+    "Mother" : {},
+    "No times are left. Write to the teacher." : {
+      "comment" : "Every time a teacher offered for a meeting is taken."
+    },
+    "Off for now, because another adult in the family said no." : {},
+    "Print" : {
+      "comment" : "Prints report cards."
+    },
+    "Remove %@" : {},
+    "Say more" : {},
+    "Send" : {},
+    "Sent" : {
+      "comment" : "[sent-message] The school has what a family said."
+    },
+    "Share" : {},
+    "Sick" : {
+      "comment" : "Why a child won't be at school."
+    },
+    "Someone else who can pick them up" : {},
+    "Someone just took one of those times. Look again." : {},
+    "Someone just took that time. Pick another." : {},
+    "Something else" : {
+      "comment" : "Why a child won't be at school."
+    },
+    "Something is wrong or missing" : {
+      "comment" : "To a parent, under what the school tells teachers about their child, such as an allergy."
+    },
+    "Starts" : {
+      "comment" : "The day a child's absence starts."
+    },
+    "Stop" : {},
+    "Stop recording" : {
+      "comment" : "[voice] Ends a recording of somebody's voice."
+    },
+    "Stopped" : {
+      "comment" : "The school's messages no longer come to this phone or address, by the family's own tap."
+    },
+    "Teachers’ notes" : {},
+    "Tell the office" : {},
+    "Tell the school" : {},
+    "Tests" : {},
+    "That didn’t get through. Try again." : {},
+    "That didn’t save. Try again." : {},
+    "That file didn’t get through. Try again." : {},
+    "That file is too big. The most is %lld MB." : {},
+    "The office hasn’t said yet" : {},
+    "The office still has to answer what you asked before." : {},
+    "The school asked you about this day. Answer their message." : {},
+    "The school knows" : {},
+    "The school’s messages about %@ are no longer translated for you." : {},
+    "There’s no school on those days." : {},
+    "This device can’t read it aloud" : {},
+    "This is you" : {},
+    "This message isn’t here anymore" : {
+      "comment" : "A message's link opens nothing: it was taken back, or isn't theirs to read."
+    },
+    "Try again in a minute. We’re telling this one about the new one first." : {},
+    "Uncle" : {},
+    "Undo" : {},
+    "Waiting for the office" : {},
+    "We can’t send a code there yet. Ask the school’s office to add it." : {},
+    "We couldn’t read that file. Try again, or try a PDF." : {},
+    "What everyone with your child knows" : {},
+    "What should everyone know?" : {},
+    "Who can pick them up" : {},
+    "Who they are to the child" : {},
+    "Won’t be at school" : {},
+    "Your message" : {},
+    "Coming later" : {
+      "comment" : "A family said their child comes later."
+    },
+    "Day" : {
+      "comment" : "The day a child comes in late to school."
+    },
+    "The school already knows about that day." : {},
+    "Writing" : {
+      "comment" : "Over how one child has learned to write so far."
+    },
+    "%@, about %@" : {
+      "comment" : "Who asks a family something: the first works at the school, and it's about the second, their child.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, about %2$@"
+          }
+        }
+      }
+    },
+    "A class marked them here today." : {},
+    "Another day" : {
+      "comment" : "Picks a day that isn't among the next five."
+    },
+    "Away at %@" : {
+      "comment" : "To a parent: a class didn't have their child in the room at that time."
+    },
+    "Came late, here at %@" : {
+      "comment" : "To a parent: their child came to a class after it began."
+    },
+    "Change" : {
+      "comment" : "Answers a school's question again."
+    },
+    "Choose other times" : {
+      "comment" : "[button] In place of the times suggested for several meetings: opens the first one, to pick another."
+    },
+    "Coming up" : {
+      "comment" : "[next-days] A page with what a child has to do and bring in the next days."
+    },
+    "Earlier" : {
+      "comment" : "A family opens the grades of the terms before this one."
+    },
+    "For %@" : {
+      "comment" : "[day] A page with what a child has to do and bring for their next day at school. %@ is a weekday or a date."
+    },
+    "Here at %@" : {
+      "comment" : "To a parent: a class had their child in the room at that time."
+    },
+    "Keep the one I have" : {
+      "comment" : "[button] A family has a time for a meeting and was looking at the others: goes back to the one they have."
+    },
+    "Meet %lld teachers on %@?" : {
+      "comment" : "Asks a parent to take one time with each teacher, on one day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Meet %#@teachers@ on %2$@?"
+          },
+          "substitutions" : {
+            "teachers" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg teacher"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg teachers"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Next question" : {
+      "comment" : "[from-school] On a button, under a question a family just answered: opens the other one they were asked."
+    },
+    "Other days" : {
+      "comment" : "Picks days that aren't among the next five."
+    },
+    "Say %@ is away or late" : {
+      "comment" : "[button] A parent tells the school that their child, %@, won't come or comes later."
+    },
+    "Say who’s away or late" : {
+      "comment" : "[button] A parent with several children says that one won't come to school, or comes later."
+    },
+    "That’s your child’s own email. Write yours." : {},
+    "Was at school today" : {
+      "comment" : "To a parent in the evening, about a child a class had in the room that day."
+    },
+    "Was away today" : {
+      "comment" : "To a parent in the evening, about a child no class had in the room that day."
+    },
+    "Which day?" : {
+      "comment" : "Asks a parent on which day their child comes to school later."
+    },
+    "Which days?" : {
+      "comment" : "Asks a parent on which days their child won't be at school."
+    },
+    "Who do you want to write to?" : {
+      "comment" : "Asks a parent which teacher, or who else at the school, they write to."
+    },
+    "Who is it about?" : {
+      "comment" : "Asks a parent which of their children they write to the school about."
+    },
+    "Who’s away or late?" : {
+      "comment" : "Asks a parent which of their children won't come to school or comes later."
+    },
+    "Why is %@ away or late?" : {
+      "comment" : "Asks a parent why their child won't come to school or comes later."
+    },
+    "Write to school" : {
+      "comment" : "[button] A parent writes to somebody at their child's school."
+    },
+    "You said: %@" : {
+      "comment" : "After a parent answered a school's question. %@ is what they pressed, such as Yes."
+    },
+    "Your details" : {
+      "comment" : "A family's page with who may pick their child up, what the school knows, and how it reaches them."
+    },
+    "Language" : {
+      "comment" : "[language-label] Names the choice of the language a school writes to a family in."
+    }
+  },
+  "version" : "1.0"
+}

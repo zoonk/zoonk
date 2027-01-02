@@ -1,8 +1,13 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 import {
+  AbsenceState,
   AcademyCourseKind,
   AddressForm,
+  AnswerVerdict,
+  AnswerVia,
+  AssignmentKind,
   AttemptEvidence,
+  AttendanceMeaning,
   BrandBillNoticeKind,
   BrandChargeKind,
   BrandChargeWork,
@@ -18,10 +23,16 @@ import {
   BuddyKind,
   CefrLevel,
   CertificateKind,
+  ClassSessionState,
   CodeRunStop,
+  ContactChannel,
   ContentAudience,
   ContentFixUnit,
+  ContentPayer,
+  ContentPiece,
   ContentReviewStatus,
+  ContentStage,
+  ContentWritingState,
   ContractPaymentKind,
   ContractPriceUnit,
   ContractProduct,
@@ -29,9 +40,12 @@ import {
   CourseFormat,
   CourseLevel,
   CourseWeightsStatus,
+  CurriculumTextUse,
+  DeliveryState,
   DraftAskKind,
   DraftAskProblem,
   DraftAskState,
+  EnrollmentKind,
   FeedbackContentKind,
   FeedbackStatus,
   FollowUpKind,
@@ -77,6 +91,7 @@ import {
   OpeningWorkMode,
   PageRequestKind,
   PageRequestState,
+  PersonNoteArea,
   PlanChangeStatus,
   PlanItemKind,
   PlanItemStatus,
@@ -89,11 +104,20 @@ import {
   ProfileRoleKind,
   PushPlatform,
   ReadingScript,
+  ReceiptOutcome,
   ReportOutcome,
   ReportReason,
   ResearchUploadReason,
+  ResultTallyAbout,
   SavedMindMapKind,
   SayingSource,
+  SchoolAction,
+  SchoolImportState,
+  SchoolKeyKind,
+  SchoolKind,
+  SchoolReach,
+  SchoolSessionKind,
+  SchoolYearState,
   SkillMainMode,
   SourceKind,
   SourceLookupKind,
@@ -125,6 +149,7 @@ import {
   TutorFigureStatus,
   TutorThreadKind,
   UsageKind,
+  WorkState,
 } from "../enums";
 import { namedEnum } from "./column-types";
 
@@ -196,7 +221,12 @@ export const contentFixUnit = namedEnum("ContentFixUnit", ContentFixUnit, {
   levelTest: "level_test",
   mediaAsset: "media_asset",
   mindMap: "mind_map",
+  officialItem: "official_item",
 });
+export const contentPiece = pgEnum("ContentPiece", ContentPiece);
+export const contentPayer = pgEnum("ContentPayer", ContentPayer);
+export const contentWritingState = pgEnum("ContentWritingState", ContentWritingState);
+export const contentStage = pgEnum("ContentStage", ContentStage);
 export const contentAudience = pgEnum("ContentAudience", ContentAudience);
 export const mockExamStatus = pgEnum("MockExamStatus", ["active", "finished", "handedIn"]);
 export const feedbackContentKind = namedEnum("FeedbackContentKind", FeedbackContentKind, {
@@ -214,6 +244,7 @@ export const followUpKind = namedEnum("FollowUpKind", FollowUpKind, {
   checkSpeechClip: "check_speech_clip",
   checkUploadVisibility: "check_upload_visibility",
   classifyMistakeCause: "classify_mistake_cause",
+  correctGivenQuestions: "correct_given_questions",
   draftCompanyLesson: "draft_company_lesson",
   drawTutorFigure: "draw_tutor_figure",
   endWebPlusBesideStore: "end_web_plus_beside_store",
@@ -333,6 +364,27 @@ export const learnerConditionKind = namedEnum("LearnerConditionKind", LearnerCon
   deafOrHardOfHearing: "deaf_or_hard_of_hearing",
 });
 export const savedMindMapKind = pgEnum("SavedMindMapKind", SavedMindMapKind);
+export const schoolKind = pgEnum("SchoolKind", SchoolKind);
+export const schoolKeyKind = pgEnum("SchoolKeyKind", SchoolKeyKind);
+export const schoolSessionKind = pgEnum("SchoolSessionKind", SchoolSessionKind);
+export const schoolReach = pgEnum("SchoolReach", SchoolReach);
+export const contactChannel = pgEnum("ContactChannel", ContactChannel);
+export const personNoteArea = pgEnum("PersonNoteArea", PersonNoteArea);
+export const schoolImportState = pgEnum("SchoolImportState", SchoolImportState);
+export const schoolYearState = pgEnum("SchoolYearState", SchoolYearState);
+export const enrollmentKind = pgEnum("EnrollmentKind", EnrollmentKind);
+export const classSessionState = pgEnum("ClassSessionState", ClassSessionState);
+export const assignmentKind = pgEnum("AssignmentKind", AssignmentKind);
+export const resultTallyAbout = pgEnum("ResultTallyAbout", ResultTallyAbout);
+export const workState = pgEnum("WorkState", WorkState);
+export const answerVia = pgEnum("AnswerVia", AnswerVia);
+export const answerVerdict = pgEnum("AnswerVerdict", AnswerVerdict);
+export const attendanceMeaning = pgEnum("AttendanceMeaning", AttendanceMeaning);
+export const absenceState = pgEnum("AbsenceState", AbsenceState);
+export const deliveryState = pgEnum("DeliveryState", DeliveryState);
+export const receiptOutcome = pgEnum("ReceiptOutcome", ReceiptOutcome);
+export const schoolAction = pgEnum("SchoolAction", SchoolAction);
+export const curriculumTextUse = pgEnum("CurriculumTextUse", CurriculumTextUse);
 export const itemFormat = namedEnum("ItemFormat", ItemFormat, {
   matchPairs: "match_pairs",
   multipleChoice: "multiple_choice",

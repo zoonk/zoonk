@@ -3,7 +3,7 @@ import {
   type LessonSpecSkill,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import "server-only";
-import { type CourseLevel, type Skill, asc, db } from "@zoonk/db";
+import { type ContentStage, type CourseLevel, type Skill, asc, db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseReadersKnow } from "../../../brands/written-courses/readers-know";
 import { loadLessonLens } from "../../../profile/sayings/_utils/lesson-lens";
@@ -18,7 +18,7 @@ import {
 import { getLessonAudience, getLessonCountry } from "../../content-country";
 import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
-import { companyBank } from "../../items/question-bank";
+import { lessonBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
 import { isPrivateScope, toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
@@ -26,6 +26,7 @@ import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
 import { isCourseTestKey } from "../course-test/course-test-identity";
+import { isFileLessonIdentityKey } from "../file-lesson-identity";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
 import { getTeamName, loadLessonDocuments } from "./lesson-sources";
@@ -46,6 +47,7 @@ export type LessonWritingInputs = {
   courseTitle: string;
   data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
+  fromSchoolFile: boolean;
   heldBackDrafts: HeldBackDraft[];
   /** Everyone may open it: neither one learner's nor one company's. */
   isShared: boolean;
@@ -60,6 +62,7 @@ export type LessonWritingInputs = {
   ownerId: string | null;
   sources: MaterialPage[];
   shortAnswers: boolean;
+  stage: ContentStage | null;
   team?: string;
 };
 
@@ -137,7 +140,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
     loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),
     loadLessonLens({ goalsOf, ownerId: lesson.ownerId }),
     loadUsedSituations({
-      bank: companyBank(getContentOwner(lesson)),
+      bank: lessonBank({ owner: getContentOwner(lesson), stage: lesson.stage }),
       includeMockReserve: true,
       lessonId: lesson.id,
       publicOnly: true,
@@ -164,6 +167,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       courseTitle: course?.title ?? lesson.homeChapter?.title ?? lesson.title,
       data,
       exams: material.length > 0 ? [] : exams,
+      fromSchoolFile: isFileLessonIdentityKey(lesson.identityKey),
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
       houseWords,
       isShared: !isPrivateScope(lesson),
@@ -182,6 +186,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       }),
       sources,
       spec,
+      stage: lesson.stage,
       team: getTeamName({ course, lesson }),
       usedSituations: [...new Set([...usedSituations.values()].flat())].slice(
         0,

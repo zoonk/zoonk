@@ -7,12 +7,14 @@ import {
   type Catalog,
   type NativePlatform,
   addressOf,
+  alikeIn,
   groupsOf,
   isStored,
 } from "../translations/groups.ts";
 import { writeAndroidLocale } from "./android-codec.ts";
 import createXcstringsCodec from "./apple-codec.ts";
 import { type NativeCatalog, readNativeEnglish } from "./english.ts";
+import { NATIVE_APPS, type NativeApp, readCatalogName } from "./native-apps.ts";
 import { translationFor } from "./translate.ts";
 
 type Translations = Map<string, Map<string, string>>;
@@ -20,7 +22,7 @@ type Translations = Map<string, Map<string, string>>;
 function androidFiles(catalog: NativeCatalog, translations: Translations) {
   return [...translations].map(([locale, byId]) => ({
     content: writeAndroidLocale({ english: catalog.content, locale, translations: byId }),
-    path: `values-${locale}/${catalog.name}.xml`,
+    path: `values-${locale}/${readCatalogName(catalog.name).file}.xml`,
   }));
 }
 
@@ -39,13 +41,20 @@ function appleFiles(catalog: NativeCatalog, translations: Translations) {
   );
 
   return [
-    { content: codec.encodeAll(messages, { sourceLocale: DEFAULT_LOCALE }), path: catalog.name },
+    {
+      content: codec.encodeAll(messages, { sourceLocale: DEFAULT_LOCALE }),
+      path: readCatalogName(catalog.name).file,
+    },
   ];
 }
 
-/** Every file one app's build reads its translations from, and the strings no catalog translates yet. */
-export async function generateTranslations(platform: NativePlatform) {
-  const [stored, english] = await Promise.all([readCatalogs(), readNativeEnglish([platform])]);
+/**
+ * Every file one app's build reads its translations from, and the strings no catalog translates yet: both
+ * apps' without `app`.
+ */
+export async function generateTranslations(platform: NativePlatform, app?: NativeApp) {
+  const [stored, everyone] = await Promise.all([readCatalogs(), readNativeEnglish([platform])]);
+  const english = app ? everyone.filter(({ name }) => readCatalogName(name).app === app) : everyone;
   const missing: string[] = [];
 
   const translations = new Map<Catalog, Translations>(
@@ -60,7 +69,9 @@ export async function generateTranslations(platform: NativePlatform) {
       const to = { english: shown.message.english, shape: shown.shape };
 
       for (const locale of TARGET_LOCALES) {
-        const text = translationFor({ copies: occurrences, locale, storesExact: false, to });
+        const alike = alikeIn(occurrences, locale).find((copies) => copies.includes(shown)) ?? [];
+        const copies = [...alike, ...occurrences];
+        const text = translationFor({ copies, locale, storesExact: false, to });
 
         if (text === undefined) {
           missing.push(`${addressOf(shown)} · ${locale}`);
@@ -98,16 +109,22 @@ export function reportMissing({ missing, strict }: { missing: string[]; strict: 
 if (import.meta.main) {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { strict: { default: false, type: "boolean" } },
+    options: {
+      app: { default: "learners", type: "string" },
+      strict: { default: false, type: "boolean" },
+    },
   });
 
   const [platform, directory] = positionals;
+  const app = NATIVE_APPS.find((one) => one === values.app);
 
-  if ((platform !== "android" && platform !== "apple") || !directory) {
-    throw new Error("Usage: node generate.ts <android|apple> <output directory> [--strict]");
+  if ((platform !== "android" && platform !== "apple") || !directory || !app) {
+    throw new Error(
+      "Usage: node generate.ts <android|apple> <output directory> [--app learners|schools] [--strict]",
+    );
   }
 
-  const { files, missing } = await generateTranslations(platform);
+  const { files, missing } = await generateTranslations(platform, app);
 
   reportMissing({ missing, strict: values.strict });
   rmSync(directory, { force: true, recursive: true });

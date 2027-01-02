@@ -31,8 +31,8 @@ export function isZipArchive(bytes: Uint8Array): boolean {
 
 const OFFICE_PACKAGE_PARTS = { docx: "word/document.xml", pptx: "ppt/presentation.xml" } as const;
 
-/** A Word or PowerPoint file is a ZIP too, which a server can send as any binary type. */
-export function findOfficePackageType(bytes: Uint8Array): "docx" | "pptx" | null {
+/** What a ZIP holds, with nothing in it unpacked. */
+export function listArchiveNames(bytes: Uint8Array): ReadonlySet<string> {
   let entries = 0;
   const names = new Set<string>();
 
@@ -49,6 +49,12 @@ export function findOfficePackageType(bytes: Uint8Array): "docx" | "pptx" | null
     },
   });
 
+  return names;
+}
+
+/** A Word or PowerPoint file is a ZIP too, which a server can send as any binary type. */
+export function findOfficePackageType(bytes: Uint8Array): "docx" | "pptx" | null {
+  const names = listArchiveNames(bytes);
   const [type] = Object.entries(OFFICE_PACKAGE_PARTS).find(([, part]) => names.has(part)) ?? [];
   return type === "docx" || type === "pptx" ? type : null;
 }

@@ -15,7 +15,6 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { withoutBold } from "@zoonk/utils/bold-parts";
-import { Trash2Icon, Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { usePublish } from "../changes/use-publish";
@@ -25,6 +24,7 @@ import { findAskedPlace, useAskedScreen } from "../lesson/screen-address";
 import { type DrawnDraft, NO_DRAFT, toEdits, toggleDropped } from "./drawn-draft";
 import { DrawnScreen } from "./drawn-screen";
 import { DrawnStrip } from "./drawn-strip";
+import { DropScreen } from "./drop-screen";
 import { readKeptDrawnDraft, useDrawnDraft } from "./use-drawn-draft";
 import { listPictureWords, listPictures, readDrawn } from "./words-on-picture";
 
@@ -67,53 +67,6 @@ function useDrawnPublish({
     /** Words typed for the picture that don't fit where they stand. */
     tooLong: Object.values(draft.onPicture).filter((words) => tooLong.includes(words)),
   };
-}
-
-function Drop({
-  disabled,
-  isDropped,
-  isNeeded,
-  isPractice,
-  onToggle,
-}: {
-  disabled: boolean;
-  isDropped: boolean;
-  /** So much went already that this one has to stay. */
-  isNeeded: boolean;
-  isPractice: boolean;
-  onToggle: () => void;
-}) {
-  const t = useExtracted();
-
-  if (isNeeded) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {isPractice
-          ? t({
-              description:
-                "In place of “Take it out”, once somebody took every other practice out of a lesson.",
-              message: "The last practice stays.",
-            })
-          : t({
-              description:
-                "In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.",
-              message: "The lesson needs this one.",
-            })}
-      </p>
-    );
-  }
-
-  return (
-    <Button disabled={disabled} onClick={onToggle} size="sm" variant="outline">
-      {isDropped ? <Undo2Icon aria-hidden="true" /> : <Trash2Icon aria-hidden="true" />}
-      {isDropped
-        ? t({
-            description: "Brings back a screen somebody took out of a lesson.",
-            message: "Put it back",
-          })
-        : t({ description: "Takes a screen out of a lesson.", message: "Take it out" })}
-    </Button>
-  );
 }
 
 function usePlaces({
@@ -260,7 +213,7 @@ function Editor({
           )}
           {mayEdit && drop && (
             <div>
-              <Drop
+              <DropScreen
                 disabled={publishing}
                 isDropped={isDropped}
                 isNeeded={!isDropped && !canGoWithout(detail.needs, [...dropped, drop])}

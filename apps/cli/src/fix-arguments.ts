@@ -12,13 +12,13 @@ function readText(path: string): string {
   }
 }
 
-export function readJsonObject(path: string): Record<string, unknown> {
+const FIX_SHAPE = "{ reason, feedbackId?, changes } or { reason, fixes: [{ changes }] }";
+
+export function readJsonObject(path: string, shape = FIX_SHAPE): Record<string, unknown> {
   const body = parseJson(readText(path));
 
   if (!isJsonObject(body)) {
-    throw usageError(
-      `${path} must hold one JSON object: { reason, feedbackId?, changes } or { reason, fixes: [{ changes }] }.`,
-    );
+    throw usageError(`${path} must hold one JSON object: ${shape}.`);
   }
 
   return body;

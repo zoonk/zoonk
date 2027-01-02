@@ -359,6 +359,7 @@ export async function deploy(target: Target): Promise<void> {
     apiUrl: getAppUrl({ app: "api", target, teamSlug }),
     mainAppUrl: getAppUrl({ app: "main", target, teamSlug }),
     peopleAppUrl: getUrlOf("people"),
+    schoolsAppUrl: getUrlOf("schools"),
     sitesAppUrl: getUrlOf("sites"),
     teamsAppUrl: getUrlOf("teams"),
   };

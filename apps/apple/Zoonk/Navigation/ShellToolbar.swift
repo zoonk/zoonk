@@ -746,16 +746,6 @@ private func examCountdown(_ goal: LearnerGoal) -> String? {
   return days.flatMap { (0...30).contains($0) ? daysLeftText($0, estimated: false).shown : nil }
 }
 
-extension EnvironmentValues {
-  var isToolbarVertical: Bool {
-    if #available(iOS 27.1, *) {
-      toolbarVerticalEdge != nil
-    } else {
-      false
-    }
-  }
-}
-
 extension Components.Schemas.GoalNumber {
   /// "27%", or "A1 27%" where it counts a language level's lessons.
   var words: String {

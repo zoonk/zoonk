@@ -1,0 +1,56 @@
+{
+  "name": "@zoonk/print",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./board-text": "./src/board-text.tsx",
+    "./class-figure": "./src/class-figure.tsx",
+    "./documents/answer-cards": "./src/documents/answer-cards.tsx",
+    "./documents/answer-sheet": "./src/documents/answer-sheet.tsx",
+    "./documents/certificate": "./src/documents/certificate.tsx",
+    "./documents/class-diary": "./src/documents/class-diary.tsx",
+    "./documents/class-plan": "./src/documents/class-plan.tsx",
+    "./documents/minutes": "./src/documents/minutes.tsx",
+    "./documents/notice": "./src/documents/notice.tsx",
+    "./documents/report-card": "./src/documents/report-card.tsx",
+    "./documents/test-key": "./src/documents/test-key.tsx",
+    "./documents/test-paper": "./src/documents/test-paper.tsx",
+    "./documents/week-plan": "./src/documents/week-plan.tsx",
+    "./documents/worksheet": "./src/documents/worksheet.tsx",
+    "./documents/writing-sheet": "./src/documents/writing-sheet.tsx",
+    "./print-area": "./src/print-area.tsx",
+    "./print-cards": "./src/print-cards.tsx",
+    "./print-now": "./src/print-now.tsx",
+    "./print.css": "./src/print.css",
+    "./questions": "./src/questions.tsx",
+    "./samples/samples": "./src/samples/samples.ts",
+    "./server/print-set": "./src/server/print-set.ts",
+    "./to-questions": "./src/to-questions.tsx"
+  },
+  "scripts": {
+    "samples": "tsx scripts/samples.ts",
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.1",
+    "@zoonk/ai": "workspace:*",
+    "@zoonk/learn": "workspace:*",
+    "@zoonk/ui": "workspace:*",
+    "@zoonk/utils": "workspace:*",
+    "pdf-lib": "1.17.1",
+    "playwright-core": "catalog:",
+    "qr": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@zoonk/tsconfig": "workspace:*",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

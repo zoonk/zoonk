@@ -1,8 +1,10 @@
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { type HouseWords, formatHouseWords, hasHouseWords } from "../_utils/house-words";
+import { type LessonCurriculum, formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
+import { type ContentStage, fillStageRules, getReadingShare } from "../_utils/stage";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { toBulletList } from "./answer-blocks";
 import { type DrawnLesson } from "./drawn-lesson-schema";
@@ -15,6 +17,8 @@ export type LessonBrief = {
   chapterLessons?: readonly ChapterLesson[];
   country: string | null;
   courseTitle: string;
+  /** What a school's official curriculum expects of it. */
+  curriculum?: LessonCurriculum;
   exams?: readonly LessonExam[];
   facts: readonly string[];
   goal: string;
@@ -30,6 +34,10 @@ export type LessonBrief = {
   ownPictures: boolean;
   /** What it's practiced on when it isn't drawn. */
   practice: LessonPractice;
+  /** The age it's written for. Null for teens and adults. */
+  stage?: ContentStage | null;
+  /** Made from a teacher's own file, for their school alone. */
+  fromSchoolFile?: boolean;
   title: string;
   /** Whether the exams it's for take short written answers. */
   writtenAnswers?: boolean;
@@ -65,6 +73,7 @@ export function formatBrief({
   chapterLessons,
   country,
   courseTitle,
+  curriculum,
   exams = [],
   facts,
   goal,
@@ -83,11 +92,24 @@ export function formatBrief({
     `LEARNER: ${learner}`,
     `GOAL: ${goal}`,
     `FACTS:\n${toBulletList(facts, MOST_FACTS)}`,
+    ...(curriculum ? [formatLessonCurriculum(curriculum).trim()] : []),
     ...(needs.length > 0 ? [`NEEDS:\n${toBulletList(needs, needs.length)}`] : []),
     ...(hasHouseWords(houseWords) ? [formatHouseWords(houseWords).trimEnd()] : []),
     `CHAPTER_LESSONS: ${formatChapterLessons([...(chapterLessons ?? [])])}`,
     ...(exams.length > 0 ? [formatLessonExams(exams)] : []),
   ].join("\n");
+}
+
+/** What a screen aims for: whole, before the press that runs a case, and after it. */
+const SCREEN_CHARACTERS = { AFTER: 150, BEFORE: 120, SCREEN: 170 } as const;
+
+/** Whether students get it at school, where a servers' program and a scored recording have no home yet. */
+export function isForSchool({
+  curriculum,
+  fromSchoolFile = false,
+  stage,
+}: Pick<LessonBrief, "curriculum" | "fromSchoolFile" | "stage">): boolean {
+  return Boolean(curriculum ?? stage) || fromSchoolFile;
 }
 
 /** Fills a prompt for one lesson. Everything in it but its variants and language is the same for all. */
@@ -113,19 +135,33 @@ export function fillLessonPrompt({
 
   const ending = endingOf(brief);
 
-  return fillPromptLanguages({
-    learnerLanguage: brief.language,
-    learnerRegion: brief.country,
+  const share = getReadingShare(brief.stage);
+
+  const text = fillStageRules({
+    stage: brief.stage,
     template: selectPromptVariants({
       template: whole,
       variants: {
+        curriculum: Boolean(brief.curriculum),
         exam: ending !== "endings",
         exams: (brief.exams?.length ?? 0) > 0,
         material,
         ownPictures: brief.ownPictures,
+        school: isForSchool(brief),
+        stage: Boolean(brief.stage),
         written: ending === "written",
         ...variants,
       },
     }),
   });
+
+  return Object.entries(SCREEN_CHARACTERS).reduce(
+    (filled, [name, characters]) =>
+      filled.replaceAll(`{{${name}_CHARACTERS}}`, String(Math.round(characters * share))),
+    fillPromptLanguages({
+      learnerLanguage: brief.language,
+      learnerRegion: brief.country,
+      template: text,
+    }),
+  );
 }

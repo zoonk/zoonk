@@ -1,0 +1,273 @@
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
+import { z } from "zod";
+import { getSkillNameRows, toIdKey } from "../../library/_utils/shared-rows";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
+import { defineSchoolRead } from "../access/define-school-capability";
+import { type SchoolsDb } from "../access/in-schools";
+import { getSchoolDay, openOnDay, pickPlacesNow } from "../access/school-day";
+import { type SchoolFacts } from "../access/school-facts";
+import { inAnyClassNow } from "../attendance/expected-students";
+import { byClassAndName } from "../classes/class-order";
+import { getFullName, getInitials } from "../day/shown-name";
+import {
+  findFollowedInPlace,
+  followedSchema,
+  listSkillCodes,
+  skillCodeSchema,
+} from "../library/skill-codes";
+import { pictureSkills } from "../library/skill-pictures";
+import { getTermSpan } from "../marks/term-days";
+import { findPlace } from "../places/find-place";
+import { type YearRules } from "../places/year-schema";
+import { readSkillLevels } from "../skills/read-skill-levels";
+import { countSkills } from "./count-results";
+import { POINT_COLUMNS, pointSchema, pointsBetween, toWritingPoints } from "./read-points";
+import { type OpenYear, readResultsYear } from "./see-results";
+import { FEWEST_STUDENTS } from "./small-groups";
+import { readSquareMarks, squareMarksSchema, studentRowSchema } from "./square-marks";
+
+const square = z.strictObject({
+  gradeKey: z.string().min(1),
+  schoolId: uuidSchema(),
+  subjectKey: z.string().min(1),
+  termKey: z.string().nullable(),
+});
+
+const MOST_SKILLS = 40;
+
+/** Who needed a hand with each of these skills when the term ended, or needs one now, of whoever was in the grade then. */
+async function readStuck({
+  db,
+  gradeKey,
+  now,
+  school,
+  skillIds,
+  term,
+  year,
+}: {
+  db: SchoolsDb;
+  gradeKey: string;
+  now: Date;
+  school: SchoolFacts;
+  skillIds: readonly string[];
+  term: YearRules["terms"][number];
+  year: OpenYear;
+}) {
+  const { timeZone } = school;
+
+  const next = year.terms[year.terms.indexOf(term) + 1];
+  const day = next ? parseIsoDay(term.ends) : getSchoolDay({ now, timeZone });
+
+  const enrollments = await db.query.enrollments.findMany({
+    where: {
+      AND: [next ? openOnDay(day) : inAnyClassNow({ now, timeZone, year })],
+      gradeKey,
+      kind: "main",
+      schoolClass: { yearId: year.id },
+    },
+    with: { person: true, schoolClass: { columns: { id: true, name: true } } },
+  });
+
+  const places = pickPlacesNow(enrollments, day);
+
+  const standings = await readSkillLevels({
+    db,
+    now,
+    personIds: places.map(({ personId }) => personId),
+    school,
+    skillIds,
+    teaches: false,
+    until: next ? getTermSpan({ term: next, timeZone }).from : null,
+  });
+
+  const { from } = getTermSpan({ term, timeZone });
+
+  const stuck = standings.filter(
+    ({ answeredAt, level }) => level === "needsHand" && answeredAt >= from,
+  );
+
+  return new Map(
+    skillIds.map((skillId) => [
+      skillId,
+      places.filter(({ personId }) =>
+        stuck.some((one) => one.skillId === skillId && one.personId === personId),
+      ),
+    ]),
+  );
+}
+
+/** What a grade was asked in one subject in a term, the least known first, since that's what to teach again. */
+export const seeResultSkills = defineSchoolRead({
+  area: "results",
+  complete: async ({ followed, skills, ...seen }) => {
+    const ids = toIdKey(skills.map(({ skillId }) => skillId));
+
+    const [rows, pictures, codes] = await Promise.all([
+      getSkillNameRows(ids),
+      pictureSkills(ids),
+      listSkillCodes({ followed, skillIds: ids }),
+    ]);
+
+    const names = new Map(rows.map(({ id, name }) => [id, name]));
+
+    return {
+      ...seen,
+      followed,
+      skills: skills.flatMap((skill) => {
+        const { skillId } = skill;
+        const name = names.get(skillId);
+
+        return name
+          ? [
+              {
+                ...skill,
+                codes: codes.get(skillId) ?? [],
+                name,
+                picture: pictures.get(skillId) ?? null,
+              },
+            ]
+          : [];
+      }),
+    };
+  },
+  input: square,
+  name: "seeResultSkills",
+  output: z.object({
+    /** Whether this person may also see who. */
+    canSeeStudents: z.boolean(),
+    followed: followedSchema,
+    /** What teachers closed there. Null while there's none, and where marks are words or levels. */
+    marks: squareMarksSchema.nullable(),
+    /** How they write, point by point. */
+    points: z.array(pointSchema),
+    skills: z.array(
+      z.object({
+        codes: z.array(skillCodeSchema),
+        /** Nobody needs a hand with it, so it has nobody to show. Null for whoever can't see who. */
+        isFine: z.boolean().nullable(),
+        name: z.string(),
+        /** Of a lesson that teaches it. */
+        picture: lessonIconSchema,
+        share: z.number(),
+        skillId: z.string(),
+        students: z.int(),
+      }),
+    ),
+  }),
+  run: async ({ db, may, now, school }, { gradeKey, subjectKey, termKey }) => {
+    const year = await readResultsYear({ db, now, school });
+    const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
+
+    const rows =
+      year && term
+        ? await countSkills(db, {
+            gradeKey,
+            now,
+            subjectKey,
+            term,
+            timeZone: school.timeZone,
+            yearId: year.id,
+          })
+        : [];
+
+    const written = term
+      ? await db.query.resultTallies.findMany({
+          columns: POINT_COLUMNS,
+          where: {
+            ...pointsBetween({ from: parseIsoDay(term.starts), to: parseIsoDay(term.ends) }),
+            gradeKey,
+            subjectKey,
+          },
+        })
+      : [];
+
+    const shown = rows
+      .filter(({ students }) => students >= FEWEST_STUDENTS)
+      .toSorted(
+        (a, b) => a.right / a.count - b.right / b.count || a.skillId.localeCompare(b.skillId),
+      )
+      .slice(0, MOST_SKILLS);
+
+    const canSeeStudents = may("see", "learning") && may("see", "people");
+
+    const stuck =
+      canSeeStudents && year && term && shown.length > 0
+        ? await readStuck({
+            db,
+            gradeKey,
+            now,
+            school,
+            skillIds: shown.map(({ skillId }) => skillId),
+            term,
+            year,
+          })
+        : null;
+
+    return {
+      canSeeStudents,
+      followed:
+        year &&
+        findFollowedInPlace({ day: year.rules.starts, gradeKey, rules: year.rules, subjectKey }),
+      marks:
+        year && term
+          ? await readSquareMarks({
+              canSeeStudents: may("see", "marks") && may("see", "people"),
+              db,
+              gradeKey,
+              subjectKey,
+              termKey: term.key,
+              year,
+            })
+          : null,
+      points: toWritingPoints(written, {
+        places: [findPlace({ changes: school.settings.place, code: school.place })],
+      }),
+      skills: shown.map(({ count, right, skillId, students }) => ({
+        codes: [],
+        isFine: stuck && (stuck.get(skillId) ?? []).length === 0,
+        name: "",
+        picture: null,
+        share: right / count,
+        skillId,
+        students,
+      })),
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});
+
+/**
+ * Who needs a hand with a skill, by class and name. There's no number beside anybody, since it's a list of whom to help
+ * and never an order of who's worst.
+ */
+export const seeStuckStudents = defineSchoolRead({
+  area: "learning",
+  input: square.extend({ skillId: uuidSchema() }),
+  name: "seeStuckStudents",
+  needsLessons: true,
+  output: z.object({ students: z.array(studentRowSchema.extend({ classId: z.string() })) }),
+  run: async ({ db, may, now, school }, { gradeKey, skillId, termKey }) => {
+    const year = await readResultsYear({ db, now, school });
+    const term = year?.terms.find(({ key }) => key === termKey) ?? year?.terms.at(-1);
+
+    if (!year || !term || !may("see", "people")) {
+      return { students: [] };
+    }
+
+    const stuck = await readStuck({ db, gradeKey, now, school, skillIds: [skillId], term, year });
+
+    return {
+      students: (stuck.get(skillId) ?? [])
+        .map(({ person, personId, schoolClass }) => ({
+          classId: schoolClass.id,
+          className: schoolClass.name,
+          initials: getInitials(person),
+          name: getFullName(person),
+          personId,
+        }))
+        .toSorted((a, b) => byClassAndName(a, b)),
+    };
+  },
+  target: ({ schoolId }) => ({ school: schoolId }),
+});

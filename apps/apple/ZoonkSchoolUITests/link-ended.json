@@ -1,0 +1,18 @@
+{
+  "now": "2026-12-24T20:21:39Z",
+  "link": "https://schools.zoonk.com/m#link",
+  "answers": [
+    {
+      "operation": "seeMessage",
+      "sent": { "deliveryId": "00000000-0000-0000-0000-000000000000" },
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "REFUSED",
+          "details": { "reason": "linkEnded" },
+          "message": "It can't be done as things are now"
+        }
+      }
+    }
+  ]
+}

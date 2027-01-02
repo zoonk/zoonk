@@ -1,0 +1,72 @@
+"use client";
+
+import { type RoomStudent } from "@/lib/room/room-run";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { CARD_COUNT, drawCard } from "@zoonk/paper-scan/draw-card";
+import { AnswerCards } from "@zoonk/print/documents/answer-cards";
+import { PrintNow } from "@zoonk/print/print-now";
+import { Button } from "@zoonk/ui/components/button";
+import { getPaper } from "@zoonk/utils/paper-size";
+import { PrinterIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState } from "react";
+
+/** As large as the paper takes: a phone reads it from the last row. */
+const CARD_MM = 190;
+
+/** Opens the print window on the class's answer cards, one a page. They last the whole year. */
+export function PrintAnswerCards({
+  className,
+  place,
+  students,
+}: {
+  className: string;
+  place: string;
+  students: readonly RoomStudent[];
+}) {
+  const t = useExtracted();
+  const language = useAppLocale();
+  const [isPrinting, setIsPrinting] = useState(false);
+  const title = t("Answer cards for {name}", { name: className });
+
+  const cards = students.flatMap(({ enrollmentId, name, number }) =>
+    number !== null && number <= CARD_COUNT
+      ? [
+          {
+            drawing: drawCard({ number, side: CARD_MM }),
+            id: enrollmentId,
+            name: name.short,
+            note: `${number} · ${className}`,
+          },
+        ]
+      : [],
+  );
+
+  return (
+    <>
+      <Button
+        disabled={cards.length === 0}
+        onClick={() => setIsPrinting(true)}
+        size="lg"
+        variant="outline"
+      >
+        <PrinterIcon aria-hidden="true" data-icon="inline-start" />
+        {t({
+          description: "[button] Prints the paper cards a class holds up to answer questions.",
+          message: "Print answer cards",
+        })}
+      </Button>
+      {isPrinting && (
+        <PrintNow onDone={() => setIsPrinting(false)}>
+          <AnswerCards
+            cards={cards}
+            id="answer-cards"
+            lang={language}
+            paper={getPaper(place)}
+            title={title}
+          />
+        </PrintNow>
+      )}
+    </>
+  );
+}

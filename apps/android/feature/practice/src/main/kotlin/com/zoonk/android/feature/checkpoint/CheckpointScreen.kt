@@ -53,12 +53,13 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.practice.ListeningSet
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunHeader
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
+import com.zoonk.android.feature.practice.RunPages
 import com.zoonk.android.feature.practice.RunVerdict
 import com.zoonk.android.feature.practice.SaveErrorText
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.practice.runAccount
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -280,18 +281,14 @@ internal fun DuelPlay(
     }
 
     // A duel shows a recording's set with its question and never a passage beside it.
-    RunFrame(
-        title = stringResource(R.string.checkpoint_trickster),
-        spokenTitle = true,
-        duel = true,
+    RunPages(
+        learnersRun(stringResource(R.string.checkpoint_trickster), app, spokenTitle = true, duel = true),
         hasPassage = !question?.context.isNullOrBlank(),
         fillsPage = question?.fillsPage == true,
         question = null,
         place = read.questions.indexOf(question),
-        app = app,
         onClose = viewModel::close,
         mainAction = null,
-        report = null,
         progress = { wide ->
             if (!empty) {
                 RunHeader {
@@ -324,7 +321,7 @@ internal fun DuelPlay(
                     key(set.id) {
                         ListeningSet(
                             set,
-                            app = app,
+                            speech = app.speech,
                             transcript = state.transcripts[set.id],
                         )
                     }
@@ -722,7 +719,7 @@ private fun Review(
                 Box(Modifier.padding(top = 16.dp)) {
                     ListeningSet(
                         set,
-                        app = app,
+                        speech = app.speech,
                         transcript = duel.state.transcripts[set.id],
                     )
                 }

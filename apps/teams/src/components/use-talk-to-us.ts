@@ -8,7 +8,7 @@ export function useTalkToUs(screen: string): { label: string; onClick: () => voi
   const feedback = useContentFeedback();
 
   const label = t({
-    description: "A link that opens an email to us, for a company with a question.",
+    description: "[talk-link] A link that opens an email to us, for a company with a question.",
     message: "Talk to us",
   });
 

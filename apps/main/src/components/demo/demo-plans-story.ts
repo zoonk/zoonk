@@ -39,7 +39,7 @@ async function getLanguagePlans(): Promise<MorePlans> {
           message: "Writing a work email",
         }),
         title: t({
-          description: "A lesson's title in an example study plan on a public page.",
+          description: "[lesson] A lesson's title in an example study plan on a public page.",
           message: "Meetings",
         }),
         titles: [

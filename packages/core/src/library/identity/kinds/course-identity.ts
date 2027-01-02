@@ -20,7 +20,7 @@ import { toTitleTsQuery } from "../text-search-query";
 type CourseTitleRequest = Pick<
   CourseIdentityRequest,
   "audience" | "country" | "format" | "language" | "ownerId" | "targetLanguage" | "title"
->;
+> & { readerStage?: Course["stage"] };
 
 /**
  * A language's own course never holds an exam's prep for it, so neither is found for the other. An
@@ -42,7 +42,10 @@ export async function findCourseByTitle(
         format: request.format === "language" ? "language" : { notIn: ["exam", "language"] },
         instrument: { isNull: true },
         language: request.language,
-        normalizedTitle: normalizeString(request.title),
+        ...(request.readerStage && request.format === "language"
+          ? {}
+          : { normalizedTitle: normalizeString(request.title) }),
+        stage: sameAs(request.readerStage ?? null),
         targetLanguage: sameAs(request.targetLanguage),
       },
     })
@@ -108,6 +111,7 @@ async function findCourseCandidateIds({
       AND c.language = ${request.language}
       AND c.visibility = 'public'
       AND c.instrument IS NULL
+      AND c.stage IS NULL
       AND c.format <> 'exam'
       AND (c.format = 'language') = ${request.format === "language"}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`;

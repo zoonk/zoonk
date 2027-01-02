@@ -6,7 +6,7 @@ import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
 import { searchPeople } from "@zoonk/core/people/public/list-people";
 import { withoutHidden } from "@zoonk/core/people/safety/hidden-people";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { z } from "zod";
@@ -25,10 +25,10 @@ function rankChapters<Result extends { title: string }>({
   query: string;
   results: Result[];
 }): Result[] {
-  const normalizedQuery = normalizeString(query);
+  const normalizedQuery = normalizeForSearch(query);
 
   const titleMatches = results.filter((result) =>
-    normalizeString(result.title).includes(normalizedQuery),
+    normalizeForSearch(result.title).includes(normalizedQuery),
   );
 
   if (normalizedQuery.length < MIN_DESCRIPTION_QUERY_LENGTH) {
@@ -36,7 +36,7 @@ function rankChapters<Result extends { title: string }>({
   }
 
   const descriptionMatches = results.filter(
-    (result) => !normalizeString(result.title).includes(normalizedQuery),
+    (result) => !normalizeForSearch(result.title).includes(normalizedQuery),
   );
 
   return [...titleMatches, ...descriptionMatches];

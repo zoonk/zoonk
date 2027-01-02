@@ -1,0 +1,1165 @@
+{
+  "repeat-while-free": {
+    "map": {
+      "what": "Repetir um passo enquanto a resposta for sim.",
+      "names": [
+        {
+          "case": "tres",
+          "line": "saiu da primeira casa",
+          "word": "Anda três vezes",
+          "realName": ""
+        },
+        { "case": "uma", "line": "saiu da terceira casa", "word": "Anda uma vez", "realName": "" },
+        {
+          "case": "nenhuma",
+          "line": "saiu da casa logo antes do X",
+          "word": "Não anda",
+          "realName": ""
+        }
+      ]
+    },
+    "uses": {
+      "rows": [
+        {
+          "does": "Andar até a linha riscada no chão",
+          "icon": "running shoe",
+          "name": "No recreio"
+        },
+        { "does": "Levar a peça até a casa bloqueada", "icon": "dice", "name": "No jogo em casa" },
+        {
+          "does": "Seguir a mesma regra com colegas",
+          "icon": "school building",
+          "name": "No chão da sala"
+        }
+      ],
+      "text": "Sem olhar antes, a peça entra onde não pode. A mesma ideia ajuda em três lugares:",
+      "title": "Para saber quando parar"
+    },
+    "cases": [
+      {
+        "id": "tres",
+        "name": "anda três vezes",
+        "text": "Se a próxima casa está livre, ela anda uma e olha de novo. Siga a moldura.",
+        "after": "A próxima casa estava livre três vezes. Na quarta olhada, estava bloqueada, e a peça parou.",
+        "press": "Seguir a regra",
+        "state": { "pos": 0, "mode": "board" },
+        "title": "A peça sai da primeira casa"
+      },
+      {
+        "id": "uma",
+        "name": "anda uma vez",
+        "text": "Agora a peça sai da terceira casa. A regra é a mesma. Olhe a moldura.",
+        "after": "Só havia uma casa livre na frente. Depois dela vinha a bloqueada, e a peça parou no mesmo lugar.",
+        "press": "Seguir a regra",
+        "state": { "pos": 2, "mode": "board" },
+        "title": "E se ela sair mais da frente?"
+      },
+      {
+        "id": "nenhuma",
+        "name": "não anda",
+        "text": "A peça também olha antes do primeiro passo. Veja o que a moldura mostra.",
+        "after": "A primeira olhada já achou a casa bloqueada. Ficar parada também é seguir a regra.",
+        "press": "Seguir a regra",
+        "state": { "pos": 3, "mode": "board" },
+        "title": "E se ela sair da quarta casa?"
+      }
+    ],
+    "first": [
+      {
+        "text": "A seta na peça mostra para onde ela vai. Ela anda uma casa de cada vez.",
+        "state": { "pos": 0, "mode": "board" },
+        "title": "A peça azul anda para a direita"
+      },
+      {
+        "text": "A casa com X está **bloqueada**. As casas sem X estão livres.",
+        "state": { "pos": 0, "mode": "board" },
+        "title": "Na casa com X, ninguém entra"
+      },
+      {
+        "text": "A moldura marca a próxima casa. A peça pergunta: ela está livre? Essa pergunta se chama **condição**.",
+        "state": { "pos": 0, "mode": "board" },
+        "title": "Antes do passo, uma pergunta"
+      }
+    ],
+    "ideas": [
+      {
+        "icon": "dice",
+        "text": "Uma regra só leva a peça até o lugar de parar.",
+        "about": "Onde uma regra que se repete ajuda no seu dia.",
+        "label": "Para que serve"
+      },
+      {
+        "icon": "arrow",
+        "text": "A peça olha a próxima casa antes de cada passo.",
+        "about": "Quem anda, para que lado e onde não dá para entrar.",
+        "label": "A peça e o caminho"
+      },
+      {
+        "icon": "footprint",
+        "text": "A regra é a mesma. Só muda a casa de onde a peça sai.",
+        "about": "A mesma regra, com a peça saindo de lugares diferentes.",
+        "label": "Três lugares de saída"
+      },
+      {
+        "icon": "puzzle piece",
+        "text": "Enquanto a próxima casa estiver livre, ande uma casa.",
+        "about": "Você completa a regra e decide quem anda.",
+        "label": "Completar a regra"
+      }
+    ],
+    "title": "Regra de repetição: a próxima casa está livre?",
+    "opening": {
+      "text": "Numa fila, você dá um passo quando abre espaço na frente. Depois, olha de novo. Isso é uma **regra de repetição**: ela repete um passo enquanto a resposta for sim.",
+      "picture": [
+        { "icon": "stepping stones", "label": "caminho livre" },
+        { "icon": "brick wall", "label": "hora de parar" }
+      ]
+    },
+    "practice": [
+      {
+        "ask": "Escolha a palavra que leva a peça até antes do X",
+        "text": "Agora é a sua vez. Falta uma palavra na regra.",
+        "other": {
+          "line": "A regra ainda tem um espaço vazio. Toque em uma das duas palavras.",
+          "word": "Falta a palavra"
+        },
+        "start": { "pos": 1, "mode": "rule" },
+        "works": {
+          "line": "Enquanto a próxima casa estiver livre, a peça anda uma casa. Aqui, isso aconteceu duas vezes.",
+          "when": { "ends": "andou 2" },
+          "word": "Parou antes do X"
+        },
+        "misses": [
+          {
+            "line": "Com “bloqueada”, a peça só anda se houver um X na frente. A próxima casa está livre. Troque para “livre”.",
+            "when": { "word": "blocked" },
+            "word": "Nem saiu do lugar"
+          }
+        ]
+      },
+      {
+        "ask": "Toque em “anda” ou “para” para cada peça",
+        "text": "São três peças. Olhe a casa logo na frente de cada uma.",
+        "other": {
+          "line": "Ainda há peça sem resposta. Toque em “anda” ou “para” na linha dela.",
+          "word": "Falta escolher"
+        },
+        "start": { "pos": 0, "mode": "sort" },
+        "works": {
+          "line": "Duas têm uma casa livre na frente e andam. A do meio tem o X na frente e para.",
+          "when": { "certas": 3 },
+          "word": "As três seguem a regra"
+        },
+        "misses": [
+          {
+            "line": "A próxima casa da peça do meio está bloqueada. Mude essa peça para “para”.",
+            "when": { "p1": "go" },
+            "word": "A do meio não anda"
+          },
+          {
+            "line": "A próxima casa da peça de cima está livre. Mude essa peça para “anda”.",
+            "when": { "p0": "stop" },
+            "word": "A de cima parou cedo"
+          },
+          {
+            "line": "A próxima casa da peça de baixo está livre. Mude essa peça para “anda”.",
+            "when": { "p2": "stop" },
+            "word": "A de baixo parou cedo"
+          }
+        ]
+      }
+    ],
+    "question": {
+      "put": [
+        {
+          "at": 1,
+          "ask": "O que a peça de Ana faz?",
+          "why": "A primeira casa à frente está livre. A mochila está logo depois dela.",
+          "shows": { "icon": "backpack", "text": "Uma mochila ocupa a segunda casa à frente" }
+        },
+        {
+          "at": 2,
+          "ask": "O que a peça de João faz?",
+          "why": "O gato já está na próxima casa. A primeira olhada mostra que ela não está livre.",
+          "shows": { "icon": "cat", "text": "Um gato dorme na casa logo à frente" }
+        },
+        {
+          "at": 0,
+          "ask": "O que a peça de Camila faz?",
+          "why": "Antes da quarta casa há outras três, todas livres. A peça passa por elas.",
+          "shows": { "icon": "puddle", "text": "Uma poça cobre a quarta casa à frente" }
+        }
+      ],
+      "text": "Em cada jogo, a regra é andar uma casa enquanto a próxima estiver livre.",
+      "places": [
+        { "case": "tres", "text": "Anda três vezes" },
+        { "case": "uma", "text": "Anda uma vez" },
+        { "case": "nenhuma", "text": "Não anda" }
+      ],
+      "explanation": "A peça olha antes de cada passo e para quando a próxima casa não está livre."
+    }
+  },
+  "equal-fractions": {
+    "map": {
+      "what": "Quantas partes iguais foram pegas, de quantas há no inteiro.",
+      "names": [
+        {
+          "case": "metade",
+          "line": "1 pedaço de cada: o de 1/4 é menor",
+          "word": "1/2 é maior",
+          "realName": ""
+        },
+        {
+          "case": "tres-quartos",
+          "line": "o terceiro quarto passa do meio",
+          "word": "3/4 é maior",
+          "realName": ""
+        },
+        {
+          "case": "igual",
+          "line": "cada metade cortada em 2: 1/2 = 2/4",
+          "word": "Mesma quantidade",
+          "realName": "frações equivalentes"
+        },
+        {
+          "case": "ordem",
+          "line": "1/4 < 1/2 = 2/4 < 3/4",
+          "word": "Do menor ao maior",
+          "realName": ""
+        },
+        {
+          "case": "tamanhos",
+          "line": "barra grande contra barra pequena",
+          "word": "1/4 é maior",
+          "realName": ""
+        }
+      ]
+    },
+    "uses": {
+      "rows": [
+        { "does": "Mostra quanto cada pessoa comeu", "icon": "pizza", "name": "Pizza" },
+        { "does": "Diz quanto do copo encher", "icon": "measuring cup", "name": "Receita" },
+        { "does": "Mostra quanto da carga ainda resta", "icon": "battery", "name": "Bateria" }
+      ],
+      "text": "Quem só conta pedaços pode achar injusta uma divisão que deu certo. A fração também aparece aqui:",
+      "title": "Para saber quem ficou com mais"
+    },
+    "cases": [
+      {
+        "id": "metade",
+        "name": "1/2 é maior",
+        "text": "Ana recebeu 1/4 e João recebeu 1/2. É 1 pedaço para cada. Olhe até onde vai cada pintura.",
+        "after": "A pintura de 1/2 vai mais longe. Cortar a barra em 2 deixa cada pedaço maior do que cortar em 4.",
+        "press": "Ver as quantidades",
+        "state": { "mode": "low" },
+        "title": "Um pedaço de cada barra"
+      },
+      {
+        "id": "tres-quartos",
+        "name": "3/4 é maior",
+        "text": "As barras continuam iguais. Agora, compare 1/2 com 3/4. Olhe onde cada pintura termina.",
+        "after": "Cada quarto é menor que a metade. Mas 2 quartos já chegam ao meio da barra, e o terceiro passa dele.",
+        "press": "Ver as quantidades",
+        "state": { "mode": "high" },
+        "title": "E se forem 3 pedaços menores?"
+      },
+      {
+        "id": "igual",
+        "name": "mesma quantidade",
+        "text": "As duas barras têm 1/2 pintado. Cada metade da barra de baixo vai ser cortada em 2 partes iguais.",
+        "after": "O corte criou mais pedaços, mas não tirou nem pôs chocolate. Por isso 1/2 = 2/4. São **frações equivalentes**.",
+        "press": "Cortar as metades",
+        "state": { "mode": "cut" },
+        "title": "E se a gente cortar a metade?"
+      },
+      {
+        "id": "ordem",
+        "name": "do menor ao maior",
+        "text": "Aqui estão 1/2, 3/4, 1/4 e 2/4, em barras iguais. Elas vão trocar de lugar. Olhe o fim das pinturas.",
+        "after": "Da pintura mais curta à mais longa: 1/4 < 1/2 = 2/4 < 3/4. O sinal < quer dizer “é menor que”.",
+        "press": "Pôr em ordem",
+        "state": { "mode": "all" },
+        "title": "E se juntarmos as quatro?"
+      },
+      {
+        "id": "tamanhos",
+        "name": "1/4 é maior",
+        "text": "Agora, 1/2 é de uma barra pequena, e 1/4 é de uma barra grande. Olhe onde cada pintura termina.",
+        "after": "Aqui, 1/4 é mais chocolate, porque a barra dele é bem maior. A fração só decide sozinha quando os inteiros são iguais.",
+        "press": "Ver as quantidades",
+        "state": { "mode": "size" },
+        "title": "E se uma barra for bem maior?"
+      }
+    ],
+    "first": [
+      {
+        "text": "Estas duas barras de chocolate são iguais. Cada uma foi cortada em partes iguais. A parte pintada é o que alguém recebeu.",
+        "state": { "mode": "low" },
+        "title": "Duas barras do mesmo tamanho"
+      },
+      {
+        "text": "O número de baixo conta todas as partes da barra. O de cima conta as pintadas. Em 1/4, que se lê “um quarto”, é 1 parte de 4.",
+        "state": { "mode": "low" },
+        "title": "O que os dois números contam"
+      }
+    ],
+    "ideas": [
+      {
+        "icon": "pizza",
+        "text": "Mostra quem ficou com mais, mesmo quando os pedaços são diferentes.",
+        "about": "Para dividir e comparar partes sem se enganar com o número de pedaços.",
+        "label": "Para que serve"
+      },
+      {
+        "icon": "fraction bar",
+        "text": "Embaixo, todas as partes iguais da barra. Em cima, as pintadas.",
+        "about": "O que conta o número de baixo e o que conta o de cima.",
+        "label": "Ler uma fração"
+      },
+      {
+        "icon": "ruler",
+        "text": "O que decide é até onde a pintura vai, e não quantos pedaços há.",
+        "about": "Como descobrir qual parte é maior e quando duas são iguais.",
+        "label": "Maior, menor ou igual"
+      },
+      {
+        "icon": "hand cursor",
+        "text": "Olhe o tamanho dos pedaços e depois quantos foram pegos.",
+        "about": "Você escolhe a maior, monta uma igual e acha a ordem certa.",
+        "label": "Comparar e pôr em ordem"
+      }
+    ],
+    "title": "Frações diferentes, mesma quantidade?",
+    "opening": {
+      "text": "Amigos cortam barras de chocolate iguais, cada um do seu jeito. Quem recebe mais pedaços sempre come mais? A **fração** ajuda a ver: ela diz quantas partes iguais foram pegas, de quantas há no inteiro.",
+      "picture": [
+        { "icon": "chocolate bar", "label": "barra inteira" },
+        { "icon": "cutting board", "label": "partes iguais" },
+        { "icon": "open hands", "label": "quem recebe" }
+      ]
+    },
+    "practice": [
+      {
+        "ask": "Toque na barra com a maior parte pintada",
+        "text": "Agora é a sua vez. As barras voltam a ser iguais, e uma tem 8 partes.",
+        "other": {
+          "line": "Toque em uma das duas barras: a que tem a pintura mais longa.",
+          "word": "Falta escolher"
+        },
+        "start": { "mode": "pick" },
+        "works": {
+          "line": "1/2 é só 1 pedaço, mas é grande. Os 3 pedaços de 3/8 são pequenos e não chegam ao meio da barra.",
+          "when": { "pick": 2 },
+          "word": "Tem mais chocolate"
+        },
+        "misses": [
+          {
+            "line": "3/8 tem 3 pedaços, mas eles são pequenos e param antes do meio. Toque na barra em que a pintura vai mais longe.",
+            "when": { "pick": 1 },
+            "word": "Mais pedaços, menos chocolate"
+          }
+        ]
+      },
+      {
+        "ask": "Pinte quartos na barra de baixo até igualar 1/2",
+        "text": "Pedro recebeu 1/2. Camila quer a mesma quantidade, em quartos.",
+        "other": {
+          "line": "Toque nos quartos da barra de baixo até a pintura terminar junto com a de 1/2.",
+          "word": "Nada pintado ainda"
+        },
+        "start": { "mode": "equal" },
+        "works": {
+          "line": "Cada metade tem 2 quartos. Por isso, 2/4 e 1/2 são frações equivalentes.",
+          "when": { "pick": 2 },
+          "word": "2/4 é igual a 1/2"
+        },
+        "misses": [
+          {
+            "line": "1/4 cobre só metade da pintura de 1/2. Pinte mais 1 quarto.",
+            "when": { "pick": 1 },
+            "word": "Ainda é pouco"
+          },
+          {
+            "line": "3/4 vai além do meio da barra, onde 1/2 termina. Pinte 1 quarto a menos.",
+            "when": { "pick": 3 },
+            "word": "Passou um quarto"
+          },
+          {
+            "line": "4/4 são todas as partes, o dobro de 1/2. Pinte 2 quartos a menos.",
+            "when": { "pick": 4 },
+            "word": "É a barra inteira"
+          }
+        ]
+      },
+      {
+        "ask": "Toque na ordem que vai do menor para o maior",
+        "text": "Três barras iguais, com 3/8, 1/2 e 3/4 pintados.",
+        "other": {
+          "line": "Toque em uma das três ordens na parte de baixo do desenho. A certa começa com a pintura mais curta.",
+          "word": "Falta escolher"
+        },
+        "start": { "mode": "order" },
+        "works": {
+          "line": "3/8 para antes do meio, 1/2 para no meio e 3/4 passa dele. Em barras iguais, a ordem das pinturas é a ordem das frações.",
+          "when": { "pick": 2 },
+          "word": "Cada pintura vai mais longe"
+        },
+        "misses": [
+          {
+            "line": "Essa ordem diz que 1/2 é menor que 3/8, mas a pintura de 1/2 vai mais longe. Escolha a ordem que começa com 3/8.",
+            "when": { "pick": 1 },
+            "word": "1/2 veio cedo demais"
+          },
+          {
+            "line": "Essa ordem vai da pintura mais longa para a mais curta. Escolha a que começa com 3/8, a mais curta.",
+            "when": { "pick": 3 },
+            "word": "Começou pela maior"
+          }
+        ]
+      }
+    ],
+    "question": {
+      "put": [
+        {
+          "at": 1,
+          "ask": "Qual das partes tem mais pizza?",
+          "why": "Corte cada metade em 4 partes iguais: a pizza fica com 8. Veja quantas dessas partes cabem em 1/2.",
+          "shows": { "icon": "pizza", "text": "Pizzas iguais: 1/2 de uma, 4/8 da outra" }
+        },
+        {
+          "at": 2,
+          "ask": "Qual das partes tem mais fruta?",
+          "why": "Uma melancia é muito maior que uma uva. Imagine as duas partes lado a lado no prato.",
+          "shows": { "icon": "grape cluster", "text": "1/2 de uma uva, 1/4 de uma melancia" }
+        },
+        {
+          "at": 0,
+          "ask": "Qual das partes tem mais fita?",
+          "why": "São 2 pedaços de cada fita. Mas uma fita cortada em 3 tem pedaços mais longos do que uma cortada em 6.",
+          "shows": { "icon": "ribbon roll", "text": "Fitas iguais: 2/3 de uma, 2/6 da outra" }
+        }
+      ],
+      "text": "",
+      "places": [
+        { "case": "metade", "text": "Fração maior ganha" },
+        { "case": "igual", "text": "Dá empate" },
+        { "case": "tamanhos", "text": "Fração menor ganha" }
+      ],
+      "explanation": "Primeiro, veja se os inteiros são iguais. Depois, compare quanto cada parte cobre, e não quantos pedaços tem."
+    }
+  },
+  "seat-belt": {
+    "map": {
+      "what": "O cinto faz a força que freia você junto com o carro.",
+      "names": [
+        {
+          "case": "junto",
+          "line": "carro reto, sem mudar a velocidade",
+          "word": "Segue junto",
+          "realName": ""
+        },
+        {
+          "case": "bate",
+          "line": "freada sem cinto: para de uma vez",
+          "word": "Bate no vidro",
+          "realName": ""
+        },
+        {
+          "case": "segura",
+          "line": "faixas no peito e na bacia: mais tempo, menos força",
+          "word": "O cinto segura",
+          "realName": ""
+        }
+      ]
+    },
+    "uses": {
+      "rows": [
+        { "does": "Segura o corpo na freada", "icon": "car", "name": "Cinto do carro" },
+        {
+          "does": "Prende você ao assento quando balança",
+          "icon": "airplane",
+          "name": "Cinto do avião"
+        },
+        { "does": "Dá onde se segurar quando ele freia", "icon": "bus", "name": "Barra do ônibus" }
+      ],
+      "text": "Numa freada forte, quem está solto pode bater no painel ou no vidro e se machucar feio. Segurar o corpo ajuda em vários lugares:",
+      "title": "Pra parar sem bater"
+    },
+    "cases": [
+      {
+        "id": "junto",
+        "name": "segue junto",
+        "text": "A pessoa está sem cinto, e o carro vai reto, sempre na mesma velocidade. Compare as duas linhas.",
+        "after": "As linhas ficaram iguais: os dois já tinham a mesma velocidade, e nada mudou isso. Mas o risco existe, porque uma freada pode vir a qualquer hora.",
+        "press": "Andar com o carro",
+        "state": { "t": 0, "belt": false, "brake": false },
+        "title": "O carro anda sem mudar a velocidade"
+      },
+      {
+        "id": "bate",
+        "name": "bate no vidro",
+        "text": "A pessoa continua sem cinto. Só muda uma coisa: agora o carro freia forte. Olhe a pessoa e o vidro da frente.",
+        "after": "O freio segurou o carro, mas não a pessoa. Nada a empurrou: ela só continuou andando, até o vidro parar o corpo de uma vez, com muita força.",
+        "press": "Frear o carro",
+        "state": { "t": 0, "belt": false, "brake": true },
+        "title": "E se o carro frear de repente?"
+      },
+      {
+        "id": "segura",
+        "name": "o cinto segura",
+        "text": "Uma faixa cruza o ombro e o peito. A outra fica baixa, na **bacia**, o osso do quadril. Olhe as barras “tempo pra parar” e “força”.",
+        "after": "O cinto puxou o corpo pra trás, e ele freou com o carro. Como perdeu a velocidade em mais tempo, a força foi menor que a da batida.",
+        "press": "Frear com cinto",
+        "state": { "t": 0, "belt": true, "brake": true },
+        "title": "E na mesma freada, com cinto?"
+      }
+    ],
+    "first": [
+      {
+        "text": "Na parte de baixo do desenho, a linha “carro” vai mostrar quanto o carro andou na estrada. A linha “pessoa” mostra quanto a pessoa andou. As duas começam juntas, na esquerda.",
+        "state": { "t": 0, "belt": false, "brake": false },
+        "title": "Duas linhas medem o caminho"
+      }
+    ],
+    "ideas": [
+      {
+        "icon": "shield",
+        "text": "Diminui o risco de bater dentro do carro. Não zera.",
+        "about": "O que o cinto evita numa freada, no carro e em outros lugares.",
+        "label": "Pra que serve"
+      },
+      {
+        "icon": "car",
+        "text": "Antes da freada, carro e pessoa têm a mesma velocidade.",
+        "about": "O carro e a pessoa andam juntos, e dá pra medir cada um.",
+        "label": "Quem anda com quem"
+      },
+      {
+        "icon": "warning triangle",
+        "text": "Nada empurra a pessoa pra frente: ela só continua. Isso é a inércia.",
+        "about": "O que acontece com a pessoa na viagem tranquila e na freada.",
+        "label": "Sem cinto e com cinto"
+      },
+      {
+        "icon": "hand",
+        "text": "Pergunte: a velocidade mudou? O que segura o corpo?",
+        "about": "No fim, é você que diz o que vai acontecer e evita a batida.",
+        "label": "Prever e proteger"
+      }
+    ],
+    "title": "Por que o cinto de segurança funciona?",
+    "opening": {
+      "text": "Quando o ônibus freia de repente, seu corpo vai pra frente. Isso é a **inércia**: a tendência de manter a velocidade enquanto nenhuma força muda isso. No carro, quem segura você é o cinto.",
+      "picture": [
+        { "icon": "bus", "label": "o ônibus freia" },
+        { "icon": "person", "label": "o corpo continua" }
+      ]
+    },
+    "practice": [
+      {
+        "ask": "Toque no que a pessoa vai fazer dentro do carro e veja",
+        "text": "Agora é com você. O carro vai frear forte, e a pessoa está sem cinto.",
+        "other": {
+          "line": "Toque em um dos três palpites na parte de baixo do desenho e veja o que acontece.",
+          "word": "Falta o palpite"
+        },
+        "start": { "t": 0, "ask": true, "belt": false, "brake": true, "equip": false, "guess": "" },
+        "works": {
+          "line": "O carro perdeu velocidade e a pessoa não. Sem nada que a segure, ela avança até bater.",
+          "when": { "guess": "vidro" },
+          "word": "Foi até o vidro"
+        },
+        "misses": [
+          {
+            "line": "O freio segura o carro, não a pessoa. Ela continua andando: escolha o palpite que vai mais longe.",
+            "when": { "guess": "fica" },
+            "word": "Ela saiu do lugar"
+          },
+          {
+            "line": "Ir só um pouco é com o cinto segurando. Aqui não tem cinto: escolha o palpite que vai mais longe.",
+            "when": { "guess": "pouco" },
+            "word": "Ela foi mais longe"
+          }
+        ]
+      },
+      {
+        "ask": "Toque no que a pessoa vai fazer dentro do carro e veja",
+        "text": "Agora a pessoa está de cinto, e o carro segue reto, sem frear.",
+        "other": {
+          "line": "Toque em um dos três palpites na parte de baixo do desenho e veja o que acontece.",
+          "word": "Falta o palpite"
+        },
+        "start": { "t": 0, "ask": true, "belt": true, "brake": false, "equip": false, "guess": "" },
+        "works": {
+          "line": "A velocidade não mudou, então os dois seguem juntos. O cinto está ali pra quando ela mudar.",
+          "when": { "guess": "fica" },
+          "word": "Ficou no lugar"
+        },
+        "misses": [
+          {
+            "line": "Ela só avança um pouco quando o carro freia. Aqui ele não freou: escolha o palpite que vai menos longe.",
+            "when": { "guess": "pouco" },
+            "word": "Ela nem avançou"
+          },
+          {
+            "line": "Pra chegar ao vidro, o carro teria que frear e ela estar solta. Escolha o palpite que vai menos longe.",
+            "when": { "guess": "vidro" },
+            "word": "Ela nem avançou"
+          }
+        ]
+      },
+      {
+        "ask": "Escolha no botão do cinto como a força no corpo fica menor",
+        "text": "Vem aí uma freada forte. O botão do cinto troca entre “sem cinto” e “com cinto”.",
+        "other": {
+          "line": "Deixe o botão do cinto como você escolheu, veja a freada e compare as barras de tempo e de força.",
+          "word": "Ainda sem freada"
+        },
+        "start": { "t": 0, "ask": false, "belt": false, "brake": true, "equip": true, "guess": "" },
+        "works": {
+          "line": "É por isso que vale usar: a barra do tempo cresceu e a da força encolheu. O corpo ainda avança um pouco, e o risco diminui, mas não zera.",
+          "when": { "ends": "cinto segurou" },
+          "word": "Mais tempo, menos força"
+        },
+        "misses": [
+          {
+            "line": "Veja as barras: o vidro parou o corpo em pouco tempo, então a força foi grande. Toque no botão do cinto pra trocar e compare.",
+            "when": { "ends": "bateu no vidro" },
+            "word": "Força grande"
+          }
+        ]
+      }
+    ],
+    "question": {
+      "put": [
+        {
+          "at": 1,
+          "ask": "O que acontece com a sacola?",
+          "why": "O carro perdeu a velocidade de repente, e nada prendia a sacola ao banco.",
+          "shows": { "icon": "shopping bag", "text": "Sacola solta no banco; o carro para na hora" }
+        },
+        {
+          "at": 0,
+          "ask": "O que acontece com a mala?",
+          "why": "O trem e a mala têm a mesma velocidade, e nada mudou isso.",
+          "shows": { "icon": "suitcase", "text": "Mala solta no trem, reto e sem mudar o ritmo" }
+        },
+        {
+          "at": 2,
+          "ask": "O que acontece com a caixa?",
+          "why": "A van freou, mas as cordas puxam a caixa pra trás e ela freia junto.",
+          "shows": { "icon": "crate", "text": "Caixa bem amarrada na van, que freia forte" }
+        },
+        {
+          "at": 2,
+          "ask": "Que resultado justifica usar o cinto nele?",
+          "why": "O cinto dele não impede todo movimento: cede um pouco e puxa pra trás, e o corpo para em mais tempo, com menos força.",
+          "shows": { "icon": "dog", "text": "Cachorro com cinto próprio; o carro freia" }
+        }
+      ],
+      "text": "",
+      "places": [
+        { "case": "junto", "text": "Fica no lugar" },
+        { "case": "bate", "text": "Avança e bate" },
+        { "case": "segura", "text": "Avança pouco" }
+      ],
+      "explanation": "O que anda continua até uma força parar. Vale prender porque a parada leva mais tempo e a força diminui."
+    }
+  },
+  "votes-in-a-spreadsheet": {
+    "map": {
+      "names": [
+        {
+          "case": "metade",
+          "line": "6, 4 e 2 votos: a fatia é metade da pizza",
+          "realName": "",
+          "word": "Música lidera"
+        },
+        {
+          "case": "troca",
+          "line": "2, 4 e 6 votos: o gráfico segue a tabela",
+          "realName": "",
+          "word": "Jogos lidera"
+        },
+        {
+          "case": "empate",
+          "line": "4 votos para cada: colunas iguais",
+          "realName": "",
+          "word": "Empate"
+        },
+        {
+          "case": "menos",
+          "line": "5, 4 e 3 votos: as outras somam mais",
+          "realName": "",
+          "word": "Lidera sem a metade"
+        },
+        {
+          "case": "corrige",
+          "line": "na célula B4, o 3 virou 2",
+          "realName": "",
+          "word": "Tabela corrigida"
+        }
+      ],
+      "what": "Uma tabela no computador que guarda dados e faz gráficos."
+    },
+    "uses": {
+      "rows": [
+        { "does": "Mostra a cor mais votada", "icon": "t-shirt", "name": "Camiseta da turma" },
+        { "does": "Conta quantos querem cada um", "icon": "sandwich", "name": "Lanche do passeio" },
+        { "does": "Compara os gols dos times", "icon": "soccer field", "name": "Campeonato" }
+      ],
+      "text": "Com respostas soltas, é fácil contar errado ou achar que todo mundo quer a mesma coisa. A planilha ajuda em casos assim:",
+      "title": "Para ver o que o grupo escolheu"
+    },
+    "cases": [
+      {
+        "after": "No **gráfico de colunas**, a altura é o número de votos. Na pizza, a fatia é a parte do total: 6 é metade de 12.",
+        "id": "metade",
+        "name": "música lidera",
+        "press": "Criar os gráficos",
+        "state": { "set": 0 },
+        "text": "A planilha vai marcar as colunas A e B, com os títulos, e criar dois gráficos. Compare música nos dois.",
+        "title": "Dos votos para os gráficos"
+      },
+      {
+        "after": "Os gráficos seguem os números da tabela. No **gráfico de pizza**, jogos agora ocupa metade, porque tem 6 dos 12 votos.",
+        "id": "troca",
+        "name": "jogos lidera",
+        "press": "Criar os gráficos",
+        "state": { "set": 1 },
+        "text": "Em outra votação, música caiu de 6 para 2, e jogos subiu de 2 para 6. Olhe a coluna mais alta.",
+        "title": "E se os votos trocarem?"
+      },
+      {
+        "after": "Votos iguais dão colunas da mesma altura e fatias do mesmo tamanho. Nenhuma atividade lidera.",
+        "id": "empate",
+        "name": "empate",
+        "press": "Criar os gráficos",
+        "state": { "set": 2 },
+        "text": "Agora são 4 votos para cada atividade. O total ainda é 12. Compare as alturas e as fatias.",
+        "title": "E se todas tiverem 4 votos?"
+      },
+      {
+        "after": "Para liderar, basta ter mais que cada uma das outras. Mas esportes e jogos somam 7, então música fica abaixo da metade.",
+        "id": "menos",
+        "name": "lidera sem a metade",
+        "press": "Criar os gráficos",
+        "state": { "set": 3 },
+        "text": "Nesta votação, música tem 5 votos, esportes tem 4 e jogos tem 3. Olhe a linha da metade nos dois gráficos.",
+        "title": "A coluna mais alta passa da metade?"
+      },
+      {
+        "after": "O 2 entrou na B4, no lugar do 3. A soma voltou a ser 12, e os dois gráficos saíram com o número corrigido.",
+        "id": "corrige",
+        "name": "tabela corrigida",
+        "press": "Trocar 3 por 2",
+        "start": { "mode": 1, "set": 4 },
+        "state": { "mode": 1, "set": 4, "cell": 3, "num": 2 },
+        "text": "Jogos teve 2 votos, mas a tabela diz 3. Jogos está na linha 4, e os votos, na coluna B. Olhe a célula B4.",
+        "title": "E se alguém digitar errado?"
+      }
+    ],
+    "first": [
+      {
+        "state": { "set": 0 },
+        "text": "O encontro de uma coluna com uma linha se chama **célula**. A letra diz a coluna, e o número diz a linha. Os títulos são a linha 1, então os votos de música ficam na B2.",
+        "title": "Cada número tem um lugar"
+      }
+    ],
+    "ideas": [
+      {
+        "about": "Para descobrir o que um grupo escolheu, sem se enganar.",
+        "icon": "magnifying glass",
+        "label": "Para que serve",
+        "text": "Junta as respostas de um grupo e deixa ver o que ele escolheu."
+      },
+      {
+        "about": "Onde cada voto fica escrito e como ele vira desenho.",
+        "icon": "grid",
+        "label": "A tabela e os gráficos",
+        "text": "Cada número fica numa célula, e os gráficos são feitos a partir dela."
+      },
+      {
+        "about": "O que muda nos gráficos quando os votos mudam.",
+        "icon": "bar chart",
+        "label": "Quem lidera e quanto",
+        "text": "As colunas comparam as atividades. A pizza compara cada uma com o total."
+      },
+      {
+        "about": "No fim, é você que arruma a tabela, cria o gráfico e conclui.",
+        "icon": "pencil",
+        "label": "Corrigir, criar e concluir",
+        "text": "Confira os números, marque a tabela inteira e conclua só sobre quem votou."
+      }
+    ],
+    "title": "O que os gráficos contam?",
+    "opening": {
+      "picture": [
+        { "icon": "person", "label": "12 alunos" },
+        { "icon": "bar chart", "label": "colunas" },
+        { "icon": "pie chart", "label": "pizza" }
+      ],
+      "text": "Doze alunos escolhem uma atividade para o recreio. Os mesmos votos podem parecer histórias diferentes sem mudar o resultado? Uma **planilha eletrônica** é uma tabela no computador que guarda os votos e faz gráficos com eles."
+    },
+    "practice": [
+      {
+        "ask": "Ache o número errado na tabela e toque na célula e no valor certos",
+        "misses": [
+          {
+            "line": "A célula está certa, mas com 1 a soma dá 11. Escolha um valor maior, igual aos votos certos dessa linha.",
+            "word": "Faltou um voto",
+            "when": { "cell": 3, "num": 1 }
+          },
+          {
+            "line": "A célula está certa, mas com 4 a soma dá 14. Escolha um valor menor, igual aos votos certos dessa linha.",
+            "word": "Votos demais",
+            "when": { "cell": 3, "num": 4 }
+          },
+          {
+            "line": "A célula está certa, mas ainda guarda 3. Toque também no valor igual aos votos certos dessa linha.",
+            "word": "Falta o valor",
+            "when": { "cell": 3, "num": 0 }
+          },
+          {
+            "line": "A B2 guarda os votos de música, e o 6 já estava certo. Desça pela coluna B até o número que não bate.",
+            "word": "Essa já estava certa",
+            "when": { "cell": 1 }
+          },
+          {
+            "line": "A B3 guarda os votos de esportes, e o 4 já estava certo. Compare as outras linhas com os votos certos.",
+            "word": "Essa já estava certa",
+            "when": { "cell": 2 }
+          }
+        ],
+        "other": {
+          "line": "Sem uma célula escolhida, o valor não tem onde entrar. Compare cada linha com os votos certos e toque na célula que não bate.",
+          "word": "Falta a célula"
+        },
+        "start": { "mode": 1, "set": 4 },
+        "text": "Agora é com você. Os votos certos são: música 6, esportes 4 e jogos 2.",
+        "works": {
+          "line": "Você comparou a tabela com os votos certos. Com 2 na B4, a soma volta a ser 12, um voto por aluno.",
+          "word": "Tabela corrigida",
+          "when": { "cell": 3, "num": 2 }
+        }
+      },
+      {
+        "ask": "Marque a tabela inteira e crie um gráfico de pizza",
+        "misses": [
+          {
+            "line": "A tabela está toda marcada, mas o comando criou colunas. Troque o comando para pizza.",
+            "word": "Saiu outro gráfico",
+            "when": { "a": true, "b": true, "cmd": "col" }
+          },
+          {
+            "line": "A tabela está toda marcada, mas a planilha não sabe qual gráfico criar. Toque em pizza.",
+            "word": "Falta o comando",
+            "when": { "a": true, "b": true, "cmd": "" }
+          },
+          {
+            "line": "Só a coluna A está marcada, então há nomes sem números. Marque também a B e use o comando pizza.",
+            "word": "Faltam os votos",
+            "when": { "a": true, "b": false }
+          },
+          {
+            "line": "Só a coluna B está marcada, então há números sem nomes. Marque também a A e use o comando pizza.",
+            "word": "Faltam os nomes",
+            "when": { "a": false, "b": true }
+          }
+        ],
+        "other": {
+          "line": "Sem as colunas marcadas, o gráfico não tem nomes nem votos. Toque na A e na B e use o comando pizza.",
+          "word": "Falta marcar a tabela"
+        },
+        "start": { "mode": 2, "set": 5 },
+        "text": "Nesta nova votação, a turma quer ver cada parte do total.",
+        "works": {
+          "line": "A coluna A deu os nomes, e a B deu os votos. Esportes passa da metade, porque tem 7 dos 12 votos.",
+          "word": "Gráfico criado",
+          "when": { "a": true, "b": true, "cmd": "pie" }
+        }
+      },
+      {
+        "ask": "Toque na conclusão que combina com os votos",
+        "misses": [
+          {
+            "line": "Essa frase diz que esportes tem mais de 6 votos, mas a coluna para no 5. Compare o topo dela com a linha da metade.",
+            "word": "Não passa de 6",
+            "when": { "pick": 1 }
+          },
+          {
+            "line": "Só 12 alunos responderam, e nem todos escolheram esportes. Escolha a frase que fala de quem lidera.",
+            "word": "A escola não votou",
+            "when": { "pick": 3 }
+          }
+        ],
+        "other": {
+          "line": "Nenhuma frase foi escolhida ainda. Compare a coluna de esportes com as outras e com a linha da metade.",
+          "word": "Falta a conclusão"
+        },
+        "start": { "mode": 3, "set": 6 },
+        "text": "Outra votação com 12 alunos. Falta escrever o que ela mostra.",
+        "works": {
+          "line": "Esportes tem 5 votos, mais que 4 e que 3, mas menos que 6. Uma boa conclusão diz só o que os números mostram.",
+          "word": "Os votos confirmam",
+          "when": { "pick": 2 }
+        }
+      }
+    ],
+    "question": {
+      "explanation": "Compare a opção com cada uma das outras para ver quem lidera, e com o total para ver se chega à metade.",
+      "places": [
+        { "case": "metade", "text": "Metade exata" },
+        { "case": "empate", "text": "Tudo igual" },
+        { "case": "menos", "text": "Menos da metade" }
+      ],
+      "put": [
+        {
+          "ask": "Como fica a comédia nesta votação?",
+          "at": 2,
+          "shows": { "icon": "popcorn", "text": "Filme: 8 na comédia, 7 no terror, 5 na ação" },
+          "why": "Junte os votos de terror e ação: são 12. Compare essa soma com os 8 da comédia."
+        },
+        {
+          "ask": "Como fica o misto nesta votação?",
+          "at": 0,
+          "shows": { "icon": "sandwich", "text": "Lanche: 10 no misto, 6 na torta, 4 no bolo" },
+          "why": "Junte os votos de torta e bolo: são 10. Compare essa soma com os 10 do misto."
+        },
+        {
+          "ask": "Como ficam os três nomes?",
+          "at": 1,
+          "shows": { "icon": "cat", "text": "Nome do gato: 15 votos, 5 no 1º e 5 no 2º" },
+          "why": "Os dois primeiros nomes somam 10 dos 15 votos. Sobram 5 para o terceiro."
+        }
+      ],
+      "text": "Em cada votação, cada pessoa votou uma vez, em uma de três opções."
+    }
+  },
+  "paint-that-matches": {
+    "map": {
+      "names": [
+        {
+          "case": "start",
+          "line": "2 blue to 3 yellow, in that order",
+          "realName": "ratio",
+          "word": "The mural's green"
+        },
+        {
+          "case": "double",
+          "line": "both amounts multiplied by 2",
+          "realName": "equivalent ratios",
+          "word": "Same green"
+        },
+        {
+          "case": "add",
+          "line": "2 scoops added to each amount",
+          "realName": "",
+          "word": "Too blue"
+        },
+        {
+          "case": "table",
+          "line": "3 groups: 6 blue goes with 9 yellow",
+          "realName": "",
+          "word": "All three match"
+        },
+        {
+          "case": "compare",
+          "line": "at 4 blue, 8 yellow beats 6",
+          "realName": "",
+          "word": "More yellow"
+        }
+      ],
+      "what": "Different amounts that make the same mix."
+    },
+    "uses": {
+      "rows": [
+        { "does": "A double batch tastes the same", "icon": "cookie", "name": "Cookies" },
+        { "does": "A new batch matches the wall", "icon": "paint bucket", "name": "Paint" },
+        { "does": "A big bowl tastes like a small one", "icon": "popcorn", "name": "Snack mix" }
+      ],
+      "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:",
+      "title": "More of it, still the same"
+    },
+    "cases": [
+      {
+        "after": "2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+        "id": "start",
+        "name": "the mural's green",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 2, "y": 3, "pick": 0, "step": 0 },
+        "text": "Each circle is one scoop, all the same size. Watch the box named new mix.",
+        "title": "Friends mix a green for their mural"
+      },
+      {
+        "after": "Each group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+        "id": "double",
+        "name": "same green",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 4, "y": 6, "pick": 0, "step": 0 },
+        "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.",
+        "title": "What if they need more paint?"
+      },
+      {
+        "after": "The second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+        "id": "add",
+        "name": "too blue",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 4, "y": 5, "pick": 0, "step": 0 },
+        "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.",
+        "title": "Why not just add 2 of each?"
+      },
+      {
+        "after": "Three groups is 3 × 2 blue and 3 × 3 yellow, so 9 is missing. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+        "id": "table",
+        "name": "all three match",
+        "press": "Mix the paint",
+        "state": { "mode": "table", "pick": 0, "step": 0 },
+        "text": "The columns are one, two and three groups of 2 blue and 3 yellow. Watch the question mark.",
+        "title": "How do you build a table of matching mixes?"
+      },
+      {
+        "after": "B starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+        "id": "compare",
+        "name": "more yellow",
+        "press": "Mix the paint",
+        "state": { "mode": "compare", "pick": 0, "step": 0 },
+        "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.",
+        "title": "Which mix is more yellow?"
+      }
+    ],
+    "first": [],
+    "ideas": [
+      {
+        "about": "Why a bigger batch can come out the wrong color, and where that matters.",
+        "icon": "paint bucket",
+        "label": "Keeping a mix the same",
+        "text": "Make more paint, dough or juice, and it still comes out the same."
+      },
+      {
+        "about": "What keeps the color, what changes it, and how a table shows it.",
+        "icon": "paint palette",
+        "label": "Same mix or not",
+        "text": "In a table, compare two mixes where the blue amount is the same."
+      },
+      {
+        "about": "You find missing amounts, then tell two mixes apart.",
+        "icon": "paintbrush",
+        "label": "Fill in the table",
+        "text": "Missing amount? Find how many groups, then multiply both amounts."
+      }
+    ],
+    "title": "Equivalent ratios: paint that matches",
+    "opening": {
+      "picture": [
+        { "icon": "water glass", "label": "one glass" },
+        { "icon": "water jug", "label": "whole jug" }
+      ],
+      "text": "One glass of lemonade tastes right, so you make a jug with more of everything. **Equivalent ratios** are different amounts that make the same mix. Friends painting a mural use them to make more of the same green."
+    },
+    "practice": [
+      {
+        "ask": "Tap the number that completes the table, then mix",
+        "misses": [
+          {
+            "line": "From 4:6 to 8:9, the blue doubles but the yellow doesn't. Double the 6 too, so pick more yellow.",
+            "word": "Short on yellow",
+            "when": { "pick": 9 }
+          },
+          {
+            "line": "From 4:6 to 8:10, you add 4 to each, and that changes the mix. Double the 6 instead, so pick more yellow.",
+            "word": "Short on yellow",
+            "when": { "pick": 10 }
+          }
+        ],
+        "other": {
+          "line": "The yellow box is still empty. Tap one of the three numbers, then mix.",
+          "word": "No amount yet"
+        },
+        "start": { "mode": "fill", "pick": 0, "step": 0 },
+        "text": "Your turn. This table shows one group, two groups, then four groups of 2 blue and 3 yellow.",
+        "works": {
+          "line": "Four groups is 4 × 2 blue and 4 × 3 yellow. Your table is 2:3, 4:6, 8:12, and every column is the same mix.",
+          "word": "Same green",
+          "when": { "pick": 12 }
+        }
+      },
+      {
+        "ask": "Tap the blue amount that matches the mural, then mix",
+        "misses": [
+          {
+            "line": "8 blue is only 4 groups of 2, but 15 yellow is 5 groups of 3. Pick more blue.",
+            "word": "Short on blue",
+            "when": { "pick": 8 }
+          },
+          {
+            "line": "Going from 6:9 to 12:15 adds 6 to each, and that changes the mix. 15 yellow is 5 groups of 3, so pick less blue.",
+            "word": "Too much blue",
+            "when": { "pick": 12 }
+          }
+        ],
+        "other": {
+          "line": "The blue box is still empty. Tap one of the three numbers, then mix.",
+          "word": "No amount yet"
+        },
+        "start": { "mode": "find", "pick": 0, "step": 0 },
+        "text": "This time the yellow is known: 15 scoops. The blue is missing.",
+        "works": {
+          "line": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+          "word": "Same green",
+          "when": { "pick": 10 }
+        }
+      },
+      {
+        "ask": "Tap the mix that is more blue, then check it",
+        "misses": [
+          {
+            "line": "At 4 blue, B has 8 yellow and A has only 6. Pick the mix with less yellow for the same blue.",
+            "word": "Mix B is yellower",
+            "when": { "pick": 2 }
+          }
+        ],
+        "other": {
+          "line": "Find 4 blue in both tables and compare the yellow. Then tap Mix A or Mix B.",
+          "word": "No mix picked"
+        },
+        "start": { "mode": "choose", "pick": 0, "step": 0 },
+        "text": "The friends want the bluer paint for the sky.",
+        "works": {
+          "line": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+          "word": "Mix A is bluer",
+          "when": { "pick": 1 }
+        }
+      }
+    ],
+    "question": {
+      "explanation": "A mix stays the same only when both amounts are multiplied by the same number.",
+      "places": [
+        { "case": "double", "text": "Same mix" },
+        { "case": "add", "text": "Too much of the first" },
+        { "case": "compare", "text": "More of the second" }
+      ],
+      "put": [
+        {
+          "ask": "Nuts come first. How does this batch compare?",
+          "at": 1,
+          "shows": { "icon": "popcorn", "text": "2 cups of nuts, 4 cups of popcorn" },
+          "why": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4."
+        },
+        {
+          "ask": "Nuts come first. How does this one compare?",
+          "at": 0,
+          "shows": { "icon": "popcorn", "text": "3 cups of nuts, 9 cups of popcorn" },
+          "why": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9."
+        },
+        {
+          "ask": "Nuts come first. And how about this batch?",
+          "at": 2,
+          "shows": { "icon": "popcorn", "text": "2 cups of nuts, 8 cups of popcorn" },
+          "why": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8."
+        }
+      ],
+      "text": "The first batch of snack mix had 1 cup of nuts and 3 cups of popcorn."
+    }
+  }
+}

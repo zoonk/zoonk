@@ -9,13 +9,14 @@ import {
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
+import { loadGivenScreen } from "../../lesson-player/given-lesson";
 import { type LessonPlace, lessonPlaceSchema } from "../../lesson-player/lesson-place-contract";
 import { defineOwnChange } from "../access/define-teams-capability";
 import { type OwnDb } from "../access/own-db";
 import { type TeamsActor } from "../access/teams-actor";
 import { notThere } from "../access/teams-answer";
 import { answerScreen } from "./_utils/answer-screen";
-import { type LoadedLesson, loadScreen, loadToPlay } from "./_utils/given-content";
+import { type LoadedLesson, loadToPlay } from "./_utils/given-content";
 import { toSavedAnswer } from "./_utils/own-answers";
 import { countTime, getRound, holdPart, readPlace } from "./_utils/own-part";
 import { toJson } from "./_utils/to-json";
@@ -115,7 +116,7 @@ export const answerLesson = defineOwnChange({
   load: async ({ stepId }) => {
     // Taken before the screen is read, which can reorder two answers sent together.
     const receivedAt = new Date();
-    return { receivedAt, screen: await loadScreen(stepId) };
+    return { receivedAt, screen: await loadGivenScreen(stepId) };
   },
   name: "answerLesson",
   output: z.object({ outcome: answerOutcomeSchema }),

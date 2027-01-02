@@ -36,8 +36,8 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.questions.isLongReading
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.format.formattingLocale
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
@@ -136,7 +136,7 @@ fun StepView(
     state: LessonPlayerState,
     screen: LessonScreen,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
     language: LessonLanguage,
     part: StepPart,
     writingOptions: Boolean = true,
@@ -146,6 +146,11 @@ fun StepView(
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map, state.isDrawn)
+
+    if (step.isHeard) {
+        if (part.showsScreen) HeardView(step, state, locked, actions, language)
+        return
+    }
 
     CompositionLocalProvider(LocalContentLocale provides formattingLocale(language.languages.learner)) {
         when (val content = step.content) {
@@ -278,6 +283,10 @@ private val StepContent.Language.choice: MultipleChoiceContent?
  */
 val LessonStep.fillsPage: Boolean
     get() =
+        !isHeard && lookedAt
+
+private val LessonStep.lookedAt: Boolean
+    get() =
         image != null || isOwnPictureDrawing ||
             when (val part = content) {
                 is StepContent.Guess -> {
@@ -318,6 +327,9 @@ val LessonStep.fillsPage: Boolean
             }
 
 val LessonStep.drawsTurn: Boolean
+    get() = !isHeard && hasTurn
+
+private val LessonStep.hasTurn: Boolean
     get() =
         when (val content = content) {
             is StepContent.Summary, is StepContent.Map, is StepContent.Unsupported -> {

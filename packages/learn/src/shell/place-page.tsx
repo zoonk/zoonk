@@ -5,11 +5,16 @@ import { isValidElement } from "react";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { RowsSkeleton } from "../_components/rows-skeleton";
 import { SIDE_DETAIL_TITLE_CLASS } from "../_components/side-detail";
+import {
+  WHOLE_TITLE_CLASS,
+  WHOLE_TITLE_ROW_CLASS,
+  WHOLE_TITLE_SIDE_CLASS,
+} from "../_components/whole-title";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 
 /** No `className`: `Page` decides the room between a title and each block under it, the same on every page. */
-type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "measure">;
+type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "fills" | "measure">;
 
 /**
  * How a page stands beside a list (`ListDetailSplit`): `first` is what the list opened, whose way back is the list
@@ -26,9 +31,9 @@ function ChildBar({
 }: React.ComponentProps<typeof PageTopBar> & { pane?: Pane }) {
   return pane === "first" ? (
     <PageTopBar
+      {...bar}
       back={<div className={cn("contents", NO_WAY_BACK.beside.back)}>{back}</div>}
       className={NO_WAY_BACK.beside.bare}
-      {...bar}
     />
   ) : (
     <PageTopBar back={back} {...bar} />
@@ -63,11 +68,21 @@ function RootBar({
   );
 }
 
+/**
+ * Centered on the title's first line. A button is taller than its room here on a phone, so every page's title
+ * starts at one height.
+ */
+function TitleAction({ children }: { children: React.ReactNode }) {
+  return children && <div className="mt-1.5 flex h-8 items-center self-start">{children}</div>;
+}
+
+/** One of the pages the sidebar lists. Its own action ends its title's row. */
 export function PlaceRootPage({
   account,
   action,
   children,
   hasTitle = true,
+  hidesTitleOnPhone = false,
   identity,
   search,
   title,
@@ -77,6 +92,8 @@ export function PlaceRootPage({
   action?: React.ReactNode;
   /** False where what the page opens with says it better; its title is then for a screen reader. */
   hasTitle?: boolean;
+  /** Where the tab under the page already says it, and what's first on the page needs the room. */
+  hidesTitleOnPhone?: boolean;
   identity: React.ReactNode;
   /** Beside the account under `lg`, as the sidebar has its own. */
   search?: React.ReactNode;
@@ -87,12 +104,13 @@ export function PlaceRootPage({
       <RootBar account={account} identity={identity} search={search} />
       <Page {...page}>
         {hasTitle ? (
-          // With large text the action goes under the title, whose words then end where they should.
-          <PageHeader className="flex-wrap">
-            <PageHeaderContent className="max-w-full">
-              <PageTitle>{title}</PageTitle>
+          <PageHeader className={cn(WHOLE_TITLE_ROW_CLASS, hidesTitleOnPhone && "max-lg:sr-only")}>
+            <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
+              <PageTitle className={WHOLE_TITLE_CLASS}>{title}</PageTitle>
             </PageHeaderContent>
-            {action}
+            <div className={hidesTitleOnPhone ? "max-lg:hidden" : "contents"}>
+              <TitleAction>{action}</TitleAction>
+            </div>
           </PageHeader>
         ) : (
           <h1 className="sr-only">{title}</h1>
@@ -104,23 +122,32 @@ export function PlaceRootPage({
 }
 
 export function PlaceChildPage({
+  action,
   actions,
   back,
   bar,
+  besideParent = false,
   children,
   header,
   pane,
+  readout,
   subtitle,
   title,
   ...page
 }: PageProps & {
+  /** What can be pressed at the end of the title's row, in place of a `readout`. */
+  action?: React.ReactNode;
   actions?: React.ReactNode;
   /** Where it leads back to, or a way back of its own. */
   back: React.ReactElement | { href: string; label: string };
   bar?: React.ReactNode;
+  /** From `lg` the page it goes back to is beside it, so the title takes the bar's row. */
+  besideParent?: boolean;
   /** Draws the page's title itself, such as beside a picture. */
   header?: React.ReactNode;
   pane?: Pane;
+  /** The page's one number, at the end of its title's row. */
+  readout?: React.ReactNode;
   subtitle?: React.ReactNode;
   title?: React.ReactNode;
 }) {
@@ -129,14 +156,15 @@ export function PlaceChildPage({
       <ChildBar
         actions={actions}
         back={isValidElement(back) ? back : <PlaceBack {...back} />}
+        className={besideParent ? NO_WAY_BACK.computer.bare : undefined}
         pane={pane}
       />
       <Page {...page}>
         {header ?? (
-          <PageHeader>
-            <PageHeaderContent>
+          <PageHeader className={WHOLE_TITLE_ROW_CLASS}>
+            <PageHeaderContent className={WHOLE_TITLE_SIDE_CLASS}>
               <PageTitle
-                className={pane && PANE_TITLE_CLASS}
+                className={cn(WHOLE_TITLE_CLASS, pane && PANE_TITLE_CLASS)}
                 // Focus lands here when what was pressed left with the page before it.
                 tabIndex={pane && -1}
               >
@@ -144,6 +172,8 @@ export function PlaceChildPage({
               </PageTitle>
               {subtitle && <PageSubtitle>{subtitle}</PageSubtitle>}
             </PageHeaderContent>
+            {readout}
+            <TitleAction>{action}</TitleAction>
           </PageHeader>
         )}
         {children}

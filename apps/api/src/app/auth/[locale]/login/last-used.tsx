@@ -6,6 +6,7 @@ const SHOWN: Record<LoginMethod, string> = {
   apple: "in-data-[last-login=apple]:block",
   "email-otp": "in-data-[last-login=email-otp]:block",
   google: "in-data-[last-login=google]:block",
+  microsoft: "in-data-[last-login=microsoft]:block",
   passkey: "in-data-[last-login=passkey]:block",
 };
 

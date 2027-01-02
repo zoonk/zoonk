@@ -1,19 +1,17 @@
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { PublicNotFound } from "@/components/public/public-not-found";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
+import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { type Metadata } from "next";
-import { getExtracted } from "next-intl/server";
 import "./base.css";
 import "@/components/public/public-site.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getExtracted({ locale: routing.defaultLocale });
-  return { robots: { follow: false, index: false }, title: t("Page not found") };
+export function generateMetadata() {
+  return getNotFoundMetadata(routing.defaultLocale);
 }
 
 /**

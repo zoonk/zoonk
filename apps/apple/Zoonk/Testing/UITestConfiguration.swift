@@ -6,9 +6,7 @@
     let dependencies: AppDependencies
     var fixtureFailure: String?
 
-    nonisolated static var isEnabled: Bool {
-      ProcessInfo.processInfo.arguments.contains("--ui-testing")
-    }
+    nonisolated static var isEnabled: Bool { isUITesting() }
 
     static var current: UITestConfiguration? {
       guard isEnabled else {

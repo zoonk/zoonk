@@ -8,6 +8,9 @@ type Found = Clone & { copyStart: number };
 const MIN_TOKENS = 50;
 const MIN_LINES = 6;
 const HASH_BASE = 1_000_003;
+const HIGH_BASE = 1_000_033;
+const WORD = 4_294_967_296;
+const HIGH = 1_048_576;
 
 const CODE = /^(?:apps|packages|scripts)\/.*\.(?:[cm]?[jt]sx?|kts?|swift)$/u;
 
@@ -104,15 +107,14 @@ function power(base: number, exponent: number): number {
   return Array.from({ length: exponent }).reduce<number>((total) => Math.imul(total, base), 1);
 }
 
-const TOP = power(HASH_BASE, MIN_TOKENS - 1);
-
-function windowHashes(ids: number[]): number[] {
+function rollingHashes(ids: number[], base: number): number[] {
+  const top = power(base, MIN_TOKENS - 1);
   const hashes: number[] = [];
   let hash = 0;
 
   for (const [index, id] of ids.entries()) {
-    const dropped = index >= MIN_TOKENS ? Math.imul(ids[index - MIN_TOKENS] ?? 0, TOP) : 0;
-    hash = Math.imul(Math.imul(hash - dropped, HASH_BASE) + id, 1);
+    const dropped = index >= MIN_TOKENS ? Math.imul(ids[index - MIN_TOKENS] ?? 0, top) : 0;
+    hash = Math.imul(Math.imul(hash - dropped, base) + id, 1);
 
     if (index >= MIN_TOKENS - 1) {
       hashes.push(hash);
@@ -120,6 +122,12 @@ function windowHashes(ids: number[]): number[] {
   }
 
   return hashes;
+}
+
+/** 53 bits: a large change holds millions of blocks, and in 32 bits different ones share a hash. */
+function windowHashes(ids: number[]): number[] {
+  const high = rollingHashes(ids, HIGH_BASE);
+  return rollingHashes(ids, HASH_BASE).map((low, at) => low + ((high[at] ?? 0) % HIGH) * WORD);
 }
 
 function countHashes(files: number[][]): Map<number, number> {

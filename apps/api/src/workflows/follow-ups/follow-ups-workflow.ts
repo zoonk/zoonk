@@ -222,6 +222,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
     // These read the state as of when they run, and a run that's working may have read it before
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
+    case "correctGivenQuestions":
     case "findMistakePattern":
     case "judgeGoalAudience":
     case "prepareContentFixMedia":
@@ -252,17 +253,14 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "answerResearchUpload":
       return startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
     case "checkSpeechClip":
-      await startSpeechClipChecks({
+      return startSpeechClipChecks({
         analytics: { distinctId: userId, holdId: followUp.input.holdId },
         assetIds: [followUp.input.assetId],
       });
-
-      return;
     case "teams":
       return startTeamsJob(followUp.input, `${followUp.id}:${followUp.revision}`);
     case "readUpload":
-      await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
-      return;
+      return waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
     case "checkUploadVisibility":
       return start(sourceVisibilityWorkflow, [{ ...followUp.input, ownerId: userId }]);
     default:

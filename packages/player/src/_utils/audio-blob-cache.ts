@@ -1,4 +1,4 @@
-const MAX_AUDIO_BLOB_CACHE_ENTRIES = 16;
+export const MAX_AUDIO_BLOB_CACHE_ENTRIES = 16;
 
 export type AudioBlobCache = Map<string, string>;
 

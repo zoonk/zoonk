@@ -10,6 +10,7 @@ import {
   writeDrawnLesson,
 } from "@zoonk/ai/tasks/drawn-lesson/write-drawn-lesson";
 import { type LibraryProvenance } from "../_utils/library-rows";
+import { findCopiedProblems } from "../quality/_utils/copied-problems";
 import { checkDrawnLesson } from "./check-drawn-lesson";
 import { findPictures } from "./drawing-pictures";
 import { describeDrawing, photographDrawing } from "./drawing-sheet";
@@ -38,11 +39,13 @@ export async function readWords({
   ending,
   language,
   program,
+  stage,
 }: {
   answer: unknown;
   ending: LessonEnding;
   language: string;
   program: string;
+  stage?: LessonRun["brief"]["stage"];
 }): Promise<CheckedWords & { drawing: RecordedDrawing | null }> {
   const parsed = parseDrawnLesson(answer);
 
@@ -62,6 +65,7 @@ export async function readWords({
     icons: new Set([...LIBRARY_PICTURES, ...Object.keys(drawing.wanted)]),
     language,
     lesson,
+    stage,
   });
 
   return { drawing, lesson, problems: { broken: [...drawing.problems, ...broken], weak } };
@@ -82,9 +86,12 @@ export async function checkWords({
     ending: endingOf(brief),
     language: brief.language,
     program,
+    stage: brief.stage,
   });
 
-  return { lesson, problems };
+  const { broken, weak } = problems;
+  const copied = findCopiedProblems({ curriculum: brief.curriculum, lesson });
+  return { lesson, problems: { broken, weak: [...weak, ...copied] } };
 }
 
 async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: LessonRun }) {
@@ -109,13 +116,16 @@ export async function writeWords(input: {
   return { ...checked, answer: written, provenance };
 }
 
-/** Internal workflow bridge: takes a repair only when it leaves fewer problems. */
+/** Internal workflow bridge: takes a repair only when it leaves fewer problems, or adds what was missing and still plays. */
 export async function repairWords({
   drawing,
+  missing = [],
   run,
   words,
 }: {
   drawing: MadeDrawing;
+  /** What the lesson still has to teach, which only its reader can tell. */
+  missing?: readonly string[];
   run: LessonRun;
   words: WrittenWords;
 }): Promise<WrittenWords> {
@@ -126,7 +136,7 @@ export async function repairWords({
 
   const { changes } = await repairDrawnLesson({
     ...(await toWriting({ drawing, run })),
-    problems: [...words.problems.broken, ...words.problems.weak],
+    problems: [...missing, ...words.problems.broken, ...words.problems.weak],
     written: words.answer,
   });
 
@@ -134,7 +144,12 @@ export async function repairWords({
   const checked = await checkWords({ answer, brief: run.brief, program: drawing.program });
   const repaired = { ...checked, answer, provenance: words.provenance };
 
-  return isNearerWhole(repaired.problems, words.problems) ? repaired : words;
+  const isBetter =
+    missing.length > 0
+      ? repaired.problems.broken.length <= words.problems.broken.length
+      : isNearerWhole(repaired.problems, words.problems);
+
+  return isBetter ? repaired : words;
 }
 
 export type ReadLesson = { drawing: MadeDrawing; words: WrittenWords };

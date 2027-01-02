@@ -135,6 +135,16 @@ const PROGRAM_RUNTIMES = [
   "../../node_modules/.pnpm/sql.js@*/node_modules/sql.js/{package.json,dist/sql-wasm.*}",
 ];
 
+/** What prints a school's papers: a browser, its fonts and the paper's styles. */
+const PAPER_FILES = [
+  "../../node_modules/.pnpm/@sparticuz+chromium@*/node_modules/@sparticuz/chromium/bin/*",
+  "../../node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json",
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/print/fonts/**/*",
+  "../../packages/print/src/print.css",
+  "../../packages/ui/src/styles/math.css",
+];
+
 /** What running and laying out a lesson's drawing, or a company's home page, loads from disk. */
 const DRAWING_RUNTIME = [
   ...DRAWING_FILES,
@@ -174,6 +184,9 @@ const nextConfig: NextConfig = {
     "/internal/company-look": DRAWING_RUNTIME,
     // A company's words on a lesson's drawing are laid out again as they're published, or suggested by its AI.
     "/internal/drawn-lessons": DRAWING_RUNTIME,
+    // Report cards and class diaries are printed by a browser of our own.
+    "/internal/school-diaries": PAPER_FILES,
+    "/internal/school-papers": PAPER_FILES,
     "/mcp": DRAWING_RUNTIME,
     // A staff person's edited drawing runs and is laid out as they check and propose it.
     "/staff/content-fixes/**": DRAWING_RUNTIME,

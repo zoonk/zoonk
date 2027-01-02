@@ -707,7 +707,7 @@ private fun MistakeEntry(
             )
         }
         snapshot.set?.recodeOrNull<_, ItemSet>()?.let {
-            AnsweredItemSet(it, app = actions.app, playsFor = mistake.id.toString(), continued = continued)
+            AnsweredItemSet(it, speech = actions.app.speech, playsFor = mistake.id.toString(), continued = continued)
         }
         ItemSupport(
             context = snapshot.context,

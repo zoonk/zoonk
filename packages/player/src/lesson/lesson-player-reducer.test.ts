@@ -723,6 +723,23 @@ describe(lessonPlayerReducer, () => {
     expect(getLessonScreen(again).primary).toMatchObject({ action: "check" });
   });
 
+  it("gives a child who only hears the question their first miss back to fix", () => {
+    const quiz = quizWithReason("That's a dog.");
+
+    if (quiz.kind !== "check") {
+      throw new Error("Not a check");
+    }
+
+    const heard = { ...quiz, content: { ...quiz.content, heard: {} } };
+    const missed = play([heard, explanationStep("tip")], answerCheck("quiz", false));
+
+    expect(getLessonScreen(missed).primary).toMatchObject({ action: "tryAgain" });
+
+    const fixed = playOn(missed, [{ type: "tryAgain" }, ...answerCheck("quiz", true)]);
+
+    expect([fixed.results.quiz?.isCorrect, fixed.queue]).toStrictEqual([true, ["quiz", "tip"]]);
+  });
+
   it("skips the rest of a skipped activity's screens and goes on from where the learner is", () => {
     const steps = [
       typedAnswerStep("write-1"),

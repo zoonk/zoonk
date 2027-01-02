@@ -104,7 +104,10 @@ function ChoiceRows({ edit, noteOf, toRow, words }: RowsProps) {
       <ChoiceFactRow
         {...toRow("employment")}
         add={add}
-        name={t({ description: "Whether a job is full time or part time.", message: "Hours" })}
+        name={t({
+          description: "[working-hours] Whether a job is full time or part time.",
+          message: "Hours",
+        })}
         names={employments}
         note={noteOf("employment")}
         onPick={(employment) => edit({ employment })}

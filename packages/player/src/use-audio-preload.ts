@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import {
   type AudioBlobCache,
+  MAX_AUDIO_BLOB_CACHE_ENTRIES,
   clearAudioObjectUrlCache,
   getCachedAudioSourceUrl,
   storeAudioObjectUrl,
@@ -25,10 +26,12 @@ function getPreloadBatches(urls: string[]): string[][] {
 
 async function preloadAudioBlob({
   cache,
+  maxEntries,
   signal,
   sourceUrl,
 }: {
   cache: AudioBlobCache;
+  maxEntries: number;
   signal: AbortSignal;
   sourceUrl: string;
 }): Promise<void> {
@@ -49,7 +52,7 @@ async function preloadAudioBlob({
       return;
     }
 
-    storeAudioObjectUrl({ cache, objectUrl: URL.createObjectURL(blob), sourceUrl });
+    storeAudioObjectUrl({ cache, maxEntries, objectUrl: URL.createObjectURL(blob), sourceUrl });
   } catch {
     // Cross-origin assets can reject preloading while their original URL still plays.
   }
@@ -64,9 +67,15 @@ async function preloadAudioBlobs({
   signal: AbortSignal;
   urls: string[];
 }): Promise<void> {
+  // Whoever asks for more at once than are usually kept needs them all: a lesson that's heard has two dozen.
+  const maxEntries = Math.max(MAX_AUDIO_BLOB_CACHE_ENTRIES, urls.length);
+
   return getPreloadBatches(urls).reduce(async (pendingBatch, batch) => {
     await pendingBatch;
-    await Promise.all(batch.map((sourceUrl) => preloadAudioBlob({ cache, signal, sourceUrl })));
+
+    await Promise.all(
+      batch.map((sourceUrl) => preloadAudioBlob({ cache, maxEntries, signal, sourceUrl })),
+    );
   }, Promise.resolve());
 }
 

@@ -1,3 +1,4 @@
+import { countedThingsSchema } from "@zoonk/ai/tasks/images/counted-things";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { LANGUAGE_CODE_PATTERN } from "@zoonk/utils/languages";
 import { z } from "zod";
@@ -40,7 +41,12 @@ export const citationSchema = z
 
 /** Link generated files through `Step.mediaAssetId`; do not store their URLs in step JSON. */
 export const pictureRequestSchema = z
-  .object({ alt: optionTextSchema, prompt: explanationSchema })
+  .object({
+    alt: optionTextSchema,
+    /** How many of one thing, which code draws. Missing on every other picture. */
+    counted: countedThingsSchema.strict().optional(),
+    prompt: explanationSchema,
+  })
   .strict();
 
 export const stepImageRequestSchema = pictureRequestSchema

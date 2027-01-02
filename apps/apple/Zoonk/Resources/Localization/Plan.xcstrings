@@ -55,7 +55,7 @@
       "comment" : "[single-topic] Says one topic or subject joined the plan"
     },
     "%@ and %@ more" : {
-      "comment" : "A few of a unit's words, then how many more it teaches",
+      "comment" : "[words] A few of a unit's words, then how many more it teaches",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1106,7 +1106,7 @@
       }
     },
     "Coming up" : {
-      "comment" : "Spoken state of a later lesson"
+      "comment" : "[lesson-status] Spoken state of a later lesson"
     },
     "Continue" : {
       "comment" : "Continues a written answer's saved draft\nOpens the chapter's next lesson\nOpens the subject's next chapter\nOpens the unit's next lesson"

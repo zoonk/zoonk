@@ -46,7 +46,9 @@ env:
   # doesn't do the same work again. Below that, saving would take longer than it gives back.
   SLOW_BUILD: 120
   # ParallelGC avoids G1 pause overhead during batch Kotlin, Lint, and R8 runs on 16 GB runners.
-  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC"
+  # Maven Central refuses a busy runner now and then (429). Eight tries wait two minutes in all, where
+  # Gradle's own three give up after three seconds.
+  GRADLE_ARGUMENTS: --no-daemon --console=plain --profile --no-build-cache -Pkotlin.daemon.jvmargs="-Xmx4g -XX:+UseParallelGC" -Dorg.gradle.internal.repository.max.tentatives=8
 
 jobs:
   tests:
@@ -212,7 +214,7 @@ jobs:
             sleep 5
           done
           tar -xf "$RUNNER_TEMP/lint-analysis.tar" -C apps/android --recursive-unlink
-          make -C apps/android lint LINT_TASKS=":app:lintRelease -x ${analyzed// / -x }" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" $LINT_ARGUMENTS"
+          make -C apps/android lint LINT_TASKS=":app:lintRelease :schools:app:lintRelease -x ${analyzed// / -x }" GRADLE_ARGUMENTS="$GRADLE_ARGUMENTS -Dorg.gradle.jvmargs=\"$GRADLE_OPTS\" $LINT_ARGUMENTS"
       - name: Upload task profiles
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

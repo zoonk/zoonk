@@ -56,7 +56,7 @@ const END_ICON_BUTTON =
   "[data-size^=icon]:last-child:not([data-slot=list-row-leading] *, [data-slot=list-row-content] *, [data-slot=list-row-trailing] *) svg:not([data-slot=busy-spinner] *)";
 
 const LIST_PARTS = {
-  end: `${END_ICON_BUTTON}, svg.lucide-chevron-right, [data-slot=row-play] svg.lucide-play, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
+  end: `${END_ICON_BUTTON}, svg.lucide-chevron-right, [data-slot=row-play] svg.lucide-play, [data-slot=row-outside] svg.lucide-external-link, svg.lucide-bookmark, ${SELECT_ROW_CHEVRON}, [data-slot=fold-chevron], [data-slot=radio-group-item], [data-slot=checkbox], [role=switch]`,
   label: "[data-slot=list-row-title]",
   lead: "[data-slot=list-row-lead]",
   mark: "[data-slot=list-row-leading], [data-slot=list-row-icon]",
@@ -254,10 +254,11 @@ const SURFACES =
 /**
  * The page's columns (craft E7): a drawn box starts and ends on its closest column's content edges,
  * or bleeds as E7 allows. A frame's main column, the column beside an aside, the aside and what a
- * page draws in its room, `Page`, and a task's body and its side pane.
+ * page draws in its room, `Page`, and a task's body and its side pane. A `FaceWall` stands its faces
+ * on the column and centers each name under its face, so a name has the wall's own room.
  */
 const COLUMNS =
-  "[data-slot=learn-shell-main], [data-slot=page-with-aside] > div, [data-slot=page-aside], [data-slot=page], [data-slot=task-body], [data-slot=task-aside-body], [data-slot=task-aside-content]";
+  "[data-slot=learn-shell-main], [data-slot=face-wall], [data-slot=page-with-aside] > div, [data-slot=page-aside], [data-slot=page], [data-slot=task-body], [data-slot=task-aside-body], [data-slot=task-aside-content]";
 
 /** What `readAlignment` reads a web page by. */
 export const WEB_TABLE = {

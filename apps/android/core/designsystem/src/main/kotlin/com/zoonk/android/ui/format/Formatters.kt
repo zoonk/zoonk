@@ -262,7 +262,12 @@ enum class DateStyle(
 
     MonthShort("yMMM"),
 
+    /** "Nov": under a month's bar, among others of the same year. */
+    MonthNameShort("LLL"),
+
     Short("yMMMd"),
+
+    Weekday("EEEE"),
 
     WeekdayDay("MMMMEEEEd", yearWhenAnotherYear = true),
 
@@ -271,6 +276,9 @@ enum class DateStyle(
 
     /** "Wed, Oct 28": Today's date line. */
     WeekdayDayShort("MMMEEEd", yearWhenAnotherYear = true),
+
+    /** "Sun, Jan 3": the same for a day that's always soon, so its year says nothing. */
+    WeekdayDayNoYear("MMMEEEd"),
 }
 
 fun formatDate(

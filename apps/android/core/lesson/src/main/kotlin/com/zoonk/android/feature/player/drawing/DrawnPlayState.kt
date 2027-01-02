@@ -13,12 +13,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.player.engine.DrawnWork
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.drawnPlay
 import com.zoonk.android.feature.player.model.LessonStep
-import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.theme.animationsOff
 import kotlinx.coroutines.delay
@@ -83,9 +83,9 @@ fun rememberDrawnPlay(
     val begun = rememberSaveable(step.id) { mutableStateOf(isPast || work != null) }
     val held = remember(step.id) { DrawnPlayState(DrawnPlay.of(screen, work, isPast), begun) }
     val still = animationsOff()
-    val host = LocalStoryHost.current
+    val audio = LocalLessonSounds.current
     val view = LocalView.current
-    val silent = !host.soundsOn()
+    val silent = !audio.soundsOn()
     val keep by rememberUpdatedState(onWork)
 
     // What the server kept can arrive once the screen is up. It stands until they do something here.
@@ -98,13 +98,13 @@ fun rememberDrawnPlay(
 
     val play = held.play
 
-    LaunchedEffect(host.sounds) { host.sounds?.preload(listOf(SoundCue.Right)) }
+    LaunchedEffect(audio.sounds) { audio.sounds?.preload(listOf(SoundCue.Right)) }
     LaunchedEffect(held, play.turn) {
         if (play.turn == 0) return@LaunchedEffect
         play.work?.let { keep(step.id, it) }
         delay(play.waitMillis(still) ?: return@LaunchedEffect)
         val next = play.elapsed()
-        if (play.result == null && next.result?.tone == FeedbackTone.Right) host.sounds?.play(SoundCue.Right, view, silent)
+        if (play.result == null && next.result?.tone == FeedbackTone.Right) audio.sounds?.play(SoundCue.Right, view, silent)
         held.play = next
     }
     return held

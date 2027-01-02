@@ -1,0 +1,283 @@
+package com.zoonk.schools.student.work
+
+import android.os.SystemClock
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.keepScreenOn
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.zoonk.android.feature.audio.RecordingPlayer
+import com.zoonk.android.feature.audio.SpeechState
+import com.zoonk.android.feature.audio.SpokenText
+import com.zoonk.android.feature.audio.VoiceRecorder
+import com.zoonk.android.feature.audio.rememberRecordTap
+import com.zoonk.android.feature.audio.speechActionLabel
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.format.formatClock
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.schools.R
+import com.zoonk.schools.api.models.SeeHandInOutput
+import com.zoonk.schools.api.models.WorkFile
+import com.zoonk.schools.app.SchoolsContainer
+import com.zoonk.schools.files.AddFile
+import com.zoonk.schools.files.rememberFilePicker
+import com.zoonk.schools.files.rememberOpeningFile
+import com.zoonk.schools.ui.Door
+import com.zoonk.schools.ui.Doors
+import com.zoonk.schools.ui.PhotoTile
+import com.zoonk.schools.ui.PictureKind
+import com.zoonk.schools.ui.RemoveTile
+import kotlinx.coroutines.delay
+import com.zoonk.android.R as ZoonkR
+
+/** A tile is a page of paper. */
+private const val PAPER = 3f / 4
+private val GAP = 12.dp
+private val TILE = RoundedCornerShape(16.dp)
+private val THREE_ACROSS = 600.dp
+
+/** What's in so far, each opening at full size, then one tile for each way the teacher asked for. */
+@Composable
+internal fun WorkFiles(
+    task: SeeHandInOutput,
+    model: HandInViewModel,
+    app: SchoolsContainer,
+    write: (() -> Unit)?,
+) {
+    val picker = rememberFilePicker(model::add)
+    val accepts = task.accepts
+    val canAdd = model.isOpen && accepts.any { it != SeeHandInOutput.Accepts.TEXT }
+    if (task.files.isEmpty() && !canAdd) return
+    val workId = task.workId?.toString()
+
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val across = if (maxWidth < THREE_ACROSS) 2 else 3
+        val tile = Modifier.width((maxWidth - GAP * (across - 1)) / across).aspectRatio(PAPER).clip(TILE)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(GAP),
+            verticalArrangement = Arrangement.spacedBy(GAP),
+            maxItemsInEachRow = across,
+        ) {
+            if (workId != null) {
+                task.files.forEachIndexed { index, file ->
+                    key(file.name) {
+                        HandedInFile(
+                            file,
+                            index + 1,
+                            app.workFileUrl(workId, file.name),
+                            app,
+                            tile,
+                            model::remove.takeIf { model.isOpen },
+                        )
+                    }
+                }
+            }
+            if (canAdd) {
+                model.unsent.forEach { one -> key(one.id) { NotSentFile(one, model, tile) } }
+                repeat(
+                    model.uploading,
+                ) { Box(tile.muted(), Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } }
+            }
+        }
+    }
+    if (canAdd) {
+        Doors {
+            if (SeeHandInOutput.Accepts.PHOTO in accepts) {
+                AddFile(picker) { open -> Door(stringResource(R.string.school_work_add_photo), PictureKind.File, onClick = open) }
+            }
+            val recorder = model.recorder
+            if (SeeHandInOutput.Accepts.VOICE in accepts && recorder != null) RecordTile(model, recorder)
+            if (write != null) Door(stringResource(R.string.school_writing_write), PictureKind.Writing, onClick = write)
+            if (SeeHandInOutput.Accepts.FILE in accepts) {
+                AddFile(picker, takesFiles = true) { open ->
+                    Door(stringResource(R.string.school_work_add_file), PictureKind.Worksheet, onClick = open)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.muted() = background(MaterialTheme.colorScheme.surfaceContainerHigh)
+
+@Composable
+private fun RecordTile(
+    model: HandInViewModel,
+    recorder: VoiceRecorder,
+) {
+    val status by recorder.state.collectAsStateWithLifecycle()
+    val startedAt = (status as? VoiceRecorder.Status.Recording)?.startedAt
+    val record =
+        rememberRecordTap(
+            recorder,
+            onRefused = { model.isMicrophoneOff = true },
+            record = model::record,
+            onAllowed = { model.isMicrophoneOff = false },
+        )
+    val words = stringResource(if (startedAt == null) R.string.school_work_record else R.string.school_work_stop)
+    if (startedAt == null) {
+        Door(
+            words,
+            PictureKind.ReadAloud,
+            line = if (model.isMicrophoneOff) stringResource(R.string.school_microphone_off) else null,
+            onClick = if (status == VoiceRecorder.Status.Acquiring) null else record,
+        )
+    } else {
+        Door(
+            words,
+            PictureKind.ReadAloud,
+            art = { MarkIcon(ZoonkR.drawable.ic_stop_filled) },
+            mark = { VoiceClock(startedAt) },
+            onClick = { recorder.stop() },
+        )
+    }
+}
+
+@Composable
+private fun VoiceClock(startedAt: Long) {
+    val elapsed by produceState(0L, startedAt) {
+        while (true) {
+            value = SystemClock.elapsedRealtime() - startedAt
+            delay(200)
+        }
+    }
+    Text(formatClock(elapsed), Modifier.keepScreenOn(), style = MaterialTheme.typography.bodyMedium.withTabularFigures())
+}
+
+@Composable
+private fun nameOf(
+    kind: WorkFile.Kind,
+    number: Int,
+) = stringResource(
+    when (kind) {
+        WorkFile.Kind.PHOTO -> R.string.school_work_photo
+        WorkFile.Kind.VOICE -> R.string.school_work_recording
+        else -> R.string.school_work_file
+    },
+    number,
+)
+
+@Composable
+private fun HandedInFile(
+    file: WorkFile,
+    number: Int,
+    url: String,
+    app: SchoolsContainer,
+    modifier: Modifier,
+    onRemove: ((String) -> Unit)?,
+) {
+    val label = nameOf(file.kind, number)
+    Box(modifier.muted(), Alignment.Center) {
+        when (file.kind) {
+            WorkFile.Kind.PHOTO -> PhotoTile(url, label)
+            WorkFile.Kind.VOICE -> VoiceTile(url, label, app)
+            else -> DocumentTile(url, label, app)
+        }
+        if (onRemove != null) RemoveTile(label, Modifier.align(Alignment.TopEnd)) { onRemove(file.name) }
+    }
+}
+
+@Composable
+private fun VoiceTile(
+    url: String,
+    label: String,
+    app: SchoolsContainer,
+) {
+    val speech = app.speech
+    val owner = remember(url) { Any() }
+    DisposableEffect(owner) { onDispose { speech.stop(owner) } }
+    val playback by speech.playback.collectAsStateWithLifecycle()
+    val state = playback?.takeIf { it.owner == owner }?.state ?: SpeechState.Idle
+    val play = {
+        if (state ==
+            SpeechState.Playing
+        ) {
+            speech.stop(owner)
+        } else {
+            speech.speak(owner, language = "", segments = listOf(SpokenText(text = null, recording = url)))
+        }
+    }
+    Box(Modifier.padding(12.dp)) { RecordingPlayer(state, lengthMs = null, label = speechActionLabel(state, label), onClick = play) }
+}
+
+@Composable
+private fun DocumentTile(
+    url: String,
+    label: String,
+    app: SchoolsContainer,
+) {
+    val file = rememberOpeningFile(app, url)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clickable(enabled = !file.isOpening, role = Role.Button, onClick = file::open)
+            .semantics { contentDescription = label },
+        Alignment.Center,
+    ) {
+        if (file.isOpening) {
+            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+        } else {
+            MarkIcon(ZoonkR.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** Still on the phone: it can go again, or be let go. */
+@Suppress("MainActionInPage") // The file's own retry, on the file.
+@Composable
+private fun NotSentFile(
+    one: UnsentFile,
+    model: HandInViewModel,
+    modifier: Modifier,
+) {
+    val name = one.file.name
+    Box(modifier.muted(), Alignment.Center) {
+        if (one.file.type.startsWith("image/")) {
+            AsyncImage(one.file.bytes, contentDescription = name, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Text(
+                name,
+                Modifier.padding(horizontal = 12.dp),
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Button(onClick = { model.retry(one) }, modifier = Modifier.align(Alignment.BottomCenter).padding(12.dp), size = ButtonSize.Small) {
+            Text(stringResource(ZoonkR.string.player_try_again))
+        }
+        RemoveTile(name, Modifier.align(Alignment.TopEnd)) { model.discard(one) }
+    }
+}

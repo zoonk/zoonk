@@ -257,6 +257,7 @@ msgstr "실행하고 있어요…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -727,7 +728,7 @@ msgstr "처음 상태"
 #: src/activities/formula-model/formula-model-view.ts
 msgctxt "rnVZYF"
 msgid "{value} before"
-msgstr "변경 전 {value}"
+msgstr "이전 {value}"
 
 #: src/activities/keyboard-fretboard/fret-window.tsx
 msgctxt "P2wJFR"
@@ -824,6 +825,7 @@ msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "재생되는 음: {notes}"
 
+#. [music] No key or fret of an instrument is pressed yet.
 #: src/activities/keyboard-fretboard/use-sound-name.ts
 msgctxt "uHVyhO"
 msgid "No notes yet"
@@ -836,6 +838,7 @@ msgstr "아직 누른 음이 없어요"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -2028,6 +2031,7 @@ msgid "Match the pairs."
 msgstr "짝을 맞추세요."
 
 #: src/components/player-choice-scene.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "선택지"
@@ -2371,18 +2375,6 @@ msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word} 발음하는 법"
 
-#. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "XDB5H3"
-msgid "This question was updated after you started, so this answer doesn’t count."
-msgstr "시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요."
-
-#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "pxTzWR"
-msgid "This question was already checked a few times today, so this answer doesn’t count."
-msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
-
 #. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
@@ -2401,9 +2393,10 @@ msgid "Answer feedback"
 msgstr "답안 피드백"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "s0oKCO"
 msgid "Listen again"
-msgstr "다시 들어 보세요"
+msgstr "다시 듣기"
 
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "HcADVa"
@@ -2436,6 +2429,33 @@ msgstr "실제 변화"
 msgctxt "Gtv9C1"
 msgid "See it again"
 msgstr "다시 보기"
+
+#. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
+#: src/lesson/feedback/use-unchecked-reason.ts
+msgctxt "XDB5H3"
+msgid "This question was updated after you started, so this answer doesn’t count."
+msgstr "시작한 뒤에 이 문제가 업데이트되어 이번 답은 반영되지 않아요."
+
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/use-unchecked-reason.ts
+msgctxt "pxTzWR"
+msgid "This question was already checked a few times today, so this answer doesn’t count."
+msgstr "오늘 이미 이 문제를 몇 번 확인해서, 이번 답은 점수에 반영되지 않아요."
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "RDZVQL"
+msgid "Check"
+msgstr "확인"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "xmF49T"
+msgid "Correct!"
+msgstr "정답이에요!"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "--l7ni"
+msgid "Not quite"
+msgstr "정답은 아니에요"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -2604,6 +2624,11 @@ msgctxt "IeBejt"
 msgid "Table"
 msgstr "표"
 
+#: src/lesson/steps/hear-yourself.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "다시 소리 내어 말하기"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -2620,18 +2645,6 @@ msgstr "{language}로 써 주세요"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "답을 써 주세요"
-
-#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "3FmuTv"
-msgid "Allow the microphone in your browser settings, then press Record."
-msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 누르세요."
-
-#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "VgCgdp"
-msgid "We can’t use your microphone. Check it, then press Record."
-msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
@@ -2653,6 +2666,18 @@ msgstr "문장 보기"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, other {이 레슨에서 기억할 핵심 #가지}}"
+
+#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 누르세요."
+
+#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

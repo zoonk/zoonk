@@ -1,6 +1,7 @@
 package com.zoonk.android.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -89,6 +90,7 @@ fun TitledSheet(
     beside: (@Composable () -> Unit)? = null,
     /** What else there is to do with what's open, at the sheet's end. */
     menu: (@Composable () -> Unit)? = null,
+    scroll: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -116,12 +118,14 @@ fun TitledSheet(
             Column(
                 Modifier
                     .weight(1f, fill = false)
-                    .fadingVerticalScroll(rememberScrollState())
+                    .fadingVerticalScroll(scroll)
                     .padding(start = SHEET_MARGIN, end = SHEET_MARGIN, top = 12.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(24.dp),
                 content = content,
             )
-            footer?.let { Column(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN)) { it() } }
+            footer?.let {
+                Column(Modifier.fillMaxWidth().padding(horizontal = SHEET_MARGIN), Arrangement.spacedBy(12.dp)) { it() }
+            }
         }
     }
 }

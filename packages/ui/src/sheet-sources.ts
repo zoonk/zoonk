@@ -203,7 +203,7 @@ function findImportantClasses(files: Iterable<string>) {
   const classes = new Set<string>();
 
   for (const file of files) {
-    const text = readFileSync(file, "utf8");
+    const text = readText(file);
 
     for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
       if (isBalanced(word)) {
@@ -381,5 +381,18 @@ export function createSiteSheet({ app, at }: { app: string; at: string }) {
     });
 
     return { ...found, full, sheet };
+  };
+}
+
+/**
+ * For an app with a public site: what its signed-in pages draw with, from the folders in `packages`, and
+ * `public-site.css`, which a public page blocks on and which has only the classes those pages can draw.
+ */
+export function createAppSheets({ app, packages }: { app: string; packages: readonly string[] }) {
+  const writePublicSources = createSiteSheet({ app, at: "app/public-site" });
+
+  return ({ everything = false }: { everything?: boolean } = {}) => {
+    writeKitSources({ app, everything, packages });
+    return writePublicSources({ everything });
   };
 }

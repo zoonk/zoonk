@@ -172,7 +172,7 @@ export function CorrectSheet({
       busy={pending}
       disabled={Object.keys(changes).length === 0 || why.trim() === "" || isAhead}
       done={t({
-        description: "A button. Saves a corrected training record beside the wrong one.",
+        description: "[button] A button. Saves a corrected training record beside the wrong one.",
         message: "Correct it",
       })}
       onClose={onClose}

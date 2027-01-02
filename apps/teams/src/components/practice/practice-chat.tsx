@@ -79,7 +79,7 @@ export function PracticeChat({
         isOver ? (
           <TaskMainButton busy={isEnding} onClick={onEnd}>
             {t({
-              description: "A button. Opens how a practice went, once it ended.",
+              description: "[own-test] A button. Opens how a practice went, once it ended.",
               message: "See how it went",
             })}
           </TaskMainButton>

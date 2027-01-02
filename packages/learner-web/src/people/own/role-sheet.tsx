@@ -84,7 +84,7 @@ function KindPicker({
       icon: BriefcaseIcon,
       kind: "work",
       name: t({
-        description: "One of two kinds of thing to add: somewhere they worked.",
+        description: "[somewhere-worked] One of two kinds of thing to add: somewhere they worked.",
         message: "Work",
       }),
     },

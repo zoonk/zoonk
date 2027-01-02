@@ -1,0 +1,171 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "All of %@" : {
+      "comment" : "A message went to every family of one class, such as 7B."
+    },
+    "Didn’t arrive" : {
+      "comment" : "A message to a family reached nobody."
+    },
+    "New" : {
+      "comment" : "A message nobody read yet."
+    },
+    "No messages yet" : {},
+    "Nobody in this family gets messages now. The office can change that." : {},
+    "On its way" : {},
+    "Read" : {
+      "comment" : "[message-read] A family opened a message."
+    },
+    "Send" : {},
+    "Sent" : {
+      "comment" : "[sent-message] A message to a family arrived."
+    },
+    "That didn’t get through. Try again." : {},
+    "That didn’t play. Try again." : {},
+    "That file couldn’t be opened" : {},
+    "The school keeps these messages." : {
+      "comment" : "Under where a family and a teacher write to each other."
+    },
+    "Their voice" : {
+      "comment" : "On a button that plays what a family said aloud."
+    },
+    "Whole school" : {
+      "comment" : "A message went to every family of the school."
+    },
+    "Write to %@" : {},
+    "You:" : {
+      "comment" : "Before the last message of a conversation in a list, when the reader wrote it."
+    },
+    "%@, %@’s aunt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s aunt"
+          }
+        }
+      }
+    },
+    "%@, %@’s father" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s father"
+          }
+        }
+      }
+    },
+    "%@, %@’s grandfather" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s grandfather"
+          }
+        }
+      }
+    },
+    "%@, %@’s grandmother" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s grandmother"
+          }
+        }
+      }
+    },
+    "%@, %@’s guardian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s guardian"
+          }
+        }
+      }
+    },
+    "%@, %@’s mother" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s mother"
+          }
+        }
+      }
+    },
+    "%@, %@’s teacher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s teacher"
+          }
+        }
+      }
+    },
+    "%@, %@’s uncle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@’s uncle"
+          }
+        }
+      }
+    },
+    "%@, about %@" : {
+      "comment" : "Who somebody is, or who a conversation is with: somebody at the school who isn't their teacher, and the student it's about.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, about %2$@"
+          }
+        }
+      }
+    },
+    "%lld earlier" : {
+      "comment" : "[button] Over the last messages of a conversation: shows the ones before them."
+    },
+    "%lld families in %@" : {
+      "comment" : "A message went to the families of some students of one class, such as 7B.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%#@families@ in %2$@"
+          },
+          "substitutions" : {
+            "families" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg family"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg families"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Write" : {
+      "comment" : "On the page of messages: writes to families, and for a family, to somebody at school."
+    }
+  },
+  "version" : "1.0"
+}

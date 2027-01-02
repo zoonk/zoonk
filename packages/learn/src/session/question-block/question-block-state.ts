@@ -17,7 +17,7 @@ export type QuestionBlockPhase =
   | { kind: "finishing" }
   | { kind: "finishReady" }
   | { kind: "finishFailed" }
-  | { kind: "finished"; moment: StudyMomentView };
+  | { kind: "finished"; moment: StudyMomentView | null };
 
 export type QuestionBlockState = {
   /**
@@ -43,7 +43,7 @@ type QuestionBlockAction =
   | { type: "next" }
   | { type: "finish" }
   | { type: "finishFailed" }
-  | { moment: StudyMomentView; type: "finished" }
+  | { moment: StudyMomentView | null; type: "finished" }
   | { blank: boolean; isCorrect: boolean; itemId: string; type: "screenAnswered" }
   | { itemId: string; type: "screenUnplayable" };
 

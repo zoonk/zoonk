@@ -22,8 +22,9 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.catalog.courseLevelName
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.player.steps.StepPart
-import com.zoonk.android.feature.practice.RunFrame
 import com.zoonk.android.feature.practice.RunHeader
+import com.zoonk.android.feature.practice.RunPages
+import com.zoonk.android.feature.practice.learnersRun
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.TaskSegments
@@ -157,19 +158,20 @@ internal fun SittingFrame(
     leaving: SkillTestCallScreen.Leaving? = null,
     clock: @Composable () -> Unit = { SittingClock(deadline, sitting.secondsLeft) },
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean) -> Unit,
-) = RunFrame(
-    title = skillTestName(sitting.target, sitting.title).toString(),
-    question = question,
-    place = sitting.answered.toInt() + sitting.stage.ordinal * STAGE_PLACES,
-    app = app,
-    onClose = leaving?.onLeave ?: onClose,
-    mainAction = mainAction,
-    report =
+) = RunPages(
+    learnersRun(
+        skillTestName(sitting.target, sitting.title).toString(),
+        app,
         FeedbackTarget(
             SCREEN,
             FeedbackSubmissionContext.ContentKind.ITEM.takeIf { question != null },
             question?.itemId?.let(UUID::fromString),
         ),
+    ),
+    question = question,
+    place = sitting.answered.toInt() + sitting.stage.ordinal * STAGE_PLACES,
+    onClose = leaving?.onLeave ?: onClose,
+    mainAction = mainAction,
     progress = { SittingProgress(sitting) },
     actions = actions,
     note = note,

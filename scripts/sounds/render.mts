@@ -9,14 +9,14 @@ const HEADER =
 
 export const SOUND_FOLDERS = [
   { folder: "packages/ui/src/sounds", prefix: "" },
-  { folder: "apps/apple/Zoonk/Resources/Sounds", prefix: "" },
+  { folder: "apps/apple/ZoonkShared/Resources/Sounds", prefix: "" },
   { folder: "apps/android/core/resources/src/main/res/raw", prefix: "sound_" },
 ];
 
-export const SWIFT_FILE = "apps/apple/Zoonk/DesignSystem/Sounds/SoundCue.swift";
+export const SWIFT_FILE = "apps/apple/ZoonkShared/DesignSystem/Sounds/SoundCue.swift";
 
 export const KOTLIN_FILE =
-  "apps/android/core/data/src/main/kotlin/com/zoonk/android/feature/audio/SoundCue.kt";
+  "apps/android/core/runtime/src/main/kotlin/com/zoonk/android/feature/audio/SoundCue.kt";
 
 const NAMES = Object.keys(SOUNDS).filter((name): name is SoundName => name in SOUNDS);
 

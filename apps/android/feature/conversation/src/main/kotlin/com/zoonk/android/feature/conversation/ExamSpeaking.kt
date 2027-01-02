@@ -42,6 +42,7 @@ import com.zoonk.android.ui.format.rangeText
 import com.zoonk.android.ui.richtext.RichTable
 import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.richtext.TableAlign
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.ExamSpeakingFeedbackCriteriaInner
 import com.zoonk.api.models.ExamSpeakingTask

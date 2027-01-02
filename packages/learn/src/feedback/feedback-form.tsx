@@ -64,7 +64,7 @@ function unsentPart({ current, sent }: { current: string; sent: string }): strin
 }
 
 /** Leaving releases the form action, but only delivery can remove the submitted words. */
-function useFeedbackDraft(initial: string) {
+function useFeedbackDraft(initial = "") {
   const [draft, setDraft] = useState(initial);
   const [sending, setSending] = useState(false);
   const hydrated = useIsMounted();
@@ -137,12 +137,15 @@ export function FeedbackForm({
   children,
   context,
   defaultEmail,
+  defaultMessage,
   layout = "page",
   onSent,
 }: {
   children?: React.ReactNode;
   context: FeedbackFormContext;
   defaultEmail?: string | null;
+  /** What they already wrote somewhere else, theirs to finish. */
+  defaultMessage?: string;
   layout?: FeedbackFormLayout;
   onSent?: () => void;
 }) {
@@ -161,7 +164,7 @@ export function FeedbackForm({
   const reportWords = useReportWords();
 
   const { draft, empty, sending, setDraft, track } = useFeedbackDraft(
-    context.reportType ? reportWords[context.reportType] : "",
+    context.reportType ? reportWords[context.reportType] : defaultMessage,
   );
   // The required field guards empty sends before hydration, while React queues a filled submit.
   const sendDisabled = viewerEmail === undefined || empty;

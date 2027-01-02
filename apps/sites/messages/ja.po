@@ -946,7 +946,7 @@ msgstr "{count, plural, =0 {新規#レッスン} other {新規#レッスン}}"
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "gVzoS7"
 msgid "since {date}"
-msgstr "{date}以降"
+msgstr "{date}から"
 
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "pkoD_j"
@@ -1161,6 +1161,7 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "下に移動する"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1295,6 +1296,7 @@ msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "チーム限定"
 
+#. [audience] Who a company's course is for.
 #: src/components/dashboard/courses/course-box-menus.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1502,9 +1504,9 @@ msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "まだ準備できていません"
 
-#. Read by screen readers: a lesson of a course that can be published.
+#. [lesson] Read by screen readers: a lesson of a course that can be published.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "IZFEUg"
+msgctxt "lessonReady"
 msgid "Ready"
 msgstr "公開できます"
 
@@ -1941,7 +1943,7 @@ msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "勤務形態"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Whether a job is full time or part time.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -1996,6 +1998,7 @@ msgctxt "txQ74s"
 msgid "Add a web address, such as example.com/careers."
 msgstr "応募先のウェブアドレスを追加してください（例：example.com/careers）。"
 
+#. [button] For screen readers: takes something off a list.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
@@ -2489,8 +2492,9 @@ msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
 msgstr "最初から最後まで、ひとつの操作を録画します。3分以内。"
 
+#. [screen] Ends a recording of the screen.
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
-msgctxt "sCBCDq"
+msgctxt "stopScreenRecording"
 msgid "Stop recording"
 msgstr "録画を停止"
 
@@ -3233,6 +3237,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "{name}さんを変更"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -3298,6 +3303,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title}はすでに資料に追加されています。"
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
@@ -3829,9 +3835,9 @@ msgctxt "oRZOiO"
 msgid "Typewriter"
 msgstr "等幅"
 
-#. Sends the files of a typeface the company has, for its page.
+#. [typeface] Sends the files of a typeface the company has, for its page.
 #: src/components/dashboard/your-page/face-field.tsx
-msgctxt "3fmIfj"
+msgctxt "addTypeface"
 msgid "Add your own"
 msgstr "自分のフォントを追加"
 

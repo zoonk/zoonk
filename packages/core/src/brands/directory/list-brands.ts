@@ -1,7 +1,7 @@
 import "server-only";
 import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { normalizeString } from "@zoonk/utils/string";
+import { normalizeForSearch } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
 import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG } from "../../cache/tags";
 import { getMarkColor } from "../logo/mark-color";
@@ -138,7 +138,7 @@ export async function readBrandsOf({
 
 export async function searchBrands({ language, query }: { language: string; query?: string }) {
   const brands = await listPublicBrands({ language });
-  const words = normalizeString(query ?? "");
+  const words = normalizeForSearch(query ?? "");
 
   return words ? brands.filter((brand) => getBrandWords(brand).includes(words)) : brands;
 }
@@ -155,14 +155,14 @@ export async function searchBrandsAndProducts({
   limit: number;
   query: string;
 }): Promise<{ brands: BrandSummary[]; products: FoundProduct[] }> {
-  const words = normalizeString(query);
+  const words = normalizeForSearch(query);
 
   if (!words) {
     return { brands: [], products: [] };
   }
 
   const listed = await listPublicBrands({ language });
-  const isFound = ({ name }: { name: string }) => normalizeString(name).includes(words);
+  const isFound = ({ name }: { name: string }) => normalizeForSearch(name).includes(words);
 
   return {
     brands: listed

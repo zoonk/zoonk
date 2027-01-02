@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.placementtest.TestStop
@@ -113,16 +114,16 @@ internal fun ChoiceQuestionsRun(
         }
     val stopping = stop?.takeIf { answered in 1 until total }
 
+    val report = question?.let { FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(it.itemId)) }
+
     TestWaysOut(stopping, waysOut, leave = onClose)
 
-    RunFrame(
-        title = title,
+    RunPages(
+        learnersRun(title, app, report),
         question = question,
         place = shown,
-        app = app,
         onClose = { if (stopping != null) waysOut.value = true else onClose() },
         mainAction = next,
-        report = question?.let { FeedbackTarget(screen, FeedbackSubmissionContext.ContentKind.ITEM, UUID.fromString(it.itemId)) },
         progress = { if (total > 0) RunMeter(answered, total, answeredSegments(answered, total)) },
         actions =
             if (question == null) {
@@ -162,11 +163,11 @@ internal fun ChoiceQuestionsRun(
             },
         aside = aside,
     ) { part, inlineSet, _ ->
-        if (question == null) return@RunFrame
+        if (question == null) return@RunPages
         key(shown) {
             if (part.showsScreen) {
                 hint(question)?.let { Eyebrow(it) }
-                RunMaterial(question, app, inlineSet)
+                RunMaterial(question, app.speech, inlineSet)
             }
             QuestionAnswer(
                 question = question,
@@ -188,12 +189,12 @@ internal fun ChoiceQuestionsRun(
 @Composable
 internal fun RunMaterial(
     question: Question,
-    app: AppContainer,
+    speech: SpeechPlayer,
     inlineSet: Boolean,
 ) {
     question.set?.let { set ->
         if (set.listening != null) {
-            ListeningSet(set, app, playsFor = question.itemId)
+            ListeningSet(set, speech, playsFor = question.itemId)
         } else if (inlineSet) {
             ItemSetText(set)
         }

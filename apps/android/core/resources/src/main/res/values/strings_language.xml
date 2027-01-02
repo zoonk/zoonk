@@ -14,7 +14,7 @@
     <string name="language_unit_reference">For reference</string>
     <string name="language_unit_grammar_tips">Grammar tips</string>
     <string name="language_unit_words">Words in this unit</string>
-    <!-- A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more". -->
+    <!-- [words] A few of the unit's words, then how many more it teaches: "hola · gracias · adiós and 12 more". -->
     <string name="language_unit_words_more">%1$s and %2$s more</string>
     <string name="language_unit_summary">Unit summary</string>
     <!-- TalkBack's name for the pane beside the unit's lessons. -->

@@ -5,6 +5,7 @@ import {
   type Occurrence,
   PACKAGES,
   addressOf,
+  alikeIn,
   groupsOf,
   hasTranslation,
   isWeb,
@@ -62,10 +63,12 @@ function distinctWordings({
 function wordingProblems(group: Group): Problem[] {
   const locales = group.occurrences[0]?.catalog.locales ?? [];
 
-  return locales.flatMap((locale): Problem[] => {
-    const wordings = distinctWordings({ locale, occurrences: group.occurrences });
-    return wordings.length > 1 ? [{ group, kind: "wordings", locale, wordings }] : [];
-  });
+  return locales.flatMap((locale) =>
+    alikeIn(group.occurrences, locale).flatMap((occurrences): Problem[] => {
+      const wordings = distinctWordings({ locale, occurrences });
+      return wordings.length > 1 ? [{ group, kind: "wordings", locale, wordings }] : [];
+    }),
+  );
 }
 
 /** Once one copy of an English names its sense, every copy has to, or a new one would join a sense by accident. */

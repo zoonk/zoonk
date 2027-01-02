@@ -177,6 +177,7 @@ export function toOutlineParams({
     otherLevelChapters: plan.otherChapterTitles,
     practitioner: plan.audience === "practitioner",
     product: plan.product,
+    readerStage: scope.readerStage,
     // A course from the learner's material is sized to what fits before their test.
     requiredSkills: plan.skills.map(({ area, description, key, lessons, name }) => ({
       area: forExam ? area : null,

@@ -90,10 +90,11 @@ function getIsoRangeOptions({
   end: string;
   start: string;
   today: string;
-  year?: "always";
+  year?: "always" | "never";
 }): IsoDateOptions {
   const withYear =
-    year === "always" || [start, end].some((isoDate) => isInAnotherYear({ isoDate, today }));
+    year !== "never" &&
+    (year === "always" || [start, end].some((isoDate) => isInAnotherYear({ isoDate, today })));
 
   return { ...ROLE_OPTIONS.row, timeZone: "UTC", ...(withYear && { year: "numeric" as const }) };
 }
@@ -127,6 +128,33 @@ export function formatIsoDate({
   return getDateFormatter(locale, getIsoDateOptions(date)).format(isoDateToUtc(date.isoDate));
 }
 
+/** Node and browsers disagree on the space around a range's dash or before PM, and React won't hydrate over it. */
+const THIN_SPACES = /[\u2009\u202F]/gu;
+
+/**
+ * A timetable's hour ("13:30") as the language writes it. From 7:00 to 18:59 no two hours look alike, so
+ * AM and PM go; an evening class keeps them, and so do all the hours of a column that has one (`isWhole`).
+ */
+export function formatClockTime({
+  isWhole = false,
+  locale,
+  time,
+}: {
+  isWhole?: boolean;
+  locale: string;
+  time: string;
+}): string {
+  const isPlain = !isWhole && time >= "07:00" && time < "19:00";
+
+  return getDateFormatter(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
+    .formatToParts(new Date(`1970-01-01T${time}:00Z`))
+    .filter(({ type }) => type !== "dayPeriod" || !isPlain)
+    .map(({ value }) => value)
+    .join("")
+    .replaceAll(THIN_SPACES, " ")
+    .trim();
+}
+
 export function formatIsoDateRange({
   locale,
   ...range
@@ -135,12 +163,20 @@ export function formatIsoDateRange({
   locale: string;
   start: string;
   today: string;
-  year?: "always";
+  year?: "always" | "never";
 }): string {
-  return getDateFormatter(locale, getIsoRangeOptions(range)).formatRange(
-    isoDateToUtc(range.start),
-    isoDateToUtc(range.end),
-  );
+  const formatter = getDateFormatter(locale, getIsoRangeOptions(range));
+
+  // Asked for a range across New Year's, `formatRange` adds the years whatever its options say.
+  if (range.year === "never" && isInAnotherYear({ isoDate: range.end, today: range.start })) {
+    return [range.start, range.end]
+      .map((day) => formatter.format(isoDateToUtc(day)))
+      .join("\u00A0– ");
+  }
+
+  return formatter
+    .formatRange(isoDateToUtc(range.start), isoDateToUtc(range.end))
+    .replaceAll(THIN_SPACES, " ");
 }
 
 /** The same date in its parts, for a screen that sets one of them apart (a big month, a small year). */
@@ -180,4 +216,9 @@ export function formatTimeOfDay({ locale, time }: { locale: string; time: string
   return getDateFormatter(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
     new Date(`1970-01-01T${time}:00.000Z`),
   );
+}
+
+/** "today" for 0 and "tomorrow" for 1, as the language says them in the middle of a line. */
+export function formatNearDay({ days, locale }: { days: number; locale: string }): string {
+  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(days, "day");
 }

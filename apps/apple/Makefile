@@ -1,7 +1,8 @@
 PROJECT := Zoonk.xcodeproj
+# `APP_SCHEME=ZoonkSchool` on `make build`, `simulator-app` or `ui-test` is the schools' app, which compiles ZoonkShared too.
 APP_SCHEME := Zoonk
 UNIT_TEST_SCHEME := ZoonkUnitTests
-SWIFT_SOURCES := Zoonk ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests
+SWIFT_SOURCES := Zoonk ZoonkSchool ZoonkShared ZoonkAPI/Package.swift ZoonkAPI/Plugins ZoonkAPI/Sources ZoonkSchoolsAPI/Package.swift ZoonkSchoolsAPI/Sources ZoonkAPIGenerator/Package.swift ZoonkAPIGenerator/Sources ZoonkCore/Package.swift ZoonkCore/Sources ZoonkCore/Tests ZoonkTests ZoonkUITests ZoonkSchoolUITests
 CONFIGURATION ?= Debug
 XCODEBUILD_ARGUMENTS ?=
 # The WebRTC package is a binary download; with the default Keychain credential lookup, xcodebuild
@@ -42,7 +43,7 @@ build-ios: api-client
 
 # The app `pnpm iphone` opens, built for a simulator you install it on yourself. Prints where it is.
 simulator-app:
-	@node scripts/simulator-build.mts
+	@APP_SCHEME="$(APP_SCHEME)" node scripts/simulator-build.mts
 
 # Installs the iOS `make test` runs on.
 oldest-ios:
@@ -80,8 +81,11 @@ test: SCHEME := $(APP_SCHEME)
 test: ONLY_TESTING ?= $(IPHONE_SUITE)
 test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
-ui-test: ONLY_TESTING ?= ZoonkUITests
+ui-test: ONLY_TESTING ?= $(APP_SCHEME)UITests
 ui-test: ON_IOS := --newest
+# Xcode signs Zoonk on its own. Zoonk School's test reads back from the Keychain who was signed in, which an app needs
+# a signature for, on a Mac without our team too.
+ui-test: SIMULATOR_SIGNING = $(if $(filter ZoonkSchool,$(APP_SCHEME)),CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
 # `pnpm iphone` opens the app these test, so locally both build it into one folder with the same settings: one that
 # differs, such as the signature or warnings as errors, makes each command compile the app again and store it twice.
 # The test targets always fail on a warning, and so does the app in `make check` and CI. The app needs no debug-symbol
@@ -92,7 +96,7 @@ simulator-app test ui-test: ZOONK_WARNINGS_AS_ERRORS :=
 test ui-test: WARNINGS_AS_ERRORS :=
 endif
 test ui-test: api-client
-	node scripts/with-simulator.mts $(ON_IOS) $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO $(ONLY_THESE) test
+	node scripts/with-simulator.mts $(ON_IOS) $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" $(SIMULATOR_SIGNING) DEBUG_INFORMATION_FORMAT=dwarf $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO $(ONLY_THESE) test
 
 # Each name in ONLY_TESTING, which a space separates.
 ONLY_THESE = $(foreach name,$(ONLY_TESTING),-only-testing:"$(name)")
@@ -146,10 +150,11 @@ format-check:
 	$(SWIFT_FORMAT) lint --recursive --parallel --strict $(SWIFT_SOURCES)
 
 strings-check:
-	node scripts/check-strings.mts
+	node scripts/check-strings.mts --app $(APP_SCHEME)
 
 formatting-check:
-	node scripts/check-swift-filenames.mts $(SWIFT_SOURCES)
+	node scripts/check-swift-filenames.mts $(filter-out ZoonkSchool%,$(SWIFT_SOURCES))
+	node scripts/check-swift-filenames.mts $(filter-out Zoonk ZoonkTests ZoonkUITests,$(SWIFT_SOURCES))
 	node scripts/check-formatting.mts
 
 check: format-check formatting-check test-core test-mac

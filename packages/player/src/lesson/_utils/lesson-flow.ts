@@ -1,5 +1,6 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { omitKeys } from "@zoonk/utils/records";
+import { isHeardStep } from "../heard/heard-step";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getFirstTaps, isDrawnDone } from "./drawn-steps";
@@ -298,8 +299,8 @@ export function resolveCheck(
     return offerSelfCorrection({ isFirst, result, state: { ...state, misses }, stepId });
   }
 
-  // Tiles put right in place were still missed.
-  const wasMissed = isMiss || state.selfCorrected.includes(stepId);
+  // Tiles put right in place were still missed. A child who only hears the question is done once it's right.
+  const wasMissed = isMiss || (state.selfCorrected.includes(stepId) && !isHeardStep(step));
 
   const willRetry =
     wasMissed &&

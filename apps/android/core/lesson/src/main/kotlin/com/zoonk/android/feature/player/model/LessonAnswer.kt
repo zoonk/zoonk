@@ -17,6 +17,7 @@ import com.zoonk.api.models.LessonStepAnswerMultipleChoice
 import com.zoonk.api.models.LessonStepAnswerOutput
 import com.zoonk.api.models.LessonStepAnswerReading
 import com.zoonk.api.models.LessonStepAnswerReply
+import com.zoonk.api.models.LessonStepAnswerSaid
 import com.zoonk.api.models.LessonStepAnswerSpokenAnswer
 import com.zoonk.api.models.LessonStepAnswerTranslation
 import com.zoonk.api.models.LessonStepAnswerTypedAnswer
@@ -58,6 +59,10 @@ sealed interface LessonAnswer {
     data class Spoken(
         val text: String,
     ) : LessonAnswer
+
+    /** A spoken screen's line said aloud with nobody listening: done, and neither right nor wrong. */
+    @Serializable
+    data object Said : LessonAnswer
 
     @Serializable
     data class Activity(
@@ -131,6 +136,10 @@ fun LessonAnswer.toApi(): LessonStepAnswer? =
             LessonStepAnswer.LessonStepAnswerSpokenAnswerValue(
                 LessonStepAnswerSpokenAnswer(LessonStepAnswerSpokenAnswer.Kind.SPOKEN_ANSWER, text.trim()),
             )
+        }
+
+        LessonAnswer.Said -> {
+            LessonStepAnswer.LessonStepAnswerSaidValue(LessonStepAnswerSaid(LessonStepAnswerSaid.Kind.SAID))
         }
 
         is LessonAnswer.Activity -> {
@@ -208,6 +217,10 @@ fun LessonStepAnswer.toLessonAnswer(): LessonAnswer =
             LessonAnswer.Spoken(value.text)
         }
 
+        is LessonStepAnswer.LessonStepAnswerSaidValue -> {
+            LessonAnswer.Said
+        }
+
         is LessonStepAnswer.LessonStepAnswerActivityValue -> {
             LessonAnswer.Activity(value.answer)
         }
@@ -263,7 +276,8 @@ data class SpokenHeard(
  * A screen's verdict. [checked] is false for a typed answer or a reply the server didn't grade (shown
  * with the sample answer and no marks, not as wrong); [attemptId] ties a verdict given on the device to the server's word
  * on it, which adds [savedMistake] later. [disputeId] is set on a wrong spoken take that hasn't counted
- * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way.
+ * yet, which the learner can say they said right; once they did, it is [disputed] and counts neither way. At a school an
+ * unchecked answer may be one the teacher reads next ([waitsForTeacher]).
  */
 @Immutable
 data class StepResult(
@@ -283,6 +297,7 @@ data class StepResult(
     val heard: SpokenHeard? = null,
     val disputeId: String? = null,
     val disputed: Boolean = false,
+    val waitsForTeacher: Boolean = false,
 ) {
     companion object {
         const val BAR_ANSWER_LENGTH = 120
@@ -303,6 +318,7 @@ fun LessonStepCheckResult.toStepResult(answerText: String?): StepResult =
         savedMistake = savedMistake,
         score = score,
         spelling = spelling,
+        waitsForTeacher = waitsForTeacher == true,
     )
 
 /**
@@ -322,6 +338,7 @@ fun LessonRunAnswerResult.toStepResult(isRecording: Boolean): StepResult =
         savedMistake = savedMistake,
         score = score,
         spelling = spelling,
+        waitsForTeacher = waitsForTeacher,
     ).toStepResult(answerText)
         .copy(
             heard = answerText?.takeIf { isRecording }?.let { SpokenHeard(it, words = emptyList(), wordsToPractice = emptyList()) },

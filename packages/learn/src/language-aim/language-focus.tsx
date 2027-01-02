@@ -1,6 +1,7 @@
 "use client";
 
 import { LANGUAGE_FOCUSES, type LanguageFocus } from "@zoonk/utils/language-focus";
+import { ChoiceChevron } from "../_components/choice-chevron";
 import { ChoicePicker } from "../_components/choice-picker";
 import { SettingChoiceList } from "../onboarding/choice-list";
 import { useLanguageFocusWords } from "./language-focus-words";
@@ -62,7 +63,7 @@ export function LanguageFocusPicker({
         />
       )}
       current={value}
-      label={label}
+      trigger={<ChoiceChevron label={label} />}
       onPick={onPick}
       title={words.title}
     />

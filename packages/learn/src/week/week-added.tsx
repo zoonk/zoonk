@@ -179,7 +179,17 @@ function AddedRows({ collectionHref, recap }: { collectionHref: string; recap: W
           chevronSpace={chevronSpace}
           key={stage}
           label={stageName(stage)}
-          mark={<StatusMark label={t("Done")} status="done" />}
+          mark={
+            <StatusMark
+              label={t({
+                description:
+                  "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                id: "studyItemDone",
+                message: "Done",
+              })}
+              status="done"
+            />
+          }
         />
       ))}
       {counts.map(

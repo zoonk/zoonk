@@ -14,11 +14,14 @@ export async function expectVisitCounted({
   browser,
   country,
   isCounted,
+  next = "/terms",
 }: {
   baseURL: string | undefined;
   browser: Browser;
   country: string;
   isCounted: boolean;
+  /** Another public page of the site. */
+  next?: string;
 }): Promise<void> {
   const context = await browser.newContext({
     baseURL,
@@ -48,7 +51,7 @@ export async function expectVisitCounted({
     await expect.poll(() => counts.length).toBeGreaterThan(0);
   } else {
     // The script would have been asked for by the time the next page is open.
-    await page.goto("/terms");
+    await page.goto(next);
     await page.mouse.move(START, START);
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

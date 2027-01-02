@@ -183,8 +183,7 @@ export async function getFeatureGroupNames(): Promise<Record<FeatureGroupId, str
       message: "Learn",
     }),
     plan: t({
-      description:
-        "A group of features in the menu: what builds and keeps your study plan. A verb.",
+      description: "[verb] A group of features in the menu: what builds and keeps your study plan.",
       message: "Plan",
     }),
     practice: t({

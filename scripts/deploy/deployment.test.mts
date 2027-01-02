@@ -305,6 +305,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-people-project/aliases": "zoonk-people-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-schools-project/aliases": "zoonk-schools-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-teams-project/aliases": "zoonk-teams-pr-42-zoonk.vercel.app",
     });
@@ -466,7 +467,7 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin, brands, sites, people] = PROJECTS.map(
+    const [api, main, admin, brands, sites, schools, people] = PROJECTS.map(
       (project) => submissions.get(project.id)?.body.env,
     );
 
@@ -479,6 +480,7 @@ describe("preview course cache access", () => {
 
     expect(sites).toMatchObject({
       NEXT_PUBLIC_APP_DOMAIN: "",
+      SCHOOLS_APP_URL: "https://zoonk-schools-pr-42-zoonk.vercel.app",
       SITES_APP_URL: "https://zoonk-sites-pr-42-zoonk.vercel.app",
       TEAMS_APP_URL: "https://zoonk-teams-pr-42-zoonk.vercel.app",
     });
@@ -504,7 +506,7 @@ describe("preview course cache access", () => {
       })
       .parse(sites);
 
-    for (const env of [api, main, admin, sites]) {
+    for (const env of [api, main, admin, sites, schools]) {
       expect(env).toMatchObject(signedIn);
     }
 

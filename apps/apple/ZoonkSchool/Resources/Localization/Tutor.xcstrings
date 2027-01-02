@@ -1,0 +1,23 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Ask %@" : {
+      "comment" : "[buddy] Opens the chat with the learner's buddy"
+    },
+    "Ask %@. %@ can explain this another way." : {
+      "comment" : "Accessible name of the button that opens the learner's buddy, once they look stuck on a lesson screen. The argument is the buddy's name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ask %1$@. %2$@ can explain this another way."
+          }
+        }
+      }
+    },
+    "%@ can explain this another way." : {
+      "comment" : "VoiceOver hears this once the buddy offers help to a learner who looks stuck. The argument is the buddy's name."
+    }
+  },
+  "version" : "1.0"
+}

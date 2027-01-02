@@ -1,7 +1,9 @@
 @import "../../../../../../apps/main/src/app/utilities.css";
 @import "@zoonk/ui/styles/posters.css";
 @import "@zoonk/ui/styles/site-frame.css";
+@import "@zoonk/print/print.css" layer(components);
 @import "../../../../../../apps/teams/src/app/teams.css";
 @source "../../";
+@source "../../../../../../apps/schools/src/components";
 @source "../../../../../../apps/teams/src/components";
 @source "../../../../../../packages/editor/src";

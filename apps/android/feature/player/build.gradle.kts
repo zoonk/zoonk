@@ -22,16 +22,10 @@ dependencies {
     testImplementation(testFixtures(project(":core:lesson")))
 }
 
-// Every kind of instrument's set, as the API sends it.
+// Every kind of instrument's set, as the API sends it, which the shared player's test fixtures read.
 val playSets =
     isolated.rootProject.projectDirectory
         .file("../../packages/core/fixtures/play-sets.json")
-        .asFile
-
-// The lessons the web's reducer tests play, which LessonScenarioTest replays.
-val lessonScenarios =
-    isolated.rootProject.projectDirectory
-        .file("../../packages/player/src/lesson/lesson-scenarios-native-fixtures.json")
         .asFile
 
 // Two drawn lessons, as the API sends them.
@@ -42,6 +36,5 @@ val drawnLessons =
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.drawnLessons", drawnLessons)
-    fixturePath("zoonk.lessonScenarios", lessonScenarios)
     fixturePath("zoonk.playSets", playSets)
 }

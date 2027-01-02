@@ -167,7 +167,7 @@
     <string name="people_picture_refused">That picture can’t go on a public page. Try another one.</string>
     <!-- When a file somebody chose as a picture isn't one we can open. -->
     <string name="people_picture_unreadable">We couldn’t open that file. Use a JPEG, PNG or WebP picture.</string>
-    <!-- One of two kinds of thing to add: somewhere they worked. -->
+    <!-- [somewhere-worked] One of two kinds of thing to add: somewhere they worked. -->
     <string name="people_kind_work">Work</string>
     <!-- One of two kinds of thing to add: somewhere they studied. -->
     <string name="people_kind_school">School</string>

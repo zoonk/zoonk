@@ -8,7 +8,7 @@ import type * as Ai from "ai";
 
 vi.mock("./generate-items.prompt.md", () => ({
   default:
-    "# Goal{{#practice}}{{/practice}}{{#mock}}\n# Mock{{#wrongPenalty}}, costly{{/wrongPenalty}}{{#usedSituations}}, new{{/usedSituations}}{{/mock}}",
+    "# Goal{{#practice}}{{/practice}}{{#stage}}\n{{STAGE_READER}}{{/stage}}{{#mock}}\n# Mock{{#wrongPenalty}}, costly{{/wrongPenalty}}{{#usedSituations}}, new{{/usedSituations}}{{/mock}}",
 }));
 
 vi.mock("./item-rules", () => ({
@@ -58,6 +58,28 @@ describe(generateItems, () => {
       unreadLaws: false,
       usedSituations: false,
     });
+  });
+
+  it("writes a school's questions for the age of its students, with nothing to see beside them", async () => {
+    await generateItems({
+      country: "BR",
+      format: "multipleChoice",
+      language: "pt",
+      level: "beginner",
+      skill,
+      stage: "children",
+      textOnly: true,
+    });
+
+    const [[sent] = []] = vi.mocked(generateText).mock.calls;
+
+    expect(sent?.instructions).not.toContain("{{STAGE_READER}}");
+    expect(sent?.prompt).toContain("OPTION_COUNT: 3");
+
+    expect(withItemRules).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ pictures: false }),
+    );
   });
 
   it("sets a field's multiple-choice questions in it, with the field rule and the option count", async () => {

@@ -23,6 +23,7 @@ const EVERYTHING = [
   "VERCEL_ORG_ID",
   "VERCEL_PROJECT_ID_PEOPLE",
   "VERCEL_PROJECT_ID_SITES",
+  "VERCEL_PROJECT_ID_SCHOOLS",
 ];
 
 /** Half of the settings are the project's own and half the team's, on a second page. */

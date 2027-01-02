@@ -6,7 +6,7 @@ import {
   DATABASE_TEST_POLL,
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
-  getTestRunEnvironment,
+  getAppRunEnvironment,
 } from "../../packages/db/src/test-environment.ts";
 import { balancedSequencer } from "../../packages/testing/src/balanced-sequencer.ts";
 import { longFileReporter } from "../../packages/testing/src/long-file-reporter.ts";
@@ -68,13 +68,17 @@ export default defineConfig({
   test: {
     env: {
       AI_GATEWAY_API_KEY: "",
-      ...getTestRunEnvironment(),
+      // Every deployment has one, and a test that runs as one would miss it.
+      BETTER_AUTH_SECRET: "a-login-secret-only-tests-have",
+      ...getAppRunEnvironment(),
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },
     environment: "node",
     // Real Workflow execution runs in its own config (`vitest.workflow.config.mts`).
     exclude: ["**/node_modules/**", "**/e2e/**", "**/*.integration.test.ts"],
     expect: { poll: DATABASE_TEST_POLL },
+    // A hook writes a test's rows, so it takes as long as one.
+    hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
       {

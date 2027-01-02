@@ -1,7 +1,6 @@
 import { passkey } from "@better-auth/passkey";
 import { db, tables } from "@zoonk/db";
 import { getDevelopmentTrustedOrigins } from "@zoonk/utils/origin";
-import { getIP } from "better-auth/api";
 import {
   admin as adminPlugin,
   bearer,
@@ -30,7 +29,7 @@ import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin } from "./plugins/failure-reports";
 import { freshLoginPlugin } from "./plugins/fresh-login";
-import { guestPlugin } from "./plugins/guest";
+import { guestPlugin, keepNewSessionPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
 import { passkeyAttemptPlugin } from "./plugins/passkey-attempt";
@@ -39,9 +38,11 @@ import { pastUsernamesPlugin } from "./plugins/past-usernames";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
-import { nameProviderAccount } from "./provider-username";
+import { nameNewAccount } from "./provider-username";
 import { appleProvider } from "./providers/apple";
 import { googleProvider } from "./providers/google";
+import { microsoftProvider } from "./providers/microsoft";
+import { getRequestIp } from "./request-ip";
 import { sessionOptions } from "./session-options";
 import { reviewIdentifierStorage, setUpStoreReviewLogin } from "./store-review";
 import { markStoreRobotAfterAuthCreate } from "./store-robot";
@@ -60,16 +61,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
             .values({
               createdAt: session.createdAt,
               id: session.id,
-              ipAddress: context?.headers
-                ? (getIP(context.headers, {
-                    advanced: {
-                      ipAddress: {
-                        ...context.context.options.advanced?.ipAddress,
-                        ipv6Subnet: 128,
-                      },
-                    },
-                  }) ?? session.ipAddress)
-                : session.ipAddress,
+              ipAddress: (context?.headers && getRequestIp(context.headers)) ?? session.ipAddress,
               userId: session.userId,
             });
 
@@ -88,7 +80,7 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
         before: async (user, context) => {
           rejectInvalidName(user.name);
           await assertSignUpEmailAllowed(user.email);
-          return nameProviderAccount(user, context);
+          return nameNewAccount(user, context);
         },
       },
       update: {
@@ -185,6 +177,7 @@ export const fullPlugins = [
   stripePlugin(),
   trustedOriginPlugin(),
   guestPlugin(),
+  keepNewSessionPlugin(),
   accessGuardsPlugin(),
   // The session hint pairs with the session cookie every earlier hook may have written, and
   // the Next.js cookies (always last) hand both to Next.js.
@@ -192,4 +185,4 @@ export const fullPlugins = [
   nextCookiesPlugin(),
 ] as const;
 
-export const socialProviders = { ...appleProvider, ...googleProvider };
+export const socialProviders = { ...appleProvider, ...googleProvider, ...microsoftProvider };

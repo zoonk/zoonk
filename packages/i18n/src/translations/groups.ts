@@ -1,3 +1,4 @@
+import { readCatalogName } from "../native/native-apps.ts";
 import { type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** The web's packages that hold translations, in the order a recommended fix prefers. */
@@ -10,6 +11,7 @@ export const WEB_PACKAGES = [
   "editor",
   "player",
   "sites",
+  "schools",
   "people",
   "teams",
   "api",
@@ -121,6 +123,32 @@ export function groupsOf<CatalogType extends Catalog>(catalogs: CatalogType[]) {
     occurrences: members,
     sense: members[0] ? senseOf(members[0]) : "",
   }));
+}
+
+/** Where “you” is another word for an adult one isn't close to. A school's app says that one, and Zoonk's own never does. */
+const FORMAL_AT_SCHOOL = new Set(["de", "fr", "tr"]);
+
+function isSchools({ catalog: { name, packageName } }: Occurrence) {
+  const isNative = packageName === "android" || packageName === "apple";
+  return packageName === "schools" || (isNative && readCatalogName(name).app === "schools");
+}
+
+/**
+ * The copies of one string that owe each other the same words in this language. What only a school's app and a
+ * company's say is about a class in one and colleagues in the other: “Away” is a student who missed it, or somebody on
+ * vacation.
+ */
+export function alikeIn<CatalogType extends Catalog>(
+  occurrences: Occurrence<CatalogType>[],
+  locale: string,
+): Occurrence<CatalogType>[][] {
+  const isOnlyTheirs = occurrences.every(
+    (occurrence) => isSchools(occurrence) || occurrence.catalog.packageName === "teams",
+  );
+
+  return FORMAL_AT_SCHOOL.has(locale) || isOnlyTheirs
+    ? [...Map.groupBy(occurrences, (occurrence) => isSchools(occurrence)).values()]
+    : [occurrences];
 }
 
 export function hasTranslation(occurrence: Occurrence, locale: string) {

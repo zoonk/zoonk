@@ -1,9 +1,11 @@
 import "server-only";
+import { normalizeString } from "@zoonk/utils/string";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatChapterLessons } from "../_utils/chapter-lessons";
 import { type HouseWords, formatHouseWords } from "../_utils/house-words";
+import { type LessonCurriculum, formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { formatLessonExams } from "../_utils/lesson-exams";
 import { formatLessonLens } from "../_utils/lesson-lens";
@@ -11,6 +13,7 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatReadersKnow } from "../_utils/readers-know";
 import { runObjectTask } from "../_utils/run-object-task";
+import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { getVerbForm } from "../_utils/verb-form";
 import computerRules from "../lesson-spec/learner-computer.prompt.md";
 import {
@@ -106,6 +109,8 @@ export type LessonBriefParams = Pick<
 > &
   LessonKindParams & {
     analytics?: AiGenerationContext;
+    /** What a school's official curriculum expects of it. */
+    curriculum?: LessonCurriculum;
     fallbackModels?: readonly string[];
     /** The words that company uses and avoids. */
     houseWords?: HouseWords;
@@ -113,6 +118,8 @@ export type LessonBriefParams = Pick<
     model?: string;
     reasoning?: Reasoning;
     serviceTier?: ServiceTier;
+    /** The age it's written for. Null for teens and adults. */
+    stage?: ContentStage | null;
     /** The company whose own people the lesson is for; `material` is then what it wrote for them. */
     team?: string;
     /** The tools a lesson can be practiced on, with what a learner does on each. */
@@ -133,13 +140,41 @@ LESSON_DESCRIPTION: ${params.lessonDescription}
 LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
 OUTLINE_SKILLS: ${skills.join("; ") || "none"}
 ${formatLessonExams(params.exams)}
-CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
+${formatLessonCurriculum(params.curriculum)}CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
 ${formatLessonLens(params.lens)}${formatLessonDocuments({ material: params.material, sources: params.sources })}${formatLessonKind(params)}`;
 }
 
+/**
+ * An official item reaches its lessons through their skills, so each asked name stays letter for letter,
+ * whatever the brief called it.
+ */
+function keepAskedSkills({
+  asked,
+  skills,
+}: {
+  asked: readonly string[];
+  skills: BriefedLesson["skills"];
+}): BriefedLesson["skills"] {
+  const byName = new Map(skills.map((skill) => [normalizeString(skill.name), skill]));
+
+  const kept = asked.flatMap((name, index) => {
+    const skill = byName.get(normalizeString(name)) ?? skills[index] ?? skills[0];
+    return skill ? [{ ...skill, name }] : [];
+  });
+
+  return kept.length > 0 ? kept : skills;
+}
+
 /** An ordinary lesson and a quick one need nothing of whoever makes them that its facts don't say. */
-function hasNeeds({ deepening, lens, material, secondTake, team }: LessonBriefParams): boolean {
-  return [deepening, lens?.length, material, secondTake, team].some(Boolean);
+function hasNeeds({
+  curriculum,
+  deepening,
+  lens,
+  material,
+  secondTake,
+  team,
+}: LessonBriefParams): boolean {
+  return [curriculum, deepening, lens?.length, material, secondTake, team].some(Boolean);
 }
 
 /** Decides a lesson's one idea, what's true about it, and whether a drawing or a tool teaches it. */
@@ -157,28 +192,36 @@ export async function briefLesson(params: LessonBriefParams) {
 
   const needs = hasNeeds(params);
 
+  const single = Boolean(params.curriculum ?? params.stage);
+
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.language,
     learnerRegion: params.country,
-    template: selectPromptVariants({
-      template: promptTemplate
-        .replace("{{COMPUTER}}", () => computerRules.trimEnd())
-        .replace("{{KINDS}}", () => LESSON_KIND_RULES.trimEnd())
-        .replace("{{TOOLS}}", () =>
-          toBulletList(tools.map(({ description, id }) => `\`${id}\`: ${description}`)),
-        ),
-      variants: {
-        ...getLessonKindVariants(params),
-        exams: (params.exams?.length ?? 0) > 0,
-        lens: (params.lens?.length ?? 0) > 0,
-        material: Boolean(params.material) && !params.team,
-        needs,
-        pages: Boolean(params.material),
-        practitioner: Boolean(params.practitioner),
-        readersKnow: Boolean(params.readersKnow),
-        sources: Boolean(params.sources),
-        team: Boolean(params.team),
-      },
+    template: fillStageRules({
+      stage: params.stage,
+      template: selectPromptVariants({
+        template: promptTemplate
+          .replace("{{COMPUTER}}", () => computerRules.trimEnd())
+          .replace("{{KINDS}}", () => LESSON_KIND_RULES.trimEnd())
+          .replace("{{TOOLS}}", () =>
+            toBulletList(tools.map(({ description, id }) => `\`${id}\`: ${description}`)),
+          ),
+        variants: {
+          ...getLessonKindVariants(params),
+          curriculum: Boolean(params.curriculum),
+          exams: (params.exams?.length ?? 0) > 0,
+          lens: (params.lens?.length ?? 0) > 0,
+          material: Boolean(params.material) && !params.team,
+          needs,
+          pages: Boolean(params.material),
+          practitioner: Boolean(params.practitioner),
+          readersKnow: Boolean(params.readersKnow),
+          single,
+          sources: Boolean(params.sources),
+          stage: Boolean(params.stage),
+          team: Boolean(params.team),
+        },
+      }),
     }),
   });
 
@@ -198,9 +241,14 @@ export async function briefLesson(params: LessonBriefParams) {
     userPrompt,
   });
 
-  const briefed: BriefedLesson[] = keepKindSize(params, result.output.lessons).map((lesson) => ({
+  const kept = keepKindSize(params, result.output.lessons).slice(0, single ? 1 : undefined);
+
+  const briefed: BriefedLesson[] = kept.map((lesson) => ({
     ...lesson,
     practice: toPractice(lesson.practice),
+    ...(params.curriculum && {
+      skills: keepAskedSkills({ asked: params.skills ?? [], skills: lesson.skills }),
+    }),
   }));
 
   // Another lesson would be one nobody saw before paying, and one less would lose its rules.

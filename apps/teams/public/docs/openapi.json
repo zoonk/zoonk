@@ -1767,7 +1767,8 @@
                               "brandPage",
                               "brandDocument",
                               "brandOpening",
-                              "brandProblem"
+                              "brandProblem",
+                              "officialItem"
                             ]
                           }
                         },
@@ -2140,7 +2141,8 @@
                                     "brandPage",
                                     "brandDocument",
                                     "brandOpening",
-                                    "brandProblem"
+                                    "brandProblem",
+                                    "officialItem"
                                   ]
                                 }
                               },
@@ -2366,7 +2368,8 @@
                               "brandPage",
                               "brandDocument",
                               "brandOpening",
-                              "brandProblem"
+                              "brandProblem",
+                              "officialItem"
                             ]
                           }
                         },

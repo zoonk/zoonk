@@ -134,7 +134,16 @@ function MissionRow({ mission, onOpen }: { mission: Mission; onOpen: () => void 
         <ListRowTrailing className="text-muted-foreground font-mono text-sm tabular-nums">
           {mission.state === "done" && (
             <span className="bg-brain text-background flex size-6 items-center justify-center rounded-full">
-              <CheckIcon aria-label={t("Done")} className="size-3.5" strokeWidth={2.5} />
+              <CheckIcon
+                aria-label={t({
+                  description:
+                    "[completion-status] Indicates that a learning item, task, or preparation step is finished.",
+                  id: "studyItemDone",
+                  message: "Done",
+                })}
+                className="size-3.5"
+                strokeWidth={2.5}
+              />
             </span>
           )}
           {mission.state === "skipped" && (

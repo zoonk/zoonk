@@ -68,7 +68,7 @@ msgstr "Seu próprio plano do Zoonk"
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
 msgctxt "J3fNDZ"
 msgid "This month"
-msgstr "Neste mês"
+msgstr "Este mês"
 
 #: src/app/[host]/[lang]/(site)/paused/page.tsx
 msgctxt "XoOjvk"
@@ -645,7 +645,7 @@ msgstr "Conferir agora"
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "gLcdCG"
 msgid "Send me a code"
-msgstr "Enviar um código"
+msgstr "Receber um código"
 
 #: src/components/claim-client.tsx
 #: src/components/claim-code.tsx
@@ -1161,6 +1161,7 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "Mover para baixo"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1295,6 +1296,7 @@ msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "Só a equipe"
 
+#. [audience] Who a company's course is for.
 #: src/components/dashboard/courses/course-box-menus.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1494,7 +1496,7 @@ msgstr "Em elaboração"
 #: src/components/dashboard/courses/lesson-mark.tsx
 msgctxt "wnrcyP"
 msgid "Not written yet"
-msgstr "Ainda não foi criada"
+msgstr "Falta criar"
 
 #. [draft-status] Read by screen readers: a lesson of a course that still lacks something, such as a picture.
 #: src/components/dashboard/courses/lesson-mark.tsx
@@ -1502,9 +1504,9 @@ msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "Ainda não está pronto"
 
-#. Read by screen readers: a lesson of a course that can be published.
+#. [lesson] Read by screen readers: a lesson of a course that can be published.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "IZFEUg"
+msgctxt "lessonReady"
 msgid "Ready"
 msgstr "Pronta"
 
@@ -1941,7 +1943,7 @@ msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "Presencial ou remoto"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Whether a job is full time or part time.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -1996,6 +1998,7 @@ msgctxt "txQ74s"
 msgid "Add a web address, such as example.com/careers."
 msgstr "Adicione um endereço, como example.com/careers."
 
+#. [button] For screen readers: takes something off a list.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
@@ -2489,8 +2492,9 @@ msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
 msgstr "Mostre uma coisa do começo ao fim. Até 3 minutos."
 
+#. [screen] Ends a recording of the screen.
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
-msgctxt "sCBCDq"
+msgctxt "stopScreenRecording"
 msgid "Stop recording"
 msgstr "Parar gravação"
 
@@ -3233,6 +3237,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "Alterar {name}"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -3298,6 +3303,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title} já está nas suas fontes."
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
@@ -3829,9 +3835,9 @@ msgctxt "oRZOiO"
 msgid "Typewriter"
 msgstr "Monoespaçada"
 
-#. Sends the files of a typeface the company has, for its page.
+#. [typeface] Sends the files of a typeface the company has, for its page.
 #: src/components/dashboard/your-page/face-field.tsx
-msgctxt "3fmIfj"
+msgctxt "addTypeface"
 msgid "Add your own"
 msgstr "Adicionar a sua"
 

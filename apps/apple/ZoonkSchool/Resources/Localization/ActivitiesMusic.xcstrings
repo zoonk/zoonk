@@ -1,0 +1,200 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ augmented" : {},
+    "%@ diminished" : {},
+    "%@ dominant seventh" : {},
+    "%@ flat" : {},
+    "%@ major" : {},
+    "%@ major seventh" : {},
+    "%@ minor" : {},
+    "%@ minor seventh" : {},
+    "%@ sharp" : {},
+    "%@ string" : {},
+    "%lld beats/min" : {
+      "extractionState" : "manual"
+    },
+    "%lld extra taps." : {
+      "comment" : "Rhythm result: the learner's taps on the screen that matched no beat",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra tap."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld extra taps."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld taps on time." : {
+      "comment" : "How many of the rhythm's taps were on time",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$#@count@ on time."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg tap"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg taps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A piano keyboard from C to B. Pressed: %@." : {
+      "comment" : "What a piano reads to VoiceOver: the notes pressed on it"
+    },
+    "A rhythm of %lld steps with a beat every %lld. Tap on steps %@, over a click on every beat." : {
+      "comment" : "VoiceOver description of a rhythm's grid",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A rhythm of %#@steps@ with a beat every %2$lld. Tap on steps %3$@, over a click on every beat."
+          },
+          "substitutions" : {
+            "steps" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg step"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg steps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Bar %lld: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bar %1$lld: %2$@."
+          }
+        }
+      }
+    },
+    "Fret %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fret %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "Frets %lld to %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Frets %1$lld to %2$lld"
+          }
+        }
+      }
+    },
+    "Get ready…" : {},
+    "Guitar frets" : {
+      "extractionState" : "manual"
+    },
+    "Guitar strings" : {},
+    "High E string" : {},
+    "Higher frets" : {},
+    "Low E string" : {},
+    "Lower frets" : {},
+    "Melody" : {},
+    "No notes yet" : {
+      "comment" : "[music] No key or fret of an instrument is pressed yet"
+    },
+    "none" : {},
+    "Not played" : {},
+    "One way to play the answer" : {},
+    "Open, %@" : {},
+    "or press Space" : {},
+    "Piano keys" : {},
+    "Play the melody" : {},
+    "Play the sound" : {},
+    "Start tapping" : {},
+    "Stop" : {},
+    "Tap %lld was missed." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity."
+    },
+    "Tap here" : {},
+    "The sound couldn’t load. You can still see every note." : {},
+    "The sound plays: %@" : {},
+    "These notes don’t fit in one hand shape on the guitar." : {},
+    "This music couldn’t be drawn." : {
+      "comment" : "When a melody's notation can't be read"
+    },
+    "Your notes" : {
+      "extractionState" : "manual"
+    },
+    "%lld taps" : {
+      "comment" : "How many times a rhythm is tapped, once the learner has heard it."
+    },
+    "Don’t play this string" : {},
+    "Empty" : {
+      "comment" : "VoiceOver name of a place in a tune with no note in it yet"
+    },
+    "Listen" : {
+      "comment" : "[play-sound] Button that plays the sound, tune or rhythm the lesson's screen is about"
+    },
+    "Play it" : {
+      "comment" : "[instrument] Plays the notes the learner put on a piano or guitar."
+    },
+    "Play without pressing a fret" : {},
+    "Take out %@" : {
+      "comment" : "VoiceOver name of a note the learner put in a tune: pressing it takes the note out."
+    },
+    "Tap %lld came early. Wait a little longer before it." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity."
+    },
+    "Tap %lld came late. Go a little sooner." : {
+      "comment" : "A tap is one beat the learner taps in a rhythm activity."
+    }
+  },
+  "version" : "1.0"
+}

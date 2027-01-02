@@ -114,7 +114,9 @@ export function getSignInMethod(context: GenericEndpointContext | null): SignInM
 
   const provider = readProvider(context);
 
-  return provider === "apple" || provider === "google" ? provider : null;
+  return provider === "apple" || provider === "google" || provider === "microsoft"
+    ? provider
+    : null;
 }
 
 export async function reportSignInAfterSessionCreate(

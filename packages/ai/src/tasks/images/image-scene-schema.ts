@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type CountedThings, countedThingsSchema, describeCounted } from "./counted-things";
 import { lessonMapSchema } from "./lesson-map-schema";
 
 const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
@@ -19,6 +20,8 @@ const imageLabelSchema = z.object({
  * text is then one scene for every language.
  */
 export const imageSceneSchema = z.object({
+  /** Drawn by code from one picture of the thing, never planned by a model. */
+  counted: countedThingsSchema.nullish(),
   focalObject: z.string(),
   /**
    * A diagram is calculated and drawn by code, a map drawn by code from real map data, and an
@@ -39,7 +42,7 @@ export type ImageScene = z.infer<typeof imageSceneSchema>;
 /** A picture that can't carry text is never asked for labels, and who draws it is decided last, from the planned scene. */
 export function imageSceneAnswerSchema(textAllowed: boolean) {
   return imageSceneSchema
-    .omit({ kind: true, map: true, ...(!textAllowed && { labels: true }) })
+    .omit({ counted: true, kind: true, map: true, ...(!textAllowed && { labels: true }) })
     .extend({ kind: imageKindSchema });
 }
 /** Scene fields are joined into sentences, so their own trailing periods are dropped. */
@@ -56,7 +59,7 @@ function toOptionalText(value: string | null): string | null {
  * drawn without one is rejected by its check however often it's redrawn.
  */
 export function normalizeImageScene(
-  scene: Omit<ImageScene, "labels"> & Partial<Pick<ImageScene, "labels">>,
+  scene: Omit<ImageScene, "counted" | "labels"> & Partial<Pick<ImageScene, "labels">>,
 ): ImageScene {
   const labels = (scene.labels ?? [])
     .map((label) => ({ target: label.target.trim(), text: label.text.trim() }))
@@ -77,8 +80,25 @@ export function normalizeImageScene(
   };
 }
 
+/** The scene of things to count, which needs no plan. */
+export function toCountedScene(counted: CountedThings): ImageScene {
+  return {
+    counted,
+    focalObject: counted.look,
+    labels: [],
+    layout: "single",
+    motion: null,
+    relation: null,
+    supportingObjects: [],
+  };
+}
+
 /** The same fields always give the same text, so the same scene gets the same key. */
 export function describeImageScene(scene: ImageScene): string {
+  if (scene.counted) {
+    return `Drawn by code: ${describeCounted(scene.counted)}.`;
+  }
+
   const labels = scene.labels.map((label) => `"${label.text}" ${label.target}`);
 
   return [

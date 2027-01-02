@@ -55,7 +55,7 @@ export function WaitingList({ company, lists: { waiting } }: OfCompany) {
         <EnterLink data-slot="button" href={getRequiredPath(company, `/past/${next.id}`)} size="lg">
           {t({
             description:
-              "A button. Opens a list of old training records, to say who the people on it are or add them.",
+              "[button] A button. Opens a list of old training records, to say who the people on it are or add them.",
             message: "See who",
           })}
         </EnterLink>

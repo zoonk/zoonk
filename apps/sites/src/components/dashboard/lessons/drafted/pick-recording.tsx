@@ -76,7 +76,13 @@ export function PickRecording({ onFile }: { onFile: (file: File) => void }) {
     return (
       <Button className={PLACE_CLASS} onClick={() => recording.current?.stop()} variant="outline">
         <SquareIcon aria-hidden="true" className="fill-destructive text-destructive mb-2 size-6" />
-        <span className="text-base font-medium">{t("Stop recording")}</span>
+        <span className="text-base font-medium">
+          {t({
+            description: "[screen] Ends a recording of the screen.",
+            id: "stopScreenRecording",
+            message: "Stop recording",
+          })}
+        </span>
       </Button>
     );
   }

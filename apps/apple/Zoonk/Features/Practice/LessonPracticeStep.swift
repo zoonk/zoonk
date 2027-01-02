@@ -38,9 +38,8 @@ struct LessonPracticeStep: View {
   var ask: AnyView? = nil
   @Binding var speechChecking: Bool
   var waitForRun: @MainActor () async -> Bool = { true }
-  var studySessionId: @MainActor () -> String? = { nil }
-  var mistake: SpokenMistakeTarget? = nil
-  var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
+  /// The missed screen a spoken answer fixes.
+  var mistake: SpokenMistake? = nil
   /// Called where the learner can neither say nor hear what the screen asks today.
   var onUnplayable: (() -> Void)? = nil
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
@@ -289,11 +288,11 @@ struct LessonPracticeStep: View {
     LessonQuestionStepView(
       step: step, context: context, part: part,
       cantTalk: $cantTalk, cantListen: $cantListen,
-      waitForRun: waitForRun, studySessionId: studySessionId, mistake: mistake,
-      onPracticeGraded: onPracticeGraded,
+      waitForRun: waitForRun,
       onCheckingChanged: { busy in speechChecking = busy }
     )
     .id(state.rounds[step.id])
+    .environment(\.spokenMistake, mistake)
     .environment(\.lessonLanguage, lesson.targetLanguage)
     .environment(\.contentLocale, formattingLocale(lesson.language))
   }

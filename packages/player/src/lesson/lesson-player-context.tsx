@@ -101,7 +101,10 @@ export type LessonPlayerSlots = {
   completionDetails?: (props: LessonCompletionSlotProps) => ReactNode;
   /** Before the header's "…", about the screen in sight. Null on one that asks nothing, such as the lesson's map. */
   headerAction?: (screen: { stepId: string | null }) => ReactNode;
-  /** Ends the header of a company's lesson, which has no menu, while nothing is beside it. */
+  /**
+   * The header's last control: after its menu on every screen, and in a company's lesson, which has no menu, while
+   * nothing is beside it.
+   */
   headerEnd?: ReactNode;
   onProductOpen?: () => void;
   /** Starts the lesson again from its last screen, where the host has nothing after it. */
@@ -109,6 +112,10 @@ export type LessonPlayerSlots = {
   /** What a company's lesson is part of, over its name: the way to the whole of it. */
   partOf?: ReactNode;
   productNext?: ReactNode;
+  /** Beside the menu, for the step on screen: null between steps. */
+  renderHeaderItem?: (step: PlayableLibraryStep | null) => ReactNode;
+  /** In the menu, under Sounds. */
+  renderSettingItem?: () => ReactNode;
   reportMenuItem?: (target: LessonReportTarget) => ReactNode;
   /** Lesson 1's See plan, the host's own: it counts the plan seen and plays a mission it finished. */
   seePlan?: (reveal: NonNullable<LibraryLessonCompletion["planReveal"]>) => ReactNode;

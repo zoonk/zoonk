@@ -2,6 +2,11 @@ import "server-only";
 import { type LessonTool } from "@zoonk/ai/tasks/tool-lesson/write-tool-lesson";
 import { z } from "zod";
 import { type ActivityTemplate, getActivityTemplate } from "../activities/activity-templates";
+import {
+  PROGRAM_LANGUAGES,
+  PROGRAM_LANGUAGE_IDS,
+  isSandboxLanguage,
+} from "../activities/programs/program-languages";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { isShownTool } from "./_utils/shown-tool";
 
@@ -12,10 +17,28 @@ import { isShownTool } from "./_utils/shown-tool";
  */
 const LEFT_OUT: ReadonlySet<string> = new Set(["categorize", "patternTable"]);
 
+/** A recording is scored in an account of its own, which a school's student doesn't have. */
+const NOT_IN_SCHOOL: ReadonlySet<string> = new Set(["speak"]);
+
+const DEVICE_LANGUAGES = PROGRAM_LANGUAGE_IDS.filter((id) => !isSandboxLanguage(id))
+  .map((id) => PROGRAM_LANGUAGES[id].name)
+  .join(", ");
+
+function withSchoolLimits({ description, id }: { description: string; id: string }): string {
+  return id === "codeRunner"
+    ? `${description} At a school it runs only programs in ${DEVICE_LANGUAGES}, so one in another language is told with \`none\`.`
+    : description;
+}
+
 /** The tools a lesson can be practiced on, for the brief that picks one. */
-export function listLessonTools(): { description: string; id: string }[] {
+export function listLessonTools({ forSchool = false }: { forSchool?: boolean } = {}): {
+  description: string;
+  id: string;
+}[] {
   return listPlannerTemplates().flatMap(({ description, id }) =>
-    LEFT_OUT.has(id) ? [] : [{ description, id }],
+    LEFT_OUT.has(id) || (forSchool && NOT_IN_SCHOOL.has(id))
+      ? []
+      : [{ description: forSchool ? withSchoolLimits({ description, id }) : description, id }],
   );
 }
 
@@ -60,7 +83,10 @@ function withoutFields(
 }
 
 /** A tool as the writer of a lesson on it reads it. Null when there's no such tool. */
-export function describeLessonTool(id: string | null): LessonTool | null {
+export function describeLessonTool(
+  id: string | null,
+  { forSchool = false }: { forSchool?: boolean } = {},
+): LessonTool | null {
   const template = id === null ? null : getActivityTemplate(id);
 
   if (!template || template.writtenByCode || LEFT_OUT.has(template.id)) {
@@ -75,7 +101,7 @@ export function describeLessonTool(id: string | null): LessonTool | null {
   });
 
   return {
-    description: `${description} On a try: ${presentation.exercise} After it: ${presentation.result}`,
+    description: `${forSchool ? withSchoolLimits({ description, id: template.id }) : description} On a try: ${presentation.exercise} After it: ${presentation.result}`,
     heard: HEARD_TOOLS.has(template.id),
     id: template.id,
     number: checks.includes("numeric"),

@@ -1,14 +1,9 @@
-import {
-  AdminDetailBody,
-  AdminDetailColumns,
-  AdminDetailHeader,
-  AdminDetailHeaderSkeleton,
-  AdminDetailPage,
-} from "@/components/admin-detail";
-import { AdminSectionSkeleton } from "@/components/admin-section";
+import { AdminDetailBody, AdminDetailHeader } from "@/components/admin-detail";
 import { AdminRecordTabs, readAdminTab } from "@/components/admin-tabs";
-import { ContractContact } from "@/components/contracts/contract-facts";
 import { ContractHistory } from "@/components/contracts/contract-history";
+import { CustomerPage } from "@/components/contracts/customer-page";
+import { PlanButton } from "@/components/contracts/plan-sheet";
+import { RequestDetail, getRequestName } from "@/components/contracts/request-detail";
 import { getTeam, getTeamRequest } from "@/data/teams/teams";
 import { countryName } from "@/lib/country-name";
 import { formatCount } from "@/lib/format";
@@ -21,8 +16,8 @@ import { type Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AddTeamButton } from "../add-team";
 import { PEOPLE } from "../team-words";
-import { toDraft, toFacts } from "./plan-draft";
-import { PlanButton, PlanSheet } from "./plan-sheet";
+import { toDraft } from "./plan-draft";
+import { PlanSheet } from "./plan-sheet";
 import { RequestSection, TeamContract } from "./team-contract";
 import { TeamMenu } from "./team-menu";
 import { TeamUse } from "./team-use";
@@ -91,43 +86,35 @@ function TeamHeader({ customer }: { customer: TeamsCustomerDetail }) {
 }
 
 function RequestPage({ request }: { request: Contract }) {
-  const name = request.askedFor?.split("\n")[0] ?? request.contactName ?? "Someone";
+  const name = getRequestName(request);
 
   return (
-    <>
-      <AdminDetailHeader
-        actions={
-          <AddTeamButton
-            request={{
-              email: request.contactEmail,
-              id: request.id,
-              name,
-              person: request.contactName,
-            }}
-          />
-        }
-        facts={["Asked to talk", "Not here yet"]}
-        menu={
-          <TeamMenu
-            companyId={null}
-            hasCeiling={false}
-            name={name}
-            requestId={request.id}
-            running={null}
-            today={toIsoDay(request.createdAt)}
-          />
-        }
-        parents={PARENTS}
-        title={name}
-      />
-      <AdminDetailBody>
-        <AdminDetailColumns
-          aside={<ContractContact contractId={request.id} facts={toFacts(request)} />}
-        >
-          <RequestSection request={request} />
-        </AdminDetailColumns>
-      </AdminDetailBody>
-    </>
+    <RequestDetail
+      actions={
+        <AddTeamButton
+          request={{
+            email: request.contactEmail,
+            id: request.id,
+            name,
+            person: request.contactName,
+          }}
+        />
+      }
+      menu={
+        <TeamMenu
+          companyId={null}
+          hasCeiling={false}
+          name={name}
+          requestId={request.id}
+          running={null}
+          today={toIsoDay(request.createdAt)}
+        />
+      }
+      parents={PARENTS}
+      request={request}
+    >
+      <RequestSection request={request} />
+    </RequestDetail>
   );
 }
 
@@ -186,18 +173,8 @@ async function TeamDetail({ params, searchParams }: PageProps<"/teams/[id]">) {
 
 export default function TeamPage(props: PageProps<"/teams/[id]">) {
   return (
-    <AdminDetailPage
-      fallback={
-        <>
-          <AdminDetailHeaderSkeleton actions="buttons" parents={PARENTS} />
-          <AdminDetailBody>
-            <AdminSectionSkeleton rows={6} />
-            <AdminSectionSkeleton />
-          </AdminDetailBody>
-        </>
-      }
-    >
+    <CustomerPage parents={PARENTS}>
       <TeamDetail {...props} />
-    </AdminDetailPage>
+    </CustomerPage>
   );
 }

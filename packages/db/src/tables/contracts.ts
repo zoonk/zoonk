@@ -41,6 +41,8 @@ export const organizationContracts = pgTable(
     contactRole: text("contact_role"),
     /** The signer's own organizations it covers, such as a network's schools. Empty means all of them. */
     coveredIds: uuid("covered_ids").array().notNull().default([]),
+    /** The most our AI may write for it, in dollars. Null for our usual amount. */
+    contentUsd: integer("content_usd"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     currency: varchar({ length: 3 }),
     endedAt: timestamp("ended_at", { precision: 3 }),
@@ -73,6 +75,8 @@ export const organizationContracts = pgTable(
     product: contractProduct().notNull(),
     /** The plans whose place it takes from its first day. They're over the day before. */
     replacesIds: uuid("replaces_ids").array().notNull().default([]),
+    /** The first trial (`subscriptionId`) of whoever started this one too, whose amount it spends. Null for its own. */
+    spendsFromId: uuid("spends_from_id"),
     startsOn: date("starts_on", { mode: "date" }),
     state: contractState().default("asked").notNull(),
     subscriptionId: uuid("subscription_id"),
@@ -101,6 +105,7 @@ export const organizationContracts = pgTable(
       .on(t.product, t.createdAt)
       .where(sql`(state = 'asked'::"ContractState")`),
     index("organization_contracts_organization_id_idx").on(t.organizationId),
+    index("organization_contracts_replaces_ids_idx").using("gin", t.replacesIds),
     uniqueIndex("organization_contracts_subscription_id_key").on(t.subscriptionId),
     check(
       "organization_contracts_ai_inside_check",

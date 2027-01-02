@@ -80,7 +80,7 @@ extension JobPay {
     case .month:
       return String(
         localized: "\(range) a month", table: "Brands",
-        comment: "Monthly pay, with one amount or a range.")
+        comment: "[pay] Monthly pay, with one amount or a range.")
     case .year:
       return String(
         localized: "\(range) a year", table: "Brands",

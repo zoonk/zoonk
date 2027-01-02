@@ -71,7 +71,7 @@ msgstr "bug, problème, signalement, signaler, idée, suggestion, demande de fon
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "G5YSJR"
 msgid "Send feedback"
-msgstr "Donner ton avis"
+msgstr "Donner un avis"
 
 #. Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
@@ -597,7 +597,7 @@ msgstr "Ton nom"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Nom sur tes certificats"
+msgstr "Nom sur les certificats"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -752,7 +752,7 @@ msgstr "Ta page est publique. Choisis un autre nom."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Utilise au maximum 150 caractères."
+msgstr "150 caractères au maximum."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -1051,7 +1051,7 @@ msgstr "Le paiement de ton dernier renouvellement a échoué."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Pose une question, signale un problème ou partage une idée. Nous te répondons par e-mail."
+msgstr "Une question, un problème ou une idée ? Nous répondons par e-mail."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -2052,7 +2052,6 @@ msgid "You’re logged in to Zoonk as {email}."
 msgstr "Ta session Zoonk est ouverte avec {email}."
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Page introuvable"
@@ -2493,7 +2492,7 @@ msgstr "Gérer les rappels"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Ça n’a pas été enregistré. Réessaie."
+msgstr "Ça n’a pas été enregistré. Il faut réessayer."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -3175,7 +3174,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Rédiger un e-mail professionnel"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -4239,7 +4238,7 @@ msgctxt "marketing.IbrSk1"
 msgid "Learn"
 msgstr "Apprendre"
 
-#. A group of features in the menu: what builds and keeps your study plan. A verb.
+#. [verb] A group of features in the menu: what builds and keeps your study plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.fz0z4c"
 msgid "Plan"
@@ -7092,12 +7091,12 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Attends une minute, puis demande un nouveau code."
+msgstr "Il faut attendre une minute avant de demander un nouveau code."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Nous t’avons renvoyé un e-mail."
+msgstr "Un nouvel e-mail est parti."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.IlMuZH"
@@ -7112,7 +7111,7 @@ msgstr "Ce code a expiré."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Trop de tentatives. Réessaie dans une minute."
+msgstr "Trop de tentatives. Il faut attendre une minute."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.Ginhup"
@@ -7122,17 +7121,17 @@ msgstr "Trop de tentatives incorrectes."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Ce code n’est pas valide. Réessaie."
+msgstr "Ce n’est pas le bon code. Il faut réessayer."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "Consulte tes e-mails"
+msgstr "Code envoyé par e-mail"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.AmelVC"
 msgid "Enter the code we sent to {email}."
-msgstr "Saisis le code que nous avons envoyé à {email}."
+msgstr "Le code a été envoyé à {email}."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.5UeJRL"
@@ -7905,11 +7904,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "Niveau {level}"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Sujets abordés"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Décerné pour avoir terminé toutes les leçons de ce cours sur Zoonk. Le temps d’étude correspond au temps passé dans les leçons de ce cours."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7922,6 +7927,12 @@ msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz de ce 
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz d’un plan d’étude sur Zoonk."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Sujets abordés"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/lib/metadata/page-opengraph-image.tsx

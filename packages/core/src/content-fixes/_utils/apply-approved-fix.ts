@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type AttachedCopies } from "../../brands/attachments/_utils/attached-copies";
 import { clearPublishedDraft } from "../../brands/lesson-drafts/_utils/draft-request-key";
+import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { noteCourseChange } from "../../teams/trainings/note-course-change";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
@@ -243,7 +244,13 @@ async function writeFix(
     unit,
   });
 
-  await refreshMistakesAfterFix(tx, fixedQuestions);
+  const newKeys = await refreshMistakesAfterFix(tx, fixedQuestions);
+
+  await oweFollowUps({
+    db: tx,
+    followUps: newKeys.map((itemId) => ({ input: { itemId }, kind: "correctGivenQuestions" })),
+    userId: deciderId,
+  });
 
   if (scope.kind === "company" && scope.product === "teams") {
     await noteCourseChange(tx, {

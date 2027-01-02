@@ -1,3 +1,6 @@
+import { BRAND_NAME } from "@zoonk/utils/brand";
+import { SITE_URL } from "@zoonk/utils/url";
+
 type JsonLdValue = boolean | number | string | JsonLdObject | JsonLdValue[];
 export type JsonLdObject = { [key: string]: JsonLdValue | undefined };
 
@@ -32,5 +35,16 @@ export function faqJsonLd(
       acceptedAnswer: { "@type": "Answer", text: item.answer },
       name: item.question,
     })),
+  };
+}
+
+/** One of our sites, for its home page. */
+export function siteJsonLd({ name, url }: { name: string; url: string }): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name,
+    publisher: { "@type": "Organization", name: BRAND_NAME, url: `${SITE_URL}/` },
+    url: `${url}/`,
   };
 }

@@ -50,8 +50,6 @@ import com.zoonk.android.feature.activities.jsonSaver
 import com.zoonk.android.feature.activities.rememberMissSound
 import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.player.drawing.ToolHand
-import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
@@ -66,6 +64,7 @@ import com.zoonk.android.ui.code.rememberCodeScanner
 import com.zoonk.android.ui.code.rememberSpokenCode
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.hasWayOn
@@ -303,14 +302,14 @@ private fun CodeRunnerActivity(props: ActivityProps) {
 private fun RunLimit(
     limit: Limit?,
     refusal: Limit?,
-    navigator: AppNavigator?,
+    navigator: LimitNavigator?,
 ) {
     if (limit != null) {
         LimitNotice(
             limit,
             LimitSubject.Runs,
-            onCreateAccount = { navigator?.open(AppRoute.Login) },
-            onSubscribe = { navigator?.open(AppRoute.Subscription) },
+            onCreateAccount = { navigator?.openSignIn() },
+            onSubscribe = { navigator?.openSubscription() },
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             actionSize = ButtonSize.Large,
         )

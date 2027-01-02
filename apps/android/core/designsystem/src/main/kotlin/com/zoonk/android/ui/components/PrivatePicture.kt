@@ -82,6 +82,7 @@ fun PrivatePicture(
     frame: PictureFrame,
     modifier: Modifier = Modifier,
     shape: PictureShape = PictureShape.Portrait,
+    onFail: () -> Unit = {},
 ) {
     val pictures = LocalPrivatePictures.current ?: return
     val context = LocalContext.current
@@ -102,7 +103,10 @@ fun PrivatePicture(
                 .clip(RoundedCornerShape(ZoonkRadius.xl))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentScale = ContentScale.Fit,
-        onError = { failed = true },
+        onError = {
+            failed = true
+            onFail()
+        },
     )
 }
 

@@ -130,15 +130,20 @@ export function buildImageReuseKey({
   language,
   prompt,
   alt,
+  stage,
 }: {
   alt: string | null;
   canvas: "landscape" | "square";
   language: string | null;
   prompt: string;
+  /** People are drawn as old as the readers, so each age has pictures of its own. */
+  stage?: string | null;
 }): string {
   const shape = canvas === "square" ? "square:" : "";
 
-  return `image:${shape}${language ?? "any"}:${hashText(JSON.stringify([prompt, alt]))}`;
+  const readers = stage ? `${stage}:` : "";
+
+  return `image:${readers}${shape}${language ?? "any"}:${hashText(JSON.stringify([prompt, alt]))}`;
 }
 
 /**

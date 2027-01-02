@@ -34,6 +34,8 @@ export async function lessonMarksWorkflow({
     distinctId: analytics?.distinctId,
     goalId: analytics?.goalId,
     holdId: analytics?.holdId,
+    schoolId: analytics?.schoolId,
+    writingId: analytics?.writingId,
   };
 
   await waitForRunToken(`lesson-marks:${lessonId}`);

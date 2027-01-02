@@ -15,6 +15,8 @@ import { usePlayerInteractionState } from "../../player-context";
 import { LessonContext } from "../_components/lesson-step-text";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
+import { useBoardBeat, useIsOnBoard } from "../board-beat";
+import { BoardResult } from "../feedback/board-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
@@ -134,15 +136,16 @@ function DrawnBoard({
   const interaction = usePlayerInteractionState();
   const checkWhenAnswered = useCheckWhenAnswered(answer !== undefined);
 
-  const { fields, prompt } = step.content;
+  const { check, fields, prompt } = step.content;
   const { endings } = fields.drawn;
   const situations = getSituations(fields);
 
   const [made, setMade] = usePracticeState(BOARD_WORK_KEY, boardProgressSchema, NOTHING_TAPPED);
 
-  const progress = answer
-    ? { ...made, landed: situations.length, tried: [] }
-    : reopenBoard(made, situations.length);
+  const isOnBoard = useIsOnBoard();
+  // Nobody answers there, so its last one has nothing to be asked again for.
+  const kept = isOnBoard ? made : reopenBoard(made, situations.length);
+  const progress = answer ? { ...made, landed: situations.length, tried: [] } : kept;
 
   const { landed, tried } = progress;
   const asked = situations[landed];
@@ -173,6 +176,28 @@ function DrawnBoard({
       question.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
     }
   };
+
+  useBoardBeat((beat) => {
+    const put = situations
+      .slice(landed, beat)
+      .reduce(
+        (last, situation) => tapEnding({ groupId: situation.groupId, progress: last, situation }),
+        progress,
+      );
+
+    const last = situations[put.landed - 1];
+
+    if (last && put.landed > landed) {
+      setMade(put);
+
+      setLanding({
+        from: askedIcon.current?.getBoundingClientRect() ?? null,
+        groupId: last.groupId,
+      });
+
+      playSound("right", { silent: !soundsEnabled });
+    }
+  });
 
   useNumberKeys({
     count: endings.length,
@@ -240,6 +265,10 @@ function DrawnBoard({
           );
         })}
       </div>
+
+      {isOnBoard && "explanation" in check && (
+        <BoardResult isShown={!asked} line={check.explanation} />
+      )}
 
       <p aria-live="polite" className="sr-only">
         {missed && asked?.why}

@@ -113,7 +113,7 @@ struct RoleEditor: View {
         Picker(selection: $school) {
           Text(
             "Work", tableName: "People",
-            comment: "One of two kinds of thing to add: somewhere they worked."
+            comment: "[somewhere-worked] One of two kinds of thing to add: somewhere they worked."
           ).tag(false)
           Text("School", tableName: "People").tag(true)
         } label: {

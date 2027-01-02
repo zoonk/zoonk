@@ -1,3 +1,4 @@
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { type StepKind } from "@zoonk/db";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
@@ -13,6 +14,7 @@ const SCREEN_TEXT_FIELDS = [
 
 export type StepImageRequest = {
   alt: string;
+  counted?: CountedThings;
   parts: readonly string[] | null;
   prompt: string;
   screenText: string;
@@ -26,7 +28,15 @@ type StepWithContent = { content: unknown; kind: StepKind };
  */
 export function getPictureKey(step: StepWithContent): string | null {
   const request = getStepImageRequest(step);
-  return request ? JSON.stringify([request.prompt, request.alt, request.parts]) : null;
+
+  return request
+    ? JSON.stringify([
+        request.prompt,
+        request.alt,
+        request.parts,
+        ...(request.counted ? [request.counted] : []),
+      ])
+    : null;
 }
 
 /**
@@ -50,6 +60,11 @@ function getScreenText(content: Record<string, unknown>): string {
     .join("\n");
 }
 
+/** What a screen that's heard says isn't beside its picture, and would only have more drawn in it. */
+function isHeard(content: Record<string, unknown>): boolean {
+  return content.heard !== undefined;
+}
+
 export function getStepImageRequest({
   content,
   kind,
@@ -71,14 +86,16 @@ export function getStepImageRequest({
 
   return {
     alt: image.alt,
+    ...(image.counted && { counted: image.counted }),
     parts: "parts" in image ? (image.parts ?? null) : null,
     prompt: image.prompt,
-    screenText: getScreenText(parsed.data),
+    screenText: isHeard(parsed.data) ? "" : getScreenText(parsed.data),
   };
 }
 
 export type OptionPictureRequest = {
   alt: string;
+  counted?: CountedThings;
   optionId: string;
   prompt: string;
   screenText: string;
@@ -128,13 +145,16 @@ export function getOptionPictureRequests({
     return [];
   }
 
-  const screenText = [asked.context, asked.question].filter(Boolean).join("\n");
+  const screenText = isHeard(asked)
+    ? ""
+    : [asked.context, asked.question].filter(Boolean).join("\n");
 
   return asked.options.flatMap((option) =>
     option.picture
       ? [
           {
             alt: option.picture.alt,
+            ...(option.picture.counted && { counted: option.picture.counted }),
             optionId: option.id,
             prompt: option.picture.prompt,
             screenText,

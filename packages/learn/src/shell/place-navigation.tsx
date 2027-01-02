@@ -67,7 +67,9 @@ function PlaceTab({ pathname, place }: { pathname: string | null; place: FramePl
 
 const NO_LINKS: readonly PlaceLink[] = [];
 
-/** `links` lead out of the places, from the end of More. Someone with one place needs no tabs. */
+/**
+ * `links` lead out of the places, from the end of More. Someone with one place needs no tabs.
+ */
 export function PlaceTabBar({
   label,
   links = NO_LINKS,

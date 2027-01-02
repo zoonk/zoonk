@@ -8,7 +8,11 @@ let warnings: [SwiftSetting] =
 let package = Package(
   name: "ZoonkAPI",
   platforms: [.iOS(.v26)],
-  products: [.library(name: "ZoonkAPI", targets: ["ZoonkAPI"])],
+  products: [
+    .library(name: "ZoonkAPI", targets: ["ZoonkAPI"]),
+    // The schools' client is generated the same way.
+    .plugin(name: "GeneratedClient", targets: ["GeneratedClient"]),
+  ],
   dependencies: [
     .package(path: "../ZoonkCore"),
     .package(url: "https://github.com/apple/swift-openapi-runtime", from: "1.13.4"),

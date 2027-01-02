@@ -55,10 +55,12 @@ struct BlockScreenView: View {
   private var blockRecording: SpokenAnswerRecording {
     guard recording.input != nil, !takes.areRefused else { return .typed }
 
-    let (blockId, takes, onRefresh) = (blockId, takes, onRefresh)
+    let (sessionId, blockId, takes, onRefresh) = (sessionId, blockId, takes, onRefresh)
     return SpokenAnswerRecording { context in
       AnyView(
-        BlockTakeRecorder(context: context, blockId: blockId, takes: takes, onStale: onRefresh))
+        BlockTakeRecorder(
+          context: context, sessionId: sessionId, blockId: blockId, takes: takes,
+          onStale: onRefresh))
     }
   }
 
@@ -69,7 +71,7 @@ struct BlockScreenView: View {
         failures: failures, isDone: state.currentResult != nil, take: takes.audio,
         retry: { Task { await send(sent) } }),
       screen: "question-block", speechChecking: $speechChecking,
-      studySessionId: { [sessionId] in sessionId }, onUnplayable: onUnplayable,
+      onUnplayable: onUnplayable,
       resolveSpoken: { verdict in
         show(LessonStepResult(verdict, on: lesson.step))
       },
@@ -132,7 +134,9 @@ private final class BlockTakes {
 
 /// A block's take is never held for a dispute: its verdict counts when it's given.
 private struct BlockTakeRecorder: View {
+  @Environment(VoiceServices.self) private var voice
   let context: SpokenAnswerContext
+  let sessionId: String
   let blockId: String
   let takes: BlockTakes
   let onStale: @MainActor @Sendable () -> Void
@@ -140,9 +144,9 @@ private struct BlockTakeRecorder: View {
   var body: some View {
     if !context.isLocked {
       VoiceAnswerRecorder<Components.Schemas.SpokenAnswerGrade>(
-        grade: { voice, recording in
+        grade: { recording in
           let outcome = await voice.gradeSpokenStep(
-            stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
+            stepId: context.stepId, studySessionId: sessionId, recording: recording,
             usedHelp: context.usedHelp, blockId: blockId, onNotFound: onStale)
 
           guard case .limit(let limit) = outcome else { return outcome }

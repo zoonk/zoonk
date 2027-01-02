@@ -1,8 +1,8 @@
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { StepFrame } from "@zoonk/ui/components/step-frame";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { CompanyCardRoom } from "./company-card";
-import { StepFrame } from "./step-frame";
 
 const PRODUCTS = ["w-20", "w-28", "w-24", "w-32", "w-20"];
 

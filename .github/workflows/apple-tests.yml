@@ -1,8 +1,8 @@
 name: Apple Unit Tests
 
-# Runs the full iPhone suite on the oldest iOS the app supports and the newest, for each store build
-# (apps-build.yml) and on demand. Main runs the same tests on Mac after each merge, where the few that
-# need an iPhone skip themselves.
+# Runs the full iPhone suite on the oldest iOS the app supports and the newest and, beside it, Zoonk
+# School's own on the newest, for each store build (apps-build.yml) and on demand. Main runs the same
+# tests on Mac after each merge, where the few that need an iPhone skip themselves.
 on:
   workflow_call:
   workflow_dispatch:
@@ -105,3 +105,40 @@ jobs:
           echo '```json' >> "$GITHUB_STEP_SUMMARY"
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/apple-unit-tests.xcresult" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  school:
+    runs-on: xcode-27
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # The on-demand simulator build shares main's packages and generated client.
+      - parallel:
+          - name: Set up the translation generator
+            uses: ./.github/actions/setup-workspace
+            with:
+              package: "@zoonk/i18n"
+          - name: Restore the Swift packages and the API client
+            uses: ./.github/actions/apple-packages
+
+      - name: Use the school app as each person
+        env:
+          XCODEBUILD_ARGUMENTS: >-
+            -clonedSourcePackagesDirPath ${{ runner.temp }}/apple-source-packages
+            -onlyUsePackageVersionsFromResolvedFile
+            -skipPackageUpdates
+            COMPILER_INDEX_STORE_ENABLE=NO
+            GCC_GENERATE_DEBUGGING_SYMBOLS=NO
+        run: make -C apps/apple ui-test APP_SCHEME=ZoonkSchool
+
+      # A test only sees that the app is gone. The system says who ended it and why.
+      - name: Say why an app stopped
+        if: failure()
+        shell: bash
+        run: |
+          find "$HOME/Library/Logs/DiagnosticReports" -name '*.ips' -print0 | while IFS= read -r -d '' report; do
+            tail -n +2 "$report" | jq -r '[.procName, .procLaunch, .captureTime, .exception.type, .termination.namespace, (.termination.code | tostring), ((.termination.reasons // []) | join(" ")), .termination.indicator, ((.asi // {}) | tostring)] | map(. // "-") | join(" | ")' || true
+          done

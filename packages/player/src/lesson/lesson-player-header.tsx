@@ -24,6 +24,7 @@ import { useExtracted } from "next-intl";
 import { getTuneTitle } from "../activities/play/play-tune";
 import { useTutorBuddy } from "../questions/tutor-buddy-context";
 import { useCompletionProps } from "./completion/use-completion-props";
+import { isHeardStep } from "./heard/heard-step";
 import { getHeaderSegments } from "./lesson-header-segments";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
@@ -93,9 +94,11 @@ function LessonHeaderEnd({ saves }: { saves: LessonSaves | null }) {
   return (
     <>
       <UnsavedAnswers />
+      {slots.renderHeaderItem?.(screen.step)}
       {saves && <LessonBookmark saves={saves} />}
       {slots.headerAction?.({ stepId: screen.step?.id ?? null })}
       <LessonScreenMenu />
+      {slots.headerEnd && <span className="ms-2 flex">{slots.headerEnd}</span>}
     </>
   );
 }
@@ -202,7 +205,10 @@ export function LessonPlayerHeader({ saves }: { saves: LessonSaves | null }) {
           </TaskHeaderSide>
 
           <TaskHeaderMiddle>
-            <TaskHeaderTitle spoken={endShowsTitle} title={tune ?? lesson.title} />
+            <TaskHeaderTitle
+              spoken={endShowsTitle || isHeardStep(screen.step)}
+              title={tune ?? lesson.title}
+            />
           </TaskHeaderMiddle>
 
           <TaskHeaderSide align="end">

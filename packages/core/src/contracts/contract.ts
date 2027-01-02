@@ -9,18 +9,20 @@ import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { type Calendar } from "./read-contracts";
 
 /**
+ * `coversOthers`: a network signs for its schools, so one's contract can take the place of another's.
+ *
  * `goesOn`: past the last day that was agreed, until our team ends it or another takes its place.
  *
  * `startsInPast`: one can be written down for days that passed. Where people and AI are counted by the month it
  * can't: those days are on somebody's bill already, or nobody counted them.
  */
 export const PRODUCT_CONTRACTS = {
-  brands: { countsPeople: false, goesOn: true, startsInPast: false },
-  schools: { countsPeople: false, goesOn: false, startsInPast: true },
-  teams: { countsPeople: true, goesOn: true, startsInPast: false },
+  brands: { countsPeople: false, coversOthers: false, goesOn: true, startsInPast: false },
+  schools: { countsPeople: false, coversOthers: true, goesOn: false, startsInPast: true },
+  teams: { countsPeople: true, coversOthers: false, goesOn: true, startsInPast: false },
 } as const satisfies Record<
   ContractProduct,
-  { countsPeople: boolean; goesOn: boolean; startsInPast: boolean }
+  { countsPeople: boolean; coversOthers: boolean; goesOn: boolean; startsInPast: boolean }
 >;
 
 export type StoredContract = OrganizationContract & {

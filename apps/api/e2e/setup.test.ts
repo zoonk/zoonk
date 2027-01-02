@@ -10,12 +10,13 @@ import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 
 const REDIRECT_URL = `${MAIN_URL}/test`;
+const SCHOOLS_REDIRECT_URL = "http://schools.localhost:3999/auth/callback";
 
 /** The app the learner goes back to isn't running, so its request is as far as a test sees. */
-function waitForHandoff(page: Page) {
+function waitForHandoff(page: Page, redirectTo = REDIRECT_URL) {
   return page.waitForRequest((request) => {
     const url = request.url();
-    return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
+    return url.startsWith(redirectTo) && new URL(url).searchParams.has("token");
   });
 }
 
@@ -49,13 +50,15 @@ async function signInToSetup({
 async function finishSetup({
   email,
   page,
+  redirectTo,
   submit,
 }: {
   email: string;
   page: Page;
+  redirectTo?: string;
   submit: Locator;
 }) {
-  const handoff = waitForHandoff(page);
+  const handoff = waitForHandoff(page, redirectTo);
 
   await submit.click();
   await skipPasskey(page);
@@ -183,6 +186,41 @@ test.describe("Profile Setup Flow", () => {
     const saved = await finishSetup({ email, page, submit });
 
     expect(saved.username).toBe(`${prefix}_ana`);
+
+    await cleanupVerifications(email);
+  });
+
+  test("somebody who came from the schools app is asked only their name, and then never again", async ({
+    page,
+  }) => {
+    const email = `e2eschool${Date.now()}@zoonk.test`;
+    const redirectTo = `${SCHOOLS_REDIRECT_URL}?next=${encodeURIComponent("/new")}`;
+
+    await signInToSetup({ email, page, redirectTo });
+    const name = page.getByRole("textbox", { exact: true, name: "Name" });
+    await expectHydrated(name);
+
+    await expect(page.getByRole("textbox", { name: "Username" })).toBeHidden();
+
+    await name.fill("Marta Reis");
+
+    const saved = await finishSetup({
+      email,
+      page,
+      redirectTo: SCHOOLS_REDIRECT_URL,
+      submit: page.getByRole("button", { name: /^continue$/iu }),
+    });
+
+    expect(saved).toMatchObject({ name: "Marta Reis", username: null });
+
+    const again = await page.request.get(
+      `/auth/callback?redirectTo=${encodeURIComponent(redirectTo)}`,
+      { maxRedirects: 0 },
+    );
+
+    expect(again.headers().location).toMatch(
+      /^http:\/\/schools\.localhost:3999\/auth\/callback\?/u,
+    );
 
     await cleanupVerifications(email);
   });

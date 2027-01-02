@@ -6,7 +6,7 @@ import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { getResumedLoginHref, readRedirectTo } from "../../../_utils/auth-redirect";
 import { getCompanyFrame } from "../../../_utils/company-frame";
-import { getReturnAppUrl } from "../../../_utils/return-app";
+import { getWayBack } from "../../../_utils/return-app";
 import { TryAgainLink } from "./try-again-link";
 
 type Props = PageProps<"/auth/[locale]/login/failed">;
@@ -24,7 +24,7 @@ async function FailedLogin({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <AuthFrame
       {...frame}
-      appUrl={getReturnAppUrl(redirectTo)}
+      appUrl={getWayBack(redirectTo)}
       centered
       footer={<TryAgainLink href={getResumedLoginHref({ locale, redirectTo })} />}
       logo={frame?.logo ?? <ZoonkLogo className="size-8" />}

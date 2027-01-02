@@ -110,10 +110,11 @@ struct MistakeLessonQuestionView: View {
         if busy { checking() } else if grade == nil { failed() }
       },
       waitForRun: waitForAnswer,
-      mistake: SpokenMistakeTarget(
-        mistakeId: entry.mistakeId, attemptId: attemptId,
-        run: run, onStale: onStale, questionStartedAt: shownAt),
-      onPracticeGraded: { show(MistakePracticeGrade($0)) },
+      mistake: SpokenMistake(
+        target: SpokenMistakeTarget(
+          mistakeId: entry.mistakeId, attemptId: attemptId,
+          run: run, onStale: onStale, questionStartedAt: shownAt)
+      ) { show(MistakePracticeGrade($0)) },
       resolveSpoken: resolveSpoken, check: check, next: goOn
     )
     .onChange(of: work.fields) { state.editPractice(work: work.fields) }

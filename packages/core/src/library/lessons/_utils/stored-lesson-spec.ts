@@ -21,6 +21,23 @@ function savedVisualKind(screen: Omit<LessonScreen, "visualKind">): LessonScreen
   return screen.activityTemplate ? "template" : "none";
 }
 
+const taughtCurriculumSchema = z.object({
+  items: z.array(
+    z.object({
+      code: z.string(),
+      examples: z.string().nullable(),
+      explanation: z.string().nullable(),
+      text: z.string(),
+    }),
+  ),
+  parts: z.array(z.object({ asks: z.string(), code: z.string(), example: z.string().nullish() })),
+  verdicts: z
+    .array(
+      z.object({ isTaught: z.boolean(), model: z.string(), part: z.number().int().nonnegative() }),
+    )
+    .optional(),
+});
+
 /** `Lesson.spec` holds the normalized spec `generateLessonSpec` returns: skill indexes are 0-based. */
 const storedLessonSpecSchema: z.ZodType<LessonSpec> = z
   .object({
@@ -35,6 +52,7 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z
       })
       .optional(),
     canDo: z.string(),
+    curriculum: taughtCurriculumSchema.optional(),
     description: z.string(),
     estimatedMinutes: z.number(),
     screens: z.array(

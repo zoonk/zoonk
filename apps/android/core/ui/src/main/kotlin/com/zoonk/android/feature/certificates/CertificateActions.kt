@@ -27,10 +27,10 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
 import androidx.print.PrintHelper
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.sharedFile
 import com.zoonk.android.data.ApiException
 import com.zoonk.api.models.OwnedCertificate
 import kotlinx.coroutines.CoroutineScope
@@ -67,7 +67,7 @@ class CertificateActions internal constructor(
     ) {
         val urls = certificate.imageUrls ?: return
         run(CertificateAction.Share) {
-            send(shared(app.certificateFiles.file(urls.post.toString(), fileName)), fileName, "$caption\n${certificate.url}")
+            send(sharedFile(context, app.certificateFiles.file(urls.post.toString(), fileName)), fileName, "$caption\n${certificate.url}")
         }
     }
 
@@ -163,8 +163,6 @@ class CertificateActions internal constructor(
             }
         }
     }
-
-    private fun shared(file: File): Uri = FileProvider.getUriForFile(context, context.packageName + CertificateFiles.AUTHORITY_SUFFIX, file)
 
     @RequiresApi(Build.VERSION_CODES.Q)
     private suspend fun savePicture(

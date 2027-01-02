@@ -39794,6 +39794,20 @@
           {
             "type": "object",
             "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "said"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
               "answer": {
                 "$ref": "#/components/schemas/LessonStepAnswerActivityAnswer"
               },
@@ -53115,6 +53129,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -53277,6 +53315,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -53508,6 +53570,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -53654,6 +53740,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -53869,6 +53979,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -54101,6 +54235,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -54348,6 +54506,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -54499,6 +54681,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -54645,6 +54851,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -54826,6 +55056,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -54986,6 +55240,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -55134,6 +55412,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -55275,6 +55577,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -55379,6 +55705,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -55475,6 +55825,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -55583,6 +55957,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -55703,6 +56101,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -55780,6 +56202,30 @@
                                 "minLength": 1,
                                 "description": "Aim for 160 characters or fewer."
                               },
+                              "counted": {
+                                "type": "object",
+                                "properties": {
+                                  "groups": {
+                                    "minItems": 1,
+                                    "maxItems": 2,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 10
+                                    }
+                                  },
+                                  "look": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "groups",
+                                  "look"
+                                ],
+                                "additionalProperties": false
+                              },
                               "prompt": {
                                 "type": "string",
                                 "minLength": 1,
@@ -55825,6 +56271,30 @@
                                 "minLength": 1,
                                 "description": "Aim for 160 characters or fewer."
                               },
+                              "counted": {
+                                "type": "object",
+                                "properties": {
+                                  "groups": {
+                                    "minItems": 1,
+                                    "maxItems": 2,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 10
+                                    }
+                                  },
+                                  "look": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "groups",
+                                  "look"
+                                ],
+                                "additionalProperties": false
+                              },
                               "prompt": {
                                 "type": "string",
                                 "minLength": 1,
@@ -55853,6 +56323,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -55942,6 +56436,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -56194,6 +56712,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -56524,6 +57066,17 @@
                     "minLength": 1,
                     "description": "Aim for 1200 characters or fewer."
                   },
+                  "heard": {
+                    "type": "object",
+                    "properties": {
+                      "words": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "image": {
                     "type": "object",
                     "properties": {
@@ -56531,6 +57084,30 @@
                         "type": "string",
                         "minLength": 1,
                         "description": "Aim for 160 characters or fewer."
+                      },
+                      "counted": {
+                        "type": "object",
+                        "properties": {
+                          "groups": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            }
+                          },
+                          "look": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "groups",
+                          "look"
+                        ],
+                        "additionalProperties": false
                       },
                       "prompt": {
                         "type": "string",
@@ -56584,6 +57161,30 @@
                               "type": "string",
                               "minLength": 1,
                               "description": "Aim for 160 characters or fewer."
+                            },
+                            "counted": {
+                              "type": "object",
+                              "properties": {
+                                "groups": {
+                                  "minItems": 1,
+                                  "maxItems": 2,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                  }
+                                },
+                                "look": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "required": [
+                                "groups",
+                                "look"
+                              ],
+                              "additionalProperties": false
                             },
                             "prompt": {
                               "type": "string",
@@ -57206,6 +57807,84 @@
               },
               "picture": {
                 "$ref": "#/components/schemas/ScreenPicture"
+              },
+              "voice": {
+                "description": "Set when `content.heard` is: a lesson for children who don't read yet, whose text, options and reasons are said by these clips. Null for a line that has no clip yet",
+                "type": "object",
+                "properties": {
+                  "audioUrl": {
+                    "nullable": true,
+                    "description": "What the voice says as the screen opens",
+                    "type": "string"
+                  },
+                  "count": {
+                    "description": "Set when the screen's picture is things to count: the box each one has to itself, as shares of the picture's width and height, in the order they're counted. A child touches one and hears its number; the next one touched is the next number. Nothing is judged or sent",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "Says the number",
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "left": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "The number as it's said, such as `two`"
+                        },
+                        "top": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "height",
+                        "left",
+                        "text",
+                        "top",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "options": {
+                    "description": "A question's options, by option id",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "The option's name, for when it's touched",
+                          "type": "string"
+                        },
+                        "reasonAudioUrl": {
+                          "nullable": true,
+                          "description": "Its `reason`, for after the check",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "reasonAudioUrl"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "audioUrl"
+                ],
+                "additionalProperties": false
               },
               "pictureWaitStartedAt": {
                 "description": "Original screen-generation time in epoch milliseconds. Missing pictures may arrive for five minutes from this time; reopening does not restart the wait",
@@ -59658,6 +60337,17 @@
                     ],
                     "additionalProperties": false
                   },
+                  "heard": {
+                    "type": "object",
+                    "properties": {
+                      "words": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 240 characters or fewer."
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "image": {
                     "type": "object",
                     "properties": {
@@ -59665,6 +60355,30 @@
                         "type": "string",
                         "minLength": 1,
                         "description": "Aim for 160 characters or fewer."
+                      },
+                      "counted": {
+                        "type": "object",
+                        "properties": {
+                          "groups": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            }
+                          },
+                          "look": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "groups",
+                          "look"
+                        ],
+                        "additionalProperties": false
                       },
                       "prompt": {
                         "type": "string",
@@ -60409,6 +61123,84 @@
               "picture": {
                 "$ref": "#/components/schemas/ScreenPicture"
               },
+              "voice": {
+                "description": "Set when `content.heard` is: a lesson for children who don't read yet, whose text, options and reasons are said by these clips. Null for a line that has no clip yet",
+                "type": "object",
+                "properties": {
+                  "audioUrl": {
+                    "nullable": true,
+                    "description": "What the voice says as the screen opens",
+                    "type": "string"
+                  },
+                  "count": {
+                    "description": "Set when the screen's picture is things to count: the box each one has to itself, as shares of the picture's width and height, in the order they're counted. A child touches one and hears its number; the next one touched is the next number. Nothing is judged or sent",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "Says the number",
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "left": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "The number as it's said, such as `two`"
+                        },
+                        "top": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "height",
+                        "left",
+                        "text",
+                        "top",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "options": {
+                    "description": "A question's options, by option id",
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "The option's name, for when it's touched",
+                          "type": "string"
+                        },
+                        "reasonAudioUrl": {
+                          "nullable": true,
+                          "description": "Its `reason`, for after the check",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "reasonAudioUrl"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "audioUrl"
+                ],
+                "additionalProperties": false
+              },
               "pictureWaitStartedAt": {
                 "description": "Original screen-generation time in epoch milliseconds. Missing pictures may arrive for five minutes from this time; reopening does not restart the wait",
                 "type": "integer",
@@ -60524,6 +61316,30 @@
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
                           },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
+                          },
                           "prompt": {
                             "type": "string",
                             "minLength": 1,
@@ -60567,6 +61383,30 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "description": "Aim for 160 characters or fewer."
+                                },
+                                "counted": {
+                                  "type": "object",
+                                  "properties": {
+                                    "groups": {
+                                      "minItems": 1,
+                                      "maxItems": 2,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                      }
+                                    },
+                                    "look": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    }
+                                  },
+                                  "required": [
+                                    "groups",
+                                    "look"
+                                  ],
+                                  "additionalProperties": false
                                 },
                                 "prompt": {
                                   "type": "string",
@@ -61087,6 +61927,30 @@
                             "type": "string",
                             "minLength": 1,
                             "description": "Aim for 160 characters or fewer."
+                          },
+                          "counted": {
+                            "type": "object",
+                            "properties": {
+                              "groups": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                }
+                              },
+                              "look": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "groups",
+                              "look"
+                            ],
+                            "additionalProperties": false
                           },
                           "prompt": {
                             "type": "string",
@@ -62924,6 +63788,30 @@
                         "type": "string",
                         "minLength": 1,
                         "description": "Aim for 160 characters or fewer."
+                      },
+                      "counted": {
+                        "type": "object",
+                        "properties": {
+                          "groups": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 10
+                            }
+                          },
+                          "look": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "groups",
+                          "look"
+                        ],
+                        "additionalProperties": false
                       },
                       "prompt": {
                         "type": "string",
@@ -75604,6 +76492,13 @@
             "nullable": true,
             "description": "A typed answer that was right apart from a typo: the right spelling. A typo isn't a mistake.",
             "type": "string"
+          },
+          "waitsForTeacher": {
+            "description": "A school's teacher reads this answer",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           }
         },
         "required": [
@@ -84629,6 +85524,13 @@
             "nullable": true,
             "description": "A typed answer that was right apart from a typo: the right spelling. A typo isn't a mistake.",
             "type": "string"
+          },
+          "waitsForTeacher": {
+            "description": "A school's teacher reads this answer",
+            "type": "boolean",
+            "enum": [
+              true
+            ]
           },
           "answerText": {
             "nullable": true,
@@ -113256,6 +114158,21 @@
             "required": [
               "kind",
               "text"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "said"
+                ]
+              }
+            },
+            "required": [
+              "kind"
             ],
             "additionalProperties": false
           },

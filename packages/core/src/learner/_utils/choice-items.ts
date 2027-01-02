@@ -189,8 +189,9 @@ function explainPicks({
     ? picked
     : [...picked.filter((option) => !option.isCorrect), ...missed];
 
-  const reasons = explained.map((option) => option.reason);
-  return reasons.length > 0 ? reasons.join(" ") : null;
+  // Some questions have one reason for all of their options, and it's said once.
+  const reasons = new Set(explained.map((option) => option.reason));
+  return reasons.size > 0 ? [...reasons].join(" ") : null;
 }
 
 function gradeMultipleChoice({

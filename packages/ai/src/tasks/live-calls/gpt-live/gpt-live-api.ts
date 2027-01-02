@@ -1,4 +1,5 @@
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { passAiExit } from "../../../_utils/ai-exit";
 import { isTestEnvironment } from "../../../_utils/is-test-environment";
 import { liveCallFetch } from "../../../_utils/live-call-fetch";
 import { isAiSpendDisabled } from "../../../_utils/no-ai-spend";
@@ -27,6 +28,8 @@ export class GptLiveError extends Error {
 
 /** A second connection to a session an app is on, which only hears it. */
 export function openGptLiveSideband(sessionId: string): WebSocket {
+  passAiExit("live");
+
   if (isTestEnvironment() || isAiSpendDisabled()) {
     throw new Error("Live call connections are disabled here.");
   }

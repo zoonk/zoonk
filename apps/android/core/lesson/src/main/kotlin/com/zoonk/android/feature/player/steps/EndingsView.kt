@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.toSize
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.player.drawing.BoardProgress
 import com.zoonk.android.feature.player.drawing.Drawing
@@ -85,7 +86,6 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.itemLine
-import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OptionKey
 import com.zoonk.android.ui.components.answerTone
@@ -147,9 +147,9 @@ internal fun EndingsView(
     val landsNow = play.landed > opened && play.missed.isEmpty()
     val isTight = DrawnRoom.current() == DrawnRoom.Tight
     val asked = things.getOrNull(play.landed)
-    val host = LocalStoryHost.current
+    val audio = LocalLessonSounds.current
     val view = LocalView.current
-    val silent = !host.soundsOn()
+    val silent = !audio.soundsOn()
     val askedIcon = remember { IconPlace() }
     var landing by remember { mutableStateOf<Landing?>(null) }
     LaunchedEffect(landing) {
@@ -164,7 +164,7 @@ internal fun EndingsView(
         landing = if (isRight) Landing(group, next.landed, askedIcon.bounds) else null
         if (next.isDone) actions.select(LessonAnswer.Activity(assignmentAnswer(next.made.firstTaps)))
         actions.editPractice(step.id, BoardProgress.KEY, Json.encodeToString(next.made))
-        host.sounds?.play(if (isRight) SoundCue.Right else SoundCue.Select, view, silent)
+        audio.sounds?.play(if (isRight) SoundCue.Right else SoundCue.Select, view, silent)
         if (next.isDone) actions.runPrimary()
     }
     val groups = endings.content.endings
@@ -174,7 +174,7 @@ internal fun EndingsView(
         if (next != null) tap(group, next)
         next != null
     }
-    LaunchedEffect(host.sounds) { host.sounds?.preload(listOf(SoundCue.Right, SoundCue.Select)) }
+    LaunchedEffect(audio.sounds) { audio.sounds?.preload(listOf(SoundCue.Right, SoundCue.Select)) }
     DisposableEffect(actions) {
         actions.takeNumberKeys { pressed(it) }
         onDispose { actions.takeNumberKeys(null) }

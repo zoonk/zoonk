@@ -39,6 +39,26 @@ export type GradedStepAnswer = {
   isCorrect: boolean;
 };
 
+/** Said aloud with nobody listening: done, and neither right nor wrong. */
+const SAID: GradedStepAnswer = {
+  answerText: null,
+  checked: false,
+  correctAnswer: null,
+  expected: null,
+  feedback: null,
+  isCorrect: false,
+};
+
+function gradeSaid(step: PlayableLibraryStep): GradedStepAnswer | null {
+  if (step.kind === "spokenAnswer") {
+    return SAID;
+  }
+
+  return step.kind === "activity" && step.content.template === "speak"
+    ? { ...SAID, readings: { kind: "speak", transcript: "" } }
+    : null;
+}
+
 type Grade<TAnswer extends LessonStepAnswer["kind"]> = {
   answer: Extract<LessonStepAnswer, { kind: TAnswer }>;
 };
@@ -200,7 +220,7 @@ function describeExerciseAnswer({
 }
 
 function isExerciseAnswer(answer: LessonStepAnswer): answer is SelectedAnswer & LessonStepAnswer {
-  return !["activity", "check", "spokenAnswer", "typedAnswer"].includes(answer.kind);
+  return !["activity", "check", "said", "spokenAnswer", "typedAnswer"].includes(answer.kind);
 }
 
 function gradeExercise({
@@ -245,6 +265,10 @@ export function gradeStepAnswer({
   step: PlayableLibraryStep;
 }): GradedStepAnswer | null {
   const step = toAnsweredStep({ answer, step: asked });
+
+  if (answer.kind === "said") {
+    return gradeSaid(step);
+  }
 
   if (step.kind === "check") {
     return answer.kind === "check"

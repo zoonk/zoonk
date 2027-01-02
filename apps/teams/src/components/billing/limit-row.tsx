@@ -119,7 +119,11 @@ export function LimitRow({ isFull = false, ...limit }: Limit & { isFull?: boolea
 
   const shown =
     limit.limitCents === null
-      ? t({ description: "Beside “Monthly limit”: the company set none.", message: "None" })
+      ? t({
+          description: "[limit] Beside “Monthly limit”: the company set none.",
+          id: "noLimitSet",
+          message: "None",
+        })
       : money(limit.limitCents);
 
   return (

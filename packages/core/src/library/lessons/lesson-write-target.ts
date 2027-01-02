@@ -1,19 +1,25 @@
 import "server-only";
-import { type LibraryVisibility, db } from "@zoonk/db";
+import { type Lesson, type LibraryVisibility, db } from "@zoonk/db";
 import { isReadingLesson } from "../language/reading/reading-lesson-identity";
 import { type PrivateTo, toPrivateTo } from "../private-to";
 import { type ImageScope, getImageScope } from "./image-scope";
 
-type LessonWriter = "language" | "lesson" | "reading";
+/** `heard`: for children who don't read yet, by a writer of its own. */
+type LessonWriter = "heard" | "language" | "lesson" | "reading";
 
 export type LessonWriteTarget = {
   imageScope: ImageScope;
+  /** Who alone may read it, and so its icons. */
   readers: PrivateTo;
   visibility: LibraryVisibility;
   writer: LessonWriter;
 };
 
-function getWriter(lesson: { identityKey: string; targetLanguage: string | null }): LessonWriter {
+function getWriter(lesson: Pick<Lesson, "identityKey" | "stage" | "targetLanguage">): LessonWriter {
+  if (lesson.stage === "firstReaders") {
+    return "heard";
+  }
+
   if (!lesson.targetLanguage) {
     return "lesson";
   }
@@ -28,6 +34,7 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
       identityKey: true,
       organizationId: true,
       ownerId: true,
+      stage: true,
       targetLanguage: true,
       visibility: true,
     },

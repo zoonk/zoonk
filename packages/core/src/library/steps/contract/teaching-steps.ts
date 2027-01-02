@@ -4,6 +4,7 @@ import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { exploreActivitySchema } from "../../activities/explore-activity-schema";
 import { drawnExplanationSchema, drawnOpeningSchema } from "../../drawings/drawn-contract";
+import { MAX_HEARD_OPTIONS } from "./choice-limits";
 import {
   choiceOptionSchema,
   choiceOptionsSchema,
@@ -29,6 +30,12 @@ const MATH_TARGET = 300;
 const mathSchema = aimForCharacters(z.string().min(1), MATH_TARGET);
 
 const visualSchema = lessonVisualSchema.optional();
+
+/**
+ * On a lesson for children who don't read yet: a voice says the screen's text, each option when it's touched
+ * and the reason after the check. `words` are the few the screen shows written, which nobody has to read.
+ */
+const heardSchema = z.object({ words: promptSchema.optional() }).strict();
 
 const guessOptionSchema = z
   .object({
@@ -93,6 +100,7 @@ export const explanationContentSchema = z
     frame: pictureAreaSchema
       .optional()
       .meta({ description: "The part of its picture the screen shows. Left out, all of it" }),
+    heard: heardSchema.optional(),
     image: stepImageRequestSchema.optional(),
     ring: pictureAreaSchema
       .optional()
@@ -133,11 +141,16 @@ const checkOptionSchema = choiceOptionSchema
 type PicturedOption = Pick<z.infer<typeof checkOptionSchema>, "picture" | "text">;
 
 function pictureOptionsIssue(content: {
+  heard?: unknown;
   image?: unknown;
   options: readonly PicturedOption[];
   visual?: unknown;
 }): string | null {
   const pictured = content.options.filter((option) => option.picture).length;
+
+  if (content.heard) {
+    return heardOptionsIssue({ pictured, total: content.options.length });
+  }
 
   if (pictured === 0) {
     return null;
@@ -156,14 +169,34 @@ function pictureOptionsIssue(content: {
     : null;
 }
 
+/** Its answers are touched, never read, and what they say aloud is what somebody who can't see them hears. */
+function heardOptionsIssue({ pictured, total }: { pictured: number; total: number }) {
+  if (pictured !== total) {
+    return "Every answer of a question that's heard is a picture";
+  }
+
+  return total > MAX_HEARD_OPTIONS
+    ? `A question that's heard has at most ${String(MAX_HEARD_OPTIONS)} answers`
+    : null;
+}
+
 function namesItself(option: PicturedOption): boolean {
   const name = option.text.trim().toLocaleLowerCase();
   return name.length > 2 && (option.picture?.alt.toLocaleLowerCase().includes(name) ?? false);
 }
 
-/** In a guess nobody grades, a picture nobody described goes by its option's words. */
-function givenAwayIssue({ options }: { options: readonly PicturedOption[] }): string | null {
-  return options.some((option) => namesItself(option))
+/**
+ * In a guess nobody grades, a picture nobody described goes by its option's words, and one that's heard says its
+ * own name when it's touched.
+ */
+function givenAwayIssue({
+  heard,
+  options,
+}: {
+  heard?: unknown;
+  options: readonly PicturedOption[];
+}): string | null {
+  return !heard && options.some((option) => namesItself(option))
     ? "A picture's description says what it looks like without naming the option"
     : null;
 }
@@ -192,6 +225,7 @@ export const checkContentSchema = z
   .object({
     basis: questionBasisSchema.nullable(),
     context: richTextSchema.optional(),
+    heard: heardSchema.optional(),
     image: stepImageRequestSchema.optional(),
     options: choiceOptionsSchema(checkOptionSchema),
     question: promptSchema,

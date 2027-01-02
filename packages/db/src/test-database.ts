@@ -5,9 +5,11 @@ import { isProcessRunning } from "@zoonk/utils/process";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { Client } from "pg";
 import { MIGRATIONS_FOLDER } from "./_migrations/migrate-database";
+import { giveDatabaseToAppRole } from "./app-role";
 import {
   TEST_RUN_DATABASE_MARKER,
   getTestEnvironment,
+  getTestOwnerUrl,
   getTestRunEnvironment,
 } from "./test-environment";
 
@@ -326,6 +328,9 @@ export async function createTestDatabase(seed?: SeededTemplate): Promise<() => P
 
   try {
     await assertMigrationMatch({ template, url: copyUrl });
+
+    await giveDatabaseToAppRole({ test: true, url: copyUrl });
+
     return teardown;
   } catch (error) {
     await teardown();
@@ -335,4 +340,13 @@ export async function createTestDatabase(seed?: SeededTemplate): Promise<() => P
 
 export default function setupTestDatabase(): Promise<() => Promise<void>> {
   return createTestDatabase();
+}
+
+/** Only for installing test faults and checking that deletion reached every table, including ones the apps cannot open. */
+export function withTestDatabaseOwner<T>(run: (client: Client) => Promise<T>): Promise<T> {
+  return withClient({ run, url: getTestOwnerUrl() });
+}
+
+export async function executeTestDdl(sql: string): Promise<void> {
+  await withTestDatabaseOwner((client) => client.query(sql));
 }

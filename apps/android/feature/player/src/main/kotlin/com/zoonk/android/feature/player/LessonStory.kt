@@ -44,8 +44,8 @@ import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.centeredTaskColumn
 import com.zoonk.android.ui.components.hasWayOn
-import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.LibraryLessonCompletion
@@ -214,7 +214,7 @@ private fun LessonEnd(
             Modifier
                 .padding(padding)
                 .verticalScroll(rememberBarScrollState())
-                .taskColumn()
+                .centeredTaskColumn()
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {

@@ -510,7 +510,7 @@
       "comment" : "When you finished."
     },
     "Work" : {
-      "comment" : "One of two kinds of thing to add: somewhere they worked."
+      "comment" : "[somewhere-worked] One of two kinds of thing to add: somewhere they worked."
     },
     "Start date" : {
       "comment" : "When you started."

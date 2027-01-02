@@ -203,7 +203,12 @@ h2.st-idea-title {
   @media (width < 64rem) {
     display: block;
 
-    & .st-qs {
+    & .st-qs .st-more {
+      margin-top: 10px;
+      color: var(--st-accent);
+    }
+
+    .st-qs {
       margin-top: 32px;
     }
   }

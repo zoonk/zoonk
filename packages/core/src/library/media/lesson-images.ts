@@ -18,40 +18,41 @@ type PictureOutcome = { status: "generated" | "reused"; mediaAssetId: string };
 
 export type StepImageOutcome = PictureOutcome | { status: "failed" | "none" };
 
-function findStepForImage(stepId: string) {
-  return db.query.steps.findFirst({
-    where: { id: stepId },
-    with: {
-      lesson: {
-        columns: {
-          id: true,
-          language: true,
-          organizationId: true,
-          ownerId: true,
-          targetLanguage: true,
-          title: true,
-          visibility: true,
-        },
-        with: {
-          homeChapter: {
-            columns: { title: true },
-            with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
-          },
-        },
-      },
+/** What of a lesson decides how its pictures are drawn. */
+export const PICTURED_LESSON = {
+  columns: {
+    id: true,
+    language: true,
+    organizationId: true,
+    ownerId: true,
+    stage: true,
+    targetLanguage: true,
+    title: true,
+    visibility: true,
+  },
+  with: {
+    homeChapter: {
+      columns: { title: true },
+      with: { homeCourse: { columns: { title: true }, with: { categories: MAIN_SUBJECT } } },
     },
-  });
+  },
+} as const;
+
+function findStepForImage(stepId: string) {
+  return db.query.steps.findFirst({ where: { id: stepId }, with: { lesson: PICTURED_LESSON } });
 }
 
 type StepForImage = NonNullable<Awaited<ReturnType<typeof findStepForImage>>>;
 
-function getLessonPictureScope(lesson: StepForImage["lesson"]) {
+/** How every picture of a lesson is drawn, and who may see it. */
+export function getLessonPictureScope(lesson: StepForImage["lesson"]) {
   const chapter = lesson.homeChapter;
 
   return {
     category: chapter?.homeCourse?.categories[0]?.category ?? null,
     context: [chapter?.homeCourse?.title, chapter?.title, lesson.title].filter(Boolean).join(" › "),
     language: lesson.language,
+    stage: lesson.stage,
     ...toPrivateTo(lesson),
   };
 }
@@ -147,10 +148,12 @@ export async function planStepImage({
       ...getLessonPictureScope(lesson),
       alt: request.alt,
       analytics,
+      counted: request.counted,
       numberedParts: request.parts,
       request: request.prompt,
       screenText: request.screenText,
-      textAllowed: lesson.targetLanguage === null,
+      // Whoever can't read yet is never shown something to read.
+      textAllowed: lesson.targetLanguage === null && lesson.stage !== "firstReaders",
     },
     step,
   };
@@ -272,6 +275,7 @@ export async function planStepOptionPicture({
       alt: request.alt,
       analytics,
       canvas: "square" as const,
+      counted: request.counted,
       ...(step.kind === "check" &&
         step.pictureRedraws > 0 && { redraw: `${step.id}:${step.pictureRedraws}` }),
       request: request.prompt,

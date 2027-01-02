@@ -59,6 +59,7 @@ import com.zoonk.android.feature.audio.LiveSpokenTakeApi
 import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.audio.SpeechClip
 import com.zoonk.android.feature.audio.SpeechPlayer
+import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenTakes
 import com.zoonk.android.feature.audio.VoiceFiles
 import com.zoonk.android.feature.brands.BrandsStore
@@ -377,7 +378,7 @@ class AppContainer private constructor(
             sessions = sessions,
             scope = scope,
         )
-    val sounds = Sounds(context, speech)
+    val sounds = Sounds(context, isTalking = { speech.playback.value?.state in listOf(SpeechState.Loading, SpeechState.Playing) })
 
     val todayChoices = TodayChoices(drafts)
     val explain = ExplainStore(LiveExplainApi(api, baseMaps), cache)
@@ -515,13 +516,7 @@ class AppContainer private constructor(
             }.distinctUntilChanged()
                 .collect { (session, language) -> if (session != null) messageLanguage.follow(session, language) }
         }
-        scope.launch {
-            context
-                .shownLanguage()
-                .distinctUntilChanged()
-                .drop(1)
-                .collect { cache.followLanguage() }
-        }
+        scope.launch { cache.followLanguage(context.shownLanguage()) }
         if (preview == null) codeLanguages.refresh()
     }
 

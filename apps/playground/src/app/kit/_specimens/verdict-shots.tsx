@@ -8,11 +8,11 @@ import {
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
-  VerdictBarSave,
   VerdictBarStreak,
   VerdictBarVerdict,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
+import { VerdictBarSave } from "@zoonk/learn/_components/verdict-bar-save";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 
 type Option = { label: string; picked?: boolean; result?: "right" | "wrong" };

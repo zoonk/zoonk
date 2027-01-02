@@ -1,0 +1,183 @@
+/// A skill a learning path can be for.
+public struct PathGoal: Hashable, Sendable, Identifiable {
+  public let id: String
+  public let name: String
+  /// Where its picture is.
+  public let picture: String?
+
+  public init(id: String, name: String, picture: String?) {
+    self.id = id
+    self.name = name
+    self.picture = picture
+  }
+}
+
+/// What an activity of a path is.
+public enum StopKind: Hashable, Sendable {
+  case lesson, practice
+}
+
+/// One activity a student could be given on a path.
+public struct ProposedStop: Hashable, Sendable, Identifiable {
+  public enum State: Hashable, Sendable {
+    /// Somebody asked for it, and it's being written.
+    case making
+    /// Nobody wrote it.
+    case missing
+    case ready
+  }
+
+  public let kind: StopKind
+  public let title: String
+  public let picture: String?
+  public let state: State
+  /// The official topic its lesson is asked for by.
+  public let topicID: String?
+  /// The questions of a practice.
+  public let questionIDs: [String]
+  public let lessonID: String?
+  public let minutes: Int?
+  public let skillID: String
+
+  public init(
+    kind: StopKind, title: String, picture: String?, state: State, topicID: String?,
+    questionIDs: [String], lessonID: String?, minutes: Int?, skillID: String
+  ) {
+    self.kind = kind
+    self.title = title
+    self.picture = picture
+    self.state = state
+    self.topicID = topicID
+    self.questionIDs = questionIDs
+    self.lessonID = lessonID
+    self.minutes = minutes
+    self.skillID = skillID
+  }
+
+  /// The same before and after its lesson is written, which its `key` in the contract isn't.
+  public var id: String { "\(kind):\(skillID)" }
+}
+
+/// Students who would do the same things, and what they'd do.
+public struct ProposedPath: Hashable, Sendable, Identifiable {
+  public struct Student: Hashable, Sendable {
+    public let personID: String
+    public let enrollmentID: String
+    public let name: ShownName
+
+    public init(personID: String, enrollmentID: String, name: ShownName) {
+      self.personID = personID
+      self.enrollmentID = enrollmentID
+      self.name = name
+    }
+  }
+
+  /// More than this is a course, and nobody finishes one beside their class's work.
+  public static let mostStops = 5
+
+  /// For whom the questions it's missing are written.
+  public let age: Int
+  public let gradeKey: String
+  public let classSubjectID: String
+  public let goal: PathGoal
+  /// What it could be for instead.
+  public let goals: [PathGoal]
+  public internal(set) var stops: [ProposedStop]
+  /// What could be added to it.
+  public internal(set) var more: [ProposedStop]
+  public internal(set) var students: [Student]
+  /// Nothing is given to these students, who can be put back.
+  public internal(set) var isLeftOut = false
+
+  public init(
+    age: Int, gradeKey: String, classSubjectID: String, goal: PathGoal, goals: [PathGoal],
+    stops: [ProposedStop], more: [ProposedStop], students: [Student]
+  ) {
+    self.age = age
+    self.gradeKey = gradeKey
+    self.classSubjectID = classSubjectID
+    self.goal = goal
+    self.goals = goals
+    self.stops = stops
+    self.more = more
+    self.students = students
+  }
+
+  /// Nobody has two in one subject.
+  public func key(of student: Student) -> String { "\(classSubjectID):\(student.enrollmentID)" }
+  /// Whoever is first in one names it.
+  public var id: String { students.first.map(key) ?? "" }
+  public var isReady: Bool { stops.allSatisfy { $0.state == .ready } }
+  /// Nobody is given a path with nothing on it.
+  public var canTakeOut: Bool { stops.count > 1 }
+  public var canAdd: Bool { !more.isEmpty && stops.count < Self.mostStops }
+}
+
+/// The paths a teacher is about to give. Nothing is saved or given until all of them are.
+public struct ProposedPaths: Hashable, Sendable {
+  /// What to have written for one subject and grade.
+  public struct Asked: Hashable, Sendable {
+    public let age: Int
+    public let gradeKey: String
+    public let classSubjectID: String
+    public var topicIDs: [String] = []
+    public var skillIDs: [String] = []
+  }
+
+  /// What the page's buttons do.
+  public enum Next: Hashable, Sendable {
+    case nothing
+    case give(students: Int)
+    /// So many activities are missing, and so many students have all of theirs.
+    case make(Int, ready: Int)
+  }
+
+  /// What isn't written waits for the school to pick a plan.
+  public let needsPlan: Bool
+  public internal(set) var rows: [ProposedPath]
+
+  public init(needsPlan: Bool, rows: [ProposedPath]) {
+    self.needsPlan = needsPlan
+    self.rows = rows
+  }
+
+  /// Nobody left out.
+  public var going: [ProposedPath] { rows.filter { !$0.isLeftOut } }
+  /// The ones that can be given now.
+  public var ready: [ProposedPath] { going.filter(\.isReady) }
+  public var isMaking: Bool { rows.contains { $0.stops.contains { $0.state == .making } } }
+
+  /// Each missing activity once, however many rows have it, by the subject and the grade that need it.
+  public var missing: [Asked] {
+    var all: [Asked] = []
+
+    for row in going {
+      for stop in row.stops where stop.state == .missing {
+        let index =
+          all.firstIndex {
+            $0.classSubjectID == row.classSubjectID && $0.gradeKey == row.gradeKey
+          } ?? all.endIndex
+        if index == all.endIndex {
+          all.append(
+            Asked(age: row.age, gradeKey: row.gradeKey, classSubjectID: row.classSubjectID))
+        }
+
+        if let topic = stop.topicID, !all[index].topicIDs.contains(topic) {
+          all[index].topicIDs.append(topic)
+        }
+        if stop.kind == .practice, !all[index].skillIDs.contains(stop.skillID) {
+          all[index].skillIDs.append(stop.skillID)
+        }
+      }
+    }
+
+    return all
+  }
+
+  public var next: Next {
+    let count = needsPlan ? 0 : missing.reduce(0) { $0 + $1.topicIDs.count + $1.skillIDs.count }
+    let students = Set(ready.flatMap(\.students).map(\.enrollmentID)).count
+    if count > 0 { return .make(count, ready: students) }
+    return students > 0 ? .give(students: students) : .nothing
+  }
+}

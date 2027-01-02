@@ -12,7 +12,7 @@ import { LearnLink } from "../learn-link";
 import { DrawnCertificate } from "./certificate-drawing";
 import { useCertificateDate, useCertificateSentence } from "./certificate-labels";
 import { CertificateNameField, type SaveCertificateName } from "./certificate-name";
-import { CertificateSharing } from "./certificate-sharing";
+import { CertificateSharing, PrintAndDownload } from "./certificate-sharing";
 import { CertificateSheet } from "./certificate-sheet";
 
 /** What only the certificate's owner sees on its page. */
@@ -94,6 +94,15 @@ export function CertificateIntro({ facts }: { facts: CertificateFacts }) {
         })}
       </p>
     </CertificateTop>
+  );
+}
+
+/** One a school gave is in no account, so whoever has its link prints it: its teacher, or who counts the hours. */
+export function SchoolCertificateActions({ links }: { links: CertificateLinks }) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <PrintAndDownload links={links} />
+    </div>
   );
 }
 

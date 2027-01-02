@@ -80,6 +80,16 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
       return toCheck({ id, position, question: step.question });
     case "explanation":
       return contentStep("explanation", { content: step.content, id, image: step.image });
+    case "heard":
+      return {
+        ...contentStep("check", {
+          content: step.content,
+          id,
+          image: step.image,
+          optionPictures: step.optionPictures,
+        }),
+        voice: { audioUrl: step.voice, options: {} },
+      };
     case "reply":
       return replyTurn({ conversation: step.conversation, id, index: step.turn });
     case "workedExample":
@@ -145,7 +155,7 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 }
 
 type DemoLessonProps = {
-  answered: boolean;
+  answered: boolean | "selected";
   back: string;
   isHelp?: boolean;
   language: string;
@@ -227,7 +237,7 @@ function DemoLessonPlayer({
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction enabled={firstAnswer !== null} />
+        <PreviewAction enabled={answered === true && firstAnswer !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>
     </SpeechPlayerProvider>

@@ -2,7 +2,7 @@ import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
-import { getTestRunEnvironment } from "../../packages/db/src/test-environment.ts";
+import { getAppRunEnvironment } from "../../packages/db/src/test-environment.ts";
 
 export default defineConfig({
   assetsInclude: ["**/*.md"],
@@ -25,7 +25,7 @@ export default defineConfig({
   },
   test: {
     deps: { optimizer: { ssr: { include: ["next"] } } },
-    env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
+    env: { ...getAppRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
     exclude: ["**/node_modules/**", "**/e2e/**"],
     globalSetup: ["../../packages/db/src/test-database.ts"],

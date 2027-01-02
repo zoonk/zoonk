@@ -115,9 +115,13 @@ function saveAsset({
   });
 }
 
-export function saveImageAsset({ image, ...input }: ImageAssetInput & { image: Uint8Array }) {
+export function saveImageAsset({
+  image,
+  isChecked = false,
+  ...input
+}: ImageAssetInput & { image: Uint8Array; isChecked?: boolean }) {
   return saveAsset({
-    checkOwedAt: new Date(),
+    checkOwedAt: isChecked ? null : new Date(),
     input,
     loadFile: () => uploadImageFile({ image, readers: input }),
   });

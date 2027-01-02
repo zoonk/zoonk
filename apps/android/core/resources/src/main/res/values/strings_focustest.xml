@@ -87,7 +87,7 @@
     </plurals>
     <!-- Beside "Your plan's focus": the focus is one the learner picked. -->
     <string name="focustest_chip_hand_picked">Your choice</string>
-    <!-- Beside "Your plan's focus": the plan gives no subject more time. -->
+    <!-- [subject] Beside "Your plan's focus": the plan gives no subject more time. -->
     <string name="focustest_chip_declined">None</string>
     <!-- The shorter of the Focus test's two lengths, on the card that offers it. -->
     <string name="focustest_quick">Quick test</string>

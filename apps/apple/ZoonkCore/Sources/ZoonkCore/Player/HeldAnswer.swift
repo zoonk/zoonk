@@ -38,19 +38,32 @@ public struct HeldAnswer: Codable, Hashable, Sendable {
   }
 }
 
+/// Where a lesson keeps what the server hasn't taken yet: the app's settings, or somewhere sealed.
+@MainActor
+public protocol LessonKeeping {
+  func data(forKey key: String) -> Data?
+  /// Nothing takes away what was there.
+  func keep(_ data: Data?, forKey key: String)
+}
+
+extension UserDefaults: LessonKeeping {
+  public func keep(_ data: Data?, forKey key: String) { set(data, forKey: key) }
+}
+
 /// One learner's held answers for one lesson, kept on the device so leaving the lesson or losing the
 /// app doesn't lose them. Each change reads the list again: two players can hold the same lesson's
 /// answers (two windows, or one closed while its send was still out).
+@MainActor
 public struct HeldLessonAnswers {
   private let key: String
   private let guestKeys: [String: String]
   private let linkedKeys: Set<String>
   private let writtenKeys: [String]
-  private let defaults: UserDefaults
+  private let defaults: any LessonKeeping
 
   public init(
-    learnerId: String, lessonId: String, defaults: UserDefaults, guestRuns: [String: String] = [:],
-    guestIds: [String] = []
+    learnerId: String, lessonId: String, defaults: any LessonKeeping,
+    guestRuns: [String: String] = [:], guestIds: [String] = []
   ) {
     linkedKeys = Set((guestIds + guestRuns.values).map { "lesson.held.\($0).\(lessonId)" })
     writtenKeys = ([learnerId] + guestIds).map { "lesson.written.\($0).\(lessonId)" }
@@ -110,17 +123,17 @@ public struct HeldLessonAnswers {
     var kept = written()
     guard kept[stepId] != answer else { return }
     kept[stepId] = answer
-    for source in writtenKeys { defaults.removeObject(forKey: source) }
+    for source in writtenKeys { defaults.keep(nil, forKey: source) }
     if !kept.isEmpty, let data = try? JSONEncoder().encode(kept) {
-      defaults.set(data, forKey: writtenKeys[0])
+      defaults.keep(data, forKey: writtenKeys[0])
     }
   }
 
   private func write(_ answers: [HeldAnswer], to key: String) {
     if answers.isEmpty {
-      defaults.removeObject(forKey: key)
+      defaults.keep(nil, forKey: key)
     } else if let data = try? JSONEncoder().encode(answers) {
-      defaults.set(data, forKey: key)
+      defaults.keep(data, forKey: key)
     }
   }
 }

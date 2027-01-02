@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Over a school's classes that somebody doesn't teach, under their own. -->
+    <string name="school_classes_others">The others</string>
+    <string name="school_classes_none">You don’t have a class yet</string>
+    <plurals name="school_classes_students">
+        <item quantity="one">%d student</item>
+        <item quantity="other">%d students</item>
+    </plurals>
+    <!-- A subject that has no teacher. -->
+    <string name="school_classes_nobody">No teacher yet</string>
+    <string name="school_class_subjects">Subjects</string>
+    <!-- [button] A teacher gives a class something to do. -->
+    <string name="school_class_give">Give work</string>
+    <!-- [button] Starts a test for many classes at once. -->
+    <string name="school_class_new_test">New test</string>
+    <!-- [button] Asks the whole class questions on a skill some students are missing. -->
+    <string name="school_class_practice_together">Practice with the class</string>
+    <!-- Ends a list of a few names, such as “Isaac, Kira and 2 others”. -->
+    <plurals name="school_class_more_students">
+        <item quantity="one">%d other</item>
+        <item quantity="other">%d others</item>
+    </plurals>
+    <!-- [school-need] A class nobody was put in yet. -->
+    <string name="school_class_no_students">No students yet</string>
+    <!-- %1$s is a skill a group of students needs help with. -->
+    <string name="school_class_stuck">Stuck on: %1$s</string>
+    <string name="school_class_they_said">They said</string>
+    <!-- Over how one child has learned to write so far. -->
+    <string name="school_student_writing">Writing</string>
+    <!-- For TalkBack: a photo of the page a child wrote on. -->
+    <string name="school_student_page_written">The page they wrote</string>
+    <!-- A switch: whether a child's family can see the page they wrote, with what they can do now. -->
+    <string name="school_student_family_sees">Their family can see it</string>
+    <!-- On a student's page, when they came every day of this term, and on time. -->
+    <string name="school_student_here_every_day">Here every day</string>
+    <!-- Beside a day: a student didn't come to school then. -->
+    <string name="school_student_was_away">Was away</string>
+    <!-- Shows every day a student missed. %1$d is how many. -->
+    <string name="school_student_all_days">Show all %1$d</string>
+    <string name="school_student_notes">Teachers’ notes</string>
+    <string name="school_student_add_note">Add a note</string>
+    <string name="school_student_family">Family</string>
+    <string name="school_student_part_failed">This part didn’t load</string>
+    <!-- After who somebody is to a student, such as "Mother, can pick up". -->
+    <string name="school_student_can_pick_up">can pick up</string>
+    <string name="school_relation_aunt">Aunt</string>
+    <string name="school_relation_father">Father</string>
+    <string name="school_relation_grandfather">Grandfather</string>
+    <string name="school_relation_grandmother">Grandmother</string>
+    <!-- An adult who answers for a child. -->
+    <string name="school_relation_guardian">Guardian</string>
+    <string name="school_relation_mother">Mother</string>
+    <string name="school_relation_uncle">Uncle</string>
+    <string name="school_note_what">What happened?</string>
+    <string name="school_note_more">Say more</string>
+    <string name="school_note_family">The family sees it</string>
+    <string name="school_note_allowed">The adults your school lets see them</string>
+    <string name="school_note_family_reads">Their family can read it</string>
+    <string name="school_note_contact_told">The school’s contact is told too</string>
+    <string name="school_note_save">Save</string>
+    <!-- [item-status] What someone just changed was saved. -->
+    <string name="school_note_saved">Saved</string>
+    <string name="school_note_still_there">The note is still there. Try again.</string>
+    <string name="school_note_helped">Helped someone</string>
+    <string name="school_note_hurt">Hurt someone</string>
+    <string name="school_note_left_room">Left the room</string>
+    <string name="school_note_phone">On the phone</string>
+    <string name="school_note_worked_hard">Worked hard</string>
+    <string name="school_note_talked">Talked with the family</string>
+    <!-- A kind of note about a student: something that helps whoever teaches them. -->
+    <string name="school_note_good_to_know">Good to know</string>
+    <string name="school_class_new">New class</string>
+    <!-- [other-options] Read aloud for the three dots that open what's rare about a class. -->
+    <string name="school_class_more">More</string>
+    <string name="school_class_change">Change the class</string>
+    <string name="school_class_login">How students log in</string>
+    <!-- [button] Opens who teaches a class. -->
+    <string name="school_class_teachers">Its teachers</string>
+    <!-- [button] Opens a class's attendance on a day that isn't today. -->
+    <string name="school_class_other_day">Attendance on another day</string>
+    <!-- [class-work] Everything a class was given to do. -->
+    <string name="school_class_work">Their work</string>
+    <!-- One page about what a class did in a term and what it knows. -->
+    <string name="school_class_report">Class report</string>
+    <string name="school_class_ask">Ask the class</string>
+    <string name="school_class_grades">Grades</string>
+    <string name="school_class_papers">Papers</string>
+    <string name="school_class_nothing_given">Nothing given yet</string>
+    <string name="school_class_teach_again">Teach it again</string>
+    <!-- On a student's card “Family”: no adult of theirs gets the school's messages. The family is who doesn't get them. -->
+    <string name="school_student_silent">Gets no messages</string>
+    <plurals name="school_class_need_count">
+        <item quantity="one">%1$d needs a hand</item>
+        <item quantity="other">%1$d need a hand</item>
+    </plurals>
+    <!-- [about-a-student] What a student's teachers wrote about them. -->
+    <string name="school_student_notes_page">Notes</string>
+    <!-- [class-work] Opens what a student was given to do. -->
+    <string name="school_student_work">Work</string>
+    <string name="school_student_away">Days away</string>
+    <string name="school_student_report">Report card</string>
+    <!-- [about-student] Nobody wrote a note about a student yet. -->
+    <string name="school_student_no_notes">No notes yet</string>
+    <string name="school_student_no_days">No attendance yet</string>
+    <string name="school_student_no_family">No adult yet</string>
+    <string name="school_class_no_tests">No tests yet</string>
+    <string name="school_class_given">Given %1$s</string>
+    <string name="school_class_due">Due %1$s</string>
+    <string name="school_class_was_on">Was on %1$s</string>
+    <string name="school_class_by">By %1$s</string>
+    <string name="school_student_no_work">No work yet</string>
+    <string name="school_student_ask_adult">Ask the office to add an adult</string>
+    <string name="school_student_unreached">Nobody at home gets messages</string>
+    <string name="school_classes_first">Make your first class</string>
+    <string name="school_student_add_adult">Add an adult</string>
+    <!-- [button] Opens what there is to print about a class. -->
+    <string name="school_class_print">Print papers</string>
+    <!-- [button] Opens where the school says which adults of a student get its messages. -->
+    <string name="school_student_choose_contacts">Choose who gets them</string>
+</resources>

@@ -16,6 +16,7 @@ import {
 } from "./http.ts";
 import { runLawLessons } from "./law-lessons.ts";
 import { runLessonActivities } from "./lesson-activities.ts";
+import { runLoadSchools } from "./load-schools.ts";
 import { logIn, logOut } from "./login.ts";
 import { type Note } from "./notes.ts";
 import { STAFF } from "./program.ts";
@@ -187,6 +188,14 @@ async function run(argv: string[]) {
         command,
         send: (request) => sendJson({ file, origin, request }),
       }),
+    );
+
+    return;
+  }
+
+  if (command.name === "loadSchools") {
+    printJson(
+      await runLoadSchools({ command, send: (request) => sendJson({ file, origin, request }) }),
     );
 
     return;

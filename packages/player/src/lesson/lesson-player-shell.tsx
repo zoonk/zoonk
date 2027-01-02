@@ -9,9 +9,8 @@ import { useExtracted } from "next-intl";
 import { Suspense, lazy, useEffect } from "react";
 import { getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
-import { isDrawnTry } from "./_utils/drawn-steps";
-import { isReadStep } from "./_utils/lesson-steps";
-import { useCompletionProps } from "./completion/use-completion-props";
+import { HeardClipsProvider } from "./heard/heard-clips-provider";
+import { isHeardStep } from "./heard/heard-step";
 import { BuddyAside, LessonAside } from "./lesson-aside";
 import { LessonMain, useLessonControls } from "./lesson-main";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
@@ -19,22 +18,13 @@ import { LessonPlayerHeader } from "./lesson-player-header";
 import { LessonSounds } from "./lesson-sounds";
 import { ScreenBarSlots } from "./screen-bar-slots";
 import { useHasAside } from "./use-has-aside";
+import { useDotPaper, useStoryHeader } from "./use-lesson-frame";
 
 const ReopenSketch = lazy(() =>
   import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
 );
 
 const cannotSave: SaveLesson = async () => null;
-
-/** A saved lesson's end tells its story, which draws the header with the story's dots. */
-function useStoryHeader(): boolean {
-  const { slots } = useLessonPlayerConfig();
-  const props = useCompletionProps();
-
-  return Boolean(
-    !slots.completionKeepsHeader && props?.completion.status === "saved" && props.completion.result,
-  );
-}
 
 export function LessonPlayerShell() {
   const t = useExtracted();
@@ -85,31 +75,10 @@ export function LessonPlayerShell() {
 
   return (
     <QuestionOptionProvider>
-      <LessonPlayerFrame />
+      <HeardClipsProvider>
+        <LessonPlayerFrame />
+      </HeardClipsProvider>
     </QuestionOptionProvider>
-  );
-}
-
-/**
- * Reading screens and the map sit on a teacher's dotted paper; questions keep a plain ground for
- * their answers. A language lesson's screens are plain too, except its summary, which looks the
- * same in every lesson.
- */
-function useDotPaper(): boolean {
-  const { companyScreens, lesson } = useLessonPlayerConfig();
-  const { screen, state } = useLessonPlayer();
-
-  if (companyScreens || state.run.status === "refused" || state.phase === "completed") {
-    return false;
-  }
-
-  if (lesson.targetLanguage) {
-    return state.phase !== "map" && screen.step?.kind === "summary";
-  }
-
-  return (
-    state.phase === "map" ||
-    Boolean(screen.step && isReadStep(screen.step) && !isDrawnTry(screen.step))
   );
 }
 
@@ -129,8 +98,11 @@ function LessonPlayerFrame() {
   // Both hands are on the instrument, so nothing sits beside the set.
   const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
 
+  // What sits beside a lesson is there to be read.
+  const isHeard = isHeardStep(screen.step);
+
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd || isPlaying || !hasAside
+    state.run.status === "refused" || hostDrawsEnd || isPlaying || isHeard || !hasAside
       ? undefined
       : getTaskAsideRootProps();
 

@@ -24,8 +24,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 
-enum class BillingPeriod { Monthly, Yearly }
-
 /** One base plan of the `plus` product, as Play prices it for this learner. */
 data class PlusOffer(
     val period: BillingPeriod,

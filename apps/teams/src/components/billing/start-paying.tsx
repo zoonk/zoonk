@@ -38,7 +38,11 @@ export function OfferLines({ company, offer, people }: Paying) {
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-1">
         <BigQuantity>
-          {t("{price} a month", { price: money(people * offer.personCents) })}
+          {t({
+            description: "[price] What a company would pay.",
+            message: "{price} a month",
+            values: { price: money(people * offer.personCents) },
+          })}
         </BigQuantity>
         <span className="text-muted-foreground text-sm">
           {t({

@@ -92,11 +92,21 @@ Where code goes is in [AGENTS.md](AGENTS.md#scope-and-architecture). What a feat
 - `feature/exam/`: also mocks and essays.
 - `feature/onboarding/`: also the goal switcher and the Focus test.
 - `feature/stages/`: also goal content, language units and mind maps.
-- `feature/player/`: also explanations and pronunciation reviews.
+- `feature/player/`: a learner's lesson around the shared player, explanations and pronunciation reviews.
 - `feature/practice/`: also checkpoints, challenges, test-outs, patterns and mistakes.
 - `feature/home/`: also the session screen, buddy and recap.
 
 Each module adds a compile, a lint run and a test JVM of its own, so a few small shared pieces go in `core/ui/` rather than in a new module.
+
+### Zoonk School
+
+[`schools/`](schools) is the schools' own app, `com.zoonk.schools`: [`schools/app/`](schools/app) is its shell, [`schools/core/`](schools/core) who is signed in on the phone, its stores and the pieces its screens share, [`schools/enter/`](schools/enter) the ways in, [`schools/today/`](schools/today) each person's Today, [`schools/attendance/`](schools/attendance) and [`schools/classes/`](schools/classes) a teacher’s classes, [`schools/room/`](schools/room) asking a whole class, [`schools/tests/`](schools/tests) a pile of paper tests, [`schools/writing/`](schools/writing) writing to families and meeting them, [`schools/paper/`](schools/paper) the reader of paper cards and answer sheets, which is [`packages/paper-scan`](../../packages/paper-scan/README.md) line by line and tested on its pictures, [`schools/api/`](schools/api) its generated client and [`schools/resources/`](schools/resources) its strings and pictures. A module of screens applies `zoonk.android.screens`.
+
+- **A phone changes hands.** `SchoolSessions` is the only writer of who is signed in. A child's session ends every other one on the device, a school that ends a session closes the app at the next return to it, and `onLeft` clears each part that holds something of a person's: a new one joins it there. A person's screens are keyed by their session (`OnlyFor`).
+- **The server decides who may.** A screen shows what `whoAmI` and each read answer, and never works out a permission.
+- **Every request goes through `SchoolsClients.ask`**, which asks for the second step when one needs it and sends the request again.
+- **What a page is made of** is in [`schools/core`'s `ui`](schools/core/src/main/kotlin/com/zoonk/schools/ui), the same pieces as the web's `components/look`: a `SchoolCover` for what it's about now, `Doors` for where it goes, `FaceGrid` and `ClassCircle` for who. The stickers and which picture a thing has are written by `node scripts/design/school-pictures.mts --android`, from the web's list. A page only the web has opens in the browser and says so.
+- Nothing builds or sends it to a store yet: `apps-build.yml` and `apps-submit.yml` name `:app` alone.
 
 ## Design system
 
@@ -118,7 +128,7 @@ The bundle carries the native libraries' debug symbols for Play's crash and ANR 
 
 ## Builds that are too old
 
-A release build names itself on every API request (`Zoonk-Client: android/2.14.0`), and an answer with `Zoonk-Update: required` says it's no longer supported. [`AppUpdates`](core/data/src/main/kotlin/com/zoonk/android/feature/update/AppUpdates.kt) keeps the latest answer and whether Play has a newer build for the device, and [`UpdateGate`](app/src/main/kotlin/com/zoonk/android/app/UpdateGate.kt) shows the update screen the next time the app opens or comes back with nothing open or unsaved. A new sheet, dialog, menu or field from the design system already counts as open; anything else that holds unsent work calls `HoldsWork`.
+A release build names itself on every API request (`Zoonk-Client: android/2.14.0`), and an answer with `Zoonk-Update: required` says it's no longer supported. [`AppUpdates`](core/runtime/src/main/kotlin/com/zoonk/android/feature/update/AppUpdates.kt) keeps the latest answer and whether Play has a newer build for the device, and [`UpdateGate`](app/src/main/kotlin/com/zoonk/android/app/UpdateGate.kt) shows the update screen the next time the app opens or comes back with nothing open or unsaved. A new sheet, dialog, menu or field from the design system already counts as open; anything else that holds unsent work calls `HoldsWork`.
 
 A page, lesson screen or practice this build can't show offers the same update with [`UpdateButton`](core/designsystem/src/main/kotlin/com/zoonk/android/ui/components/UpdateButton.kt), which asks Play as the screen appears and shows nothing until there is one.
 

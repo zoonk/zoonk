@@ -63,9 +63,9 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.save
 import com.zoonk.android.feature.questions.QuestionTitle
 import com.zoonk.android.feature.questions.spokenItemLine
-import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.FeedbackTone
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LimitNavigator
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.StepTitle
@@ -202,7 +202,7 @@ internal fun DrawnExplanationView(
     marking: LessonMarking?,
     wasShown: Boolean,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
 ) {
     when (screen) {
         is DrawnScreen.Uses -> {
@@ -281,7 +281,7 @@ private fun ShownTool(
     screen: DrawnScreen.Tool,
     wasShown: Boolean,
     actions: StepActions,
-    navigator: AppNavigator,
+    navigator: LimitNavigator,
 ) {
     val renderer = screen.tool.frame.renderer ?: return
     val shown = ShownWords(wasShown, screen.content.word, screen.content.after) { actions.finishShown(step.id) }

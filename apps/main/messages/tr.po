@@ -597,7 +597,7 @@ msgstr "Adın"
 #: src/app/[lang]/(app)/(settings)/profile/certificate-name-preview.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Sertifikalarındaki ad"
+msgstr "Sertifikalardaki ad"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
 msgctxt "I4oZQq"
@@ -752,7 +752,7 @@ msgstr "Sayfan herkese açık. Sayfan için başka bir ad seç."
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "En fazla 150 karakter kullan."
+msgstr "En fazla 150 karakter."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "jvo0vs"
@@ -1051,7 +1051,7 @@ msgstr "Son yenileme ödemen alınamadı."
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 msgctxt "e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Bir soru sor, sorun bildir veya fikrini paylaş. E-postayla cevap veriyoruz."
+msgstr "Soru, sorun ya da öneri mi var? E-postayla cevap veriyoruz."
 
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
 msgctxt "KnyiLt"
@@ -2052,7 +2052,6 @@ msgid "You’re logged in to Zoonk as {email}."
 msgstr "Zoonk’ta {email} olarak oturum açtın."
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
@@ -2493,7 +2492,7 @@ msgstr "Hatırlatmaları yönet"
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Kaydedilemedi. Tekrar dene."
+msgstr "Kaydedilemedi. Tekrar denemek gerekiyor."
 
 #: src/app/[lang]/study-reminders/unsubscribe/unsubscribe-form.tsx
 msgctxt "unsubscribe.Ih9a17"
@@ -3175,7 +3174,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "İş e-postası yazmak"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -4239,7 +4238,7 @@ msgctxt "marketing.IbrSk1"
 msgid "Learn"
 msgstr "Öğren"
 
-#. A group of features in the menu: what builds and keeps your study plan. A verb.
+#. [verb] A group of features in the menu: what builds and keeps your study plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.fz0z4c"
 msgid "Plan"
@@ -7092,12 +7091,12 @@ msgstr "Kod gönderemedik. Tekrar dene."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.QNbzsf"
 msgid "Wait a minute, then ask for a new code."
-msgstr "Bir dakika bekle, sonra yeni bir kod iste."
+msgstr "Yeni bir kod istemek için bir dakika beklemek gerekiyor."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.eHPJeo"
 msgid "We emailed you again."
-msgstr "Sana tekrar e-posta gönderdik."
+msgstr "Yeni bir e-posta gönderildi."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.IlMuZH"
@@ -7112,7 +7111,7 @@ msgstr "Bu kodun süresi doldu."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.b27sTL"
 msgid "Too many tries. Try again in a minute."
-msgstr "Çok fazla deneme yapıldı. Bir dakika sonra tekrar dene."
+msgstr "Çok fazla deneme yapıldı. Bir dakika beklemek gerekiyor."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.Ginhup"
@@ -7122,17 +7121,17 @@ msgstr "Çok fazla hatalı deneme yapıldı."
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.egXm40"
 msgid "That code isn’t right. Try again."
-msgstr "Bu kod geçerli değil. Tekrar dene."
+msgstr "Bu kod doğru değil. Tekrar denemek gerekiyor."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.zx7CKB"
 msgid "Check your email"
-msgstr "E-postanı kontrol et"
+msgstr "E-postaya kod gönderildi"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.AmelVC"
 msgid "Enter the code we sent to {email}."
-msgstr "{email} adresine gönderdiğimiz kodu gir."
+msgstr "Kod {email} adresine gönderildi."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.5UeJRL"
@@ -7905,11 +7904,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "{level} seviyesi"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "İşlenen konular"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Zoonk’ta bu kursun tüm derslerini tamamladığı için verilmiştir."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Zoonk’ta bu kursun tüm derslerini tamamladığı için verilmiştir. Çalışma süresi, kursun derslerinde geçirilen süredir."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7922,6 +7927,12 @@ msgstr "Zoonk’ta bu seviyedeki tüm dersleri ve kısa sınavları tamamlayanla
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Zoonk’ta bir çalışma planındaki tüm dersleri ve kısa sınavları tamamlayanlara verilir."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "İşlenen konular"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/lib/metadata/page-opengraph-image.tsx

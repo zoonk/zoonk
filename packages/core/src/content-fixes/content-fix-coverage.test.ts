@@ -1,5 +1,6 @@
 import { databaseSchema } from "@zoonk/db/database-schema";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
+import { schoolModels } from "@zoonk/db/school-models";
 import { isTeamsTable } from "@zoonk/db/teams-tables";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
@@ -30,6 +31,22 @@ const SIGN_IN = "Sign-in, account or billing data.";
 const PERSON_OWN = "Someone's own page, which they write.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const OFFICIAL_LIST = "A publisher's own list, loaded again when they change it.";
+const SCHOOL_OWN = "A school's own records, which no fix or staff command may reach.";
+
+/** Ours in the same tables, and fixed like the rest of what we write. */
+const SCHOOL_FIXED = new Set([
+  "CurriculumItem",
+  "CurriculumItemLesson",
+  "TeachingPlan",
+  "WritingTask",
+]);
+
+const SCHOOL_LIBRARY: Record<string, string> = {
+  CurriculumFramework: OFFICIAL_LIST,
+  CurriculumItemSkill: "Which skills an official item needs, linked again when one changes.",
+};
+
 const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**
@@ -37,6 +54,12 @@ const TEAMS_OWN = "A company's own training and what one person did in it, which
  * is otherwise fixable.
  */
 const NOT_FIXED: Record<string, string> = {
+  ...Object.fromEntries(
+    schoolModels
+      .filter(({ name }) => !SCHOOL_FIXED.has(name))
+      .map(({ name }) => [name, SCHOOL_OWN]),
+  ),
+  ...SCHOOL_LIBRARY,
   AccessRecord: SIGN_IN,
   Account: SIGN_IN,
   AccountDeletion: SIGN_IN,
@@ -79,6 +102,7 @@ const NOT_FIXED: Record<string, string> = {
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContentWriting: BOOKKEEPING,
   ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
@@ -169,6 +193,7 @@ const NOT_FIXED: Record<string, string> = {
   RestoreKey: SIGN_IN,
   SavedLesson: ONE_LEARNERS,
   SavedMindMap: ONE_LEARNERS,
+  SchoolAiDay: BOOKKEEPING,
   Session: SIGN_IN,
   SiteDomain: "A company's or a person's own address, which they change.",
   "Skill: creating, deleting or merging": "Structure fixes rearrange existing rows only.",

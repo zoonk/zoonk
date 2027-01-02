@@ -1,3 +1,4 @@
+import { isHeardStep } from "../heard/heard-step";
 import {
   type LessonPlayerAnswer,
   type PlayableLanguageStep,
@@ -61,6 +62,10 @@ export function givenSpokenMode({ answer, step }: Answered) {
     return "type";
   }
 
+  if (answer?.kind === "said") {
+    return "speak";
+  }
+
   if (!step.listening) {
     return null;
   }
@@ -78,7 +83,7 @@ export function hasWordBank(step: PlayableLibraryStep): boolean {
 
 export function canSelfCorrect({ answer, step }: Answered): boolean {
   const mode = givenSpokenMode({ answer, step });
-  return hasWordBank(step) || mode === "listen" || mode === "build";
+  return hasWordBank(step) || isHeardStep(step) || mode === "listen" || mode === "build";
 }
 
 export function isQuestionStep(step: PlayableLibraryStep): boolean {

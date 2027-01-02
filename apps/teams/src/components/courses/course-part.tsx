@@ -81,7 +81,10 @@ export function TakeOutButton(
 
   return (
     <Button {...props} size="lg" variant="outline">
-      {t({ description: "A button. Takes a part out of a course.", message: "Take it out" })}
+      {t({
+        description: "[button] A button. Takes a part out of a course.",
+        message: "Take it out",
+      })}
     </Button>
   );
 }

@@ -1,0 +1,151 @@
+"use client";
+
+import { type PathsFor } from "@/lib/learning-paths";
+import { getShowLessonPath } from "@/lib/school-paths";
+import { type FoundStop } from "@zoonk/core/schools/paths/path-contract";
+import { ListLoadError } from "@zoonk/learn/_components/list-load-error";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
+import { safeAsync } from "@zoonk/utils/error";
+import { ChevronRightIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
+import { PracticeQuestions } from "../work/practice-questions";
+import { readStopQuestionsAction } from "./path-actions";
+import { STOP_SHOWN_CLASS, StopLine, StopWords } from "./stop-line";
+import { useStopKinds } from "./stop-picture";
+
+const OPEN_CLASS = cn(
+  STOP_SHOWN_CLASS,
+  "hover:bg-muted/70 focus-visible:ring-ring/50 -mx-2 rounded-xl px-2 text-start outline-none focus-visible:ring-[3px]",
+);
+
+/** How long a lesson takes, how many questions a practice has, or that nobody wrote it yet. */
+function useStopLine() {
+  const t = useExtracted();
+  const kinds = useStopKinds();
+
+  return ({ itemIds, kind, minutes, state }: FoundStop): string => {
+    if (state === "making") {
+      return t({ description: "A lesson that isn't ready yet.", message: "Being made" });
+    }
+
+    if (state === "missing") {
+      return t({
+        description: "Under an activity nobody has written. {kind} is a lesson or a practice.",
+        message: "{kind}, not made yet",
+        values: { kind: kinds[kind] },
+      });
+    }
+
+    return kind === "lesson"
+      ? t({
+          description: "Under a lesson of a learning path.",
+          message: "Lesson, {minutes, number} min",
+          values: { minutes: minutes ?? 0 },
+        })
+      : t({
+          description: "[class-exercises] Under the practice about to be given.",
+          id: "practiceQuestions",
+          message: "Practice, {count, plural, one {# question} other {# questions}}",
+          values: { count: itemIds.length },
+        });
+  };
+}
+
+/** What a practice asks, read only once somebody wants to see it. */
+function useQuestions({ classSubjectId, stop }: { classSubjectId: string; stop: FoundStop }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [questions, setQuestions] =
+    useState<Awaited<ReturnType<typeof readStopQuestionsAction>>>(null);
+
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isReading, startReading] = useTransition();
+
+  const read = () =>
+    startReading(async () => {
+      setHasFailed(false);
+
+      const { data } = await safeAsync(() =>
+        readStopQuestionsAction({ classSubjectId, itemIds: stop.itemIds }),
+      );
+
+      setQuestions(data ?? null);
+      setHasFailed(!data);
+    });
+
+  return {
+    hasFailed,
+    isOpen,
+    isReading,
+    questions,
+    read,
+    toggle: () => {
+      setIsOpen(!isOpen);
+
+      if (!isOpen && !questions) {
+        read();
+      }
+    },
+  };
+}
+
+/** One activity of a path: what it is, opened to be seen as a student would, and what can be done with it here. */
+export function StopRow({
+  action,
+  classSubjectId,
+  paths,
+  stop,
+}: {
+  /** What it does here: take it out, or add it. */
+  action?: React.ReactNode;
+  classSubjectId: string;
+  /** The page a lesson's end goes back to. */
+  paths: PathsFor;
+  stop: FoundStop;
+}) {
+  const sayLine = useStopLine();
+
+  const { hasFailed, isOpen, isReading, questions, read, toggle } = useQuestions({
+    classSubjectId,
+    stop,
+  });
+
+  const shown = <StopWords line={sayLine(stop)} stop={stop} />;
+  const canOpen = stop.state === "ready";
+
+  return (
+    <li className="@container flex flex-col">
+      <StopLine action={action}>
+        {canOpen && stop.lessonId && (
+          <LearnLink
+            className={OPEN_CLASS}
+            href={getShowLessonPath({
+              classId: paths.classId,
+              from: { paths },
+              lessonId: stop.lessonId,
+              subjectId: classSubjectId,
+            })}
+          >
+            {shown}
+          </LearnLink>
+        )}
+        {canOpen && !stop.lessonId && (
+          <button aria-expanded={isOpen} className={OPEN_CLASS} onClick={toggle} type="button">
+            {shown}
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="text-muted-foreground size-4 shrink-0 transition-transform in-aria-expanded:rotate-90 motion-reduce:transition-none"
+            />
+          </button>
+        )}
+        {!canOpen && <div className={STOP_SHOWN_CLASS}>{shown}</div>}
+      </StopLine>
+      {isOpen && isReading && <Skeleton className="mb-3 h-24 rounded-lg" />}
+      {isOpen && !isReading && questions && <PracticeQuestions questions={questions} />}
+      {isOpen && !isReading && hasFailed && <ListLoadError onRetry={read} />}
+    </li>
+  );
+}

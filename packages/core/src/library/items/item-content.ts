@@ -1,3 +1,4 @@
+import { countedThingsSchema } from "@zoonk/ai/tasks/images/counted-things";
 import {
   GENERATED_ITEM_SCHEMAS,
   type GeneratedItem,
@@ -10,6 +11,7 @@ import {
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writtenItemSchema } from "../../exams/essays/writing-contract";
 import { shuffleAnswerOptions, stripOptionLabels } from "../_utils/answer-options";
@@ -19,6 +21,33 @@ const quotedField = { quoted: z.literal(true).optional() };
 
 const storedVisual = { visual: lessonVisualSchema.nullable() };
 
+/** As its screen asked for it. `assetId` is null until it's drawn, and nobody is asked the question before that. */
+const heardPictureSchema = z.object({
+  alt: z.string(),
+  assetId: uuidSchema().nullable(),
+  counted: countedThingsSchema.optional(),
+  prompt: z.string(),
+});
+
+export type HeardPicture = z.infer<typeof heardPictureSchema>;
+
+/**
+ * A question for a child who doesn't read yet, whose text, options and reasons are what a voice says. `picture` is
+ * what it's about besides its answers, and `words` the few it shows written, which nobody has to read.
+ */
+const heardQuestionSchema = z.object({
+  picture: heardPictureSchema.nullable(),
+  words: z.string().nullable(),
+});
+
+const choiceSchema = GENERATED_ITEM_SCHEMAS.multipleChoice.shape.options.element;
+
+/** What a multiple choice has besides what its writer said of it. */
+export const choiceExtras = {
+  heard: heardQuestionSchema.optional(),
+  options: z.array(choiceSchema.extend({ picture: heardPictureSchema.optional() })).min(2),
+};
+
 const ITEM_CONTENT_SCHEMAS = {
   essay: GENERATED_ITEM_SCHEMAS.essay
     .omit({ difficulty: true, format: true })
@@ -26,7 +55,7 @@ const ITEM_CONTENT_SCHEMAS = {
   matchPairs: GENERATED_ITEM_SCHEMAS.matchPairs.omit({ difficulty: true, format: true }),
   multipleChoice: GENERATED_ITEM_SCHEMAS.multipleChoice
     .omit({ difficulty: true, format: true })
-    .extend({ ...quotedField, ...storedVisual, select: optionSelectSchema }),
+    .extend({ ...quotedField, ...storedVisual, ...choiceExtras, select: optionSelectSchema }),
   numeric: GENERATED_ITEM_SCHEMAS.numeric
     .omit({ difficulty: true, format: true })
     .extend({ entry: numericEntrySchema }),
@@ -38,13 +67,23 @@ const ITEM_CONTENT_SCHEMAS = {
   typed: GENERATED_ITEM_SCHEMAS.typed.omit({ difficulty: true, format: true }).extend(storedVisual),
 } as const satisfies Record<ItemFormat, z.ZodType>;
 
-type ItemContentByFormat = {
-  [FORMAT in ItemFormat]: z.infer<(typeof ITEM_CONTENT_SCHEMAS)[FORMAT]>;
-};
+function storedAs<Format extends ItemFormat>(format: Format) {
+  return z.object({ content: ITEM_CONTENT_SCHEMAS[format], format: z.literal(format) });
+}
 
-export type ParsedItemContent = {
-  [FORMAT in ItemFormat]: { format: FORMAT; content: ItemContentByFormat[FORMAT] };
-}[ItemFormat];
+/** A question as it's kept, whatever its format. */
+export const storedItemSchema = z.discriminatedUnion("format", [
+  storedAs("essay"),
+  storedAs("matchPairs"),
+  storedAs("multipleChoice"),
+  storedAs("numeric"),
+  storedAs("order"),
+  storedAs("spoken"),
+  storedAs("trueFalse"),
+  storedAs("typed"),
+]);
+
+export type ParsedItemContent = z.infer<typeof storedItemSchema>;
 
 export function isQuotedItem(content: unknown): boolean {
   return isJsonObject(content) && content.quoted === true;

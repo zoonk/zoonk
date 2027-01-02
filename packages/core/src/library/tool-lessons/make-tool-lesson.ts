@@ -1,6 +1,6 @@
 import "server-only";
 import { changeWords } from "@zoonk/ai/tasks/drawn-lesson/answer-blocks";
-import { endingOf } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
+import { endingOf, isForSchool } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { readToolLesson } from "@zoonk/ai/tasks/tool-lesson/read-tool-lesson";
 import { type ToolLesson } from "@zoonk/ai/tasks/tool-lesson/tool-lesson-schema";
@@ -12,6 +12,7 @@ import {
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { isNearerWhole } from "../drawings/drawn-lesson-notes";
 import { type LessonRun } from "../drawings/lesson-run";
+import { findCopiedProblems } from "../quality/_utils/copied-problems";
 import { tidyLesson } from "./_utils/tidy-lesson";
 import { type BuiltLesson, buildToolLesson } from "./build-tool-lesson";
 import { describeLessonTool } from "./lesson-tools";
@@ -48,13 +49,17 @@ export async function checkToolWords({
 
   const built = await buildToolLesson({
     ending: endingOf(brief),
+    forSchool: isForSchool(brief),
     icons: LIBRARY_PICTURES,
     language: brief.language,
     lesson,
+    stage: brief.stage,
     tool,
   });
 
-  return { ...built, lesson };
+  const { broken, weak } = built.problems;
+  const copied = findCopiedProblems({ curriculum: brief.curriculum, lesson });
+  return { ...built, lesson, problems: { broken, weak: [...weak, ...copied] } };
 }
 
 async function toWords({
@@ -73,16 +78,19 @@ async function toWords({
 
 /** Internal workflow bridge: the whole lesson, on the tool its brief picked or on questions. */
 export async function writeToolWords({ run, tool: asked }: Making): Promise<ToolWords> {
-  const tool = describeLessonTool(asked);
+  const tool = describeLessonTool(asked, { forSchool: isForSchool(run.brief) });
   const { provenance, written } = await writeToolLesson({ ...run, tool });
   return toWords({ answer: written, provenance, run, tool: tool?.id ?? null });
 }
 
-/** Internal workflow bridge: takes a repair only when it leaves fewer problems. */
+/** Internal workflow bridge: takes a repair only when it leaves fewer problems, or adds what was missing and still plays. */
 export async function repairToolWords({
+  missing = [],
   run,
   words,
 }: {
+  /** What the lesson still has to teach, which only its reader can tell. */
+  missing?: readonly string[];
   run: LessonRun;
   words: ToolWords;
 }): Promise<ToolWords> {
@@ -95,14 +103,19 @@ export async function repairToolWords({
 
   const { changes } = await repairToolLesson({
     ...run,
-    problems: [...problems.broken, ...problems.weak],
-    tool: describeLessonTool(tool),
+    problems: [...missing, ...problems.broken, ...problems.weak],
+    tool: describeLessonTool(tool, { forSchool: isForSchool(run.brief) }),
     written: answer,
   });
 
   const repaired = await toWords({ ...words, answer: changeWords(answer, changes), run });
 
-  return isNearerWhole(repaired.problems, words.problems) ? repaired : words;
+  const isBetter =
+    missing.length > 0
+      ? repaired.problems.broken.length <= words.problems.broken.length
+      : isNearerWhole(repaired.problems, words.problems);
+
+  return isBetter ? repaired : words;
 }
 
 const LISTED_SCREEN = /^(?<list>cases|first|practice|tries)\[(?<index>\d+)\]/u;

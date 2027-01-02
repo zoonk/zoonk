@@ -61,3 +61,11 @@ fun inLanguage(
     val direction = if (isRightToLeft(language)) TextDirection.Rtl else TextDirection.Ltr
     return style.copy(localeList = LocaleList(language), textDirection = direction)
 }
+
+/** Words in the language the learner studies, so TalkBack reads them in that language and they run the way it's read. */
+fun inLanguage(
+    text: String,
+    language: String,
+) = buildAnnotatedString {
+    withStyle(SpanStyle(localeList = LocaleList(language))) { append(isolateIn(language, keepWordsWhole(text))) }
+}

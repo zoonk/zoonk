@@ -276,7 +276,7 @@ export async function restoreAnswers({
 
           const step = lesson?.steps.find((item) => item.id === stepId);
 
-          if (step?.kind !== "activity" || !lesson) {
+          if (!step || !lesson || (step.kind !== "activity" && answer.kind !== "said")) {
             return null;
           }
 

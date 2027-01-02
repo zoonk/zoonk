@@ -16,7 +16,13 @@ import {
 import { organizations, users } from "./accounts";
 import { brandTopics } from "./brands";
 import { appNow } from "./column-types";
-import { contentAudience, courseFormat, generationStatus, libraryVisibility } from "./enums";
+import {
+  contentAudience,
+  contentStage,
+  courseFormat,
+  generationStatus,
+  libraryVisibility,
+} from "./enums";
 import { productReleases, products } from "./products";
 import { exams } from "./sources";
 
@@ -30,6 +36,11 @@ export const courses = pgTable(
     brandTopicId: uuid("brand_topic_id"),
     country: varchar({ length: 2 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /**
+     * The official curriculum it follows, a plain id, with the place's own keys. It's how a class finds
+     * its grade's course.
+     */
+    curriculumId: uuid("curriculum_id"),
     description: text(),
     detailsGeneratedAt: timestamp("details_generated_at", { precision: 3 }),
     detailsModel: text("details_model"),
@@ -44,6 +55,7 @@ export const courses = pgTable(
     familyId: uuid("family_id"),
     format: courseFormat().default("core").notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
+    gradeKey: text("grade_key"),
     iconGeneratedAt: timestamp("icon_generated_at", { precision: 3 }),
     iconModel: text("icon_model"),
     iconPromptVersion: text("icon_prompt_version"),
@@ -57,6 +69,8 @@ export const courses = pgTable(
     /** For an older release a learner named; it never moves. A product has one main course per language. */
     isPinned: boolean("is_pinned").default(false).notNull(),
     isPublished: boolean("is_published").default(false).notNull(),
+    /** Our team offers it to a school's teachers, who get a certificate from the school at its end. */
+    isTraining: boolean("is_training").default(false).notNull(),
     landingPage: jsonb("landing_page"),
     language: varchar({ length: 10 }).notNull(),
     /** Every try at writing a missing level claims one, so a level that keeps failing stops costing. */
@@ -83,6 +97,8 @@ export const courses = pgTable(
     promptVersion: text("prompt_version"),
     runId: text("run_id"),
     slug: text().notNull(),
+    stage: contentStage(),
+    subjectKey: text("subject_key"),
     targetLanguage: varchar("target_language", { length: 10 }),
     title: text().notNull(),
     uncomparableNotesHash: text("uncomparable_notes_hash"),
@@ -151,6 +167,9 @@ export const courses = pgTable(
     foreignKey({ columns: [t.userId], foreignColumns: [users.id], name: "courses_user_id_fkey" })
       .onUpdate("cascade")
       .onDelete("cascade"),
+    index("courses_curriculum_idx")
+      .on(t.curriculumId, t.gradeKey, t.subjectKey, t.language)
+      .where(sql`(curriculum_id IS NOT NULL)`),
     uniqueIndex("courses_exam_id_language_key").on(t.examId, t.language),
     index("courses_brand_topic_id_idx").on(t.brandTopicId),
     index("courses_family_id_language_idx").on(t.familyId, t.language),

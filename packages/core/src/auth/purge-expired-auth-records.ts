@@ -1,5 +1,7 @@
 import "server-only";
 import { db, matching, sql, tables } from "@zoonk/db";
+import { forgetSent } from "../schools/messages/reply-keys";
+import { purgeEndedSchoolSessions } from "../schools/sessions/end-school-session";
 
 /**
  * A rotated refresh token stays until it expires: presenting one again is how the OAuth provider
@@ -25,21 +27,24 @@ export async function purgeExpiredAuthRecords(): Promise<{
 }> {
   const now = new Date();
 
-  const [sessions, recordsPurged, deviceCodes, oauthTokensPurged] = await Promise.all([
-    db.delete(tables.sessions).where(matching.sessions({ expiresAt: { lt: now } })),
-    db
-      .execute<never>(sql`
+  const [sessions, recordsPurged, deviceCodes, oauthTokensPurged, schoolSessions] =
+    await Promise.all([
+      db.delete(tables.sessions).where(matching.sessions({ expiresAt: { lt: now } })),
+      db
+        .execute<never>(sql`
       DELETE FROM access_records
       WHERE created_at < ${now}::timestamp - INTERVAL '6 months'
     `)
-      .then(({ rowCount }) => rowCount ?? 0),
-    db.delete(tables.deviceCodes).where(matching.deviceCodes({ expiresAt: { lt: now } })),
-    purgeExpiredOauthTokens(now),
-  ]);
+        .then(({ rowCount }) => rowCount ?? 0),
+      db.delete(tables.deviceCodes).where(matching.deviceCodes({ expiresAt: { lt: now } })),
+      purgeExpiredOauthTokens(now),
+      purgeEndedSchoolSessions(now),
+      forgetSent(now),
+    ]);
 
   return {
     oauthRecordsPurged: (deviceCodes.rowCount ?? 0) + oauthTokensPurged,
     recordsPurged,
-    sessionsPurged: sessions.rowCount ?? 0,
+    sessionsPurged: (sessions.rowCount ?? 0) + schoolSessions,
   };
 }

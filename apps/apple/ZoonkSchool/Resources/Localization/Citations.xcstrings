@@ -1,0 +1,44 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · Checked %@" : {
+      "comment" : "{date} is a full date, like \"May 5, 2026\".",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Checked %2$@"
+          }
+        }
+      }
+    },
+    "%@, page %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, page %2$@"
+          }
+        }
+      }
+    },
+    "%@, slide %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, slide %2$@"
+          }
+        }
+      }
+    },
+    "Checked %@" : {
+      "comment" : "{date} is a full date, like \"May 5, 2026\"."
+    },
+    "Open the source" : {},
+    "Sources · Checked %@" : {
+      "comment" : "{date} is a month and year, like \"May 2026\"."
+    }
+  },
+  "version" : "1.0"
+}

@@ -3,9 +3,13 @@ import { BRAND_PRICES } from "@zoonk/company-prices/brand-amounts";
 import { useBrandPriceLines } from "@zoonk/company-prices/brand-price-lines";
 import { useEstimatedPrice } from "@zoonk/company-prices/estimated-price";
 import { em } from "@zoonk/ui/components/poster-field";
-import { SitePrice, SitePriceLines, SitePricesField } from "@zoonk/ui/components/site-prices";
+import {
+  SitePlanIncludes,
+  SitePrice,
+  SitePriceLines,
+  SitePricesField,
+} from "@zoonk/ui/components/site-prices";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
-import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BillCard } from "./bill-card";
 import { WEBSITE_AGAIN_ID } from "./section-ids";
@@ -92,14 +96,7 @@ function PriceCard() {
           message: "Start",
         })}
       </StartLink>
-      <ul className="st-plan-inc">
-        {included.map((line) => (
-          <li className="flex gap-3" key={line}>
-            <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-            {line}
-          </li>
-        ))}
-      </ul>
+      <SitePlanIncludes lines={included} />
     </div>
   );
 }

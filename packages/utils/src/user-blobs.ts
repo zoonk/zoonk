@@ -131,8 +131,27 @@ export function isPrivateFileUrl(url: string): boolean {
   return getPrivateBlobPathname(url) !== null || url.startsWith(`${OWN_FILES_WEB_PATH}/`);
 }
 
-/** Keys whose values are stored files a learner opens: pictures and the recordings they sent. */
-const FILE_URL_KEYS = new Set(["image", "imageUrl", "logo", "recordingUrl", "thumbnailUrl"]);
+/** Keys whose values are stored files a learner opens: pictures, clips and the recordings they sent. */
+const FILE_URL_KEYS = new Set([
+  "audioUrl",
+  "image",
+  "imageUrl",
+  "logo",
+  "reasonAudioUrl",
+  "recordingUrl",
+  "thumbnailUrl",
+]);
+
+/** Pictures by what they belong to, such as a question's options. */
+const PICTURE_MAP_KEYS = new Set(["optionPictures"]);
+
+function rewriteFile(
+  file: Record<string, unknown>,
+  toUrl: (url: string) => string,
+): Record<string, unknown> {
+  const rewritten = rewriteFileObject(file, toUrl);
+  return typeof file.url === "string" ? { ...rewritten, url: toUrl(file.url) } : rewritten;
+}
 
 const FILE_KEYS = new Set(["clip", "cover", "image"]);
 
@@ -146,8 +165,20 @@ function rewriteFileObject(
         return [key, toUrl(entry)];
       }
 
-      if (FILE_KEYS.has(key) && isPlainObject(entry) && typeof entry.url === "string") {
-        return [key, { ...rewriteFileObject(entry, toUrl), url: toUrl(entry.url) }];
+      if (FILE_KEYS.has(key) && isPlainObject(entry)) {
+        return [key, rewriteFile(entry, toUrl)];
+      }
+
+      if (PICTURE_MAP_KEYS.has(key) && isPlainObject(entry)) {
+        return [
+          key,
+          Object.fromEntries(
+            Object.entries(entry).map(([id, picture]) => [
+              id,
+              isPlainObject(picture) ? rewriteFile(picture, toUrl) : picture,
+            ]),
+          ),
+        ];
       }
 
       return [key, withFileUrls(entry, toUrl)];

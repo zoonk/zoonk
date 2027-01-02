@@ -86,7 +86,7 @@
       "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
     },
     "%@ a month" : {
-      "comment" : "Monthly pay, with one amount or a range."
+      "comment" : "[pay] Monthly pay, with one amount or a range."
     },
     "%@ a year" : {
       "comment" : "Annual pay, with one amount or a range."

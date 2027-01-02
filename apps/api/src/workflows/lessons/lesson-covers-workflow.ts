@@ -41,7 +41,19 @@ export async function chapterCoversWorkflow({
   return covers ? saveChapterCoversStep(covers) : "skipped";
 }
 
-function startChapterCovers(input: ChapterCoversInput): Promise<string> {
+/** Writes the covers these chapters miss, in runs of their own. */
+export async function startChapterCovers({
+  analytics,
+  chapterIds,
+  guestId,
+}: Omit<ChapterCoversInput, "chapterId"> & { chapterIds: readonly string[] }): Promise<void> {
+  await settle(
+    "chapterCoversStart",
+    chapterIds.map((chapterId) => startCovers({ analytics, chapterId, guestId })),
+  );
+}
+
+function startCovers(input: ChapterCoversInput): Promise<string> {
   return startOnce(chapterCoversWorkflow, [input], getChapterCoversToken(input.chapterId));
 }
 
@@ -52,7 +64,7 @@ export async function writeCourseCovers({ courseId }: { courseId: string }): Pro
   await settle(
     "courseCovers",
     chapterIds.map(async (chapterId) =>
-      waitForRun(await startChapterCovers({ analytics: {}, chapterId, guestId: null })),
+      waitForRun(await startCovers({ analytics: {}, chapterId, guestId: null })),
     ),
   );
 }
@@ -71,11 +83,7 @@ export async function goalCoversWorkflow({ goalId, platform }: GoalCoversInput):
 
   const { chapterIds, guestId, userId } = ahead;
   const analytics = { distinctId: userId, goalId, platform };
-
-  await settle(
-    "chapterCoversStart",
-    chapterIds.map((chapterId) => startChapterCovers({ analytics, chapterId, guestId })),
-  );
+  await startChapterCovers({ analytics, chapterIds, guestId });
 }
 
 /**

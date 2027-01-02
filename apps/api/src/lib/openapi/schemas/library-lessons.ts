@@ -13,7 +13,6 @@ import { lessonMapSchema } from "@zoonk/core/library/lessons/lesson-map";
 import { stepMarksSchema } from "@zoonk/core/library/marks/step-marks-contract";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
 import { EXERCISE_KINDS } from "@zoonk/core/player/contracts/exercise-content";
-import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { CourseLevel } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -22,6 +21,7 @@ import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
 import { spokenAnswerShape } from "./spoken-answer-step";
 import { stepImageObjectSchema, stepImageSchema } from "./step-image";
+import { stepVoiceSchema } from "./step-voice";
 
 const stepBaseShape = {
   id: uuidSchema(),
@@ -101,6 +101,7 @@ function teachingStepSchema<TKind extends TeachingStepKind>(kind: TKind) {
           "A question whose options are pictures: each drawn picture by option id. An option without one (still being drawn, or taken out of use) shows its `picture.alt`",
       }),
     picture: screenPictureSchema,
+    ...((kind === "check" || kind === "explanation") && { voice: stepVoiceSchema }),
     pictureWaitStartedAt: z
       .number()
       .int()
@@ -275,34 +276,3 @@ export const libraryLessonProgressSchema = z
       }),
   })
   .meta({ id: "LibraryLessonProgress" });
-
-export const lessonFitSchema = z
-  .object({
-    chapter: z.object({
-      id: uuidSchema(),
-      lessonCount: z.int().min(0),
-      lessonNumber: z
-        .int()
-        .min(0)
-        .meta({ description: "The lesson's place in its chapter, from 1" }),
-      title: z.string(),
-    }),
-    course: z
-      .object({
-        id: uuidSchema(),
-        startChapterId: uuidSchema()
-          .nullable()
-          .meta({
-            description:
-              "Where \"Build my plan\" starts the course: this lesson's chapter, or null for the course's beginning (POST /courses/{courseId}/goals with it)",
-          }),
-        title: z.string(),
-      })
-      .nullable()
-      .meta({ description: "The public course the chapter is part of; null outside one" }),
-  })
-  .meta({
-    description:
-      'Where a public lesson fits, for the end of a guest\'s lesson: its chapter and place in it, and the course "Build my plan" starts',
-    id: "LessonFit",
-  }) satisfies z.ZodType<LessonFit>;

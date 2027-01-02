@@ -19,6 +19,7 @@ import {
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletion } from "./completion/lesson-completion";
+import { isHeardStep } from "./heard/heard-step";
 import { LessonActionBar } from "./lesson-action-bar";
 import { LessonMapScreen } from "./lesson-map-screen";
 import {
@@ -143,7 +144,8 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
-          {arrival && <ScreenSaid arrival={arrival} step={step} />}
+          {/* A screen that's heard says its own words. */}
+          {arrival && !isHeardStep(step) && <ScreenSaid arrival={arrival} step={step} />}
           <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"

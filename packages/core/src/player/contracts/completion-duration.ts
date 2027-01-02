@@ -3,6 +3,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 const MAX_LESSON_MS = 30 * MS_PER_MINUTE;
+const MAX_LANGUAGE_GAP_MS = 2 * MS_PER_MINUTE;
 const MAX_READING_MS = 10 * MS_PER_MINUTE;
 
 export const focusTimingSchema = z.object({
@@ -41,7 +42,7 @@ export function pauseTiming({
     activeAt: null,
     elapsedMs: timing.elapsedMs + elapsed,
     ...(lesson &&
-      elapsed > MAX_READING_MS && {
+      elapsed > MAX_LANGUAGE_GAP_MS && {
         longIntervals: [...(timing.longIntervals ?? []), { end, start }],
       }),
   };
@@ -54,10 +55,12 @@ function idleTime({
   answers,
   start,
   end,
+  maxGap,
 }: {
   answers: readonly Answer[];
   start: number;
   end: number;
+  maxGap: number;
 }) {
   const times = [
     start,
@@ -69,20 +72,30 @@ function idleTime({
 
   return times.reduce((idle, time, index) => {
     const gap = time - (times[index - 1] ?? time);
-    return gap > MAX_READING_MS ? idle + gap : idle;
+    return gap > maxGap ? idle + gap : idle;
   }, 0);
 }
 
 export function getCappedLessonDurationSeconds({
   answers,
   timing,
+  schoolLanguage = false,
 }: {
   answers: readonly Answer[];
   timing: FocusTiming;
+  schoolLanguage?: boolean;
 }) {
   const idle =
-    timing.longIntervals?.reduce((sum, interval) => sum + idleTime({ answers, ...interval }), 0) ??
-    0;
+    timing.longIntervals?.reduce(
+      (sum, interval) =>
+        sum +
+        idleTime({
+          answers,
+          ...interval,
+          maxGap: schoolLanguage ? MAX_LANGUAGE_GAP_MS : MAX_READING_MS,
+        }),
+      0,
+    ) ?? 0;
 
   const elapsed = Math.min(MAX_LESSON_MS, timing.elapsedMs - idle);
   const recorded = timing.recordedMs ?? 0;

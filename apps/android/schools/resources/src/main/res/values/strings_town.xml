@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Over the schools of a town, on its office's day. -->
+    <string name="school_town_schools">Schools</string>
+    <plurals name="school_town_took">
+        <item quantity="one">%1$d of %2$d class took it</item>
+        <item quantity="other">%1$d of %2$d classes took it</item>
+    </plurals>
+    <string name="school_town_few_students">Fewer than 5 students</string>
+    <!-- [school-need] Nobody who works at this school ever signed in. -->
+    <string name="school_town_nobody_in">Nobody signed in yet</string>
+    <!-- [school-need] A school that brought no list of its students yet. -->
+    <string name="school_town_no_students">No students yet</string>
+    <string name="school_town_attendance_missing">Attendance not taken</string>
+    <!-- [school-need] None of a school's classes began a test its town gave them. %1$s is the test's title, the town's own. -->
+    <string name="school_town_test_to_give">Hasn’t given “%1$s”</string>
+    <string name="school_town_find">School name</string>
+    <string name="school_town_not_found">No school by that name</string>
+    <!-- Only the schools that need something from their town's office. -->
+    <plurals name="school_town_to_look_at">
+        <item quantity="one">%1$d school to look at</item>
+        <item quantity="other">%1$d schools to look at</item>
+    </plurals>
+    <!-- Of a school's principal who was invited and never came in. -->
+    <string name="school_town_not_in">Hasn’t signed in yet</string>
+    <!-- A school whose town never invited who runs it. -->
+    <string name="school_town_no_principal">No principal yet</string>
+    <!-- [phone] Opens the phone's own dialer on a principal's number. -->
+    <string name="school_town_call">Call %1$s</string>
+    <string name="school_town_email">Email %1$s</string>
+    <!-- How the whole school is doing. -->
+    <string name="school_town_results">Results</string>
+    <!-- How long the total hours of teacher training cover. -->
+    <string name="school_town_period">Last 12 months</string>
+    <string name="school_town_write">Email</string>
+</resources>

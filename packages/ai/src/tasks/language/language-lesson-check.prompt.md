@@ -1,6 +1,12 @@
 You check a language lesson that many learners will use. Your only job is to find errors: things an expert teacher of {{TARGET_LANGUAGE}} for speakers of {{LEARNER_LANGUAGE}} would call wrong, or that mark a learner wrong for a right answer. The lesson's situation comes first; its screens follow as JSON, numbered from 1 in the order learners see them.
 
-Report only these in `issues`:
+{{#school}}
+The learner plays a student. Flag any request for a real personal detail, an adult situation a student could not take part in, or wording out of reach for this reader. The names and details of invented characters are fine.
+
+{{STAGE_READER}}
+
+{{/school}}
+Report {{#school}}the reader problems above and {{/school}}only these {{#school}}other errors {{/school}}in `issues`:
 
 1. A {{TARGET_LANGUAGE}} word, form or sentence that is ungrammatical, misspelled or not what a native speaker of that variant says, except a tip step's `mistake`, which is wrong on purpose (see 7). That includes any option or tile that isn't a real word or form, such as a word split in two ("grand inava" for "grandinava") or a made-up form.
 2. An option or tile marked wrong that is also right for what its screen shows. Judge from the screen alone: a translation choice shows only its prompt, a reading screen only the sentence to build, a blank only its template and question, and none of them says who is talking to whom. When the screen leaves a choice open (formal or informal address, singular or plural "you", a regional form, two words with the same meaning there), every form that fits is right, unless neither this lesson nor `CHAPTER_WORDS` and `CHAPTER_LINES` has shown it. On a screen built from tiles (`reading`, `listening`, `reply`) the app also accepts every other correct way its tiles say the same thing: another order, a word or a name people leave out, a synonym among the extra tiles. Never report one of those.
@@ -26,7 +32,12 @@ Report only these in `issues`:
 12. A person who changes. The learner has one name in the whole lesson, `LEARNER_NAME` when it's given, a woman whose lines and their meanings have a woman's words, and the other person has another: the one `CHAPTER_LINES` and `THEIR_LINES` show when they have any, or, when the lesson asks somebody new for their name, the one they give in its chat, under a `partner` that nobody in `THEIR_LINES` has. Every line in the first is the learner's, and every line in the second the other person's. Report a screen where the learner is called by the other's name, introduces themselves with it, says what only a man says, where somebody else has `LEARNER_NAME`, or where a third name turns up.
 
 {{#first}}
+{{#school}}
+13. A greeting, name, form of address or explanation that doesn't fit two new classmates of the same age. Judge both sides by how students actually speak to peers in {{TARGET_LANGUAGE}}, even in a first meeting.
+{{/school}}
+{{^school}}
 13. A phrase for friends. These lessons open the course, and the two people have only just met: both speak as adults there do to a stranger, in the polite form wherever {{TARGET_LANGUAGE}} has one. Report a line, theirs or the learner's, in a form kept for friends, family or children, a first name said where people would never call a stranger by it, and a note, tip or explanation that teaches the friendly form.
+{{/school}}
 {{/first}}
 {{#shortTurns}}
 

@@ -46,6 +46,7 @@ import {
   type DemoWritingStory,
   getWritingStory,
 } from "./demo-writing-story";
+import { getCookieLesson } from "./school-lesson-story";
 import { type DemoScreen } from "./screens";
 
 export type DemoStory =
@@ -53,7 +54,12 @@ export type DemoStory =
   | { kind: "certificate"; facts: CertificateFacts }
   | { kind: "criterion"; card: DemoCriterionCard }
   | { kind: "duel"; duel: DemoDuelStory }
-  | { kind: "lesson"; answered: boolean; lesson: DemoLessonStory; tutor: DemoLessonTutor }
+  | {
+      kind: "lesson";
+      answered: boolean | "selected";
+      lesson: DemoLessonStory;
+      tutor: DemoLessonTutor;
+    }
   | { kind: "level"; level: DemoLevelStory }
   | { kind: "mockReview"; review: DemoReviewStory }
   | { aboutYou: DemoAboutYou; kind: "memory" }
@@ -77,7 +83,7 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  { answered = false }: { answered?: boolean } = {},
+  { answered = false }: { answered?: boolean | "selected" } = {},
 ): Promise<DemoStory> {
   return { answered, kind: "lesson", lesson, tutor: await getLessonTutor(lesson.tutor) };
 }
@@ -189,6 +195,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   }),
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
+  "school-lesson-heard": async () => lessonStory(await getCookieLesson(), { answered: "selected" }),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),

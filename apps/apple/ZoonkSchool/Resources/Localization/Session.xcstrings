@@ -1,0 +1,64 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld mistakes fixed" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld mistake fixed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld mistakes fixed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%lld Brain Power" : {
+      "comment" : "Spoken: the Brain Power a task earned"
+    },
+    "Brain Power" : {
+      "comment" : "Beside the Brain Power a task earned"
+    },
+    "Call" : {
+      "comment" : "A kind of study step"
+    },
+    "Lesson" : {
+      "comment" : "A kind of study step"
+    },
+    "Mind maps" : {
+      "comment" : "A kind of study step"
+    },
+    "Mistakes" : {
+      "comment" : "A kind of study step"
+    },
+    "Mock exam" : {
+      "comment" : "A kind of study step"
+    },
+    "Practice" : {
+      "comment" : "[noun] A kind of study step"
+    },
+    "Review" : {
+      "comment" : "[noun] A kind of study step"
+    },
+    "Test on every topic" : {
+      "comment" : "A kind of study step"
+    },
+    "The Trickster" : {
+      "comment" : "A kind of study step"
+    },
+    "Writing" : {
+      "comment" : "A kind of study step"
+    }
+  },
+  "version" : "1.0"
+}

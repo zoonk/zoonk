@@ -111,7 +111,11 @@ function CaseCard({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onRemove}>
               <Trash2Icon aria-hidden="true" />
-              {t({ description: "Takes a screen out of a lesson.", message: "Take it out" })}
+              {t({
+                description: "[screen] Takes a screen out of a lesson.",
+                id: "takeScreenOut",
+                message: "Take it out",
+              })}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -96,7 +96,7 @@ class GoalSwitcherWindowTest {
         fun GoalSwitcherTestActivity.menu() {
             setContent {
                 ZoonkTheme {
-                    host = rememberWindowSnackbars(app)
+                    host = rememberWindowSnackbars(app.snackbars)
                     if (visible.value) ActiveGoalsMenu(goals, rememberGoalSelection(app))
                 }
             }

@@ -11,12 +11,15 @@ import { type StaffWriteHold } from "./staff-write-hold";
 export type StaffWrite = {
   kind:
     | "banUser"
+    | "changeContentLimit"
     | "changePlan"
     | "clearBirthYear"
     | "endContract"
     | "eraseMemoryFact"
+    | "extendTrial"
     | "freshnessCommand"
     | "giveContract"
+    | "inviteSchoolLeaders"
     | "liftAiCeiling"
     | "makeBrandPages"
     | "makePage"
@@ -27,6 +30,7 @@ export type StaffWrite = {
     | "mergeSkill"
     | "moveExamJob"
     | "nameBrandPage"
+    | "openSchoolCustomer"
     | "openTeamsCompany"
     | "redraftSetAsideLesson"
     | "regenerateLessons"
@@ -40,6 +44,9 @@ export type StaffWrite = {
     | "setAnalyticsDisabled"
     | "setMissingAudio"
     | "settleBrandClaim"
+    | "settleSchoolAgreement"
+    | "settleTeacherAlone"
+    | "stopTeacherAlone"
     | "unbanUser"
     | "undoBrandHandover"
     | "unsubscribeNewsletter";

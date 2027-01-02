@@ -274,7 +274,13 @@ export const questionCreate = createHandler({
   write: async (tx, { id, row }, { fixId, now, writer }) => {
     const lesson = foundRow(
       await tx.query.lessons.findFirst({
-        columns: { language: true, organizationId: true, ownerId: true, visibility: true },
+        columns: {
+          language: true,
+          organizationId: true,
+          ownerId: true,
+          stage: true,
+          visibility: true,
+        },
         where: { id: row.lessonId },
       }),
     );
@@ -287,6 +293,7 @@ export const questionCreate = createHandler({
           language: lesson.language,
           question: row.question,
           skillId: row.skillId,
+          stage: lesson.stage,
         }),
         generatedAt: now,
         id,

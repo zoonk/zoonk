@@ -151,7 +151,7 @@ export function CertificateView({ certificate }: { certificate: Certificate }) {
             {version !== null && (
               <span>
                 {t({
-                  description: "On a certificate: which version of a course somebody took.",
+                  description: "[text] On a certificate: which version of a course somebody took.",
                   message: "Version {version}",
                   values: { version: String(version) },
                 })}

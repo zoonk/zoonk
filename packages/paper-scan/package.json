@@ -1,0 +1,20 @@
+{
+  "name": "@zoonk/paper-scan",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "bench": "node ../../scripts/dev/queue.mts node test/bench/run.mts",
+    "test": "vitest run",
+    "typecheck": "tsrs --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@zoonk/tsconfig": "workspace:*",
+    "sharp": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

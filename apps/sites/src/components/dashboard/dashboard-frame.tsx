@@ -10,11 +10,7 @@ import {
 export function DashboardFrame({
   bar,
   children,
-}: {
-  /** Over every page, such as while the academy isn't live yet. */
-  bar?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+}: Pick<React.ComponentProps<typeof PlaceFrame>, "bar" | "children">) {
   return (
     <PlaceFrame
       account={<DashboardSideAccount />}

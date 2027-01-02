@@ -121,7 +121,7 @@ function AddPart({
         onClick={() => onBlock(newFile())}
         variant="outline"
       >
-        {t({ description: "Adds a file of program code to a screen.", message: "File" })}
+        {t({ description: "[noun] Adds a file of program code to a screen.", message: "File" })}
       </Button>
       <Button
         icon={<SquareTerminalIcon aria-hidden="true" />}
@@ -148,7 +148,8 @@ function AddPart({
         <Button icon={<PlusIcon aria-hidden="true" />} onClick={onFix} variant="outline">
           {t({
             description:
-              "Adds a row under a command: what it may say when something goes wrong, and what to do then.",
+              "[command] Adds a row under a command: what it may say when something goes wrong, and what to do then.",
+            id: "commandGoesWrong",
             message: "If it goes wrong",
           })}
         </Button>

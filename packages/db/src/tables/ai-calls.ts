@@ -30,6 +30,8 @@ export const aiCalls = pgTable(
     cacheWriteTokens: integer("cache_write_tokens").default(0).notNull(),
     characters: integer(),
     contentScope: varchar("content_scope", { length: 10 }).notNull(),
+    /** The piece of official content it was for. A plain id. */
+    contentWritingId: uuid("content_writing_id"),
     costUsd: doublePrecision("cost_usd"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /** `byok` when our provider key paid for the call, `system` when the gateway's credits did. */
@@ -72,6 +74,9 @@ export const aiCalls = pgTable(
     foreignKey({ columns: [t.userId], foreignColumns: [users.id], name: "ai_calls_user_id_fkey" })
       .onUpdate("cascade")
       .onDelete("set null"),
+    index("ai_calls_content_writing_id_idx")
+      .on(t.contentWritingId)
+      .where(sql`(content_writing_id IS NOT NULL)`),
     index("ai_calls_created_at_idx").on(t.createdAt),
     index("ai_calls_goal_id_idx").on(t.goalId),
     index("ai_calls_payer_organization_id_created_at_idx")

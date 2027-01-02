@@ -1,8 +1,9 @@
 import "server-only";
+import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { type ImageSceneParams } from "@zoonk/ai/tasks/images/image-scene";
-import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { describeImageScene, toCountedScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
-import { db } from "@zoonk/db";
+import { type ContentStage, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -19,10 +20,14 @@ export type LibraryImageRequest = PrivateTo & {
   request: string;
   alt?: string | null;
   canvas?: ImageCanvas;
+  /** How many of one thing, laid out by code from its icon. */
+  counted?: CountedThings;
   redraw?: string;
   screenText?: string | null;
   context?: string | null;
   language: string;
+  /** The age of the readers, and of the people drawn for them. */
+  stage?: ContentStage | null;
   category: string | null;
   textAllowed: boolean;
   numberedParts?: readonly string[] | null;
@@ -36,12 +41,14 @@ export async function prepareLibraryImage({
   analytics,
   canvas = "landscape",
   context,
+  counted,
   language,
   numberedParts,
   ownerId,
   request,
   redraw,
   screenText,
+  stage,
   teamId,
   textAllowed,
 }: LibraryImageRequest) {
@@ -51,16 +58,19 @@ export async function prepareLibraryImage({
     return null;
   }
 
-  const scene = await planLibraryImageScene({
-    alt,
-    analytics,
-    context,
-    language,
-    numberedParts,
-    request,
-    screenText,
-    textAllowed,
-  });
+  const scene = counted
+    ? toCountedScene(counted)
+    : await planLibraryImageScene({
+        alt,
+        analytics,
+        context,
+        language,
+        numberedParts,
+        request,
+        screenText,
+        stage,
+        textAllowed,
+      });
 
   if (scene.kind === "standardSymbol") {
     return null;
@@ -82,6 +92,7 @@ export async function prepareLibraryImage({
         canvas,
         language: labelLanguage,
         prompt: redraw ? JSON.stringify([redraw, prompt]) : prompt,
+        stage,
       }),
       ownerId: readerId,
     }),
@@ -129,6 +140,8 @@ export async function renderLibraryImage({
     saveImageAsset({
       alt: alt ?? null,
       image: drawn.image,
+      // Code counted them, so nobody has to count them again.
+      isChecked: Boolean(scene.counted),
       language: labelLanguage,
       ownerId,
       palette: palette.key,

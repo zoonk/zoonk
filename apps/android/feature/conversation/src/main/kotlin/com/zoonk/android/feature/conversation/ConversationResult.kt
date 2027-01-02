@@ -47,6 +47,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.api.models.LanguageCallFeedback
 import com.zoonk.api.models.LanguageCallFeedbackCorrectionsInner

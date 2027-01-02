@@ -25,8 +25,12 @@ export function getCallbackHref(redirectTo: string | null) {
   return withRedirectTo("/auth/callback", redirectTo);
 }
 
-export function getSetupHref({ locale, redirectTo }: AuthPageTarget) {
-  return withRedirectTo(`/auth/${locale}/setup`, redirectTo);
+export function getSetupHref({
+  isSchool = false,
+  locale,
+  redirectTo,
+}: AuthPageTarget & { isSchool?: boolean }) {
+  return withRedirectTo(`/auth/${locale}/setup${isSchool ? "/school" : ""}`, redirectTo);
 }
 
 export function getPasskeyHref({ locale, redirectTo }: AuthPageTarget) {

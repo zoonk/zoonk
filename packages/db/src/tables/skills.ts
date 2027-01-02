@@ -20,6 +20,7 @@ import { appNow } from "./column-types";
 import {
   cefrLevel,
   contentAudience,
+  contentStage,
   courseLevel,
   itemFormat,
   itemSetKind,
@@ -225,6 +226,7 @@ export const items = pgTable(
     /** The source's `contentHash` the item was written from; null when it wasn't recorded. */
     sourceHash: text("source_hash"),
     sourceId: uuid("source_id"),
+    stage: contentStage(),
     /** Written for a course only the organization's members can open, so only they are asked it. */
     teamOnly: boolean("team_only").default(false).notNull(),
     updatedAt: timestamp("updated_at", { precision: 3 })

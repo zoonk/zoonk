@@ -40,7 +40,7 @@ Run commands from this directory:
 
 From the repository root, add `-C apps/apple`, for example `make -C apps/apple check`. The local command `pnpm apple:check` also validates translations.
 
-To check a Release build, run `make store-app`.
+To check a Release build, run `make store-app`. The schools' app isn't in a store: `make build APP_SCHEME=ZoonkSchool CONFIGURATION=Release` builds it, and `ui-test` and `strings-check` take `APP_SCHEME` too.
 
 `make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`. CI does the two halves on two Macs (`make build-iphone-tests`, `make run-iphone-tests`). They share `pnpm iphone`'s build, and one waits while the other builds. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
@@ -66,13 +66,13 @@ Each job's summary says how many files Xcode compiled on top of the restored bui
 
 ## Design tokens
 
-Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `Zoonk/DesignSystem/Radius.swift`. `pnpm --filter apple palette` writes these alone. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
+Run `pnpm palette` from the repository root to regenerate both apps from `globals.css`, since they read the same values: here the Display P3 colorsets, `AccentColor` tint and `ZoonkShared/DesignSystem/Radius.swift`. `pnpm --filter apple palette` writes these alone. Run `pnpm test:deploy scripts/theme/` to check generation drift and text contrast.
 
-The type roles live in `Zoonk/DesignSystem/Typography.swift` (Geist and Geist Mono from `Zoonk/Resources/Fonts`). What each of main's roles and pieces maps to is in the [design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md); a Debug build launched with `ZOONK_DEBUG_GALLERY=1` shows them all.
+The type roles live in `ZoonkShared/DesignSystem/Typography.swift` (Geist and Geist Mono from `ZoonkShared/Resources/Fonts`). What each of main's roles and pieces maps to is in the [design-system mapping](../../.agents/skills/apple-human-interface-guidelines/references/design-system.md); a Debug build launched with `ZOONK_DEBUG_GALLERY=1` shows them all.
 
 ## API client
 
-The `ZoonkCore` package holds the hand-written wire models (`ZoonkWire`) and framework-independent logic, including the lesson engine, the data cache and pure stores. The `ZoonkAPI` package holds the generated client, which uses `ZoonkWire`'s types where the generator's configuration overrides them. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed.
+The `ZoonkCore` package holds the hand-written wire models (`ZoonkWire`) and framework-independent logic, including the lesson engine, the data cache and pure stores. The `ZoonkAPI` package holds the generated client, which uses `ZoonkWire`'s types where the generator's configuration overrides them. Generated Swift files live in gitignored `ZoonkAPI/Generated/` and are not committed. `ZoonkSchoolsAPI` is the same for the schools' contract, and only the schools' app links it, beside `ZoonkAPI`: its `typeOverrides` point every type a lesson reads or sends at the learners' one, so the shared player has one type for each. In a file that imports both, write `ZoonkSchoolsAPI.Client` in full.
 
 `make`, `pnpm iphone`, `pnpm ipad`, worktree setup and the Xcode schemes generate the client on their own, from a cache in `~/.cache/zoonk/api-client`. Run `make -C apps/apple api-client` to populate or refresh it directly.
 

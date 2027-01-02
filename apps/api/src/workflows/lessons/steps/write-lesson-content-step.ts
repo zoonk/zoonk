@@ -43,6 +43,8 @@ export type LessonWriteOutcome =
   | {
       check: LessonCheckPlan | null;
       imageScope: ImageScope;
+      /** For children who don't read yet, so it opens only with its pictures and its voice. */
+      isHeard?: boolean;
       isLanguage: boolean;
       /** Its screens and its map were saved with their ideas and icons, so only pictures are left. */
       isMarked?: true;

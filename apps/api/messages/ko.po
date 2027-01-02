@@ -243,6 +243,26 @@ msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "패스키로 로그인"
 
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "Q9On5Y"
+msgid "Other ways in"
+msgstr "다른 로그인 방법"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "D39lfg"
+msgid "I’m a student"
+msgstr "학생이에요"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "보호자예요"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "x3OaBC"
+msgid "I have an invitation"
+msgstr "초대장이 있어요"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -252,6 +272,11 @@ msgstr "Google로 계속하기"
 msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Apple로 계속하기"
+
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "VgqSST"
+msgid "Continue with Microsoft"
+msgstr "Microsoft로 계속하기"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
@@ -1232,7 +1257,7 @@ msgctxt "e8-G12"
 msgid "You’re in at {company}"
 msgstr "{company}에 합류했어요"
 
-#. Button in an email: opens the list of people waiting for a yes.
+#. [button] Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
 msgctxt "IKaBOt"
 msgid "See who"
@@ -1267,11 +1292,11 @@ msgctxt "2VYf9g"
 msgid "Bring your team in"
 msgstr "팀 초대하기"
 
-#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#. [day] Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
 #: src/lib/teams/message-words.ts
 msgctxt "_RcEsy"
 msgid "For {day}"
-msgstr "{day}님이 할 일"
+msgstr "{day} 준비"
 
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts

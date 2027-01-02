@@ -1,0 +1,250 @@
+{
+  "check": [
+    {
+      "parts": [1],
+      "question": "A tabela mostra o espaço entre duas retas, medido nas duas pontas de cada par. Qual par nunca se encontra, ou seja, é de retas paralelas?",
+      "board": null,
+      "figure": {
+        "kind": "table",
+        "headers": ["Par", "Ponta esquerda", "Ponta direita"],
+        "rows": [
+          ["1", "9 cm", "8 cm"],
+          ["2", "5 cm", "5 cm"],
+          ["3", "3 cm", "4 cm"]
+        ]
+      },
+      "options": [
+        {
+          "text": "Par 1",
+          "isCorrect": false,
+          "shows": "Acha que retas bem afastadas nunca se encontram, ou que quase igual já basta."
+        },
+        {
+          "text": "Par 2",
+          "isCorrect": true,
+          "shows": "Liga retas paralelas ao espaço igual nas duas pontas."
+        },
+        {
+          "text": "Par 3",
+          "isCorrect": false,
+          "shows": "Vê o espaço crescer para a direita e esquece que as retas continuam para a esquerda."
+        }
+      ]
+    },
+    {
+      "parts": [1],
+      "question": "O quadro mostra o espaço entre duas retas em cada ponta. O que acontece se elas continuarem para os dois lados?",
+      "board": "Ponta esquerda: 12 cm\nPonta direita: 15 cm",
+      "figure": null,
+      "options": [
+        {
+          "text": "Encontro à esquerda",
+          "isCorrect": true,
+          "shows": "Usa as medidas: o espaço diminui para a esquerda até acabar."
+        },
+        {
+          "text": "Encontro à direita",
+          "isCorrect": false,
+          "shows": "Percebe que não são paralelas, mas troca o lado em que o espaço diminui."
+        },
+        {
+          "text": "Nunca se encontram",
+          "isCorrect": false,
+          "shows": "Pensa que são paralelas porque ainda não se tocam."
+        }
+      ]
+    },
+    {
+      "parts": [1],
+      "question": "Rafael traçou uma reta com o esquadro apoiado na régua. O que ele deixa parado até traçar uma paralela a ela?",
+      "board": null,
+      "figure": null,
+      "options": [
+        {
+          "text": "Nenhum dos dois",
+          "isCorrect": false,
+          "shows": "Não vê que, sem um apoio fixo, o esquadro pode girar."
+        },
+        {
+          "text": "Só o esquadro",
+          "isCorrect": false,
+          "shows": "Troca as funções: o esquadro é que desliza."
+        },
+        {
+          "text": "Só a régua",
+          "isCorrect": true,
+          "shows": "Sabe que a régua é o apoio fixo e o esquadro desliza nela."
+        }
+      ]
+    },
+    {
+      "parts": [1],
+      "question": "A base deste desenho está inclinada. Qual das três retas é perpendicular a ela, ou seja, forma cantos retos com ela?",
+      "board": "Desenhe só as retas, sem os quadradinhos.",
+      "figure": {
+        "kind": "grid",
+        "columns": 8,
+        "rows": 6,
+        "lines": [
+          { "from": { "column": 1, "row": 5 }, "to": { "column": 7, "row": 3 }, "label": "base" },
+          { "from": { "column": 4, "row": 4 }, "to": { "column": 4, "row": 1 }, "label": "1" },
+          { "from": { "column": 4, "row": 4 }, "to": { "column": 5, "row": 1 }, "label": "2" },
+          { "from": { "column": 4, "row": 4 }, "to": { "column": 3, "row": 1 }, "label": "3" }
+        ],
+        "marks": []
+      },
+      "options": [
+        {
+          "text": "Reta 1",
+          "isCorrect": false,
+          "shows": "Confunde perpendicular com em pé: segue o quadro, não a base."
+        },
+        {
+          "text": "Reta 2",
+          "isCorrect": false,
+          "shows": "Sabe que a reta deve inclinar, mas inclina para o lado errado."
+        },
+        {
+          "text": "Reta 3",
+          "isCorrect": true,
+          "shows": "Procura o canto reto a partir da base, mesmo inclinada."
+        }
+      ]
+    },
+    {
+      "parts": [2],
+      "question": "Camila traça uma base e dois lados perpendiculares a ela, um em cada ponta. Depois ela liga as pontas de cima: quantos cantos retos tem a figura?",
+      "board": "Base: 5 cm\nLado esquerdo: 7 cm\nLado direito: 3 cm",
+      "figure": null,
+      "options": [
+        {
+          "text": "4",
+          "isCorrect": false,
+          "shows": "Acha que dois lados perpendiculares à base sempre dão um retângulo e ignora as alturas."
+        },
+        {
+          "text": "2",
+          "isCorrect": true,
+          "shows": "Imagina a construção: só os cantos da base são retos, porque o lado de cima fica inclinado."
+        },
+        {
+          "text": "3",
+          "isCorrect": false,
+          "shows": "Vê que um canto de cima mudou, mas não percebe que o outro mudou também."
+        }
+      ]
+    }
+  ],
+  "worksheet": {
+    "title": "Paralelas e perpendiculares no papel",
+    "exercises": [
+      {
+        "parts": [1],
+        "text": "Retas paralelas mantêm sempre o mesmo espaço entre elas. Retas perpendiculares se cruzam formando cantos retos. Teste cada par com o esquadro, ou com o canto de uma folha, e marque a resposta.",
+        "items": [
+          {
+            "text": "As retas r e s são:",
+            "options": ["paralelas", "perpendiculares", "nem uma coisa nem outra"]
+          },
+          {
+            "text": "As retas r e t são:",
+            "options": ["paralelas", "perpendiculares", "nem uma coisa nem outra"]
+          },
+          {
+            "text": "As retas s e u são:",
+            "options": ["paralelas", "perpendiculares", "nem uma coisa nem outra"]
+          }
+        ],
+        "figure": {
+          "kind": "grid",
+          "columns": 14,
+          "rows": 8,
+          "lines": [
+            { "from": { "column": 1, "row": 5 }, "to": { "column": 13, "row": 1 }, "label": "r" },
+            { "from": { "column": 1, "row": 7 }, "to": { "column": 13, "row": 3 }, "label": "s" },
+            { "from": { "column": 3, "row": 1 }, "to": { "column": 5, "row": 7 }, "label": "t" },
+            { "from": { "column": 10, "row": 0 }, "to": { "column": 10, "row": 7 }, "label": "u" }
+          ],
+          "marks": []
+        },
+        "room": "none",
+        "answer": "a) paralelas. b) perpendiculares. c) nem uma coisa nem outra: elas se cruzam, mas os cantos não são retos.",
+        "watch": "Marcar perpendiculares em c mostra que o aluno olhou só para a reta em pé, sem testar o canto."
+      },
+      {
+        "parts": [1],
+        "text": "Pedro vai traçar duas retas paralelas com régua e esquadro. Os passos dele estão fora de ordem. Numere de 1 a 4, na ordem em que devem ser feitos.",
+        "items": [
+          { "text": "____ Deslizar o esquadro sem girar, com a régua parada.", "options": [] },
+          {
+            "text": "____ Deitar a régua e apoiar nela uma borda do canto reto do esquadro.",
+            "options": []
+          },
+          { "text": "____ Traçar a segunda reta pela borda em pé do esquadro.", "options": [] },
+          { "text": "____ Traçar a primeira reta pela borda em pé do esquadro.", "options": [] }
+        ],
+        "figure": null,
+        "room": "none",
+        "answer": "a) 3. b) 1. c) 4. d) 2.",
+        "watch": "Deslizar antes da primeira reta mostra que o aluno ainda não vê para que serve o deslizamento."
+      },
+      {
+        "parts": [1],
+        "text": "Lucas traçou duas retas de 10 cm e disse que são paralelas, porque não se tocam na folha. Complete a tabela, imaginando que as retas continuam para a direita. Depois, escreva nas linhas se Lucas tem razão e por quê.",
+        "items": [],
+        "figure": {
+          "kind": "table",
+          "headers": ["Distância da ponta esquerda", "Espaço entre as retas"],
+          "rows": [
+            ["0 cm", "8 cm"],
+            ["10 cm", "6 cm"],
+            ["20 cm", ""],
+            ["30 cm", ""],
+            ["40 cm", ""]
+          ]
+        },
+        "room": "lines",
+        "answer": "Tabela: 4 cm, 2 cm e 0 cm. Lucas não tem razão. O espaço diminui 2 cm a cada 10 cm, então as retas se encontram a 40 cm da ponta esquerda. Toda resposta certa diz que o espaço diminui e que por isso elas se encontram.",
+        "watch": "Repetir 6 cm na tabela mostra que o aluno acha que o espaço para de mudar onde a folha acaba."
+      },
+      {
+        "parts": [1, 2],
+        "text": "Com régua e esquadro, trace no espaço abaixo duas retas paralelas compridas, a 3 cm uma da outra. Use partes delas como lados de dois quadriláteros, que são figuras de quatro lados. O primeiro deve ter quatro cantos retos, e o segundo, nenhum.",
+        "items": [],
+        "figure": null,
+        "room": "box",
+        "answer": "O espaço entre as retas mede 3 cm perto das duas pontas. Primeira figura: dois lados perpendiculares às paralelas, formando um retângulo; um quadrado de 3 cm também está certo. Segunda figura: os dois lados que ligam as paralelas são inclinados, para o mesmo lado ou para lados diferentes. O esquadro encaixa nos quatro cantos da primeira e em nenhum da segunda.",
+        "watch": "Se só um lado da segunda figura for inclinado, ainda sobram dois cantos retos junto ao outro lado."
+      },
+      {
+        "parts": [1, 2],
+        "text": "Beatriz queria um retângulo com a base inclinada, mas a figura não saiu como ela queria. Com o esquadro, trace na figura os dois lados que deveriam sair das pontas da base. Depois, explique nas linhas o que ela errou.",
+        "items": [],
+        "figure": {
+          "kind": "grid",
+          "columns": 11,
+          "rows": 8,
+          "lines": [
+            { "from": { "column": 3, "row": 7 }, "to": { "column": 9, "row": 5 }, "label": "base" },
+            { "from": { "column": 3, "row": 7 }, "to": { "column": 3, "row": 3 }, "label": null },
+            { "from": { "column": 9, "row": 5 }, "to": { "column": 9, "row": 1 }, "label": null },
+            { "from": { "column": 3, "row": 3 }, "to": { "column": 9, "row": 1 }, "label": null }
+          ],
+          "marks": []
+        },
+        "room": "lines",
+        "answer": "Os lados certos formam canto reto com a base e se inclinam um pouco para a esquerda. A cada 3 quadradinhos para cima, eles andam 1 para a esquerda. O erro: Beatriz traçou os lados em pé, seguindo a folha, e não perpendiculares à base. Aceite lados de qualquer comprimento, também para baixo da base, se o esquadro encaixar.",
+        "watch": "Dizer que o erro é a base inclinada mostra que o aluno acha que todo retângulo fica deitado."
+      },
+      {
+        "parts": [1, 2],
+        "text": "Invente um quadrilátero com pelo menos dois lados paralelos. Escreva os passos para um colega construir a figura com régua e esquadro, sem ver um desenho dela. Dê as medidas em centímetros e use as palavras paralela e perpendicular.",
+        "items": [],
+        "figure": null,
+        "room": "lines",
+        "answer": "Exemplo: 1. Trace uma base de 8 cm. 2. Na ponta esquerda, trace para cima um lado de 5 cm, perpendicular à base. 3. Da ponta de cima desse lado, trace para a direita um lado de 4 cm, paralelo à base. 4. Ligue as duas pontas que sobraram. Toda resposta certa fecha uma figura de quatro lados com pelo menos um par de lados paralelos e usa as duas palavras no sentido certo. Ela também dá medidas e pontos de partida suficientes para o colega chegar à mesma figura. Um lado que só liga duas pontas já marcadas não precisa de medida. Aceite também paralelo e perpendicular.",
+        "watch": "Se as instruções permitirem figuras diferentes, peça a medida ou o ponto de partida que falta."
+      }
+    ]
+  }
+}

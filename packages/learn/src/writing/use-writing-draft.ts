@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { deviceStorage } from "../_utils/device-storage";
 import { useActivityClock } from "../_utils/use-activity-clock";
 import { useDeviceDraft } from "./use-device-draft";
+import { useSaveOnLeave } from "./use-save-on-leave";
 import {
   type DraftPosition,
   type Kept,
@@ -21,40 +22,6 @@ import { type WritingActions, type WrittenEssay } from "./writing-types";
 const DRAFT_SAVE_MS = 1500;
 
 type Restart = { admissionId: string; from: string; other?: string | null };
-
-/**
- * Leaving by any route saves the latest edit: the tab hidden or closed, with a request that
- * outlives the page; the connection back; or the screen closed inside the app.
- */
-function useSaveOnLeave(flush: (options?: { keepalive?: boolean }) => Promise<boolean>) {
-  const latest = useRef(flush);
-
-  useEffect(() => {
-    latest.current = flush;
-  });
-
-  useEffect(() => {
-    const onHidden = () => {
-      if (document.visibilityState === "hidden") {
-        void latest.current({ keepalive: true });
-      }
-    };
-
-    const onPageHide = () => void latest.current({ keepalive: true });
-    const onOnline = () => void latest.current();
-
-    document.addEventListener("visibilitychange", onHidden);
-    globalThis.addEventListener("pagehide", onPageHide);
-    globalThis.addEventListener("online", onOnline);
-
-    return () => {
-      document.removeEventListener("visibilitychange", onHidden);
-      globalThis.removeEventListener("pagehide", onPageHide);
-      globalThis.removeEventListener("online", onOnline);
-      void latest.current();
-    };
-  }, []);
-}
 
 /** What the editor opens with: this device's copy when it belongs to the admission, else the saved draft. */
 function useOpenedDraft(essay: WrittenEssay) {

@@ -25,6 +25,7 @@ import {
   MicOffIcon,
   NetworkIcon,
   ScaleIcon,
+  SchoolIcon,
   TargetIcon,
   TerminalIcon,
   TrophyIcon,
@@ -36,7 +37,7 @@ import { type Route } from "next";
 type AdminNavItem = { icon: LucideIcon; label: string; queue?: InboxQueueName; url: Route };
 
 /**
- * The sidebar, grouped by the job staff come to do: work a queue, make a company's page, help a
+ * The sidebar, grouped by the job staff come to do: work a queue, look after a customer, help a
  * learner, look at content, check the numbers. One name per thing: every page, link and palette entry uses these labels.
  */
 export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
@@ -81,6 +82,7 @@ export const adminNavigation: { items: AdminNavItem[]; label?: string }[] = [
   },
   {
     items: [
+      { icon: SchoolIcon, label: "Schools", queue: "schools", url: "/schools" },
       { icon: HandshakeIcon, label: "Teams", queue: "teams", url: "/teams" },
       { icon: Building2Icon, label: "Company pages", url: "/companies" },
     ],

@@ -182,33 +182,6 @@ msgctxt "XPKvU_"
 msgid "The lesson is updated"
 msgstr "A aula foi atualizada"
 
-#. In place of “Take it out”, once somebody took every other practice out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "Y9hYvG"
-msgid "The last practice stays."
-msgstr "A última prática fica."
-
-#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "NYAzCQ"
-msgid "The lesson needs this one."
-msgstr "A aula precisa desta tela."
-
-#. Brings back a screen somebody took out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-msgctxt "AimrTE"
-msgid "Put it back"
-msgstr "Colocar de volta"
-
-#. Takes a screen out of a lesson.
-#: src/drawn-lesson/drawn-lesson-editor.tsx
-#: src/page-lesson/screen-drawer.tsx
-#: src/page-lesson/screen-menu.tsx
-#: src/page-lesson/sort-screen.tsx
-msgctxt "xw6vdR"
-msgid "Take it out"
-msgstr "Tirar"
-
 #: src/drawn-lesson/drawn-lesson-editor.tsx
 msgctxt "xinieF"
 msgid "Screen {number}: {words}"
@@ -328,6 +301,33 @@ msgstr "Rolar para a esquerda"
 msgctxt "-lsh8v"
 msgid "Scroll right"
 msgstr "Rolar para a direita"
+
+#. In place of “Take it out”, once somebody took every other practice out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "Y9hYvG"
+msgid "The last practice stays."
+msgstr "A última prática fica."
+
+#. In place of “Take it out”, once somebody took so many screens out that the lesson can't go without this one.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "NYAzCQ"
+msgid "The lesson needs this one."
+msgstr "A aula precisa desta tela."
+
+#. Brings back a screen somebody took out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+msgctxt "AimrTE"
+msgid "Put it back"
+msgstr "Colocar de volta"
+
+#. [screen] Takes a screen out of a lesson.
+#: src/drawn-lesson/drop-screen.tsx
+#: src/page-lesson/screen-drawer.tsx
+#: src/page-lesson/screen-menu.tsx
+#: src/page-lesson/sort-screen.tsx
+msgctxt "takeScreenOut"
+msgid "Take it out"
+msgstr "Tirar"
 
 #. Under a line of a lesson whose number somebody changed. The lesson's picture is drawn for the old one. “Ask for a change” is a button on the same page, which has our AI draw it again.
 #: src/drawn-lesson/number-left.tsx
@@ -577,6 +577,7 @@ msgctxt "u7KQSQ"
 msgid "That’s {count, number} questions changed. Publish them, then go on."
 msgstr "{count, number} perguntas foram alteradas. Publique-as e continue."
 
+#. [practice-question] Puts one more question in a lesson's practice.
 #: src/lesson/practice-questions.tsx
 msgctxt "PmnsLm"
 msgid "Add a question"
@@ -1189,8 +1190,8 @@ msgctxt "v7dGTf"
 msgid "Use this part"
 msgstr "Usar este trecho"
 
-#. The name of a file of program code.
-#. Adds a file of program code to a screen.
+#. [noun] The name of a file of program code.
+#. [noun] Adds a file of program code to a screen.
 #: src/page-lesson/code-block-field.tsx
 #: src/page-lesson/code-screen.tsx
 msgctxt "gyrIEl"
@@ -1254,9 +1255,9 @@ msgctxt "C_cD2v"
 msgid "Copy it again, whole"
 msgstr "Copie tudo de novo"
 
-#. Adds a row under a command: what it may say when something goes wrong, and what to do then.
+#. [command] Adds a row under a command: what it may say when something goes wrong, and what to do then.
 #: src/page-lesson/code-screen.tsx
-msgctxt "RG51tj"
+msgctxt "commandGoesWrong"
 msgid "If it goes wrong"
 msgstr "Se der errado"
 
@@ -1377,9 +1378,9 @@ msgctxt "lessonButton"
 msgid "Button"
 msgstr "Botão"
 
-#. Over the address a button opens.
+#. [address] Over the address a button opens.
 #: src/page-lesson/end-screen.tsx
-msgctxt "mBXwAK"
+msgctxt "buttonOpens"
 msgid "Opens"
 msgstr "Abre"
 
@@ -1732,13 +1733,13 @@ msgctxt "WptHSS"
 msgid "Column {number}"
 msgstr "Coluna {number}"
 
-#. Example of a column's name in a table of a product's plans.
+#. [billing] Example of a column's name in a table of a product's plans.
 #: src/page-lesson/table-field.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Plano"
 
-#. Example of a column's name in a table of a product's plans.
+#. [billing] Example of a column's name in a table of a product's plans.
 #: src/page-lesson/table-field.tsx
 msgctxt "HeWPtN"
 msgid "Invoices a month"

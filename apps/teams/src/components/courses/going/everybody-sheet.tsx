@@ -11,9 +11,9 @@ import { PersonFace } from "@zoonk/learn/_components/person-face";
 import { PictureRow } from "@zoonk/learn/_components/picture-row";
 import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { TitledSheet } from "@zoonk/learn/_components/titled-sheet";
 import { Button } from "@zoonk/ui/components/button";
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { DrawerContent } from "@zoonk/ui/components/drawer";
 import { Input } from "@zoonk/ui/components/input";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
@@ -130,48 +130,43 @@ export function EverybodySheet({
   });
 
   return (
-    <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-        </SheetHeader>
-        <DrawerContent className="flex flex-col gap-4 pt-2 pb-6">
-          <Input
-            aria-label={label}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={label}
-            type="search"
-            value={search}
-          />
-          <div aria-live="polite">
-            {!listed && <RowsSkeleton lead />}
-            {listed?.people.length === 0 && (
-              <p className="text-muted-foreground text-sm">{t("Nobody here")}</p>
-            )}
-            {listed && listed.people.length > 0 && (
-              <ListGroup>
-                {listed.people.map((person) => (
-                  <PersonRow company={company} key={person.id} person={person} today={today} />
-                ))}
-              </ListGroup>
-            )}
-          </div>
-          {listed?.next && (
-            <Button
-              busy={isMore}
-              className="w-fit"
-              onClick={() =>
-                startMore(async () => {
-                  await safeAsync(() => read(search.trim(), listed.next ?? undefined));
-                })
-              }
-              variant="outline"
-            >
-              {t({ description: "Shows the next people of a long list.", message: "Show more" })}
-            </Button>
+    <TitledSheet onClose={onClose} title={title}>
+      <DrawerContent className="flex flex-col gap-4 pt-2 pb-6">
+        <Input
+          aria-label={label}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={label}
+          type="search"
+          value={search}
+        />
+        <div aria-live="polite">
+          {!listed && <RowsSkeleton lead />}
+          {listed?.people.length === 0 && (
+            <p className="text-muted-foreground text-sm">{t("Nobody here")}</p>
           )}
-        </DrawerContent>
-      </DrawerPopup>
-    </Drawer>
+          {listed && listed.people.length > 0 && (
+            <ListGroup>
+              {listed.people.map((person) => (
+                <PersonRow company={company} key={person.id} person={person} today={today} />
+              ))}
+            </ListGroup>
+          )}
+        </div>
+        {listed?.next && (
+          <Button
+            busy={isMore}
+            className="w-fit"
+            onClick={() =>
+              startMore(async () => {
+                await safeAsync(() => read(search.trim(), listed.next ?? undefined));
+              })
+            }
+            variant="outline"
+          >
+            {t({ description: "Shows the next people of a long list.", message: "Show more" })}
+          </Button>
+        )}
+      </DrawerContent>
+    </TitledSheet>
   );
 }

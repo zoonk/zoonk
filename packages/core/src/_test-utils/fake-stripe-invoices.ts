@@ -70,6 +70,7 @@ export function makeInvoices(
           .map((one) => withLines(one, items)),
       ),
     retrieve: async (id: string) => withLines(get(invoices, id), items),
+    voidInvoice: async (id: string) => change(invoices, id, { status: "void" }),
   };
 }
 

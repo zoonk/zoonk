@@ -1,3 +1,4 @@
+import { type PartVerdict } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type ToolLesson } from "@zoonk/ai/tasks/tool-lesson/tool-lesson-schema";
 import { type LessonRun } from "@zoonk/core/library/drawings/lesson-run";
@@ -29,6 +30,7 @@ export async function writeToolWordsStep(input: {
 }
 
 export async function repairToolWordsStep(input: {
+  missing?: string[];
   run: LessonRun;
   words: ToolWords;
 }): Promise<ToolWords> {
@@ -61,11 +63,13 @@ export async function saveToolLessonStep({
   imageScope,
   input,
   lesson,
+  verdicts,
   words,
 }: {
   imageScope: ImageScope;
   input: WriteInput;
   lesson: ToolLesson;
+  verdicts?: PartVerdict[];
   words: ToolWords;
 }): Promise<LessonWriteOutcome> {
   "use step";
@@ -74,5 +78,6 @@ export async function saveToolLessonStep({
     input,
     published: { imageScope: needsPictures(words) ? imageScope : null, isMarked: true },
     save: (saved) => saveToolLesson({ ...saved, lesson, words }),
+    verdicts,
   });
 }

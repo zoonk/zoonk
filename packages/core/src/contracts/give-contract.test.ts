@@ -3,6 +3,7 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { agreed } from "../_test-utils/agreed-contract";
 import { contractFixture } from "../_test-utils/contract-fixture";
 import { createFakeStripe } from "../_test-utils/fake-stripe";
 import { mockAdminSession } from "../_test-utils/mock-session";
@@ -20,40 +21,6 @@ vi.mock("@zoonk/auth/stripe/client", () => ({ stripeClient: createFakeStripe().c
 const TIME_ZONE = "America/Sao_Paulo";
 
 type Family = PlanFamily & { timeZone: string };
-
-function agreed({ terms, ...input }: Partial<ContractInput> = {}): ContractInput {
-  return {
-    coveredIds: [],
-    facts: {
-      contactEmail: null,
-      contactName: "Rute Paiva",
-      contactPhone: null,
-      contactRole: null,
-      fileName: null,
-      fileUrl: null,
-      notes: null,
-      orderNumber: null,
-    },
-    requestId: null,
-    stops: [],
-    terms: {
-      ai: null,
-      endsOn: "2098-01-31",
-      people: 900,
-      plan: "schoolAndLessons",
-      price: {
-        amount: 1_200_000,
-        currency: "BRL",
-        payEveryMonths: 1,
-        payHow: "bankTransfer",
-        unit: "everyone",
-      },
-      startsOn: "2097-02-01",
-      ...terms,
-    },
-    ...input,
-  };
-}
 
 async function makeFamily(places: number): Promise<Family & { placeIds: string[] }> {
   const [head, ...rest] = await Promise.all(

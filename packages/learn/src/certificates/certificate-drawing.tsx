@@ -53,7 +53,7 @@ export function DrawnCertificate({
         </span>
 
         {facts.recipientName ? (
-          <span className="certificate-name truncate">{facts.recipientName}</span>
+          <span className="certificate-name line-clamp-2 text-balance">{facts.recipientName}</span>
         ) : (
           <span className="certificate-rule" />
         )}

@@ -1,15 +1,10 @@
 package com.zoonk.android.data
 
-import android.content.ComponentCallbacks
-import android.content.Context
-import android.content.res.Configuration
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearningProfile
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -111,25 +106,6 @@ private sealed interface Consent {
 }
 
 private const val WAITING_LIMIT = 50
-
-/** The language the app shows, again each time the learner or the system changes it. */
-fun Context.shownLanguage(): Flow<String> =
-    callbackFlow {
-        val callbacks =
-            object : ComponentCallbacks {
-                override fun onConfigurationChanged(newConfig: Configuration) {
-                    trySend(newConfig.shownLanguage())
-                }
-
-                @Deprecated("Superseded by onTrimMemory, which this doesn't need.")
-                override fun onLowMemory() = Unit
-            }
-        trySend(resources.configuration.shownLanguage())
-        registerComponentCallbacks(callbacks)
-        awaitClose { unregisterComponentCallbacks(callbacks) }
-    }
-
-private fun Configuration.shownLanguage() = shownLocale().language
 
 private data class Viewer(
     val learner: AnalyticsLearner,

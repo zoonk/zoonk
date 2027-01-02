@@ -247,7 +247,14 @@ function CallIntroActions({
         secondary={secondary}
       >
         <TaskMainButton asks="microphone" busy={starting} onClick={onStart}>
-          {isCall ? t("Call {name}", { name }) : t("Start call")}
+          {isCall
+            ? t({
+                description:
+                  "[practice-call] Starts a live practice call with the lesson's character.",
+                message: "Call {name}",
+                values: { name },
+              })
+            : t("Start call")}
         </TaskMainButton>
       </TaskActions>
     </>

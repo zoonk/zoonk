@@ -1,0 +1,39 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Helped someone" : {},
+    "Hurt someone" : {},
+    "Left the room" : {},
+    "On the phone" : {},
+    "Until %@" : {
+      "comment" : "How long a test stays open. The placeholder is a weekday or a date."
+    },
+    "Worked hard" : {},
+    "Good to know" : {
+      "comment" : "A kind of note about a student: something that helps whoever teaches them."
+    },
+    "Page not found" : {},
+    "Talked with the family" : {},
+    "This page didn’t load" : {},
+    "This part didn’t load" : {},
+    "Today" : {},
+    "Try again" : {},
+    "The page they wrote" : {
+      "comment" : "For VoiceOver: a photo of the page a child wrote on."
+    },
+    "Came in late" : {},
+    "Here every day" : {
+      "comment" : "On a student's page, when they came every day of this term, and on time."
+    },
+    "Show all %lld" : {
+      "comment" : "Shows every day a student missed. The variable is how many."
+    },
+    "Was away" : {
+      "comment" : "Beside a day: a student didn't come to school then."
+    },
+    "Days away" : {
+      "comment" : "Opens the days a student was away or late."
+    }
+  },
+  "version" : "1.0"
+}

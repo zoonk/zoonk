@@ -4,7 +4,7 @@ import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question
 import { db, eq, tables } from "@zoonk/db";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { answerScreen } from "../_test-utils/answer-screen";
+import { answerScreen } from "../../lesson-player/_test-utils/answer-screen";
 import { innerOwn } from "../_test-utils/capabilities";
 import { playAs } from "../_test-utils/given-course";
 import { startPaying } from "../_test-utils/paying-team";

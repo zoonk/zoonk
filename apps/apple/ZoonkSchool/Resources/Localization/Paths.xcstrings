@@ -1,0 +1,297 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Give them to %lld students" : {
+      "comment" : "[button] Gives some students of a class their learning paths.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give it to %lld student"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give them to %lld students"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Make %lld activities" : {
+      "comment" : "[button] Has the lessons and questions some learning paths are missing written.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Make %lld activity"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Make %lld activities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld students have a path" : {
+      "comment" : "Learning paths were just given to some students of a class.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld student has a path"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld students have a path"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Need a hand with %lld skills" : {
+      "comment" : "Under the names of some students of a class: how many skills they need help with.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Need a hand with %lld skill"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Need a hand with %lld skills"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Practice, %lld questions" : {
+      "comment" : "[class-exercises] Under the practice about to be given.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Practice, %lld question"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Practice, %lld questions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, not made yet" : {
+      "comment" : "Under an activity nobody has written. The variable is a lesson or a practice."
+    },
+    "%@, question %@" : {
+      "comment" : "What a student's learning path was made from: a test and the question they missed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, question %2$@"
+          }
+        }
+      }
+    },
+    "%@, questions %@" : {
+      "comment" : "What a student's learning path was made from: a test and the questions they missed. The second variable is a list such as 2 and 5.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, questions %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld done" : {
+      "comment" : "How many of the activities of a learning path are done.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "%lld of %lld right" : {
+      "comment" : "How many of a few questions a student got right.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld right"
+          }
+        }
+      }
+    },
+    "Add %@" : {
+      "comment" : "[button] Puts an activity on a learning path. The variable is its name."
+    },
+    "Add an activity" : {
+      "comment" : "[heading] Activities a teacher could put on a student's learning path."
+    },
+    "Being made" : {
+      "comment" : "A lesson that isn't ready yet."
+    },
+    "Being made. It takes a few minutes." : {
+      "comment" : "Some activities are being written. They show up by themselves."
+    },
+    "Change" : {
+      "comment" : "Opens a student's learning path to take something out or add to it."
+    },
+    "Don’t give this one" : {
+      "comment" : "[button] Leaves a few students out of the learning paths a teacher is about to give."
+    },
+    "Getting there" : {
+      "comment" : "[skill-level] A student got about half of the last questions on a skill right."
+    },
+    "Knows it" : {
+      "comment" : "[skill-level] A student got most of the last questions on a skill right."
+    },
+    "Lesson" : {},
+    "Lesson, %lld min" : {
+      "comment" : "Under a lesson of a learning path."
+    },
+    "Need a hand" : {
+      "comment" : "[heading] The skills some students of a class need help with."
+    },
+    "Needs a hand" : {
+      "comment" : "[skill-level] A student got most of the last questions on a skill wrong."
+    },
+    "Nobody needs a path now" : {
+      "comment" : "No student of a class needs a learning path now."
+    },
+    "Not made yet" : {
+      "comment" : "Said by a screen reader after an activity nobody has written."
+    },
+    "Own path" : {
+      "comment" : "[button] Gives one student of a few a learning path apart from the others, to change by itself."
+    },
+    "Paths" : {
+      "comment" : "[heading] The learning paths of a class's students: a few activities each."
+    },
+    "Practice" : {
+      "comment" : "[class-exercises] A few questions a teacher gives a class."
+    },
+    "Put on the path" : {
+      "comment" : "[button] Gives a student activities on one skill, in their learning path."
+    },
+    "Right" : {
+      "comment" : "[answer-status] A question answered right."
+    },
+    "See the path" : {
+      "comment" : "[button] Opens the learning path a student could be given, to look at first."
+    },
+    "See the paths" : {
+      "comment" : "[button] Opens the learning paths some students could be given, to look at first."
+    },
+    "Someone has opened it already" : {},
+    "Someone you picked isn’t in the class anymore" : {},
+    "Something here isn’t there anymore. Look again." : {
+      "comment" : "An activity of a learning path was taken away before it could be given."
+    },
+    "still needs a hand" : {
+      "comment" : "Said by a screen reader of a student who finished a learning path and still can't do what it was for."
+    },
+    "Students" : {},
+    "Take out %@" : {
+      "comment" : "Takes an activity out of a learning path. The variable is its name."
+    },
+    "That didn’t save. Try again." : {},
+    "That’s as long as a path gets" : {
+      "comment" : "A learning path has as many activities as one may have."
+    },
+    "They already have a path" : {
+      "comment" : "Nobody was given a learning path, since each of these students has one."
+    },
+    "This is for older students" : {},
+    "This year is closed" : {},
+    "What isn’t made yet waits for your school’s plan" : {
+      "comment" : "Activities nobody wrote wait until the school picks a plan."
+    },
+    "What they did" : {
+      "comment" : "[heading] The lessons, exercises and tests a student did, the newest first."
+    },
+    "Work on something else" : {
+      "comment" : "[heading] Other skills some students could work on in place of this one."
+    },
+    "Wrong" : {
+      "comment" : "[answer-status] A question answered wrong."
+    },
+    "Change %@ for %@" : {
+      "comment" : "[button] Opens the learning path of some students to change it. The first variable is the skill it's for, and the second their names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Change %1$@ for %2$@"
+          }
+        }
+      }
+    },
+    "Give what’s ready to %lld students" : {
+      "comment" : "[button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give what’s ready to %lld student"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give what’s ready to %lld students"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Undo" : {}
+  },
+  "version" : "1.0"
+}

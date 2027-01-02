@@ -43,7 +43,6 @@ import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
 import com.zoonk.android.feature.audio.rememberSpokenAudio
-import com.zoonk.android.feature.conversation.inLanguage
 import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
@@ -336,6 +335,10 @@ fun LanguageStepView(
         else -> {}
     }
 }
+
+/** What a screen that's only heard offers over itself. */
+@Composable
+internal fun ListenMenuOption(actions: StepActions) = StepMenuOptions(listOf(listenChoice(actions)))
 
 @Composable
 private fun listenChoice(actions: StepActions): StepMenuChoice {

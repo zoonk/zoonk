@@ -2052,7 +2052,6 @@ msgid "You’re logged in to Zoonk as {email}."
 msgstr "{email} 계정으로 Zoonk에 로그인되어 있어요."
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "페이지를 찾을 수 없어요"
@@ -3175,7 +3174,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "업무 이메일 쓰기"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -4239,7 +4238,7 @@ msgctxt "marketing.IbrSk1"
 msgid "Learn"
 msgstr "배우기"
 
-#. A group of features in the menu: what builds and keeps your study plan. A verb.
+#. [verb] A group of features in the menu: what builds and keeps your study plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.fz0z4c"
 msgid "Plan"
@@ -7905,11 +7904,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "{level} 레벨"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "학습한 주제"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Zoonk에서 이 코스의 모든 레슨을 마쳐 수여합니다."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Zoonk에서 이 코스의 모든 레슨을 마쳐 수여합니다. 학습 시간은 레슨에서 보낸 시간을 기준으로 합니다."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7922,6 +7927,12 @@ msgstr "Zoonk에서 이 레벨의 모든 레슨과 퀴즈를 완료하면 수여
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Zoonk에서 학습 계획의 모든 레슨과 퀴즈를 완료하면 수여돼요."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "학습한 주제"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/lib/metadata/page-opengraph-image.tsx

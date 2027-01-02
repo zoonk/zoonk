@@ -1,5 +1,7 @@
 import "server-only";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type LessonCurriculum } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+import { isForSchool } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import {
   type BriefedLesson,
   type LESSON_MAKINGS,
@@ -28,6 +30,8 @@ export type LessonSpecOutcome = "missing" | "ready" | "waiting";
 
 export type SpecInput = {
   analytics?: ContentAnalytics;
+  /** What a school's official curriculum expects of the lesson, from the unit that names it. */
+  curriculum?: LessonCurriculum;
   lessonId: string;
   wait?: CallWait;
   workflowRunId: string;
@@ -60,11 +64,16 @@ function startsFromBrief({ forBrand, prompt }: LessonSpecInputs): boolean {
 
 function toBriefedSpec(
   { facts, goal, learner, needs, practice, ...lesson }: BriefedLesson,
-  { made, quick }: { made: (typeof LESSON_MAKINGS)[number]; quick?: boolean },
+  {
+    curriculum,
+    made,
+    quick,
+  }: { curriculum?: LessonCurriculum; made: (typeof LESSON_MAKINGS)[number]; quick?: boolean },
 ): LessonSpec {
   return {
     ...lesson,
     brief: { facts, goal, learner, made, needs, practice },
+    ...(curriculum && { curriculum }),
     estimatedMinutes: quick ? QUICK_LESSON_MINUTES : BRIEFED_LESSON_MINUTES,
     screens: [],
   };
@@ -73,6 +82,7 @@ function toBriefedSpec(
 /** Null for a lesson whose screens are planned one by one (`planLesson`). */
 export async function planBriefedLesson({
   analytics,
+  curriculum,
   lessonId,
   wait = "soon",
   workflowRunId,
@@ -107,9 +117,11 @@ export async function planBriefedLesson({
   const { data, provenance } = await briefLesson({
     ...inputs.prompt,
     analytics: context,
+    curriculum,
     libraryInput: !isPrivateScope(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
-    tools: listLessonTools(),
+    stage: inputs.stage,
+    tools: listLessonTools({ forSchool: isForSchool({ ...inputs, curriculum }) }),
   });
 
   return {
@@ -120,7 +132,7 @@ export async function planBriefedLesson({
     provenance,
     scope: inputs.scope,
     specs: data.lessons.map((lesson) =>
-      toBriefedSpec(lesson, { made: data.made, quick: inputs.prompt.quick }),
+      toBriefedSpec(lesson, { curriculum, made: data.made, quick: inputs.prompt.quick }),
     ),
     status: "planned",
     workflowRunId,

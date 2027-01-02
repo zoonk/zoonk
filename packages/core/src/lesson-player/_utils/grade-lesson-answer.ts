@@ -5,6 +5,10 @@ import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { matchSpokenAnswer, saysEveryWord } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
+import {
+  normalizeArrangeWord,
+  segmentArrangeWords,
+} from "../../player/contracts/arrange-words-answers";
 import { type SerializedStep, withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeReplyTiles } from "../../player/contracts/sent-reply";
 import { type LessonStepAnswer } from "../contract";
@@ -35,6 +39,12 @@ export type OpenAnswerGrade = {
   savedIsCorrect?: boolean;
   answer: LessonStepAnswer;
   lesson: LessonLanguage;
+  /**
+   * Nobody judges a built line no listed answer matches, so the list decides, as at a school: a teacher
+   * isn't asked to read every wrong order, and a student hears "Not quite" and tries again. A conversation
+   * reply has no list, so its own sentences in any order are one.
+   */
+  listDecides?: boolean;
   /** What the learner sent on the conversation's earlier turns, keyed by the reply each writes. */
   sentReplies?: ReadonlyMap<string, string>;
   /** A school keeps the answer, so its words go nowhere else: not even with a grade everyone shares. */
@@ -83,6 +93,8 @@ export function isBuiltAnswer(answer: LessonStepAnswer): answer is BuiltAnswer {
 }
 
 type Built = { answer: BuiltAnswer; exercise: SerializedStep };
+
+const toKeys = (words: readonly string[]) => words.map((word) => normalizeArrangeWord(word));
 
 /** At least one tile, each word one of the screen's, each tile used once: any other answer didn't come from it. */
 function isBuiltFromTiles({ answer, exercise }: Built): boolean {
@@ -193,6 +205,28 @@ function toLineAsked({
   };
 }
 
+/** Whether these words are all of these sentences, in some order. Two can begin alike: "No. No quiero". */
+function areAllSaid(said: readonly string[], sentences: readonly (readonly string[])[]): boolean {
+  return sentences.length === 0
+    ? said.length === 0
+    : sentences.some(
+        (words, index) =>
+          words.every((word, at) => said[at] === word) &&
+          areAllSaid(said.slice(words.length), sentences.toSpliced(index, 1)),
+      );
+}
+
+/** "¿Cómo estás? Soy Ana" for "Soy Ana. ¿Cómo estás?": the same things said, in another order. */
+function saysEverySentence({ answer, exercise }: Built): boolean {
+  const text = exercise.sentence?.sentence ?? "";
+
+  const sentences = [...new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(text)]
+    .map(({ segment }) => toKeys(segmentArrangeWords({ kind: "reply", text: segment })))
+    .filter((words) => words.length > 0);
+
+  return areAllSaid(toKeys(answer.arrangedWords), sentences);
+}
+
 async function judgeLine({
   built,
   lesson,
@@ -229,7 +263,7 @@ async function judgeLine({
 
 /**
  * Its saved verdict stands on a replay, so the judge runs once per answer. Without a judge (over the
- * cap, or it fails), the line is left unchecked, never wrong.
+ * cap, or it fails), the line is left unchecked, never wrong, unless its list decides.
  */
 async function gradeBuiltStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdict | null> {
   const graded = gradeByCode(input);
@@ -243,6 +277,12 @@ async function gradeBuiltStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdi
 
   if (savedIsCorrect !== undefined) {
     return { ...graded, isCorrect: savedIsCorrect };
+  }
+
+  if (input.listDecides) {
+    return built.answer.kind === "reply" && saysEverySentence(built)
+      ? { ...graded, isCorrect: true }
+      : graded;
   }
 
   const { targetLanguage } = lesson;

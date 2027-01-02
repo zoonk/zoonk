@@ -83,6 +83,7 @@ export async function createKeyedLessons({
       level,
       provenance,
       skillIds: ids,
+      stage: scope.readerStage,
       targetLanguage: scope.targetLanguage,
       title: lesson.title,
     })),

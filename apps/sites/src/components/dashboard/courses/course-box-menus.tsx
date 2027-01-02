@@ -106,7 +106,10 @@ export function CourseBoxMenus({
       <ChoiceMenu
         disabled={disabled || productId === null}
         icon={isForTeam ? <LockIcon aria-hidden="true" /> : <GlobeIcon aria-hidden="true" />}
-        label={t("Who it’s for")}
+        label={t({
+          description: "[audience] Who a company's course is for.",
+          message: "Who it’s for",
+        })}
         onChange={onAudience}
         options={audiences}
         value={isForTeam ? "team" : "everyone"}

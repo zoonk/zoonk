@@ -2,14 +2,16 @@ import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { Login, LoginDivider, LoginFooter, LoginSocial } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { hasMicrosoft } from "@zoonk/auth/providers/microsoft";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
-import { getReturnAppUrl } from "../../_utils/return-app";
+import { getWayBack } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
 import { PasskeyLogin } from "./passkey-login";
+import { SchoolWays } from "./school-ways";
 import { SocialLogin } from "./social-login";
 import { USAGE_DATA_SCRIPT } from "./usage-data-script";
 
@@ -41,7 +43,8 @@ export async function LoginScreen({
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
   const [t, locale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
-  const appUrl = searchParams.then((params) => getReturnAppUrl(readRedirectTo(params.redirectTo)));
+  const redirectTo = searchParams.then((params) => readRedirectTo(params.redirectTo));
+  const appUrl = redirectTo.then((address) => getWayBack(address));
 
   return (
     <AuthFrame appName={company?.name} appUrl={appUrl} logo={company?.logo}>
@@ -66,7 +69,7 @@ export async function LoginScreen({
         </AuthHeader>
 
         <LoginSocial>
-          <SocialLogin />
+          <SocialLogin hasMicrosoft={hasMicrosoft} />
           <PasskeyLogin />
         </LoginSocial>
 
@@ -83,6 +86,10 @@ export async function LoginScreen({
             },
           )}
         </LoginFooter>
+
+        <Suspense fallback={null}>
+          <SchoolWays redirectTo={redirectTo} />
+        </Suspense>
       </Login>
     </AuthFrame>
   );

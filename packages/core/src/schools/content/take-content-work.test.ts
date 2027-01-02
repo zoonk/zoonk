@@ -1,0 +1,420 @@
+import { randomUUID } from "node:crypto";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
+import { parseIsoDay } from "@zoonk/utils/calendar-day";
+import { afterEach, describe, expect, it } from "vitest";
+import { endWriting } from "../../library/official-units/writing-rows";
+import { followCurriculum, makeCurriculum } from "../_test-utils/followed-items";
+import { makeOneSchool } from "../_test-utils/one-school";
+import { endPlan } from "../_test-utils/plan-end";
+import { writePlan } from "../_test-utils/written-item";
+import { changeSharedLibrary } from "../access/shared-library";
+import { workInSchool } from "../access/work-in-school";
+import { type TakenWork, oweSchoolWork } from "../due/school-due";
+import { listItemLessons } from "../library/item-lessons";
+import { listItemPlans } from "../library/shared-items";
+import { claimOwedContent } from "./claim-owed-content";
+import { readContentState } from "./content-state";
+import { getItemWait, listPiecesToCome } from "./get-item-wait";
+import { beginWriting } from "./writing-run";
+
+const NOW = new Date("2026-09-14T03:00:00Z");
+const CLASS = { grade: "6", name: "6A", students: [["Ava", "Moss"]], subjects: ["math"] } as const;
+
+/** One that pays, which a trial doesn't. */
+const CONTRACT = {
+  endsOn: "2099-12-31",
+  people: 300,
+  plan: "schoolAndLessons",
+  price: {
+    amount: 100_000,
+    currency: "USD",
+    payEveryMonths: null,
+    payHow: "check",
+    unit: "everyone",
+  },
+  startsOn: "2020-01-01",
+} as const;
+
+type School = Awaited<ReturnType<typeof makeOneSchool>>;
+
+/** What a school owes for one row, as the sweep takes it. */
+async function owe(
+  { schoolId }: School,
+  { kind, rowId }: Pick<TakenWork, "kind" | "rowId">,
+): Promise<TakenWork> {
+  await workInSchool(schoolId, ({ db: client }) =>
+    oweSchoolWork(client, { dueAt: NOW, kind, rowId }),
+  );
+
+  return { kind, rowId, schoolId, tries: 1 };
+}
+
+const readDue = ({ schoolId }: School) => db.query.schoolDues.findMany({ where: { schoolId } });
+
+const readRows = (itemIds: readonly string[]) =>
+  db.query.contentWritings.findMany({
+    orderBy: { createdAt: "asc" },
+    where: { itemId: { in: [...itemIds] } },
+  });
+
+async function planOn(
+  school: School,
+  { classSubjectId, day, itemId }: { classSubjectId: string; day: string; itemId: string },
+) {
+  await school.within((client) =>
+    client
+      .insert(tables.classSessions)
+      .values({ classSubjectId, day: parseIsoDay(day), itemIds: [itemId], state: "planned" })
+      .returning()
+      .then(foundRow),
+  );
+}
+
+const claimRuns = (input: Parameters<typeof claimOwedContent>[0]) =>
+  claimOwedContent(input).then(({ runs }) => runs);
+
+/** Somebody plans a class of the item, and the sweep takes what it needs. */
+async function planAndClaim(
+  school: School,
+  { classSubjectId, itemId }: { classSubjectId: string; itemId: string },
+) {
+  await planOn(school, { classSubjectId, day: "2026-10-01", itemId });
+  const work = await owe(school, { kind: "writeItem", rowId: itemId });
+  await claimRuns({ now: NOW, owed: [work] });
+  return work;
+}
+
+/** Everything claimed is over, so the next test has every turn again. */
+async function finishAll(itemIds: readonly string[]) {
+  await db
+    .update(tables.contentWritings)
+    .set({ state: "written" })
+    .where(matching.contentWritings({ itemId: { in: [...itemIds] } }));
+}
+
+describe("content schools need", () => {
+  const made: string[] = [];
+
+  async function curriculumOf(input?: Parameters<typeof makeCurriculum>[0]) {
+    const found = await makeCurriculum(input);
+    made.push(...found.itemIds);
+    return found;
+  }
+
+  /** A school with one class whose math follows a curriculum nobody has written from. */
+  async function openClass({
+    contract = CONTRACT,
+    ...input
+  }: Parameters<typeof makeCurriculum>[0] &
+    Pick<Parameters<typeof makeOneSchool>[0], "contract"> = {}) {
+    const { curriculum, itemIds } = await curriculumOf(input);
+    const school = await makeOneSchool({ classes: [CLASS], contract });
+    return { classSubjectId: await followCurriculum(school, { curriculum }), itemIds, school };
+  }
+
+  afterEach(async () => {
+    await finishAll(made);
+  });
+
+  it("writes a unit once for two schools that ask in the same second, and owes neither of them more once it is written", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+
+    const schools = [
+      await makeOneSchool({ classes: [CLASS], contract: CONTRACT }),
+      await makeOneSchool({ classes: [CLASS], contract: CONTRACT }),
+    ];
+
+    const owed = await Promise.all(
+      schools.map(async (school) =>
+        owe(school, { kind: "writeCourse", rowId: await followCurriculum(school, { curriculum }) }),
+      ),
+    );
+
+    const listWaiting = async () => {
+      const dues = await Promise.all(schools.map((school) => readDue(school)));
+      return dues.map((own) => own.map(({ kind }) => kind));
+    };
+
+    const runs = await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
+
+    const unit = itemIds.slice(0, 5);
+
+    expect(
+      runs
+        .flat()
+        .map(({ itemId }) => itemId)
+        .toSorted(),
+    ).toStrictEqual(unit.toSorted());
+
+    const rows = await readRows(itemIds);
+
+    expect(rows).toHaveLength(10);
+    expect(new Set(rows.map(({ subscriptionId }) => subscriptionId)).size).toBe(1);
+
+    // Both wait for the one run.
+    await expect(listWaiting()).resolves.toStrictEqual([["writeCourse"], ["writeCourse"]]);
+
+    await finishAll(unit);
+    await Promise.all(owed.map((work) => claimRuns({ now: NOW, owed: [work] })));
+
+    await expect(listWaiting()).resolves.toStrictEqual([[], []]);
+  });
+
+  it("writes a whole year of one class a unit at a time, each before it's needed", async () => {
+    const { classSubjectId, itemIds, school } = await openClass({ items: 12 });
+    const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
+
+    const written: Record<number, number[]> = {};
+
+    const look = async (taught: number) => {
+      const runs = await claimRuns({ now: NOW, owed: [work] });
+      await finishAll(itemIds);
+
+      written[taught] = runs
+        .map(({ itemId }) => itemIds.indexOf(itemId) + 1)
+        .toSorted((a, b) => a - b);
+    };
+
+    await look(0);
+
+    for (const [index, itemId] of itemIds.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- A year goes one class at a time.
+      await planOn(school, {
+        classSubjectId,
+        day: `2026-10-${String(index + 1).padStart(2, "0")}`,
+        itemId,
+      });
+      // oxlint-disable-next-line no-await-in-loop -- See above.
+      await look(index + 1);
+    }
+
+    expect(
+      Object.fromEntries(Object.entries(written).filter(([, items]) => items.length > 0)),
+    ).toStrictEqual({ 0: [1, 2, 3, 4, 5], 1: [6, 7, 8, 9, 10], 6: [11, 12] });
+  });
+
+  it("starts nothing once a plan is over, and lets what began be finished", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const work = await owe(school, { kind: "writeCourse", rowId: classSubjectId });
+    const [run] = await claimRuns({ now: NOW, owed: [work] });
+
+    await endPlan([school.schoolId], 1);
+
+    await planOn(school, { classSubjectId, day: "2026-10-01", itemId: itemIds[0] ?? "" });
+
+    await expect(claimRuns({ now: NOW, owed: [work] })).resolves.toStrictEqual([]);
+    await expect(readDue(school)).resolves.toHaveLength(1);
+
+    await expect(
+      beginWriting(run ?? { itemId: "", language: "", stage: null }),
+    ).resolves.toMatchObject({
+      code: "0",
+      input: { country: null, grade: "Grade 6", minutes: 50, subject: "Mathematics" },
+    });
+  });
+
+  it("says the item's own subject and an ordinary class, whichever class planned it", async () => {
+    const { curriculum, itemIds } = await curriculumOf();
+
+    const school = await makeOneSchool({
+      classes: [{ ...CLASS, subjects: ["math", "science"] }],
+      contract: CONTRACT,
+    });
+
+    await followCurriculum(school, { curriculum });
+    const classSubjectId = school.subjectId("6A", "science");
+
+    await school.within((client) =>
+      client
+        .update(tables.classSubjects)
+        // Five minutes is a mistake in somebody's timetable, and what's written is for everyone.
+        .set({
+          grades: [{ curriculum, grade: "6" }],
+          meets: [{ day: 1, ends: "09:05", starts: "09:00" }],
+        })
+        .where(eq(tables.classSubjects.id, classSubjectId))
+        .returning()
+        .then(foundRow),
+    );
+
+    const [itemId = ""] = itemIds;
+    await planAndClaim(school, { classSubjectId, itemId });
+
+    const [row] = await readRows([itemId]);
+
+    expect(row).toMatchObject({ minutes: 50, subjectKey: "math" });
+  });
+
+  it("writes an earlier grade's topic for a class that follows nothing, in that grade's own course", async () => {
+    const { itemIds } = await curriculumOf();
+    const school = await makeOneSchool({ classes: [CLASS], contract: CONTRACT });
+    const classSubjectId = school.subjectId("6A", "math");
+    const [itemId = ""] = itemIds;
+
+    await changeSharedLibrary((client) =>
+      client
+        .update(tables.curriculumItems)
+        .set({ gradeKeys: ["4"] })
+        .where(eq(tables.curriculumItems.id, itemId))
+        .returning()
+        .then(foundRow),
+    );
+
+    await planAndClaim(school, { classSubjectId, itemId });
+
+    const rows = await readRows([itemId]);
+
+    expect(Object.fromEntries(rows.map(({ gradeKey, piece }) => [piece, gradeKey]))).toStrictEqual({
+      classPlan: "4",
+      lessons: "4",
+    });
+  });
+
+  it("says why there's nothing to give yet, and never promises what nobody will write", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const [itemId = "", second = ""] = itemIds;
+
+    const ask = (input: Partial<Parameters<typeof getItemWait>[0]> = {}) =>
+      getItemWait({
+        age: 11,
+        isAsked: false,
+        isShared: true,
+        isWriting: false,
+        itemId: second,
+        language: "en",
+        schoolId: school.schoolId,
+        ...input,
+      });
+
+    await expect(ask()).resolves.toStrictEqual({ kind: "notWritten" });
+    await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "writing" });
+    await expect(ask({ age: 5 })).resolves.toStrictEqual({ kind: "tooYoung" });
+    await expect(ask({ isShared: false })).resolves.toStrictEqual({ kind: "own" });
+
+    await planAndClaim(school, { classSubjectId, itemId });
+
+    await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "writing" });
+
+    const rows = await readRows([itemId]);
+    await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
+
+    await expect(ask({ itemId })).resolves.toStrictEqual({ kind: "stopped" });
+
+    await endPlan([school.schoolId], 40);
+
+    await expect(ask({ isAsked: true })).resolves.toStrictEqual({ kind: "needsPlan" });
+  });
+
+  it("never calls an item's lessons written while one of them isn't, and lets the others be used", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const [itemId = ""] = itemIds;
+    await planAndClaim(school, { classSubjectId, itemId });
+
+    const lesson = await libraryLessonFixture({
+      contentStatus: "completed",
+      language: "en",
+      stage: "youngTeens",
+    });
+
+    await libraryStepFixture({ lessonId: lesson.id });
+
+    await changeSharedLibrary((client) =>
+      client
+        .insert(tables.curriculumItemLessons)
+        .values({ checkedAt: NOW, itemId, lessonId: lesson.id, parts: ["one half"] })
+        .returning()
+        .then(foundRow),
+    );
+
+    const read = async () => {
+      const state = await readContentState({
+        itemIds: [itemId],
+        language: "en",
+        stage: "youngTeens",
+      });
+
+      return state.get(itemId)?.lessons;
+    };
+
+    await expect(read()).resolves.toBe("writing");
+
+    await expect(listPiecesToCome({ age: 11, itemId, language: "en" })).resolves.toStrictEqual([
+      "lessons",
+    ]);
+
+    await expect(listItemLessons({ itemId, language: "en" })).resolves.toMatchObject([
+      { id: lesson.id },
+    ]);
+
+    const rows = await readRows([itemId]);
+    await endWriting({ ids: rows.map(({ id }) => id), state: "stopped" });
+
+    await expect(read()).resolves.toBe("stopped");
+  });
+
+  /** What a class that follows one new item had claimed for it. */
+  async function claimOne(isWriting: boolean) {
+    const { classSubjectId: rowId, itemIds, school } = await openClass({ isWriting, items: 1 });
+
+    const work = await owe(school, { kind: "writeCourse", rowId });
+    const [run] = await claimRuns({ now: NOW, owed: [work] });
+    const rows = await readRows(itemIds);
+    return { itemId: itemIds[0] ?? "", pieces: rows.map(({ piece }) => piece).toSorted(), run };
+  }
+
+  it("writes something to write for an item about writing and for no other", async () => {
+    const { pieces: math } = await claimOne(false);
+    const { itemId, pieces, run } = await claimOne(true);
+
+    expect(math).toStrictEqual(["classPlan", "lessons"]);
+    expect(pieces).toStrictEqual(["classPlan", "lessons", "writingTask"]);
+
+    await expect(listPiecesToCome({ age: 11, itemId, language: "en" })).resolves.toStrictEqual([
+      "lessons",
+      "writingTask",
+    ]);
+
+    // Its writer is told what each kind of text is read for at this age, in the class's language.
+    const begun = run && (await beginWriting(run));
+
+    expect(begun).toMatchObject({
+      writingTask: {
+        input: {
+          readFor: [
+            { kind: "story", points: [{ criterion: "What happens" }, {}, {}, {}] },
+            { kind: "opinion", points: [{}, {}, {}, {}] },
+            { kind: "report", points: [{}, {}, {}, {}] },
+            { kind: "letter", points: [{}, {}, {}, {}] },
+            { kind: "news", points: [{}, {}, {}, {}] },
+            { kind: "poem", points: [{}, {}, {}, {}] },
+          ],
+          under: [],
+        },
+        schoolId: expect.any(String),
+      },
+    });
+  });
+
+  it("stops waiting for a class once somebody wrote it, or when it's from a school's own curriculum", async () => {
+    const { classSubjectId, itemIds, school } = await openClass();
+    const [itemId = ""] = itemIds;
+    const work = await planAndClaim(school, { classSubjectId, itemId });
+
+    await expect(readDue(school)).resolves.toHaveLength(1);
+
+    await writePlan({ itemId });
+    const rows = await readRows([itemId]);
+    await endWriting({ ids: rows.map(({ id }) => id), state: "written" });
+    await claimRuns({ now: NOW, owed: [work] });
+
+    await expect(readDue(school)).resolves.toStrictEqual([]);
+    await expect(listItemPlans(itemId)).resolves.toHaveLength(1);
+
+    const own = await owe(school, { kind: "writeItem", rowId: randomUUID() });
+
+    await expect(claimRuns({ now: NOW, owed: [own] })).resolves.toStrictEqual([]);
+    await expect(readDue(school)).resolves.toStrictEqual([]);
+  });
+});

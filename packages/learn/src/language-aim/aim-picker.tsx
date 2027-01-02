@@ -2,6 +2,7 @@
 
 import { type LanguageAim, toLanguageAimBand } from "@zoonk/core/language/aims/language-aims";
 import { useExtracted } from "next-intl";
+import { ChoiceChevron } from "../_components/choice-chevron";
 import { ChoicePicker } from "../_components/choice-picker";
 import { SettingChoiceList } from "../onboarding/choice-list";
 import { useAimWords } from "./use-aim-words";
@@ -76,7 +77,7 @@ export function AimPicker({
         <AimChoices label={title} onPick={pick} options={options} pending={pending} value={value} />
       )}
       current={toLanguageAimBand(value)}
-      label={label}
+      trigger={<ChoiceChevron label={label} />}
       onPick={onPick}
       title={title}
     />

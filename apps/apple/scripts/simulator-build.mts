@@ -7,7 +7,7 @@ import {
   runForegroundCommand,
 } from "../../../scripts/dev/process.mts";
 import { waitForTurn } from "../../../scripts/dev/queue.mts";
-import { ensureApiClient } from "./api-client.mts";
+import { ensureApiClients } from "./api-client.mts";
 import { appleDirectory, runCommand } from "./simulators.mts";
 import { xcodebuildLocalArguments } from "./xcodebuild-args.mts";
 
@@ -15,13 +15,15 @@ const APP_SCHEME = "Zoonk";
 const SIMULATOR_HOST_ARCH = process.arch === "arm64" ? "arm64" : "x86_64";
 const appDerivedDataPath = path.join(appleDirectory, "DerivedData", "Simulator");
 
-const builtApp = path.join(
-  appDerivedDataPath,
-  "Build",
-  "Products",
-  "Debug-iphonesimulator",
-  `${APP_SCHEME}.app`,
-);
+function getBuiltApp(scheme: string) {
+  return path.join(
+    appDerivedDataPath,
+    "Build",
+    "Products",
+    "Debug-iphonesimulator",
+    `${scheme}.app`,
+  );
+}
 
 /**
  * xcodebuild fails when another build is using its folder, so the second one waits for the first. It
@@ -53,7 +55,7 @@ export async function buildForSimulator({
   derivedDataPath: string;
   onBuilt?: () => void;
 }): Promise<CommandResult> {
-  ensureApiClient();
+  ensureApiClients();
   const turn = await waitForTurn();
 
   try {
@@ -93,7 +95,10 @@ export async function buildForSimulator({
  * Signed, which Xcode does on its own: an unsigned app can't use the Keychain to save sign-in.
  * `copyTo` is where to clone the app before a test build can change it.
  */
-export function buildSimulatorApp({ copyTo }: { copyTo?: string } = {}): Promise<CommandResult> {
+export function buildSimulatorApp({
+  copyTo,
+  scheme = APP_SCHEME,
+}: { copyTo?: string; scheme?: string } = {}): Promise<CommandResult> {
   return buildForSimulator({
     args: [
       "-quiet",
@@ -101,9 +106,9 @@ export function buildSimulatorApp({ copyTo }: { copyTo?: string } = {}): Promise
       "-packageAuthorizationProvider",
       "netrc",
       "-project",
-      path.join(appleDirectory, `${APP_SCHEME}.xcodeproj`),
+      path.join(appleDirectory, "Zoonk.xcodeproj"),
       "-scheme",
-      APP_SCHEME,
+      scheme,
       "-configuration",
       "Debug",
       "-derivedDataPath",
@@ -114,16 +119,20 @@ export function buildSimulatorApp({ copyTo }: { copyTo?: string } = {}): Promise
     configuration: "Debug",
     derivedDataPath: appDerivedDataPath,
     ...(copyTo
-      ? { onBuilt: () => runCommand({ arguments: ["-Rc", builtApp, copyTo], command: "cp" }) }
+      ? {
+          onBuilt: () =>
+            runCommand({ arguments: ["-Rc", getBuiltApp(scheme), copyTo], command: "cp" }),
+        }
       : {}),
   });
 }
 
 if (import.meta.main) {
-  const result = await buildSimulatorApp();
+  const scheme = process.env.APP_SCHEME ?? APP_SCHEME;
+  const result = await buildSimulatorApp({ scheme });
   applyCommandExit(result);
 
   if (result.code === 0) {
-    process.stdout.write(`${builtApp}\n`);
+    process.stdout.write(`${getBuiltApp(scheme)}\n`);
   }
 }

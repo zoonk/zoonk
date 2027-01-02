@@ -4,6 +4,7 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.perform
 import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.feature.onboarding.WEB_PHOTO_TYPES
 import com.zoonk.android.feature.onboarding.shrunkPhoto
 import com.zoonk.android.feature.onboarding.uploadPathname
 import com.zoonk.android.feature.onboarding.uploadPrivateFile
@@ -270,11 +271,7 @@ class LiveOwnPageApi(
         perform<Unit> { people(session).requestPageReview(PageReviewRequestInput()) }
 
     /** Upright and small enough to send: the server cuts it to its place. */
-    private suspend fun photo(file: PickedFile) = withContext(Dispatchers.IO) { file.shrunkPhoto(kinds = PICTURE_KINDS) }
-
-    private companion object {
-        val PICTURE_KINDS = setOf("image/jpeg", "image/png", "image/webp")
-    }
+    private suspend fun photo(file: PickedFile) = withContext(Dispatchers.IO) { file.shrunkPhoto(kinds = WEB_PHOTO_TYPES) }
 
     /** It takes none of the uploads their material counts. */
     private suspend fun upload(

@@ -1,6 +1,9 @@
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 
+/** A browser refuses more than 64 KB in requests that outlive their page. An ordinary one may still arrive. */
+const MOST_KEPT_ALIVE = 60_000;
+
 function toRequest(body: unknown): RequestInit {
   if (body instanceof FormData) {
     return { body, method: "POST" };
@@ -27,7 +30,10 @@ export async function postToApp<Outcome>({
   path: `/api/${string}`;
 }): Promise<Outcome | null> {
   const { data, error } = await safeAsync(async () => {
-    const response = await fetch(path, { ...toRequest(body), keepalive });
+    const request = toRequest(body);
+    const { size } = new Blob([typeof request.body === "string" ? request.body : ""]);
+    const isKeptAlive = keepalive && size < MOST_KEPT_ALIVE;
+    const response = await fetch(path, { ...request, keepalive: isKeptAlive });
 
     if (!response.ok) {
       return null;

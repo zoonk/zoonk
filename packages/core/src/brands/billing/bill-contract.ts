@@ -28,6 +28,7 @@ export type CompanyMonth = {
 export type CompanyInvoice = {
   amountCents: number;
   createdAt: string;
+  currency: string;
   id: string;
   /** Our months it bills. A first invoice has none of our lines. */
   periodIds: string[];

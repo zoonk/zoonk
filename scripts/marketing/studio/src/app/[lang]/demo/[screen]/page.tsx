@@ -25,6 +25,7 @@ import {
   DemoWritingResult,
 } from "../../../../demo/demo-writing";
 import { PERSON_SCREENS } from "../../../../demo/person-screens";
+import { SCHOOL_SCREENS } from "../../../../demo/school-demo";
 import { isDemoScreen } from "../../../../demo/screens";
 import { TEAM_SCREENS } from "../../../../demo/team-demo";
 
@@ -107,7 +108,7 @@ const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
-  const DrawnScreen = BRAND_SCREENS[screen] ?? TEAM_SCREENS[screen];
+  const DrawnScreen = BRAND_SCREENS[screen] ?? SCHOOL_SCREENS[screen] ?? TEAM_SCREENS[screen];
 
   if (DrawnScreen) {
     return <DrawnScreen />;

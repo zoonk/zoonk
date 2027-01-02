@@ -1,18 +1,23 @@
 package com.zoonk.android.feature.player.drawing
 
 import com.zoonk.android.feature.player.engine.DrawnWork
+import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.drawnPlay
 import com.zoonk.android.feature.player.engine.keepDrawnWork
 import com.zoonk.android.feature.player.engine.playedSteps
+import com.zoonk.android.feature.player.engine.recordPlace
+import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.FeedbackTone
+import com.zoonk.api.models.LessonPlaceExample
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.UUID
 
 class DrawnPlayTest {
     private val steps = DrawnLessons.lesson(DrawnLessons.GEARS).playedSteps
@@ -181,6 +186,16 @@ class DrawnPlayTest {
         }
         val read = steps.first { (it.content as? StepContent.Explanation)?.drawn is DrawnScreen.Still }
         assertTrue(opened.copy(position = opened.queue.indexOf(read.id)).screen().canGoForward)
+    }
+
+    @Test
+    fun aDrawingAlreadyPlayedIsKeptWithThePlace() {
+        val step = steps.first { it.drawnPlay is DrawnScreen.Watch }
+        val fresh = LessonPlayerState.initial("lesson", listOf(step, steps.last()), 0)
+        val action = LessonAction.DrawnWorked(step.id, DrawnWork(watch.place))
+        val left = reduce(fresh, action, 1).recordPlace(fresh, action)
+
+        assertEquals(listOf(LessonPlaceExample(shown = 1, stepId = UUID.fromString(step.id))), left.localPlace?.examples)
     }
 
     @Test

@@ -39,13 +39,19 @@ export const MEASURED_CLASS = "max-w-(--page-measure)";
 
 export function Page({
   className,
+  fills = false,
   measure,
   ...props
-}: React.ComponentProps<"div"> & { measure?: PageMeasure }) {
+}: React.ComponentProps<"div"> & {
+  /** Reaches the foot of the screen, for a talk whose box to write in stands there. */
+  fills?: boolean;
+  measure?: PageMeasure;
+}) {
   return (
     <div
       className={cn(
         PAGE_COLUMN_CLASS,
+        fills && "flex-1",
         "flex flex-col gap-7 has-[>[data-slot=bottom-bar]]:flex-1 *:data-[slot=bottom-bar]:order-last *:data-[slot=bottom-bar]:mt-auto *:data-[slot=bottom-bar]:self-stretch",
         // The same where a box of no size of its own holds the page's blocks, such as one that's `inert` for a moment.
         "has-[>.contents>[data-slot=bottom-bar]]:flex-1 [&>.contents>[data-slot=bottom-bar]]:order-last [&>.contents>[data-slot=bottom-bar]]:mt-auto [&>.contents>[data-slot=bottom-bar]]:self-stretch",
@@ -143,7 +149,10 @@ export function PageSectionTitle({ children, className, ...props }: React.Compon
 export function PageSectionDetail({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
-      className={cn("text-muted-foreground min-w-0 font-mono text-xs tabular-nums", className)}
+      className={cn(
+        "text-muted-foreground mono-words min-w-0 font-mono text-xs tabular-nums",
+        className,
+      )}
       data-slot="page-section-detail"
       {...props}
     />

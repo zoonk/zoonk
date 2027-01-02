@@ -1,5 +1,6 @@
 "use client";
 
+import { Buddy } from "@zoonk/ui/components/buddy";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,23 +12,46 @@ import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { SIDEBAR_ACCOUNT_CLASS } from "@zoonk/ui/components/sidebar";
 import { SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
+import { cn } from "@zoonk/ui/lib/utils";
+import { type BuddyKind } from "@zoonk/utils/buddy";
 import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PersonFace } from "../_components/person-face";
 
-type AccountProps = {
-  children?: React.ReactNode;
-  onLogout: () => void;
+type AccountProps = { children?: React.ReactNode; onLogout: () => void; person: Person };
+
+type Person = {
+  /** A student's own, which is their face in their own app. */
+  buddy?: { kind: BuddyKind } | null;
+  /** A child has none. */
+  email: string | null;
   /** With an `id`, they wear the face people know them by here. */
-  person: { email: string; id?: string; image?: string | null; name: string };
+  id?: string;
+  image?: string | null;
+  name: string;
 };
 
 const FACE_SIZE = { default: 32, sm: 24 } as const;
 
 function AccountFace({
-  person: { id, image, name },
+  person: { buddy, id, image, name },
   size = "sm",
-}: Pick<AccountProps, "person"> & { size?: keyof typeof FACE_SIZE }) {
+}: {
+  person: Person;
+  size?: keyof typeof FACE_SIZE;
+}) {
+  if (buddy) {
+    return (
+      <Buddy
+        beltColor="black"
+        className={cn(size === "sm" ? "size-6" : "size-8")}
+        energy={null}
+        kind={buddy.kind}
+        view="face"
+      />
+    );
+  }
+
   return id ? (
     <PersonFace isNamed person={{ id, image, name }} size={FACE_SIZE[size]} />
   ) : (
@@ -50,7 +74,7 @@ function AccountMenu({
         <AccountFace person={person} size="default" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">{person.name}</span>
-          {person.email !== person.name && (
+          {person.email && person.email !== person.name && (
             <span className="text-muted-foreground text-xs wrap-anywhere">{person.email}</span>
           )}
         </span>
@@ -95,8 +119,11 @@ export function PlaceBarAccount({ children, onLogout, person }: AccountProps) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="focus-visible:ring-ring/50 hit-area relative rounded-full outline-none focus-visible:ring-[3px]">
-        <AccountFace person={person} size="default" />
+      {/* As tall as a button beside it, with the ring of focus around the face. */}
+      <DropdownMenuTrigger className="group/face hit-area relative grid h-(--control-height) place-items-center outline-none">
+        <span className="group-focus-visible/face:ring-ring/50 rounded-full group-focus-visible/face:ring-[3px]">
+          <AccountFace person={person} size="default" />
+        </span>
         <span className="sr-only">{t("{name}, account", { name: person.name })}</span>
       </DropdownMenuTrigger>
       <AccountMenu align="end" onLogout={onLogout} person={person} side="bottom">

@@ -8,6 +8,7 @@ import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type MediaItem, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
+import { type SchoolChange, SchoolChangeWords, isSchoolChange } from "./content-fix-school";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
 import { MODEL_LABELS } from "./model-labels";
@@ -69,6 +70,10 @@ function ChangeBody({
     ));
   }
 
+  if (isSchoolChange(change)) {
+    return <SchoolChangeWords change={change} />;
+  }
+
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
@@ -124,7 +129,10 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: PageOrder | "mergeInto" }>;
+  change: Exclude<
+    FieldsChange,
+    SchoolChange | { model: "ItemSet" } | { op: PageOrder | "mergeInto" }
+  >;
   compact: boolean;
   media: ReviewMedia;
   names: Names;

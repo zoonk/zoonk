@@ -28,4 +28,4 @@ The lesson player's rules are written once, in the web's `lesson-player-reducer.
 ## Writing an Apple test
 
 - Write a new test file with Swift Testing, UI tests included: it's the framework Apple builds on. Move an existing XCTest file when a change rewrites much of it.
-- A UI test closes the app when it ends (`defer { app.terminate() }`), and the `Zoonk` scheme keeps XCTest's automatic screenshots and recordings off. Swift Testing runs a test while XCTest still waits for an app left open, or for a picture or recording it takes on its own, and when that wait times out it cuts the running test's own waits short. To see where a test failed, rerun it with the screen open.
+- A UI test closes the app when it ends (`defer { app.terminate() }`) and before `app.open(url)`, and a scheme that runs UI tests keeps XCTest's automatic screenshots and recordings off. Swift Testing runs a test while XCTest still waits for an app left open, or for a picture or recording it takes on its own, and when that wait times out it cuts the running test's own waits short. To see where a test failed, rerun it with the screen open.

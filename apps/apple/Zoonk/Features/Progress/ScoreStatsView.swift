@@ -83,7 +83,8 @@ struct ScoreTrendChart: View {
         let (date, point) = (week.date, week.point)
 
         LineMark(
-          x: .value(Text("Week", tableName: "Progress", comment: "Score chart axis: a week"), date),
+          x: .value(
+            Text("Week", tableName: "Progress", comment: "[axis] Score chart axis: a week"), date),
           y: .value(Text(StatsSection.score.title), point.performance.score)
         )
         .interpolationMethod(.monotone)
@@ -91,7 +92,8 @@ struct ScoreTrendChart: View {
         .foregroundStyle(.success)
 
         PointMark(
-          x: .value(Text("Week", tableName: "Progress", comment: "Score chart axis: a week"), date),
+          x: .value(
+            Text("Week", tableName: "Progress", comment: "[axis] Score chart axis: a week"), date),
           y: .value(Text(StatsSection.score.title), point.performance.score)
         )
         .symbolSize(selected?.point == point ? 64 : 24)
@@ -107,7 +109,8 @@ struct ScoreTrendChart: View {
       if let selected {
         RuleMark(
           x: .value(
-            Text("Week", tableName: "Progress", comment: "Score chart axis: a week"), selected.date)
+            Text("Week", tableName: "Progress", comment: "[axis] Score chart axis: a week"),
+            selected.date)
         )
         .foregroundStyle(Color.border)
         .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {

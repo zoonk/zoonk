@@ -264,7 +264,7 @@ msgctxt "DGAGhT"
 msgid "What the picture was asked to show"
 msgstr "Görselde gösterilmesi istenenler"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Full time or part time.
 #: src/brands/review-words.ts
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -286,7 +286,7 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "Vurgulandı"
 
-#. Over who a company's lesson is for: “People deciding” or “People who have it”.
+#. [audience] Whom a lesson is for: “People deciding” or “People who have it”.
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1103,7 +1103,7 @@ msgctxt "PlRdRn"
 msgid "{amounts} an hour"
 msgstr "Saat başına {amounts}"
 
-#. What a job pays. {amounts} is money, one amount or from one to another.
+#. [pay] What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
@@ -1279,16 +1279,16 @@ msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "Bu görseli açamadık. PNG veya JPEG dene."
 
-#: src/company/picture-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
-
 #. [company-content] Takes the picture beside a name off.
 #: src/company/picture-field.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "Kaldır"
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "Bu görsel 4 MB’tan büyük. Daha küçük bir tane seç."
 
 #. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
 #: src/company/product-part.tsx
@@ -1528,7 +1528,7 @@ msgstr "Bu sayfa yüklenemedi"
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Bağlantını kontrol edip tekrar dene."
+msgstr "Bağlantıyı kontrol edip tekrar denemek gerekiyor."
 
 #: src/components/errors/page-error-message.tsx
 msgctxt "shell.FazwRl"
@@ -2716,7 +2716,7 @@ msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
 msgstr "{company} tarafından onaylandı"
 
-#. One of two kinds of thing to add: somewhere they worked.
+#. [somewhere-worked] One of two kinds of thing to add: somewhere they worked.
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { writeSiteSheetSources as writeMainSheet } from "../../apps/main/site-sheet.ts";
+import { writeSiteSheetSources as writeSchoolsSheet } from "../../apps/schools/site-sheet.ts";
 import { writeSiteSheetSources as writeSitesSheet } from "../../apps/sites/site-sheet.ts";
 import { writeSiteSheetSources as writeTeamsSheet } from "../../apps/teams/site-sheet.ts";
 import { writeKitSources } from "../../packages/ui/src/sheet-sources.ts";
@@ -73,7 +74,7 @@ function restoreListsAtExit() {
 }
 
 /** A page outside the learner's app blocks on its app's own small sheet and not on the whole utilities; both must agree. */
-const SCOPED_SHEETS = [writeMainSheet, writeSitesSheet, writeTeamsSheet];
+const SCOPED_SHEETS = [writeMainSheet, writeSchoolsSheet, writeSitesSheet, writeTeamsSheet];
 
 function checkScopedSheet(write: (typeof SCOPED_SHEETS)[number]) {
   const { full, sheet, unscanned, unstyled } = write();

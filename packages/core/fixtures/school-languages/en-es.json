@@ -1,0 +1,1797 @@
+{
+  "topics": [
+    {
+      "title": "Meet a new classmate",
+      "description": "Two students meet for the first time in their new class.",
+      "lessons": [
+        {
+          "title": "Say hello, give your name and say goodbye",
+          "canDo": "Say hello, give a name and say goodbye",
+          "description": "A student greets a new classmate and gives a name before saying goodbye.",
+          "minutes": 3,
+          "picture": "name tag"
+        },
+        {
+          "title": "Ask a classmate’s name and how they are",
+          "canDo": "Ask a new classmate’s name and how they are",
+          "description": "Another classmate arrives, and the student asks their name and how they are.",
+          "minutes": 3,
+          "picture": "handshake"
+        },
+        {
+          "title": "Say please, thanks and sorry",
+          "canDo": "Say please, thanks and sorry to a classmate",
+          "description": "The student apologizes for interrupting and adds please and thanks when asking a classmate’s name.",
+          "minutes": 3,
+          "picture": "helping hand"
+        },
+        {
+          "title": "Ask a classmate to say it again",
+          "canDo": "Say you didn’t understand and ask someone to repeat something",
+          "description": "The student misses what a classmate says and asks to hear it again.",
+          "minutes": 3,
+          "picture": "ear"
+        },
+        {
+          "title": "Meet a classmate from hello to goodbye",
+          "canDo": "Meet a classmate and ask to hear their name again",
+          "description": "Two classmates exchange names, clear up a missed word and say goodbye.",
+          "minutes": 4,
+          "picture": "person"
+        }
+      ]
+    },
+    {
+      "title": "Get a drink from a classmate at break",
+      "description": "A classmate offers a drink during the break between classes.",
+      "lessons": [
+        {
+          "title": "Ask for some water",
+          "canDo": "Ask a classmate for some water",
+          "description": "A student asks for water and recognizes when a classmate offers some.",
+          "minutes": 3,
+          "picture": "water glass"
+        },
+        {
+          "title": "Say when there’s enough",
+          "canDo": "Say how much water you want",
+          "description": "The classmate starts pouring, and the student asks for just a little.",
+          "minutes": 2,
+          "picture": "overflowing glass"
+        },
+        {
+          "title": "Say you don’t want any more",
+          "canDo": "Turn down an offer of more water",
+          "description": "The classmate offers more, but the student already has enough.",
+          "minutes": 2,
+          "picture": "open hands"
+        },
+        {
+          "title": "Get some water at break",
+          "canDo": "Ask for water and say when you have enough",
+          "description": "A student asks a classmate for water, takes a little and turns down more.",
+          "minutes": 4,
+          "picture": "water bottle"
+        }
+      ]
+    },
+    {
+      "title": "Find the restroom at school",
+      "description": "A student needs to find the restroom in an unfamiliar school building.",
+      "lessons": [
+        {
+          "title": "Ask to go to the restroom",
+          "canDo": "Ask a teacher to leave the classroom",
+          "description": "The student asks to go to the restroom and listens for permission.",
+          "minutes": 3,
+          "picture": "faucet"
+        },
+        {
+          "title": "Ask where the restroom is",
+          "canDo": "Ask someone where the restroom is",
+          "description": "A student in the hall points out which way to go.",
+          "minutes": 3,
+          "picture": "signpost"
+        },
+        {
+          "title": "Check which door to use",
+          "canDo": "Check whether a place is next to the stairs",
+          "description": "The student checks a nearby landmark to find the right door.",
+          "minutes": 3,
+          "picture": "door"
+        },
+        {
+          "title": "Find the restroom in a new building",
+          "canDo": "Get permission and find the restroom at school",
+          "description": "A student asks to leave class and gets directions to the door next to the stairs.",
+          "minutes": 4,
+          "picture": "map pin"
+        }
+      ]
+    },
+    {
+      "title": "Borrow a pencil in class",
+      "description": "Two classmates share supplies while they work on a drawing.",
+      "lessons": [
+        {
+          "title": "Ask who has a pencil",
+          "canDo": "Ask whether a classmate has a pencil",
+          "description": "A student checks whether a classmate has a pencil to spare.",
+          "minutes": 3,
+          "picture": "pencil"
+        },
+        {
+          "title": "Ask to borrow the pencil",
+          "canDo": "Ask to borrow a pencil for a moment",
+          "description": "The student asks to borrow the pencil and says how long it’s needed.",
+          "minutes": 3,
+          "picture": "pencil bundle"
+        },
+        {
+          "title": "Check whose pencil it is",
+          "canDo": "Point out which pencil belongs to a classmate",
+          "description": "Two pencils are on the desk, so the classmates check whose is whose.",
+          "minutes": 3,
+          "picture": "luggage tag"
+        },
+        {
+          "title": "Give the pencil back",
+          "canDo": "Give the pencil back when you’re done",
+          "description": "The student says the drawing is finished and hands back the pencil.",
+          "minutes": 2,
+          "picture": "two-way arrow"
+        },
+        {
+          "title": "Share pencils during a drawing activity",
+          "canDo": "Borrow a classmate’s pencil and return the right one",
+          "description": "A student borrows a pencil, finishes a drawing and checks which pencil to give back.",
+          "minutes": 4,
+          "picture": "art kit"
+        }
+      ]
+    },
+    {
+      "title": "Find out whether a classmate lives nearby",
+      "description": "Classmates waiting at the school gate find out whether they live near each other.",
+      "lessons": [
+        {
+          "title": "Say which city you’re from",
+          "canDo": "Ask where a classmate is from and answer",
+          "description": "One student asks where a classmate is from and hears about Puebla.",
+          "minutes": 3,
+          "picture": "map"
+        },
+        {
+          "title": "Say where you live now",
+          "canDo": "Say which neighborhood a student lives in now",
+          "description": "The classmate asks where the student lives now, which is different from their hometown.",
+          "minutes": 3,
+          "picture": "house"
+        },
+        {
+          "title": "Say how close home is to school",
+          "canDo": "Say whether home is close to school",
+          "description": "The classmates compare how far their homes are from the school gate.",
+          "minutes": 3,
+          "picture": "map pin"
+        },
+        {
+          "title": "Compare neighborhoods at the school gate",
+          "canDo": "Talk about where two classmates come from and live now",
+          "description": "At the gate, classmates compare hometowns and find out whether they live near school.",
+          "minutes": 4,
+          "picture": "gate"
+        }
+      ]
+    },
+    {
+      "title": "Show a classmate a family drawing",
+      "description": "A student shows a classmate a family drawing for a school display.",
+      "lessons": [
+        {
+          "title": "Say who’s in the drawing",
+          "canDo": "Tell a classmate who someone in a drawing is",
+          "description": "A classmate points to someone in the drawing, and the student identifies their mother.",
+          "minutes": 3,
+          "picture": "family tree"
+        },
+        {
+          "title": "Talk about brothers and sisters",
+          "canDo": "Say whether a student has brothers or sisters",
+          "description": "The classmate asks about siblings, and the student mentions an older brother.",
+          "minutes": 3,
+          "picture": "person"
+        },
+        {
+          "title": "Say how old the brother is",
+          "canDo": "Say how old a family member is",
+          "description": "The classmate asks the brother’s age and finds out he’s fifteen.",
+          "minutes": 3,
+          "picture": "birthday cake"
+        },
+        {
+          "title": "Say who lives together",
+          "canDo": "Say who else lives with the family",
+          "description": "The student points out a grandmother who also lives in the household.",
+          "minutes": 3,
+          "picture": "house"
+        },
+        {
+          "title": "Tell a classmate about the family in the drawing",
+          "canDo": "Describe a student’s family and answer a classmate’s questions",
+          "description": "A classmate asks about the people in a drawing, their ages and who lives together.",
+          "minutes": 4,
+          "picture": "photograph"
+        }
+      ]
+    },
+    {
+      "title": "Compare favorite songs with a classmate",
+      "description": "Classmates compare the music they like while looking at a list of songs.",
+      "lessons": [
+        {
+          "title": "Ask if a classmate likes a song",
+          "canDo": "Ask whether a classmate likes a song",
+          "description": "A student points to a song and finds out what a classmate thinks of it.",
+          "minutes": 3,
+          "picture": "music note"
+        },
+        {
+          "title": "Pick a favorite song",
+          "canDo": "Say which song is your favorite",
+          "description": "The classmates each pick one song they like best from the list.",
+          "minutes": 3
+        },
+        {
+          "title": "Say what you like about the song",
+          "canDo": "Say why you like a song",
+          "description": "A student gives a short reason for liking a song with a strong beat.",
+          "minutes": 3
+        },
+        {
+          "title": "Say you’d pick a different song",
+          "canDo": "Say you like something different",
+          "description": "One classmate likes the song, but the other prefers a different one.",
+          "minutes": 3
+        },
+        {
+          "title": "Find out which songs each classmate likes best",
+          "canDo": "Compare favorite songs and say why you picked them",
+          "description": "Two students choose favorites from a song list and talk about where their tastes differ.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Check the class schedule with a classmate",
+      "description": "Classmates check their school schedule before heading to the next class.",
+      "lessons": [
+        {
+          "title": "Ask what class is next",
+          "canDo": "Ask a classmate what class comes next",
+          "description": "The students check which class follows the break and find out it’s math.",
+          "minutes": 3,
+          "picture": "calendar page"
+        },
+        {
+          "title": "Check when class starts",
+          "canDo": "Say what time a class starts",
+          "description": "One student checks whether math starts at 10:30 AM.",
+          "minutes": 3
+        },
+        {
+          "title": "Check the room number",
+          "canDo": "Find out which classroom to go to",
+          "description": "A classmate reads the room number on the schedule and points out room twelve.",
+          "minutes": 3
+        },
+        {
+          "title": "Find the next math class on the schedule",
+          "canDo": "Ask when the class meets again",
+          "description": "The students check the schedule to see whether they have math again on Friday.",
+          "minutes": 3
+        },
+        {
+          "title": "Work out where to go after break",
+          "canDo": "Find the next class, its start time and its room",
+          "description": "Classmates check where to go after break and when they’ll have the same class again.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Compare school days with a classmate",
+      "description": "Classmates compare what they usually do on a school day.",
+      "lessons": [
+        {
+          "title": "Say when the school day starts at home",
+          "canDo": "Say when a student usually gets up",
+          "description": "A classmate asks how early the student gets up on school days.",
+          "minutes": 3,
+          "picture": "sunrise"
+        },
+        {
+          "title": "Talk about breakfast before school",
+          "canDo": "Say what a student does before leaving home",
+          "description": "The student describes eating breakfast before leaving for school.",
+          "minutes": 3
+        },
+        {
+          "title": "Say how you get to school",
+          "canDo": "Say how a student usually gets to school",
+          "description": "One classmate takes the bus to school and asks how the other gets there.",
+          "minutes": 3
+        },
+        {
+          "title": "Talk about what happens after school",
+          "canDo": "Say what a student does after school",
+          "description": "The student describes getting home and then doing homework.",
+          "minutes": 3
+        },
+        {
+          "title": "Say how often you play soccer",
+          "canDo": "Say how often a student plays soccer",
+          "description": "A classmate asks whether soccer is part of every afternoon or just some afternoons.",
+          "minutes": 3
+        },
+        {
+          "title": "Talk a classmate through a usual school day",
+          "canDo": "Describe a usual school day from morning through the afternoon",
+          "description": "Classmates compare when they get up, how they travel and what they do after school.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Buy snacks at the corner store",
+      "description": "A student buys a snack at the corner store with a few pesos.",
+      "lessons": [
+        {
+          "title": "Ask if the store has crackers",
+          "canDo": "Ask a shopkeeper if they have a snack",
+          "description": "The student asks whether the store has the crackers a classmate likes.",
+          "minutes": 3,
+          "picture": "storefront"
+        },
+        {
+          "title": "Ask the price of a packet",
+          "canDo": "Ask how much a packet costs",
+          "description": "The shopkeeper quotes a price of MX$18 for one packet.",
+          "minutes": 3
+        },
+        {
+          "title": "Tell the shopkeeper how many you want",
+          "canDo": "Say how many packets you’ll take",
+          "description": "The student asks for two packets and listens for the total.",
+          "minutes": 3
+        },
+        {
+          "title": "Pay for the snacks",
+          "canDo": "Pay in cash and recognize the change",
+          "description": "The student pays with MX$50 and hears how much the shopkeeper gives back.",
+          "minutes": 3
+        },
+        {
+          "title": "Buy a snack to share with a classmate",
+          "canDo": "Buy two packets of crackers and collect the change",
+          "description": "A student checks the price, orders two packets and pays the shopkeeper with a bill.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Order lunch at a taco stand",
+      "description": "A student orders lunch at a taco stand near school.",
+      "lessons": [
+        {
+          "title": "Find out what’s in the tacos",
+          "canDo": "Ask what’s in a taco",
+          "description": "The student asks about the filling before choosing a taco.",
+          "minutes": 3,
+          "picture": "food truck"
+        },
+        {
+          "title": "Order the tacos you want",
+          "canDo": "Order two tacos with a chosen filling",
+          "description": "The student tells the person at the stand which tacos to make.",
+          "minutes": 3
+        },
+        {
+          "title": "Say what to leave off",
+          "canDo": "Ask for tacos without onion",
+          "description": "The person making the tacos checks the toppings, and the student leaves one out.",
+          "minutes": 3
+        },
+        {
+          "title": "Check the salsa before adding it",
+          "canDo": "Ask whether the salsa is spicy",
+          "description": "The student checks how spicy the salsa is before asking for some on the side.",
+          "minutes": 3
+        },
+        {
+          "title": "Ask for the tacos to go",
+          "canDo": "Say whether the order is to go",
+          "description": "The person at the stand asks where the student will eat the tacos.",
+          "minutes": 2
+        },
+        {
+          "title": "Order a taco lunch to go",
+          "canDo": "Order tacos to go with the toppings you want",
+          "description": "A student checks the filling, orders two tacos without onion and asks for salsa on the side.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Play a card game with classmates",
+      "description": "A student joins classmates playing a card game during break.",
+      "lessons": [
+        {
+          "title": "Ask to join the game",
+          "canDo": "Ask to join a game that’s about to start",
+          "description": "The student asks if there’s room for one more player.",
+          "minutes": 3,
+          "picture": "playing card"
+        },
+        {
+          "title": "Find out how to deal the cards",
+          "canDo": "Ask how many cards each player gets",
+          "description": "A classmate tells the student to deal three cards to each player.",
+          "minutes": 3
+        },
+        {
+          "title": "Check who plays next",
+          "canDo": "Ask whose turn it is",
+          "description": "The players check who starts and tell the next player when to go.",
+          "minutes": 3
+        },
+        {
+          "title": "Tell a player how to take a turn",
+          "canDo": "Tell a player what to do on a turn",
+          "description": "A classmate tells the student to draw a card and put one down.",
+          "minutes": 3
+        },
+        {
+          "title": "Call out the score",
+          "canDo": "Say who won a round and give the score",
+          "description": "The players count their points and announce who won the round.",
+          "minutes": 3
+        },
+        {
+          "title": "Play a round of cards at break",
+          "canDo": "Join a card game and play through one round",
+          "description": "The players deal cards, take turns and compare scores to find the winner.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Choose a shirt at the market",
+      "description": "At a neighborhood market, a student compares two shirts with a friend.",
+      "lessons": [
+        {
+          "title": "Ask to see a shirt",
+          "canDo": "Point out a shirt and ask to see it",
+          "description": "The student asks a seller to show a shirt hanging behind the stall.",
+          "minutes": 3,
+          "picture": "clothing rack"
+        },
+        {
+          "title": "Ask for a bigger size",
+          "canDo": "Ask whether a shirt comes in another size",
+          "description": "The student checks whether the seller has a larger size.",
+          "minutes": 3
+        },
+        {
+          "title": "Try on the shirt",
+          "canDo": "Say how a shirt fits",
+          "description": "The student tries on the shirt and tells a friend it fits well.",
+          "minutes": 3
+        },
+        {
+          "title": "Say which shirt costs less",
+          "canDo": "Compare the prices of two shirts",
+          "description": "A friend points out that one shirt costs less than the other.",
+          "minutes": 3
+        },
+        {
+          "title": "Choose between the shirts",
+          "canDo": "Tell a seller which shirt you’ve chosen",
+          "description": "The student weighs the fit against the price and tells the seller which shirt to keep.",
+          "minutes": 3
+        },
+        {
+          "title": "Pick a shirt at a market stall",
+          "canDo": "Compare two shirts and tell the seller which one you’ll take",
+          "description": "A student asks for another size, checks the fit and picks a shirt within the budget.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Take the bus to the sports center",
+      "description": "A student takes a city bus to a sports center in Guadalajara.",
+      "lessons": [
+        {
+          "title": "Find the bus to the sports center",
+          "canDo": "Ask which bus goes to the sports center",
+          "description": "A student asks someone at the stop which bus serves the sports center.",
+          "minutes": 3,
+          "picture": "bus"
+        },
+        {
+          "title": "Check the route with the driver",
+          "canDo": "Check that a bus goes past a particular stop",
+          "description": "The student checks the route with the driver before boarding.",
+          "minutes": 3
+        },
+        {
+          "title": "Find out how far to ride",
+          "canDo": "Ask how many stops are left",
+          "description": "A passenger tells the student how many stops remain before the sports center.",
+          "minutes": 3
+        },
+        {
+          "title": "Get help spotting the right stop",
+          "canDo": "Ask someone to point out the stop",
+          "description": "The student asks a passenger to say when it’s time to get off.",
+          "minutes": 3
+        },
+        {
+          "title": "Ride the bus to the sports center in Guadalajara",
+          "canDo": "Catch the right bus and get off at the sports center",
+          "description": "A student checks the bus route and asks a passenger for help finding the stop.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Tell a classmate about the weekend",
+      "description": "Back at school on Monday, classmates talk about what they did over the weekend.",
+      "lessons": [
+        {
+          "title": "Ask what happened over the weekend",
+          "canDo": "Ask a classmate what they did over the weekend",
+          "description": "One student asks about the weekend, and a classmate mentions a visit to the park.",
+          "minutes": 3,
+          "picture": "picnic basket"
+        },
+        {
+          "title": "Say who came along",
+          "canDo": "Say who went along on an outing",
+          "description": "The classmate asks who else went to the park and hears about a cousin.",
+          "minutes": 3
+        },
+        {
+          "title": "Tell what happened at the park",
+          "canDo": "Tell a classmate what you did at the park",
+          "description": "The student describes playing soccer and then eating lunch there.",
+          "minutes": 4
+        },
+        {
+          "title": "Say how the outing went",
+          "canDo": "Say how an outing went and why",
+          "description": "The student says the outing was fun because the whole group played together.",
+          "minutes": 3
+        },
+        {
+          "title": "Catch up about the weekend before class",
+          "canDo": "Tell a short weekend story and answer a classmate’s questions",
+          "description": "Classmates talk about a park visit, who went along and what made the day fun.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Make plans to see a movie with a friend",
+      "description": "A student invites a friend to see a movie on Saturday.",
+      "lessons": [
+        {
+          "title": "Ask a friend to go to the movies",
+          "canDo": "Invite a friend to see a movie",
+          "description": "The student suggests a movie and asks whether a friend wants to come.",
+          "minutes": 3,
+          "picture": "movie ticket"
+        },
+        {
+          "title": "Find a day that works",
+          "canDo": "Ask whether a friend is free on Saturday",
+          "description": "The friends check whether Saturday afternoon works for both of them.",
+          "minutes": 3
+        },
+        {
+          "title": "Pick a time to meet",
+          "canDo": "Suggest a time to meet before the movie",
+          "description": "A friend suggests meeting at 4:15 PM so there’s time to buy tickets.",
+          "minutes": 3
+        },
+        {
+          "title": "Settle on a meeting place",
+          "canDo": "Agree on a spot to meet",
+          "description": "The friends choose the movie theater entrance and confirm the plan.",
+          "minutes": 3
+        },
+        {
+          "title": "Arrange a Saturday movie with a friend",
+          "canDo": "Invite a friend out and agree when and where to meet",
+          "description": "Two friends arrange a Saturday movie and settle on a meeting spot before the show.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Divide up a class poster project",
+      "description": "Classmates decide how to make a poster for a school project.",
+      "lessons": [
+        {
+          "title": "Check what belongs on the poster",
+          "canDo": "Ask what the group needs to finish",
+          "description": "The classmates check what the teacher wants on the poster.",
+          "minutes": 3,
+          "picture": "poster"
+        },
+        {
+          "title": "Offer to draw the map",
+          "canDo": "Offer to take on one part of a project",
+          "description": "A student volunteers to draw the map for the poster.",
+          "minutes": 3
+        },
+        {
+          "title": "Ask a classmate to write the description",
+          "canDo": "Ask a classmate to handle another task",
+          "description": "The student asks a classmate to write a short description for the map.",
+          "minutes": 3
+        },
+        {
+          "title": "Decide who will bring the supplies",
+          "canDo": "Say what supplies each person will bring",
+          "description": "The classmates agree on who will bring the poster board and markers.",
+          "minutes": 3
+        },
+        {
+          "title": "Agree when to finish the poster",
+          "canDo": "Set a deadline for finishing the poster",
+          "description": "The group checks when the poster is due and agrees to finish it the day before.",
+          "minutes": 4
+        },
+        {
+          "title": "Make a plan for the class poster",
+          "canDo": "Agree on who will do each part of a poster",
+          "description": "The group checks the assignment, divides the work and sets a date to finish the poster.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Move soccer practice to another day",
+      "description": "A friend has to miss soccer practice, so the players need another day to meet.",
+      "lessons": [
+        {
+          "title": "Say you can’t come to practice",
+          "canDo": "Tell a friend you can’t make it to practice",
+          "description": "A student lets a friend know that today’s practice no longer works.",
+          "minutes": 3,
+          "picture": "soccer field"
+        },
+        {
+          "title": "Explain why you can’t make it",
+          "canDo": "Give a short reason for missing practice",
+          "description": "The student explains that they have to help at home that afternoon.",
+          "minutes": 3
+        },
+        {
+          "title": "Suggest another day for practice",
+          "canDo": "Ask to move practice to another day",
+          "description": "The student suggests meeting tomorrow instead of canceling practice altogether.",
+          "minutes": 3
+        },
+        {
+          "title": "Check what’s still the same",
+          "canDo": "Check that the rest of the plan stays the same",
+          "description": "The friends confirm that only the day changes, not the time or the field.",
+          "minutes": 3
+        },
+        {
+          "title": "Reschedule practice with a teammate",
+          "canDo": "Change a practice date without losing the rest of the plan",
+          "description": "A student explains why practice has to move and checks the new arrangement with a friend.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Find a missing backpack at school",
+      "description": "A student goes to the school office to look for a missing backpack.",
+      "lessons": [
+        {
+          "title": "Report the missing backpack",
+          "canDo": "Tell a staff member what’s missing",
+          "description": "The student says a backpack is missing and asks whether anyone turned it in.",
+          "minutes": 3,
+          "picture": "drawstring bag"
+        },
+        {
+          "title": "Say where you last saw it",
+          "canDo": "Say where you last had the backpack",
+          "description": "A staff member asks where the student last saw the backpack before break.",
+          "minutes": 4
+        },
+        {
+          "title": "Describe what the backpack looks like",
+          "canDo": "Describe a backpack so someone can recognize it",
+          "description": "The student mentions a blue backpack with a patch on the front.",
+          "minutes": 3
+        },
+        {
+          "title": "Show which backpack belongs to you",
+          "canDo": "Say what’s inside to show the backpack is yours",
+          "description": "The student identifies a notebook inside the backpack before taking it home.",
+          "minutes": 3
+        },
+        {
+          "title": "Get a missing backpack back from the school office",
+          "canDo": "Describe a lost backpack and get it back from the office",
+          "description": "A staff member asks about the backpack’s last location, appearance and contents before handing it over.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Get help when you feel sick at school",
+      "description": "A student feels sick during class and needs help from an adult at school.",
+      "lessons": [
+        {
+          "title": "Tell the teacher you feel sick",
+          "canDo": "Tell a teacher you’re not feeling well",
+          "description": "A student tells the teacher something is wrong and asks for help.",
+          "minutes": 3,
+          "picture": "thermometer"
+        },
+        {
+          "title": "Say what hurts",
+          "canDo": "Say where it hurts",
+          "description": "The teacher asks what hurts, and the student describes a stomachache.",
+          "minutes": 3
+        },
+        {
+          "title": "Say when it started",
+          "canDo": "Tell an adult when the pain started",
+          "description": "The student explains that the stomachache started during the last class.",
+          "minutes": 3
+        },
+        {
+          "title": "Ask the school to call home",
+          "canDo": "Ask a staff member to call someone at home",
+          "description": "The student asks to sit down while a staff member calls home.",
+          "minutes": 3
+        },
+        {
+          "title": "Get help for a stomachache during class",
+          "canDo": "Tell an adult about a stomachache and ask for help",
+          "description": "A student tells the teacher what hurts, answers a question about timing and asks the school to call home.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Tell a friend how a class trip changed in the rain",
+      "description": "A student tells a friend about a class trip to Puebla that didn’t go quite as expected.",
+      "lessons": [
+        {
+          "title": "Tell a friend about the class trip",
+          "canDo": "Say where the class went and how long it stayed",
+          "description": "The student describes a day trip to Puebla with the class.",
+          "minutes": 3,
+          "picture": "rain cloud"
+        },
+        {
+          "title": "Describe the day the class arrived",
+          "canDo": "Describe what the weather was like on arrival",
+          "description": "The student describes the weather as the class arrived in the city center.",
+          "minutes": 3
+        },
+        {
+          "title": "Tell what happened in the square",
+          "canDo": "Say what the group was doing when something happened",
+          "description": "The class was walking through the main square when it started to rain.",
+          "minutes": 4
+        },
+        {
+          "title": "Say how the rain changed the trip",
+          "canDo": "Explain what the class did instead",
+          "description": "The student explains why the group went into a museum instead of continuing the walk.",
+          "minutes": 4
+        },
+        {
+          "title": "Share the best moment of the trip",
+          "canDo": "Tell a friend which part of a trip was best",
+          "description": "The student picks a favorite moment at the museum and explains what made it stand out.",
+          "minutes": 3
+        },
+        {
+          "title": "Tell the story of a rainy day in Puebla",
+          "canDo": "Tell a trip story from arrival through an unexpected change",
+          "description": "A student tells a friend how a rainy walk in Puebla turned into a favorite museum visit.",
+          "minutes": 4
+        }
+      ]
+    },
+    {
+      "title": "Sort out a missed meeting with a friend",
+      "description": "Two friends waited at different gates after school, and each thought the other hadn’t come.",
+      "lessons": [
+        {
+          "title": "Ask why you missed each other",
+          "canDo": "Ask a friend what happened without blaming them",
+          "description": "One friend says they waited at the gate and asks what happened.",
+          "minutes": 3,
+          "picture": "closed gate"
+        },
+        {
+          "title": "Say where you thought you’d meet",
+          "canDo": "Explain where you thought you were supposed to meet",
+          "description": "The other friend explains that they expected to meet at the gate by the field.",
+          "minutes": 4
+        },
+        {
+          "title": "Work out why you went to different gates",
+          "canDo": "Point out how two friends got different ideas",
+          "description": "The friends realize that each had a different gate in mind.",
+          "minutes": 4
+        },
+        {
+          "title": "Say what you could have made clearer",
+          "canDo": "Acknowledge how the mix-up affected a friend",
+          "description": "One friend recognizes that the other waited a long time and takes responsibility for being unclear.",
+          "minutes": 4
+        },
+        {
+          "title": "Agree on what to do next time",
+          "canDo": "Agree on a way to avoid the same mistake",
+          "description": "The friends decide to name the exact gate whenever they arrange to meet.",
+          "minutes": 4
+        },
+        {
+          "title": "Clear up the mix-up at the school gates",
+          "canDo": "Clear up a misunderstanding and make a better plan together",
+          "description": "Two friends explain where they waited, find the mix-up and agree how to meet next time.",
+          "minutes": 4
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "description": "Greet a new classmate, give your name, and say goodbye.",
+      "model": "openai/gpt-6.1-terra",
+      "promptVersion": "2c1b01397fa8",
+      "sentences": [
+        {
+          "sentence": "Hola, Diego",
+          "translation": "Hello, Diego",
+          "explanation": "You can say this after Diego gives his name.",
+          "distractors": [],
+          "translationDistractors": ["I'm", "Goodbye"],
+          "sound": {
+            "durationMs": 1400,
+            "file": "es-2a9f6bbf86ba.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Soy Ana",
+          "translation": "I'm Ana",
+          "explanation": "Put your name after “soy” to introduce yourself.",
+          "distractors": ["Adiós"],
+          "translationDistractors": ["Hello"],
+          "sound": {
+            "durationMs": 1520,
+            "file": "es-bc4154f3e8c9.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Hola, soy Ana",
+          "translation": "Hello, I'm Ana",
+          "explanation": "You can greet a classmate and give your name together.",
+          "distractors": ["Adiós"],
+          "translationDistractors": ["Goodbye"],
+          "sound": {
+            "durationMs": 1880,
+            "file": "es-f9aa3832e853.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Adiós, Diego",
+          "translation": "Goodbye, Diego",
+          "explanation": "Use “adiós” when you and Diego part.",
+          "distractors": ["Hola", "Soy"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 1560,
+            "file": "es-17659d7e800d.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "steps": [
+        { "kind": "vocabulary", "content": {}, "word": "Hola", "sentence": null },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Hola, Diego" },
+        { "kind": "vocabulary", "content": {}, "word": "Soy", "sentence": null },
+        { "kind": "listening", "content": {}, "word": null, "sentence": "Soy Ana" },
+        { "kind": "vocabulary", "content": {}, "word": "Adiós", "sentence": null },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Say goodbye to Diego.",
+            "partner": "Your new classmate",
+            "thread": [
+              { "speaker": "them", "text": "Nos vemos, Ana", "translation": "See you, Ana" }
+            ]
+          },
+          "word": null,
+          "sentence": "Adiós, Diego"
+        },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "1. Greet your classmate when you meet. `Hola, Diego`: Hello, Diego\n2. Say goodbye when you part. `Adiós, Diego`: Goodbye, Diego",
+            "tip": {
+              "language": "es",
+              "steps": [
+                {
+                  "parts": [{ "mark": true, "text": "Hola" }, { "text": ", Diego" }],
+                  "text": "Greet your classmate when you meet.",
+                  "translation": "Hello, Diego"
+                },
+                {
+                  "parts": [{ "mark": true, "text": "Adiós" }, { "text": ", Diego" }],
+                  "text": "Say goodbye when you part.",
+                  "translation": "Goodbye, Diego"
+                }
+              ]
+            },
+            "title": "When to say hello and goodbye"
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "multipleChoice",
+          "content": {
+            "options": [
+              {
+                "feedback": "“Adiós” fits when you and Diego part.",
+                "id": "0",
+                "isCorrect": true,
+                "text": "Adiós"
+              },
+              {
+                "feedback": "“Adiós” fits when you and Diego part.",
+                "id": "1",
+                "isCorrect": false,
+                "text": "Hola"
+              },
+              {
+                "feedback": "“Adiós” fits when you and Diego part.",
+                "id": "2",
+                "isCorrect": false,
+                "text": "Soy"
+              }
+            ],
+            "question": "You have talked with Diego and are leaving. What do you say?"
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "You're Ana. Say hello and give your name.",
+            "partner": "Your new classmate",
+            "thread": [
+              { "speaker": "them", "text": "Hola, soy Diego", "translation": "Hello, I'm Diego" }
+            ]
+          },
+          "word": null,
+          "sentence": "Hola, soy Ana"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "You talk for a while, then Diego leaves. Say goodbye.",
+            "partner": "Your new classmate",
+            "thread": [
+              { "speaker": "them", "text": "Hola, soy Diego", "translation": "Hello, I'm Diego" },
+              { "speaker": "you", "text": "Hola, soy Ana", "translation": "Hello, I'm Ana" },
+              {
+                "speaker": "them",
+                "text": "Me tengo que ir. Adiós, Ana",
+                "translation": "I have to go. Goodbye, Ana"
+              }
+            ]
+          },
+          "word": null,
+          "sentence": "Adiós, Diego"
+        },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Soy Ana" },
+        {
+          "kind": "spokenAnswer",
+          "content": {
+            "inView": true,
+            "language": "es",
+            "prompt": "Hello, Diego",
+            "targetText": "Hola, Diego",
+            "translation": "Hello, Diego"
+          },
+          "word": null,
+          "sentence": "Hola, Diego"
+        },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Adiós, Diego" },
+        {
+          "kind": "spokenAnswer",
+          "content": {
+            "inView": true,
+            "language": "es",
+            "prompt": "Hello, I'm Ana",
+            "targetText": "Hola, soy Ana",
+            "translation": "Hello, I'm Ana"
+          },
+          "word": null,
+          "sentence": "Hola, soy Ana"
+        }
+      ],
+      "tiles": [
+        {
+          "word": "Diego",
+          "sound": {
+            "durationMs": 1160,
+            "file": "es-dad2eba8d746.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Ana",
+          "sound": {
+            "durationMs": 1000,
+            "file": "es-5920ceabf9d6.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "words": [
+        {
+          "word": "Hola",
+          "translation": "Hello",
+          "distractors": ["Soy", "Adiós"],
+          "note": null,
+          "pronunciation": "OH-lah",
+          "tip": "The h is silent, so start with the vowel.",
+          "use": "Greet someone.",
+          "sound": {
+            "durationMs": 840,
+            "file": "es-6b6f1e730fb8.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Soy",
+          "translation": "I'm",
+          "distractors": ["Adiós", "Hola"],
+          "note": null,
+          "pronunciation": "SOY",
+          "tip": null,
+          "use": "Give your name.",
+          "sound": {
+            "durationMs": 880,
+            "file": "es-b1acce8c56d2.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Adiós",
+          "translation": "Goodbye",
+          "distractors": ["Hola", "Soy"],
+          "note": null,
+          "pronunciation": "ah-DYOHS",
+          "tip": null,
+          "use": "Say goodbye.",
+          "sound": {
+            "durationMs": 1080,
+            "file": "es-aabdca3a9b78.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ]
+    },
+    {
+      "description": "Ask a new classmate their name and how they're doing.",
+      "model": "openai/gpt-6.1-terra",
+      "promptVersion": "d8dd6374d851",
+      "sentences": [
+        {
+          "sentence": "Hola, ¿cómo estás?",
+          "translation": "Hello, how are you?",
+          "explanation": "Use this to greet a classmate and ask how they're doing.",
+          "distractors": ["Soy", "Adiós", "Diego"],
+          "translationDistractors": ["Fine", "thanks", "And"],
+          "sound": {
+            "durationMs": 1880,
+            "file": "es-4864da54df3e.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Bien, gracias. ¿Y tú?",
+          "translation": "Fine, thanks. And you?",
+          "explanation": "Use this to answer and ask the same question back.",
+          "distractors": ["estás", "te", "llamas"],
+          "translationDistractors": ["are", "Hello", "how"],
+          "sound": {
+            "durationMs": 2120,
+            "file": "es-c969a92f7b97.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "¿Cómo te llamas?",
+          "translation": "What's your name?",
+          "explanation": "Use this question with a classmate you've just met.",
+          "distractors": ["Bien", "gracias", "Y"],
+          "translationDistractors": ["Hello", "how", "are"],
+          "sound": {
+            "durationMs": 1520,
+            "file": "es-48683bce8f07.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Soy Ana. ¿Cómo estás?",
+          "translation": "I'm Ana. How are you?",
+          "explanation": "Use “Soy” before your name when you introduce yourself.",
+          "distractors": ["Bien", "gracias", "Y"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 2480,
+            "file": "es-62b16e2dc763.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Hola, ¿cómo te llamas?",
+          "translation": "Hello, what's your name?",
+          "explanation": "You can greet a classmate before asking their name.",
+          "distractors": ["estás", "Bien", "gracias"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 2200,
+            "file": "es-161490fa2218.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Adiós, Luis",
+          "translation": "Goodbye, Luis",
+          "explanation": "You can add Luis's name when you say goodbye.",
+          "distractors": ["Bien", "gracias", "Y"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 1720,
+            "file": "es-d266abe55c07.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "steps": [
+        { "kind": "vocabulary", "content": {}, "word": "¿Cómo estás?", "sentence": null },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Hola, ¿cómo estás?" },
+        { "kind": "vocabulary", "content": {}, "word": "Bien, gracias. ¿Y tú?", "sentence": null },
+        { "kind": "listening", "content": {}, "word": null, "sentence": "Bien, gracias. ¿Y tú?" },
+        { "kind": "vocabulary", "content": {}, "word": "¿Cómo te llamas?", "sentence": null },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "¿Cómo te llamas?" },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "1. Ask their name when you first meet. `¿Cómo te llamas?`: What's your name?\n2. Ask how they're doing. `Hola, ¿cómo estás?`: Hello, how are you?",
+            "tip": {
+              "language": "es",
+              "steps": [
+                {
+                  "parts": [{ "text": "¿Cómo te llamas?" }],
+                  "text": "Ask their name when you first meet.",
+                  "translation": "What's your name?"
+                },
+                {
+                  "parts": [{ "text": "Hola, " }, { "mark": true, "text": "¿cómo estás?" }],
+                  "text": "Ask how they're doing.",
+                  "translation": "Hello, how are you?"
+                }
+              ]
+            },
+            "title": "Ask a name or ask how someone is"
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "multipleChoice",
+          "content": {
+            "options": [
+              {
+                "feedback": "“¿Cómo te llamas?” asks a classmate for their name.",
+                "id": "0",
+                "isCorrect": true,
+                "text": "¿Cómo te llamas?"
+              },
+              {
+                "feedback": "“¿Cómo te llamas?” asks a classmate for their name.",
+                "id": "1",
+                "isCorrect": false,
+                "text": "¿Cómo estás?"
+              },
+              {
+                "feedback": "“¿Cómo te llamas?” asks a classmate for their name.",
+                "id": "2",
+                "isCorrect": false,
+                "text": "Bien, gracias. ¿Y tú?"
+              },
+              {
+                "feedback": "“¿Cómo te llamas?” asks a classmate for their name.",
+                "id": "3",
+                "isCorrect": false,
+                "text": "Hola"
+              }
+            ],
+            "question": "You meet another student before a game. You don't know their name. What do you ask?"
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "You're Ana. Give your name and ask how they're doing.",
+            "partner": "Another classmate",
+            "thread": [
+              { "speaker": "them", "text": "¿Cómo te llamas?", "translation": "What's your name?" }
+            ]
+          },
+          "word": null,
+          "sentence": "Soy Ana. ¿Cómo estás?"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Say hello and ask the classmate's name.",
+            "partner": "Another classmate",
+            "thread": [{ "speaker": "them", "text": "Hola", "translation": "Hello" }]
+          },
+          "word": null,
+          "sentence": "Hola, ¿cómo te llamas?"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Say you're fine, thank him, and ask how he is.",
+            "partner": "Another classmate",
+            "thread": [
+              { "speaker": "them", "text": "Hola", "translation": "Hello" },
+              {
+                "speaker": "you",
+                "text": "Hola, ¿cómo te llamas?",
+                "translation": "Hello, what's your name?"
+              },
+              {
+                "speaker": "them",
+                "text": "Soy Luis. ¿Cómo estás?",
+                "translation": "I'm Luis. How are you?"
+              }
+            ]
+          },
+          "word": null,
+          "sentence": "Bien, gracias. ¿Y tú?"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Luis has to go. Say goodbye to him.",
+            "partner": "Another classmate",
+            "thread": [
+              { "speaker": "them", "text": "Hola", "translation": "Hello" },
+              {
+                "speaker": "you",
+                "text": "Hola, ¿cómo te llamas?",
+                "translation": "Hello, what's your name?"
+              },
+              {
+                "speaker": "them",
+                "text": "Soy Luis. ¿Cómo estás?",
+                "translation": "I'm Luis. How are you?"
+              },
+              {
+                "speaker": "you",
+                "text": "Bien, gracias. ¿Y tú?",
+                "translation": "Fine, thanks. And you?"
+              },
+              {
+                "speaker": "them",
+                "text": "Bien, gracias. Me tengo que ir",
+                "translation": "Fine, thanks. I have to go"
+              }
+            ]
+          },
+          "word": null,
+          "sentence": "Adiós, Luis"
+        },
+        {
+          "kind": "spokenAnswer",
+          "content": {
+            "inView": false,
+            "language": "es",
+            "prompt": "Hello, how are you?",
+            "targetText": "Hola, ¿cómo estás?",
+            "translation": "Hello, how are you?"
+          },
+          "word": null,
+          "sentence": "Hola, ¿cómo estás?"
+        },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Bien, gracias. ¿Y tú?" },
+        {
+          "kind": "spokenAnswer",
+          "content": {
+            "inView": false,
+            "language": "es",
+            "prompt": "What's your name?",
+            "targetText": "¿Cómo te llamas?",
+            "translation": "What's your name?"
+          },
+          "word": null,
+          "sentence": "¿Cómo te llamas?"
+        }
+      ],
+      "tiles": [
+        {
+          "word": "Cómo",
+          "sound": {
+            "durationMs": 1040,
+            "file": "es-29063572be2f.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "estás",
+          "sound": {
+            "durationMs": 1240,
+            "file": "es-10fff2913fb6.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "te",
+          "sound": {
+            "durationMs": 960,
+            "file": "es-a986cf00e7eb.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "llamas",
+          "sound": {
+            "durationMs": 1200,
+            "file": "es-791df78bcdaa.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Bien",
+          "sound": {
+            "durationMs": 960,
+            "file": "es-061c71d1da64.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "gracias",
+          "sound": {
+            "durationMs": 1240,
+            "file": "es-5cbdf2528cbf.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Y",
+          "sound": {
+            "durationMs": 920,
+            "file": "es-bf2c051b7469.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "tú",
+          "sound": {
+            "durationMs": 920,
+            "file": "es-49a3749dd6d6.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Luis",
+          "sound": {
+            "durationMs": 1000,
+            "file": "es-859563dc7798.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "words": [
+        {
+          "word": "¿Cómo estás?",
+          "translation": "How are you?",
+          "distractors": ["Bien, gracias. ¿Y tú?", "¿Cómo te llamas?", "Hola"],
+          "note": null,
+          "pronunciation": "KOH-moh ehs-TAHS",
+          "tip": null,
+          "use": "Ask how a classmate is doing.",
+          "sound": {
+            "durationMs": 1360,
+            "file": "es-59e1c9db3cd7.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Bien, gracias. ¿Y tú?",
+          "translation": "Fine, thanks. And you?",
+          "distractors": ["¿Cómo te llamas?", "¿Cómo estás?", "Hola"],
+          "note": null,
+          "pronunciation": "BYEHN GRAH-syahs ee TOO",
+          "tip": null,
+          "use": "Answer and ask how a classmate is doing.",
+          "sound": {
+            "durationMs": 1960,
+            "file": "es-c5d4528b24aa.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "¿Cómo te llamas?",
+          "translation": "What's your name?",
+          "distractors": ["¿Cómo estás?", "Bien, gracias. ¿Y tú?", "Hola"],
+          "note": null,
+          "pronunciation": "KOH-moh teh YAH-mahs",
+          "tip": null,
+          "use": "Ask a classmate's name.",
+          "sound": {
+            "durationMs": 1480,
+            "file": "es-b01f28541ab2.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ]
+    },
+    {
+      "description": "Accept an offer, thank a classmate, and apologize after a small accident.",
+      "model": "openai/gpt-6.1-terra",
+      "promptVersion": "8983d36ec982",
+      "sentences": [
+        {
+          "sentence": "Sí, por favor",
+          "translation": "Yes, please",
+          "explanation": "Say this when you want what someone offers.",
+          "distractors": ["Hola", "Cómo", "estás"],
+          "translationDistractors": ["Thanks", "Oh", "sorry"],
+          "sound": {
+            "durationMs": 1760,
+            "file": "es-1d783eaa466b.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Gracias, Luis",
+          "translation": "Thanks, Luis",
+          "explanation": "Say this when Luis hands you something.",
+          "distractors": ["por", "favor", "Ay"],
+          "translationDistractors": ["please", "Yes"],
+          "sound": {
+            "durationMs": 1480,
+            "file": "es-90ed62c37894.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Ay, perdón, Luis",
+          "translation": "Oh, sorry, Luis",
+          "explanation": "Say this if you accidentally bump into Luis.",
+          "distractors": ["favor", "Gracias", "Hola"],
+          "translationDistractors": ["Yes", "please", "Thanks"],
+          "sound": {
+            "durationMs": 1880,
+            "file": "es-801808f56338.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Ay, perdón",
+          "translation": "Oh, sorry",
+          "explanation": "Use this when you realize you caused a small accident.",
+          "distractors": ["Sí", "por", "favor"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 1520,
+            "file": "es-65062276faa4.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "sentence": "Bien, gracias. ¿Y tú?",
+          "translation": "Fine, thanks. And you?",
+          "explanation": "Use the short question to ask how Luis is in return.",
+          "distractors": ["Sí", "por", "favor"],
+          "translationDistractors": [],
+          "sound": {
+            "durationMs": 2120,
+            "file": "es-c969a92f7b97.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "steps": [
+        { "kind": "vocabulary", "content": {}, "word": "Sí, por favor", "sentence": null },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Sí, por favor" },
+        { "kind": "vocabulary", "content": {}, "word": "Gracias", "sentence": null },
+        { "kind": "listening", "content": {}, "word": null, "sentence": "Gracias, Luis" },
+        { "kind": "vocabulary", "content": {}, "word": "Ay, perdón", "sentence": null },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "You bump Luis, and he drops his pencil. Apologize.",
+            "partner": "Another classmate",
+            "thread": [{ "speaker": "them", "text": "Mi lápiz", "translation": "My pencil" }]
+          },
+          "word": null,
+          "sentence": "Ay, perdón"
+        },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Gracias, Luis" },
+        {
+          "kind": "explanation",
+          "content": {
+            "text": "1. Accept an offer `Sí, por favor`: Yes, please\n2. Apologize after a small accident `Ay, perdón, Luis`: Oh, sorry, Luis",
+            "tip": {
+              "language": "es",
+              "steps": [
+                {
+                  "parts": [{ "text": "Sí, por favor" }],
+                  "text": "Accept an offer",
+                  "translation": "Yes, please"
+                },
+                {
+                  "parts": [{ "mark": true, "text": "Ay, perdón" }, { "text": ", Luis" }],
+                  "text": "Apologize after a small accident",
+                  "translation": "Oh, sorry, Luis"
+                }
+              ]
+            },
+            "title": "Accepting and apologizing"
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "multipleChoice",
+          "content": {
+            "options": [
+              {
+                "feedback": "Gracias fits when someone hands you something.",
+                "id": "0",
+                "isCorrect": true,
+                "text": "Gracias"
+              },
+              {
+                "feedback": "Gracias fits when someone hands you something.",
+                "id": "1",
+                "isCorrect": false,
+                "text": "Sí, por favor"
+              },
+              {
+                "feedback": "Gracias fits when someone hands you something.",
+                "id": "2",
+                "isCorrect": false,
+                "text": "Ay, perdón"
+              },
+              {
+                "feedback": "Gracias fits when someone hands you something.",
+                "id": "3",
+                "isCorrect": false,
+                "text": "Hola"
+              }
+            ],
+            "question": "Luis hands you a pencil. What do you say?"
+          },
+          "word": null,
+          "sentence": null
+        },
+        { "kind": "reading", "content": {}, "word": null, "sentence": "Ay, perdón, Luis" },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Say you're fine and ask how he is.",
+            "partner": "Another classmate",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Hola, ¿cómo estás?",
+                "translation": "Hello, how are you?"
+              }
+            ]
+          },
+          "word": null,
+          "sentence": "Bien, gracias. ¿Y tú?"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Accept the pencil.",
+            "partner": "Another classmate",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Hola, ¿cómo estás?",
+                "translation": "Hello, how are you?"
+              },
+              {
+                "speaker": "you",
+                "text": "Bien, gracias. ¿Y tú?",
+                "translation": "Fine, thanks. And you?"
+              },
+              {
+                "speaker": "them",
+                "text": "Bien, gracias. ¿Quieres un lápiz?",
+                "translation": "Fine, thanks. Do you want a pencil?"
+              }
+            ]
+          },
+          "word": null,
+          "sentence": "Sí, por favor"
+        },
+        {
+          "kind": "reply",
+          "content": {
+            "cue": "Thank Luis for the pencil.",
+            "partner": "Another classmate",
+            "thread": [
+              {
+                "speaker": "them",
+                "text": "Hola, ¿cómo estás?",
+                "translation": "Hello, how are you?"
+              },
+              {
+                "speaker": "you",
+                "text": "Bien, gracias. ¿Y tú?",
+                "translation": "Fine, thanks. And you?"
+              },
+              {
+                "speaker": "them",
+                "text": "Bien, gracias. ¿Quieres un lápiz?",
+                "translation": "Fine, thanks. Do you want a pencil?"
+              },
+              { "speaker": "you", "text": "Sí, por favor", "translation": "Yes, please" },
+              { "speaker": "them", "text": "Aquí tienes", "translation": "Here you go" }
+            ]
+          },
+          "word": null,
+          "sentence": "Gracias, Luis"
+        },
+        {
+          "kind": "typedAnswer",
+          "content": {
+            "acceptedAnswers": ["Sí, por favor."],
+            "basis": null,
+            "keyPoints": ["Accept the offer and say please."],
+            "question": "Yes, please",
+            "sampleAnswer": "Sí, por favor."
+          },
+          "word": null,
+          "sentence": null
+        },
+        {
+          "kind": "spokenAnswer",
+          "content": {
+            "inView": false,
+            "language": "es",
+            "prompt": "Oh, sorry, Luis",
+            "targetText": "Ay, perdón, Luis",
+            "translation": "Oh, sorry, Luis"
+          },
+          "word": null,
+          "sentence": "Ay, perdón, Luis"
+        }
+      ],
+      "tiles": [
+        {
+          "word": "Sí",
+          "sound": {
+            "durationMs": 800,
+            "file": "es-6478a3b4cacf.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "por",
+          "sound": {
+            "durationMs": 960,
+            "file": "es-a9503264a56a.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "favor",
+          "sound": {
+            "durationMs": 1200,
+            "file": "es-6456ae7d8b0a.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Ay",
+          "sound": {
+            "durationMs": 1120,
+            "file": "es-21deed2900aa.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "perdón",
+          "sound": {
+            "durationMs": 1080,
+            "file": "es-a8633d6834a5.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ],
+      "words": [
+        {
+          "word": "Sí, por favor",
+          "translation": "Yes, please",
+          "distractors": ["Gracias", "Ay, perdón", "Hola"],
+          "note": null,
+          "pronunciation": "SEE por fah-VOR",
+          "tip": null,
+          "use": "Accept something someone offers.",
+          "sound": {
+            "durationMs": 1520,
+            "file": "es-8ec3a3761978.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Gracias",
+          "translation": "Thanks",
+          "distractors": ["Ay, perdón", "Sí, por favor", "Hola"],
+          "note": null,
+          "pronunciation": "GRAH-syahs",
+          "tip": null,
+          "use": "Thank someone who helps you.",
+          "sound": {
+            "durationMs": 1240,
+            "file": "es-444058423b5a.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        },
+        {
+          "word": "Ay, perdón",
+          "translation": "Oh, sorry",
+          "distractors": ["Sí, por favor", "Gracias", "Hola"],
+          "note": null,
+          "pronunciation": "EYE pehr-DOHN",
+          "tip": "Tap your tongue once behind your upper teeth for the r in “perdón.”",
+          "use": "Apologize after a small accident.",
+          "sound": {
+            "durationMs": 1520,
+            "file": "es-243547a638dc.mp3",
+            "model": "google/gemini-3.8-flash-tts"
+          }
+        }
+      ]
+    }
+  ]
+}

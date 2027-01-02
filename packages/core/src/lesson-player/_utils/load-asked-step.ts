@@ -4,7 +4,10 @@ import { type PlayableLibraryStep } from "../playable-lesson";
 import { type findPlayableStepRow } from "./lesson-rows";
 import { loadPlayableSteps } from "./load-playable-steps";
 
-/** One screen as this learner is asked it, with every wording that's right for them. */
+/**
+ * One screen as this learner is asked it, with every wording that's right for them. Null `userId` for a
+ * lesson an organization gave, which nobody's own lessons change.
+ */
 export async function loadAskedStep({
   covered,
   row,
@@ -15,12 +18,11 @@ export async function loadAskedStep({
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
   userId: string | null;
 }): Promise<PlayableLibraryStep | undefined> {
-  const [step] = await withTaughtWordings({
-    languages: row.lesson,
-    lessonIds: [row.lessonId],
-    steps: await loadPlayableSteps({ lesson: row.lesson, metBefore: covered, rows: [row] }),
-    userId,
-  });
+  const steps = await loadPlayableSteps({ lesson: row.lesson, metBefore: covered, rows: [row] });
+
+  const [step] = userId
+    ? await withTaughtWordings({ languages: row.lesson, lessonIds: [row.lessonId], steps, userId })
+    : steps;
 
   return step;
 }

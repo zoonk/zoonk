@@ -4,6 +4,7 @@ import { type ActivityRoundedAnswer } from "../library/activities/activity-answe
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type LessonDrawing } from "../library/drawings/lesson-drawing";
 import { type PlayScore } from "../library/instruments/play-score-contract";
+import { type CountedPlace } from "../library/lessons/heard/count-places";
 import { type LessonMap } from "../library/lessons/lesson-map";
 import { type StepMarks } from "../library/marks/step-marks-contract";
 import { type MaterialCitation } from "../library/sources/material-question-contract";
@@ -37,6 +38,16 @@ export type PlayableStepImage = {
 /** optionId identifies an option picture; omitted means the screen's main picture. */
 export type LessonPicture = { image: PlayableStepImage; optionId?: string; stepId: string };
 
+/** The clips of a screen a child hears instead of reading. Null for a line somebody changed that has no clip yet. */
+export type PlayableVoice = {
+  /** What the voice says as the screen opens. */
+  audioUrl: string | null;
+  /** On a picture of things to count, each one in the order it's counted, for a child to touch. */
+  count?: readonly CountedPlace[];
+  /** By option id: its name when it's touched, and its reason after the check. */
+  options?: Readonly<Record<string, { audioUrl: string | null; reasonAudioUrl: string | null }>>;
+};
+
 type PlayableStepBase = { id: string; position: number; skillId: string | null };
 
 export type LessonStepCitation =
@@ -56,6 +67,8 @@ export type PlayableTeachingStepOf<TKind extends TeachingStepKind> = PlayableSte
   marks: StepMarks | null;
   /** Missing option pictures must fall back to their descriptions. */
   optionPictures?: Readonly<Record<string, PlayableStepImage>>;
+  /** Only on a screen whose content is `heard`. */
+  voice?: PlayableVoice;
 };
 
 /** Null listening means this screen has no sentence-backed fallback. */

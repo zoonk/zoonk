@@ -6,6 +6,7 @@ import {
   get,
   head,
   issueSignedToken,
+  list,
   presignUrl,
   put,
 } from "@vercel/blob";
@@ -40,6 +41,26 @@ export function signUploadPlaces(): void {
   });
 
   vi.mocked(presignUrl).mockResolvedValue({ presignedUrl: "https://blob.test/place" });
+}
+
+/** Something else happens while the next file is on its way to the store. */
+export function duringNextUpload(act: (pathname: string) => Promise<unknown>): void {
+  const store = vi.mocked(put).getMockImplementation();
+
+  vi.mocked(put).mockImplementationOnce(async (...sent) => {
+    await act(sent[0]);
+    return store?.(...sent) ?? Promise.reject(new Error("No store"));
+  });
+}
+
+/** The next file is stored, and only the store's answer gets lost. */
+export function loseNextAnswer(): void {
+  const store = vi.mocked(put).getMockImplementation();
+
+  vi.mocked(put).mockImplementationOnce(async (...sent) => {
+    await store?.(...sent);
+    throw new Error("The answer got lost");
+  });
 }
 
 export function serveStoredFile(file: { data: Uint8Array; mediaType: string }) {
@@ -134,6 +155,43 @@ export function keepPrivateBlobsInMemory(
       }
     });
   }
+
+  return blobs;
+}
+
+/** The same, for what also looks for and lists files. */
+export function keepBlobStoreInMemory() {
+  const blobs = keepPrivateBlobsInMemory();
+
+  vi.mocked(list).mockImplementation(async ({ prefix = "" } = {}) => ({
+    blobs: [...blobs]
+      .filter(([pathname]) => pathname.startsWith(prefix))
+      .map(([pathname, { bytes }]) => ({
+        downloadUrl: pathname,
+        etag: "",
+        pathname,
+        size: bytes.byteLength,
+        uploadedAt: new Date(),
+        url: pathname,
+      })),
+    hasMore: false,
+  }));
+
+  vi.mocked(head).mockImplementation(async (pathname) => {
+    const blob = blobs.get(pathname);
+
+    if (!blob) {
+      throw new Error("The requested blob does not exist");
+    }
+
+    return {
+      ...storedAt({ pathname, url: pathname }),
+      cacheControl: "",
+      contentType: blob.contentType,
+      size: blob.bytes.byteLength,
+      uploadedAt: new Date(),
+    };
+  });
 
   return blobs;
 }

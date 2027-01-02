@@ -9,11 +9,19 @@ const DEFAULT_MODULE_WEIGHT = 25;
 
 /**
  * The modules with nothing to shard. `style` runs `:lint-checks`' tests, `:baselineprofile` runs only on
- * a device, `:core:resources` has no unit tests and `:api` is generated, so lint doesn't read it.
+ * a device, the two `:resources` and the schools' `:app` have no unit tests, and lint reads neither the
+ * generated `:api`s nor the schools' `:paper`, which is plain Kotlin.
  */
 const EXCLUDED_MODULES: Readonly<Record<ShardKind, ReadonlySet<string>>> = {
-  lint: new Set([":api", ":baselineprofile", ":lint-checks"]),
-  test: new Set([":baselineprofile", ":core:resources", ":lint-checks"]),
+  lint: new Set([":api", ":baselineprofile", ":lint-checks", ":schools:api", ":schools:paper"]),
+  test: new Set([
+    ":baselineprofile",
+    ":core:resources",
+    ":lint-checks",
+    ":schools:api",
+    ":schools:app",
+    ":schools:resources",
+  ]),
 };
 
 /** Each module's task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
@@ -42,12 +50,14 @@ const MODULE_WEIGHTS: Readonly<Record<ShardKind, Readonly<Record<string, number>
   test: {
     ":api": 4,
     ":app": 30,
-    ":core:data": 17,
+    ":core:data": 12,
     ":core:designsystem": 30,
     ":core:lesson": 21,
     ":core:navigation": 3,
+    ":core:question": 12,
+    ":core:runtime": 12,
     ":core:tutor": 14,
-    ":core:ui": 40,
+    ":core:ui": 30,
     ":feature:account": 28,
     ":feature:catalog": 21,
     ":feature:conversation": 40,
@@ -57,8 +67,15 @@ const MODULE_WEIGHTS: Readonly<Record<ShardKind, Readonly<Record<string, number>
     ":feature:player": 93,
     ":feature:practice": 24,
     ":feature:stages": 25,
+    ":schools:core": 7,
+    ":schools:enter": 4,
+    ":schools:paper": 5,
+    ":schools:today": 4,
   },
 };
+
+/** Plain Kotlin, with one build and not a debug and a release one. */
+const JVM_MODULES = new Set([":api", ":schools:paper"]);
 
 export function extractModules(settingsText: string, kind: ShardKind): string[] {
   const modules = new Set<string>();
@@ -79,7 +96,7 @@ export function taskForModule(modulePath: string, kind: ShardKind): string {
     return `${modulePath}:lintAnalyzeRelease`;
   }
 
-  return modulePath === ":api" ? ":api:test" : `${modulePath}:testDebugUnitTest`;
+  return `${modulePath}:${JVM_MODULES.has(modulePath) ? "test" : "testDebugUnitTest"}`;
 }
 
 export function partitionModuleTasks({

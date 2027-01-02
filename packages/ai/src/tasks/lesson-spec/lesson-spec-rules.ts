@@ -1,3 +1,4 @@
+import { type TaughtCurriculum } from "../_utils/lesson-curriculum";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type BriefedLesson, type LESSON_MAKINGS } from "../drawn-lesson/lesson-brief";
 import { type LessonVisualKind } from "./lesson-visuals";
@@ -51,6 +52,8 @@ export function asRetrievalCheck(screen: LessonScreen): LessonScreen {
 }
 
 export type LessonSpec = {
+  /** What a school's official curriculum expects of it. */
+  curriculum?: TaughtCurriculum;
   title: string;
   description: string;
   canDo: string;

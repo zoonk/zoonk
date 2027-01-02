@@ -1,0 +1,185 @@
+"use client";
+
+import { answerImportAction, saveImportAction } from "@/lib/setup-actions";
+import { type ListAnswers } from "@zoonk/core/schools/imports/list-contract";
+import { type SeenImport } from "@zoonk/core/schools/imports/see-import";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowDescription,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted, useFormatter } from "next-intl";
+import { useTransition } from "react";
+import { getFirstQuestion } from "./first-question";
+import { StepPage, type StepSchool } from "./step-page";
+import { useImportChange } from "./use-import-change";
+
+function Counts({ counts }: Pick<SeenImport, "counts">) {
+  const t = useExtracted();
+  const format = useFormatter();
+
+  const shown = [
+    {
+      count: counts.students,
+      name: t("{count, plural, one {student} other {students}}", { count: counts.students }),
+    },
+    {
+      count: counts.classes,
+      name: t("{count, plural, one {class} other {classes}}", { count: counts.classes }),
+    },
+    { count: counts.staff, name: t("staff") },
+    {
+      count: counts.families,
+      name: t("{count, plural, one {parent} other {parents}}", { count: counts.families }),
+    },
+  ].filter(({ count }) => count > 0);
+
+  return (
+    <div className="grid grid-cols-2 gap-6 sm:flex sm:gap-12">
+      {shown.map(({ count, name }) => (
+        <span className="flex flex-col gap-1" key={name}>
+          <BigQuantity>{format.number(count)}</BigQuantity>
+          <span className="text-muted-foreground text-sm">{name}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Each class with who's in it, so a list read wrong is seen before it's saved. */
+function Classes({ classes }: Pick<SeenImport, "classes">) {
+  return (
+    <ListGroup className="empty:hidden">
+      {classes.map(({ key, name, names, students }) => (
+        <ListRow className="items-center" key={key}>
+          <ListRowContent className="py-2.5">
+            <ListRowTitle>{name}</ListRowTitle>
+            <ListRowDescription className="truncate">{names.join(", ")}</ListRowDescription>
+          </ListRowContent>
+          <ListRowTrailing>{students}</ListRowTrailing>
+        </ListRow>
+      ))}
+    </ListGroup>
+  );
+}
+
+/** A gradebook has a column for each piece of work. */
+const MOST_COLUMNS = 4;
+
+/** What stays behind, for someone who expected to see it. */
+function LeftBehind({
+  alone,
+  keepsRecords,
+  left,
+  leftOut,
+  unreadPhones,
+}: SeenImport & { alone: boolean }) {
+  const t = useExtracted();
+
+  const lines = [
+    !keepsRecords &&
+      !alone &&
+      t(
+        "First names and classes for now. Bring the same list again once your school is confirmed, and the rest fills in.",
+      ),
+    left > 0 &&
+      t("{count, plural, one {# person who left} other {# people who left}}", { count: left }),
+    leftOut.length > 0 &&
+      t("Columns we didn’t need: {columns}", {
+        columns: `${leftOut.slice(0, MOST_COLUMNS).join(", ")}${leftOut.length > MOST_COLUMNS ? "…" : ""}`,
+      }),
+    unreadPhones.length > 0 &&
+      t("Phones we couldn’t read: {phones}", { phones: unreadPhones.join(", ") }),
+  ].filter((line) => line !== false);
+
+  return (
+    lines.length > 0 && (
+      <ul className="text-muted-foreground flex flex-col gap-1.5 text-sm">
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    )
+  );
+}
+
+export function PeopleFound({
+  alone,
+  importId,
+  languages,
+  school,
+  schoolId,
+  seen,
+}: {
+  /** A teacher with no school behind them, which nobody confirms. */
+  alone: boolean;
+  importId: string;
+  languages: readonly string[];
+  school: StepSchool;
+  schoolId: string;
+  seen: SeenImport;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const onFailed = useChangeSaveFailed();
+  const [answering, startAnswering] = useTransition();
+  const { change, pending: isSaving } = useImportChange();
+
+  function answer(answers: Partial<ListAnswers>) {
+    startAnswering(async () => {
+      const { data } = await safeAsync(() => answerImportAction({ importId, schoolId }, answers));
+
+      if (data?.status !== "ready") {
+        onFailed();
+        return;
+      }
+
+      startAnswering(() => router.refresh());
+    });
+  }
+
+  const save = () =>
+    change(
+      () => saveImportAction({ importId, schoolId }),
+      () => router.push("/today"),
+    );
+
+  const question = getFirstQuestion({
+    asking: { busy: answering, grades: seen.grades, languages, onAnswer: answer, school },
+    doubts: seen.doubts,
+  });
+
+  if (question) {
+    return question;
+  }
+
+  return (
+    <StepPage
+      bar={
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={isSaving || answering} onClick={save}>
+              {t("Add everyone")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      picture="wall"
+      school={school}
+      title={t("Does this look right?")}
+    >
+      <Counts counts={seen.counts} />
+      <Classes classes={seen.classes} />
+      <LeftBehind alone={alone} {...seen} />
+    </StepPage>
+  );
+}

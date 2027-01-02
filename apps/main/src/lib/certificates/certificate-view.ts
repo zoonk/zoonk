@@ -38,6 +38,8 @@ type KindView = {
   facts: Readout[];
   finePrint: string;
   graph: CertificateGraph;
+  /** Whoever counts the hours reads what was learned on the paper, so a long name steps down first. */
+  keepsTopics?: true;
   meta: string;
   stats: CertificateStat[];
   subject: { label: string; text: string; tint: string } | null;
@@ -79,9 +81,10 @@ async function getCommonView({ facts, locale }: KindInput): Promise<CommonView> 
       description: "The kind of document, above the learner's name on a certificate.",
       message: "Certificate of completion",
     }),
+    // Someone whose school forgot them has no name to add.
     name: facts.recipientName
       ? { isPlaceholder: false, text: facts.recipientName }
-      : { isPlaceholder: true, text: placeholder },
+      : { isPlaceholder: true, text: facts.school ? "—" : placeholder },
     qrUrl: links.url,
     title: getTitleRuns(facts),
     verifyLabel: t({
@@ -150,6 +153,37 @@ async function getCourseMeta({
   return [levelLine, chapterCount].filter(Boolean).join(" · ");
 }
 
+async function getCourseFinePrint({ facts, locale }: KindInput): Promise<string> {
+  const t = await getExtracted({ locale });
+
+  if (facts.school?.isStudents) {
+    return t({
+      description: "The fine print on a certificate a school gave a student.",
+      message: "Awarded for finishing every lesson of this course on Zoonk.",
+    });
+  }
+
+  if (facts.school) {
+    return t({
+      description:
+        "The fine print on a certificate a school gave a teacher, with how its study time was counted.",
+      message:
+        "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons.",
+    });
+  }
+
+  return facts.courseLevel
+    ? t({
+        description: "The fine print on a course level's certificate.",
+        message: "Awarded for finishing every lesson and quiz of this level on Zoonk.",
+      })
+    : t({
+        description:
+          "The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.",
+        message: "Awarded for finishing every lesson and quiz of a study plan on Zoonk.",
+      });
+}
+
 async function getCourseView(input: KindInput): Promise<KindView> {
   const { facts, locale } = input;
 
@@ -176,18 +210,10 @@ async function getCourseView(input: KindInput): Promise<KindView> {
   return {
     covered: shown.length > 0 ? { label, topics: shown, total: facts.topics.length } : null,
     facts: studyFacts,
-    finePrint: level
-      ? t({
-          description: "The fine print on a course level's certificate.",
-          message: "Awarded for finishing every lesson and quiz of this level on Zoonk.",
-        })
-      : t({
-          description:
-            "The fine print on a certificate for a learner's whole study plan in a course, which may cover only part of the course: the topics it lists.",
-          message: "Awarded for finishing every lesson and quiz of a study plan on Zoonk.",
-        }),
+    finePrint: await getCourseFinePrint({ facts, locale }),
     graph: { kind: "route", label: level, stations: topics },
-    meta,
+    ...(facts.school && { keepsTopics: true }),
+    meta: facts.school?.name ?? meta,
     stats,
     subject: facts.category
       ? { label: categoryNames[facts.category] ?? "", ...SUBJECT_COLORS[facts.category] }

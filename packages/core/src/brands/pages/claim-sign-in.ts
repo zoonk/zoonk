@@ -182,7 +182,8 @@ export async function enterClaimCode({
   const request = await headers();
 
   const sessionId =
-    (await findCurrentSession(request)) ?? (await signInProvenEmail({ email, headers: request }));
+    (await findCurrentSession(request)) ??
+    (await signInProvenEmail({ email, headers: request })).sessionId;
 
   await db
     .insert(tables.verifications)

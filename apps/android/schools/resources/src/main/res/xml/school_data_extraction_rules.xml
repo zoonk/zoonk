@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A school's records and who's signed in stay on this phone. Without a rule Android moves every file to the next one, so this names a folder that's never made. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include
+            domain="file"
+            path="nothing/" />
+    </cloud-backup>
+    <device-transfer>
+        <include
+            domain="file"
+            path="nothing/" />
+    </device-transfer>
+</data-extraction-rules>

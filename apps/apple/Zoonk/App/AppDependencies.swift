@@ -25,6 +25,7 @@ struct AppDependencies {
   let onboardingStore: OnboardingStore
   let passkeysStore: PasskeysStore
   let planStore: PlanStore
+  let playPreferences: PlayPreferences
   let practiceStore: PracticeStore
   let progressStore: ProgressStore
   let savedLessonsStore: SavedLessonsStore
@@ -103,6 +104,7 @@ struct AppDependencies {
     let settingsStore = SettingsStore(
       api: SettingsAPI(clients: clients, moments: moments), cache: cache)
     self.settingsStore = settingsStore
+    playPreferences = PlayPreferences(settingsStore)
     let studyAPI = StudyAPI(clients: clients, moments: moments)
     let learnStore = LearnStore(api: studyAPI, cache: cache)
     self.learnStore = learnStore
@@ -124,6 +126,7 @@ struct AppDependencies {
       startStop: { await learnStore.start($0) })
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
     self.imageLoader = imageLoader
+    imageLoader.token = { session.authenticatedSession?.bearerToken }
     mindMapsStore = MindMapsStore(api: MindMapsAPI(clients: clients), cache: cache)
     ownMindMapsStore = OwnMindMapsStore(
       api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
@@ -157,7 +160,7 @@ extension View {
 
     return
       self
-      .environment(dependencies.baseMapStore)
+      .modifier(SharedPieces(dependencies: dependencies))
       .environment(dependencies.skillTests)
       .environment(dependencies.peopleStore)
       .environment(dependencies.brandsStore)
@@ -192,16 +195,13 @@ extension View {
       .environment(dependencies.readyLessonsStore)
       .environment(dependencies.onboardingMissionsStore)
       .environment(dependencies.missionMoments)
-      .environment(\.imageLoader, dependencies.imageLoader)
       .environment(\.lessonTutor, .buddy)
       .environment(
         \.lessonGuestStart, LessonGuestStart { [session] in await session.continueAsGuest() }
       )
       .environment(\.lessonPlayer, dependencies.lessonPlayer)
-      .environment(\.lessonAudio, .voice(dependencies.voice))
       .environment(\.spokenAnswerRecording, .voice)
       .environment(\.activityRenderers, .app)
-      .environment(\.codeRuns, dependencies.codeRuns)
       .environment(\.openURL, OpenURLAction(handler: LinkOpening.open))
   }
 }

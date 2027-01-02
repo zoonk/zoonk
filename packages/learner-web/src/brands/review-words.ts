@@ -47,7 +47,7 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description: "In a change to a lesson: what was asked for when its picture was drawn.",
       message: "What the picture was asked to show",
     }),
-    employment: t({ description: "Whether a job is full time or part time.", message: "Hours" }),
+    employment: t({ description: "[working-hours] Full time or part time.", message: "Hours" }),
     example: t("Example answer"),
     explorer: t("Something to play with"),
     highlight: t({
@@ -55,7 +55,7 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       message: "Highlighted",
     }),
     kind: t({
-      description: "Over who a company's lesson is for: “People deciding” or “People who have it”.",
+      description: "[audience] Whom a lesson is for: “People deciding” or “People who have it”.",
       message: "Who it’s for",
     }),
     language: t({

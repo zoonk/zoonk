@@ -47,6 +47,12 @@ import { explanationSet, itemRetire, itemUnretire } from "./practice";
 import { productWordSet } from "./product-page";
 import { productPictureSet } from "./product-picture";
 import { pronunciationSet } from "./pronunciation";
+import {
+  officialItemSet,
+  officialLessonSet,
+  teachingPlanCorrect,
+  writingTaskCorrect,
+} from "./school-content";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
 import { sharedGradeForget } from "./shared-grades";
@@ -192,6 +198,10 @@ export const FIX_HANDLERS = [
   chapterMapRemoval.remove,
   chapterMapRemoval.putBack,
   questionCreate,
+  officialItemSet,
+  officialLessonSet,
+  teachingPlanCorrect,
+  writingTaskCorrect,
 ] as const;
 
 type FixableModels = ReadonlyMap<

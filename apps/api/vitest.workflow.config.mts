@@ -5,7 +5,7 @@ import { defineConfig } from "vitest/config";
 import {
   DATABASE_TEST_POLL,
   DATABASE_TEST_TIMEOUT_MS,
-  getTestRunEnvironment,
+  getAppRunEnvironment,
 } from "../../packages/db/src/test-environment.ts";
 
 /**
@@ -29,14 +29,14 @@ export default defineConfig({
   },
   test: {
     env: {
-      ...getTestRunEnvironment(),
+      ...getAppRunEnvironment(),
       AI_GATEWAY_API_KEY: "",
       GOOGLE_GENERATIVE_AI_API_KEY: "",
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },
     environment: "node",
     expect: { poll: DATABASE_TEST_POLL },
-    globalSetup: ["../../packages/db/src/test-database.ts", "./workflow-test-bundle.ts"],
+    globalSetup: ["./global-setup.mts", "./workflow-test-bundle.ts"],
     include: ["src/**/*.integration.test.ts"],
     // On CI's 4-core runners, more files at once are no faster and starve steps past their inline
     // lease, so they run twice and tests fail.

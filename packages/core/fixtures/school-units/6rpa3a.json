@@ -1,0 +1,3161 @@
+{
+  "itemSkills": [{ "code": "6.RP.A.3.a", "skills": [0, 1] }],
+  "lessons": [
+    {
+      "canDo": "Find matching paint amounts and compare mixes using a table.",
+      "description": "Use tables to make more matching paint and compare the amounts in two mixes.",
+      "drawing": {
+        "id": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+        "book": {
+          "width": 329,
+          "colors": [
+            { "day": "#00bc7dff", "night": "#00bc7dff" },
+            { "day": "#65656b26", "night": "#8d8d9a26" },
+            { "day": "#64646bff", "night": "#8f8f99ff" },
+            { "day": "#121214ff", "night": "#ebebedff" },
+            { "day": "#00000012", "night": "#ffffff13" },
+            { "day": "#155dfcff", "night": "#155dfcff" },
+            { "day": "#1111144d", "night": "#ebebee4d" },
+            { "day": "#ffdf20ff", "night": "#ffdf20ff" },
+            { "day": "#ffffffff", "night": "#0a0a0bff" },
+            { "day": "#028a7fff", "night": "#70e5d3ff" },
+            { "day": "#00675eff", "night": "#70e5d3ff" },
+            { "day": "#007595ff", "night": "#007595ff" },
+            { "day": "#b66c18ff", "night": "#f7c15fff" },
+            { "day": "#854a00ff", "night": "#f7c15fff" },
+            { "day": "#cbfbf1ff", "night": "#022f2eff" },
+            { "day": "#000000ff", "night": "#000000ff" },
+            { "day": "#9ae600ff", "night": "#9ae600ff" }
+          ],
+          "height": 230,
+          "places": [
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 1 },
+                { "ms": 900, "sound": "click", "picture": 2 }
+              ],
+              "label": "2 blue scoops and 3 yellow scoops: the paint matches.",
+              "moves": [],
+              "picture": 0
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 4 },
+                { "ms": 900, "sound": "click", "picture": 5 }
+              ],
+              "label": "4 blue scoops and 6 yellow scoops: the paint matches.",
+              "moves": [],
+              "picture": 3
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 7 },
+                { "ms": 900, "sound": "click", "picture": 8 }
+              ],
+              "label": "4 blue scoops and 5 yellow scoops: the paint too blue.",
+              "moves": [],
+              "picture": 6
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 10 },
+                { "ms": 900, "sound": "click", "picture": 11 }
+              ],
+              "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 6 and unknown.",
+              "moves": [],
+              "picture": 9
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 13 },
+                { "ms": 900, "sound": "click", "picture": 14 }
+              ],
+              "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+              "moves": [],
+              "picture": 12
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 15 },
+                { "ms": 900, "sound": "click", "picture": 15 }
+              ],
+              "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and unknown.",
+              "moves": [
+                { "id": "chip-9", "to": 8, "kind": "tap", "label": "9 scoops" },
+                { "id": "chip-10", "to": 9, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 10, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 15
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 16 },
+                { "ms": 900, "sound": "click", "picture": 16 }
+              ],
+              "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, unknown and 15.",
+              "moves": [
+                { "id": "chip-8", "to": 11, "kind": "tap", "label": "8 scoops" },
+                { "id": "chip-10", "to": 12, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 13, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 16
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 13 },
+                { "ms": 900, "sound": "click", "picture": 17 }
+              ],
+              "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+              "moves": [
+                { "id": "mix-1", "to": 14, "kind": "tap", "label": "Mix A is more blue" },
+                { "id": "mix-2", "to": 15, "kind": "tap", "label": "Mix B is more blue" }
+              ],
+              "picture": 12
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 18 },
+                { "ms": 900, "sound": "click", "picture": 19 }
+              ],
+              "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 9.",
+              "moves": [
+                { "id": "chip-9", "to": 8, "kind": "tap", "label": "9 scoops" },
+                { "id": "chip-10", "to": 9, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 10, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 18
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 20 },
+                { "ms": 900, "sound": "click", "picture": 21 }
+              ],
+              "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 10.",
+              "moves": [
+                { "id": "chip-9", "to": 8, "kind": "tap", "label": "9 scoops" },
+                { "id": "chip-10", "to": 9, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 10, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 20
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 22 },
+                { "ms": 900, "sound": "click", "picture": 23 }
+              ],
+              "label": "Table of blue and yellow scoops: 2 and 3, 4 and 6, 8 and 12.",
+              "moves": [
+                { "id": "chip-9", "to": 8, "kind": "tap", "label": "9 scoops" },
+                { "id": "chip-10", "to": 9, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 10, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 22
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 24 },
+                { "ms": 900, "sound": "click", "picture": 25 }
+              ],
+              "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 8 and 15.",
+              "moves": [
+                { "id": "chip-8", "to": 11, "kind": "tap", "label": "8 scoops" },
+                { "id": "chip-10", "to": 12, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 13, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 24
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 26 },
+                { "ms": 900, "sound": "click", "picture": 27 }
+              ],
+              "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 10 and 15.",
+              "moves": [
+                { "id": "chip-8", "to": 11, "kind": "tap", "label": "8 scoops" },
+                { "id": "chip-10", "to": 12, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 13, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 26
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 28 },
+                { "ms": 900, "sound": "click", "picture": 29 }
+              ],
+              "label": "Table of blue and yellow scoops: 4 and 6, 6 and 9, 12 and 15.",
+              "moves": [
+                { "id": "chip-8", "to": 11, "kind": "tap", "label": "8 scoops" },
+                { "id": "chip-10", "to": 12, "kind": "tap", "label": "10 scoops" },
+                { "id": "chip-12", "to": 13, "kind": "tap", "label": "12 scoops" }
+              ],
+              "picture": 28
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 31 },
+                { "ms": 900, "sound": "click", "picture": 32 }
+              ],
+              "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+              "moves": [
+                { "id": "mix-1", "to": 14, "kind": "tap", "label": "Mix A is more blue" },
+                { "id": "mix-2", "to": 15, "kind": "tap", "label": "Mix B is more blue" }
+              ],
+              "picture": 30
+            },
+            {
+              "film": [
+                { "ms": 600, "sound": "pop", "picture": 34 },
+                { "ms": 900, "sound": "click", "picture": 35 }
+              ],
+              "label": "Tables for Mix A, 2 to 3, and Mix B, 1 to 2. At 4 blue, A has 6 yellow and B has 8.",
+              "moves": [
+                { "id": "mix-1", "to": 14, "kind": "tap", "label": "Mix A is more blue" },
+                { "id": "mix-2", "to": 15, "kind": "tap", "label": "Mix B is more blue" }
+              ],
+              "picture": 33
+            }
+          ],
+          "shapes": [
+            {
+              "x": 16,
+              "y": 22,
+              "id": "mural/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 14,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "x": 173,
+              "y": 22,
+              "id": "new/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 14,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "x": 237.13,
+              "y": 59,
+              "id": "~0",
+              "kind": "text",
+              "size": 20,
+              "text": "?",
+              "color": 2,
+              "width": 11.74,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 69.44,
+              "y": 15,
+              "id": "~1",
+              "kind": "text",
+              "size": 13,
+              "text": "mural",
+              "color": 2,
+              "width": 33.12,
+              "anchor": "middle",
+              "weight": 400
+            },
+            {
+              "x": 217.6,
+              "y": 15,
+              "id": "~2",
+              "kind": "text",
+              "size": 13,
+              "text": "new mix",
+              "color": 3,
+              "width": 50.8,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 90,
+              "y": 118,
+              "id": "group-0/rect0:box",
+              "kind": "box",
+              "round": 14,
+              "width": 149,
+              "height": 84,
+              "stroke": 4,
+              "strokeWidth": 2
+            },
+            {
+              "x": 134,
+              "y": 127,
+              "id": "group-0/circle0:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 170,
+              "y": 127,
+              "id": "group-0/circle1:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 116,
+              "y": 165,
+              "id": "group-0/circle2:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 152,
+              "y": 165,
+              "id": "group-0/circle3:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 188,
+              "y": 165,
+              "id": "group-0/circle4:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 112.88,
+              "y": 222,
+              "id": "~3",
+              "kind": "text",
+              "size": 14,
+              "text": "2 blue, 3 yellow",
+              "color": 3,
+              "width": 102.24,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 173,
+              "y": 22,
+              "id": "new/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 14,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 9,
+              "outline": "M124.93 85.35L201.88 82.67C206.3 82.51 210 85.97 210.16 90.38L210.79 108.37C210.94 112.79 207.49 116.49 203.07 116.65L126.12 119.33C121.7 119.49 118 116.03 117.84 111.62L117.21 93.63C117.06 89.21 120.51 85.51 124.93 85.35Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 130.79,
+              "y": 107.66,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "matches",
+              "turn": -2,
+              "color": 10,
+              "pivot": { "x": 130.79, "y": 107.66 },
+              "width": 66.84,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 8,
+              "y": 118,
+              "id": "group-0/rect0:box",
+              "kind": "box",
+              "round": 14,
+              "width": 149,
+              "height": 84,
+              "stroke": 4,
+              "strokeWidth": 2
+            },
+            {
+              "x": 52,
+              "y": 127,
+              "id": "group-0/circle0:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 88,
+              "y": 127,
+              "id": "group-0/circle1:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 34,
+              "y": 165,
+              "id": "group-0/circle2:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 70,
+              "y": 165,
+              "id": "group-0/circle3:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 106,
+              "y": 165,
+              "id": "group-0/circle4:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 172,
+              "y": 118,
+              "id": "group-1/rect0:box",
+              "kind": "box",
+              "round": 14,
+              "width": 149,
+              "height": 84,
+              "stroke": 4,
+              "strokeWidth": 2
+            },
+            {
+              "x": 216,
+              "y": 127,
+              "id": "group-1/circle0:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 252,
+              "y": 127,
+              "id": "group-1/circle1:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 198,
+              "y": 165,
+              "id": "group-1/circle2:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 234,
+              "y": 165,
+              "id": "group-1/circle3:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 270,
+              "y": 165,
+              "id": "group-1/circle4:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 6,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 113.03,
+              "y": 222,
+              "id": "~4",
+              "kind": "text",
+              "size": 14,
+              "text": "4 blue, 6 yellow",
+              "color": 3,
+              "width": 101.94,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 270,
+              "y": 165,
+              "id": "group-1/circle4:box",
+              "dash": [4, 4],
+              "kind": "box",
+              "round": 13,
+              "width": 26,
+              "height": 26,
+              "stroke": 2,
+              "strokeWidth": 2
+            },
+            {
+              "x": 112.75,
+              "y": 222,
+              "id": "~5",
+              "kind": "text",
+              "size": 14,
+              "text": "4 blue, 5 yellow",
+              "color": 3,
+              "width": 102.5,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 173,
+              "y": 22,
+              "id": "new/:box",
+              "fill": 11,
+              "kind": "box",
+              "round": 14,
+              "width": 140,
+              "height": 60
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 12,
+              "outline": "M120.43 85.51L206.38 82.51C210.8 82.36 214.5 85.81 214.65 90.23L215.28 108.21C215.44 112.63 211.98 116.33 207.57 116.49L121.62 119.49C117.2 119.64 113.5 116.19 113.35 111.77L112.72 93.79C112.56 89.37 116.02 85.67 120.43 85.51Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 132.41,
+              "y": 107.61,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "too blue",
+              "turn": -2,
+              "color": 13,
+              "pivot": { "x": 132.41, "y": 107.61 },
+              "width": 63.6,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 17.44,
+              "y": 34,
+              "id": "~6",
+              "kind": "text",
+              "size": 13,
+              "text": "mural",
+              "color": 2,
+              "width": 33.12,
+              "anchor": "middle",
+              "weight": 400
+            },
+            {
+              "x": 8,
+              "y": 42,
+              "id": "~7",
+              "fill": 0,
+              "kind": "box",
+              "round": 10,
+              "width": 52,
+              "height": 44
+            },
+            {
+              "x": 80,
+              "y": 42,
+              "id": "paint-0/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "x": 80,
+              "y": 90,
+              "id": "~8",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 106.16,
+              "y": 113,
+              "id": "~9",
+              "kind": "text",
+              "size": 18,
+              "text": "2",
+              "color": 3,
+              "width": 11.68,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 80,
+              "y": 128,
+              "id": "~10",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 106.2,
+              "y": 151,
+              "id": "~11",
+              "kind": "text",
+              "size": 18,
+              "text": "3",
+              "color": 3,
+              "width": 11.6,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 156,
+              "y": 42,
+              "id": "paint-1/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "x": 156,
+              "y": 90,
+              "id": "~12",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 182.13,
+              "y": 113,
+              "id": "~13",
+              "kind": "text",
+              "size": 18,
+              "text": "4",
+              "color": 3,
+              "width": 11.74,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 156,
+              "y": 128,
+              "id": "~14",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 182.41,
+              "y": 151,
+              "id": "~15",
+              "kind": "text",
+              "size": 18,
+              "text": "6",
+              "color": 3,
+              "width": 11.18,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 232,
+              "y": 42,
+              "id": "paint-2/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "x": 232,
+              "y": 90,
+              "id": "~16",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 258.41,
+              "y": 113,
+              "id": "~17",
+              "kind": "text",
+              "size": 18,
+              "text": "6",
+              "color": 3,
+              "width": 11.18,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 232,
+              "y": 128,
+              "id": "~18",
+              "fill": 14,
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 9,
+              "strokeWidth": 2
+            },
+            {
+              "x": 258.72,
+              "y": 151,
+              "id": "~19",
+              "kind": "text",
+              "size": 18,
+              "text": "?",
+              "color": 3,
+              "width": 10.56,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 10,
+              "y": 112,
+              "id": "~20",
+              "kind": "text",
+              "size": 13,
+              "text": "blue",
+              "color": 2,
+              "width": 25.27,
+              "weight": 400
+            },
+            {
+              "x": 10,
+              "y": 150,
+              "id": "~21",
+              "kind": "text",
+              "size": 13,
+              "text": "yellow",
+              "color": 2,
+              "width": 37.81,
+              "weight": 400
+            },
+            {
+              "x": 56,
+              "y": 99,
+              "id": "~22",
+              "fill": 5,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16
+            },
+            {
+              "x": 56,
+              "y": 137,
+              "id": "~23",
+              "fill": 7,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16,
+              "stroke": 6,
+              "strokeWidth": 1
+            },
+            {
+              "x": 258.37,
+              "y": 151,
+              "id": "~24",
+              "kind": "text",
+              "size": 18,
+              "text": "9",
+              "color": 3,
+              "width": 11.26,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 80,
+              "y": 42,
+              "id": "paint-0/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "x": 156,
+              "y": 42,
+              "id": "paint-1/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "x": 232,
+              "y": 42,
+              "id": "paint-2/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 9,
+              "outline": "M148.93 4.35L225.88 1.67C230.3 1.51 234 4.97 234.16 9.38L234.79 27.37C234.94 31.79 231.49 35.49 227.07 35.65L150.12 38.33C145.7 38.49 142 35.03 141.84 30.62L141.21 12.63C141.06 8.21 144.51 4.51 148.93 4.35Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 154.79,
+              "y": 26.66,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "matches",
+              "turn": -2,
+              "color": 10,
+              "pivot": { "x": 154.79, "y": 26.66 },
+              "width": 66.84,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 2,
+              "y": 4,
+              "id": "mix-1/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 325,
+              "height": 88,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 10,
+              "y": 22,
+              "id": "mix-1/text0:words0",
+              "kind": "text",
+              "size": 14,
+              "text": "Mix A",
+              "color": 3,
+              "width": 37.89,
+              "weight": 700
+            },
+            {
+              "x": 52,
+              "y": 31,
+              "id": "mix-1/circle0:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16
+            },
+            {
+              "x": 52,
+              "y": 64,
+              "id": "mix-1/circle1:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16,
+              "stroke": 6,
+              "strokeWidth": 1
+            },
+            {
+              "x": 10,
+              "y": 44,
+              "id": "mix-1/text1:words0",
+              "kind": "text",
+              "size": 13,
+              "text": "blue",
+              "color": 2,
+              "width": 25.27,
+              "weight": 400
+            },
+            {
+              "x": 10,
+              "y": 77,
+              "id": "mix-1/text2:words0",
+              "kind": "text",
+              "size": 13,
+              "text": "yellow",
+              "color": 2,
+              "width": 37.81,
+              "weight": 400
+            },
+            {
+              "x": 94.91,
+              "y": 45,
+              "id": "mix-1/g0/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "2",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 94.95,
+              "y": 77,
+              "id": "mix-1/g0/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "3",
+              "color": 3,
+              "width": 10.1,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-1/g0/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M80 55L120 55",
+              "strokeWidth": 1
+            },
+            {
+              "x": 142.91,
+              "y": 45,
+              "id": "mix-1/g1/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "4",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 143.12,
+              "y": 77,
+              "id": "mix-1/g1/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "6",
+              "color": 3,
+              "width": 9.76,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-1/g1/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M128 55L168 55",
+              "strokeWidth": 1
+            },
+            {
+              "x": 191.12,
+              "y": 45,
+              "id": "mix-1/g2/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "6",
+              "color": 3,
+              "width": 9.76,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 191.1,
+              "y": 77,
+              "id": "mix-1/g2/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "9",
+              "color": 3,
+              "width": 9.8,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-1/g2/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M176 55L216 55",
+              "strokeWidth": 1
+            },
+            {
+              "x": 250,
+              "y": 24,
+              "id": "paint-0/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 12,
+              "width": 66,
+              "height": 58
+            },
+            {
+              "x": 2,
+              "y": 100,
+              "id": "mix-2/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 325,
+              "height": 88,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 10,
+              "y": 118,
+              "id": "mix-2/text0:words0",
+              "kind": "text",
+              "size": 14,
+              "text": "Mix B",
+              "color": 3,
+              "width": 37.52,
+              "weight": 700
+            },
+            {
+              "x": 52,
+              "y": 127,
+              "id": "mix-2/circle0:box",
+              "fill": 5,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16
+            },
+            {
+              "x": 52,
+              "y": 160,
+              "id": "mix-2/circle1:box",
+              "fill": 7,
+              "kind": "box",
+              "round": 8,
+              "width": 16,
+              "height": 16,
+              "stroke": 6,
+              "strokeWidth": 1
+            },
+            {
+              "x": 10,
+              "y": 140,
+              "id": "mix-2/text1:words0",
+              "kind": "text",
+              "size": 13,
+              "text": "blue",
+              "color": 2,
+              "width": 25.27,
+              "weight": 400
+            },
+            {
+              "x": 10,
+              "y": 173,
+              "id": "mix-2/text2:words0",
+              "kind": "text",
+              "size": 13,
+              "text": "yellow",
+              "color": 2,
+              "width": 37.81,
+              "weight": 400
+            },
+            {
+              "x": 96.63,
+              "y": 141,
+              "id": "mix-2/g0/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "1",
+              "color": 3,
+              "width": 6.75,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 94.91,
+              "y": 173,
+              "id": "mix-2/g0/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "2",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-2/g0/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M80 151L120 151",
+              "strokeWidth": 1
+            },
+            {
+              "x": 142.91,
+              "y": 141,
+              "id": "mix-2/g1/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "2",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 142.91,
+              "y": 173,
+              "id": "mix-2/g1/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "4",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-2/g1/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M128 151L168 151",
+              "strokeWidth": 1
+            },
+            {
+              "x": 190.91,
+              "y": 141,
+              "id": "mix-2/g2/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "4",
+              "color": 3,
+              "width": 10.18,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "x": 190.89,
+              "y": 173,
+              "id": "mix-2/g2/text1:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "8",
+              "color": 3,
+              "width": 10.22,
+              "anchor": "middle",
+              "weight": 600
+            },
+            {
+              "id": "mix-2/g2/path0:path",
+              "fill": 15,
+              "kind": "path",
+              "stroke": 4,
+              "outline": "M176 151L216 151",
+              "strokeWidth": 1
+            },
+            {
+              "x": 250,
+              "y": 120,
+              "id": "paint-1/:box",
+              "fill": 1,
+              "kind": "box",
+              "round": 12,
+              "width": 66,
+              "height": 58
+            },
+            {
+              "x": 127,
+              "y": 22,
+              "id": "row-0/:box",
+              "kind": "box",
+              "round": 9,
+              "width": 42,
+              "height": 66,
+              "stroke": 9,
+              "strokeWidth": 3
+            },
+            {
+              "x": 175,
+              "y": 118,
+              "id": "row-1/:box",
+              "kind": "box",
+              "round": 9,
+              "width": 42,
+              "height": 66,
+              "stroke": 9,
+              "strokeWidth": 3
+            },
+            {
+              "x": 250,
+              "y": 24,
+              "id": "paint-0/:box",
+              "fill": 0,
+              "kind": "box",
+              "round": 12,
+              "width": 66,
+              "height": 58
+            },
+            {
+              "x": 250,
+              "y": 120,
+              "id": "paint-1/:box",
+              "fill": 16,
+              "kind": "box",
+              "round": 12,
+              "width": 66,
+              "height": 58
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 9,
+              "outline": "M93.45 194.45L233.36 189.57C237.78 189.41 241.48 192.87 241.64 197.28L242.27 215.27C242.42 219.69 238.97 223.39 234.55 223.55L94.64 228.43C90.22 228.59 86.52 225.13 86.36 220.72L85.73 202.73C85.58 198.31 89.03 194.61 93.45 194.45Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 107.8,
+              "y": 216.47,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "B: more yellow",
+              "turn": -2,
+              "color": 10,
+              "pivot": { "x": 107.8, "y": 216.47 },
+              "width": 112.85,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 258.07,
+              "y": 113,
+              "id": "~25",
+              "kind": "text",
+              "size": 18,
+              "text": "8",
+              "color": 3,
+              "width": 11.86,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 84,
+              "y": 180,
+              "id": "chip-9/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 4,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 107,
+              "y": 208,
+              "id": "chip-9/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "9",
+              "color": 3,
+              "width": 10,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 160,
+              "y": 180,
+              "id": "chip-10/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 4,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 179.09,
+              "y": 208,
+              "id": "chip-10/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "10",
+              "color": 3,
+              "width": 17.82,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 236,
+              "y": 180,
+              "id": "chip-12/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 4,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 255.36,
+              "y": 208,
+              "id": "chip-12/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "12",
+              "color": 3,
+              "width": 17.28,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 106.13,
+              "y": 113,
+              "id": "~26",
+              "kind": "text",
+              "size": 18,
+              "text": "4",
+              "color": 3,
+              "width": 11.74,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 106.41,
+              "y": 151,
+              "id": "~27",
+              "kind": "text",
+              "size": 18,
+              "text": "6",
+              "color": 3,
+              "width": 11.18,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 182.41,
+              "y": 113,
+              "id": "~28",
+              "kind": "text",
+              "size": 18,
+              "text": "6",
+              "color": 3,
+              "width": 11.18,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 182.37,
+              "y": 151,
+              "id": "~29",
+              "kind": "text",
+              "size": 18,
+              "text": "9",
+              "color": 3,
+              "width": 11.26,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 232,
+              "y": 90,
+              "id": "~16",
+              "fill": 14,
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 9,
+              "strokeWidth": 2
+            },
+            {
+              "x": 258.72,
+              "y": 113,
+              "id": "~30",
+              "kind": "text",
+              "size": 18,
+              "text": "?",
+              "color": 3,
+              "width": 10.56,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 232,
+              "y": 128,
+              "id": "~18",
+              "kind": "box",
+              "round": 6,
+              "width": 64,
+              "height": 34,
+              "stroke": 4,
+              "strokeWidth": 1
+            },
+            {
+              "x": 254.02,
+              "y": 151,
+              "id": "~31",
+              "kind": "text",
+              "size": 18,
+              "text": "15",
+              "color": 3,
+              "width": 19.96,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 84,
+              "y": 180,
+              "id": "chip-8/rect0:box",
+              "fill": 8,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 4,
+              "strokeWidth": 1.5
+            },
+            {
+              "x": 106.73,
+              "y": 208,
+              "id": "chip-8/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "8",
+              "color": 3,
+              "width": 10.54,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 12,
+              "outline": "M102.44 194.14L224.37 189.88C228.79 189.73 232.49 193.18 232.64 197.6L233.27 215.59C233.43 220 229.97 223.71 225.56 223.86L103.63 228.12C99.21 228.27 95.51 224.82 95.36 220.4L94.73 202.41C94.57 198 98.03 194.29 102.44 194.14Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 116,
+              "y": 216.18,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "A: more blue",
+              "turn": -2,
+              "color": 13,
+              "pivot": { "x": 116, "y": 216.18 },
+              "width": 96.44,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 84,
+              "y": 180,
+              "id": "chip-9/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            },
+            {
+              "x": 232,
+              "y": 42,
+              "id": "paint-2/:box",
+              "fill": 11,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 12,
+              "outline": "M144.43 4.51L230.38 1.51C234.8 1.36 238.5 4.81 238.65 9.23L239.28 27.21C239.44 31.63 235.98 35.33 231.57 35.49L145.62 38.49C141.2 38.64 137.5 35.19 137.35 30.77L136.72 12.79C136.56 8.37 140.02 4.67 144.43 4.51Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 156.41,
+              "y": 26.61,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "too blue",
+              "turn": -2,
+              "color": 13,
+              "pivot": { "x": 156.41, "y": 26.61 },
+              "width": 63.6,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 253.96,
+              "y": 151,
+              "id": "~32",
+              "kind": "text",
+              "size": 18,
+              "text": "10",
+              "color": 3,
+              "width": 20.08,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 160,
+              "y": 180,
+              "id": "chip-10/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            },
+            {
+              "x": 254.27,
+              "y": 151,
+              "id": "~33",
+              "kind": "text",
+              "size": 18,
+              "text": "12",
+              "color": 3,
+              "width": 19.46,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 236,
+              "y": 180,
+              "id": "chip-12/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            },
+            {
+              "x": 84,
+              "y": 180,
+              "id": "chip-8/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 56,
+              "height": 44,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            },
+            {
+              "x": 232,
+              "y": 42,
+              "id": "paint-2/:box",
+              "fill": 16,
+              "kind": "box",
+              "round": 10,
+              "width": 64,
+              "height": 44
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 12,
+              "outline": "M135.44 4.83L239.38 1.2C243.79 1.04 247.5 4.5 247.65 8.91L248.28 26.9C248.43 31.32 244.98 35.02 240.56 35.17L136.62 38.8C132.21 38.96 128.5 35.5 128.35 31.09L127.72 13.1C127.57 8.68 131.02 4.98 135.44 4.83Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 148,
+              "y": 26.9,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "too yellow",
+              "turn": -2,
+              "color": 13,
+              "pivot": { "x": 148, "y": 26.9 },
+              "width": 80.44,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 253.96,
+              "y": 113,
+              "id": "~34",
+              "kind": "text",
+              "size": 18,
+              "text": "10",
+              "color": 3,
+              "width": 20.08,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 254.27,
+              "y": 113,
+              "id": "~35",
+              "kind": "text",
+              "size": 18,
+              "text": "12",
+              "color": 3,
+              "width": 19.46,
+              "anchor": "middle",
+              "weight": 700
+            },
+            {
+              "x": 2,
+              "y": 4,
+              "id": "mix-1/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 325,
+              "height": 88,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            },
+            {
+              "id": "ends/rect0:path",
+              "fill": 8,
+              "kind": "path",
+              "detail": true,
+              "stroke": 9,
+              "outline": "M102.44 194.14L224.37 189.88C228.79 189.73 232.49 193.18 232.64 197.6L233.27 215.59C233.43 220 229.97 223.71 225.56 223.86L103.63 228.12C99.21 228.27 95.51 224.82 95.36 220.4L94.73 202.41C94.57 198 98.03 194.29 102.44 194.14Z",
+              "strokeWidth": 3
+            },
+            {
+              "x": 116,
+              "y": 216.18,
+              "id": "ends/text0:words0",
+              "kind": "text",
+              "size": 16,
+              "text": "A: more blue",
+              "turn": -2,
+              "color": 10,
+              "pivot": { "x": 116, "y": 216.18 },
+              "width": 96.44,
+              "anchor": "middle",
+              "detail": true,
+              "weight": 700
+            },
+            {
+              "x": 2,
+              "y": 100,
+              "id": "mix-2/rect0:box",
+              "fill": 14,
+              "kind": "box",
+              "round": 12,
+              "width": 325,
+              "height": 88,
+              "stroke": 9,
+              "strokeWidth": 2.5
+            }
+          ],
+          "pictures": [
+            { "spots": [], "shapes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+            { "spots": [], "shapes": [0, 12, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+            { "spots": [], "shapes": [0, 12, 3, 4, 13, 14, 5, 6, 7, 8, 9, 10, 11] },
+            {
+              "spots": [],
+              "shapes": [0, 1, 2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+            },
+            {
+              "spots": [],
+              "shapes": [0, 12, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+            },
+            {
+              "spots": [],
+              "shapes": [0, 12, 3, 4, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]
+            },
+            {
+              "spots": [],
+              "shapes": [0, 1, 2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29]
+            },
+            {
+              "spots": [],
+              "shapes": [0, 30, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29]
+            },
+            {
+              "spots": [],
+              "shapes": [0, 30, 3, 4, 31, 32, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 28, 29]
+            },
+            {
+              "spots": [],
+              "shapes": [
+                33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
+              ]
+            },
+            {
+              "spots": [],
+              "shapes": [
+                33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 54, 50, 51, 52, 53
+              ]
+            },
+            {
+              "spots": [],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 57, 46, 47, 48, 54, 50, 51, 52, 53,
+                58, 59
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+                81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 96, 97
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 49, 50, 51, 52, 53,
+                99, 100, 101, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 110, 111, 112, 50, 51,
+                52, 53, 113, 114, 101, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 115, 116
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 54, 50, 51, 52, 53,
+                117, 100, 101, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 118, 46, 98, 48, 54, 50, 51, 52, 53,
+                117, 100, 101, 102, 103, 104, 119, 120
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 121, 50, 51, 52, 53,
+                99, 100, 122, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 118, 46, 98, 48, 121, 50, 51, 52,
+                53, 99, 100, 122, 102, 103, 104, 119, 120
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 45, 46, 98, 48, 123, 50, 51, 52, 53,
+                99, 100, 101, 102, 124, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-9", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 37, 38, 39, 56, 41, 42, 43, 44, 57, 46, 98, 48, 123, 50, 51, 52, 53,
+                99, 100, 101, 102, 124, 104, 58, 59
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 98, 111, 112, 50, 51,
+                52, 53, 125, 114, 101, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 126, 109, 98, 111, 112, 50, 51,
+                52, 53, 125, 114, 101, 102, 103, 104, 127, 128
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 129, 111, 112, 50, 51,
+                52, 53, 113, 114, 122, 102, 103, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 57, 109, 129, 111, 112, 50, 51,
+                52, 53, 113, 114, 122, 102, 103, 104, 58, 59
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 45, 109, 130, 111, 112, 50, 51,
+                52, 53, 113, 114, 101, 102, 124, 104
+              ]
+            },
+            {
+              "spots": [
+                { "x": 84, "y": 180, "id": "chip-8", "round": 0, "width": 56, "height": 44 },
+                { "x": 160, "y": 180, "id": "chip-10", "round": 0, "width": 56, "height": 44 },
+                { "x": 236, "y": 180, "id": "chip-12", "round": 0, "width": 56, "height": 44 }
+              ],
+              "shapes": [
+                33, 34, 55, 36, 105, 38, 106, 56, 41, 107, 43, 108, 118, 109, 130, 111, 112, 50, 51,
+                52, 53, 113, 114, 101, 102, 124, 104, 119, 120
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                131, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80,
+                81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                131, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                131, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 76, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 132, 133
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 134, 77, 78, 79, 80,
+                81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 75, 134, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 91
+              ]
+            },
+            {
+              "spots": [
+                { "x": 2, "y": 4, "id": "mix-1", "round": 0, "width": 325, "height": 88 },
+                { "x": 2, "y": 100, "id": "mix-2", "round": 0, "width": 325, "height": 88 }
+              ],
+              "shapes": [
+                60, 61, 62, 63, 64, 65, 66, 67, 68, 92, 69, 70, 71, 72, 73, 74, 94, 134, 77, 78, 79,
+                80, 81, 82, 83, 84, 85, 86, 87, 93, 88, 89, 90, 95, 115, 116
+              ]
+            }
+          ]
+        },
+        "parts": {
+          "looks": [],
+          "parts": {
+            "add": [30, 22, 286, 172],
+            "start": [30, 22, 286, 172],
+            "table": [4, 40, 296, 122],
+            "double": [30, 22, 286, 172],
+            "compare": [30, 22, 286, 172]
+          }
+        },
+        "program": "const MURAL = \"fill-emerald-500\";\nconst colorOf = (b, y) => {\n  const share = b / (b + y);\n  return share > 0.415 ? \"fill-cyan-700\" : share < 0.385 ? \"fill-lime-400\" : MURAL;\n};\nconst wordOf = (b, y) => {\n  const share = b / (b + y);\n  return share > 0.415 ? \"too blue\" : share < 0.385 ? \"too yellow\" : \"matches\";\n};\nconst COLS = [112, 188, 264];\nconst TABLES = {\n  table: { cols: [[2, 3], [4, 6], [6, 9]], hole: 1, chips: [] },\n  fill: { cols: [[2, 3], [4, 6], [8, 12]], hole: 1, chips: [9, 10, 12] },\n  find: { cols: [[4, 6], [6, 9], [10, 15]], hole: 0, chips: [8, 10, 12] },\n};\nconst Scoop = ({ x, y, color, empty }) =>\n  empty ? (\n    <circle className=\"fill-none stroke-muted-foreground\" cx={x} cy={y} r={13} strokeWidth={2} strokeDasharray=\"4 4\" />\n  ) : (\n    <circle className={`${color} stroke-foreground/30`} cx={x} cy={y} r={13} strokeWidth={1.5} />\n  );\n\ntool({\n  start: { mode: \"mix\", b: 2, y: 3, pick: 0, step: 0 },\n  cases: [\n    { mode: \"mix\", b: 2, y: 3, pick: 0, step: 0 },\n    { mode: \"mix\", b: 4, y: 6, pick: 0, step: 0 },\n    { mode: \"mix\", b: 4, y: 5, pick: 0, step: 0 },\n    { mode: \"table\", pick: 0, step: 0 },\n    { mode: \"compare\", pick: 0, step: 0 },\n  ],\n  tries: [\n    { mode: \"fill\", pick: 0, step: 0 },\n    { mode: \"find\", pick: 0, step: 0 },\n    { mode: \"choose\", pick: 0, step: 0 },\n  ],\n  moves: (s) => {\n    if (s.mode === \"fill\" || s.mode === \"find\")\n      return TABLES[s.mode].chips.map((n) => ({\n        id: `chip-${n}`,\n        says: `${n} scoops`,\n        to: { ...s, pick: n, step: 0 },\n      }));\n    if (s.mode === \"choose\")\n      return [1, 2].map((n) => ({\n        id: `mix-${n}`,\n        says: `Mix ${n === 1 ? \"A\" : \"B\"} is more blue`,\n        to: { ...s, pick: n, step: 0 },\n      }));\n    return [];\n  },\n  act: {\n    label: \"Mix the paint\",\n    film: () => [\n      { ms: 600, step: 1, sound: \"pop\" },\n      { ms: 900, step: 2, sound: \"click\" },\n    ],\n  },\n  result: (s) => {\n    if (s.step < 2) return { ends: \"?\" };\n    if (s.mode === \"mix\") return { ends: wordOf(s.b, s.y) };\n    if (s.mode === \"compare\") return { ends: \"B is more yellow\" };\n    if (s.mode === \"choose\") return { ends: s.pick === 1 ? \"right\" : s.pick ? \"not it\" : \"A is more blue\" };\n    if (s.mode === \"table\") return { ends: \"matches\", missing: 9 };\n    const t = TABLES[s.mode];\n    const [b, y] = t.cols[2];\n    return { ends: s.pick ? wordOf(t.hole ? b : s.pick, t.hole ? s.pick : y) : \"?\" };\n  },\n  says: (s) => {\n    if (s.mode === \"mix\")\n      return `${s.b} blue scoops and ${s.y} yellow scoops${s.step === 2 ? `: the paint ${wordOf(s.b, s.y)}` : \"\"}.`;\n    if (s.mode === \"compare\" || s.mode === \"choose\")\n      return `Tables for Mix A, 2 to 3, and Mix B, 1 to 2.${s.step === 2 ? \" At 4 blue, A has 6 yellow and B has 8.\" : \"\"}`;\n    const t = TABLES[s.mode];\n    return `Table of blue and yellow scoops: ${t.cols\n      .map(([b, y], i) => (i === 2 ? (t.hole ? `${b} and ${s.pick || \"unknown\"}` : `${s.pick || \"unknown\"} and ${y}`) : `${b} and ${y}`))\n      .join(\", \")}.`;\n  },\n  draw: (s) => {\n    const done = s.step === 2;\n    if (s.mode === \"mix\") {\n      const groups = s.b / 2;\n      const xs = groups === 1 ? [90] : [8, 172];\n      return (\n        <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n          <rect className={MURAL} x={16} y={22} width={140} height={60} rx={14} id=\"mural\" />\n          <rect\n            className={s.step > 0 ? colorOf(s.b, s.y) : \"fill-muted-foreground/15\"}\n            x={173}\n            y={22}\n            width={140}\n            height={60}\n            rx={14}\n            id=\"new\"\n          />\n          {s.step === 0 && (\n            <text className=\"fill-muted-foreground text-xl font-bold\" x={243} y={59} textAnchor=\"middle\">?</text>\n          )}\n          <text className=\"fill-muted-foreground text-[13px]\" x={86} y={15} textAnchor=\"middle\">mural</text>\n          <text className=\"fill-foreground text-[13px] font-semibold\" x={243} y={15} textAnchor=\"middle\">new mix</text>\n          {done && (\n            <StampAt id=\"ends\" tone={wordOf(s.b, s.y) === \"matches\" ? \"accent\" : \"highlight\"} x={164} y={101}>\n              {wordOf(s.b, s.y)}\n            </StampAt>\n          )}\n          {xs.map((x, g) => (\n            <g id={`group-${g}`} key={g}>\n              <rect className=\"fill-none stroke-border\" x={x} y={118} width={149} height={84} rx={14} strokeWidth={2} />\n              {[0, 1].map((i) => (\n                <Scoop key={i} x={x + 57 + i * 36} y={140} color=\"fill-blue-600\" />\n              ))}\n              {[0, 1, 2].map((i) => (\n                <Scoop key={i} x={x + 39 + i * 36} y={178} color=\"fill-yellow-300\" empty={g * 3 + i >= s.y} />\n              ))}\n            </g>\n          ))}\n          <text className=\"fill-foreground text-sm font-semibold\" x={164} y={222} textAnchor=\"middle\">\n            {s.b} blue, {s.y} yellow\n          </text>\n        </svg>\n      );\n    }\n    if (s.mode === \"compare\" || s.mode === \"choose\") {\n      const mixes = [\n        { name: \"Mix A\", cols: [[2, 3], [4, 6], [6, 9]], match: 1, top: 4 },\n        { name: \"Mix B\", cols: [[1, 2], [2, 4], [4, 8]], match: 2, top: 100 },\n      ];\n      return (\n        <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n          {mixes.map((m, k) => {\n            const on = s.pick === k + 1;\n            return (\n              <g id={`mix-${k + 1}`} key={k}>\n                <rect\n                  className={on ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"}\n                  x={2}\n                  y={m.top}\n                  width={325}\n                  height={88}\n                  rx={12}\n                  strokeWidth={on ? 2.5 : 1}\n                />\n                <text className=\"fill-foreground text-sm font-bold\" x={10} y={m.top + 18}>{m.name}</text>\n                <circle className=\"fill-blue-600\" cx={60} cy={m.top + 35} r={8} />\n                <circle className=\"fill-yellow-300 stroke-foreground/30\" cx={60} cy={m.top + 68} r={8} />\n                <text className=\"fill-muted-foreground text-[13px]\" x={10} y={m.top + 40}>blue</text>\n                <text className=\"fill-muted-foreground text-[13px]\" x={10} y={m.top + 73}>yellow</text>\n                {m.cols.map(([b, y], i) => {\n                  const x = 100 + i * 48;\n                  return (\n                    <g key={i}>\n                      {s.step > 0 && i === m.match && (\n                        <rect className=\"fill-none stroke-viz-accent\" id={`row-${k}`} x={x - 21} y={m.top + 18} width={42} height={66} rx={9} strokeWidth={3} />\n                      )}\n                      <text className=\"fill-foreground text-base font-semibold\" x={x} y={m.top + 41} textAnchor=\"middle\">{b}</text>\n                      <text className=\"fill-foreground text-base font-semibold\" x={x} y={m.top + 73} textAnchor=\"middle\">{y}</text>\n                      <path className=\"stroke-border\" d={`M${x - 20} ${m.top + 51} h40`} strokeWidth={1} />\n                    </g>\n                  );\n                })}\n                <rect\n                  className={done ? colorOf(m.cols[0][0], m.cols[0][1]) : \"fill-muted-foreground/15\"}\n                  id={`paint-${k}`}\n                  x={250}\n                  y={m.top + 20}\n                  width={66}\n                  height={58}\n                  rx={12}\n                />\n              </g>\n            );\n          })}\n          {done && (\n            <StampAt id=\"ends\" tone={s.mode === \"choose\" && s.pick !== 1 ? \"highlight\" : \"accent\"} x={164} y={209}>\n              {s.mode === \"compare\" ? \"B: more yellow\" : \"A: more blue\"}\n            </StampAt>\n          )}\n        </svg>\n      );\n    }\n    const t = TABLES[s.mode];\n    const asked = s.mode !== \"table\";\n    const value = asked ? s.pick : s.step > 0 ? 9 : 0;\n    return (\n      <svg className=\"block w-full\" viewBox=\"0 0 329 230\">\n        <text className=\"fill-muted-foreground text-[13px]\" x={34} y={34} textAnchor=\"middle\">mural</text>\n        <rect className={MURAL} x={8} y={42} width={52} height={44} rx={10} />\n        {t.cols.map(([b, y], i) => {\n          const hole = i === 2;\n          const nb = hole && !t.hole ? value : b;\n          const ny = hole && t.hole ? value : y;\n          const known = nb > 0 && ny > 0;\n          const show = hole ? done && known : !asked ? done : true;\n          return (\n            <g key={i}>\n              <rect\n                className={show ? colorOf(nb, ny) : \"fill-muted-foreground/15\"}\n                id={`paint-${i}`}\n                x={COLS[i] - 32}\n                y={42}\n                width={64}\n                height={44}\n                rx={10}\n              />\n              {[nb, ny].map((n, r) => (\n                <g key={r}>\n                  <rect\n                    className={hole && r === t.hole ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-none stroke-border\"}\n                    x={COLS[i] - 32}\n                    y={90 + r * 38}\n                    width={64}\n                    height={34}\n                    rx={6}\n                    strokeWidth={hole && r === t.hole ? 2 : 1}\n                  />\n                  <text className=\"fill-foreground text-lg font-bold\" x={COLS[i]} y={113 + r * 38} textAnchor=\"middle\">\n                    {n || \"?\"}\n                  </text>\n                </g>\n              ))}\n            </g>\n          );\n        })}\n        <text className=\"fill-muted-foreground text-[13px]\" x={10} y={112}>blue</text>\n        <text className=\"fill-muted-foreground text-[13px]\" x={10} y={150}>yellow</text>\n        <circle className=\"fill-blue-600\" cx={64} cy={107} r={8} />\n        <circle className=\"fill-yellow-300 stroke-foreground/30\" cx={64} cy={145} r={8} />\n        {t.chips.map((n, i) => (\n          <g id={`chip-${n}`} key={n}>\n            <rect\n              className={s.pick === n ? \"fill-viz-accent-soft stroke-viz-accent\" : \"fill-background stroke-border\"}\n              x={COLS[i] - 28}\n              y={180}\n              width={56}\n              height={44}\n              rx={12}\n              strokeWidth={s.pick === n ? 2.5 : 1.5}\n            />\n            <text className=\"fill-foreground text-base font-bold\" x={COLS[i]} y={208} textAnchor=\"middle\">{n}</text>\n          </g>\n        ))}\n        {done && value > 0 && (\n          <StampAt\n            id=\"ends\"\n            tone={wordOf(t.hole ? t.cols[2][0] : value, t.hole ? value : t.cols[2][1]) === \"matches\" ? \"accent\" : \"highlight\"}\n            x={188}\n            y={20}\n          >\n            {wordOf(t.hole ? t.cols[2][0] : value, t.hole ? value : t.cols[2][1])}\n          </StampAt>\n        )}\n      </svg>\n    );\n  },\n});",
+        "words": {
+          "map": {
+            "what": "Different amounts that make the same mix.",
+            "names": [
+              {
+                "case": "start",
+                "line": "2 blue to 3 yellow, in that order",
+                "word": "The mural's green",
+                "realName": "ratio"
+              },
+              {
+                "case": "double",
+                "line": "both amounts multiplied by 2",
+                "word": "Same green",
+                "realName": "equivalent ratios"
+              },
+              {
+                "case": "add",
+                "line": "2 scoops added to each amount",
+                "word": "Too blue",
+                "realName": ""
+              },
+              {
+                "case": "table",
+                "line": "3 groups: 6 blue goes with 9 yellow",
+                "word": "All three match",
+                "realName": ""
+              },
+              {
+                "case": "compare",
+                "line": "at 4 blue, 8 yellow beats 6",
+                "word": "More yellow",
+                "realName": ""
+              }
+            ]
+          },
+          "uses": {
+            "rows": [
+              { "does": "A double batch tastes the same", "icon": "cookie", "name": "Cookies" },
+              { "does": "A new batch matches the wall", "icon": "paint bucket", "name": "Paint" },
+              {
+                "does": "A big bowl tastes like a small one",
+                "icon": "popcorn",
+                "name": "Snack mix"
+              }
+            ],
+            "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:",
+            "title": "More of it, still the same"
+          },
+          "cases": [
+            {
+              "id": "start",
+              "name": "the mural's green",
+              "text": "Each circle is one scoop, all the same size. Watch the box named new mix.",
+              "after": "2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+              "press": "Mix the paint",
+              "state": { "b": 2, "y": 3, "mode": "mix", "pick": 0, "step": 0 },
+              "title": "Friends mix a green for their mural"
+            },
+            {
+              "id": "double",
+              "name": "same green",
+              "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.",
+              "after": "Each group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+              "press": "Mix the paint",
+              "state": { "b": 4, "y": 6, "mode": "mix", "pick": 0, "step": 0 },
+              "title": "What if they need more paint?"
+            },
+            {
+              "id": "add",
+              "name": "too blue",
+              "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.",
+              "after": "The second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+              "press": "Mix the paint",
+              "state": { "b": 4, "y": 5, "mode": "mix", "pick": 0, "step": 0 },
+              "title": "Why not just add 2 of each?"
+            },
+            {
+              "id": "table",
+              "name": "all three match",
+              "text": "Each column is one batch: blue on top, yellow under it. Watch the box with the question mark.",
+              "after": "6 blue is 3 groups of 2, so it needs 9 yellow. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+              "press": "Mix the paint",
+              "state": { "mode": "table", "pick": 0, "step": 0 },
+              "title": "How much yellow goes with 6 blue?"
+            },
+            {
+              "id": "compare",
+              "name": "more yellow",
+              "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.",
+              "after": "B starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+              "press": "Mix the paint",
+              "state": { "mode": "compare", "pick": 0, "step": 0 },
+              "title": "Which mix is more yellow?"
+            }
+          ],
+          "first": [],
+          "ideas": [
+            {
+              "icon": "paint bucket",
+              "text": "Make more paint, dough or juice, and it still comes out the same.",
+              "about": "Why a bigger batch can come out the wrong color, and where that matters.",
+              "label": "Keeping a mix the same"
+            },
+            {
+              "icon": "paint palette",
+              "text": "In a table, compare two mixes where the blue amount is the same.",
+              "about": "What keeps the color, what changes it, and how a table shows it.",
+              "label": "Same mix or not"
+            },
+            {
+              "icon": "paintbrush",
+              "text": "Missing amount? Find how many groups, then multiply both amounts.",
+              "about": "You find missing amounts, then tell two mixes apart.",
+              "label": "Fill in the table"
+            }
+          ],
+          "title": "Equivalent ratios: paint that matches",
+          "opening": {
+            "text": "One glass of lemonade tastes right, so you make a jug with more of everything. Friends painting a mural have the same puzzle. How can they make more green that matches?",
+            "picture": [
+              { "icon": "water glass", "label": "one glass" },
+              { "icon": "water jug", "label": "whole jug" }
+            ]
+          },
+          "practice": [
+            {
+              "ask": "Tap the yellow amount that matches the mural, then mix",
+              "text": "Now it's your turn. The friends have 8 blue scoops for a bigger batch.",
+              "other": {
+                "line": "The yellow box is still empty. Tap one of the three numbers, then mix.",
+                "word": "No amount yet"
+              },
+              "start": { "mode": "fill", "pick": 0, "step": 0 },
+              "works": {
+                "line": "8 blue is 4 groups of 2, so it takes 4 groups of 3 yellow. That's 12.",
+                "when": { "pick": 12 },
+                "word": "Same green"
+              },
+              "misses": [
+                {
+                  "line": "9 yellow is only 3 groups of 3, but 8 blue is 4 groups of 2. Pick more yellow.",
+                  "when": { "pick": 9 },
+                  "word": "Short on yellow"
+                },
+                {
+                  "line": "Going from 4:6 to 8:10 adds 4 to each, and that changes the mix. Double the 6 instead, so pick more yellow.",
+                  "when": { "pick": 10 },
+                  "word": "Short on yellow"
+                }
+              ]
+            },
+            {
+              "ask": "Tap the blue amount that matches the mural, then mix",
+              "text": "This time the yellow is known: 15 scoops. The blue is missing.",
+              "other": {
+                "line": "The blue box is still empty. Tap one of the three numbers, then mix.",
+                "word": "No amount yet"
+              },
+              "start": { "mode": "find", "pick": 0, "step": 0 },
+              "works": {
+                "line": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+                "when": { "pick": 10 },
+                "word": "Same green"
+              },
+              "misses": [
+                {
+                  "line": "8 blue is only 4 groups of 2, but 15 yellow is 5 groups of 3. Pick more blue.",
+                  "when": { "pick": 8 },
+                  "word": "Short on blue"
+                },
+                {
+                  "line": "Going from 6:9 to 12:15 adds 6 to each, and that changes the mix. 15 yellow is 5 groups of 3, so pick less blue.",
+                  "when": { "pick": 12 },
+                  "word": "Too much blue"
+                }
+              ]
+            },
+            {
+              "ask": "Tap the mix that is more blue, then check it",
+              "text": "The friends want the bluer paint for the sky.",
+              "other": {
+                "line": "Find 4 blue in both tables and compare the yellow. Then tap Mix A or Mix B.",
+                "word": "No mix picked"
+              },
+              "start": { "mode": "choose", "pick": 0, "step": 0 },
+              "works": {
+                "line": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+                "when": { "pick": 1 },
+                "word": "Mix A is bluer"
+              },
+              "misses": [
+                {
+                  "line": "At 4 blue, B has 8 yellow and A has only 6. Pick the mix with less yellow for the same blue.",
+                  "when": { "pick": 2 },
+                  "word": "Mix B is yellower"
+                }
+              ]
+            }
+          ],
+          "question": {
+            "put": [
+              {
+                "at": 1,
+                "ask": "Nuts come first. How does this batch compare?",
+                "why": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4.",
+                "shows": { "icon": "popcorn", "text": "2 cups of nuts, 4 cups of popcorn" }
+              },
+              {
+                "at": 0,
+                "ask": "Nuts come first. How does this one compare?",
+                "why": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9.",
+                "shows": { "icon": "popcorn", "text": "3 cups of nuts, 9 cups of popcorn" }
+              },
+              {
+                "at": 2,
+                "ask": "Nuts come first. And how about this batch?",
+                "why": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8.",
+                "shows": { "icon": "popcorn", "text": "2 cups of nuts, 8 cups of popcorn" }
+              }
+            ],
+            "text": "The first batch of snack mix had 1 cup of nuts and 3 cups of popcorn.",
+            "places": [
+              { "case": "double", "text": "Same mix" },
+              { "case": "add", "text": "Too much of the first" },
+              { "case": "compare", "text": "More of the second" }
+            ],
+            "explanation": "A mix stays the same only when both amounts are multiplied by the same number."
+          }
+        },
+        "model": "anthropic/claude-sonnet-5.6",
+        "promptVersion": "44e8a708dc5c",
+        "icons": {
+          "cookie": {
+            "name": "cookie",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cookie-96-kZY9yX2IBtT3t3CP2NxeGwOPXiIUJC.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/cookie-256-FSm1I7VURXww6BsDRtjRAQufK0hSeB.webp"
+          },
+          "popcorn": {
+            "name": "popcorn",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/popcorn-96-SARl7L4ayX3UE8ZGH2ppVyS4Y9s2Ew.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/popcorn-256-NCMvO0ddCGmJIOZxONlYTwEo1eEhYN.webp"
+          },
+          "water jug": {
+            "name": "water jug",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-jug-96-rAaMs53a0OICdQkxmOWVTkyb3ZQERd.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-jug-256-kxYrerNuLSjQIuEZmizIDV2jUZzxCl.webp"
+          },
+          "paintbrush": {
+            "name": "paintbrush",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-96-66F72G55wYSjOh71SId3iTCSL94KBh.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paintbrush-256-0g9Se13rVXYYveqTnra76LT9jm7xOj.webp"
+          },
+          "water glass": {
+            "name": "water glass",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-glass-96-YVtgikTaaDnn81MAgX5PudNYcDSAau.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/water-glass-256-tIs48ejPs5Y6fhfVUyEXIqMbO1qC8H.webp"
+          },
+          "paint bucket": {
+            "name": "paint bucket",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-96-V7zdGtJ9cfjset3ojMHnbFFYw7a2Rd.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-bucket-256-vGGXumPg8irsyXSY7YCNxKvuH0pvrT.webp"
+          },
+          "paint palette": {
+            "name": "paint palette",
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-96-sPIqgOxuZBP52sFi6Ln01Ah3FTYm7k.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/paint-palette-256-FbgydV6F3LjTeYO9pKm1Gyj75psZrt.webp"
+          }
+        }
+      },
+      "minutes": 5,
+      "proofs": [
+        {
+          "asks": "Make tables of equivalent ratios relating quantities with whole number measurements, find missing values in the tables",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6.1-sol"
+        },
+        {
+          "asks": "Use tables to compare ratios",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "openai/gpt-6.1-sol"
+        }
+      ],
+      "skills": [0, 1],
+      "status": "ready",
+      "summary": {
+        "what": "Different amounts that make the same mix.",
+        "ideas": [
+          {
+            "text": "Make more paint, dough or juice, and it still comes out the same.",
+            "about": "Why a bigger batch can come out the wrong color, and where that matters.",
+            "label": "Keeping a mix the same",
+            "iconId": "paint bucket"
+          },
+          {
+            "text": "In a table, compare two mixes where the blue amount is the same.",
+            "about": "What keeps the color, what changes it, and how a table shows it.",
+            "cases": [
+              {
+                "line": "2 blue to 3 yellow, in that order",
+                "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                "word": "The mural's green",
+                "place": 0,
+                "realName": "ratio"
+              },
+              {
+                "line": "both amounts multiplied by 2",
+                "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                "word": "Same green",
+                "place": 1,
+                "realName": "equivalent ratios"
+              },
+              {
+                "line": "2 scoops added to each amount",
+                "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                "word": "Too blue",
+                "place": 2
+              },
+              {
+                "line": "3 groups: 6 blue goes with 9 yellow",
+                "part": { "x": 4, "y": 19, "width": 315, "height": 146 },
+                "word": "All three match",
+                "place": 3
+              },
+              {
+                "line": "at 4 blue, 8 yellow beats 6",
+                "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                "word": "More yellow",
+                "place": 4
+              }
+            ],
+            "label": "Same mix or not",
+            "iconId": "paint palette"
+          },
+          {
+            "text": "Missing amount? Find how many groups, then multiply both amounts.",
+            "about": "You find missing amounts, then tell two mixes apart.",
+            "label": "Fill in the table",
+            "iconId": "paintbrush"
+          }
+        ],
+        "shape": "hub"
+      },
+      "steps": [
+        {
+          "content": {
+            "text": "One glass of lemonade tastes right, so you make a jug with more of everything. Friends painting a mural have the same puzzle. How can they make more green that matches?",
+            "drawn": {
+              "kind": "pictures",
+              "pictures": [
+                { "icon": "water glass", "label": "one glass" },
+                { "icon": "water jug", "label": "whole jug" }
+              ]
+            },
+            "variant": "text"
+          },
+          "contractVersion": 1,
+          "kind": "hook",
+          "marks": null
+        },
+        {
+          "content": {
+            "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:\n- **Cookies**: A double batch tastes the same\n- **Paint**: A new batch matches the wall\n- **Snack mix**: A big bowl tastes like a small one",
+            "drawn": {
+              "kind": "uses",
+              "rows": [
+                { "does": "A double batch tastes the same", "icon": "cookie", "name": "Cookies" },
+                { "does": "A new batch matches the wall", "icon": "paint bucket", "name": "Paint" },
+                {
+                  "does": "A big bowl tastes like a small one",
+                  "icon": "popcorn",
+                  "name": "Snack mix"
+                }
+              ],
+              "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:"
+            },
+            "title": "More of it, still the same"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 0,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Each circle is one scoop, all the same size. Watch the box named new mix.\n\n2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+            "drawn": {
+              "kind": "watch",
+              "text": "Each circle is one scoop, all the same size. Watch the box named new mix.",
+              "word": "the mural's green",
+              "after": "2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+              "marks": [],
+              "place": 0,
+              "press": "Mix the paint",
+              "start": 0,
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+              "afterMarks": []
+            },
+            "title": "Friends mix a green for their mural"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.\n\nEach group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+            "drawn": {
+              "kind": "watch",
+              "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.",
+              "word": "same green",
+              "after": "Each group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+              "marks": [],
+              "place": 1,
+              "press": "Mix the paint",
+              "start": 1,
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+              "afterMarks": []
+            },
+            "title": "What if they need more paint?"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.\n\nThe second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+            "drawn": {
+              "kind": "watch",
+              "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.",
+              "word": "too blue",
+              "after": "The second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+              "marks": [],
+              "place": 2,
+              "press": "Mix the paint",
+              "start": 2,
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+              "afterMarks": []
+            },
+            "title": "Why not just add 2 of each?"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Each column is one batch: blue on top, yellow under it. Watch the box with the question mark.\n\n6 blue is 3 groups of 2, so it needs 9 yellow. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+            "drawn": {
+              "kind": "watch",
+              "text": "Each column is one batch: blue on top, yellow under it. Watch the box with the question mark.",
+              "word": "all three match",
+              "after": "6 blue is 3 groups of 2, so it needs 9 yellow. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+              "marks": [],
+              "place": 3,
+              "press": "Mix the paint",
+              "start": 3,
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+              "afterMarks": []
+            },
+            "title": "How much yellow goes with 6 blue?"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.\n\nB starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+            "drawn": {
+              "kind": "watch",
+              "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.",
+              "word": "more yellow",
+              "after": "B starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+              "marks": [],
+              "place": 4,
+              "press": "Mix the paint",
+              "start": 4,
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+              "afterMarks": []
+            },
+            "title": "Which mix is more yellow?"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 1,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "8 blue is 4 groups of 2, so it takes 4 groups of 3 yellow. That's 12.",
+            "drawn": {
+              "ask": "Tap the yellow amount that matches the mural, then mix",
+              "kind": "try",
+              "text": "Now it's your turn. The friends have 8 blue scoops for a bigger batch.",
+              "other": {
+                "line": "The yellow box is still empty. Tap one of the three numbers, then mix.",
+                "word": "No amount yet"
+              },
+              "press": "Mix the paint",
+              "start": 5,
+              "works": {
+                "line": "8 blue is 4 groups of 2, so it takes 4 groups of 3 yellow. That's 12.",
+                "word": "Same green",
+                "places": [10]
+              },
+              "misses": [
+                {
+                  "line": "9 yellow is only 3 groups of 3, but 8 blue is 4 groups of 2. Pick more yellow.",
+                  "word": "Short on yellow",
+                  "places": [8]
+                },
+                {
+                  "line": "Going from 4:6 to 8:10 adds 4 to each, and that changes the mix. Double the 6 instead, so pick more yellow.",
+                  "word": "Short on yellow",
+                  "places": [9]
+                }
+              ],
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed"
+            },
+            "title": "Same green"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 2,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+            "drawn": {
+              "ask": "Tap the blue amount that matches the mural, then mix",
+              "kind": "try",
+              "text": "This time the yellow is known: 15 scoops. The blue is missing.",
+              "other": {
+                "line": "The blue box is still empty. Tap one of the three numbers, then mix.",
+                "word": "No amount yet"
+              },
+              "press": "Mix the paint",
+              "start": 6,
+              "works": {
+                "line": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+                "word": "Same green",
+                "places": [12]
+              },
+              "misses": [
+                {
+                  "line": "8 blue is only 4 groups of 2, but 15 yellow is 5 groups of 3. Pick more blue.",
+                  "word": "Short on blue",
+                  "places": [11]
+                },
+                {
+                  "line": "Going from 6:9 to 12:15 adds 6 to each, and that changes the mix. 15 yellow is 5 groups of 3, so pick less blue.",
+                  "word": "Too much blue",
+                  "places": [13]
+                }
+              ],
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed"
+            },
+            "title": "Same green"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 2,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "text": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+            "drawn": {
+              "ask": "Tap the mix that is more blue, then check it",
+              "kind": "try",
+              "text": "The friends want the bluer paint for the sky.",
+              "other": {
+                "line": "Find 4 blue in both tables and compare the yellow. Then tap Mix A or Mix B.",
+                "word": "No mix picked"
+              },
+              "press": "Mix the paint",
+              "start": 7,
+              "works": {
+                "line": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+                "word": "Mix A is bluer",
+                "places": [14]
+              },
+              "misses": [
+                {
+                  "line": "At 4 blue, B has 8 yellow and A has only 6. Pick the mix with less yellow for the same blue.",
+                  "word": "Mix B is yellower",
+                  "places": [15]
+                }
+              ],
+              "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed"
+            },
+            "title": "Mix A is bluer"
+          },
+          "contractVersion": 1,
+          "kind": "explanation",
+          "marks": {
+            "iconId": null,
+            "example": null,
+            "ideaIndex": 2,
+            "underline": null,
+            "iconPending": false
+          }
+        },
+        {
+          "content": {
+            "check": {
+              "kind": "interaction",
+              "explanation": "A mix stays the same only when both amounts are multiplied by the same number."
+            },
+            "fields": {
+              "drawn": {
+                "asks": [
+                  {
+                    "ask": "Nuts come first. How does this batch compare?",
+                    "icon": "popcorn",
+                    "itemId": "situation-1"
+                  },
+                  {
+                    "ask": "Nuts come first. How does this one compare?",
+                    "icon": "popcorn",
+                    "itemId": "situation-2"
+                  },
+                  {
+                    "ask": "Nuts come first. And how about this batch?",
+                    "icon": "popcorn",
+                    "itemId": "situation-3"
+                  }
+                ],
+                "kind": "endings",
+                "drawing": "b30d6f53-c2d0-4a4c-9b27-272870bc40ed",
+                "endings": [
+                  {
+                    "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                    "place": 1,
+                    "groupId": "ending-1"
+                  },
+                  {
+                    "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                    "place": 2,
+                    "groupId": "ending-2"
+                  },
+                  {
+                    "part": { "x": 0, "y": 1, "width": 329, "height": 204 },
+                    "place": 4,
+                    "groupId": "ending-3"
+                  }
+                ]
+              },
+              "items": [
+                {
+                  "id": "situation-1",
+                  "why": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4.",
+                  "text": "2 cups of nuts, 4 cups of popcorn",
+                  "groupId": "ending-2"
+                },
+                {
+                  "id": "situation-2",
+                  "why": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9.",
+                  "text": "3 cups of nuts, 9 cups of popcorn",
+                  "groupId": "ending-1"
+                },
+                {
+                  "id": "situation-3",
+                  "why": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8.",
+                  "text": "2 cups of nuts, 8 cups of popcorn",
+                  "groupId": "ending-3"
+                }
+              ],
+              "groups": [
+                { "id": "ending-1", "rule": "both amounts multiplied by 2", "label": "Same mix" },
+                {
+                  "id": "ending-2",
+                  "rule": "2 scoops added to each amount",
+                  "label": "Too much of the first"
+                },
+                {
+                  "id": "ending-3",
+                  "rule": "at 4 blue, 8 yellow beats 6",
+                  "label": "More of the second"
+                }
+              ]
+            },
+            "prompt": "The first batch of snack mix had 1 cup of nuts and 3 cups of popcorn.",
+            "template": "categorize"
+          },
+          "contractVersion": 1,
+          "kind": "activity",
+          "marks": null
+        }
+      ],
+      "title": "Paint that matches"
+    }
+  ],
+  "plans": [
+    {
+      "atHome": {
+        "ask": "If ten people came, how many of each?",
+        "do": "Set the table for two people and count the forks and spoons. Then count what you’d need for four, and for six."
+      },
+      "check": [
+        {
+          "parts": [1],
+          "question": "One mix has 3 red and 4 white. Which row goes in the same table?",
+          "board": null,
+          "figure": null,
+          "options": [
+            { "text": "6 red, 7 white", "isCorrect": false, "shows": "Adds 3 to both numbers." },
+            {
+              "text": "6 red, 8 white",
+              "isCorrect": true,
+              "shows": "Multiplies both numbers by 2."
+            },
+            {
+              "text": "9 red, 8 white",
+              "isCorrect": false,
+              "shows": "Multiplies each number by a different one."
+            }
+          ]
+        },
+        {
+          "parts": [1],
+          "question": "Look at the table. What number is missing?",
+          "board": null,
+          "figure": {
+            "kind": "table",
+            "headers": ["Cups of rice", "Cups of water"],
+            "rows": [
+              ["2", "5"],
+              ["4", "10"],
+              ["6", "?"]
+            ]
+          },
+          "options": [
+            { "text": "11", "isCorrect": false, "shows": "Counts one more than the row above." },
+            { "text": "12", "isCorrect": false, "shows": "Adds 2, as the rice does." },
+            { "text": "15", "isCorrect": true, "shows": "Sees three times the first row." }
+          ]
+        },
+        {
+          "parts": [2],
+          "question": "The first row of a table is 1 and 4. Which point is on its graph?",
+          "board": null,
+          "figure": null,
+          "options": [
+            { "text": "(3, 12)", "isCorrect": true, "shows": "Multiplies both numbers by 3." },
+            { "text": "(3, 6)", "isCorrect": false, "shows": "Adds 2 to both numbers." },
+            { "text": "(4, 1)", "isCorrect": false, "shows": "Switches the two numbers." }
+          ]
+        },
+        {
+          "parts": [3],
+          "question": "Ana mixes 2 syrup with 6 water. Leo mixes 3 syrup with 8 water. Whose drink is sweeter?",
+          "board": "Ana: 2 syrup, 6 water\nLeo: 3 syrup, 8 water",
+          "figure": null,
+          "options": [
+            { "text": "Ana's", "isCorrect": false, "shows": "Looks only at which has less water." },
+            {
+              "text": "Leo's",
+              "isCorrect": true,
+              "shows": "With 6 syrup each, Ana has 18 water and Leo has 16."
+            },
+            {
+              "text": "The same",
+              "isCorrect": false,
+              "shows": "Thinks one more of each keeps the ratio."
+            }
+          ]
+        },
+        {
+          "parts": [1, 3],
+          "question": "Which mix is not the same green as 2 blue and 3 yellow?",
+          "board": null,
+          "figure": null,
+          "options": [
+            {
+              "text": "8 blue, 12 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 4 times as many."
+            },
+            {
+              "text": "10 blue, 15 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 5 times as many."
+            },
+            {
+              "text": "12 blue, 13 yellow",
+              "isCorrect": true,
+              "shows": "Sees that 10 was added to both instead of multiplying."
+            },
+            {
+              "text": "6 blue, 9 yellow",
+              "isCorrect": false,
+              "shows": "Doesn't see that both are 3 times as many."
+            }
+          ]
+        }
+      ],
+      "codes": ["6.RP.A.3.a"],
+      "findings": [],
+      "fixes": 0,
+      "icons": [],
+      "language": "en",
+      "minutes": 50,
+      "models": ["seed"],
+      "parts": [
+        {
+          "asks": "Make tables of equivalent ratios relating quantities with whole number measurements, find missing values in the tables",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": 1
+        },
+        {
+          "asks": "plot the pairs of values on the coordinate plane",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": null
+        },
+        {
+          "asks": "Use tables to compare ratios",
+          "code": "6.RP.A.3.a",
+          "inClass": true,
+          "lesson": 1
+        }
+      ],
+      "plan": {
+        "title": "Mixes that match",
+        "goal": "Fill in a table of equal ratios and use it to tell whether two mixes are the same color.",
+        "bring": [
+          { "who": "class", "thing": "Chalk" },
+          {
+            "who": "pair",
+            "thing": "4 blue and 6 yellow counters, or paper squares in two colors"
+          },
+          { "who": "pair", "thing": "1 worksheet" },
+          { "who": "student", "thing": "A pencil" }
+        ],
+        "steps": [
+          {
+            "kind": "start",
+            "title": "Which green is this?",
+            "minutes": 5,
+            "do": "Draw the two mixes. Everyone shows A or B at your signal. Write down the count for each, and say nothing about who is right.",
+            "say": "Mix 1 has 2 blue and 3 yellow. Mix 2 has 4 blue and 5 yellow. Same green, or not?",
+            "board": "Mix 1: 2 blue, 3 yellow\nMix 2: 4 blue, 5 yellow\nA: same green\nB: a different green",
+            "watch": "Many choose A: adding 2 to both colors looks fair. It comes back at the end."
+          },
+          {
+            "kind": "activity",
+            "title": "Mix it by hand",
+            "minutes": 17,
+            "do": "Pair students up and hand out the counters. Lead the activity below, one step at a time.",
+            "say": null,
+            "board": "Blue | Yellow\n2 | 3\n__ | __\n__ | __",
+            "watch": "Rows of counters in groups of 2 and 3: they have it. Loose piles: ask for one mix at a time."
+          },
+          {
+            "kind": "discuss",
+            "title": "What the table shows",
+            "minutes": 6,
+            "do": "Put two tables side by side: one that adds the same mix again, and one that adds 1 to each color. Ask the question, then write the rule.",
+            "say": "Both tables grow. Why does only one of them stay the same green?",
+            "board": "Equal ratios: both numbers are multiplied by the same number.",
+            "watch": "Someone says \"another whole mix\" or \"times 2, times 3\": write that word down."
+          },
+          {
+            "kind": "practice",
+            "title": "Paint that matches",
+            "minutes": 14,
+            "do": "Hand out one worksheet for each pair and walk around. Stop at exercise 3 with everyone.",
+            "say": null,
+            "board": null,
+            "watch": "In exercise 3, a 9 where the 10 goes means they added instead of multiplying."
+          },
+          {
+            "kind": "check",
+            "title": "Back to the two greens",
+            "minutes": 8,
+            "do": "Read the 5 questions, one at a time. Everyone shows their answer at your signal. Then vote on the first two mixes again.",
+            "say": "So: the same green, or not? Which table shows it?",
+            "board": "Mix 1 table: 2 and 3, 4 and 6, 6 and 9\nMix 2 has 4 and 5",
+            "watch": "They point at 4 and 6 and say it needs 6 yellow, not 5."
+          }
+        ],
+        "activity": {
+          "title": "Mix it by hand",
+          "groupSize": 2,
+          "groups": "One lays out the counters, the other writes the table. They switch after each new mix.",
+          "prepare": "Count out 4 blue and 6 yellow counters for each pair.",
+          "steps": [
+            "Lay out one mix: 2 blue and 3 yellow. Write it in the first row of the table.",
+            "Guess first: how many of each color make twice as much of the same green? Write the guess beside the table.",
+            "Lay out a second mix of 2 and 3 next to the first. Count both colors and write the second row.",
+            "Without counters, write the row for three mixes. Then borrow counters from another pair and check it.",
+            "Now add just 1 blue and 1 yellow to the first mix. Push the counters into groups of 2 blue and 3 yellow. What is left over?",
+            "Compare tables with the pair beside you. Circle a row you both have."
+          ],
+          "question": "What do you do to a row to get another row with the same green?",
+          "answer": "Multiply both numbers by the same number. Adding the same number to both changes the green.",
+          "trouble": "Counters run out at the third mix. Put two pairs together and let one of them write.",
+          "safety": null
+        },
+        "mistakes": [
+          {
+            "seen": "\"4 blue and 5 yellow is the same, because you add 2 to both.\"",
+            "ask": "Make groups of 2 blue and 3 yellow with it. What is missing?",
+            "noticed": "The second group has only 2 yellow, so the mix is bluer."
+          },
+          {
+            "seen": "Fills in 6 blue with 7 yellow, counting up by ones.",
+            "ask": "How many mixes are in 6 blue? How much yellow does each one need?",
+            "noticed": "Three mixes need 9 yellow."
+          }
+        ],
+        "behind": "Fill in the blue column of the table before class, so only the yellow one is left to find.",
+        "ahead": "A mix has 10 blue and 15 yellow. How much yellow goes with 7 blue? Answer: 10.5, since each blue needs 1.5 yellow.",
+        "rooms": {
+          "projector": [
+            {
+              "step": 1,
+              "change": "Show the two mixes as colored dots instead of drawing them, and leave them up until the end of the class."
+            }
+          ],
+          "tablets": [
+            {
+              "step": 4,
+              "change": "Pairs that finish the worksheet do the lesson \"Paint that matches\" on one tablet."
+            }
+          ]
+        }
+      },
+      "proofs": [
+        {
+          "asks": "Make tables of equivalent ratios relating quantities with whole number measurements, find missing values in the tables",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        },
+        {
+          "asks": "plot the pairs of values on the coordinate plane",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        },
+        {
+          "asks": "Use tables to compare ratios",
+          "code": "6.RP.A.3.a",
+          "isTaught": true,
+          "lessonId": null,
+          "model": "seed"
+        }
+      ],
+      "sources": [],
+      "stage": "youngTeens",
+      "status": "ready",
+      "worksheet": {
+        "title": "Which mixes match?",
+        "exercises": [
+          {
+            "parts": [1],
+            "text": "A green is made with 2 blue and 3 yellow. Fill in the table so every row makes the same green.",
+            "items": [],
+            "figure": {
+              "kind": "table",
+              "headers": ["Blue", "Yellow"],
+              "rows": [
+                ["2", "3"],
+                ["4", ""],
+                ["", "9"],
+                ["10", ""],
+                ["", "30"]
+              ]
+            },
+            "room": "none",
+            "answer": "4 and 6, 6 and 9, 10 and 15, 20 and 30.",
+            "watch": "A 5 beside the 4 means the student added instead of multiplying."
+          },
+          {
+            "parts": [3],
+            "text": "Compare each mix with 1 blue and 2 yellow. Check one answer.",
+            "items": [
+              { "text": "3 blue and 6 yellow", "options": ["the same green", "bluer", "yellower"] },
+              { "text": "4 blue and 6 yellow", "options": ["the same green", "bluer", "yellower"] },
+              { "text": "2 blue and 5 yellow", "options": ["the same green", "bluer", "yellower"] }
+            ],
+            "figure": null,
+            "room": "none",
+            "answer": "a) the same green. b) bluer: 4 blue would need 8 yellow. c) yellower: 2 blue would need 4 yellow.",
+            "watch": "\"Bluer\" in c means the student looked only at how many blue there are."
+          },
+          {
+            "parts": [1],
+            "text": "A recipe for 4 people uses 6 eggs. Fill in the table for the other groups.",
+            "items": [],
+            "figure": {
+              "kind": "table",
+              "headers": ["People", "Eggs"],
+              "rows": [
+                ["4", "6"],
+                ["2", ""],
+                ["8", ""],
+                ["10", ""]
+              ]
+            },
+            "room": "none",
+            "answer": "2 people: 3 eggs. 8 people: 12 eggs. 10 people: 15 eggs.",
+            "watch": "A 12 for 10 people means the student added 6 people and 6 eggs."
+          },
+          {
+            "parts": [2],
+            "text": "Mark each row of the table in exercise 3 as a point on the grid. People go across, one for each square. Eggs go up, two for each square. What do you notice about the points?",
+            "items": [],
+            "figure": { "kind": "grid", "columns": 11, "rows": 8, "lines": [], "marks": [] },
+            "room": "lines",
+            "answer": "The points are (4, 6), (2, 3), (8, 12) and (10, 15). They are on one straight line that starts at the bottom left corner.",
+            "watch": "A point off the line usually has its two numbers switched."
+          },
+          {
+            "parts": [3],
+            "text": "Two bottles of lemonade: one has 3 lemons in 5 cups of water, the other has 4 lemons in 7 cups. Which one tastes more of lemon? Use a table to show how you know.",
+            "items": [],
+            "figure": null,
+            "room": "box",
+            "answer": "The first. With 12 lemons each, the first has 20 cups of water and the second has 21. Accept any table that makes one of the numbers equal.",
+            "watch": "\"The second, it has more lemons\" means the water was left out."
+          }
+        ]
+      }
+    }
+  ],
+  "skills": ["Find amounts in the same ratio", "Compare ratios"],
+  "unit": {
+    "description": "Tables of equal ratios",
+    "model": "seed",
+    "promptVersion": "seed",
+    "runId": "seed-6rpa3a",
+    "title": "Ratios in tables"
+  }
+}

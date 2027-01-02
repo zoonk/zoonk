@@ -2,6 +2,7 @@ import { createWriteStream, mkdirSync, openSync } from "node:fs";
 import { dirname } from "node:path";
 import { logWarning } from "@zoonk/utils/logger";
 import { Client, DatabaseError, Pool, defaults, types } from "pg";
+import { addOpenTogether } from "./open-together";
 import { startQueryTimer } from "./query-timer";
 
 const CONNECTION_TIMEOUT_MS = 10_000;
@@ -215,6 +216,8 @@ export function createDatabasePool(
   if (process.env.ZOONK_QUERY_LOG && !building) {
     logQueries(pool, process.env.ZOONK_QUERY_LOG);
   }
+
+  addOpenTogether(pool);
 
   return Object.assign(pool, { keepWarm });
 }

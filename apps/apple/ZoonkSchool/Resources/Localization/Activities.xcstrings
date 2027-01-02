@@ -1,0 +1,445 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "“%@”" : {
+      "comment" : "A quoted card in the explanation of a missed placement"
+    },
+    "%@ and %@ don’t go together." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ and %2$@ don’t go together."
+          }
+        }
+      }
+    },
+    "%@ BCE" : {},
+    "%@ belongs in %@." : {
+      "comment" : "After the check: where a misplaced item goes",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ belongs in %2$@."
+          }
+        }
+      }
+    },
+    "%@ CE" : {},
+    "%@ from %@ (%@) to %@ (%@)" : {
+      "comment" : "The time between two dates of a timeline",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ from %2$@ (%3$@) to %4$@ (%5$@)"
+          }
+        }
+      }
+    },
+    "%@ is in %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is in %2$@."
+          }
+        }
+      }
+    },
+    "%@ is in %@. Next: %@." : {
+      "comment" : "Read by screen readers after a card is sorted; {next} is the card to sort now.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is in %2$@. Next: %3$@."
+          }
+        }
+      }
+    },
+    "%@ is now step %lld." : {
+      "comment" : "VoiceOver, after a step of a process moves",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is now step %2$lld."
+          }
+        }
+      }
+    },
+    "%@ with %lld places to explore: %@." : {
+      "comment" : "VoiceOver: a map activity's map, its number of places, then each place",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ with %#@places@ to explore: %3$@."
+          },
+          "substitutions" : {
+            "places" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg place"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg places"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld in the right group" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld in the right group"
+          }
+        }
+      }
+    },
+    "%lld of %lld sorted" : {
+      "comment" : "Progress while sorting: how many of the cards already have a group.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld sorted"
+          }
+        }
+      }
+    },
+    "%lld years" : {
+      "comment" : "A number of years between two dates",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld. %@" : {
+      "comment" : "[numbered-label] A map place's number, then its name\n[numbered-label] VoiceOver: a numbered place on a map\n[numbered-label] VoiceOver: a step's place in the learner's order, then the step",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld. %2$@"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "comment" : "On a group: how many more cards are in it besides the one shown"
+    },
+    "about %lld years" : {
+      "comment" : "A rounded number of years between two dates",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "about %lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "about %lld years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Africa" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Antarctica" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Asia" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Austria-Hungary" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "belongs in %@" : {
+      "comment" : "VoiceOver suffix after a sorting card's text when it is in the wrong group. The placeholder is the correct group's name."
+    },
+    "Borders are simplified." : {},
+    "Bottom center" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Bottom left" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Bottom right" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Center" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Choose a step, then its new place." : {
+      "comment" : "Under the steps of a process to put in order"
+    },
+    "Corrected: %@" : {
+      "comment" : "VoiceOver in Explain: what the wrong step of a worked answer should say"
+    },
+    "Decrease %@" : {
+      "comment" : "Decrease a plan row by one step"
+    },
+    "Europe" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Example" : {
+      "comment" : "Sample answer for a writing task",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Example"
+          }
+        }
+      }
+    },
+    "France" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "German Empire" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "In your own words" : {
+      "comment" : "Ask for an original attempt in each field",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In your own words"
+          }
+        }
+      }
+    },
+    "Increase %@" : {
+      "comment" : "Increase a plan row by one step"
+    },
+    "Italy" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Map of Africa" : {},
+    "Map of Asia" : {},
+    "Map of Brazil by state" : {},
+    "Map of Europe" : {},
+    "Map of Europe in 1914" : {},
+    "Map of Soho, London, in 1854" : {},
+    "Map of the Americas" : {},
+    "Map of the Roman Empire in 117 CE" : {
+      "comment" : "A map's name: the Roman Empire in the year 117 AD."
+    },
+    "Map of the United States by state" : {},
+    "Matched %@ with %@. Pairs matched: %lld of %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Matched %1$@ with %2$@. Pairs matched: %3$lld of %4$lld."
+          }
+        }
+      }
+    },
+    "Middle left" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Middle right" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Move down" : {
+      "comment" : "VoiceOver action on a step to order"
+    },
+    "Move to" : {
+      "comment" : "Title of the menu that moves a sorted card to another group."
+    },
+    "Move up" : {
+      "comment" : "VoiceOver action on a step to order"
+    },
+    "No cards here" : {
+      "comment" : "A group that holds no cards once every card is sorted."
+    },
+    "North America" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Not quite: %@" : {},
+    "Oceania" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Ottoman Empire" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Parthian Empire" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Right" : {
+      "comment" : "[tile-placement] VoiceOver: a tile the learner placed right"
+    },
+    "Roman Empire" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Russian Empire" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Serbia" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Simplified street plan, after John Snow’s 1854 map." : {},
+    "South America" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Spain" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Step %lld, where you had it: %@" : {
+      "comment" : "VoiceOver: a checked step of a process the learner put in its right place",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld, where you had it: %2$@"
+          }
+        }
+      }
+    },
+    "Step %lld, you had it at %lld: %@" : {
+      "comment" : "VoiceOver: a checked step of a process that had to move, with the place the learner gave it",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld, you had it at %2$lld: %3$@"
+          }
+        }
+      }
+    },
+    "Step %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "The wrong step" : {
+      "comment" : "VoiceOver after the check: the step of a worked answer that was wrong"
+    },
+    "The wrong step is step %lld." : {},
+    "This map can’t be shown. Continue to the next screen." : {},
+    "Took back %@." : {
+      "comment" : "Read by screen readers after Undo: this card is back to be sorted again."
+    },
+    "Top center" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Top left" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Top right" : {
+      "comment" : "Where a region is on an unlabeled map."
+    },
+    "Triple Alliance" : {
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
+    },
+    "Triple Entente" : {
+      "comment" : "A historical alliance on a map of Europe in 1914: use its usual name in your language."
+    },
+    "Undo" : {},
+    "United Kingdom" : {
+      "comment" : "A place labeled on a map: use its usual name in your language."
+    },
+    "Unmatched %@ and %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unmatched %1$@ and %2$@."
+          }
+        }
+      }
+    },
+    "Which group does it belong in?" : {
+      "comment" : "Under the card being sorted, above the groups to choose from."
+    },
+    "World map" : {},
+    "World map of the continents" : {},
+    "Wrong" : {
+      "comment" : "[tile-placement] VoiceOver: a tile the learner placed wrong"
+    },
+    "Your pick" : {
+      "comment" : "VoiceOver after the check: the step the learner picked"
+    },
+    "Map of Brazil by region" : {},
+    "A timeline from %@ to %@." : {
+      "comment" : "VoiceOver: the first and last year of a timeline",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A timeline from %1$@ to %2$@."
+          }
+        }
+      }
+    },
+    "It happened earlier" : {
+      "comment" : "The learner placed an event too late on a timeline."
+    },
+    "It happened later" : {
+      "comment" : "The learner placed an event too early on a timeline."
+    },
+    "One thing to change" : {
+      "comment" : "Over the one thing to improve in a text the learner wrote or said."
+    },
+    "Put it here" : {
+      "comment" : "Drops an event where the learner moved it on a timeline."
+    },
+    "Something comes first" : {
+      "comment" : "Said when the learner picked a step of a process too early: other steps come before it."
+    },
+    "The AI assistant’s answer" : {},
+    "This works" : {
+      "comment" : "Over what works well in a text the learner wrote or said."
+    }
+  },
+  "version" : "1.0"
+}

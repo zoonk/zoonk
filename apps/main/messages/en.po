@@ -2052,7 +2052,6 @@ msgid "You’re logged in to Zoonk as {email}."
 msgstr "You’re logged in to Zoonk as {email}."
 
 #: src/app/[lang]/continue/page.tsx
-#: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Page not found"
@@ -3175,7 +3174,7 @@ msgctxt "marketing._gDISI"
 msgid "Writing a work email"
 msgstr "Writing a work email"
 
-#. A lesson's title in an example study plan on a public page.
+#. [lesson] A lesson's title in an example study plan on a public page.
 #: src/components/demo/demo-plans-story.ts
 msgctxt "marketing.dMaTpi"
 msgid "Meetings"
@@ -4239,7 +4238,7 @@ msgctxt "marketing.IbrSk1"
 msgid "Learn"
 msgstr "Learn"
 
-#. A group of features in the menu: what builds and keeps your study plan. A verb.
+#. [verb] A group of features in the menu: what builds and keeps your study plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.fz0z4c"
 msgid "Plan"
@@ -7905,11 +7904,17 @@ msgctxt "XmHKKJ"
 msgid "{level} level"
 msgstr "{level} level"
 
-#. Above the topics a finished course covered, on its certificate.
+#. The fine print on a certificate a school gave a student.
 #: src/lib/certificates/certificate-view.ts
-msgctxt "fAGVcM"
-msgid "Topics covered"
-msgstr "Topics covered"
+msgctxt "_DA7Wy"
+msgid "Awarded for finishing every lesson of this course on Zoonk."
+msgstr "Awarded for finishing every lesson of this course on Zoonk."
+
+#. The fine print on a certificate a school gave a teacher, with how its study time was counted.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "Aw8XN7"
+msgid "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
+msgstr "Awarded for finishing every lesson of this course on Zoonk. The study time is what was spent in its lessons."
 
 #. The fine print on a course level's certificate.
 #: src/lib/certificates/certificate-view.ts
@@ -7922,6 +7927,12 @@ msgstr "Awarded for finishing every lesson and quiz of this level on Zoonk."
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
+
+#. Above the topics a finished course covered, on its certificate.
+#: src/lib/certificates/certificate-view.ts
+msgctxt "fAGVcM"
+msgid "Topics covered"
+msgstr "Topics covered"
 
 #. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
 #: src/lib/metadata/page-opengraph-image.tsx

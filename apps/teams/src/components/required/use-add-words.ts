@@ -18,7 +18,7 @@ export function useAddWords(): (row: Pick<PartRow, "id">) => string {
   return (row) =>
     isPerson(row)
       ? t({
-          description: "A button. Picks the person who answers questions about a course.",
+          description: "[button] A button. Picks the person who answers questions about a course.",
           message: "Pick somebody",
         })
       : t({

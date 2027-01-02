@@ -77,6 +77,13 @@
 /* A list row's mark (`ListRowLeading` in `@zoonk/learn`) beside three lines or more: a title and two descriptions. */
 @custom-variant beside-three-lines (&:has(~ [data-slot=list-row-content] > :nth-child(3), ~ [data-slot=list-row-body] > [data-slot=list-row-content] > :nth-child(3)));
 
+/* Japanese has no spaces to break at, so a title or a button breaks between phrases, never inside a word. */
+@utility text-balance {
+  &:lang(ja) {
+    word-break: auto-phrase;
+  }
+}
+
 /* A list row's first line (`ListRowContent`'s top room and a 14px label's own line): a lead or mark centered in this box is level with that line's capitals. */
 @utility row-first-line {
   align-self: flex-start;
@@ -787,6 +794,10 @@
     --glyph-blank: 3;
   }
 
+  &:has(.lucide-trash-2) {
+    --glyph-blank: 2;
+  }
+
   &:has(.lucide-bookmark) {
     --glyph-blank: 4;
   }
@@ -826,6 +837,13 @@
   -webkit-hyphenate-limit-after: 4;
   hyphenate-limit-chars: 10 4 4;
   overflow-wrap: break-word;
+}
+
+/* Words beside a number in the mono font. Its space is a digit wide, which reads as a double space between Korean words. */
+@utility mono-words {
+  &.font-mono:lang(ko) {
+    word-spacing: -0.3em;
+  }
 }
 
 @utility long-words {

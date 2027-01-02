@@ -6,16 +6,19 @@ import { describe, expect, it } from "vitest";
 import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cli-tokens";
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
+import { POST as loadCurricula } from "./curricula/route";
 import { POST as repairDuplicateExam } from "./duplicate-exam-repair/route";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
 import { POST as keepLawCourses } from "./law-courses/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
+import { POST as loadSchools } from "./official-schools/route";
 import { POST as countRecords } from "./records/count/route";
 import { POST as getRecord } from "./records/get/route";
 import { POST as groupRecords } from "./records/groups/route";
 import { POST as listRecords } from "./records/list/route";
 import { POST as previewSampleOpenings } from "./sample-openings/route";
+import { POST as writeSchoolContent } from "./school-content/route";
 import { POST as findUser } from "./users/find/route";
 import { POST as searchUsers } from "./users/search/route";
 
@@ -65,6 +68,27 @@ const routes: { call: () => Promise<Response>; path: string; scopes?: string[] }
         staffRequest({ body: { maps: [exampleMap] }, path: "/staff/mind-map-examples" }),
       ),
     path: "/staff/mind-map-examples",
+  },
+  {
+    call: () => loadCurricula(staffRequest({ body: { source: "bncc" }, path: "/staff/curricula" })),
+    path: "/staff/curricula",
+  },
+  {
+    call: () =>
+      loadSchools(
+        staffRequest({ body: { list: "gias", step: "start" }, path: "/staff/official-schools" }),
+      ),
+    path: "/staff/official-schools",
+  },
+  {
+    call: () =>
+      writeSchoolContent(
+        staffRequest({
+          body: { curriculum: "bncc-2018", grade: "6", subject: "math" },
+          path: "/staff/school-content",
+        }),
+      ),
+    path: "/staff/school-content",
   },
   {
     call: () => previewSampleOpenings(staffRequest({ body: {}, path: "/staff/sample-openings" })),

@@ -206,7 +206,10 @@ export function PersonMenu({
         {place && (
           <DropdownMenuItem onClick={() => setOpen("out")} variant="destructive">
             <UserMinusIcon aria-hidden="true" />
-            {t("Take out")}
+            {t({
+              description: "[button] A button. Takes a person out of the company.",
+              message: "Take out",
+            })}
           </DropdownMenuItem>
         )}
       </MoreMenu>

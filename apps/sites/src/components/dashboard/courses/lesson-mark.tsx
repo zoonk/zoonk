@@ -32,7 +32,9 @@ function useStateName({ problem, status }: State): string {
             message: "Not ready yet",
           })
         : t({
-            description: "Read by screen readers: a lesson of a course that can be published.",
+            description:
+              "[lesson] Read by screen readers: a lesson of a course that can be published.",
+            id: "lessonReady",
             message: "Ready",
           });
     default:

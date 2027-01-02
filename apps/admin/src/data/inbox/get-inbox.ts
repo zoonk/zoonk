@@ -5,6 +5,7 @@ import { countClaimDisputes } from "@zoonk/core/brands/pages/claim-disputes";
 import { OPEN_REVIEW_FLAG } from "@zoonk/core/library/review-flags/open-review-flag";
 import { countOpenReports } from "@zoonk/core/people/safety/staff-reports";
 import { countLawChanges } from "@zoonk/core/requirements/pages/law-pages";
+import { countSchoolsToDo } from "@zoonk/core/schools/staff/list-customers";
 import { listDisputedTakesForAdmin } from "@zoonk/core/spoken-takes/disputed-takes-admin";
 import { countTeamsToDo } from "@zoonk/core/teams/staff/list-teams-customers";
 import { count, db, eq, foundRow, isNull, matching, min, tables } from "@zoonk/db";
@@ -29,6 +30,7 @@ export async function getInbox() {
     reports,
     lawChanges,
     teams,
+    schools,
   ] = await Promise.all([
     db
       .select({ count: count(), oldest: min(tables.feedback.createdAt) })
@@ -55,6 +57,7 @@ export async function getInbox() {
     countOpenReports(),
     countLawChanges(new Date()),
     countTeamsToDo(),
+    countSchoolsToDo(),
   ]);
 
   return {
@@ -72,6 +75,7 @@ export async function getInbox() {
     lawChanges,
     pageDisputes,
     reports,
+    schools,
     sourceChanges,
     teams,
   } satisfies Record<string, InboxQueue>;

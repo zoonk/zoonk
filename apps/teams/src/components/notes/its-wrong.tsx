@@ -118,7 +118,12 @@ export function ItsWrongSheet({
             }}
           >
             <CameraIcon aria-hidden="true" />
-            {photo ? photo.name : t("Photo")}
+            {photo
+              ? photo.name
+              : t({
+                  description: "[noun] Stands for a picture that has no name.",
+                  message: "Photo",
+                })}
           </FileButton>
           <div className="flex items-center justify-between gap-4 pb-2">
             <Label htmlFor={nameId}>{t("With my name")}</Label>

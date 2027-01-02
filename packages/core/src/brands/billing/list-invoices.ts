@@ -21,6 +21,7 @@ async function toCompanyInvoice(invoice: Stripe.Invoice): Promise<CompanyInvoice
         {
           amountCents: invoice.total,
           createdAt: new Date(invoice.created * 1000).toISOString(),
+          currency: invoice.currency,
           id: invoice.id,
           periodIds: await listPeriodIds(invoice),
           status,

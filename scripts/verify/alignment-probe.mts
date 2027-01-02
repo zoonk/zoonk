@@ -1171,8 +1171,12 @@ export function readAlignment({
     type Kind = NonNullable<CaptureElement["kind"]>;
 
     const kindOf = (element: Element, box: Rect): Kind => {
-      // A cover is a picture whose drawing sits on its own tint.
-      if (element.matches("img, video, canvas, picture, [data-slot=cover-picture]")) {
+      // A cover is a picture whose drawing, or whose question, sits on its own tint.
+      if (
+        element.matches(
+          "img, video, canvas, picture, [data-slot=cover-picture], [data-slot=question-panel], [data-slot=missed-most]",
+        )
+      ) {
         return "picture";
       }
 
@@ -2043,6 +2047,8 @@ export function readAlignment({
     }
 
     return (
+      // The side menu's search box drops its key where longer words leave no room for it.
+      child.matches("[data-slot=shortcut-kbd]") ||
       (child.matches("span[aria-hidden=true]") && clip.matches("[data-slot=verdict-save]")) ||
       (style.height === "0px" && box.height === 0 && /^\s*·\s+\S/u.test(child.textContent ?? ""))
     );
@@ -2235,7 +2241,9 @@ export function webCapture({
 }): Capture {
   const size = VIEWPORTS[viewport];
   const specimen = app === "playground" && DESIGN_SITE.test(path);
-  const marketing = !specimen && pageKind(app, path) === "marketing";
+
+  const marketing =
+    !specimen && ((app === "schools" && page.publicPage) || pageKind(app, path) === "marketing");
 
   return {
     ...page,

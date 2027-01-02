@@ -1,5 +1,6 @@
 import { type Filter, type LibraryVisibility, type Organization, sameAs, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { isFileLessonIdentityKey } from "../lessons/file-lesson-identity";
 
 /**
  * Whose content it is: a company's or, with no organization, Zoonk's library. `teamOnly` content is
@@ -45,7 +46,10 @@ export function getContentOwner({
   return { organizationId, teamOnly: ownerId === null && isTeamOnly(organizationId, visibility) };
 }
 
-/** A lesson for a company's page or its team there, which its people change line by line. Never one of a Teams company. */
+/**
+ * A lesson for a company's page or its team there, which its people change line by line. Never one of a Teams
+ * company, or of a school, whose own come from a teacher's file.
+ */
 export function isBrandLesson({
   chapter,
   lesson,
@@ -54,10 +58,11 @@ export function isBrandLesson({
     | { homeCourse: { organization: Pick<Organization, "kind"> | null } | null }
     | null
     | undefined;
-  lesson: Parameters<typeof getContentOwner>[0];
+  lesson: Parameters<typeof getContentOwner>[0] & { identityKey: string };
 }): boolean {
   return (
     getContentOwner(lesson).organizationId !== null &&
+    !isFileLessonIdentityKey(lesson.identityKey) &&
     chapter?.homeCourse?.organization?.kind !== "teams"
   );
 }
@@ -81,10 +86,11 @@ export const LESSON_IN_USE_SQL = sql`(l.organization_id IS NULL OR EXISTS (
     WHERE placed.lesson_id = l.id AND course.archived_at IS NULL
   ))`;
 
-/** A company's or the library's lessons that aren't one learner's own. */
+/** A company's or the library's lessons that aren't one learner's own or written for a stage. */
 export function sharedLessonsOf({ organizationId, teamOnly }: ContentOwner) {
   return {
     organizationId: sameAs(organizationId),
+    stage: { isNull: true },
     ...(teamOnly
       ? { OR: [{ visibility: "public" }, { ownerId: { isNull: true } }] }
       : { visibility: "public" }),

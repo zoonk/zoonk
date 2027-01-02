@@ -32,8 +32,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.android.feature.onboarding.start.cameraFile
-import com.zoonk.android.feature.onboarding.start.picked
+import com.zoonk.android.feature.onboarding.cameraFile
+import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue

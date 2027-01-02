@@ -2,12 +2,26 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { GENERATED_ITEM_SCHEMAS, type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
-import { type Item, type TransactionClient, eq, foundRow, sameAs, tables } from "@zoonk/db";
+import {
+  type ContentStage,
+  type Item,
+  type TransactionClient,
+  eq,
+  foundRow,
+  sameAs,
+  tables,
+} from "@zoonk/db";
 import { z } from "zod";
 import { asStoredJson } from "../../../_utils/stored-json";
 import { type ContentOwner, getContentOwner } from "../../_utils/content-organization";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { normalizeItem, parseItemContent, toStoredItem } from "../../items/item-content";
+import {
+  type HeardPicture,
+  choiceExtras,
+  normalizeItem,
+  parseItemContent,
+  toStoredItem,
+} from "../../items/item-content";
 import { isSecondTakeIdentityKey } from "../../second-takes/second-take-identity";
 import { type ScreenMathItem } from "../../steps/written-screens";
 import { CURRENT_STEPS } from "../lesson-versions";
@@ -15,7 +29,10 @@ import { CURRENT_STEPS } from "../lesson-versions";
 /** A screen's question carries the visual as core drew it, with its source, not as the writer wrote it. */
 export const screenQuestionSchema = z.discriminatedUnion("format", [
   GENERATED_ITEM_SCHEMAS.numeric,
-  GENERATED_ITEM_SCHEMAS.multipleChoice.extend({ visual: lessonVisualSchema.nullable() }),
+  GENERATED_ITEM_SCHEMAS.multipleChoice.extend({
+    ...choiceExtras,
+    visual: lessonVisualSchema.nullable(),
+  }),
 ]);
 
 type ScreenQuestion = z.infer<typeof screenQuestionSchema>;
@@ -50,6 +67,11 @@ function sameOptionKey(a: ChoiceOption, b: ChoiceOption): boolean {
   return a.text === b.text && a.isCorrect === b.isCorrect;
 }
 
+/** What was asked for. Whether it's drawn yet makes no other question. */
+function toAsked(heard: ChoiceItem["heard"]): { picture: HeardPicture | null } | undefined {
+  return heard && { ...heard, picture: heard.picture && { ...heard.picture, assetId: null } };
+}
+
 function orderToMatch(options: ChoiceOption[], previous: ChoiceOption[]): ChoiceOption[] {
   const left = [...options];
 
@@ -67,10 +89,14 @@ function matchChoice(previous: unknown, next: unknown): ChoiceItem | null {
     return null;
   }
 
-  const { options: previousOptions, ...stimulus } = before.content;
-  const { options, ...nextStimulus } = after.content;
+  const { heard: previousHeard, options: previousOptions, ...stimulus } = before.content;
+  const { heard, options, ...nextStimulus } = after.content;
 
-  if (!isDeepStrictEqual(stimulus, nextStimulus) || previousOptions.length !== options.length) {
+  if (
+    !isDeepStrictEqual(toAsked(previousHeard), toAsked(heard)) ||
+    !isDeepStrictEqual(stimulus, nextStimulus) ||
+    previousOptions.length !== options.length
+  ) {
     return null;
   }
 
@@ -143,13 +169,16 @@ export function questionItemData({
   language,
   question,
   skillId,
+  stage,
 }: {
   contentOwner: ContentOwner;
   language: string;
   question: ScreenQuestion;
   skillId: string;
+  /** Its lesson's. */
+  stage: ContentStage | null;
 }) {
-  return { ...toStoredItem(question), ...contentOwner, language, skillId };
+  return { ...toStoredItem(question), ...contentOwner, language, skillId, stage };
 }
 
 export async function saveQuestionItem(
@@ -159,11 +188,13 @@ export async function saveQuestionItem(
     contentOwner,
     language,
     screen,
+    stage,
   }: {
     available: Map<string, AskedItem>;
     contentOwner: ContentOwner;
     language: string;
     screen: QuestionScreen;
+    stage: ContentStage | null;
   },
 ): Promise<string | null> {
   const { provenance, question, skillId } = screen;
@@ -183,7 +214,7 @@ export async function saveQuestionItem(
     await tx
       .insert(tables.items)
       .values({
-        ...questionItemData({ contentOwner, language, question, skillId }),
+        ...questionItemData({ contentOwner, language, question, skillId, stage }),
         ...toProvenanceData(provenance),
       })
       .returning(),
@@ -209,7 +240,7 @@ export async function saveQuestionItems(
     return screens.map(() => null);
   }
 
-  const [asked, { contentOwner, skills: matchingSkills }] = await Promise.all([
+  const [asked, { contentOwner, skills: matchingSkills, stage }] = await Promise.all([
     tx.query.items.findMany({
       columns: { content: true, format: true, id: true, skillId: true },
       where: { steps: { lessonId, ...CURRENT_STEPS } },
@@ -223,7 +254,7 @@ export async function saveQuestionItems(
   return Promise.all(
     screens.map((screen) =>
       screen.skillId && allowed.has(screen.skillId)
-        ? saveQuestionItem(tx, { available, contentOwner, language, screen })
+        ? saveQuestionItem(tx, { available, contentOwner, language, screen, stage })
         : Promise.resolve(null),
     ),
   );
@@ -235,7 +266,13 @@ async function findMatchingSkills(
 ) {
   const lesson = foundRow(
     await tx.query.lessons.findFirst({
-      columns: { identityKey: true, organizationId: true, ownerId: true, visibility: true },
+      columns: {
+        identityKey: true,
+        organizationId: true,
+        ownerId: true,
+        stage: true,
+        visibility: true,
+      },
       where: { id: lessonId },
     }),
   );
@@ -243,7 +280,7 @@ async function findMatchingSkills(
   const contentOwner = getContentOwner(lesson);
 
   if (isSecondTakeIdentityKey(lesson.identityKey)) {
-    return { contentOwner, skills: [] };
+    return { contentOwner, skills: [], stage: lesson.stage };
   }
 
   const skills = await tx.query.skills.findMany({
@@ -258,5 +295,5 @@ async function findMatchingSkills(
     },
   });
 
-  return { contentOwner, skills };
+  return { contentOwner, skills, stage: lesson.stage };
 }

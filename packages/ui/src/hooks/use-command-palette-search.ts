@@ -7,10 +7,12 @@ import { MIN_QUERY_LENGTH, useCommandPalette } from "./use-command-palette";
 const SEARCH_DEBOUNCE_MS = 300;
 
 export function useCommandPaletteSearch<TResults>({
+  debounceMs = SEARCH_DEBOUNCE_MS,
   emptyResults,
   minQueryLength = MIN_QUERY_LENGTH,
   onSearch,
 }: {
+  debounceMs?: number;
   emptyResults: TResults;
   minQueryLength?: number;
   onSearch: (query: string) => Promise<TResults>;
@@ -60,10 +62,10 @@ export function useCommandPaletteSearch<TResults>({
           }
         }
       });
-    }, SEARCH_DEBOUNCE_MS);
+    }, debounceMs);
 
     return () => globalThis.clearTimeout(timeoutId);
-  }, [query, minQueryLength, onSearch, emptyResults]);
+  }, [query, debounceMs, minQueryLength, onSearch, emptyResults]);
 
   return {
     ...palette,

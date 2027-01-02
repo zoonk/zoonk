@@ -268,7 +268,7 @@ export async function syncCompanySubscription(stripeSubscriptionId: string): Pro
   await syncOne(stripeSubscriptionId);
 }
 
-function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
+export function getSubscriptionId({ data: { object } }: Stripe.Event): string | null {
   if (object.object === "subscription") {
     return object.id;
   }

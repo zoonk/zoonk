@@ -184,6 +184,7 @@ export function LessonScreenMenu() {
           </>
         )}
         <SoundsItem />
+        {slots.renderSettingItem?.()}
         <LatinLettersItem />
         {option}
 

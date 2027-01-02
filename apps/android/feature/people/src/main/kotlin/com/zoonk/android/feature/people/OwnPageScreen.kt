@@ -61,7 +61,7 @@ import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
 import com.zoonk.android.feature.brands.SocialLinks
 import com.zoonk.android.feature.brands.wide
-import com.zoonk.android.feature.onboarding.start.picked
+import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator

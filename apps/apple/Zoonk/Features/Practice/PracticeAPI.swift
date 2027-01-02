@@ -54,13 +54,6 @@ enum TestOutStart: Equatable, Sendable {
   case started(TestOutSitting, generationId: String?)
 }
 
-struct LessonReplay: Hashable, Sendable, Decodable {
-  let lessonId: String
-  let language: String
-  let targetLanguage: String?
-  let step: LessonStep
-}
-
 typealias MistakeListStatus = Operations.ListCurrentUserMistakes.Input.Query.StatusPayload
 
 /// The original question first.

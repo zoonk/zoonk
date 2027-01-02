@@ -8,7 +8,7 @@ import Synchronization
 /// newer one this device can install. Both are kept, so the app knows as it opens.
 @MainActor
 @Observable
-final class AppUpdate {
+final class AppUpdate: StoreUpdate {
   #if DEBUG
     nonisolated static let shared = AppUpdate(findsUpdate: debugStoreHasUpdate)
   #else
@@ -120,7 +120,10 @@ extension AppUpdate.Kept {
 }
 
 extension EnvironmentValues {
-  @Entry var appUpdate = AppUpdate.shared
+  var appUpdate: AppUpdate {
+    get { storeUpdate as? AppUpdate ?? .shared }
+    set { storeUpdate = newValue }
+  }
 }
 
 /// UserDefaults is thread-safe but isn't marked Sendable.

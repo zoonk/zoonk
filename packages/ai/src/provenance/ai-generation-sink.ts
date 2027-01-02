@@ -1,5 +1,6 @@
 import { safeAsync } from "@zoonk/utils/error";
 import { isTestEnvironment } from "../_utils/is-test-environment";
+import { meterAiCost } from "../ai-lock";
 import { type AiGenerationContext } from "./ai-generation-event";
 import { type TaskProvenance } from "./task-provenance";
 
@@ -55,6 +56,11 @@ async function send({
 export async function captureUnansweredCall(attempt: AiGeneration): Promise<void> {
   const log = globalThis.zoonkAiGenerationSinks?.get(LEDGER);
 
+  // One that failed may have been billed, and nobody said how much.
+  if (attempt.failed) {
+    meterAiCost(null);
+  }
+
   if (log && !isTestEnvironment()) {
     await send({ generation: attempt, name: LEDGER, sink: log });
   }
@@ -62,6 +68,8 @@ export async function captureUnansweredCall(attempt: AiGeneration): Promise<void
 
 /** Tests never send anything. */
 export async function captureAiGeneration(generation: AiGeneration): Promise<void> {
+  meterAiCost(generation.provenance.costUsd ?? null);
+
   const sinks = globalThis.zoonkAiGenerationSinks;
 
   if (!sinks || isTestEnvironment()) {

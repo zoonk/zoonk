@@ -1,7 +1,14 @@
 import "server-only";
-import { type ContractProduct, type Filter, type TransactionClient, db, desc } from "@zoonk/db";
+import {
+  type ContractProduct,
+  type Filter,
+  type TransactionClient,
+  db,
+  desc,
+  sql,
+} from "@zoonk/db";
 import { listTeamsBillSettings } from "../teams/money/_utils/teams-bill-settings";
-import { type Contract, describeContracts } from "./contract";
+import { type Contract, PRODUCT_CONTRACTS, describeContracts } from "./contract";
 
 export type Closing = { closedAt: Date; openedAt: Date | null };
 
@@ -23,8 +30,18 @@ export async function readCalendars(
   client: TransactionClient,
   { organizationIds, product }: { organizationIds: readonly string[]; product: ContractProduct },
 ): Promise<(organizationId: string | null) => Calendar> {
-  if (product !== "teams") {
+  if (product === "brands") {
     return () => OPEN;
+  }
+
+  if (product === "schools") {
+    const schools = await client.query.schools.findMany({
+      columns: { id: true, timeZone: true },
+      where: { id: { in: [...organizationIds] } },
+    });
+
+    const zones = new Map(schools.map(({ id, timeZone }) => [id, timeZone]));
+    return (id) => ({ ...OPEN, timeZone: (id && zones.get(id)) || OPEN.timeZone });
   }
 
   const companies = await listTeamsBillSettings(client, organizationIds);
@@ -41,20 +58,35 @@ export async function readCalendars(
 
 type Asked = { db?: TransactionClient; now: Date; product: ContractProduct };
 
-async function readWhere(
-  { db: client = db, now, product }: Asked,
-  where: Filter<"organizationContracts">,
-): Promise<Contract[]> {
-  const rows = await client.query.organizationContracts.findMany({
+function findRows({ db: client = db, product }: Asked, where: Filter<"organizationContracts">) {
+  return client.query.organizationContracts.findMany({
     orderBy: (row) => [desc(row.startsOn), desc(row.createdAt), desc(row.id)],
     where: { ...where, product },
     with: { payments: true, subscription: { columns: { plan: true } } },
   });
+}
+
+/** Somebody else's that take the place of one of theirs, also once they're no longer in the same network. */
+function findReplacing(asked: Asked, organizationIds: string[]) {
+  return findRows(asked, {
+    RAW: (row) =>
+      sql`${row.replacesIds} && ARRAY(SELECT id FROM subscriptions WHERE reference_id = ANY(${sql.param(organizationIds)}::uuid[]))`,
+    organizationId: { notIn: organizationIds },
+    state: "agreed",
+  });
+}
+
+async function readWhere(
+  asked: Asked,
+  where: Filter<"organizationContracts">,
+): Promise<Contract[]> {
+  const rows = await findRows(asked, where);
 
   if (rows.length === 0) {
     return [];
   }
 
+  const { db: client = db, now, product } = asked;
   const organizationIds = [...new Set(rows.flatMap((row) => row.organizationId ?? []))];
   const calendarOf = await readCalendars(client, { organizationIds, product });
   return describeContracts(rows, { calendarOf, now });
@@ -64,13 +96,29 @@ async function readWhere(
  * The only way to know anything about a contract: when it runs, where it stops, what's asked for it. A lint rule
  * keeps everything outside this folder from reading the rows, which say only what was agreed. The newest first.
  */
-export function readContracts({
+export async function readContracts({
   organizationIds,
   ...asked
 }: Asked & { organizationIds: readonly string[] }): Promise<Contract[]> {
-  return organizationIds.length === 0
-    ? Promise.resolve([])
-    : readWhere(asked, { organizationId: { in: [...organizationIds] } });
+  if (organizationIds.length === 0) {
+    return [];
+  }
+
+  const { db: client = db, now, product } = asked;
+  const ids = [...organizationIds];
+
+  const [own, replacing, calendarOf] = await Promise.all([
+    findRows(asked, { organizationId: { in: ids } }),
+    PRODUCT_CONTRACTS[product].coversOthers ? findReplacing(asked, ids) : [],
+    readCalendars(client, { organizationIds, product }),
+  ]);
+
+  return describeContracts([...own, ...replacing], { calendarOf, now }).slice(0, own.length);
+}
+
+/** Every customer's and whoever asked, for a list or a job that goes through all of them. */
+export function readEveryContract(asked: Asked): Promise<Contract[]> {
+  return readWhere(asked, {});
 }
 
 /** What somebody we don't know yet asked for, for our team's list. */

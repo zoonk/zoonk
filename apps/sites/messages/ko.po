@@ -1161,6 +1161,7 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "아래로 이동"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1295,6 +1296,7 @@ msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "팀 전용"
 
+#. [audience] Who a company's course is for.
 #: src/components/dashboard/courses/course-box-menus.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1502,9 +1504,9 @@ msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "아직 준비되지 않음"
 
-#. Read by screen readers: a lesson of a course that can be published.
+#. [lesson] Read by screen readers: a lesson of a course that can be published.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "IZFEUg"
+msgctxt "lessonReady"
 msgid "Ready"
 msgstr "게시할 준비 완료"
 
@@ -1941,7 +1943,7 @@ msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "근무 방식"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Whether a job is full time or part time.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -1996,6 +1998,7 @@ msgctxt "txQ74s"
 msgid "Add a web address, such as example.com/careers."
 msgstr "웹 주소를 추가해 주세요. 예: example.com/careers."
 
+#. [button] For screen readers: takes something off a list.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
@@ -2489,8 +2492,9 @@ msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
 msgstr "한 가지를 처음부터 끝까지 보여 주세요. 최대 3분이에요."
 
+#. [screen] Ends a recording of the screen.
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
-msgctxt "sCBCDq"
+msgctxt "stopScreenRecording"
 msgid "Stop recording"
 msgstr "녹화 중지"
 
@@ -3233,6 +3237,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "{name}님 변경"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -3298,6 +3303,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title}은(는) 이미 자료에 있어요."
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
@@ -3829,9 +3835,9 @@ msgctxt "oRZOiO"
 msgid "Typewriter"
 msgstr "고정폭"
 
-#. Sends the files of a typeface the company has, for its page.
+#. [typeface] Sends the files of a typeface the company has, for its page.
 #: src/components/dashboard/your-page/face-field.tsx
-msgctxt "3fmIfj"
+msgctxt "addTypeface"
 msgid "Add your own"
 msgstr "직접 추가"
 

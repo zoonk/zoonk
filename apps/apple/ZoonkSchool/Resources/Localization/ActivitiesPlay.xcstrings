@@ -1,0 +1,167 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@, left hand, finger %@" : {
+      "comment" : "VoiceOver: a piano key and the numbered finger that presses it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, left hand, finger %2$@"
+          }
+        }
+      }
+    },
+    "%@, right hand, finger %@" : {
+      "comment" : "VoiceOver: a piano key and the numbered finger that presses it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, right hand, finger %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld heard" : {
+      "comment" : "VoiceOver, on what the learner played: how many of a tune's notes the app heard.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld heard"
+          }
+        }
+      }
+    },
+    "Hear it" : {
+      "comment" : "Plays the note or chord shown, on the learner's instrument."
+    },
+    "Hum a note that feels easy" : {
+      "comment" : "Before singing: any note the learner holds sets the key of the songs that follow."
+    },
+    "Left hand" : {
+      "comment" : "Under the piano's keys: the hand that plays them."
+    },
+    "Left index finger" : {},
+    "Left index finger over half the hole" : {
+      "comment" : "VoiceOver: the finger rolls down and leaves an oboe's first hole half open."
+    },
+    "Left little finger" : {},
+    "Left middle finger" : {},
+    "Left ring finger" : {},
+    "Left thumb" : {},
+    "Left-handed" : {
+      "comment" : "Draws the guitar's neck mirrored, for someone who holds it the other way."
+    },
+    "Loosen the string" : {
+      "comment" : "The title while a string sounds too high: turn its peg to make it looser."
+    },
+    "Microphone is off" : {
+      "comment" : "VoiceOver: the app doesn't listen, so it plays and the learner joins in."
+    },
+    "No fingers" : {
+      "comment" : "VoiceOver: a clarinet note played with every hole open."
+    },
+    "No microphone" : {
+      "comment" : "Button and switch: the app plays the tune and the learner joins in, and it doesn't listen."
+    },
+    "No valves" : {
+      "comment" : "VoiceOver: a trumpet note played with no valve pressed."
+    },
+    "Paused" : {
+      "comment" : "[playing] VoiceOver: the set stopped and waits for Continue."
+    },
+    "playAgain" : {
+      "comment" : "[replay] Button after playing a set of tunes: plays the whole set once more.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Again"
+          }
+        }
+      }
+    },
+    "Right hand" : {
+      "comment" : "Under the piano's keys: the hand that plays them."
+    },
+    "Right index finger" : {},
+    "Right little finger" : {},
+    "Right middle finger" : {},
+    "Right ring finger" : {},
+    "Right thumb" : {},
+    "Skip" : {
+      "comment" : "Leaves the tuner and starts playing, with strings left untuned."
+    },
+    "Slide position %@" : {
+      "comment" : "VoiceOver: how far out a trombone's slide goes, from 1 (closed) to 7."
+    },
+    "String %@, finger %@" : {
+      "comment" : "VoiceOver: where a finger goes on a violin's neck; both are numbers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "String %1$@, finger %2$@"
+          }
+        }
+      }
+    },
+    "String %@, fret %@, finger %@" : {
+      "comment" : "VoiceOver: where a finger goes on a guitar's neck; all three are numbers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "String %1$@, fret %2$@, finger %3$@"
+          }
+        }
+      }
+    },
+    "String %@, open" : {
+      "comment" : "VoiceOver: a string played without a finger on it. Strings go by number."
+    },
+    "Tighten the string" : {
+      "comment" : "The title while a string sounds too low: turn its peg to make it tighter."
+    },
+    "Tune" : {
+      "comment" : "Opens the tuner, to tune the instrument's strings."
+    },
+    "Tune each string" : {
+      "comment" : "Over the tuner, before playing an instrument with strings."
+    },
+    "Tune the %@ string" : {
+      "comment" : "VoiceOver: the instrument's string to tune now, by its note."
+    },
+    "Tune the %@ string higher" : {
+      "comment" : "VoiceOver: the string sounds too low, so tighten it."
+    },
+    "Tune the %@ string lower" : {
+      "comment" : "VoiceOver: the string sounds too high, so loosen it."
+    },
+    "Valve %@" : {
+      "comment" : "VoiceOver: the one trumpet valve to press, by number."
+    },
+    "Valves %@" : {
+      "comment" : "VoiceOver: the trumpet valves to press together, by number: \"1 and 2\"."
+    },
+    "What you played" : {
+      "comment" : "Over the notes the learner just played on their instrument."
+    },
+    "What you sang" : {
+      "comment" : "Over the notes the learner just sang."
+    },
+    "You played along" : {
+      "comment" : "Over the notes of a set the app played while the learner joined in."
+    },
+    "You sang along" : {
+      "comment" : "Over the notes of a set the app played while the learner sang with it."
+    },
+    "Zoonk listens on this device. Nothing is recorded." : {
+      "comment" : "Before the first set, over the button that opens the microphone."
+    }
+  },
+  "version" : "1.0"
+}

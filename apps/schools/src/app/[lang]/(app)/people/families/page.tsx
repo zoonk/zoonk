@@ -1,0 +1,105 @@
+import { getKindPicture } from "@/components/look/kind-stickers";
+import { SchoolCover } from "@/components/look/school-cover";
+import { AdultTiles } from "@/components/school/adult-tiles";
+import { ClassRow } from "@/components/school/class-row";
+import { PeoplePage } from "@/components/school/people-page";
+import { readClassPeople } from "@/components/school/read-class-people";
+import { type CurrentSchool } from "@/lib/current-school";
+import { getFamiliesLeft } from "@zoonk/core/schools/roles/get-access";
+import { CoverShelf } from "@zoonk/learn/_components/cover";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+
+type Props = PageProps<"/[lang]/people/families">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+  return { title: t("Families") };
+}
+
+/** How many of a class's families have no way in yet, for whoever invites them. */
+async function FamiliesOut({
+  classId,
+  name,
+  schoolId,
+  students,
+}: {
+  classId: string;
+  name: string;
+  schoolId: string;
+  students: number;
+}) {
+  const [t, left] = await Promise.all([getExtracted(), getFamiliesLeft({ schoolId })]);
+  const own = left.status === "ready" ? left.data.find(({ id }) => id === classId) : undefined;
+
+  return own && own.notIn > 0 ? (
+    <CoverShelf>
+      <SchoolCover
+        actions={
+          <EnterLink href={`/people/invite?class=${classId}`} size="lg">
+            {t({
+              description: "[button] Opens the families of a class who have no way in yet.",
+              message: "{count, plural, one {Invite # family} other {Invite # families}}",
+              values: { count: own.notIn },
+            })}
+          </EnterLink>
+        }
+        line={name}
+        picture={getKindPicture("message")}
+        title={t("{count, number} of {all, number} families are in", {
+          all: students,
+          count: Math.max(0, students - own.notIn),
+        })}
+      />
+    </CoverShelf>
+  ) : null;
+}
+
+async function Families({
+  areas,
+  school: { id: schoolId },
+  searchParams,
+}: CurrentSchool & Pick<Props, "searchParams">) {
+  const [t, { data, people, picked }] = await Promise.all([
+    getExtracted(),
+    readClassPeople({ kind: "families", schoolId, searchParams }),
+  ]);
+
+  return (
+    <>
+      {picked && <ClassRow data={data} path="/people/families" pickedId={picked.id} />}
+      {picked && areas.contacts === "change" && (
+        <FamiliesOut
+          classId={picked.id}
+          name={picked.name}
+          schoolId={schoolId}
+          students={picked.students}
+        />
+      )}
+      {people.length > 0 && (
+        <AdultTiles
+          label={t("Families")}
+          people={people.map(({ about, id, name }) => ({ id, lines: [about.join(", ")], name }))}
+        />
+      )}
+    </>
+  );
+}
+
+export default async function FamiliesPage({ searchParams }: Props) {
+  const t = await getExtracted();
+
+  return (
+    <PeoplePage
+      add={{ can: (areas) => areas.contacts === "change" }}
+      can={({ people }, { hasFamilies, keepsRecords }) =>
+        people !== undefined && hasFamilies && keepsRecords
+      }
+      next="/people/families"
+      title={t("Families")}
+    >
+      {(current) => <Families {...current} searchParams={searchParams} />}
+    </PeoplePage>
+  );
+}

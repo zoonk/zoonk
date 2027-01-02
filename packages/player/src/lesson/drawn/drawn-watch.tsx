@@ -7,6 +7,8 @@ import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { getEndPicture } from "../../drawings/_utils/painted-shapes";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { useIsOnBoard } from "../board-beat";
+import { BoardResult } from "../feedback/board-result";
 import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
@@ -24,6 +26,7 @@ export function DrawnWatch({
   step: StepOf<"explanation">;
 }) {
   const labelId = useId();
+  const isOnBoard = useIsOnBoard();
   const drawing = useLessonDrawing();
   const { soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
@@ -77,7 +80,9 @@ export function DrawnWatch({
         </DrawnPicture>
       </DrawnTelling>
 
-      {isDone ? (
+      {isOnBoard && <BoardResult isShown={isEnded} line={after} word={word} />}
+
+      {isDone && !isOnBoard && (
         <TryResult
           isReplaying={isPlaying}
           line={after}
@@ -85,7 +90,9 @@ export function DrawnWatch({
           tone="neutral"
           word={word}
         />
-      ) : (
+      )}
+
+      {!isDone && (
         <ActivityBarAction plays disabled={isPlaying} onPress={play}>
           {press}
         </ActivityBarAction>

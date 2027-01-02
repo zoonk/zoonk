@@ -1,6 +1,7 @@
 "use client";
 import { type GoalPurpose, readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { useExtracted } from "next-intl";
+import { ChoiceChevron } from "../../_components/choice-chevron";
 import { ChoicePicker } from "../../_components/choice-picker";
 import { type Choice, SettingChoiceList } from "../choice-list";
 import { type UnderstoodRow } from "./use-understood-rows";
@@ -85,7 +86,7 @@ export function PurposePicker({
   return (
     <ChoicePicker<GoalPurpose>
       current={value}
-      label={label}
+      trigger={<ChoiceChevron label={label} />}
       title={title}
       onPick={onSave}
       renderChoices={({ pending, pick }) => (

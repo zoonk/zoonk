@@ -317,7 +317,9 @@ private struct CourseFitSections: View {
         }
       } header: {
         SectionTitle(
-          Text("Who it’s for", tableName: "Courses", comment: "Header of who a course is for"),
+          Text(
+            "Who it’s for", tableName: "Courses",
+            comment: "[audience] Header of who a course is for"),
           role: .section)
       }
     }

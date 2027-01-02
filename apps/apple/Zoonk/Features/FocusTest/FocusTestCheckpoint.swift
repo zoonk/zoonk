@@ -277,7 +277,7 @@ struct FocusTestCheckpoint: View {
     case .declined:
       return Text(
         "None", tableName: "FocusTest",
-        comment: "Beside “Your plan's focus”: the plan gives no subject more time.")
+        comment: "[subject] Beside “Your plan's focus”: the plan gives no subject more time.")
     case .proposed, .suggested:
       return nil
     }

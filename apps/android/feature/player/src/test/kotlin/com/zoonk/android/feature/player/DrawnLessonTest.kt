@@ -17,13 +17,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.player.drawing.DrawnLessons
 import com.zoonk.android.feature.player.drawing.DrawnScreen
-import com.zoonk.android.feature.player.engine.DrawnWork
-import com.zoonk.android.feature.player.engine.LessonAction
-import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.drawnPlay
 import com.zoonk.android.feature.player.engine.isDrawnBoard
-import com.zoonk.android.feature.player.engine.recordPlace
-import com.zoonk.android.feature.player.engine.reduce
 import com.zoonk.android.feature.player.engine.score
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.model.LessonStep
@@ -176,15 +171,10 @@ class DrawnLessonTest {
     }
 
     @Test
-    fun aDrawingAlreadyPlayedIsKeptWithThePlaceAndOpensFinished() {
+    fun aDrawingAlreadyPlayedOpensFinished() {
         val step = lesson.steps.first { it.drawnPlay is DrawnScreen.Watch }
         val watch = step.drawnPlay as DrawnScreen.Watch
         val played = listOf(LessonPlaceExample(shown = 1, stepId = UUID.fromString(step.id)))
-        val fresh = LessonPlayerState.initial("lesson", listOf(step, lesson.steps.last()), 0)
-        val action = LessonAction.DrawnWorked(step.id, DrawnWork(watch.place))
-        val left = reduce(fresh, action, 1).recordPlace(fresh, action)
-        assertEquals(played, left.localPlace?.examples)
-
         harness.play(lesson.copy(steps = listOf(step, lesson.steps.last()), place = kept(step).copy(examples = played)))
 
         rule.onNodeWithText(watch.content.word, ignoreCase = true).assertExists()

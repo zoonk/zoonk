@@ -1,7 +1,9 @@
+type Facts = Readonly<Record<string, string>>;
+
 /** A page of a public site, by its address in the default language ("/pricing"). */
 export type MarkdownPage = {
   /** Lines for the top of the file that the page draws instead of saying, such as its currency. */
-  facts?: (pageUrl: string) => Readonly<Record<string, string>>;
+  facts?: (pageUrl: string) => Facts | Promise<Facts>;
   /** The Markdown we wrote ourselves, under `public`; the page is drawn from it. */
   file?: string;
   /** The page is the same text in every language, so it has one Markdown file. */

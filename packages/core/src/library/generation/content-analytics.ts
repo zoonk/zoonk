@@ -7,7 +7,11 @@ export type ContentAnalytics = {
   distinctId?: string;
   goalId?: string;
   holdId?: string;
+  /** The school whose plan has it written. */
+  schoolId?: string;
   spentOn?: SpentOn;
+  /** The `ContentWriting` it's part of. */
+  writingId?: string;
 };
 
 export function toContentAnalytics({

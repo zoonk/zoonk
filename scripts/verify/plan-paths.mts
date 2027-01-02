@@ -69,7 +69,7 @@ function nativeChecks(paths: string[]): PlannedCheck[] {
   const apple = contract || built.some((path) => path.startsWith("apps/apple/"));
 
   const appleScreens = paths.some((path) =>
-    /^apps\/apple\/Zoonk(?:Tests)?\/.*\.swift$/u.test(path),
+    /^apps\/apple\/Zoonk(?:School|Shared|Tests)?\/.*\.swift$/u.test(path),
   );
 
   const changed = (app: string) =>

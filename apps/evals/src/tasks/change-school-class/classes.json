@@ -1,0 +1,725 @@
+{
+  "lines": {
+    "title": "Retas que nunca se encontram",
+    "goal": "Com régua e esquadro, traçar retas paralelas e perpendiculares e construir quadriláteros com elas.",
+    "bring": [
+      { "who": "class", "thing": "Giz" },
+      { "who": "pair", "thing": "1 régua de 30 cm" },
+      {
+        "who": "pair",
+        "thing": "1 esquadro, ou uma folha dobrada ao meio duas vezes: um canto dela serve de canto reto"
+      },
+      { "who": "pair", "thing": "1 folha branca para a prática" },
+      { "who": "student", "thing": "1 folha branca para a atividade" },
+      {
+        "who": "student",
+        "thing": "1 conjunto de cartões A, B, C e D, ou uma folha dobrada em quatro"
+      },
+      { "who": "student", "thing": "Lápis" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Vão se encontrar?",
+        "minutes": 4,
+        "do": "Deixe as duas retas no quadro antes da aula. Faça a pergunta, conte os cartões A e B e anote os totais sem dar a resposta.",
+        "say": "Se estas retas continuarem para os dois lados, elas se encontram um dia?",
+        "board": "Duas retas de 60 cm, uma acima da outra. Espaço de 20 cm na ponta esquerda e 18 cm na direita. Não escreva as medidas.\nA: nunca se encontram\nB: um dia se encontram",
+        "watch": "Todos com um cartão no alto. Muitos A é o normal: o par engana."
+      },
+      {
+        "kind": "activity",
+        "title": "No olho e no esquadro",
+        "minutes": 23,
+        "do": "Forme duplas e entregue uma folha por aluno, uma régua e um esquadro por dupla. Conduza a atividade abaixo, um passo por vez.",
+        "say": null,
+        "board": "Régua deitada. Esquadro em pé sobre ela, com o canto reto no 5. Seta do 5 até o 9.",
+        "watch": "4 cm perto das duas pontas: conseguiu. Medidas diferentes: o esquadro girou ou a régua andou."
+      },
+      {
+        "kind": "discuss",
+        "title": "O que o espaço mostra",
+        "minutes": 6,
+        "do": "Mostre um par feito no olho com medidas diferentes e um feito no esquadro. Depois da resposta, escreva as frases e peça que apontem um exemplo de cada na folha.",
+        "say": "O que precisa acontecer com o espaço entre duas retas para elas nunca se encontrarem?",
+        "board": "Retas paralelas nunca se encontram: o espaço entre elas é sempre igual.\nRetas perpendiculares se cruzam formando cantos retos.",
+        "watch": "Dedo nas duas retas em pé: paralelas. Dedo no canto com a base: perpendiculares."
+      },
+      {
+        "kind": "practice",
+        "title": "Um retângulo inclinado",
+        "minutes": 9,
+        "do": "Entregue uma folha por dupla. Um traça a base e um lado; o outro traça os dois lados que faltam.",
+        "say": "A base está inclinada. Como fazer os quatro cantos ficarem retos?",
+        "board": "1. Trace uma base inclinada de 6 cm.\n2. Em cada ponta, trace um lado de 4 cm perpendicular à base.\n3. Ligue as pontas e teste os quatro cantos.",
+        "watch": "O último lado mede 6 cm e o esquadro encaixa nos quatro cantos: conseguiu."
+      },
+      {
+        "kind": "check",
+        "title": "Cartões e resposta final",
+        "minutes": 8,
+        "do": "Leia as 5 questões, uma por vez; todos levantam o cartão ao seu sinal. Depois, dois alunos medem o espaço nas pontas do par do início e a turma vota de novo.",
+        "say": "E agora: elas se encontram? De que lado, e como as medidas mostram isso?",
+        "board": "Ponta esquerda: 20 cm\nPonta direita: 18 cm\nElas se encontram à direita, fora do quadro.",
+        "watch": "Cartão B e braço apontando para a direita: usou as medidas."
+      }
+    ],
+    "activity": {
+      "title": "Deslizar sem girar",
+      "groupSize": 2,
+      "groups": "Um segura a régua, o outro move o esquadro e traça. Trocam de função para fazer a folha do outro.",
+      "prepare": "Trace o par de retas do início. Se faltar esquadro, dobre as folhas.",
+      "steps": [
+        "Cada um traça com a régua duas retas de 10 cm, a uns 6 cm uma da outra. A posição é no olho, tentando que nunca se encontrem.",
+        "A dupla mede o espaço perto das duas pontas. Uma borda do canto reto fica sobre uma reta, e a régua segue a outra borda até a segunda reta. Anotam.",
+        "No verso, deitam a régua perto da parte de baixo. Apoiam nela uma borda do canto reto, com o canto no 5, e traçam 10 cm pela borda em pé.",
+        "Antes de deslizar até o 9, cada um prevê: em cima, o espaço será maior, menor ou igual a 4 cm? Deslizam, traçam e medem embaixo e em cima.",
+        "Traçam a base pela régua, do 5 ao 9. Comparam as medidas dos dois lados da folha.",
+        "Um marca 6 cm de altura nas duas retas. O outro marca 6 cm em uma e 3 cm na outra. Cada um liga suas marcas e fecha um quadrilátero, a figura de quatro lados.",
+        "Preveem em qual figura os quatro cantos são retos. Testam com o esquadro."
+      ],
+      "question": "O que o esquadro não pode fazer enquanto desliza? O que muda se ele fizer?",
+      "answer": "Não pode girar. Se girar, o espaço fica maior de um lado e menor do outro, e as retas acabam se encontrando.",
+      "trouble": "A régua escorrega junto com o esquadro. Peça para segurar com a mão aberta, longe do esquadro, e refazer só a segunda reta.",
+      "safety": null
+    },
+    "mistakes": [
+      {
+        "seen": "\"São paralelas, porque não se tocam\", sobre um par com 6 cm em uma ponta e 5 cm na outra.",
+        "ask": "O espaço foi de 6 para 5. O que acontece com ele se as retas continuarem?",
+        "noticed": "O espaço diminui até acabar, e elas se encontram."
+      },
+      {
+        "seen": "Na base inclinada, traça o lado em pé, seguindo a borda da folha.",
+        "ask": "Apoie o esquadro na base. A outra borda cai em cima do lado que você traçou?",
+        "noticed": "Não cai. O lado segue a base, não a folha."
+      }
+    ],
+    "behind": "Na folha da dupla, trace você a base e marque um X em cada ponta, onde vai o canto do esquadro.",
+    "ahead": "Um quadrilátero pode ter exatamente três cantos retos? Tente traçar. Resposta: não. Com três cantos retos, o quarto também fica reto.",
+    "rooms": {
+      "projector": [
+        {
+          "step": 5,
+          "change": "Depois que os alunos medirem, projete o mesmo par de retas prolongado para a direita. A turma vê o encontro, a 5,4 m da ponta direita no tamanho real."
+        }
+      ],
+      "tablets": [
+        {
+          "step": 4,
+          "change": "A dupla que terminar e testar o retângulo faz a lição \"Como traçar quatro lados?\", que traz também uma figura com um lado inclinado."
+        }
+      ]
+    }
+  },
+  "ratios": {
+    "title": "Mixes that match",
+    "goal": "Fill in a table of equal ratios and use it to tell whether two mixes are the same color.",
+    "bring": [
+      { "who": "class", "thing": "Chalk" },
+      { "who": "pair", "thing": "4 blue and 6 yellow counters, or paper squares in two colors" },
+      { "who": "pair", "thing": "1 worksheet" },
+      { "who": "student", "thing": "A pencil" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Which green is this?",
+        "minutes": 5,
+        "do": "Draw the two mixes. Everyone shows A or B at your signal. Write down the count for each, and say nothing about who is right.",
+        "say": "Mix 1 has 2 blue and 3 yellow. Mix 2 has 4 blue and 5 yellow. Same green, or not?",
+        "board": "Mix 1: 2 blue, 3 yellow\nMix 2: 4 blue, 5 yellow\nA: same green\nB: a different green",
+        "watch": "Many choose A: adding 2 to both colors looks fair. It comes back at the end."
+      },
+      {
+        "kind": "activity",
+        "title": "Mix it by hand",
+        "minutes": 17,
+        "do": "Pair students up and hand out the counters. Lead the activity below, one step at a time.",
+        "say": null,
+        "board": "Blue | Yellow\n2 | 3\n__ | __\n__ | __",
+        "watch": "Rows of counters in groups of 2 and 3: they have it. Loose piles: ask for one mix at a time."
+      },
+      {
+        "kind": "discuss",
+        "title": "What the table shows",
+        "minutes": 6,
+        "do": "Put two tables side by side: one that adds the same mix again, and one that adds 1 to each color. Ask the question, then write the rule.",
+        "say": "Both tables grow. Why does only one of them stay the same green?",
+        "board": "Equal ratios: both numbers are multiplied by the same number.",
+        "watch": "Someone says \"another whole mix\" or \"times 2, times 3\": write that word down."
+      },
+      {
+        "kind": "practice",
+        "title": "Paint that matches",
+        "minutes": 14,
+        "do": "Hand out one worksheet for each pair and walk around. Stop at exercise 3 with everyone.",
+        "say": null,
+        "board": null,
+        "watch": "In exercise 3, a 9 where the 10 goes means they added instead of multiplying."
+      },
+      {
+        "kind": "check",
+        "title": "Back to the two greens",
+        "minutes": 8,
+        "do": "Read the 5 questions, one at a time. Everyone shows their answer at your signal. Then vote on the first two mixes again.",
+        "say": "So: the same green, or not? Which table shows it?",
+        "board": "Mix 1 table: 2 and 3, 4 and 6, 6 and 9\nMix 2 has 4 and 5",
+        "watch": "They point at 4 and 6 and say it needs 6 yellow, not 5."
+      }
+    ],
+    "activity": {
+      "title": "Mix it by hand",
+      "groupSize": 2,
+      "groups": "One lays out the counters, the other writes the table. They switch after each new mix.",
+      "prepare": "Count out 4 blue and 6 yellow counters for each pair.",
+      "steps": [
+        "Lay out one mix: 2 blue and 3 yellow. Write it in the first row of the table.",
+        "Guess first: how many of each color make twice as much of the same green? Write the guess beside the table.",
+        "Lay out a second mix of 2 and 3 next to the first. Count both colors and write the second row.",
+        "Without counters, write the row for three mixes. Then borrow counters from another pair and check it.",
+        "Now add just 1 blue and 1 yellow to the first mix. Push the counters into groups of 2 blue and 3 yellow. What is left over?",
+        "Compare tables with the pair beside you. Circle a row you both have."
+      ],
+      "question": "What do you do to a row to get another row with the same green?",
+      "answer": "Multiply both numbers by the same number. Adding the same number to both changes the green.",
+      "trouble": "Counters run out at the third mix. Put two pairs together and let one of them write.",
+      "safety": null
+    },
+    "mistakes": [
+      {
+        "seen": "\"4 blue and 5 yellow is the same, because you add 2 to both.\"",
+        "ask": "Make groups of 2 blue and 3 yellow with it. What is missing?",
+        "noticed": "The second group has only 2 yellow, so the mix is bluer."
+      },
+      {
+        "seen": "Fills in 6 blue with 7 yellow, counting up by ones.",
+        "ask": "How many mixes are in 6 blue? How much yellow does each one need?",
+        "noticed": "Three mixes need 9 yellow."
+      }
+    ],
+    "behind": "Fill in the blue column of the table before class, so only the yellow one is left to find.",
+    "ahead": "A mix has 10 blue and 15 yellow. How much yellow goes with 7 blue? Answer: 10.5, since each blue needs 1.5 yellow.",
+    "rooms": {
+      "projector": [
+        {
+          "step": 1,
+          "change": "Show the two mixes as colored dots instead of drawing them, and leave them up until the end of the class."
+        }
+      ],
+      "tablets": [
+        {
+          "step": 4,
+          "change": "Pairs that finish the worksheet do the lesson \"Paint that matches\" on one tablet."
+        }
+      ]
+    }
+  },
+  "floats": {
+    "title": "¿Flota o se hunde?",
+    "goal": "Decir por qué un objeto flota o se hunde comparando cuánto pesa con el agua que aparta.",
+    "bring": [
+      { "who": "group", "thing": "1 cubeta o recipiente hondo con agua hasta la mitad" },
+      { "who": "group", "thing": "1 bola de plastilina del tamaño de un limón" },
+      { "who": "group", "thing": "5 monedas iguales" },
+      { "who": "student", "thing": "Cuaderno y lápiz" },
+      { "who": "class", "thing": "Trapos para secar" },
+      { "who": "class", "thing": "Gis" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Levanten la mano",
+        "minutes": 6,
+        "do": "Enseña la bola de plastilina. Todos votan a la vez y anotas los votos sin decir quién tiene razón.",
+        "say": "Esta bola, ¿flota o se hunde?",
+        "board": "Flota: __\nSe hunde: __",
+        "watch": "Casi todos dicen que se hunde. Vale la pena preguntar a uno por qué."
+      },
+      {
+        "kind": "activity",
+        "title": "Un barco de plastilina",
+        "minutes": 20,
+        "do": "Reparte el material por grupos. Guía la actividad paso a paso y recorre las mesas.",
+        "say": null,
+        "board": "Forma | ¿Flota? | Monedas\nBola | __ | __\nBarco | __ | __",
+        "watch": "Un barco de paredes altas aguanta más monedas. Si entra agua, pregunta por dónde."
+      },
+      {
+        "kind": "discuss",
+        "title": "La misma plastilina",
+        "minutes": 8,
+        "do": "Pide a dos grupos que muestren su barco. Haz la pregunta y escribe la regla con sus palabras.",
+        "say": "Pesa lo mismo que la bola. ¿Qué cambió?",
+        "board": "Flota cuando aparta tanta agua como pesa.",
+        "watch": "Alguien dice que el barco «ocupa más agua». Escribe esa frase."
+      },
+      {
+        "kind": "practice",
+        "title": "¿Y estos otros?",
+        "minutes": 10,
+        "do": "Cada quien resuelve los tres primeros ejercicios de la hoja. Revisa el tercero con todos.",
+        "say": null,
+        "board": null,
+        "watch": "En el tercero, quien escribe «porque es pesado» todavía mira solo el peso."
+      },
+      {
+        "kind": "check",
+        "title": "Otra vez la bola",
+        "minutes": 6,
+        "do": "Lee las 4 preguntas. Todos responden a tu señal. Vuelve a los votos del principio.",
+        "say": "¿Por qué se hunde la bola y no el barco?",
+        "board": "Bola: aparta poca agua\nBarco: aparta más agua",
+        "watch": "Hablan del agua que se aparta, y no solo del peso."
+      }
+    ],
+    "activity": {
+      "title": "Un barco de plastilina",
+      "groupSize": 4,
+      "groups": "Uno mete las cosas al agua, otro da forma, otro pone las monedas y otro anota. Cambian de tarea con cada forma.",
+      "prepare": "Llena las cubetas hasta la mitad antes de clase.",
+      "steps": [
+        "Pongan la bola en el agua. Anoten si flota.",
+        "Saquen la bola y séquenla. Con la misma plastilina, hagan un barco con paredes.",
+        "Digan cuántas monedas creen que aguanta. Escríbanlo.",
+        "Pongan el barco en el agua y las monedas de una en una, hasta que se hunda.",
+        "Marquen con un dedo hasta dónde subió el agua con la bola y con el barco."
+      ],
+      "question": "¿Por qué flota el barco si es la misma plastilina?",
+      "answer": "Porque su forma aparta más agua, y el agua que aparta pesa tanto como él.",
+      "trouble": "El barco se hunde solo: tiene una grieta. Que lo aprieten con los dedos mojados.",
+      "safety": "Seca enseguida el agua del piso para que nadie resbale."
+    },
+    "mistakes": [
+      {
+        "seen": "«Se hunde porque es pesado.»",
+        "ask": "¿Un barco de verdad es ligero?",
+        "noticed": "Un barco pesa muchísimo y flota."
+      },
+      {
+        "seen": "«El barco flota porque tiene aire.»",
+        "ask": "¿Y una tabla de madera, que no está hueca?",
+        "noticed": "También flota: lo que cuenta es el agua que aparta."
+      }
+    ],
+    "behind": "Que primero comparen solo la bola y el barco, sin monedas.",
+    "ahead": "Una lata cerrada y vacía flota y otra llena de arena se hunde. ¿Por qué? Respuesta: apartan la misma agua, pero la llena pesa más que esa agua.",
+    "rooms": {
+      "projector": [
+        { "step": 3, "change": "Muestra la foto de un barco de carga mientras discuten." }
+      ],
+      "tablets": [{ "step": 4, "change": "Los que terminan hacen la lección en la tableta." }]
+    }
+  },
+  "lunch": {
+    "title": "More Kids Come to Lunch",
+    "goal": "Students show a story where more come with beans or a drawing, and count to tell how many there are now, up to 20.",
+    "bring": [
+      { "who": "pair", "thing": "20 dried beans in a cup (bottle caps or paper scraps also work)" },
+      { "who": "pair", "thing": "2 sheets of paper, one for the table and one for drawing" },
+      { "who": "student", "thing": "1 sheet of paper" },
+      { "who": "student", "thing": "1 pencil" },
+      { "who": "class", "thing": "Chalk" },
+      { "who": "class", "thing": "Tape" },
+      { "who": "class", "thing": "A few spare sheets of paper" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Are there enough chairs?",
+        "minutes": 4,
+        "do": "Draw the table and tell the story twice. Count every hand for \"enough,\" then for \"not enough.\" Write both numbers and don't settle it yet.",
+        "say": "Seven kids sit at this table. Five more come. Are ten chairs enough?",
+        "board": "A long table with 5 square chairs above it and 5 below. Leave it up all class.",
+        "watch": "Every hand goes up once. Hands for \"enough\" are the ones to win over by the end."
+      },
+      {
+        "kind": "activity",
+        "title": "More kids come",
+        "minutes": 16,
+        "do": "Put students in pairs and hand out the beans and paper. Tell each story out loud while pairs act it out.",
+        "say": "This paper is a lunch table. Each bean is a kid.",
+        "board": null,
+        "watch": "The first beans stay on the paper when more arrive. The three stories end with 11, 10 and 14 beans."
+      },
+      {
+        "kind": "discuss",
+        "title": "Who came later?",
+        "minutes": 6,
+        "do": "Tape up two pairs' drawings of the last story, side by side. Students point to each part, then all count aloud as you touch each circle. Write the sentence and read it aloud.",
+        "say": "Who was here first? Who came later?",
+        "board": "○○○○○○○○○   ○○○○○   14\nWhen more come, we add: count everyone.",
+        "watch": "Fingers point to nine circles, then five. Voices keep going past nine without stopping."
+      },
+      {
+        "kind": "practice",
+        "title": "Draw the story",
+        "minutes": 11,
+        "do": "Everyone folds a sheet in half and draws the first story on one half, with how many. When most are done, tell the second: \"Ava has eight shells. She finds four more.\"",
+        "say": "Liam has six trading cards. Grandma gives him seven more. How many now?",
+        "board": null,
+        "watch": "Simple circles are fine. Look for 13 shapes on one half and 12 on the other."
+      },
+      {
+        "kind": "check",
+        "title": "Back to our table",
+        "minutes": 8,
+        "do": "Read each of the 5 questions aloud twice; everyone shows an answer at the same moment. Then one student draws seven kids at the chairs, another adds five, and all count.",
+        "say": "Look at our table again. Are ten chairs enough?",
+        "board": "On the same table: 12 circles, 10 on chairs and 2 without a chair.",
+        "watch": "Answers go up together, without looking around. At the end, the class can say why two more chairs are needed."
+      }
+    ],
+    "activity": {
+      "title": "The lunch table",
+      "groupSize": 2,
+      "groups": "One puts out the kids who are there first, the other brings the kids who come later. They switch after each story. With three, the third leads the counting.",
+      "prepare": "Put 20 beans in each pair's cup. A few extra won't hurt.",
+      "steps": [
+        "Say: \"Eight kids are at the table.\" One partner puts 8 beans on the paper.",
+        "Say: \"Three more come. Are ten chairs enough?\" Everyone predicts, thumb up or down.",
+        "The other partner adds 3 beans. Both touch and count every bean.",
+        "Clear the paper, switch, and do the same with 6 kids and 4 more, then 9 kids and 5 more. Predict each time.",
+        "Leave the last beans out. On the other sheet, one draws 9 circles, the other draws 5 more. Write how many.",
+        "Compare with a pair nearby. If the numbers differ, count the beans together.",
+        "Pairs make their own story: up to 10 kids first, then up to 10 more."
+      ],
+      "question": "More kids came. Why did we count the first kids too?",
+      "answer": "They're still at the table. More came, so we count all of them together.",
+      "trouble": "Beans roll away. Have pairs fold up the edges of the paper to make a tray.",
+      "safety": "Beans stay out of mouths, noses and ears. Collect the cups before students leave."
+    },
+    "mistakes": [
+      {
+        "seen": "For 9 kids and 5 more, the student says \"five\" or draws only 5 circles.",
+        "ask": "Where are the nine kids who were there first?",
+        "noticed": "They're still at the table, so they count too."
+      },
+      {
+        "seen": "With 8 beans and 3 more on the paper, the student touches one twice and says \"twelve.\"",
+        "ask": "What do you get if you slide each bean over as you count?",
+        "noticed": "Each bean gets one number, and it's eleven."
+      }
+    ],
+    "behind": "In the drawing step, let them build the story with their pair's beans first, then draw one circle for each bean.",
+    "ahead": "Ask: \"Six kids are at the table. Some more come. Now there are fifteen. How many came?\" Answer: nine.",
+    "rooms": {
+      "projector": [
+        {
+          "step": 3,
+          "change": "Take a phone photo of each of the two drawings and show them side by side. Everyone can see each circle as you touch it and count."
+        }
+      ],
+      "tablets": [
+        {
+          "step": 4,
+          "change": "Students who finish both drawings do the lesson \"One more, two more\" with the sound on."
+        }
+      ]
+    }
+  },
+  "revolution": {
+    "title": "Pourquoi 1789 ?",
+    "goal": "Expliquer deux causes de la Révolution française à partir de ce que vivent trois personnes de l'époque.",
+    "bring": [
+      {
+        "who": "group",
+        "thing": "1 jeu de 3 cartes : Jeanne, boulangère ; Étienne, paysan ; la marquise de Vaubert"
+      },
+      { "who": "group", "thing": "1 feuille A3" },
+      { "who": "student", "thing": "Cahier et stylo" },
+      { "who": "class", "thing": "Craie" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Qui paie ?",
+        "minutes": 6,
+        "do": "Dessine les trois ordres au tableau. Chacun vote à main levée, puis note le total sans commenter.",
+        "say": "Qui paie l'impôt en 1789 : le clergé, la noblesse ou le tiers état ?",
+        "board": "Clergé | Noblesse | Tiers état\n__ | __ | __",
+        "watch": "Beaucoup votent pour la noblesse, parce qu'elle est riche."
+      },
+      {
+        "kind": "activity",
+        "title": "Trois vies en 1789",
+        "minutes": 22,
+        "do": "Distribue les cartes et la grande feuille. Lis une carte à voix haute pour lancer le travail.",
+        "say": null,
+        "board": "Ce qui la met en colère :\nCe qu'elle peut perdre :",
+        "watch": "Un groupe qui recopie la carte : demande-lui ce que la personne dirait à son voisin."
+      },
+      {
+        "kind": "discuss",
+        "title": "Deux causes",
+        "minutes": 8,
+        "do": "Affiche deux feuilles. La classe relie chaque plainte à une cause, puis tu écris la phrase.",
+        "say": "Le pain est cher et l'impôt est injuste. Laquelle fait bouger Jeanne ?",
+        "board": "Cause 1 : le pain trop cher\nCause 2 : seul le tiers état paie presque tout l'impôt",
+        "watch": "Quelqu'un dit que les deux vont ensemble : c'est l'idée à garder."
+      },
+      {
+        "kind": "practice",
+        "title": "Écris la lettre",
+        "minutes": 9,
+        "do": "Chacun choisit une personne et écrit trois phrases au roi avec un mot de liaison du tableau.",
+        "say": "Commence par « Sire, ».",
+        "board": "parce que, donc, alors que",
+        "watch": "Une lettre sans « parce que » raconte, mais n'explique pas encore."
+      },
+      {
+        "kind": "check",
+        "title": "On revote",
+        "minutes": 5,
+        "do": "Lis les 4 questions, l'une après l'autre. Reviens ensuite au vote du début.",
+        "say": "Alors, qui paie ?",
+        "board": null,
+        "watch": "Ils citent le tiers état et disent pourquoi c'est injuste."
+      }
+    ],
+    "activity": {
+      "title": "Trois vies en 1789",
+      "groupSize": 3,
+      "groups": "Chacun prend une carte et parle pour cette personne. Le groupe remplit la feuille ensemble.",
+      "prepare": "Découpe les cartes avant le cours.",
+      "steps": [
+        "Lisez votre carte tout bas.",
+        "À tour de rôle, dites en deux phrases qui vous êtes et ce que vous mangez aujourd'hui.",
+        "Sur la feuille, écrivez ce qui met chacun en colère.",
+        "Entourez ce que deux personnes ont en commun.",
+        "Choisissez la plainte la plus forte et préparez-vous à la dire à la classe."
+      ],
+      "question": "Pourquoi Jeanne et Étienne veulent-ils que cela change ?",
+      "answer": "Le pain est trop cher et ils paient presque tout l'impôt.",
+      "trouble": "Un élève ne veut pas jouer la marquise. Qu'il dise ce qu'elle a peur de perdre.",
+      "safety": null
+    },
+    "mistakes": [
+      {
+        "seen": "« Les nobles paient plus parce qu'ils sont riches. »",
+        "ask": "Relis la carte de la marquise. Que paie-t-elle ?",
+        "noticed": "Presque rien : c'est un privilège."
+      },
+      {
+        "seen": "« La Révolution, c'est la prise de la Bastille. »",
+        "ask": "Pourquoi les gens étaient-ils déjà en colère en juillet ?",
+        "noticed": "Le pain était cher depuis des mois."
+      }
+    ],
+    "behind": "Donne la carte de Jeanne seulement, avec les mots difficiles expliqués à côté.",
+    "ahead": "Un noble soutient le tiers état. Pourquoi ? Réponse : certains voulaient aussi limiter le pouvoir du roi.",
+    "rooms": {
+      "projector": [
+        { "step": 1, "change": "Projette une caricature des trois ordres à la place du dessin." }
+      ],
+      "tablets": []
+    }
+  },
+  "rivers": {
+    "title": "Warum fließt der Fluss im Bogen?",
+    "goal": "Erklären, warum ein Fluss am Außenufer abträgt und am Innenufer ablagert.",
+    "bring": [
+      { "who": "group", "thing": "1 Backblech mit feuchtem Sand" },
+      { "who": "group", "thing": "1 Becher Wasser und 1 Strohhalm" },
+      { "who": "group", "thing": "3 Zahnstocher" },
+      { "who": "student", "thing": "Heft und Bleistift" },
+      { "who": "class", "thing": "Kreide" },
+      { "who": "class", "thing": "1 Eimer für das Wasser" }
+    ],
+    "steps": [
+      {
+        "kind": "start",
+        "title": "Wo würdest du bauen?",
+        "minutes": 6,
+        "do": "Zeichne einen Fluss mit einer Kurve an die Tafel. Alle zeigen gleichzeitig auf A oder B.",
+        "say": "Du baust ein Haus am Fluss. Außen in der Kurve oder innen?",
+        "board": "Ein Fluss mit einer Kurve. A: außen. B: innen.",
+        "watch": "Viele zeigen auf A, weil dort die Aussicht besser ist."
+      },
+      {
+        "kind": "activity",
+        "title": "Ein Fluss auf dem Blech",
+        "minutes": 20,
+        "do": "Teile die Bleche aus und führe die Schritte einzeln an. Geh von Tisch zu Tisch.",
+        "say": null,
+        "board": "Stelle | vorher | nachher\naußen | __ | __\ninnen | __ | __",
+        "watch": "Außen kippt ein Zahnstocher um. Wenn nichts passiert, ist der Sand zu trocken."
+      },
+      {
+        "kind": "discuss",
+        "title": "Schnell und langsam",
+        "minutes": 8,
+        "do": "Zwei Gruppen zeigen ihr Blech. Stelle die Frage und schreibe den Satz an.",
+        "say": "Wo ist das Wasser schneller?",
+        "board": "Außen ist das Wasser schnell: Es trägt ab.\nInnen ist es langsam: Es lagert ab.",
+        "watch": "Jemand sagt, außen sei der Weg länger. Das ist der richtige Anfang."
+      },
+      {
+        "kind": "practice",
+        "title": "Der Fluss in hundert Jahren",
+        "minutes": 10,
+        "do": "Alle zeichnen die Kurve aus der Tafel ab und dann, wie sie in hundert Jahren aussieht.",
+        "say": "Zeichne mit einer zweiten Farbe.",
+        "board": null,
+        "watch": "Die neue Kurve ist weiter außen und nicht nur breiter."
+      },
+      {
+        "kind": "check",
+        "title": "Noch einmal das Haus",
+        "minutes": 6,
+        "do": "Lies die 4 Fragen vor. Alle antworten auf dein Zeichen. Dann zeigen sie wieder auf A oder B.",
+        "say": "Und jetzt: außen oder innen?",
+        "board": null,
+        "watch": "Fast alle zeigen auf B und sagen, warum."
+      }
+    ],
+    "activity": {
+      "title": "Ein Fluss auf dem Blech",
+      "groupSize": 4,
+      "groups": "Eine gießt, einer hält das Blech schräg, einer beobachtet außen und einer innen.",
+      "prepare": "Mache den Sand vor der Stunde feucht.",
+      "steps": [
+        "Zieht mit dem Finger ein Flussbett mit einer Kurve in den Sand.",
+        "Steckt einen Zahnstocher außen ans Ufer, einen innen und einen an eine gerade Stelle.",
+        "Sagt vorher, welcher zuerst umfällt.",
+        "Haltet das Blech ein wenig schräg und lasst das Wasser langsam durch den Strohhalm laufen.",
+        "Schaut, wo Sand fehlt und wo neuer Sand liegt. Schreibt es auf."
+      ],
+      "question": "Warum fällt der Zahnstocher außen zuerst um?",
+      "answer": "Außen fließt das Wasser schneller und nimmt den Sand mit.",
+      "trouble": "Das Wasser läuft über: weniger schräg halten und langsamer gießen.",
+      "safety": "Wischt nasse Stellen auf dem Boden sofort auf."
+    },
+    "mistakes": [
+      {
+        "seen": "„Der Fluss wird in der Kurve nur breiter.“",
+        "ask": "Wo liegt jetzt neuer Sand?",
+        "noticed": "Innen: Die Kurve wandert nach außen."
+      },
+      {
+        "seen": "„Innen ist das Wasser schneller, weil der Weg kürzer ist.“",
+        "ask": "Welcher Zahnstocher ist umgefallen?",
+        "noticed": "Der äußere."
+      }
+    ],
+    "behind": "Zeigt zuerst nur auf die Stelle außen und beschreibt sie.",
+    "ahead": "Zwei Kurven kommen sich immer näher. Was passiert? Antwort: Der Fluss bricht durch und lässt einen Altarm zurück.",
+    "rooms": {
+      "projector": [
+        { "step": 1, "change": "Zeige ein Luftbild von einem Fluss mit vielen Kurven." }
+      ],
+      "tablets": []
+    }
+  },
+  "survey": {
+    "goal": "Planejar uma pesquisa, coletar respostas, passá-las para a planilha e escrever nela uma conclusão que os dados sustentam.",
+    "ahead": "Uma escola tem 300 alunos de manhã e 100 à tarde. Sortearam 20 de cada turno: jogam bola 10 da manhã e os 20 da tarde. Se cada turno for como os seus sorteados, quantos dos 400 jogam bola? Resposta: 150 + 100 = 250, e não 300, porque a manhã tem mais alunos.",
+    "bring": [
+      { "who": "class", "thing": "Seu celular carregado, com a planilha pronta" },
+      { "who": "class", "thing": "2 folhas de sulfite de reserva" },
+      { "who": "group", "thing": "1 folha de sulfite" },
+      {
+        "who": "student",
+        "thing": "1 conjunto de cartões A, B, C e D, ou uma folha dobrada em quatro"
+      },
+      { "who": "student", "thing": "Lápis e caderno" }
+    ],
+    "rooms": {
+      "tablets": [
+        {
+          "step": 2,
+          "change": "Cada grupo monta a própria planilha: digita a tabela, seleciona as células e insere os gráficos de colunas e de setores."
+        },
+        {
+          "step": 4,
+          "change": "Os grupos digitam a frase provada embaixo dos próprios gráficos, todos ao mesmo tempo, sem esperar o celular."
+        }
+      ],
+      "projector": [
+        {
+          "step": 3,
+          "change": "Digite na planilha projetada as colunas B e D de uma das folhas. A turma vê os gráficos de setores das duas lado a lado."
+        }
+      ]
+    },
+    "steps": [
+      {
+        "do": "Escreva o caso no quadro e leia uma vez. Conte os cartões e anote os dois totais, sem dizer quem acertou.",
+        "say": "Os dados do Pedro provam a frase dele? Mostrem A se provam, B se não provam.",
+        "kind": "start",
+        "board": "Pedro ouviu 40 alunos na quadra, no recreio.\n30 jogam bola. 10 conversam.\nA escola tem 400 alunos.\nPedro escreveu: \"A maioria da escola joga bola no recreio.\"\nA: prova   B: não prova",
+        "title": "Pedro tem razão?",
+        "watch": "Muitos A: o 30 de 40 convenceu. O caso volta no fim.",
+        "minutes": 4
+      },
+      {
+        "do": "Forme os grupos e siga a atividade abaixo. O celular vai sempre com você.",
+        "say": "Que escolha da turma vocês querem pesquisar: para o recreio, uma festa, um campeonato?",
+        "kind": "activity",
+        "board": "Pergunta: ____\n     A: Resposta | B: Turma | C: Nossa mesa | D: C × grupos\n2:  ____\n3:  ____\n4:  ____\n5:  outra ou em branco\n6:  Total",
+        "title": "A folha que viaja",
+        "watch": "Em B, o total é o número de alunos; em C, o da mesa: a conta fechou. Outro número: recontem.",
+        "minutes": 23
+      },
+      {
+        "do": "Copie no quadro B e D de duas folhas: a de menor e a de maior diferença. Depois da pergunta, feche a regra com eles.",
+        "say": "Se não der para ouvir todo mundo, como escolher quem ouvir sem deixar um lado de fora?",
+        "kind": "discuss",
+        "board": "Os dados falam de quem foi ouvido. Para falar de todos, ouça todos ou sorteie entre todos.",
+        "title": "Mesa contra turma",
+        "watch": "Quem propõe sorteio entre todos entendeu. Quem propõe só \"mais gente\" ainda não.",
+        "minutes": 5
+      },
+      {
+        "do": "Cada dupla escreve uma frase que a folha prova e uma que passa do ponto; a outra dupla descobre qual é qual. Após 2 min, leve o celular: cada grupo digita uma frase provada em A8 e a relê com os gráficos (menos de 1 min cada).",
+        "say": "Usem números da folha e digam quem foi ouvido.",
+        "kind": "practice",
+        "board": null,
+        "title": "Prova ou passa do ponto?",
+        "watch": "A frase provada traz um número e \"desta turma\". Sem isso, peça o que falta.",
+        "minutes": 10
+      },
+      {
+        "do": "Leia as 5 questões, uma por vez; todos mostram o cartão juntos. Depois, vote de novo o caso do Pedro e peça a dois alunos que completem o quadro.",
+        "say": null,
+        "kind": "check",
+        "board": "Pedro pode dizer: ____\nPara falar da escola, ele precisa: ____",
+        "title": "De volta ao Pedro",
+        "watch": "Fecha com \"30 dos 40 ouvidos na quadra jogam bola\" e \"sortear entre os 400\".",
+        "minutes": 8
+      }
+    ],
+    "title": "Quem a pesquisa ouviu?",
+    "behind": "Escreva no caderno da dupla o começo da frase: \"Dos __ alunos ouvidos, __ escolheram __\". Eles completam com a folha na mão.",
+    "activity": {
+      "steps": [
+        "(4 min) Cada grupo escolhe uma prática e pergunta o que a turma deveria ter nela. Escreve na folha a pergunta, três respostas curtas e a tabela do quadro, e copia as respostas no caderno.",
+        "(1 min) Cada um faz um risco em C e outro em B. O grupo anota seu palpite: qual resposta vence na turma?",
+        "(8 min) Ao seu sinal, a folha vai para o grupo seguinte, até voltar ao seu: divida os 8 minutos pelo número de grupos. Lá, cada aluno faz um risco só em B. Enquanto isso, leve o celular a um grupo por vez: ele abre a aba com seu número e troca A2, A3 e A4 pelas suas respostas.",
+        "(2 min) O grupo conta os riscos e escreve os números. Em D, multiplica C pelo número de grupos, como se toda mesa fosse igual à sua. O total de B tem que dar o número de alunos.",
+        "(8 min) Leve o celular de novo, o mesmo tempo para cada grupo. Cada aluno digita um número, de B2 a B5. O grupo olha os dois gráficos e anota se a maior fatia passa da metade.",
+        "Durante esse rodízio, os outros comparam B com D e com o palpite, e circulam a maior diferença entre B e D. O grupo 1 faz isso depois de digitar."
+      ],
+      "title": "A folha que viaja",
+      "answer": "\"Não. Dança teve 0 na nossa mesa, e 0 vezes qualquer número é 0, mas na turma teve 7.\" Ou: \"Deu igual, mas só soubemos porque ouvimos todos.\"",
+      "groups": "Numere os grupos em roda. Todos votam em todas as folhas. Na contagem, dois contam e dois calculam D.",
+      "safety": "Leia cada pergunta antes de a folha sair: o voto é sobre o que a turma deveria ter, nunca sobre o que alguém faz ou vive. Ninguém escreve nome nem comenta voto. Se alguém contar algo pessoal, converse depois, a sós.",
+      "prepare": "Numa planilha no celular, escreva Resposta em A1, Turma em B1, Outra ou branco em A5 e Total em A6. Ponha respostas e números de teste em A2:A4 e B2:B5, e =SOMA(B2:B5) em B6. Selecione A1:B5 e insira um gráfico de colunas e um de setores (pizza), abaixo da linha 10. Duplique a aba até ter uma para cada grupo, com nomes de 1 em diante. Teste em modo avião se os gráficos de cada aba mudam com ela.",
+      "trouble": "As folhas se acumulam numa mesa. Pare todos, deixe uma folha por grupo e volte a passar ao seu sinal.",
+      "question": "Se só a sua mesa votasse, a conclusão sobre a turma seria a mesma? Como vocês sabem?",
+      "groupSize": 4
+    },
+    "mistakes": [
+      {
+        "ask": "Quantos alunos não escolheram música?",
+        "seen": "\"Música teve 12 dos 32 votos, então a maioria da turma escolheu música.\"",
+        "noticed": "São 20, mais que os 12. Música não passou da metade."
+      },
+      {
+        "ask": "Que alunos da escola não tiveram chance de marcar nesta folha?",
+        "seen": "\"Música venceu na nossa folha, então é a preferida da escola.\"",
+        "noticed": "As outras turmas ficaram de fora; a folha só fala desta."
+      }
+    ]
+  }
+}

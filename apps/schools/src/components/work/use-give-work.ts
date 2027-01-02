@@ -1,0 +1,74 @@
+"use client";
+
+import { getClassPath } from "@/lib/school-paths";
+import { takeBackWork } from "@/lib/undo";
+import { useSentKey } from "@/lib/use-sent-key";
+import { type giveWork } from "@zoonk/core/schools/work/give-work";
+import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted } from "next-intl";
+import { useState, useTransition } from "react";
+import { type z } from "zod";
+import { giveWorkAction } from "./work-actions";
+
+type Input = z.input<typeof giveWork.input>;
+
+/** Gives it once however often it's pressed, and offers to undo it. */
+export function useGiveWork({ classId }: { classId: string }): {
+  /** `said` is what to say once they have it. */
+  give: (input: Input, said: string) => void;
+  isGiving: boolean;
+  /** What to say when it wasn't given. Undefined for the usual words. */
+  problem: { words: string | undefined } | null;
+} {
+  const t = useExtracted();
+  const router = useRouter();
+  const failed = useChangeSaveFailed();
+  const [problem, setProblem] = useState<{ words: string | undefined } | null>(null);
+  const [isGiving, startGiving] = useTransition();
+  const keyOf = useSentKey();
+
+  const wordsOf = (reason: string | null) =>
+    new Map([
+      ["dayPassed", t("That day has passed. Pick another.")],
+      ["nobody", t("Someone you picked isn’t in the class anymore")],
+      ["tooOldForThem", t("This is for older students")],
+      ["yearClosed", t("This year is closed")],
+    ]).get(reason ?? "");
+
+  const takeBack = async (assignmentId: string) => {
+    const isBack = await takeBackWork(assignmentId);
+
+    if (isBack === false) {
+      showErrorToast(t("Someone has opened it already"));
+    } else if (isBack === null) {
+      failed();
+    } else {
+      router.refresh();
+    }
+  };
+
+  const give = (input: Input, said: string) => {
+    const key = keyOf(input);
+
+    startGiving(async () => {
+      setProblem(null);
+      const { data } = await safeAsync(() => giveWorkAction(key, input));
+
+      if (data?.status !== "ready") {
+        setProblem({ words: wordsOf(data?.reason ?? null) });
+        return;
+      }
+
+      const { assignmentId } = data;
+
+      showSuccessToast(said, { label: t("Undo"), onClick: () => void takeBack(assignmentId) });
+
+      router.push(getClassPath(classId, input.classSubjectId));
+    });
+  };
+
+  return { give, isGiving, problem };
+}

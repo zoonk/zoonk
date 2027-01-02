@@ -2,16 +2,16 @@
 
 import { AdminBarMenu } from "@/components/admin-bar-buttons";
 import { AdminConfirmDialog } from "@/components/admin-confirm-dialog";
+import { DeclineDialog, DeclineItem } from "@/components/contracts/decline-dialog";
 import { LabeledField } from "@/components/contracts/labeled-field";
+import { WhyField } from "@/components/contracts/why-field";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
 import { toIsoDay } from "@zoonk/utils/calendar-day";
-import { BanIcon, GaugeIcon, XIcon } from "lucide-react";
+import { BanIcon, GaugeIcon } from "lucide-react";
 import { useState } from "react";
-import { declineRequestAction } from "./_actions/decline-request";
 import { endPlanAction } from "./_actions/end-plan";
 import { liftCeilingAction } from "./_actions/lift-ceiling";
-import { WhyField } from "./why-field";
 
 export function TeamMenu({
   name,
@@ -44,12 +44,7 @@ export function TeamMenu({
   return (
     <>
       <AdminBarMenu label={`More for ${name}`}>
-        {requestId && (
-          <DropdownMenuItem onClick={() => setDialog("decline")}>
-            <XIcon aria-hidden="true" />
-            Close the request
-          </DropdownMenuItem>
-        )}
+        {requestId && <DeclineItem onPick={() => setDialog("decline")} />}
         {hasCeiling && (
           <DropdownMenuItem onClick={() => setDialog("ceiling")}>
             <GaugeIcon aria-hidden="true" />
@@ -64,16 +59,7 @@ export function TeamMenu({
         )}
       </AdminBarMenu>
 
-      <AdminConfirmDialog
-        {...dialogOf("decline")}
-        action={declineRequestAction}
-        confirmLabel="Close it"
-        description="It leaves the list. They can ask again."
-        title={`Close ${name}’s request?`}
-      >
-        <input name="contractId" type="hidden" value={requestId ?? ""} />
-        <WhyField required={false} />
-      </AdminConfirmDialog>
+      <DeclineDialog {...dialogOf("decline")} name={name} product="teams" requestId={requestId} />
 
       <AdminConfirmDialog
         {...dialogOf("end")}

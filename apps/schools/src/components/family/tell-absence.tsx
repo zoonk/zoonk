@@ -1,0 +1,194 @@
+"use client";
+
+import { Choices } from "@/components/app/choices";
+import { FormSheet } from "@/components/app/form-sheet";
+import { TextField } from "@/components/app/text-field";
+import { announceAbsenceAction } from "@/lib/family-actions";
+import { useChange } from "@/lib/use-change";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { Button } from "@zoonk/ui/components/button";
+import { Field, FieldLabel } from "@zoonk/ui/components/field";
+import { Input } from "@zoonk/ui/components/input";
+import { Toggle } from "@zoonk/ui/components/toggle";
+import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { CalendarOffIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useId, useState } from "react";
+import { type HereToday, MarkedHere } from "../absences/marked-here";
+
+const MOST_DAYS = 13;
+const MAX_WORDS = 1000;
+
+/** From when until when, or the one day a child comes later. */
+function Days({
+  days: { endsOn, startsOn },
+  isOne,
+  onChange,
+  today,
+}: {
+  days: { endsOn: string; startsOn: string };
+  isOne: boolean;
+  onChange: (days: { endsOn: string; startsOn: string }) => void;
+  today: string;
+}) {
+  const t = useExtracted();
+  const from = useId();
+  const last = addIsoDays({ day: startsOn, days: MOST_DAYS });
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <Field>
+        <FieldLabel htmlFor={from}>
+          {isOne
+            ? t({ description: "The day a child comes in late to school.", message: "Day" })
+            : t({ description: "The day a child's absence starts.", message: "Starts" })}
+        </FieldLabel>
+        <Input
+          id={from}
+          min={today}
+          onChange={(event) => {
+            const next = event.target.value;
+            onChange({ endsOn: endsOn < next ? next : endsOn, startsOn: next });
+          }}
+          required
+          type="date"
+          value={startsOn}
+        />
+      </Field>
+      {!isOne && (
+        <TextField
+          label={t({ description: "The day a child's absence ends.", message: "Ends" })}
+          max={startsOn && last}
+          min={startsOn}
+          onChange={(typed) => onChange({ endsOn: typed, startsOn })}
+          required
+          type="date"
+          value={endsOn}
+        />
+      )}
+    </div>
+  );
+}
+
+/** That a child won't come tomorrow, written down by whoever answered their family's call. */
+export function TellAbsence({
+  here,
+  name,
+  personId,
+  startsOpen,
+  today,
+}: {
+  /** The class that marked them here today. */
+  here: HereToday | null;
+  name: string;
+  personId: string;
+  /** The search box said already what it's for. */
+  startsOpen: boolean;
+  today: string;
+}) {
+  const t = useExtracted();
+  const [isOpen, setIsOpen] = useState(startsOpen);
+  const [reason, setReason] = useState<"later" | "other" | "sick">("sick");
+  const [startsOn, setStartsOn] = useState(today);
+  const [endsOn, setEndsOn] = useState(today);
+  const [said, setSaid] = useState("");
+
+  const router = useRouter();
+
+  const { change, pending } = useChange(
+    {
+      alreadyAsked: t("This day is still open under Not here. Settle it there."),
+      alreadyKnown: t("The school already knows about that day."),
+      isHere: t("A class marked them here today."),
+      noClasses: t("There’s no school on those days."),
+    },
+    // Attendance was taken since this page was read, which then names the class.
+    { onRefused: { isHere: () => router.refresh() } },
+  );
+
+  const isLater = reason === "later";
+  const hereToday = startsOn === today ? here : null;
+
+  return (
+    <>
+      <Button
+        icon={<CalendarOffIcon aria-hidden="true" />}
+        onClick={() => setIsOpen(true)}
+        size="lg"
+        variant="outline"
+      >
+        {t({
+          description: "[button] Says ahead that a child won't come to school, or comes later.",
+          message: "Away or late",
+        })}
+      </Button>
+      {isOpen && (
+        <FormSheet
+          busy={pending}
+          canSave={!hereToday}
+          onClose={() => setIsOpen(false)}
+          onSubmit={() =>
+            change(
+              () =>
+                announceAbsenceAction({
+                  endsOn: isLater ? startsOn : endsOn,
+                  personId,
+                  reason,
+                  startsOn,
+                  words: said,
+                }),
+              {
+                onDone: () => {
+                  setIsOpen(false);
+                  setSaid("");
+                },
+              },
+            )
+          }
+          title={name}
+        >
+          <Choices label={t("Why")}>
+            <Toggle
+              onPressedChange={() => setReason("sick")}
+              pressed={reason === "sick"}
+              size="lg"
+              variant="outline"
+            >
+              {t({ description: "Why a child won't be at school.", message: "Sick" })}
+            </Toggle>
+            <Toggle
+              onPressedChange={() => setReason("later")}
+              pressed={isLater}
+              size="lg"
+              variant="outline"
+            >
+              {t({
+                description: "A family said their child comes later.",
+                message: "Coming later",
+              })}
+            </Toggle>
+            <Toggle
+              onPressedChange={() => setReason("other")}
+              pressed={reason === "other"}
+              size="lg"
+              variant="outline"
+            >
+              {t({ description: "Why a child won't be at school.", message: "Something else" })}
+            </Toggle>
+          </Choices>
+          <Days
+            days={{ endsOn, startsOn }}
+            isOne={isLater}
+            onChange={(next) => {
+              setStartsOn(next.startsOn);
+              setEndsOn(next.endsOn);
+            }}
+            today={today}
+          />
+          {hereToday && <MarkedHere here={hereToday} name={name} today={today} />}
+          <TextField label={t("Say more")} maxLength={MAX_WORDS} onChange={setSaid} value={said} />
+        </FormSheet>
+      )}
+    </>
+  );
+}

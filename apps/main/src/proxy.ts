@@ -1,7 +1,7 @@
 import { LOCALE_HEADER } from "@zoonk/learner-web/i18n/routing";
+import { proxyApiRequest } from "@zoonk/learner-web/lib/api/api-proxy";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
 import { type NextRequest, NextResponse } from "next/server";
-import { proxyApiRequest } from "./lib/api-proxy";
 import { getPersonPathname } from "./lib/people/person-path";
 
 /** A Server Action can't read its page's address, so it's told the language there. */

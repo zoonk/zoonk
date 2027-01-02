@@ -62,7 +62,13 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
 
   const lesson = foundRow(
     await tx.query.lessons.findFirst({
-      columns: { language: true, organizationId: true, ownerId: true, visibility: true },
+      columns: {
+        language: true,
+        organizationId: true,
+        ownerId: true,
+        stage: true,
+        visibility: true,
+      },
       where: { id: step.lessonId },
     }),
   );
@@ -77,6 +83,7 @@ export async function syncStepCheckQuestion(tx: TransactionClient, step: Step) {
     contentOwner: getContentOwner(lesson),
     language: lesson.language,
     screen: { provenance: step, question, skillId: step.skillId },
+    stage: lesson.stage,
   });
 
   if (itemId !== previous.id) {

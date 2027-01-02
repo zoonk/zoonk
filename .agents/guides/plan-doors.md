@@ -48,3 +48,15 @@ Each door says what answers it, and in brackets the functions that write. `plan-
 - **Our price or an exchange rate changes, or there's no rate:** a checkout and a contract keep their price, a month its rate, and none opens without one.
 - **Brands gives its page away or loses it:** its plan moves and ends (`moveBill`, `endLostPlan`).
 - **Brands' page loses its last owner:** the admin who joined first owns it, or its plan ends with the month that's paid (`endWithPage`), and never a plan of Teams.
+
+## A school's plan
+
+A school has a card or a contract, and no days of people or bills of ours: Stripe counts a card's month, and a contract's payments are asked for as anybody's. What each plan opens, and what happens after it, is in [core's guide for schools](../../packages/core/src/schools/AGENTS.md#a-schools-plan).
+
+- **Somebody asks to talk,** twice or from no school yet: one request waits, with what they said last, and no plan changes (`askForContract`).
+- **A school opens:** it has one trial, once, on what's left of its opener's first (`writeTrial`). A later school of the same person adds no days and no money.
+- **Our team makes a trial longer:** it runs until that day, also once it was over, and spends an amount of its own from then on (`lengthenTrial`).
+- **It subscribes by card while on a trial:** the trial ends the day before, so a day has one plan (`endTrials`).
+- **Our team says how much AI may write for it:** no day and no payment change (`writeContentUsd`).
+- **The school is deleted:** what was paid stays, without anybody's name, phone or file (`forgetSigner`).
+- **Sample data and tests:** what our team would have given in Admin (`seedContract`, `seedRequest`). Nothing a customer does calls them.

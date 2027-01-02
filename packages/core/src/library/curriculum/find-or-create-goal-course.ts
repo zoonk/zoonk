@@ -12,10 +12,11 @@ import { findCourseByTitle, getCourseIdentitySearch } from "../identity/kinds/co
 import { resolveLibraryIdentity } from "../identity/resolve-library-identity";
 import { writeSearchTerms } from "../identity/write-search-terms";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
+import { schoolLanguageId } from "./school-language-id";
 
 type CourseScope = Pick<
   CurriculumScope,
-  "audience" | "country" | "language" | "ownerId" | "targetLanguage"
+  "audience" | "country" | "language" | "ownerId" | "readerStage" | "targetLanguage"
 > &
   Partial<Pick<CurriculumScope, "generalGoal">>;
 
@@ -82,17 +83,17 @@ async function getCourseHome(ownerId: string | null) {
   return { homeId: organization.id, organizationId: organization.id };
 }
 
-/** An exam's course on a language is never listed on its own, not even before its page is written. */
+/** An exam or school's course on a language is never listed on its own, not even before its page is written. */
 async function findListedAs({
   format,
   provenance,
-  scope: { language, ownerId, targetLanguage },
+  scope: { language, ownerId, readerStage, targetLanguage },
 }: {
   format: CourseFormat;
   provenance: LibraryProvenance;
   scope: CourseScope;
 }): Promise<string | null> {
-  if (format !== "core" || ownerId || !targetLanguage) {
+  if ((format !== "core" && !readerStage) || ownerId || !targetLanguage) {
     return null;
   }
 
@@ -131,6 +132,14 @@ async function createCourse({
           audience: scope.audience ?? null,
           country: getContentCountryScope(scope),
           format,
+          id:
+            format === "language" && !scope.ownerId && !scope.audience && scope.targetLanguage
+              ? schoolLanguageId(
+                  scope.language,
+                  scope.targetLanguage,
+                  scope.readerStage === "youngTeens" ? "youngTeens" : null,
+                )
+              : undefined,
           isPublished: false,
           language: scope.language,
           listedAsId,
@@ -142,6 +151,7 @@ async function createCourse({
             language: scope.language,
             title,
           }),
+          stage: scope.readerStage,
           targetLanguage: scope.targetLanguage,
           title,
           userId: scope.ownerId,
@@ -158,16 +168,18 @@ async function createCourse({
 export async function findOrCreateLanguageCourse({
   language,
   provenance,
+  readerStage,
   targetLanguage,
 }: {
   language: string;
   provenance: LibraryProvenance;
+  readerStage?: "youngTeens";
   targetLanguage: string;
 }): Promise<Course> {
   const { course } = await createCourse({
     format: "language",
     provenance,
-    scope: { audience: null, country: null, language, ownerId: null, targetLanguage },
+    scope: { audience: null, country: null, language, ownerId: null, readerStage, targetLanguage },
     title: getLanguageName({ targetLanguage, userLanguage: language }),
   });
 

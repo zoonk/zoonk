@@ -1,10 +1,13 @@
 import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
+import { drawLooks } from "../icons/draw-looks";
+import { listCountedLooksStep } from "../icons/steps/look-icon-steps";
 import {
   type ImageAnalytics,
   createOptionPictures,
   createStepImage,
+  linkHeardPicturesStep,
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
 } from "./steps/lesson-image-steps";
@@ -39,15 +42,20 @@ export async function lessonImagesWorkflow({
   const context = { contentScope: "shared" as const, traceId: workflowRunId, ...analytics };
   await waitForRunToken(`lesson-images:${lessonId}`);
 
-  const [stepIds, options] = await Promise.all([
+  const [stepIds, options, looks] = await Promise.all([
     listLessonImageStepsStep(lessonId),
     listLessonOptionPicturesStep(lessonId),
+    listCountedLooksStep(lessonId),
   ]);
 
-  return countOutcomes(
-    await settle("lessonPictures", [
-      ...stepIds.map((stepId) => createStepImage({ analytics: context, stepId })),
-      ...createOptionPictures(options, context),
-    ]),
-  );
+  // Things to count are drawn from their icon, so it comes first.
+  await drawLooks({ analytics: context, needs: looks, runId: workflowRunId });
+
+  const outcomes = await settle("lessonPictures", [
+    ...stepIds.map((stepId) => createStepImage({ analytics: context, stepId })),
+    ...createOptionPictures(options, context),
+  ]);
+
+  await linkHeardPicturesStep(lessonId);
+  return countOutcomes(outcomes);
 }

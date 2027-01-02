@@ -89,13 +89,13 @@ async function readPage({
 }
 
 /** What the page is, where it is and its language, which its text doesn't say. */
-function getTop({ description, language, page, pageUrl, title }: ReadPage): string {
+async function getTop({ description, language, page, pageUrl, title }: ReadPage): Promise<string> {
   const facts = [
     ["title", title],
     ["description", description],
     ["url", pageUrl],
     ["language", language ?? "en"],
-    ...Object.entries(page.facts?.(pageUrl) ?? {}),
+    ...Object.entries((await page.facts?.(pageUrl)) ?? {}),
   ];
 
   const lines = facts.map(([name, value]) => `${name}: ${JSON.stringify(value)}`);
@@ -114,8 +114,9 @@ async function writePage({ app, site }: Build, read: ReadPage): Promise<void> {
 
   const name = page.path === "/" ? "index" : page.path;
   const to = join(getMarkdownFolder(app), locale ?? "", `${name}.md`);
+  const top = await getTop(read);
   await mkdir(dirname(to), { recursive: true });
-  await writeFile(to, `${getTop(read)}\n\n${words}\n[llms.txt](${site.url}/llms.txt)\n`);
+  await writeFile(to, `${top}\n\n${words}\n[llms.txt](${site.url}/llms.txt)\n`);
 }
 
 function isUnder(path: string, folder: string): boolean {

@@ -7,4 +7,4 @@ export const LAST_LOGIN_COOKIE = "zoonk-last-login";
 /** Long past a session, which is when the login page needs it. */
 export const LAST_LOGIN_SECONDS = 31_536_000;
 
-export type LoginMethod = "apple" | "email-otp" | "google" | "passkey";
+export type LoginMethod = "apple" | "email-otp" | "google" | "microsoft" | "passkey";

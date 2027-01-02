@@ -2853,6 +2853,290 @@ msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
 msgstr "Save this spot"
 
+#: src/demo/school-ask.tsx
+#: src/demo/school-class.tsx
+#: src/demo/school-family.tsx
+#: src/demo/school-principal.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-teacher.tsx
+#: src/demo/school-town.tsx
+msgctxt "schoolDemo.zWgbGg"
+msgid "Today"
+msgstr "Today"
+
+#: src/demo/school-ask.tsx
+msgctxt "schoolDemo.ILUiV0"
+msgid "Ask about your school"
+msgstr "Ask about your school"
+
+#. A principal typed this question about the school's numbers.
+#: src/demo/school-ask.tsx
+msgctxt "schoolDemo.rUUGFi"
+msgid "which grade fell in math?"
+msgstr "which grade fell in math?"
+
+#: src/demo/school-camera.tsx
+msgctxt "schoolDemo.31JG70"
+msgid "Which one is the same as 6/8?"
+msgstr "Which one is the same as 6/8?"
+
+#: src/demo/school-camera.tsx
+#: src/demo/school-student.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.z-A3ay"
+msgid "Ratios test"
+msgstr "Ratios test"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.StcK67"
+msgid "Library"
+msgstr "Library"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-teacher.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.MRCTCm"
+msgid "Tables of equal ratios"
+msgstr "Tables of equal ratios"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-give.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Paint that matches"
+
+#: src/demo/school-code.tsx
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.bv6fnw"
+msgid "Fractions of the same size"
+msgstr "Fractions of the same size"
+
+#: src/demo/school-code.tsx
+msgctxt "schoolDemo.EGyqZU"
+msgid "Same slice, another name"
+msgstr "Same slice, another name"
+
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.1WHtY_"
+msgid "Prices and speeds"
+msgstr "Prices and speeds"
+
+#: src/demo/school-diary.tsx
+#: src/demo/school-library.tsx
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.K5RwoT"
+msgid "Percent of a number"
+msgstr "Percent of a number"
+
+#: src/demo/school-family-letter.tsx
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.nZsKcI"
+msgid "Room 12"
+msgstr "Room 12"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.y1Z3or"
+msgid "Language"
+msgstr "Language"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.pxUFUs"
+msgid "{child} reads aloud very well and helps their table with the hard words."
+msgstr "{child} reads aloud very well and helps their table with the hard words."
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.dPgwrL"
+msgid "Math"
+msgstr "Math"
+
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.H-iapq"
+msgid "Now adds fractions with drawings, and is practicing when the bottom numbers change."
+msgstr "Now adds fractions with drawings, and is practicing when the bottom numbers change."
+
+#. What a school asks a family. Sara is their child.
+#: src/demo/school-family.tsx
+msgctxt "schoolDemo.cYdTO5"
+msgid "Can Sara go to the museum on Friday?"
+msgstr "Can Sara go to the museum on Friday?"
+
+#. Over what a teacher may give a class. {name} is the class, such as 6A.
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.LEWPj-"
+msgid "What should {name} do?"
+msgstr "What should {name} do?"
+
+#: src/demo/school-give.tsx
+msgctxt "schoolDemo.qm_eL5"
+msgid "Something else"
+msgstr "Something else"
+
+#: src/demo/school-keys.tsx
+msgctxt "schoolDemo.Z0sD8D"
+msgid "How students log in"
+msgstr "How students log in"
+
+#. The title of a lesson in a language: what you say while you have lunch.
+#: src/demo/school-language.tsx
+msgctxt "schoolDemo.E6vp3z"
+msgid "At lunch"
+msgstr "At lunch"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.LjQ2Nj"
+msgid "one cookie"
+msgstr "one cookie"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.xzHiVO"
+msgid "two cookies"
+msgstr "two cookies"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.6ZR72D"
+msgid "three cookies"
+msgstr "three cookies"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.0KsZMH"
+msgid "Liam has one cookie and gets one more. How many cookies does he have now?"
+msgstr "Liam has one cookie and gets one more. How many cookies does he have now?"
+
+#: src/demo/school-lesson-story.ts
+msgctxt "schoolDemo.7mbYvk"
+msgid "One more"
+msgstr "One more"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.-yksJM"
+msgid "Fractions and decimals on a line"
+msgstr "Fractions and decimals on a line"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.-_UN91"
+msgid "A fraction of an amount"
+msgstr "A fraction of an amount"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.dZwniV"
+msgid "Add and subtract fractions"
+msgstr "Add and subtract fractions"
+
+#: src/demo/school-library.tsx
+msgctxt "schoolDemo.6YrjM5"
+msgid "Change one unit into another"
+msgstr "Change one unit into another"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.L4bzMh"
+msgid "Mix it by hand"
+msgstr "Mix it by hand"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.NpUsoB"
+msgid "Two mixes on the board. Which one is greener?"
+msgstr "Two mixes on the board. Which one is greener?"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.e1mIx5"
+msgid "Which green is this?"
+msgstr "Which green is this?"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.os1Y7O"
+msgid "In pairs, build three mixes that make the same green."
+msgstr "In pairs, build three mixes that make the same green."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.Uw2mSB"
+msgid "Put every pair’s mixes in one table and find the rule."
+msgstr "Put every pair’s mixes in one table and find the rule."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.EURfe-"
+msgid "One table for all"
+msgstr "One table for all"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.l4eJSB"
+msgid "Five questions, alone."
+msgstr "Five questions, alone."
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.CNK-tx"
+msgid "What stayed"
+msgstr "What stayed"
+
+#: src/demo/school-mixing-class.ts
+msgctxt "schoolDemo.Odwee7"
+msgid "Which mixes match?"
+msgstr "Which mixes match?"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.MBqMTN"
+msgid "Your official curriculum"
+msgstr "Your official curriculum"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.D3idYv"
+msgid "Settings"
+msgstr "Settings"
+
+#: src/demo/school-setup.tsx
+msgctxt "schoolDemo.5qPAxv"
+msgid "Artificial intelligence"
+msgstr "Artificial intelligence"
+
+#. The schools' site's headline: what a school does with it. <em> marks the part on its own line.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.epBLXD"
+msgid "Lessons ready. <em>Tests graded.</em>"
+msgstr "Lessons ready. <em>Tests graded.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for schools”.
+#: src/demo/school-share-card.tsx
+msgctxt "schoolDemo.sLZgkv"
+msgid "for schools"
+msgstr "for schools"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Y3PD71"
+msgid "A plant in the dark"
+msgstr "A plant in the dark"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.4JfkmJ"
+msgid "Ten questions on ratios"
+msgstr "Ten questions on ratios"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.wcTWRH"
+msgid "My street, in 150 words"
+msgstr "My street, in 150 words"
+
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.JXdbo8"
+msgid "Done"
+msgstr "Done"
+
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.w2QYQi"
+msgid "18 of 24 students walk to school. What percent is that?"
+msgstr "18 of 24 students walk to school. What percent is that?"
+
+#. Something a teacher may give a class.
+#: src/demo/school-tests.tsx
+msgctxt "schoolDemo.C9TCI5"
+msgid "A test"
+msgstr "A test"
+
 #. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
 #: src/demo/team-share-card.tsx
 msgctxt "teamDemo.1zzjMF"

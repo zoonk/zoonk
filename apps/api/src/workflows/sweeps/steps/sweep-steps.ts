@@ -25,6 +25,9 @@ import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
 import { closeLeftPractice } from "@zoonk/core/practice/close-left-practice";
 import { forgetOldPractice } from "@zoonk/core/practice/forget-old-practice";
 import { writeTeamTopics } from "@zoonk/core/practice/team-topics";
+import { forgetDueLists } from "@zoonk/core/schools/imports/forget-list";
+import { tellCostlySchools } from "@zoonk/core/schools/staff/ai-month";
+import { countSchoolsUse, listSchoolsToCount } from "@zoonk/core/schools/staff/count-school-use";
 import {
   countAbandonedSpokenTakes,
   deleteExpiredSpokenTakes,
@@ -67,6 +70,13 @@ export async function deleteExpiredSpokenTakesStep(): Promise<SweptBatch> {
 
   const { deleted, remaining } = await deleteExpiredSpokenTakes();
   return { count: deleted, remaining };
+}
+
+/** One batch of the lists schools brought that can no longer be undone, and whether there are more. */
+export async function forgetSchoolListsStep(): Promise<boolean> {
+  "use step";
+
+  return forgetDueLists();
 }
 
 /** What's hard for each team at work, on Mondays. */
@@ -206,4 +216,24 @@ export async function purgeExpiredAuthRecordsStep() {
   "use step";
 
   return purgeExpiredAuthRecords();
+}
+
+export async function listSchoolsToCountStep(): Promise<string[]> {
+  "use step";
+
+  return listSchoolsToCount(new Date());
+}
+
+/** Our team hears once a month of each school whose AI costs a large part of what it pays. */
+export async function tellCostlySchoolsStep(): Promise<void> {
+  "use step";
+
+  await tellCostlySchools(new Date());
+}
+
+/** Counts, never records: what our team sees of a school. Counting one again replaces its month. */
+export async function countSchoolsUseStep(schoolIds: string[]): Promise<void> {
+  "use step";
+
+  await countSchoolsUse({ now: new Date(), schoolIds });
 }

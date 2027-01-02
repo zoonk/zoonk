@@ -243,6 +243,26 @@ msgctxt "HqSoDC"
 msgid "Log in with passkey"
 msgstr "パスキーでログイン"
 
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "Q9On5Y"
+msgid "Other ways in"
+msgstr "その他のログイン方法"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "D39lfg"
+msgid "I’m a student"
+msgstr "生徒です"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "ScH4Ia"
+msgid "I’m a parent or guardian"
+msgstr "保護者です"
+
+#: src/app/auth/[locale]/login/school-ways.tsx
+msgctxt "x3OaBC"
+msgid "I have an invitation"
+msgstr "招待されています"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -252,6 +272,11 @@ msgstr "Googleで続ける"
 msgctxt "BmecBA"
 msgid "Continue with Apple"
 msgstr "Appleで続ける"
+
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "VgqSST"
+msgid "Continue with Microsoft"
+msgstr "Microsoftで続行"
 
 #: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
@@ -1232,11 +1257,11 @@ msgctxt "e8-G12"
 msgid "You’re in at {company}"
 msgstr "{company}に参加できました"
 
-#. Button in an email: opens the list of people waiting for a yes.
+#. [button] Button in an email: opens the list of people waiting for a yes.
 #: src/lib/teams/message-words.ts
 msgctxt "IKaBOt"
 msgid "See who"
-msgstr "対象者を見る"
+msgstr "だれか見る"
 
 #. Email subject. {company} is a company's name.
 #: src/lib/teams/message-words.ts
@@ -1267,11 +1292,11 @@ msgctxt "2VYf9g"
 msgid "Bring your team in"
 msgstr "チームを招待する"
 
-#. Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
+#. [day] Email subject. {day} is a date, such as Friday, January 15: when something somebody gave them is for.
 #: src/lib/teams/message-words.ts
 msgctxt "_RcEsy"
 msgid "For {day}"
-msgstr "{day}さんがすること"
+msgstr "{day}の準備"
 
 #. Button in an email: opens the page of the team somebody leads.
 #: src/lib/teams/message-words.ts

@@ -1,8 +1,11 @@
 import "server-only";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type ToolCase, type ToolLesson } from "@zoonk/ai/tasks/tool-lesson/tool-lesson-schema";
+import { type ContentStage } from "@zoonk/db/enums";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";
+import { z } from "zod";
 import { getActivityTemplate } from "../activities/activity-templates";
+import { isSandboxLanguage } from "../activities/programs/program-languages";
 import { verifyActivityPrograms } from "../activities/programs/verify-activity-programs";
 import {
   checkExamQuestions,
@@ -206,26 +209,54 @@ function buildEnding(
   }
 }
 
+const programSchema = z.object({ language: z.string() });
+
+/** A program our servers would run leaves a school's lesson, so it's written again before any runs. */
+function hasServerPrograms({ lesson: { cases, practice }, notes }: Building): boolean {
+  const programs = [
+    ...cases.map(({ shows }, index) => ({ made: shows, where: `cases[${String(index)}]` })),
+    ...practice.map(({ fields }, index) => ({ made: fields, where: `practice[${String(index)}]` })),
+  ];
+
+  for (const { made, where } of programs) {
+    const { data } = programSchema.safeParse(made);
+
+    if (data && isSandboxLanguage(data.language)) {
+      notes.note(where, `is a program in ${data.language}, which doesn't run at a school`);
+    }
+  }
+
+  return notes.problems.broken.length > 0;
+}
+
 /**
  * A written lesson on a tool as the screens it saves, and what code finds in it: every program,
  * query and sound in it really runs before anyone reads it.
  */
 export async function buildToolLesson({
   ending,
+  forSchool = false,
   icons,
   language,
   lesson,
+  stage,
   tool,
 }: {
   ending: LessonEnding;
+  forSchool?: boolean;
   icons: ReadonlySet<string>;
   language: string;
   lesson: ToolLesson;
+  stage?: ContentStage | null;
   /** Null when questions take its place. */
   tool: string | null;
 }): Promise<BuiltLesson> {
-  const notes = createNotes(language);
+  const notes = createNotes({ language, stage });
   const building = { icons, lesson, notes, tool };
+
+  if (forSchool && hasServerPrograms(building)) {
+    return { problems: notes.problems, screens: [] };
+  }
 
   checkStart(lesson, { icons, notes });
   notes.fits("map.what", lesson.map.what, "what");

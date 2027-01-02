@@ -14,11 +14,15 @@ Nothing needs an environment variable. Read the section for what you're starting
 
 Use an account from `packages/db/src/seed/users.ts`, such as `owner@zoonk.test`, or a new `@zoonk.test` address. Request an OTP and read the newest message for that address in the local mailbox, which keeps messages in memory until its process stops and is unused when a mail provider key is set. A learner at a chosen point of a plan comes from `pnpm dev:persona` ([persona passes](../skills/zoonk-persona-walkthrough/references/passes.md)).
 
+**Codes, logins and invitations are walked here, never on a preview or with somebody's real address:** a preview emails for real, from production's own sender.
+
 The seed has one invented company, Marlowick, claimed and subscribed, with a page, a product, a problem its short course answers and a job. Open it at `http://marlowick.localhost:<port>`, with the port `sites` prints, and sign in as `company-owner@zoonk.test` or `company-member@zoonk.test`; the dashboard is at `/dashboard`. Its problem, plan and lessons open without AI. Subscribing and its invoices use Stripe's test mode, with `STRIPE_SECRET_KEY` in the `.env` of `apps/api`; Sites asks the API and needs none. Stripe's events reach the API only while `pnpm stripe:listen` runs; without it, Billing asks Stripe itself after a checkout.
 
 It also has two that train their people. Finch Home, at `/c/finch-home/`, has one of every role: `finch-victor@zoonk.test` owns it, `finch-maya@zoonk.test` runs it, `finch-leo@zoonk.test` leads Support, `finch-aisha@zoonk.test` writes courses and `finch-nina@zoonk.test` only learns. Clínica Ipê, at `/c/clinica-ipe/`, is eight people in Brazil: `ipe-paula@zoonk.test` owns it, and `finch-carla@zoonk.test` works at both.
 
 A course on a law has no lessons on a machine until somebody gives it, which writes them with real models and spends from the [local AI budget](local-ai-budget.md). To have one for free, with its file, one JSON for each course and language (`<card id>/<language>.json`), run `pnpm --filter @zoonk/core law-lessons try <file or folder>`: it checks each and writes it to this checkout's own database as production has it, so every question opens. Never write a lesson's steps by hand: the player needs the ids it gives their answers. When the sample companies are missing, `pnpm --filter @zoonk/core seed` puts them back.
+
+The seed has invented schools too, with a person of every kind: [signing in to a school](local-schools.md).
 
 A link our apps make to a company's page, such as the one after "Make my page" or a claim, names the shared proxy's port and answers 404, since the proxy knows only our own apps' names. Put the port `sites` prints in its place.
 

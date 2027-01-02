@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { parseEnv } from "node:util";
+import { asAppRole } from "./app-role.ts";
 import { getLocalDatabaseUrl } from "./local-database.ts";
 
 function readEnvironment(path: string): Record<string, string> {
@@ -94,7 +95,8 @@ export const DATABASE_TEST_WORKERS = Math.min(
   availableParallelism(),
 );
 
-const CI_DATABASE_TIMEOUT_MS = 15_000;
+/** For a stuck test, and not for one of GitHub's machines in a bad minute, when everything takes ten times as long. */
+const CI_DATABASE_TIMEOUT_MS = 60_000;
 /** While other agents build, a test can take ten times as long here. CI finds the stuck ones. */
 const LOCAL_DATABASE_TIMEOUT_MS = 120_000;
 export const DATABASE_TEST_TIMEOUT_MS = process.env.CI
@@ -131,4 +133,30 @@ export function getTestRunEnvironment(): TestEnvironment {
     DATABASE_URL: toRunDatabaseUrl(environment.DATABASE_URL),
     DATABASE_URL_UNPOOLED: toRunDatabaseUrl(environment.DATABASE_URL_UNPOOLED),
   };
+}
+
+export function getAppRunEnvironment(): TestEnvironment {
+  const environment = getTestRunEnvironment();
+
+  return {
+    ...environment,
+    DATABASE_URL: asAppRole(environment.DATABASE_URL),
+    DATABASE_URL_UNPOOLED: asAppRole(environment.DATABASE_URL_UNPOOLED),
+    TEST_OWNER_DATABASE_URL: environment.DATABASE_URL_UNPOOLED,
+  };
+}
+
+export function getTestOwnerUrl(): string {
+  const url = new URL(process.env.TEST_OWNER_DATABASE_URL ?? "");
+  const app = new URL(process.env.DATABASE_URL ?? "");
+
+  if (
+    url.host !== app.host ||
+    url.pathname !== app.pathname ||
+    !url.pathname.includes(TEST_RUN_DATABASE_MARKER)
+  ) {
+    throw new Error("Owner access requires this suite's disposable database");
+  }
+
+  return url.href;
 }

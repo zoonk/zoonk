@@ -1,6 +1,4 @@
-import { sendEmail } from "@zoonk/mailer";
-import { escapeHtml } from "@zoonk/utils/escape-html";
-import { EMAIL_BUTTON_STYLE, EMAIL_MUTED_COLOR, EMAIL_TEXT_STYLE } from "./email-style";
+import { sendLetter } from "./email-parts";
 import { getRequestTranslation } from "./translations/get-translations";
 
 /** In the inviter's language, since the person invited may have no account yet. */
@@ -17,16 +15,12 @@ export async function sendTeamInvitation({
 }): Promise<void> {
   const t = await getRequestTranslation();
 
-  const fill = (text: string) =>
-    text.replace("{company}", () => company).replace("{inviter}", () => inviter);
-
-  const { error } = await sendEmail({
-    htmlBody: `<div style="${EMAIL_TEXT_STYLE}"><p style="margin:0 0 20px">${escapeHtml(fill(t.teamInvitationIntro))}</p><p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="${EMAIL_BUTTON_STYLE}">${escapeHtml(t.teamInvitationAction)}</a></p><p style="margin:0;font-size:12px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(t.teamInvitationExpiry)}</p></div>`,
-    subject: fill(t.teamInvitationSubject),
-    to: email,
+  await sendLetter({
+    action: { label: t.teamInvitationAction, url },
+    email,
+    intro: t.teamInvitationIntro,
+    note: t.teamInvitationExpiry,
+    subject: t.teamInvitationSubject,
+    values: { company, inviter },
   });
-
-  if (error) {
-    throw error;
-  }
 }

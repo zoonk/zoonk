@@ -1161,6 +1161,7 @@ msgctxt "H_r5m6"
 msgid "Move down"
 msgstr "Sposta in basso"
 
+#. [map-point] One point of a chapter's map, by its number.
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
 msgid "Point {number, number}"
@@ -1295,6 +1296,7 @@ msgctxt "mwA0rH"
 msgid "Team only"
 msgstr "Solo il team"
 
+#. [audience] Who a company's course is for.
 #: src/components/dashboard/courses/course-box-menus.tsx
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1502,9 +1504,9 @@ msgctxt "draftNotReady"
 msgid "Not ready yet"
 msgstr "Non ancora pronta"
 
-#. Read by screen readers: a lesson of a course that can be published.
+#. [lesson] Read by screen readers: a lesson of a course that can be published.
 #: src/components/dashboard/courses/lesson-mark.tsx
-msgctxt "IZFEUg"
+msgctxt "lessonReady"
 msgid "Ready"
 msgstr "Pronto"
 
@@ -1941,7 +1943,7 @@ msgctxt "CRsjEl"
 msgid "On site or remote"
 msgstr "In sede o da remoto"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Whether a job is full time or part time.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -1996,6 +1998,7 @@ msgctxt "txQ74s"
 msgid "Add a web address, such as example.com/careers."
 msgstr "Aggiungi un indirizzo web, ad esempio example.com/careers."
 
+#. [button] For screen readers: takes something off a list.
 #: src/components/dashboard/jobs/job-lines.tsx
 msgctxt "zIrg-X"
 msgid "Remove “{title}”"
@@ -2489,8 +2492,9 @@ msgctxt "VGMchQ"
 msgid "Do one thing with it, start to finish. Up to 3 minutes."
 msgstr "Mostra una cosa dall’inizio alla fine. Massimo 3 min."
 
+#. [screen] Ends a recording of the screen.
 #: src/components/dashboard/lessons/drafted/pick-recording.tsx
-msgctxt "sCBCDq"
+msgctxt "stopScreenRecording"
 msgid "Stop recording"
 msgstr "Interrompi la registrazione"
 
@@ -2960,7 +2964,7 @@ msgstr "Cosa sta imparando"
 #: src/components/dashboard/person-learning.tsx
 msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
-msgstr "{done} lezioni su {total}"
+msgstr "Lezioni fatte: {done} su {total}"
 
 #. [sent-picture] Beside a picture their AI already has.
 #: src/components/dashboard/pictures/asked-pictures.tsx
@@ -3233,6 +3237,7 @@ msgctxt "36I5wj"
 msgid "Change {name}"
 msgstr "Modifica {name}"
 
+#. [appoint] Gives a person on the team another role, such as admin.
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "JLO-zI"
 msgid "Make {role}"
@@ -3298,6 +3303,7 @@ msgctxt "RBz3q1"
 msgid "{title} is already in your sources."
 msgstr "{title} è già tra le tue fonti."
 
+#. [who-reads-it] Whom a document a company sends us is for.
 #: src/components/dashboard/sources/add-source.tsx
 msgctxt "BcPekr"
 msgid "Who is it for?"
@@ -3829,9 +3835,9 @@ msgctxt "oRZOiO"
 msgid "Typewriter"
 msgstr "Monospaziato"
 
-#. Sends the files of a typeface the company has, for its page.
+#. [typeface] Sends the files of a typeface the company has, for its page.
 #: src/components/dashboard/your-page/face-field.tsx
-msgctxt "3fmIfj"
+msgctxt "addTypeface"
 msgid "Add your own"
 msgstr "Aggiungi il tuo"
 

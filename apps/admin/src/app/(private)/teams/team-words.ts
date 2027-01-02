@@ -1,6 +1,6 @@
 import { type PlaceWords } from "@/components/contracts/contract-places";
 import { type PeopleWords } from "@/components/contracts/contract-words";
-import { formatCount } from "@/lib/format";
+import { formatCount, inDays } from "@/lib/format";
 import { type TeamsCustomer, type TeamsNeed } from "@zoonk/core/teams/staff/customer-row";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 
@@ -15,14 +15,6 @@ function daysAgo(since: Date): string {
   }
 
   return days === 1 ? "yesterday" : `${days} days ago`;
-}
-
-function inDays(days: number): string {
-  if (days === 0) {
-    return "today";
-  }
-
-  return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
 export function describeNeed(need: TeamsNeed): string {

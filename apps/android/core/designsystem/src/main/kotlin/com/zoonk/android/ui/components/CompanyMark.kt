@@ -40,6 +40,8 @@ fun CompanyMark(
     modifier: Modifier = Modifier,
     size: Dp = companyMarkSize(),
     isTiny: Boolean = size < TINY,
+    /** Its letters have to be read by everybody, and not only look right on its color. */
+    isReadable: Boolean = false,
 ) {
     val shape = RoundedCornerShape(size * CORNER_SHARE)
     val tile = modifier.size(size).clip(shape).clearAndSetSemantics {}
@@ -63,7 +65,7 @@ fun CompanyMark(
     val colors = MaterialTheme.colorScheme
     val own = brand.color?.let(::hexColor)
     val (fill, ink) =
-        if (own == null) colors.onSurface to colors.surface else own to inkOn(own)
+        if (own == null) colors.onSurface to colors.surface else own to if (isReadable) readableInkOn(own) else inkOn(own)
     // A company's own color can be as dark as the page.
     val edge =
         if (fill == own &&
@@ -160,6 +162,10 @@ private fun MarkLetters(
 /** Black letters on a light color, white on the rest: main's cut, at OKLab's lightness 0.71. */
 private fun inkOn(color: Color): Color = if (color.convert(ColorSpaces.Oklab).red > LIGHT_FROM) Color.Black else Color.White
 
+/** Whichever of black and white letters WCAG counts further from it, so they read on any color: 4.5 at least. */
+private fun readableInkOn(color: Color): Color =
+    (color.luminance() + GLARE).let { light -> if (light / GLARE > (1 + GLARE) / light) Color.Black else Color.White }
+
 /** `#rrggbb` as a color; null for anything else. */
 private fun hexColor(hex: String): Color? =
     hex
@@ -175,6 +181,9 @@ fun companyMarkSize(atDefaultText: Dp = 40.dp): Dp = atDefaultText * glyphScale(
 private val HEX_COLOR = Regex("#[0-9a-fA-F]{6}")
 private const val OPAQUE = 0xFF000000.toInt()
 private const val LIGHT_FROM = 0.71f
+
+/** What WCAG adds for the light a screen reflects. */
+private const val GLARE = 0.05f
 private const val EDGE_ALPHA = 0.1f
 private const val DARK_EDGE_ALPHA = 0.12f
 

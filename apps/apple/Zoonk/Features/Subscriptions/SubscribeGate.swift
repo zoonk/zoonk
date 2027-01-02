@@ -1,35 +1,5 @@
 import SwiftUI
 
-struct GateWords: View {
-  var title: Text?
-  var line: Text?
-
-  /// A wide bottom bar's note ends with its buttons.
-  @Environment(\.multilineTextAlignment) private var textAlignment
-
-  private var alignment: HorizontalAlignment { textAlignment == .trailing ? .trailing : .leading }
-
-  var body: some View {
-    VStack(alignment: alignment, spacing: 2) {
-      if let title {
-        title
-          .typeStyle(.rowTitle)
-          .foregroundStyle(Color(.foreground))
-      }
-
-      if let line {
-        // A short break's wait counts down here without the line changing width.
-        line
-          .typeStyle(.body)
-          .monospacedDigit()
-          .foregroundStyle(.mutedForeground)
-      }
-    }
-    .fixedSize(horizontal: false, vertical: true)
-    .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
-  }
-}
-
 extension BarNote {
   /// What needs a subscription, over a bar whose main action is `SubscribeButton`.
   static func gate(_ title: LocalizedStringResource) -> BarNote {
@@ -268,22 +238,6 @@ struct LimitLogIn: View {
 }
 
 extension HelpLimit {
-  /// What ran out, which the gate's title names; without one it's the small help (speech, a
-  /// writing check).
-  enum Kind {
-    case lessons
-    case messages
-    case explanations
-    case quickExplanations
-    case mindMaps
-    case previews
-    case goals
-    case uploads
-    case questions
-    case callTime
-    case runs
-  }
-
   /// Main's limit words: what ran out as the title, when more comes back as the line. A monthly
   /// cap's day comes from `availableAt`, read at `now` in the learner's own time zone. Subscribing is
   /// the button beside them, so only a `sentence` with no button mentions it.

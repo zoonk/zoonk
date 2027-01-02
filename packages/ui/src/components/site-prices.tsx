@@ -1,3 +1,4 @@
+import { CheckIcon } from "lucide-react";
 import { type ReactNode } from "react";
 import { Field, Headline } from "./poster-field";
 
@@ -58,5 +59,19 @@ export function SitePriceLines({ lines }: { lines: readonly PriceLine[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** What a plan has, each line beside a check. */
+export function SitePlanIncludes({ lines }: { lines: readonly string[] }) {
+  return (
+    <ul className="st-plan-inc">
+      {lines.map((line) => (
+        <li className="flex gap-3" key={line}>
+          <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          {line}
+        </li>
+      ))}
+    </ul>
   );
 }

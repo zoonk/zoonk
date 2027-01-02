@@ -17,6 +17,7 @@ import {
   ofCustomer,
   page,
 } from "./fake-stripe-rows";
+import { makeSchoolPlans } from "./fake-stripe-schools";
 import type Stripe from "stripe";
 
 /** Stripe counts each month from the first one, on its own clock: January 31, February 28, March 31. */
@@ -115,6 +116,7 @@ function newSubscription({
 function makeSubscriptions(
   rows: ReturnType<typeof makeRows>,
   periodEnds: ReadonlyMap<string, number>,
+  toItems: ReturnType<typeof makeSchoolPlans>["toItems"],
 ) {
   return {
     cancel: async (id: string) => {
@@ -136,12 +138,13 @@ function makeSubscriptions(
     retrieve: async (id: string, options?: { expand?: string[] }) => {
       const found = get(rows.subscriptions, id);
 
-      return options?.expand?.includes("latest_invoice")
+      return options?.expand?.some((field) => field.startsWith("latest_invoice"))
         ? { ...found, latest_invoice: get(rows.invoices, String(found.latest_invoice)) }
         : found;
     },
     update: async (id: string, data: Record<string, unknown>) => {
-      const { ended_at: endedAt, metadata } = get(rows.subscriptions, id);
+      const row = get(rows.subscriptions, id);
+      const { ended_at: endedAt, metadata } = row;
 
       if (endedAt) {
         throw new Error("A canceled subscription can only update its metadata");
@@ -150,18 +153,22 @@ function makeSubscriptions(
       return change(rows.subscriptions, id, {
         ...data,
         ...toCancelAt(data, periodEnds.get(id)),
+        ...toItems(row, data.items),
         metadata: { ...metadata, ...toRecord(data.metadata) },
       });
     },
   };
 }
 
-/** Stripe's side of company billing: what it accepted stays, and a repeated key gets the same answer. */
+/** Stripe's side of billing: what it accepted stays, and a repeated key gets the same answer. */
 export function createFakeStripe() {
   const rows = makeRows();
   const periodEnds = new Map<string, number>();
   const prices = makePrices();
   const { forgetKeys, insert } = makeInsert();
+
+  const schools = makeSchoolPlans({ insert, periodEnds, rows });
+
   const { events, ...pauses } = makePauses({ insert, monthAfter, periodEnds, rows });
 
   const client = {
@@ -170,10 +177,16 @@ export function createFakeStripe() {
     customers: makeCustomers(rows.customers, insert),
     events,
     invoiceItems: makeInvoiceItems(rows, insert),
-    invoices: makeInvoices(rows, insert),
+    invoices: { ...makeInvoices(rows, insert), createPreview: schools.createPreview },
     ...makeRefunds(rows.refunds, insert),
-    prices: prices.client,
-    subscriptions: makeSubscriptions(rows, periodEnds),
+    prices: {
+      ...prices.client,
+      list: async (asked: { lookup_keys: string[] }) => {
+        const { data } = await prices.client.list(asked);
+        return { data: [...data, ...schools.list(asked.lookup_keys)] };
+      },
+    },
+    subscriptions: makeSubscriptions(rows, periodEnds, schools.toItems),
   };
 
   const { fail, failing } = makeFailures(rows);
@@ -293,7 +306,8 @@ export function createFakeStripe() {
     /** The next calls about a customer go unanswered, or none does. */
     fail,
     forgetKeys,
-    prices,
+    payCheckout: schools.payCheckout,
+    prices: { ...prices, sell: schools.sell },
     renew,
     ...pauses,
     rows,

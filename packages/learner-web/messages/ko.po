@@ -264,7 +264,7 @@ msgctxt "DGAGhT"
 msgid "What the picture was asked to show"
 msgstr "이미지 요청 내용"
 
-#. Whether a job is full time or part time.
+#. [working-hours] Full time or part time.
 #: src/brands/review-words.ts
 msgctxt "j9Y9nu"
 msgid "Hours"
@@ -286,7 +286,7 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "강조됨"
 
-#. Over who a company's lesson is for: “People deciding” or “People who have it”.
+#. [audience] Whom a lesson is for: “People deciding” or “People who have it”.
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -1103,7 +1103,7 @@ msgctxt "PlRdRn"
 msgid "{amounts} an hour"
 msgstr "시간당 {amounts}"
 
-#. What a job pays. {amounts} is money, one amount or from one to another.
+#. [pay] What a job pays. {amounts} is money, one amount or from one to another.
 #: src/company/job-facts.tsx
 msgctxt "O4dKQ9"
 msgid "{amounts} a month"
@@ -1279,16 +1279,16 @@ msgctxt "G2pojt"
 msgid "We couldn’t open that picture. Try a PNG or JPEG."
 msgstr "이미지를 열 수 없어요. PNG나 JPEG 파일을 사용해 보세요."
 
-#: src/company/picture-field.tsx
-msgctxt "gnPmty"
-msgid "That picture is over 4 MB. Choose a smaller one."
-msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
-
 #. [company-content] Takes the picture beside a name off.
 #: src/company/picture-field.tsx
 msgctxt "removeCompanyContent"
 msgid "Remove"
 msgstr "삭제"
+
+#: src/company/picture-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr "이미지가 4MB를 넘어요. 더 작은 이미지를 선택해 주세요."
 
 #. On a company's page, over its lessons that are in no course, under its courses. Each takes a minute or two.
 #: src/company/product-part.tsx
@@ -2716,7 +2716,7 @@ msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
 msgstr "{company}에서 확인"
 
-#. One of two kinds of thing to add: somewhere they worked.
+#. [somewhere-worked] One of two kinds of thing to add: somewhere they worked.
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
@@ -3005,7 +3005,7 @@ msgstr "불쾌감을 주는 내용"
 #: src/people/report-sheet.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
-msgstr "다른 이유가 있어요"
+msgstr "기타"
 
 #. A reason to report somebody's page.
 #: src/people/report-sheet.tsx

@@ -6,7 +6,7 @@ import {
   DATABASE_TEST_POLL,
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
-  getTestRunEnvironment,
+  getAppRunEnvironment,
 } from "../db/src/test-environment.ts";
 import { balancedSequencer } from "../testing/src/balanced-sequencer.ts";
 import { longFileReporter } from "../testing/src/long-file-reporter.ts";
@@ -62,6 +62,14 @@ const MISSING_RATE_TEST = "src/teams/money/first-exchange-rate.test.ts";
 const SERIAL_DATABASE_TESTS = [
   MISSING_RATE_TEST,
   MISSION_COMPLETION_TEST,
+  // Every trial has its content from one pot, which its test empties.
+  "src/schools/content/content-limits.test.ts",
+  // Only a few things are written at once, whoever asks, so these first end what other files left being written.
+  "src/schools/content/language-work.test.ts",
+  "src/schools/library/ask-questions.test.ts",
+  // On a later day, every lesson's replaced screens are deleted, those another file's learner still plays too.
+  "src/schools/work/given-lesson.test.ts",
+  "src/teams/lessons/four-runs.test.ts",
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
   ...SHARED_LOCK_TESTS,
@@ -93,7 +101,7 @@ const MISSION_TEST_GROUP = 2;
 /** Vitest runs a project's global setup only when the run selects one of its files. */
 const AI_PROVIDER = "../ai/setup-test-provider.ts";
 
-const ENVIRONMENT = { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" };
+const ENVIRONMENT = { ...getAppRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" };
 
 const DATABASE = {
   globalSetup: ["./global-setup.mts"],
@@ -113,6 +121,8 @@ export default defineConfig({
     env: ENVIRONMENT,
     environment: "node",
     expect: { poll: DATABASE_TEST_POLL },
+    // A hook writes a test's rows, so it takes as long as one.
+    hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
       { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },

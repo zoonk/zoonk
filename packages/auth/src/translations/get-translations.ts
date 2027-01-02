@@ -1,6 +1,12 @@
 import { LOCALE_COOKIE } from "@zoonk/utils/locale";
 import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
 import { cookies, headers } from "next/headers.js";
+import type englishWords from "./en.json";
+
+type English = typeof englishWords;
+
+/** What a school's emails say. Every language has all of it, or it doesn't compile. */
+type SchoolEmails = Pick<English, Extract<keyof English, `school${string}`>>;
 
 const translations = {
   de: () => import("./de.json").then((module) => module.default),
@@ -23,7 +29,7 @@ export function isTranslatedLocale(locale: string): locale is TranslatedLocale {
 
 /** A string a language doesn't have yet reads in English. */
 export async function getTranslation(locale: string) {
-  const [english, localized] = await Promise.all([
+  const [english, localized]: [English, SchoolEmails] = await Promise.all([
     translations.en(),
     translations[isTranslatedLocale(locale) ? locale : "en"](),
   ]);

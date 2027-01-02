@@ -253,7 +253,7 @@ class LessonStartTest {
             )
 
             val network = MutableSharedFlow<Unit>()
-            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val saves = LessonPlaceSaves(api::place, AppCache(session, backgroundScope))
             saves.reconnect(drafts, network)
             runCurrent()
             val owner = session.current
@@ -1058,7 +1058,7 @@ class LessonStartTest {
             api.startGate!!.complete(Unit)
             advanceUntilIdle()
             assertTrue("start failed", left.hasUnsent)
-            val places = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val places = LessonPlaceSaves(api::place, AppCache(session, backgroundScope))
             settle { places.unstarted(drafts, session.current!!, LESSON_ID).any { it.stepId.toString() == TWO } }
             left.viewModelScope.cancel()
             session.session = account
@@ -1088,7 +1088,7 @@ class LessonStartTest {
     @Test fun aGuestsPlaceIsKeptBesideTheOneTheirAccountAlreadyHad() =
         runTest(dispatcher) {
             val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
-            val saves = LessonPlaceSaves(api, AppCache(session, backgroundScope))
+            val saves = LessonPlaceSaves(api::place, AppCache(session, backgroundScope))
             val account = session.current!!
             val guest = AuthenticatedSession("guest", "guest-token", "guest-local")
 

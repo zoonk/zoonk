@@ -31,7 +31,7 @@ vi.mock("@zoonk/auth/proven-email-session", () => ({
         .returning(),
     );
 
-    return id;
+    return { sessionId: id, userId: user.id };
   },
 }));
 

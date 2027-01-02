@@ -45,7 +45,7 @@ export async function storeContractFile(file: File) {
 export type ContractFile = UploadedBlob & { fileName: string };
 
 /** Whoever calls it checked the person. */
-async function readContractFile(id: string): Promise<ContractFile | null> {
+export async function readContractFile(id: string): Promise<ContractFile | null> {
   if (!isUuid(id)) {
     return null;
   }

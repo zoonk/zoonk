@@ -101,8 +101,10 @@ msgstr "Übersprungen"
 #: src/_components/picture-card.tsx
 #: src/_components/picture-row.tsx
 #: src/generation/generation-step-label.ts
+#: src/missions/onboarding-missions-list.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/story-set-done.tsx
+#: src/week/week-added.tsx
 msgctxt "studyItemDone"
 msgid "Done"
 msgstr "Fertig"
@@ -151,7 +153,7 @@ msgctxt "hd07WZ"
 msgid "{done} of {total}"
 msgstr "{done} von {total}"
 
-#: src/_components/choice-picker.tsx
+#: src/_components/choice-chevron.tsx
 #: src/onboarding/understood/edit-material.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -330,7 +332,7 @@ msgstr "Aus {file}"
 #: src/_components/data-note.tsx
 msgctxt "8kodoy"
 msgid "From your file"
-msgstr "Aus deiner Datei"
+msgstr "Aus eigener Datei"
 
 #: src/_components/data-note.tsx
 #: src/onboarding/understood/understood-source-link.tsx
@@ -734,6 +736,7 @@ msgctxt "limits.BZxm5D"
 msgid "<strong>{left}</strong> of {total} left"
 msgstr "<strong>{left}</strong> von {total} übrig"
 
+#. [lesson-status] Read aloud for a lesson that comes later.
 #: src/_components/lesson-list.tsx
 msgctxt "2lvsw9"
 msgid "Coming up"
@@ -1014,17 +1017,17 @@ msgstr "{item} verschieben"
 #: src/_components/name-hint.tsx
 msgctxt "zW5SM4"
 msgid "Your buddy and all your certificates use this name."
-msgstr "Dein Buddy nennt dich so, und dieser Name steht auf all deinen Zertifikaten."
+msgstr "Der Buddy und alle Zertifikate verwenden diesen Namen."
 
 #: src/_components/name-hint.tsx
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
-msgstr "Gib höchstens 150 Zeichen ein."
+msgstr "Höchstens 150 Zeichen."
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "bSuhQp"
 msgid "Opening your next step…"
-msgstr "Wir öffnen deinen nächsten Schritt…"
+msgstr "Der nächste Schritt wird geöffnet…"
 
 #: src/_components/opening-wait-line.tsx
 msgctxt "dsj2WM"
@@ -1223,7 +1226,7 @@ msgstr "Verbindung verloren"
 #: src/_components/save-error.tsx
 msgctxt "71Gfs0"
 msgid "Still not going through. You can come back later."
-msgstr "Das klappt immer noch nicht. Du kannst später wiederkommen."
+msgstr "Das klappt gerade nicht. Bitte später noch einmal versuchen."
 
 #: src/_components/save-error.tsx
 msgctxt "0WZ-rc"
@@ -1233,7 +1236,7 @@ msgstr "Noch nicht gespeichert"
 #: src/_components/save-error.tsx
 msgctxt "Ia5dVP"
 msgid "That didn’t save. Try again."
-msgstr "Das Speichern hat nicht geklappt. Versuch es noch einmal."
+msgstr "Das Speichern hat nicht geklappt. Bitte noch einmal versuchen."
 
 #: src/_components/sheet-header.tsx
 #: src/_components/suggestion.tsx
@@ -1618,6 +1621,47 @@ msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {# von {total, number} erledigt} other {# von {total, number} erledigt}}"
 
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, one {# Fehler korrigiert} other {# Fehler korrigiert}}"
+
+#. [mistake-status] One word at a verdict's end: this mistake is fixed.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "jzcSPW"
+msgid "Fixed"
+msgstr "Korrigiert"
+
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst."
+
+#: src/_components/verdict-bar-save.tsx
+#: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr "Morgen"
+
+#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "GHR6FB"
+msgid "Saved to your mistakes"
+msgstr "In deinem Fehlerheft gespeichert"
+
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
+#: src/_components/verdict-bar-save.tsx
+#: src/profile-questions/about-you-question-row.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr "Gespeichert"
+
 #. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
 msgctxt "answerAlmostThere"
@@ -1633,6 +1677,12 @@ msgstr "Unbeantwortet gelassen"
 msgctxt "xmF49T"
 msgid "Correct!"
 msgstr "Richtig!"
+
+#. Verdict in a school, on an answer in the student's own words: their teacher reads it next. Said as good news, to a child.
+#: src/_components/verdict-bar.tsx
+msgctxt "yH6pV4"
+msgid "Your teacher will read this"
+msgstr "Das liest deine Lehrkraft"
 
 #: src/_components/verdict-bar.tsx
 msgctxt "ZsraZo"
@@ -1679,47 +1729,6 @@ msgctxt "GVY4V5"
 msgid "{count} right in a row"
 msgstr "{count} richtige Antworten hintereinander"
 
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, one {# Fehler korrigiert} other {# Fehler korrigiert}}"
-
-#. [mistake-status] One word at a verdict's end: this mistake is fixed.
-#: src/_components/verdict-bar.tsx
-msgctxt "jzcSPW"
-msgid "Fixed"
-msgstr "Korrigiert"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Diese Frage kommt an einem anderen Tag noch einmal, damit du sie wirklich kannst."
-
-#: src/_components/verdict-bar.tsx
-#: src/exam/exam-hero.tsx
-#: src/mock/mock-chooser.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "Morgen"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/_components/verdict-bar.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "In deinem Fehlerheft gespeichert"
-
-#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. [item-status] An answer the learner saved, without showing it.
-#: src/_components/verdict-bar.tsx
-#: src/profile-questions/about-you-question-row.tsx
-msgctxt "fsB_4p"
-msgid "Saved"
-msgstr "Gespeichert"
-
 #. A row under a checked answer that opens the full explanation of that answer.
 #. Title of the panel that explains a checked answer in full.
 #: src/_components/verdict-explain.tsx
@@ -1759,7 +1768,7 @@ msgstr "heute"
 #: src/_components/zoom-dialog.tsx
 msgctxt "Mxc7gH"
 msgid "Pinch, scroll or use + and - to zoom; drag or use the arrows to move."
-msgstr "Zum Zoomen zieh zwei Finger zusammen oder auseinander, scroll oder nutz + und −. Zum Verschieben zieh das Bild oder nutz die Pfeile."
+msgstr "Zoomen mit zwei Fingern, durch Scrollen oder mit + und −. Verschieben durch Ziehen oder mit den Pfeilen."
 
 #: src/_components/zoom-dialog.tsx
 msgctxt "_UnJ3S"
@@ -2470,6 +2479,12 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr "Link kopieren"
 
+#. A certificate's fact: the school that gave it to its teacher or student.
+#: src/certificates/certificate-details.tsx
+msgctxt "certificateSchool"
+msgid "School"
+msgstr "Schule"
+
 #: src/certificates/certificate-details.tsx
 msgctxt "y1Qr81"
 msgid "Level"
@@ -2650,7 +2665,22 @@ msgstr "Die Level orientieren sich am CEFR, dem Gemeinsamen Europäischen Refere
 #: src/certificates/certificate-meaning.tsx
 msgctxt "LVfsiZ"
 msgid "For finishing this level, studying at least half of its lessons."
-msgstr "Du hast dieses Level abgeschlossen und mindestens die Hälfte der Lektionen bearbeitet."
+msgstr "Für den Abschluss dieses Levels mit mindestens der Hälfte seiner Lektionen."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "aUSMRh"
+msgid "For finishing every lesson of this course at school."
+msgstr "Für den Abschluss aller Lektionen dieses Kurses an der Schule."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "371LJf"
+msgid "A record of completion on Zoonk, not academic credit."
+msgstr "Ein Nachweis über den Abschluss auf Zoonk, keine anrechenbare Studienleistung."
+
+#: src/certificates/certificate-meaning.tsx
+msgctxt "lvXzxX"
+msgid "For finishing every lesson of this course. The study time is what was spent in its lessons, and a page left open counts nothing."
+msgstr "Für den Abschluss aller Lektionen dieses Kurses. Die Lernzeit ist die Zeit in den Lektionen. Eine nur offene Seite zählt nicht."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "79vc9S"
@@ -2661,11 +2691,6 @@ msgstr "Für den Abschluss jeder Lektion und jedes Quiz dieses Levels."
 msgctxt "Lls1rn"
 msgid "For finishing every lesson and quiz of this plan."
 msgstr "Für den Abschluss jeder Lektion und jedes Quiz dieses Plans."
-
-#: src/certificates/certificate-meaning.tsx
-msgctxt "371LJf"
-msgid "A record of completion on Zoonk, not academic credit."
-msgstr "Ein Nachweis über den Abschluss auf Zoonk, keine anrechenbare Studienleistung."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "I9vOlY"
@@ -2685,17 +2710,17 @@ msgstr "Fähigkeiten"
 #: src/certificates/certificate-name.tsx
 msgctxt "Zeqtwb"
 msgid "Your name, as it should appear"
-msgstr "Dein Name, wie er auf dem Zertifikat stehen soll"
+msgstr "Name, wie er auf dem Zertifikat stehen soll"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "m4c_De"
 msgid "Your full name"
-msgstr "Dein vollständiger Name"
+msgstr "Vollständiger Name"
 
 #: src/certificates/certificate-name.tsx
 msgctxt "CG1x0d"
 msgid "Name on your certificates"
-msgstr "Name auf deinen Zertifikaten"
+msgstr "Name auf den Zertifikaten"
 
 #: src/certificates/certificate-page.tsx
 #: src/certificates/certificates-screen.tsx
@@ -2715,7 +2740,7 @@ msgstr "Zurück zu {page}"
 #: src/certificates/certificate-page.tsx
 msgctxt "sSIPzb"
 msgid "Certificates need a subscription"
-msgstr "Für Zertifikate brauchst du ein Abo"
+msgstr "Zertifikate gibt es mit Abo"
 
 #: src/certificates/certificate-page.tsx
 msgctxt "QXN1kN"
@@ -2761,22 +2786,22 @@ msgstr "Ich habe gerade {course} auf Zoonk abgeschlossen: {lessons, plural, =0 {
 #: src/certificates/certificate-share.tsx
 msgctxt "DquYTO"
 msgid "Text copied. Paste it into your LinkedIn post."
-msgstr "Text kopiert. Füg ihn in deinen LinkedIn-Beitrag ein."
+msgstr "Text kopiert. Jetzt in den LinkedIn-Beitrag einfügen."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "31QcAi"
 msgid "Text copied. Paste it into your Facebook post."
-msgstr "Text kopiert. Füg ihn in deinen Facebook-Beitrag ein."
+msgstr "Text kopiert. Jetzt in den Facebook-Beitrag einfügen."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tXB0F9"
 msgid "Share your certificate"
-msgstr "Dein Zertifikat teilen"
+msgstr "Zertifikat teilen"
 
 #: src/certificates/certificate-share.tsx
 msgctxt "bD8I9_"
 msgid "Your post shows this picture and links to your certificate’s page."
-msgstr "Dein Beitrag zeigt dieses Bild und verlinkt auf die Seite deines Zertifikats."
+msgstr "Der Beitrag zeigt dieses Bild und verlinkt auf die Seite des Zertifikats."
 
 #: src/certificates/certificate-share.tsx
 msgctxt "tfBQnN"
@@ -2794,15 +2819,15 @@ msgid "Post on"
 msgstr "Veröffentlichen auf"
 
 #: src/certificates/certificate-sharing.tsx
+msgctxt "CXRlIo"
+msgid "Print"
+msgstr "Drucken"
+
+#: src/certificates/certificate-sharing.tsx
 #: src/mind-maps/own-map-controls.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Teilen"
-
-#: src/certificates/certificate-sharing.tsx
-msgctxt "CXRlIo"
-msgid "Print"
-msgstr "Drucken"
 
 #: src/certificates/certificate-sharing.tsx
 msgctxt "L2bkq_"
@@ -3773,13 +3798,13 @@ msgstr "Gespeichert. Du kannst das in deinem Plan ändern."
 #: src/country/country-picker.tsx
 msgctxt "WOyCjS"
 msgid "{country}, where you live"
-msgstr "{country}, wo du lebst"
+msgstr "{country}, hier zu Hause"
 
 #. Tag beside the country the learner said they live in, in a list of countries
 #: src/country/country-picker.tsx
 msgctxt "pQl5LF"
 msgid "You live here"
-msgstr "Du wohnst hier"
+msgstr "Hier zu Hause"
 
 #: src/country/country-picker.tsx
 msgctxt "Gw94lo"
@@ -4359,13 +4384,11 @@ msgstr "Eine falsche Antwort kostet {share} der Punkte einer richtigen Antwort"
 #: src/how-it-works/how-it-works.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-list.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/week/week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -4427,18 +4450,18 @@ msgstr "Kurze Erklärung · {time}"
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.IVDs_9"
 msgid "Your email, for our reply"
-msgstr "Deine E-Mail-Adresse für unsere Antwort"
+msgstr "E-Mail-Adresse für unsere Antwort"
 
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.DfDUTV"
 msgid "Your email, if you’d like a reply"
-msgstr "Deine E-Mail-Adresse, falls du eine Antwort möchtest"
+msgstr "E-Mail-Adresse für eine Antwort (optional)"
 
 #. An example email address in an empty email field. Localize "you" and keep example.com.
 #: src/feedback/feedback-email.tsx
 msgctxt "feedback.PwhG9W"
 msgid "you@example.com"
-msgstr "du@example.com"
+msgstr "name@example.com"
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.rbrahO"
@@ -4454,12 +4477,12 @@ msgstr "Feedback senden"
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.NDni4R"
 msgid "Thanks! We got your message."
-msgstr "Danke! Deine Nachricht ist bei uns angekommen."
+msgstr "Danke! Die Nachricht ist angekommen."
 
 #: src/feedback/feedback-form-dialog.tsx
 msgctxt "feedback.e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
-msgstr "Stell eine Frage, melde ein Problem oder teile eine Idee. Wir antworten per E-Mail."
+msgstr "Fragen, Probleme oder Ideen? Wir antworten per E-Mail."
 
 #. Already written in the message to Zoonk's team when someone gave a wrong year of birth and can't publish their page.
 #: src/feedback/feedback-form.tsx
@@ -4490,12 +4513,12 @@ msgstr "Nachricht"
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.dBwVuN"
 msgid "Message sent successfully! We’ll get back to you soon."
-msgstr "Nachricht erfolgreich gesendet! Wir melden uns bald bei dir."
+msgstr "Nachricht gesendet! Wir melden uns bald."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.rn7wFO"
 msgid "We couldn’t send your message. Try again, or email us at hello@zoonk.com."
-msgstr "Wir konnten deine Nachricht nicht senden. Versuch es noch einmal oder schreib uns an hello@zoonk.com."
+msgstr "Die Nachricht wurde nicht gesendet. Bitte noch einmal versuchen oder an hello@zoonk.com schreiben."
 
 #. A kind of message on the Help page: an idea for Zoonk.
 #: src/feedback/feedback-topics.tsx
@@ -4512,23 +4535,23 @@ msgstr "Problem"
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.ouxsV1"
 msgid "What would make Zoonk better for you?"
-msgstr "Was würde Zoonk für dich besser machen?"
+msgstr "Was würde Zoonk besser machen?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.BfWdVh"
 msgid "What went wrong, and what were you doing?"
-msgstr "Was ist schiefgelaufen und was hast du gerade gemacht?"
+msgstr "Was ist schiefgelaufen, und was ist davor passiert?"
 
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.M6PcEI"
 msgid "How can we help you?"
-msgstr "Wie können wir dir helfen?"
+msgstr "Womit können wir helfen?"
 
 #. Names the Question, Problem and Idea choices on the Help page.
 #: src/feedback/feedback-topics.tsx
 msgctxt "feedback.7wnVJy"
 msgid "What’s your message about?"
-msgstr "Worum geht es in deiner Nachricht?"
+msgstr "Worum geht es in der Nachricht?"
 
 #: src/focus-test/focus-test-flow.tsx
 msgctxt "nnnaEz"
@@ -4546,7 +4569,7 @@ msgctxt "pFGcjm"
 msgid "Your choice"
 msgstr "Deine Wahl"
 
-#. Beside “Your plan's focus”: the plan gives no subject more time.
+#. [subject] Beside “Your plan's focus”: the plan gives no subject more time.
 #: src/focus-test/focus-test-plan-rows.tsx
 msgctxt "450Fty"
 msgid "None"
@@ -5985,7 +6008,8 @@ msgctxt "Gd6iYa"
 msgid "Try another one when you’re ready."
 msgstr "Versuch eine andere, wenn du so weit bist."
 
-#. A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#. [practice-call] A short live voice call after a unit, named by the character the learner talks to, like "Call Ana". Also the button that starts it.
+#. [practice-call] Starts a live practice call with the lesson's character.
 #: src/language/conversation/use-unit-call-name.ts
 #: src/live-call/call-intro-footer.tsx
 msgctxt "7YNWfY"
@@ -9200,7 +9224,7 @@ msgstr "{question}, unsicher"
 #: src/onboarding/choice-list.tsx
 msgctxt "IfCNU-"
 msgid "You picked {answer}"
-msgstr "Du hast {answer} ausgewählt"
+msgstr "Ausgewählt: {answer}"
 
 #. When the learner pastes more text than one piece of material can hold (about 100 pages). Nothing was added.
 #: src/onboarding/entry/attach-notices.tsx
@@ -10488,6 +10512,7 @@ msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "Was du geschrieben hast"
 
+#. [scan] Zoonk reads what a learner typed, or their file, once more.
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
 msgid "Read it again"
@@ -12077,6 +12102,7 @@ msgctxt "ttohgu"
 msgid "{lessons, plural, =0 {Your plan already skips it.} one {Your plan skips # lesson you already know.} other {Your plan skips # lessons you already know.}}"
 msgstr "{lessons, plural, =0 {Dein Plan überspringt dieses Kapitel schon.} one {Dein Plan überspringt # Lektion, die du schon kennst.} other {Dein Plan überspringt # Lektionen, die du schon kennst.}}"
 
+#. [raw-count] How many questions of a test the learner got right.
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
@@ -12494,7 +12520,7 @@ msgstr "Diese Lektion konnte nicht gespeichert werden. Versuch es noch einmal."
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
 msgid "Your lesson isn’t saved yet"
-msgstr "Deine Lektion ist noch nicht gespeichert"
+msgstr "Die Lektion ist noch nicht gespeichert"
 
 #: src/session/level-check-offer.tsx
 msgctxt "I6gFfo"
@@ -13007,12 +13033,6 @@ msgctxt "Uzc7nh"
 msgid "Learning tabs"
 msgstr "Lernbereiche"
 
-#. The search item at the end of the phone's tab bar, after the tabs.
-#: src/shell/learn-navigation.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "Suchen"
-
 #. Accessible name of the chip that opens Statistics. belt is the translated belt name; level is the learner’s level number. Each locale controls their order and punctuation.
 #: src/shell/level-link.tsx
 msgctxt "xjYKLD"
@@ -13085,6 +13105,12 @@ msgstr "Seitenleiste"
 msgctxt "moreTab"
 msgid "More"
 msgstr "Mehr"
+
+#. The search item at the end of the phone's tab bar, after the tabs.
+#: src/shell/tab-bar-search.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "Suchen"
 
 #: src/shell/use-goal-switch.ts
 msgctxt "goalSwitcher.o1VjoE"

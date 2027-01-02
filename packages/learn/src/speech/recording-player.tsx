@@ -5,7 +5,7 @@ import { Spinner } from "@zoonk/ui/components/spinner";
 import { useAudioKey } from "@zoonk/ui/hooks/use-keyboard";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { formatClock } from "../_utils/clock";
 import { useAppLocale } from "../_utils/locale";
 import { SpeechStatusIcon, useSpeechActionLabel } from "./speech-parts";
@@ -44,7 +44,8 @@ export function RecordingPlayer({
   state,
   time,
   toggle,
-}: {
+  variant,
+}: Pick<React.ComponentProps<typeof Button>, "variant"> & {
   label: string;
   lengthMs: number | null;
   pending?: string;
@@ -63,6 +64,7 @@ export function RecordingPlayer({
         onClick={toggle}
         size="icon-lg"
         type="button"
+        variant={variant}
         {...audioKey}
       >
         {pending ? (
@@ -84,16 +86,33 @@ export function RecordingPlayer({
   );
 }
 
-export function TakePlayer({ take }: { take: Recording }) {
+/**
+ * `playsAfter`: the same line said well, which plays once with the take right after it, so the learner
+ * hears the two together. Null plays the take alone, and without it nothing plays until it's asked for.
+ */
+export function TakePlayer({ playsAfter, take }: { playsAfter?: string | null; take: Recording }) {
   const t = useExtracted();
   const { cancel, speak, state } = useSpokenAudio(useAppLocale());
   const [time, setTime] = useState<PlaybackTime | null>(null);
   const label = useSpeechActionLabel(state, t("Play the recording"));
   const source = useRef<string | null>(null);
 
+  const playUrl = (url: string) => {
+    speak({ onTime: setTime, segments: [{ audioUrl: url, text: null }] });
+  };
+
+  const playBoth = useEffectEvent((url: string) => {
+    if (playsAfter) {
+      speak({ onDone: () => playUrl(url), segments: [{ audioUrl: playsAfter, text: null }] });
+    } else if (playsAfter === null) {
+      playUrl(url);
+    }
+  });
+
   useEffect(() => {
     const url = URL.createObjectURL(take.audio);
     source.current = url;
+    playBoth(url);
 
     return () => {
       cancel();
@@ -108,12 +127,10 @@ export function TakePlayer({ take }: { take: Recording }) {
       return;
     }
 
-    if (!source.current) {
-      return;
+    if (source.current) {
+      setTime(null);
+      playUrl(source.current);
     }
-
-    setTime(null);
-    speak({ onTime: setTime, segments: [{ audioUrl: source.current, text: null }] });
   }
 
   return (
@@ -123,6 +140,8 @@ export function TakePlayer({ take }: { take: Recording }) {
       state={state}
       time={time}
       toggle={toggle}
+      // Beside the screen's own main button, which comes next.
+      variant={playsAfter === undefined ? undefined : "outline"}
     />
   );
 }

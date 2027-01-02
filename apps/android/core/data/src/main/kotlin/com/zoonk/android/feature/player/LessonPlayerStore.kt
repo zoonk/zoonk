@@ -17,10 +17,8 @@ import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.shrunkPhoto
 import com.zoonk.android.feature.onboarding.uploadPrivateFile
-import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
-import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.models.AnswerExplanationRequest
 import com.zoonk.api.models.AppliedFigure
 import com.zoonk.api.models.LessonClockInput
@@ -42,7 +40,6 @@ import com.zoonk.api.models.TeachingChangeDecision
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
-import java.time.ZoneId
 import java.util.UUID
 
 /** The public API's lesson operations, as the player calls them. */
@@ -308,7 +305,7 @@ class LessonPlayerStore(
     cache: AppCache,
     private val today: () -> LocalDate = LocalDate::now,
 ) {
-    val places = LessonPlaceSaves(api, cache, onLate = { lesson(it).invalidate() })
+    val places = LessonPlaceSaves(api::place, cache, onLate = { lesson(it).invalidate() })
 
     // A language lesson leaves out what the learner's goals for that language skip, read from their active
     // goal's plan, so it follows their goals and active goal.
@@ -386,12 +383,3 @@ class LessonPlayerStore(
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */
     fun exampleLine(stepId: String) = exampleLines[stepId]
 }
-
-fun timeZone(): String = ZoneId.systemDefault().id
-
-/** The API's refusals main's access screens tell apart; null for anything worth retrying. */
-fun ApiException.toLessonRefusal(): LessonRefusal? =
-    when {
-        error == ApiError.NotFound -> LessonRefusal.NotFound
-        else -> Limit.of(this)?.let(LessonRefusal::Limited)
-    }

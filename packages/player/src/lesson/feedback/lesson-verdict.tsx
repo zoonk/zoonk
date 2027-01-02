@@ -8,13 +8,12 @@ import {
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
-  VerdictBarSave,
   VerdictBarStreak,
   VerdictBarVerdict,
-  type VerdictSave,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
+import { VerdictBarSave, type VerdictSave } from "@zoonk/learn/_components/verdict-bar-save";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
@@ -26,7 +25,7 @@ import {
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
 import { isDrawnBoard } from "../_utils/drawn-steps";
-import { hasWordBank, isSolution } from "../_utils/lesson-steps";
+import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { LEARNER_RULES, useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -43,6 +42,7 @@ import {
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
+import { useUncheckedReason } from "./use-unchecked-reason";
 import { VerdictRightAnswer } from "./verdict-right-answer";
 
 /**
@@ -77,7 +77,10 @@ export function useShownVerdict(): ShownVerdict | null {
 
   const result = state.results[step.id];
 
-  if (step.kind === "activity" && step.content.practice && !result?.checked) {
+  if (
+    answer?.kind === "said" ||
+    (step.kind === "activity" && step.content.practice && !result?.checked)
+  ) {
     return null;
   }
 
@@ -91,6 +94,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 
   if (step.kind === "hook") {
     return result.isCorrect ? "guessRight" : "guess";
+  }
+
+  if (result.waitsForTeacher) {
+    return "forTeacher";
   }
 
   if (result.isGuess && !result.isCorrect) {
@@ -114,42 +121,6 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 
 export function getVerdictTone(shown: ShownVerdict): VerdictTone {
   return isSolution(shown.answer) ? "neutral" : VERDICT_TONE[getVerdict(shown)];
-}
-
-/**
- * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
- * after the learner started, which has no answer to show since they may still see the old screen.
- * A line built from tiles shows the right one alone: the learner just goes on.
- */
-function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
-  const t = useExtracted();
-  const { slots } = useLessonPlayerConfig();
-
-  if (result.checked || result.answerText === null) {
-    return null;
-  }
-
-  if (hasWordBank(step) && result.correctAnswer) {
-    return null;
-  }
-
-  if (slots.uncheckedReason) {
-    return slots.uncheckedReason;
-  }
-
-  if (!result.correctAnswer) {
-    return t({
-      description:
-        "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.",
-      message: "This question was updated after you started, so this answer doesn’t count.",
-    });
-  }
-
-  return t({
-    description:
-      "Under “Not checked this time”, over a sample answer the learner can compare theirs with.",
-    message: "This question was already checked a few times today, so this answer doesn’t count.",
-  });
 }
 
 function getSave({

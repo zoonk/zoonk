@@ -12,6 +12,8 @@ import { InteractiveStepLayout } from "../../components/step-layouts";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { useBoardBeat, useIsOnBoard } from "../board-beat";
+import { BoardResult } from "../feedback/board-result";
 import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
@@ -51,6 +53,7 @@ export function DrawnTry({
   const { soundsEnabled } = useLessonPlayerConfig();
   const { actions, state } = useLessonPlayer();
   const isDone = isDrawnDone(state, step.id);
+  const isOnBoard = useIsOnBoard();
 
   const [made, setMade] = useState<Attempt | null>(null);
   const [isTouched, setIsTouched] = useState(false);
@@ -92,6 +95,12 @@ export function DrawnTry({
     act({ type: "pressed" });
   };
 
+  // A class says out loud what it would do, and then sees the way that works.
+  useBoardBeat(() => {
+    act({ place: drawn.works.places[0] ?? drawn.start, type: "moved" });
+    tryIt();
+  });
+
   const replay = () => {
     void startActivityAudio();
     act({ type: "replayed" });
@@ -127,27 +136,33 @@ export function DrawnTry({
               onSettled={settle}
               place={place}
               run={toRun(attempt, drawing)}
-              showsHand={!made && !isTouched}
+              showsHand={!made && !isTouched && !isOnBoard}
               soundsEnabled={soundsEnabled}
             />
           </Figure>
         </QuestionPages>
       </InteractiveStepLayout>
 
-      {isSaid && answer && (
-        <TryResult
-          isReplaying={stage === "replaying"}
-          line={answer.line}
-          onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
-          tone={answer.tone}
-          word={answer.word}
-        />
-      )}
+      {isOnBoard ? (
+        <BoardResult {...drawn.works} isShown={stage === "answered"} />
+      ) : (
+        <>
+          {isSaid && answer && (
+            <TryResult
+              isReplaying={stage === "replaying"}
+              line={answer.line}
+              onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
+              tone={answer.tone}
+              word={answer.word}
+            />
+          )}
 
-      {!isDone && (
-        <ActivityBarAction plays disabled={isFilmOn} onPress={tryIt}>
-          {press}
-        </ActivityBarAction>
+          {!isDone && (
+            <ActivityBarAction plays disabled={isFilmOn} onPress={tryIt}>
+              {press}
+            </ActivityBarAction>
+          )}
+        </>
       )}
     </>
   );

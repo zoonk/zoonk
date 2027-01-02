@@ -1,37 +1,11 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
-import { type IconClaim } from "@zoonk/core/library/icons/lesson-icon-library";
 import { type LessonIconRequest } from "@zoonk/core/library/marks/tag-lesson-marks";
 import { type PrivateTo } from "@zoonk/core/library/private-to";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-import { reportFromWorkflow } from "../_shared/workflow-report";
-import {
-  claimLessonIconsStep,
-  drawLessonIconStep,
-  pickLessonIconsStep,
-  releaseLessonIconStep,
-} from "./steps/lesson-marks-steps";
-
-async function drawIcon({
-  analytics,
-  claim: { iconId, need },
-}: {
-  analytics?: AiGenerationContext;
-  claim: IconClaim;
-}): Promise<{ iconId: string | null; name: string }> {
-  try {
-    const isDrawn = await drawLessonIconStep({ analytics, iconId, need });
-    return { iconId: isDrawn ? iconId : null, name: need.name };
-  } catch (error) {
-    await Promise.all([
-      releaseLessonIconStep(iconId),
-      reportFromWorkflow("Drawing a lesson icon failed", { error }),
-    ]);
-
-    return { iconId: null, name: need.name };
-  }
-}
+import { drawIcon } from "../icons/draw-icon";
+import { claimLessonIconsStep, pickLessonIconsStep } from "./steps/lesson-marks-steps";
 
 /** Draws the names the library lacks, for a lesson that names its icons itself. */
 export async function drawMissingIcons({

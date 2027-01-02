@@ -11,35 +11,25 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailDefaults
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PermanentDrawerSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -74,7 +64,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
@@ -106,6 +95,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountMenu
 import com.zoonk.android.feature.account.VisitorBarLinks
+import com.zoonk.android.feature.audio.LessonSounds
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.buddy.BuddyTabIcon
 import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
@@ -150,19 +141,21 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.NotFoundSearch
 import com.zoonk.android.ui.components.PrivatePictures
 import com.zoonk.android.ui.components.Skeleton
-import com.zoonk.android.ui.components.SnackbarHost
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
-import com.zoonk.android.ui.components.rememberWholeWordsStyle
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.LocalBackTargetVisible
 import com.zoonk.android.ui.scaffold.LocalShownOnTop
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.ProvideBarEdge
+import com.zoonk.android.ui.scaffold.ShellPlace
+import com.zoonk.android.ui.scaffold.ShellPlaces
+import com.zoonk.android.ui.scaffold.ShellSnackbarHost
 import com.zoonk.android.ui.scaffold.TabRootBar
+import com.zoonk.android.ui.scaffold.insets
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
@@ -217,7 +210,7 @@ fun ZoonkApp(
     val signedIn = access.value.allows(Requirement.Account)
     val visitor = access.value.isVisitor
 
-    val snackbars = rememberWindowSnackbars(app)
+    val snackbars = rememberWindowSnackbars(app.snackbars)
 
     val pictures = remember(session) { PrivatePictures(app.images, (session as? SessionState.SignedIn)?.session) }
 
@@ -229,6 +222,8 @@ fun ZoonkApp(
                 override fun openUri(uri: String) = openWebPage(context, uri)
             }
         }
+
+    val story = rememberStoryHost(app, navigator)
 
     CompositionLocalProvider(
         LocalTutorDrawing provides { drawing, id -> LessonFigure(drawing, id, navigator) },
@@ -243,7 +238,8 @@ fun ZoonkApp(
         LocalAppUpdates provides app.updates,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
-        LocalStoryHost provides rememberStoryHost(app, navigator),
+        LocalStoryHost provides story,
+        LocalLessonSounds provides remember(story) { LessonSounds(story.sounds, story.soundsOn) },
     ) {
         UpdateGate(app, navigator, isAwaitingResult) {
             AsksForRating(app, navigator)
@@ -408,7 +404,7 @@ fun AppShell(
                 BoxWithConstraints(
                     Modifier
                         // The keyboard covers the navigation bar, so a page rises over it only by what's left of its height.
-                        .consumeWindowInsets(navigationSuiteInsets(navigationSuiteType).union(WindowInsets(bottom = underContent)))
+                        .consumeWindowInsets(navigationSuiteType.insets().union(WindowInsets(bottom = underContent)))
                         .onGloballyPositioned {
                             contentBottom = it.boundsInRoot().bottom
                             underContent = it.findRootCoordinates().size.height - contentBottom.roundToInt()
@@ -439,26 +435,6 @@ fun AppShell(
             }
         }
     }
-}
-
-@Composable
-private fun ShellSnackbarHost(
-    anchors: SnackbarAnchors,
-    contentBottom: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val anchorTop = anchors.highest
-    val lift =
-        if (anchorTop == null) {
-            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-        } else {
-            Modifier.padding(bottom = with(LocalDensity.current) { (contentBottom() - anchorTop).coerceAtLeast(0f).toDp() })
-        }
-
-    SnackbarHost(
-        hostState = LocalSnackbarHostState.current,
-        modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(lift),
-    )
 }
 
 /**
@@ -588,16 +564,6 @@ private fun navigationSuiteType(
     }
 }
 
-/** The insets the navigation container already pads for, so the pages beside it don't again. */
-@Composable
-private fun navigationSuiteInsets(navigationSuiteType: NavigationSuiteType): WindowInsets =
-    when (navigationSuiteType) {
-        NavigationSuiteType.NavigationBar -> NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
-        NavigationSuiteType.NavigationRail -> NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
-        NavigationSuiteType.NavigationDrawer -> DrawerDefaults.windowInsets.only(WindowInsetsSides.Start)
-        else -> WindowInsets(0)
-    }
-
 /**
  * As main's sidebar does, the drawer lists what Practice holds in the tab's place, marks the one
  * shown, and starts with search. The bar and the rail end with search, as main's tab bar does: it opens search
@@ -617,70 +583,11 @@ private fun AppNavigationSuite(
     val pendingBuddy = buddy == null && !visitor
     val missions = buddyTabMissions(summary?.missions)
     val search = LocalAppSearch.current
-    val searchLabel = stringResource(R.string.navigation_search)
-    val labels = AppTab.entries.map { it.title(buddy) } + listOfNotNull(searchLabel.takeIf { search != null })
     // As main's tab bar: Practice for the pages it lists, and no tab for a page of its own (settings, statistics, the catalog).
     val shownPlace = StudyPlace.entries.firstOrNull { it.isShowing(route) }
     val markedTab = if (shownPlace != null) AppTab.Practice else navigator.selectedTab.takeUnless { route.marksNoTab }
 
     when (navigationSuiteType) {
-        NavigationSuiteType.NavigationBar -> {
-            BoxWithConstraints {
-                val itemWidth = (maxWidth - BAR_ITEM_GAP * (labels.size - 1)) / labels.size
-                val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, itemWidth)
-
-                NavigationBar {
-                    AppTab.entries.forEachIndexed { index, tab ->
-                        val isSelected = tab == markedTab
-
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = { navigator.select(tab) },
-                            icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
-                            modifier = Modifier.missionsState(tab, missions),
-                            label = { TabTitle(tab, labels[index], pendingBuddy) { WholeWordsText(labels[index], labelStyle) } },
-                        )
-                    }
-
-                    if (search != null) {
-                        NavigationBarItem(
-                            selected = false,
-                            onClick = search::open,
-                            icon = { NavigationIcon(R.drawable.ic_search) },
-                            label = { WholeWordsText(searchLabel, labelStyle) },
-                        )
-                    }
-                }
-            }
-        }
-
-        NavigationSuiteType.NavigationRail -> {
-            val labelStyle = rememberWholeWordsStyle(labels, MaterialTheme.typography.labelMedium, RAIL_LABEL_WIDTH)
-
-            NavigationRail {
-                AppTab.entries.forEachIndexed { index, tab ->
-                    val isSelected = tab == markedTab
-
-                    NavigationRailItem(
-                        selected = isSelected,
-                        onClick = { navigator.select(tab) },
-                        icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
-                        modifier = Modifier.missionsState(tab, missions),
-                        label = { TabTitle(tab, labels[index], pendingBuddy) { WholeWordsText(labels[index], labelStyle) } },
-                    )
-                }
-
-                if (search != null) {
-                    NavigationRailItem(
-                        selected = false,
-                        onClick = search::open,
-                        icon = { NavigationIcon(R.drawable.ic_search) },
-                        label = { WholeWordsText(searchLabel, labelStyle) },
-                    )
-                }
-            }
-        }
-
         NavigationSuiteType.NavigationDrawer -> {
             PermanentDrawerSheet {
                 DrawerSearchBar(Modifier.padding(NavigationDrawerItemDefaults.ItemPadding).padding(top = 12.dp))
@@ -720,7 +627,27 @@ private fun AppNavigationSuite(
             }
         }
 
-        else -> {}
+        else -> {
+            val tabs =
+                AppTab.entries.map { tab ->
+                    val label = tab.title(buddy)
+                    ShellPlace(
+                        label = label,
+                        isSelected = tab == markedTab,
+                        onOpen = { navigator.select(tab) },
+                        modifier = Modifier.missionsState(tab, missions),
+                        title = { words -> PendingTitle(label, tab == AppTab.Buddy && pendingBuddy, words) },
+                        icon = { TabIcon(tab, tab == markedTab, buddy, summary?.missions, pendingBuddy) },
+                    )
+                }
+            val searchPlace =
+                search?.let {
+                    ShellPlace(stringResource(R.string.navigation_search), isSelected = false, it::open) {
+                        NavigationIcon(R.drawable.ic_search)
+                    }
+                }
+            ShellPlaces(navigationSuiteType, tabs + listOfNotNull(searchPlace))
+        }
     }
 }
 
@@ -864,12 +791,6 @@ private fun AppTab.title(buddy: LearnerSummaryBuddy?): String {
     return buddyName(BuddyKind.of(buddy.kind.value), buddy.name)
 }
 
-/** Material's gap between the navigation bar's items. */
-private val BAR_ITEM_GAP = 8.dp
-
-/** The room under a rail item's icon for its label. */
-private val RAIL_LABEL_WIDTH = 72.dp
-
 /**
  * Pages main marks no tab for: the statistics, onboarding (a goal's start and setup), settings, the catalog, and the
  * collection and certificates its menus open.
@@ -918,14 +839,6 @@ private fun TabIcon(
         else -> NavigationIcon(tab.icon.drawable(selected))
     }
 }
-
-@Composable
-private fun TabTitle(
-    tab: AppTab,
-    label: String,
-    pendingBuddy: Boolean,
-    content: @Composable () -> Unit,
-) = PendingTitle(label, tab == AppTab.Buddy && pendingBuddy, content)
 
 /** The title's room, with its words hidden under a placeholder; TalkBack still reads [label]. */
 @Composable

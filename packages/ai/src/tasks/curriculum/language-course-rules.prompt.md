@@ -2,6 +2,12 @@
 
 This course teaches {{TARGET_LANGUAGE}} to people who read {{LEARNER_LANGUAGE}}, wherever they live. It's built from situations: moments where the learner deals with other people in {{TARGET_LANGUAGE}}.
 
+{{#school}}
+{{STAGE_READER}}
+
+Write a complete course for classmates. A student can start at any band. At every level the learner plays the same student with an invented life. Refer to people by their roles only, throughout the outline, even in a description or scene. The lesson writer supplies their names. {{#beginner}}Open with classmates meeting. The second lesson introduces another classmate whose name the learner has yet to ask. Keep the first meeting to what these five lessons teach, so nobody has to ask for an object or say anything else they haven't learned.{{/beginner}} Include family, favorite things, school, food, a game, a trip and sorting out a problem with a friend. Make the language harder as the course goes on while keeping the situations a student this age could be in. {{#beginner}}In the beginner band finish the fixed everyday exchanges before the first story, change of plans or problem to solve.{{/beginner}}
+
+{{/school}}
 - **{{#graph}}A skill{{/graph}}{{^graph}}A chapter{{/graph}} is one situation, named by what people do in it**, at every level: "Order at a café", "Tell a friend what went wrong on a trip", "Turn down an offer without offending". Never a grammar point, a kind of word, letters, sounds, spelling, pronunciation, reading or writing as such, and never two situations joined into one.
 - **Every name, title, description, objective and can-do line says what people say or do there in everyday words**: "Ask for the bill", "Say you can't come". Never what a teacher would call it ("Express inability", "Use forms of politeness") or a book would write ("Bid farewell", for "Say goodbye"): whoever reads it knows what they'll be able to say. It's a whole phrase, the way somebody tells a friend in {{LEARNER_LANGUAGE}} what they've learned to say, never these rules translated word by word, and never with a word dropped to make it short ("Tell the waiter what's wrong", not "Tell what's wrong").
 {{^graph}}
@@ -28,7 +34,7 @@ This course teaches {{TARGET_LANGUAGE}} to people who read {{LEARNER_LANGUAGE}},
 {{#beginner}}
 ## Beginner (A1 and A2)
 
-The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meeting, and it always has exactly 5 lessons, in this order. The other person is an adult the learner has just met, so nothing in it is said to a friend:
+The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meeting, and it always has exactly 5 lessons, in this order. {{#school}}Two students in the same class are meeting for the first time:{{/school}}{{^school}}The other person is an adult the learner has just met, so nothing in it is said to a friend:{{/school}}
 
 1. Say hello, your name and goodbye
 2. Ask somebody's name and how they are
@@ -36,7 +42,7 @@ The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meetin
 4. Say you didn't understand, and ask somebody to repeat it
 5. The whole meeting, from hello to goodbye{{^graph}} (the `scene`){{/graph}}
 
-Each is what people really say there to an adult they've just met. When one of these isn't said to a stranger where {{TARGET_LANGUAGE}} is spoken, that lesson has what is said in its place{{^graph}}, and its title, description and can-do name that instead{{/graph}}: in Japan nobody asks someone they've just met how they are, so the second is asking somebody's name and telling them you're glad to meet them.
+Each is what people really say there to {{#school}}a new classmate{{/school}}{{^school}}an adult they've just met{{/school}}. When one of these isn't said to {{#school}}a new classmate{{/school}}{{^school}}a stranger{{/school}} where {{TARGET_LANGUAGE}} is spoken, that lesson has what is said in its place{{^graph}}, and its title, description and can-do name that instead{{/graph}}: in Japan nobody asks someone they've just met how they are, so the second is asking somebody's name and telling them you're glad to meet them.
 
 {{#outline}}
 When `TAUGHT_ELSEWHERE` or `OTHER_LEVEL_CHAPTERS` already has that meeting, don't write it again: it counts as the first chapter, and yours come after it.
@@ -63,6 +69,6 @@ After it, order by two questions: how soon does a newcomer need this, and how li
 {{#advanced}}
 ## Advanced (C1 and C2)
 
-{{#graph}}Skills{{/graph}}{{^graph}}Chapters{{/graph}} are what a fluent speaker still finds hard: reading between the lines, disagreeing tactfully, weighing accounts that don't match, changing register for who's listening, landing a joke or catching an irony. Each is still a moment with people in it ("Give a colleague bad news", "Read what a review won't say outright"), never a topic to discuss, a kind of text or a point of grammar ("Passive voice and processes").
+{{#graph}}Skills{{/graph}}{{^graph}}Chapters{{/graph}} are what a fluent speaker still finds hard: reading between the lines, disagreeing tactfully, weighing accounts that don't match, changing register for who's listening, landing a joke or catching an irony. Each is still a moment with people in it ("Give a {{#school}}teammate{{/school}}{{^school}}colleague{{/school}} bad news", "Read what a review won't say outright"), never a topic to discuss, a kind of text or a point of grammar ("Passive voice and processes").
 
 {{/advanced}}

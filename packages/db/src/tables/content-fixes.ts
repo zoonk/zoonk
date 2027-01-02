@@ -122,6 +122,7 @@ export const contentFixes = pgTable(
     index("content_fixes_proposer_id_idx").on(t.proposerId),
     index("content_fixes_reverts_id_idx").on(t.revertsId),
     index("content_fixes_status_created_at_idx").on(t.status, t.createdAt),
+    index("content_fixes_status_decided_at_idx").on(t.status, t.decidedAt),
     index("content_fixes_unit_unit_id_idx").on(t.unit, t.unitId),
   ],
 );

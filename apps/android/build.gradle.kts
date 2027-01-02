@@ -7,12 +7,14 @@ plugins {
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    // `zoonk.api.client` applies it to both apps' generated clients, and finds it only from here.
+    alias(libs.plugins.openapi.generator) apply false
     alias(libs.plugins.spotless)
 }
 
 // Globs rooted at each module, never `**/`: a `**` glob walks every build folder, and reading one while a
 // compile task writes class files into it fails the check.
-val modules = listOf("app", "api", "baselineprofile", "lint-checks", "core/*", "feature/*", "build-logic/*")
+val modules = listOf("app", "api", "baselineprofile", "lint-checks", "core/*", "feature/*", "schools/*", "build-logic/*")
 
 spotless {
     kotlin {

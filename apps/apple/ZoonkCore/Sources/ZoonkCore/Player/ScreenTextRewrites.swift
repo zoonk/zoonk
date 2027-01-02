@@ -35,7 +35,7 @@ public struct ScreenTextRewrites: Sendable {
   public func rewrite(_ answer: LessonAnswer) -> LessonAnswer {
     switch answer {
     // A listening answer arranges the translation's tiles, in the learner's language.
-    case .typedAnswer, .spokenAnswer, .listening, .unsupported:
+    case .typedAnswer, .spokenAnswer, .said, .listening, .unsupported:
       return answer
     default:
       guard let data = try? JSONEncoder().encode(answer),

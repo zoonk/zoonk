@@ -36,6 +36,7 @@ export function LessonStepImage({
   image,
   kind = "scene",
   loading,
+  onFail,
   priority = false,
 }: {
   className?: string;
@@ -44,6 +45,7 @@ export function LessonStepImage({
   image: PlayableStepImage;
   kind?: LessonPictureKind;
   loading?: "eager";
+  onFail?: () => void;
   priority?: boolean;
 }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -72,7 +74,10 @@ export function LessonStepImage({
       data-frame={frame}
       height={size.height}
       loading={loading}
-      onError={() => setFailedUrl(image.url)}
+      onError={() => {
+        setFailedUrl(image.url);
+        onFail?.();
+      }}
       preload={priority}
       sizes={LESSON_IMAGE_SIZES}
       src={toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url: image.url })}

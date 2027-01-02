@@ -68,7 +68,8 @@ export function JobPay({ pay }: { pay: BrandOpeningPay }) {
       });
     case "month":
       return t({
-        description: "What a job pays. {amounts} is money, one amount or from one to another.",
+        description:
+          "[pay] What a job pays. {amounts} is money, one amount or from one to another.",
         message: "{amounts} a month",
         values,
       });

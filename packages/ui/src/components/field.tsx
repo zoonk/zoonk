@@ -16,13 +16,22 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function Field({ className, ...props }: React.ComponentProps<"div">) {
+/** `horizontal` puts a checkbox beside its words. */
+function Field({
+  className,
+  orientation = "vertical",
+  ...props
+}: React.ComponentProps<"div"> & { orientation?: "horizontal" | "vertical" }) {
   return (
     <div
       className={cn(
-        "group/field data-[invalid=true]:text-destructive-text flex w-full flex-col gap-3 *:w-full [&>.sr-only]:w-auto",
+        "group/field data-[invalid=true]:text-destructive-text flex w-full gap-3",
+        orientation === "horizontal"
+          ? "flex-row items-center has-[>[data-slot=field-content]]:items-start *:data-[slot=field-label]:flex-auto"
+          : "flex-col *:w-full [&>.sr-only]:w-auto",
         className,
       )}
+      data-orientation={orientation}
       data-slot="field"
       role="group"
       {...props}

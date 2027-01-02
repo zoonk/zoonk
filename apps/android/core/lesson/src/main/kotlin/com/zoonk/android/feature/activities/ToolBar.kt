@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
 import com.zoonk.android.R
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.audio.SoundCue
-import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -149,9 +149,9 @@ internal fun ShownResult(
 /** The lesson's own sound for a miss, for a tool that knows of one before any answer is graded. */
 @Composable
 internal fun rememberMissSound(): () -> Unit {
-    val host = LocalStoryHost.current
+    val audio = LocalLessonSounds.current
     val view = LocalView.current
-    val silent = !host.soundsOn()
-    LaunchedEffect(host.sounds) { host.sounds?.preload(listOf(SoundCue.Miss)) }
-    return { host.sounds?.play(SoundCue.Miss, view, silent) }
+    val silent = !audio.soundsOn()
+    LaunchedEffect(audio.sounds) { audio.sounds?.preload(listOf(SoundCue.Miss)) }
+    return { audio.sounds?.play(SoundCue.Miss, view, silent) }
 }

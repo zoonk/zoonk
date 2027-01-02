@@ -3,6 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { connectToMigrate } from "../../../db/src/_migrations/connect-to-migrate";
 import { lockChangedTables, retryWhileBusy } from "../../../db/src/_migrations/table-locks";
 import { createDatabasePool } from "../../../db/src/pool";
+import { getTestOwnerUrl } from "../../../db/src/test-environment";
 
 type Client = Parameters<typeof lockChangedTables>[0];
 
@@ -10,7 +11,7 @@ type Client = Parameters<typeof lockChangedTables>[0];
 async function makeTables() {
   const id = randomUUID().replaceAll("-", "");
   const [charges, holds] = [`charges_${id}`, `holds_${id}`];
-  const pool = createDatabasePool(process.env.DATABASE_URL);
+  const pool = createDatabasePool(getTestOwnerUrl());
 
   onTestFinished(async () => {
     await pool.query(`DROP TABLE ${charges}, ${holds}`);
@@ -35,7 +36,7 @@ async function makeTables() {
   }
 
   async function migrate() {
-    const client = await connectToMigrate(process.env.DATABASE_URL ?? "");
+    const client = await connectToMigrate(getTestOwnerUrl());
 
     try {
       await retryWhileBusy((first) => attempt(client, first));

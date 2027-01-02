@@ -1,0 +1,342 @@
+{
+  "language": "es",
+  "country": "MX",
+  "title": "Lo que necesita una planta",
+  "description": "Ver qué le pasa a una planta sin agua o sin luz, y qué necesita para crecer.",
+  "canDo": "Decir qué necesita una planta para crecer",
+  "skill": "Reconocer lo que una planta necesita para vivir",
+  "asks": null,
+  "code": null,
+  "model": "anthropic/claude-opus-5.6",
+  "promptVersion": "c0289534a534",
+  "runId": "6420bb37-4ff1-401b-8682-8124c43f4681",
+  "screens": [
+    {
+      "kind": "see",
+      "says": "Esta planta de frijol tiene agua y le da el sol. Sus hojas están verdes y su tallo está derecho.",
+      "words": null,
+      "picture": {
+        "prompt": "A small bean plant with an upright stem and four bright green leaves in a red clay pot with dark wet soil, a yellow sun shining above it, on an empty pale background.",
+        "alt": "Una planta de frijol verde y derecha, en una maceta roja, bajo el sol.",
+        "file": "es-s1.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": []
+    },
+    {
+      "kind": "see",
+      "says": "A esta otra planta le da el sol, pero nadie la regó. Sin agua, sus hojas se secaron.",
+      "words": null,
+      "picture": {
+        "prompt": "A small bean plant with a bent, drooping stem and four dry brown leaves in a red clay pot with pale cracked dry soil, a yellow sun shining above it, on an empty pale background.",
+        "alt": "Una planta de frijol doblada, con hojas cafés y tierra seca, bajo el sol.",
+        "file": "es-s2.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": []
+    },
+    {
+      "kind": "pick",
+      "says": "Este girasol tiene sol, pero su tierra está seca. ¿Qué le hace falta?",
+      "words": null,
+      "picture": {
+        "prompt": "One drooping sunflower with yellow petals and limp green leaves in a blue pot with pale cracked dry soil, a yellow sun shining above it, on an empty pale background.",
+        "alt": "Un girasol agachado en una maceta azul con tierra seca, bajo el sol.",
+        "file": "es-s3.webp",
+        "counted": null
+      },
+      "options": [
+        {
+          "says": "una cobija",
+          "picture": {
+            "prompt": "One folded purple blanket, large and centered, on an empty pale background.",
+            "alt": "Una cobija morada doblada.",
+            "file": "es-s3-1.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "La cobija tapa y da calor. Piensa en qué moja la tierra seca."
+        },
+        {
+          "says": "una regadera con agua",
+          "picture": {
+            "prompt": "One green watering can pouring clear blue water from its spout, large and centered, on an empty pale background.",
+            "alt": "Una regadera verde de la que sale agua.",
+            "file": "es-s3-2.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "El agua moja la tierra. El girasol la toma por sus raíces."
+        },
+        {
+          "says": "unas tortillas",
+          "picture": {
+            "prompt": "One small stack of round corn tortillas on a plain white plate, large and centered, on an empty pale background.",
+            "alt": "Unas tortillas en un plato blanco.",
+            "file": "es-s3-3.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Las tortillas son comida para la gente. Mira cómo está la tierra del girasol."
+        }
+      ],
+      "skill": 1,
+      "parts": [],
+      "standsAlone": true
+    },
+    {
+      "kind": "see",
+      "says": "Esta planta tenía agua, pero estaba en un clóset oscuro. Sin luz, sus hojas se pusieron amarillas.",
+      "words": null,
+      "picture": {
+        "prompt": "A small bean plant with a thin leaning stem and four pale yellow leaves in a red clay pot with dark wet soil, standing alone inside a dark, empty wooden closet with its door open just enough to see it.",
+        "alt": "Una planta de frijol con hojas amarillas, dentro de un clóset oscuro.",
+        "file": "es-s4.webp",
+        "counted": null
+      },
+      "skill": 1,
+      "parts": []
+    },
+    {
+      "kind": "pick",
+      "says": "Esta planta de chile ya tiene agua. ¿En qué lugar va a crecer mejor?",
+      "words": null,
+      "picture": {
+        "prompt": "One small chili plant with green leaves and two small red chilies in a yellow pot with dark wet soil, on an empty pale background.",
+        "alt": "Una planta con dos chiles rojos, en una maceta amarilla con tierra mojada.",
+        "file": "es-s5.webp",
+        "counted": null
+      },
+      "options": [
+        {
+          "says": "una caja cerrada",
+          "picture": {
+            "prompt": "One closed brown cardboard box with its lid shut, large and centered, on an empty pale background.",
+            "alt": "Una caja de cartón cerrada.",
+            "file": "es-s5-1.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Una caja cerrada está oscura por dentro. Busca un lugar con luz."
+        },
+        {
+          "says": "debajo de la cama",
+          "picture": {
+            "prompt": "One simple wooden bed with a blue bedspread and a very dark, empty space underneath it, large and centered, on an empty pale background.",
+            "alt": "Una cama con un espacio muy oscuro debajo.",
+            "file": "es-s5-2.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Debajo de la cama casi todo está oscuro. Busca un lugar con luz."
+        },
+        {
+          "says": "junto a la ventana",
+          "picture": {
+            "prompt": "One open window with a wide empty windowsill and bright yellow sunlight streaming in, large and centered, on an empty pale background.",
+            "alt": "Una ventana abierta por donde entra la luz del sol.",
+            "file": "es-s5-3.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "Por la ventana entra la luz del sol. Con luz y agua, la planta crece."
+        }
+      ],
+      "skill": 1,
+      "parts": [],
+      "standsAlone": true
+    },
+    {
+      "kind": "pick",
+      "says": "Las plantas necesitan agua y luz para crecer. ¿Cuál maíz tiene todo lo que necesita?",
+      "words": null,
+      "picture": null,
+      "options": [
+        {
+          "says": "maíz en tierra seca",
+          "picture": {
+            "prompt": "One small young corn plant with long green leaves in an orange pot with pale, deeply cracked dry soil, a big yellow sun shining above it, large and centered, on an empty pale background.",
+            "alt": "Una planta de maíz bajo el sol, en una maceta con tierra seca y partida.",
+            "file": "es-s6-1.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Este maíz tiene sol, pero su tierra está seca. Busca uno que tenga las dos cosas."
+        },
+        {
+          "says": "maíz regado al sol",
+          "picture": {
+            "prompt": "One small young corn plant with long green leaves in an orange pot with dark wet soil, a green watering can pouring blue water on the soil, a big yellow sun shining above it, large and centered, on an empty pale background.",
+            "alt": "Una planta de maíz bajo el sol, con una regadera que le echa agua.",
+            "file": "es-s6-2.webp",
+            "counted": null
+          },
+          "isRight": true,
+          "feedback": "Este maíz tiene agua y también tiene luz. Así puede crecer."
+        },
+        {
+          "says": "maíz en lo oscuro",
+          "picture": {
+            "prompt": "One small young corn plant with long green leaves in an orange pot with dark wet soil, a green watering can pouring blue water on the soil, inside a very dark, windowless room with no sun, large and centered.",
+            "alt": "Una planta de maíz en un cuarto oscuro, con una regadera que le echa agua.",
+            "file": "es-s6-3.webp",
+            "counted": null
+          },
+          "isRight": false,
+          "feedback": "Este maíz tiene agua, pero está a oscuras. Busca uno que tenga las dos cosas."
+        }
+      ],
+      "skill": 1,
+      "parts": [],
+      "standsAlone": true
+    }
+  ],
+  "voice": [
+    {
+      "file": "es-b59d81e19952.mp3",
+      "durationMs": 8080,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Esta planta de frijol tiene agua y le da el sol. Sus hojas están verdes y su tallo está derecho."
+    },
+    {
+      "file": "es-99477c042b25.mp3",
+      "durationMs": 6680,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "A esta otra planta le da el sol, pero nadie la regó. Sin agua, sus hojas se secaron."
+    },
+    {
+      "file": "es-f191364c7c45.mp3",
+      "durationMs": 5600,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este girasol tiene sol, pero su tierra está seca. ¿Qué le hace falta?"
+    },
+    {
+      "file": "es-7703840338ba.mp3",
+      "durationMs": 1440,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "una cobija"
+    },
+    {
+      "file": "es-bc112fae1d70.mp3",
+      "durationMs": 5000,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "La cobija tapa y da calor. Piensa en qué moja la tierra seca."
+    },
+    {
+      "file": "es-71b6bff8df40.mp3",
+      "durationMs": 2640,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "una regadera con agua"
+    },
+    {
+      "file": "es-43254db2fc48.mp3",
+      "durationMs": 5080,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "El agua moja la tierra. El girasol la toma por sus raíces."
+    },
+    {
+      "file": "es-77a8ed2b065f.mp3",
+      "durationMs": 1760,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "unas tortillas"
+    },
+    {
+      "file": "es-e31defd16751.mp3",
+      "durationMs": 5560,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Las tortillas son comida para la gente. Mira cómo está la tierra del girasol."
+    },
+    {
+      "file": "es-657b31370e59.mp3",
+      "durationMs": 7400,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Esta planta tenía agua, pero estaba en un clóset oscuro. Sin luz, sus hojas se pusieron amarillas."
+    },
+    {
+      "file": "es-4122a7cf33d1.mp3",
+      "durationMs": 5000,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Esta planta de chile ya tiene agua. ¿En qué lugar va a crecer mejor?"
+    },
+    {
+      "file": "es-a9c5423d0724.mp3",
+      "durationMs": 2080,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "una caja cerrada"
+    },
+    {
+      "file": "es-8c19fb81d437.mp3",
+      "durationMs": 5600,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Una caja cerrada está oscura por dentro. Busca un lugar con luz."
+    },
+    {
+      "file": "es-fbf5bcb7d471.mp3",
+      "durationMs": 2000,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "debajo de la cama"
+    },
+    {
+      "file": "es-9f8fddd30e21.mp3",
+      "durationMs": 5200,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Debajo de la cama casi todo está oscuro. Busca un lugar con luz."
+    },
+    {
+      "file": "es-6233997a8c9a.mp3",
+      "durationMs": 2040,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "junto a la ventana"
+    },
+    {
+      "file": "es-ef9cce1fd621.mp3",
+      "durationMs": 5680,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Por la ventana entra la luz del sol. Con luz y agua, la planta crece."
+    },
+    {
+      "file": "es-0961925cb544.mp3",
+      "durationMs": 7080,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Las plantas necesitan agua y luz para crecer. ¿Cuál maíz tiene todo lo que necesita?"
+    },
+    {
+      "file": "es-61d38a72ca1a.mp3",
+      "durationMs": 2440,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "maíz en tierra seca"
+    },
+    {
+      "file": "es-f5b66f9e117c.mp3",
+      "durationMs": 6840,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este maíz tiene sol, pero su tierra está seca. Busca uno que tenga las dos cosas."
+    },
+    {
+      "file": "es-8b4dfe83370e.mp3",
+      "durationMs": 2400,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "maíz regado al sol"
+    },
+    {
+      "file": "es-a1b143796bb0.mp3",
+      "durationMs": 5320,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este maíz tiene agua y también tiene luz. Así puede crecer."
+    },
+    {
+      "file": "es-b2742fd045ee.mp3",
+      "durationMs": 2200,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "maíz en lo oscuro"
+    },
+    {
+      "file": "es-6fad4858d703.mp3",
+      "durationMs": 6320,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "Este maíz tiene agua, pero está a oscuras. Busca uno que tenga las dos cosas."
+    }
+  ]
+}

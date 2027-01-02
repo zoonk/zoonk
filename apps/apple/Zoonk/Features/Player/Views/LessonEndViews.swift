@@ -983,32 +983,6 @@ private struct LessonGuestEndingView: View {
   }
 }
 
-extension LessonRunRefusal {
-  /// The refusal as the limit every limit notice reads; a lesson that failed or is gone has none.
-  var limit: HelpLimit? {
-    switch self {
-    case .slowDown(let until):
-      .slowDown(until: until)
-    case .limitReached(let tier, .last30Days(let availableAt, _)):
-      .usedUp(tier: tier, availableAt: availableAt)
-    case .limitReached(let tier, let period):
-      .limitReached(period: period.helpPeriod, tier: tier)
-    case .failed, .notFound:
-      nil
-    }
-  }
-}
-
-extension LessonRunRefusal.Period {
-  /// `last30Days` is read as `usedUp` before it gets here.
-  fileprivate var helpPeriod: HelpLimit.Period {
-    switch self {
-    case .day, .last30Days: .day
-    case .total: .total
-    }
-  }
-}
-
 enum LessonWaitWords {
   static let stopped = LocalizedStringResource(
     "We couldn’t get this lesson ready", table: "Player")
@@ -1022,7 +996,7 @@ enum LessonWaitWords {
 /// about to pick.
 struct FirstLessonWaitView: View {
   let outline: LessonOutline
-  let writing: LessonPlayerStore.LessonWriting
+  let writing: LessonWriting
   let progress: GenerationWait
   let goalID: String?
   let holding: WaitHolding?
@@ -1068,7 +1042,7 @@ struct FirstLessonWaitView: View {
 /// learner asks for the lesson to be written: it runs AI.
 struct LessonWaitingView: View {
   let outline: LessonOutline
-  let writing: LessonPlayerStore.LessonWriting
+  let writing: LessonWriting
   let progress: GenerationWait
   var alternative: Components.Schemas.ReadyAlternative?
   /// The learner's active goal, whose clock the wait joins.
@@ -1304,6 +1278,13 @@ struct LessonGuestGateView: View {
   }
 }
 
+/// A public lesson's screens need a session. Without it, a visitor is asked to log in.
+struct LessonGuestStart: Sendable {
+  let start: (@MainActor @Sendable () async -> Bool)?
+
+  static let unavailable = LessonGuestStart(start: nil)
+}
+
 struct LessonPlayerRoutes: Sendable {
   let signIn: @MainActor @Sendable () -> Void
   /// "Build my plan" after a guest's lesson: the lesson's course as their goal, from its chapter
@@ -1315,5 +1296,6 @@ struct LessonPlayerRoutes: Sendable {
 }
 
 extension EnvironmentValues {
+  @Entry var lessonGuestStart: LessonGuestStart = .unavailable
   @Entry var lessonPlayerRoutes: LessonPlayerRoutes = .none
 }

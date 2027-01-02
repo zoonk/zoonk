@@ -270,8 +270,8 @@ fun LessonPlayerState.resolveCheck(
         return offerSelfCorrection(stepId, result)
     }
 
-    // Tiles put right in place were still missed.
-    val wasMissed = isMiss || stepId in selfCorrected
+    // Tiles put right in place were still missed. A child who only hears the question is done once it's right.
+    val wasMissed = isMiss || (stepId in selfCorrected && step?.isHeard != true)
     val willRetry =
         wasMissed && quickCheck == null && comesBack(stepId) && stepId !in retried && stepId !in unavailableStepIds &&
             step?.returnsAsAny(returnsAhead) != true

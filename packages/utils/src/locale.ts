@@ -30,6 +30,10 @@ function getLanguageSubtag(language: string): string | null {
 
 /** Null for an unsupported language: a fallback would mark that content as English. */
 export function getContentLocale(language: string): SupportedLocale | null {
+  if (isValidLocale(language)) {
+    return language;
+  }
+
   const locale = getLanguageSubtag(language);
   return locale && isValidLocale(locale) ? locale : null;
 }

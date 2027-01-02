@@ -6,6 +6,8 @@
 @source not "../../../../packages/learn/src/_components/{course-cover,cover-faces,face-wall,people-meter,person-face,picture-row}.tsx";
 @source "../../../../packages/learner-web/src";
 @source "../../../../packages/player/src";
+/* Only a school gives a lesson that's heard instead of read. */
+@source not "../../../../packages/player/src/lesson/heard";
 @source "../../../../packages/review/src";
 @source "../../../../packages/ui/src";
 /* The base has every value the theme's own stylesheets use, and this sheet would load them twice. */

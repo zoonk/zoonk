@@ -124,6 +124,7 @@ export function ListRowIconLink({
   href: string;
   icon: React.ReactNode;
   title: string;
+  /** Such as what it's set to now, at the row's end. */
   trailing?: React.ReactNode;
 }) {
   return (
@@ -324,7 +325,7 @@ export function ListRowTrailing({ children, className, ...props }: React.Compone
   return (
     <span
       className={cn(
-        "text-muted-foreground flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums empty:hidden",
+        "text-muted-foreground mono-words flex min-w-0 items-center gap-2 font-mono text-xs tabular-nums empty:hidden",
         isWords && "font-sans",
         className,
       )}

@@ -177,7 +177,7 @@
     <string name="brands_job_remote">Remote</string>
     <!-- What a job pays. %1$s is money, one amount or from one to another. -->
     <string name="brands_job_pay_hour">%1$s an hour</string>
-    <!-- What a job pays. %1$s is money, one amount or from one to another. -->
+    <!-- [pay] What a job pays. %1$s is money, one amount or from one to another. -->
     <string name="brands_job_pay_month">%1$s a month</string>
     <!-- What a job pays. %1$s is money, one amount or from one to another. -->
     <string name="brands_job_pay_year">%1$s a year</string>

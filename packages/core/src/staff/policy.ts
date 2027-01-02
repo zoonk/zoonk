@@ -1,4 +1,5 @@
 import { databaseSchema } from "@zoonk/db/database-schema";
+import { schoolModels } from "@zoonk/db/school-models";
 import { isTeamsTable } from "@zoonk/db/teams-tables";
 
 /** What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin. */
@@ -21,6 +22,8 @@ const excludedModels: readonly string[] = [
   // A learner's spoken takes and the recordings they chose to send: staff open them only through
   // the disputed-recordings tools, which keep retention and log every read.
   "SpokenTake",
+  // A school's records belong to the school, lookup tables included. Our staff see its counts in Admin.
+  ...schoolModels.map((model) => model.name),
   ...teamsModels,
 ];
 
@@ -62,7 +65,8 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   ContentFix: ["requestKey"],
-  Course: ["uncomparableNotesHash"],
+  ContentWriting: ["gradeKey", "subjectKey"],
+  Course: ["gradeKey", "subjectKey", "uncomparableNotesHash"],
   DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],
   Exam: ["identityKey"],

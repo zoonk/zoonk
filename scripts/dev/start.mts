@@ -141,6 +141,9 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     MAILBOX_URL: getMailboxCaptureUrl(mailboxUrl),
     MAIN_APP_URL: mainUrl,
     NEXT_PUBLIC_API_URL: apiUrl,
+    ...(startedApps.includes("schools") && {
+      SCHOOLS_APP_URL: getServiceUrl({ ...service, serviceName: "schools" }),
+    }),
     PEOPLE_APP_URL: getServiceUrl({ ...service, serviceName: "people" }),
     SITES_APP_URL: getServiceUrl({ ...service, serviceName: "sites" }),
     ...(startedApps.includes("teams") && {

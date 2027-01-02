@@ -57,6 +57,17 @@ describe("tenant routing", () => {
     expect(today.headers.get("x-middleware-rewrite")).toContain("/site/pt/learn");
   });
 
+  it("opens in the language the reader picked before, whatever the browser asks for", async () => {
+    const picked = new NextRequest("https://cedar.zoonk.app/learn", {
+      headers: { "accept-language": "pt-BR", cookie: "ZOONK_LOCALE=en", host: "cedar.zoonk.app" },
+    });
+
+    const response = await proxy(picked);
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-rewrite")).toContain("/site/en/learn");
+  });
+
   it("keeps a language written in the address, whatever the browser asks for", async () => {
     const english = new NextRequest("https://cedar.zoonk.app/en/learn", {
       headers: { "accept-language": "pt-BR", host: "cedar.zoonk.app" },

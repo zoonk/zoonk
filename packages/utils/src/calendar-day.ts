@@ -53,16 +53,22 @@ export function getIsoDay({ now, timeZone }: { now: Date; timeZone: string }): s
   return toIsoDay(getDateInTimeZone({ date: now, timeZone }));
 }
 
-function toDate(day: string): Date {
+/** A day as a date column holds it. */
+export function parseIsoDay(day: string): Date {
   return new Date(`${day}T00:00:00Z`);
 }
 
+/** Sunday is 0. */
+export function getWeekday(day: string): number {
+  return parseIsoDay(day).getUTCDay();
+}
+
 export function daysBetweenIsoDays({ from, to }: { from: string; to: string }): number {
-  return daysBetween(toDate(from), toDate(to));
+  return daysBetween(parseIsoDay(from), parseIsoDay(to));
 }
 
 export function addIsoDays({ day, days }: { day: string; days: number }): string {
-  return toIsoDay(addDays(toDate(day), days));
+  return toIsoDay(addDays(parseIsoDay(day), days));
 }
 
 /** A date in another year carries its year: "Nov 14" a year ahead reads as today. */

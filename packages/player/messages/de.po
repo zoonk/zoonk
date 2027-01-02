@@ -257,6 +257,7 @@ msgstr "Wird ausgeführt…"
 #: src/activities/play/play-screen.tsx
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -824,6 +825,7 @@ msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "Die Tonfolge lautet: {notes}"
 
+#. [music] No key or fret of an instrument is pressed yet.
 #: src/activities/keyboard-fretboard/use-sound-name.ts
 msgctxt "uHVyhO"
 msgid "No notes yet"
@@ -836,6 +838,7 @@ msgstr "Noch keine Töne"
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/heard/heard-action-bar.tsx
 #: src/lesson/lesson-main.tsx
 msgctxt "acrOoz"
 msgid "Continue"
@@ -854,7 +857,7 @@ msgstr "Diese Seite konnte nicht geladen werden"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 msgctxt "xUnZ3u"
 msgid "Check your connection and try again."
-msgstr "Prüf deine Verbindung und versuch es noch einmal."
+msgstr "Bitte die Verbindung prüfen und noch einmal versuchen."
 
 #: src/activities/map-explorer/region-practice.tsx
 #: src/components/arrange-words-answer-area.tsx
@@ -2028,6 +2031,7 @@ msgid "Match the pairs."
 msgstr "Ordne die Paare zu."
 
 #: src/components/player-choice-scene.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "akd-cv"
 msgid "Answer options"
 msgstr "Antwortmöglichkeiten"
@@ -2371,18 +2375,6 @@ msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "So sprichst du {word} aus"
 
-#. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "XDB5H3"
-msgid "This question was updated after you started, so this answer doesn’t count."
-msgstr "Diese Frage wurde aktualisiert, nachdem du angefangen hast, deshalb zählt diese Antwort nicht."
-
-#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
-#: src/lesson/feedback/lesson-verdict.tsx
-msgctxt "pxTzWR"
-msgid "This question was already checked a few times today, so this answer doesn’t count."
-msgstr "Diese Frage wurde heute schon ein paar Mal geprüft. Deshalb zählt diese Antwort nicht."
-
 #. Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.
 #: src/lesson/feedback/lesson-verdict.tsx
 msgctxt "UYup71"
@@ -2401,6 +2393,7 @@ msgid "Answer feedback"
 msgstr "Rückmeldung zur Antwort"
 
 #: src/lesson/feedback/lesson-verdict.tsx
+#: src/lesson/heard/heard-screen.tsx
 msgctxt "s0oKCO"
 msgid "Listen again"
 msgstr "Noch einmal anhören"
@@ -2436,6 +2429,33 @@ msgstr "Was passiert ist"
 msgctxt "Gtv9C1"
 msgid "See it again"
 msgstr "Noch einmal ansehen"
+
+#. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
+#: src/lesson/feedback/use-unchecked-reason.ts
+msgctxt "XDB5H3"
+msgid "This question was updated after you started, so this answer doesn’t count."
+msgstr "Diese Frage wurde aktualisiert, nachdem du angefangen hast, deshalb zählt diese Antwort nicht."
+
+#. Under “Not checked this time”, over a sample answer the learner can compare theirs with.
+#: src/lesson/feedback/use-unchecked-reason.ts
+msgctxt "pxTzWR"
+msgid "This question was already checked a few times today, so this answer doesn’t count."
+msgstr "Diese Frage wurde heute schon ein paar Mal geprüft. Deshalb zählt diese Antwort nicht."
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "RDZVQL"
+msgid "Check"
+msgstr "Prüfen"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "xmF49T"
+msgid "Correct!"
+msgstr "Richtig!"
+
+#: src/lesson/heard/heard-action-bar.tsx
+msgctxt "--l7ni"
+msgid "Not quite"
+msgstr "Das stimmt so nicht"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"
@@ -2604,6 +2624,11 @@ msgctxt "IeBejt"
 msgid "Table"
 msgstr "Tabelle"
 
+#: src/lesson/steps/hear-yourself.tsx
+msgctxt "mSmk6Q"
+msgid "Say it again"
+msgstr "Sag es noch einmal"
+
 #. Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.
 #: src/lesson/steps/hook-step.tsx
 msgctxt "cSoCkw"
@@ -2620,18 +2645,6 @@ msgstr "Schreib auf {language}"
 msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Schreib deine Antwort"
-
-#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "3FmuTv"
-msgid "Allow the microphone in your browser settings, then press Record."
-msgstr "Erlaube den Zugriff auf das Mikrofon in deinen Browsereinstellungen und drücke dann auf Aufnehmen."
-
-#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "VgCgdp"
-msgid "We can’t use your microphone. Check it, then press Record."
-msgstr "Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen."
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "UwEXD9"
@@ -2653,6 +2666,18 @@ msgstr "Satz anzeigen"
 msgctxt "-LUe1w"
 msgid "{count, plural, one {# idea to take from this lesson} other {# ideas to take from this lesson}}"
 msgstr "{count, plural, one {# Gedanke, den du aus dieser Lektion mitnehmen kannst} other {# Gedanken, die du aus dieser Lektion mitnehmen kannst}}"
+
+#. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "3FmuTv"
+msgid "Allow the microphone in your browser settings, then press Record."
+msgstr "Erlaube den Zugriff auf das Mikrofon in deinen Browsereinstellungen und drücke dann auf Aufnehmen."
+
+#. The microphone couldn't start (missing, or in use by something else). “Record” is the label of the button that starts the recording.
+#: src/lesson/steps/use-take.ts
+msgctxt "VgCgdp"
+msgid "We can’t use your microphone. Check it, then press Record."
+msgstr "Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen."
 
 #: src/lesson/steps/word-hints.tsx
 msgctxt "YgghdL"

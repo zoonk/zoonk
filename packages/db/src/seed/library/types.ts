@@ -1,6 +1,7 @@
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import {
+  type ContentStage,
   type CourseFormat,
   type CourseLevel,
   type GoalKind,
@@ -130,6 +131,8 @@ export type SeedCourse = {
   goalKind?: GoalKind;
   category: CourseCategory;
   languages: readonly SeedLanguage[];
+  /** Whose age it's written for. Null is anyone's, from 15 on. */
+  stage?: ContentStage;
   targetLanguage?: string;
   chapters: readonly SeedChapter[];
   covers: SeedCovers;

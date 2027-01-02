@@ -3,6 +3,7 @@ import adminRead from "./rules/admin-read.js";
 import appLink from "./rules/app-link.js";
 import barDecidesSize from "./rules/bar-decides-size.js";
 import buddyInAsk from "./rules/buddy-in-ask.js";
+import cachedSchoolRead from "./rules/cached-school-read.js";
 import callerSlotWins from "./rules/caller-slot-wins.js";
 import contractRows from "./rules/contract-rows.js";
 import disableReason from "./rules/disable-reason.js";
@@ -30,6 +31,7 @@ import noObjectParamsInCache from "./rules/no-object-params-in-cache.js";
 import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noOwnZoonkInTeams from "./rules/no-own-zoonk-in-teams.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
+import noPlainSchoolTables from "./rules/no-plain-school-tables.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
 import noShortTestWait from "./rules/no-short-test-wait.js";
@@ -69,6 +71,7 @@ export default eslintCompatPlugin({
     "app-link": appLink,
     "bar-decides-size": barDecidesSize,
     "buddy-in-ask": buddyInAsk,
+    "cached-school-read": cachedSchoolRead,
     "caller-slot-wins": callerSlotWins,
     "contract-rows": contractRows,
     "disable-reason": disableReason,
@@ -96,6 +99,7 @@ export default eslintCompatPlugin({
     "no-official-exam-text": noOfficialExamText,
     "no-own-zoonk-in-teams": noOwnZoonkInTeams,
     "no-page-top-spacing": noPageTopSpacing,
+    "no-plain-school-tables": noPlainSchoolTables,
     "no-plus-badge": noPlusBadge,
     "no-prompt-wording": noPromptWording,
     "no-short-test-wait": noShortTestWait,

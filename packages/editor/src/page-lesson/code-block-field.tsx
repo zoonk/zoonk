@@ -77,7 +77,10 @@ function FileField({
     <>
       <input
         {...AS_TYPED}
-        aria-label={t({ description: "The name of a file of program code.", message: "File" })}
+        aria-label={t({
+          description: "[noun] The name of a file of program code.",
+          message: "File",
+        })}
         className={cn(FIELD_CLASS, "font-code text-muted-foreground min-h-10 ps-3 pe-12 text-sm")}
         dir="ltr"
         maxLength={MAX_FILE_NAME}

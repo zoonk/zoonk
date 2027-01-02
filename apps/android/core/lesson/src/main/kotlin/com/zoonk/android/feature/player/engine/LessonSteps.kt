@@ -74,7 +74,7 @@ fun LessonPlayerState.spokenMode(
     val comesBack = isReturn && currentStep?.id == step.id
 
     return when {
-        results[step.id]?.heard != null -> SpokenMode.Speak
+        results[step.id]?.heard != null || answer == LessonAnswer.Said -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
         answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
         answer is LessonAnswer.Reading && content.building != null -> SpokenMode.Build
@@ -146,6 +146,7 @@ val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_
 
 fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
     hasWordBank ||
+        isHeard ||
         ((answer is LessonAnswer.Listening || answer is LessonAnswer.Reading) && (content as? StepContent.SpokenAnswer)?.listening != null)
 
 /**
@@ -198,7 +199,7 @@ internal val LessonPlayerState.returnsAhead: List<LessonStep>
 /** Whether a missed screen hasn't been asked again since, from its answers, oldest first. Tiles are first put right in place. */
 private fun LessonStep.awaitsReturn(tries: List<RunAnswer>): Boolean {
     val first = tries.firstOrNull() ?: return false
-    return !first.isCorrect && tries.size <= if (canSelfCorrect(first.answer)) 2 else 1
+    return !first.isCorrect && tries.size <= if (!isHeard && canSelfCorrect(first.answer)) 2 else 1
 }
 
 enum class SecondTurn { Owed, Played }

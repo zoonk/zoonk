@@ -10,6 +10,7 @@ import { LAW_LESSON_COMMANDS } from "./law-lesson-commands.ts";
 import { type LawLessonsCommand } from "./law-lessons.ts";
 import { type LessonActivitiesCommand } from "./lesson-activities.ts";
 import { LESSON_ACTIVITY_COMMANDS } from "./lesson-activity-commands.ts";
+import { type LoadSchoolsCommand } from "./load-schools.ts";
 import { type Note, proposalNote, revertNote, withdrawalNote } from "./notes.ts";
 import { shapeModels } from "./output.ts";
 import {
@@ -20,6 +21,14 @@ import {
   parseWholeNumber,
 } from "./query-options.ts";
 import { sampleOpeningsCommand } from "./sample-openings.ts";
+import {
+  findSchoolContent,
+  findSchools,
+  givePlan,
+  loadCurricula,
+  loadSchools,
+  writeSchoolContent,
+} from "./school-commands.ts";
 
 export type Command =
   | { name: "help" }
@@ -29,6 +38,7 @@ export type Command =
   | DrawingsCommand
   | LawLessonsCommand
   | LessonActivitiesCommand
+  | LoadSchoolsCommand
   | {
       name: "request";
       note?: Note;
@@ -38,7 +48,7 @@ export type Command =
 
 type RequestCommand = Extract<Command, { name: "request" }>;
 
-type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
+export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
 export type CommandSpec = {
   arguments: number | "any" | "at least one";
@@ -58,6 +68,15 @@ function post(path: string, body: Record<string, unknown>): RequestCommand {
   return { name: "request", request: { body, method: "POST", path } };
 }
 
+/** A repair of the one row its argument names. Without `--apply` it only says what it would change. */
+function repairOne(path: string, idField: string): CommandSpec {
+  return {
+    arguments: 1,
+    build: ([id], { apply }) => post(path, { apply: apply === true, [idField]: id }),
+    options: ["apply"],
+  };
+}
+
 const COMMANDS = new Map<string, CommandSpec>([
   ["login", { arguments: 0, build: () => ({ name: "login" }), options: [] }],
   ["logout", { arguments: 0, build: () => ({ name: "logout" }), options: [] }],
@@ -67,15 +86,7 @@ const COMMANDS = new Map<string, CommandSpec>([
   ],
   ["staff seed-example-maps", { arguments: 0, build: exampleMindMapsCommand, options: ["apply"] }],
   ["staff disputed-takes", { arguments: 0, build: () => ({ name: "disputedTakes" }), options: [] }],
-  [
-    "staff repair-birth-year",
-    {
-      arguments: 1,
-      build: ([userId], { apply }) =>
-        post("/staff/birth-year-repair", { apply: apply === true, userId }),
-      options: ["apply"],
-    },
-  ],
+  ["staff repair-birth-year", repairOne("/staff/birth-year-repair", "userId")],
   [
     "staff repair-duplicate-exam",
     {
@@ -85,18 +96,17 @@ const COMMANDS = new Map<string, CommandSpec>([
       options: ["apply"],
     },
   ],
-  [
-    "staff repair-exam-reading",
-    {
-      arguments: 1,
-      build: ([examBlueprintId], { apply }) =>
-        post("/staff/exam-reading-repair", { apply: apply === true, examBlueprintId }),
-      options: ["apply"],
-    },
-  ],
+  ["staff repair-exam-reading", repairOne("/staff/exam-reading-repair", "examBlueprintId")],
   [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
+  ],
+  ["staff load-curricula", { arguments: "any", build: loadCurricula, options: ["apply"] }],
+  ["staff load-schools", { arguments: "any", build: loadSchools, options: ["apply"] }],
+  ["staff school-content", { arguments: 1, build: findSchoolContent, options: [] }],
+  [
+    "staff write-school-content",
+    { arguments: "any", build: writeSchoolContent, options: ["apply"] },
   ],
   ...LAW_LESSON_COMMANDS,
   ...LESSON_ACTIVITY_COMMANDS,
@@ -194,6 +204,8 @@ const COMMANDS = new Map<string, CommandSpec>([
       options: ["batch"],
     },
   ],
+  ["staff schools", { arguments: "any", build: findSchools, options: [] }],
+  ["staff give-plan", { arguments: 1, build: givePlan, options: [] }],
   [
     "staff count",
     { arguments: 1, build: countCommand, options: ["where", "by", "limit", "offset", "sum"] },

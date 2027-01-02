@@ -1,4 +1,5 @@
 import "server-only";
+import { type PartVerdict } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type LibraryProvenance } from "../_utils/library-rows";
@@ -15,6 +16,8 @@ export type LessonToSave = {
   directGoalId?: string;
   lessonId: string;
   planGoalId?: string;
+  /** Which parts of a school's curriculum somebody read that it teaches. */
+  verdicts?: PartVerdict[];
   workflowRunId: string;
 };
 
@@ -103,6 +106,7 @@ export async function saveLessonScreens({
   inputs,
   provenance,
   screens,
+  verdicts,
   words,
   ...lesson
 }: LessonToSave &
@@ -113,8 +117,12 @@ export async function saveLessonScreens({
     screens: readonly DrawnScreenToSave[];
     words: LessonWords;
   }): Promise<LessonCheckPlan | null> {
+  const { spec } = inputs;
+
   const version = await saveLessonContent({
     ...lesson,
+    ...(spec.curriculum &&
+      verdicts && { spec: { ...spec, curriculum: { ...spec.curriculum, verdicts } } }),
     language: inputs.language,
     screens: toScreensToSave({ inputs, provenance, screens }),
   });

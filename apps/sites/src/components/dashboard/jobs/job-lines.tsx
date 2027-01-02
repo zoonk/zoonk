@@ -87,7 +87,11 @@ function OpenLine({
       <Button
         aria-label={
           removes
-            ? t("Remove “{title}”", { title: removes })
+            ? t({
+                description: "[button] For screen readers: takes something off a list.",
+                message: "Remove “{title}”",
+                values: { title: removes },
+              })
             : t({
                 description: "[company-content] Takes one line out of a job.",
                 id: "removeCompanyContent",

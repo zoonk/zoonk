@@ -1,5 +1,6 @@
 @import "@zoonk/ui/styles/globals.css";
 @import "@zoonk/player/questions/styles.css";
+@import "@zoonk/print/print.css" layer(components);
 
 @source "../";
 @source "../../../../packages/learn/src";

@@ -53,6 +53,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   native: "packages/i18n",
   people: "apps/people",
   player: "packages/player",
+  schools: "apps/schools",
   sites: "apps/sites",
   teams: "apps/teams",
 };

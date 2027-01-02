@@ -56,6 +56,8 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
+    // Its unit already looked for the official documents its lessons need.
+    lesson.stage !== null ||
     // Its law's card says which texts it stands on, in their own words.
     readLawLessonBrief(lesson) !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)

@@ -33,7 +33,11 @@ export function AddressField({
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>
-        {t({ description: "Over the address a button opens.", message: "Opens" })}
+        {t({
+          description: "[address] Over the address a button opens.",
+          id: "buttonOpens",
+          message: "Opens",
+        })}
       </Label>
       <div className="relative">
         <Input

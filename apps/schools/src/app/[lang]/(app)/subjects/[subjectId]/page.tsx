@@ -1,0 +1,52 @@
+import { ListPage } from "@/components/app/list-page";
+import { StudentChildPage } from "@/components/app/school-page";
+import { SignInGate } from "@/components/app/sign-in-gate";
+import { OwnCertificateDoor } from "@/components/student-app/own-certificate-door";
+import { OwnSubject } from "@/components/student-app/own-subject";
+import { getSubjectPath } from "@/lib/own-subject-paths";
+import { readyOrMissing } from "@/lib/ready-or-missing";
+import { readName } from "@zoonk/core/schools/places/read-name";
+import { getMySubject } from "@zoonk/core/schools/student/get-my-subjects";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { type Metadata } from "next";
+import { getExtracted } from "next-intl/server";
+
+type Props = PageProps<"/[lang]/subjects/[subjectId]">;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getExtracted();
+
+  return { title: t({ description: "A school subject, such as math.", message: "Subject" }) };
+}
+
+async function Subject({ back, params }: Props & { back: { href: string; label: string } }) {
+  const [language, { subjectId }] = await Promise.all([getAppLocale(), params]);
+  const answer = await getMySubject({ classSubjectId: subjectId });
+
+  if (answer.status === "signedOut") {
+    return <SignInGate isStudents next={getSubjectPath(subjectId)} />;
+  }
+
+  const { finishedCourseId, ...page } = readyOrMissing(answer);
+  const { languages, subject } = page;
+
+  return (
+    <StudentChildPage back={back} title={readName({ language, languages, name: subject.name })}>
+      {finishedCourseId && (
+        <OwnCertificateDoor classSubjectId={subjectId} courseId={finishedCourseId} />
+      )}
+      <OwnSubject {...page} />
+    </StudentChildPage>
+  );
+}
+
+export default async function SubjectPage(props: Props) {
+  const t = await getExtracted();
+  const back = { href: "/subjects", label: t("Subjects") };
+
+  return (
+    <ListPage back={back}>
+      <Subject {...props} back={back} />
+    </ListPage>
+  );
+}

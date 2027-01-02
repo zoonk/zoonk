@@ -39,7 +39,12 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
       <AdminDetailHeader
         actions={
           <CourseActions
-            course={{ id: course.id, slug: course.slug, title: course.title }}
+            course={{
+              id: course.id,
+              isTraining: course.isTraining,
+              slug: course.slug,
+              title: course.title,
+            }}
             link={
               course.isPublished && course.organization?.slug === AI_ORG_SLUG
                 ? getCoursePageUrl(course)
@@ -51,6 +56,7 @@ async function CourseContent({ params }: Pick<PageProps<"/courses/[id]">, "param
           languagePairName(course),
           course.isPublished ? "Published" : "Hidden from learners",
           course.visibility === "private" && "Private",
+          course.isTraining && "Offered to teachers",
           course.exam && {
             content: (
               <Link className={LINK_CLASS} href={`/exams/${course.exam.id}`}>

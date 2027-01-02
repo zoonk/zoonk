@@ -8,7 +8,7 @@ import { COURSE_CACHE_SECRET_HEADER, isSentWithCourses } from "./course-content-
 import { isSiteTag } from "./tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
-const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites", "teams"]);
+const NOTIFYING_APPS = new Set(["admin", "api", "main", "schools", "sites", "teams"]);
 const pendingTags = new AsyncLocalStorage<Set<string>>();
 
 export type CourseContentWrite<T> = { tags: string[]; value: T };
@@ -34,6 +34,7 @@ export function revalidateCourseContent(tags: readonly string[]): void {
     !NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "") ||
     (process.env.ZOONK_APP === "main" &&
       !process.env.PEOPLE_APP_URL &&
+      !process.env.SCHOOLS_APP_URL &&
       !process.env.SITES_APP_URL &&
       !process.env.TEAMS_APP_URL)
   ) {
@@ -61,6 +62,7 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
 
   const {
     PEOPLE_APP_URL: peopleUrl,
+    SCHOOLS_APP_URL: schoolsUrl,
     SITES_APP_URL: sitesUrl,
     TEAMS_APP_URL: teamsUrl,
   } = process.env;
@@ -71,10 +73,13 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
 
   await Promise.all([
     current !== "main" && notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
-    // The Sites and Teams projects trust these apps' own deployments, so they need no shared bypass.
+    // The Schools, Sites and Teams projects trust these apps' own deployments, so they need no shared bypass.
     current !== "sites" &&
       sitesUrl &&
       notify({ access: ownAccess, app: "Sites", tags, url: sitesUrl }),
+    current !== "schools" &&
+      schoolsUrl &&
+      notify({ access: ownAccess, app: "Schools", tags, url: schoolsUrl }),
     current !== "teams" &&
       teamsUrl &&
       notify({ access: ownAccess, app: "Teams", tags, url: teamsUrl }),

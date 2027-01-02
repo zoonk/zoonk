@@ -3,6 +3,7 @@ import { type TeamsOwnAnswer } from "@zoonk/db";
 import { z } from "zod";
 import { NOT_CHECKED, toCheckResult } from "../../../lesson-player/_utils/check-results";
 import { type LessonAnswerVerdict } from "../../../lesson-player/_utils/grade-lesson-answer";
+import { toPractice } from "../../../lesson-player/_utils/practice-answers";
 import { restoreAnswers } from "../../../lesson-player/_utils/restore-run-answers";
 import { getStepSampleAnswer } from "../../../lesson-player/_utils/step-sample-answer";
 import {
@@ -105,22 +106,17 @@ export async function restoreOwnAnswers({
         score,
         stepId,
       })),
-    completions: rows.flatMap((row) => {
-      const { createdAt, id, saved, stepId } = row;
-      const original = findOriginal(rows, row);
-
-      return saved.verdict === "practice" && saved.answer
-        ? [
-            {
-              answer: saved.answer,
-              answeredAt: createdAt.toISOString(),
-              id,
-              stepId,
-              ...(original && { retryOf: original.id }),
-            },
-          ]
-        : [];
-    }),
+    completions: rows
+      .filter(({ saved }) => saved.verdict === "practice")
+      .flatMap((row) =>
+        toPractice({
+          answer: row.saved.answer,
+          answeredAt: row.createdAt,
+          id: row.id,
+          original: findOriginal(rows, row),
+          stepId: row.stepId,
+        }),
+      ),
     lesson: { ...lesson, readingScript: null },
   });
 

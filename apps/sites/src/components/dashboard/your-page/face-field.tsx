@@ -228,7 +228,9 @@ export function FaceField<Face extends LookFace>({
               size="lg"
             >
               {t({
-                description: "Sends the files of a typeface the company has, for its page.",
+                description:
+                  "[typeface] Sends the files of a typeface the company has, for its page.",
+                id: "addTypeface",
                 message: "Add your own",
               })}
             </FileButton>

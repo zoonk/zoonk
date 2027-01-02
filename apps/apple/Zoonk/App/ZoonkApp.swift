@@ -94,6 +94,8 @@ private struct AppWindow: View {
       #endif
       // Made from the router the window keeps: `init` runs again on every update of the app.
       .environment(router)
+      .environment(\.openSheets, router)
+      .environment(\.openProduct, OpenProduct { router.open(url: $0) })
       .focusedSceneValue(router)
       .environment(shortcuts)
       .focusedSceneValue(shortcuts)
