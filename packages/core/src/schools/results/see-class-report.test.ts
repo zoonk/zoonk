@@ -63,6 +63,20 @@ describe("one term of a class", () => {
   const report = (termKey: string | null = null) =>
     ready(askSchool(seeClassReport, { classId: place().classId, subjectId: null, termKey }));
 
+  /** The same as a file, which asks who they are first. The term the page opens on when nobody says. */
+  const takeFile = async (termKey?: string) => {
+    await school.signInAgain();
+
+    return ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: termKey ?? (await report())?.termKey ?? "",
+      }),
+    );
+  };
+
   beforeEach(async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     const skill = await skillFixture();
@@ -164,17 +178,7 @@ describe("one term of a class", () => {
         });
     });
 
-    await school.signInAgain();
-    const seen = await report();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: seen?.termKey ?? "",
-      }),
-    );
+    const file = await takeFile();
 
     expect(
       file.use.map(({ isPaths, kind, of, subject }) => [kind, isPaths, of, subject]),
@@ -241,16 +245,7 @@ describe("one term of a class", () => {
       ]),
     );
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: seen?.termKey ?? "",
-      }),
-    );
+    const file = await takeFile();
 
     expect(file.use.map(({ done, isPaths, of }) => ({ done, isPaths, of }))).toStrictEqual(
       seen?.pieces.map(({ done, id, of }) => ({ done, isPaths: id === null, of })),
@@ -458,16 +453,7 @@ describe("one term of a class", () => {
     expect(listCodes(now)).toStrictEqual([["M6"]]);
     expect(listCodes(await report(first))).toStrictEqual([["M5", "M6"]]);
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: first,
-      }),
-    );
+    const file = await takeFile(first);
 
     expect(file.studentSkills.map(({ codes, student }) => [student, codes])).toStrictEqual([
       ["Ana Cole", "M6"],
@@ -500,16 +486,7 @@ describe("one term of a class", () => {
         });
     });
 
-    await school.signInAgain();
-
-    const file = await ready(
-      takeClassReport({
-        classId: place().classId,
-        language: "en",
-        subjectId: null,
-        termKey: (await report())?.termKey ?? "",
-      }),
-    );
+    const file = await takeFile();
 
     expect(file.activities.find(({ student }) => student === "Cy Evans")).toMatchObject({
       isDone: true,
