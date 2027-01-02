@@ -29,6 +29,7 @@ import noOfficialExamText from "./rules/no-official-exam-text.js";
 import noPageTopSpacing from "./rules/no-page-top-spacing.js";
 import noPlusBadge from "./rules/no-plus-badge.js";
 import noPromptWording from "./rules/no-prompt-wording.js";
+import noShortTestWait from "./rules/no-short-test-wait.js";
 import noSilentCatch from "./rules/no-silent-catch.js";
 import noTFunctionAsArgument from "./rules/no-t-function-as-argument.js";
 import noUncaughtTransitionAwait from "./rules/no-uncaught-transition-await.js";
@@ -86,6 +87,7 @@ export default eslintCompatPlugin({
     "no-page-top-spacing": noPageTopSpacing,
     "no-plus-badge": noPlusBadge,
     "no-prompt-wording": noPromptWording,
+    "no-short-test-wait": noShortTestWait,
     "no-silent-catch": noSilentCatch,
     "no-t-function-as-argument": noTFunctionAsArgument,
     "no-uncaught-transition-await": noUncaughtTransitionAwait,

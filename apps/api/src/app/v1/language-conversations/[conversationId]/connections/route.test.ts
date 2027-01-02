@@ -296,7 +296,9 @@ describe("the calls of the v2.13.0 store apps", () => {
     vi.mocked(createGptLiveSession).mockReturnValueOnce(creation.promise);
 
     const offered = offer(conversationId, json.connectionId);
-    await vi.waitFor(() => expect(createGptLiveSession).toHaveBeenCalledOnce());
+
+    await expect.poll(() => createGptLiveSession).toHaveBeenCalledOnce();
+
     await hangUp(conversationId, json.connectionId);
     creation.resolve({ sdp: "answer", sessionId: "late" });
 

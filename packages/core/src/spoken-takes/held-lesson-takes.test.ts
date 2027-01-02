@@ -592,7 +592,7 @@ describe("held lesson takes", () => {
         }),
       );
 
-      await vi.waitFor(() => expect(asAnotherRequest(waitingOnALock)).resolves.toBe(true));
+      await expect.poll(() => asAnotherRequest(waitingOnALock)).toBe(true);
 
       const answeredAt = new Date();
 

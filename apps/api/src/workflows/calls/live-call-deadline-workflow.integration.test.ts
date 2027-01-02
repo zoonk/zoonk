@@ -76,13 +76,15 @@ describe(liveCallDeadlineWorkflow, () => {
 
     const deadline = await waitForSleep(run);
     await getRun(run.runId).wakeUp({ correlationIds: [deadline] });
-    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
+    const nextLook = await waitForSleep(run);
+
+    expect(closeGeminiLiveSession).toHaveBeenCalledOnce();
 
     await expect(
       db.query.liveCallConnections.findFirst({ where: { id: connection.id } }).then(foundRow),
     ).resolves.toMatchObject({ state: "live" });
 
-    await getRun(run.runId).wakeUp({ correlationIds: [await waitForSleep(run)] });
+    await getRun(run.runId).wakeUp({ correlationIds: [nextLook] });
     await run.returnValue;
 
     await expect(

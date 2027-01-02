@@ -53,7 +53,8 @@ describe("Sentry in the browser", () => {
     expect(sdk.startSentry).not.toHaveBeenCalled();
 
     dispatch("load");
-    await vi.waitFor(() => expect(sdk.startSentry).toHaveBeenCalledOnce());
+
+    await expect.poll(() => sdk.startSentry).toHaveBeenCalledOnce();
   });
 
   it("hands what was thrown before then to Sentry's own handler as it was, once, where it was thrown", async () => {
@@ -68,15 +69,9 @@ describe("Sentry in the browser", () => {
       message: "Uncaught boom",
     });
 
-    await vi.waitFor(() =>
-      expect(sentryHandlers.onerror).toHaveBeenCalledExactlyOnceWith(
-        "Uncaught boom",
-        "/app.js",
-        3,
-        7,
-        "boom",
-      ),
-    );
+    await expect
+      .poll(() => sentryHandlers.onerror)
+      .toHaveBeenCalledExactlyOnceWith("Uncaught boom", "/app.js", 3, 7, "boom");
 
     dispatch("error", { error: new Error("Sentry's own handler hears this one") });
     dispatch("load");
@@ -96,7 +91,7 @@ describe("Sentry in the browser", () => {
     vi.stubGlobal("location", { pathname: "/c/A1B2C3D4E5F6" });
     sentry.reportShownFailure("a change that didn't save");
 
-    await vi.waitFor(() => expect(sdk.captureMessage).toHaveBeenCalledTimes(2));
+    await expect.poll(() => sdk.captureMessage).toHaveBeenCalledTimes(2);
 
     expect(sdk.captureMessage).toHaveBeenNthCalledWith(
       1,

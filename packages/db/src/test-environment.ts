@@ -94,6 +94,9 @@ export const DATABASE_TEST_TIMEOUT_MS = process.env.CI
   ? CI_DATABASE_TIMEOUT_MS
   : LOCAL_DATABASE_TIMEOUT_MS;
 
+/** How long `expect.poll` looks: Vitest's 1 s runs out when a loaded machine starts a step late. */
+export const DATABASE_TEST_POLL = { timeout: 10_000 };
+
 /** Postgres cuts longer names short. */
 const MAX_DATABASE_NAME_LENGTH = 63;
 

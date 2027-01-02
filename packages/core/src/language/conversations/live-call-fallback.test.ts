@@ -246,9 +246,13 @@ describe("a live call's fallback", () => {
     vi.mocked(closeGeminiLiveSession).mockReturnValue(closing.promise);
 
     const starting = offer();
-    await vi.waitFor(() => expect(connectGeminiLiveSession).toHaveBeenCalledOnce());
+
+    await expect.poll(() => connectGeminiLiveSession).toHaveBeenCalledOnce();
+
     const ending = endLiveCall({ connectionId, reason: "learner" });
-    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledOnce());
+
+    await expect.poll(() => closeGeminiLiveSession).toHaveBeenCalledOnce();
+
     connecting.reject(new Error("Google can't answer the offer (502)"));
 
     await expect(starting).resolves.toStrictEqual({ status: "previousConnectionClosing" });
@@ -321,7 +325,8 @@ describe("a live call's fallback", () => {
     vi.mocked(connectGeminiLiveSession).mockReturnValue(connecting.promise);
 
     const starting = offer();
-    await vi.waitFor(() => expect(connectGeminiLiveSession).toHaveBeenCalledOnce());
+
+    await expect.poll(() => connectGeminiLiveSession).toHaveBeenCalledOnce();
 
     await expect(
       connectLanguageConversation({ conversationId: other.id, scheduleDeadline: async () => null }),

@@ -466,7 +466,8 @@ describe("lesson question answer route", () => {
       return read;
     });
 
-    await vi.waitFor(() => expect(completeLessonQuestionAnswer).toHaveBeenCalledOnce());
+    await expect.poll(() => completeLessonQuestionAnswer).toHaveBeenCalledOnce();
+
     saving.resolve(null);
 
     await expect(reading).resolves.toContain(`"delta":"${ANSWER}"`);
