@@ -19,7 +19,7 @@ export function LessonPicture({
   drawn?: boolean;
   picture: LessonIcon | null;
   size: number;
-  /** For one in color that some screens draw smaller. */
+  /** For one that some screens draw smaller. */
   sizes?: string;
 }) {
   if (!picture) {
@@ -34,6 +34,6 @@ export function LessonPicture({
     );
   }
 
-  const props = { className: cn("object-contain", className), icon: picture, size };
-  return drawn ? <LessonIconDrawing {...props} /> : <LessonIconImage sizes={sizes} {...props} />;
+  const props = { className: cn("object-contain", className), icon: picture, size, sizes };
+  return drawn ? <LessonIconDrawing {...props} /> : <LessonIconImage {...props} />;
 }
