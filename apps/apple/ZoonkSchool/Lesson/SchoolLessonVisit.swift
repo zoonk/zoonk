@@ -42,7 +42,31 @@ final class SchoolLessonVisit: LessonServices {
   func check(_ check: LessonCheck, for session: LessonSession?) async
     -> MutationResult<LessonCheckOutcome>
   {
-    await write(for: session) { [api] in try await api.check(check, $0) }
+    guard isTalk(check.stepID) else {
+      return await write(for: session) { [api] in try await api.check(check, $0) }
+    }
+
+    guard check.practiceAction == .record else {
+      var open = LessonStepResult(
+        isCorrect: false, answerText: nil, correctAnswer: nil, feedback: nil)
+      open.checked = false
+      open.practiceStatus = check.practiceAction == ._defer ? "deferred" : "ready"
+      return .done(.checked(open))
+    }
+
+    let said = LessonCheck(
+      stepID: check.stepID, answer: .said, attemptID: check.attemptID,
+      durationMs: check.durationMs, runID: check.runID, usedHelp: check.usedHelp)
+    return await write(for: session) { [api] in try await api.check(said, $0) }
+  }
+
+  /// A talk to somebody, which nobody at a school scores: its recording stays on the device, where
+  /// the student hears it again beside an example, and only that they said it is kept.
+  private func isTalk(_ stepID: String) -> Bool {
+    guard case .ready(let lesson) = student.lesson[given].value,
+      case .activity(let content) = lesson.steps.first(where: { $0.id == stepID })?.content
+    else { return false }
+    return content.template == SpeakFields.template
   }
 
   func keepPlace(
