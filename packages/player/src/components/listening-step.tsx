@@ -3,8 +3,8 @@
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
 import { TaughtText } from "@zoonk/learn/language/taught-text";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
-import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { segmentLearnerWords, stripWrappingQuotes } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { type PromptAudio, usePromptAudio } from "../player-audio-context";
@@ -68,7 +68,7 @@ function TextPrompt({
       <p className="sr-only">{t("Translate")}</p>
       <QuestionText>
         <TaughtText language={language}>
-          {keepSpacedMarks(stripWrappingQuotes(sentence))}
+          <LessonRichText text={stripWrappingQuotes(sentence)} />
         </TaughtText>
       </QuestionText>
       <RomanizationText>{romanization}</RomanizationText>

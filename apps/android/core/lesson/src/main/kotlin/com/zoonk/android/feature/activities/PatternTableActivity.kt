@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.MultiContentMeasurePolicy
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
@@ -53,9 +54,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.richtext.isRightToLeftText
+import com.zoonk.android.ui.theme.ProvideLayoutDirection
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentPatternTableFieldsRowsInner
@@ -321,26 +325,30 @@ private fun BlankFace(
     modifier: Modifier,
 ) {
     val accent = MaterialTheme.zoonk.vizAccent
-    Row(
-        modifier.padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            buildAnnotatedString {
-                append(stem)
-                if (chosen != null) withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append(chosen) }
-            },
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        if (chosen == null) {
-            val line = if (isActive) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HALF)
-            Box(
-                Modifier
-                    .padding(start = 2.dp)
-                    .size(width = 36.dp, height = 20.dp)
-                    .background(if (isActive) MaterialTheme.zoonk.vizAccentSoft else Color.Transparent)
-                    .drawBehind { drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 2.dp.toPx()) },
-            )
+    val direction = if (isRightToLeftText(stem)) LayoutDirection.Rtl else LocalLayoutDirection.current
+    Box(modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+        ProvideLayoutDirection(direction) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    buildAnnotatedString {
+                        append(stem)
+                        if (chosen != null) withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) { append(chosen) }
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                if (chosen == null) {
+                    val line = if (isActive) accent else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HALF)
+                    Box(
+                        Modifier
+                            .padding(start = 2.dp)
+                            .size(width = 36.dp, height = 20.dp)
+                            .background(if (isActive) MaterialTheme.zoonk.vizAccentSoft else Color.Transparent)
+                            .drawBehind {
+                                drawLine(line, Offset(0f, size.height), Offset(size.width, size.height), strokeWidth = 2.dp.toPx())
+                            },
+                    )
+                }
+            }
         }
     }
 }

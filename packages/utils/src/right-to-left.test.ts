@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { isolateRightToLeftPieces } from "./right-to-left";
+import { getTextDirection, isolateRightToLeftPieces } from "./right-to-left";
 import cases from "./right-to-left-native-fixtures.json" with { type: "json" };
+
+describe(getTextDirection, () => {
+  it.each(["he", "ar", "arz", "fa", "ur", "ps", "pbt", "pa-PK"])(
+    "runs %s right to left",
+    (language) => {
+      expect(getTextDirection(language)).toBe("rtl");
+    },
+  );
+
+  it.each(["en", "sr", "ja", "pa-IN"])("runs %s left to right", (language) => {
+    expect(getTextDirection(language)).toBe("ltr");
+  });
+});
 
 describe(isolateRightToLeftPieces, () => {
   /** The iPhone and Android apps' own versions read the same cases, where ⟦ ⟧ stand for the unseen characters. */

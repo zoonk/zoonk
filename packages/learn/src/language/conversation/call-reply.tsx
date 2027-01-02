@@ -47,6 +47,7 @@ export function TypedReply({ call }: { call: LiveCall }) {
         aria-label={t("Type your reply")}
         // The learner's keyboard may speak another language, whose corrections rewrite right words.
         autoCorrect="off"
+        dir="auto"
         disabled={!canSend}
         onChange={(event) => {
           setText(event.target.value);

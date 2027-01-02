@@ -43,7 +43,7 @@ private const val BLANK = "[BLANK]"
 private val WORD = Regex("""\S+(?: +[:;?!»]+(?=\s|$))*\s*""")
 
 /** The closing punctuation right after a blank, which never starts a line without it. */
-private val MARK_AFTER_BLANK = Regex("""^ *[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)""")
+private val MARK_AFTER_BLANK = Regex("""^ *[\p{Pe}\p{Pf}.,:;?!…،؛؟۔]+(?=\s|$)""")
 
 private val WORD_SPACE = 6.dp
 

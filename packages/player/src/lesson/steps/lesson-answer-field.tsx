@@ -150,6 +150,7 @@ export function LessonAnswerField({
           // The learner's keyboard may speak another language, whose corrections rewrite right words, and
           // no browser can switch a keyboard's language.
           autoCorrect={targetLanguage ? "off" : undefined}
+          dir={targetLanguage ? "auto" : undefined}
           className="read-only:bg-muted min-h-28 text-base read-only:border-transparent sm:text-lg"
           enterKeyHint="done"
           maxLength={MAX_TYPED_ANSWER_LENGTH}

@@ -1,7 +1,11 @@
 import Foundation
 
 extension Locale.Language {
-  public var isRightToLeft: Bool { characterDirection == .rightToLeft }
+  /// By script, since Foundation knows the direction of Arabic but not of Egyptian Arabic.
+  public var isRightToLeft: Bool {
+    let script = Locale.Language(identifier: maximalIdentifier).script?.identifier
+    return script.map(RightToLeft.scripts.contains) ?? false
+  }
 }
 
 extension AttributedString {
@@ -29,12 +33,19 @@ extension AttributedString {
 }
 
 extension String {
+  /// Whether a line of an unknown language is all in a right-to-left one, names in other scripts
+  /// aside.
+  public var isRightToLeft: Bool { RightToLeft.isRightToLeft(self) }
+
   public var isolatingRightToLeft: String {
     String(AttributedString(self).isolatingRightToLeft.characters)
   }
 }
 
 private enum RightToLeft {
+  static let scripts: Set<String> = [
+    "Adlm", "Arab", "Aran", "Armi", "Hebr", "Nkoo", "Syrc", "Thaa",
+  ]
   private static let isolate = "\u{2067}"
   private static let endIsolate = "\u{2069}"
 
@@ -49,12 +60,19 @@ private enum RightToLeft {
 
   private static let phrase = regex(
     "\(letter)(?:\(mark)*(?:\(letter)|\(inBrackets))|\(inWordQuote))*\(rtl)*")
-  private static let marksBefore = regex(#"(^|[\p{Pi}\p{Pf}\p{Ps}"'])((?!\s)\#(mark)+)$"#)
-  private static let marksAfter = regex(#"^(\#(mark)+)(?<!\s)($|[\p{Pi}\p{Pf}\p{Pe}"'])"#)
+  /// French sets a quote's own text off with a space.
+  private static let marksBefore = regex(
+    #"(^|[\p{Pi}\p{Pf}\p{Ps}"']|«\s+)((?!\s)\#(mark)+)$"#)
+  /// A reading or a meaning right after a phrase closes it too.
+  private static let marksAfter = regex(
+    #"^(\#(mark)+)(?<!\s)($|[\p{Pi}\p{Pf}\p{Pe}"':]|\s+[»(]|\s*[–—=→])"#)
   private static let line = regex(#"[^\n]+"#)
   private static let anyLetter = regex(rtl)
   private static let otherLetter = regex(#"(?!\#(rtl))\p{L}"#)
-  private static let withoutEdgeMarks = regex("^\(rtl)(?:.*\(rtl))?$")
+  private static let startsRightToLeft = regex(#"^\P{L}*"# + letter)
+  /// A word of another script that isn't a name or an acronym, such as Wi-Fi or iPhone.
+  private static let otherWord = regex(
+    #"(?<![\p{L}\p{M}])(?:(?!\#(rtl))[^\P{L}\p{Lu}]|\p{M})+(?!\p{L})"#)
 
   private static func regex(_ pattern: String) -> NSRegularExpression {
     try! NSRegularExpression(pattern: pattern)
@@ -74,8 +92,14 @@ private enum RightToLeft {
 
   private static func spans(in line: String, edges: [Int]) -> [Range<Int>] {
     guard matches(anyLetter, line) else { return [] }
-    if matches(otherLetter, line) { return phrases(in: line as NSString, edges: edges) }
-    return matches(withoutEdgeMarks, line) ? [] : [0..<line.utf16.count]
+    return isRightToLeft(line)
+      ? [0..<line.utf16.count] : phrases(in: line as NSString, edges: edges)
+  }
+
+  static func isRightToLeft(_ line: String) -> Bool {
+    matches(anyLetter, line)
+      && (!matches(otherLetter, line)
+        || (matches(startsRightToLeft, line) && !matches(otherWord, line)))
   }
 
   /// The marks beside a phrase are its own only when a quote, a bracket or a style closes around

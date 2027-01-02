@@ -13,10 +13,7 @@ fun isRightToLeft(language: String): Boolean =
 fun isolateIn(
     language: String,
     text: String,
-): String {
-    val isPlain = WITHOUT_EDGE_MARKS.matches(text) && !OTHER_LETTER.containsMatchIn(text)
-    return if (isRightToLeft(language) && !isPlain) "$ISOLATE$text$END_ISOLATE" else text
-}
+): String = if (isRightToLeft(language)) "$ISOLATE$text$END_ISOLATE" else text
 
 private const val ISOLATE = "\u2067"
 private const val END_ISOLATE = "\u2069"
@@ -32,12 +29,24 @@ private const val IN_BRACKETS = "\\((?=[^()]*$LETTER)(?:$MARK|$LETTER)*\\)"
 private const val IN_WORD_QUOTE = "(?<=$RTL)[\"'](?=$RTL)"
 
 private val PHRASE = Regex("$LETTER(?:$MARK*(?:$LETTER|$IN_BRACKETS)|$IN_WORD_QUOTE)*$RTL*")
-private val MARKS_BEFORE = Regex("(^|[\\p{Pi}\\p{Pf}\\p{Ps}\"'])((?!\\s)$MARK+)$")
-private val MARKS_AFTER = Regex("^($MARK+)(?<!\\s)($|[\\p{Pi}\\p{Pf}\\p{Pe}\"'])")
+
+/** French sets a quote's own text off with a space. */
+private val MARKS_BEFORE = Regex("(^|[\\p{Pi}\\p{Pf}\\p{Ps}\"']|«\\s+)((?!\\s)$MARK+)$")
+
+/** A reading or a meaning right after a phrase closes it too. */
+private val MARKS_AFTER = Regex("^($MARK+)(?<!\\s)($|[\\p{Pi}\\p{Pf}\\p{Pe}\"':]|\\s+[»(]|\\s*[–—=→])")
 private val LINE = Regex("[^\\n]+")
 private val HAS_RTL = Regex(RTL)
 private val OTHER_LETTER = Regex("(?!$RTL)\\p{L}")
-private val WITHOUT_EDGE_MARKS = Regex("$RTL(?:.*$RTL)?")
+private val STARTS_RTL = Regex("^\\P{L}*$LETTER")
+
+/** A word of another script that isn't a name or an acronym, such as Wi-Fi or iPhone. */
+private val OTHER_WORD = Regex("(?<![\\p{L}\\p{M}])(?:(?!$RTL)[^\\P{L}\\p{Lu}]|\\p{M})+(?!\\p{L})")
+
+/** Whether a line of an unknown language is all in a right-to-left one, names in other scripts aside. */
+fun isRightToLeftText(line: String): Boolean =
+    HAS_RTL.containsMatchIn(line) &&
+        (!OTHER_LETTER.containsMatchIn(line) || (STARTS_RTL.containsMatchIn(line) && !OTHER_WORD.containsMatchIn(line)))
 
 /** The marks beside a phrase are its own only when a quote, a bracket or a style closes around them. */
 private fun phrases(
@@ -65,9 +74,8 @@ private fun lineSpans(
 ): List<IntRange> =
     when {
         !HAS_RTL.containsMatchIn(line) -> emptyList()
-        OTHER_LETTER.containsMatchIn(line) -> phrases(line, edges)
-        WITHOUT_EDGE_MARKS.matches(line) -> emptyList()
-        else -> listOf(line.indices)
+        isRightToLeftText(line) -> listOf(line.indices)
+        else -> phrases(line, edges)
     }
 
 /** Where [isolateRightToLeft] puts its marks; [edges] is where a style, such as bold or inline code, starts or ends, sorted. */

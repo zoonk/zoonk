@@ -1,7 +1,9 @@
-const RIGHT_TO_LEFT = new Set(["ar", "arc", "ckb", "dv", "fa", "he", "ps", "sd", "ug", "ur", "yi"]);
+import { getScript } from "./languages";
+
+const RIGHT_TO_LEFT_SCRIPTS = new Set("Adlm Arab Aran Armi Hebr Nkoo Syrc Thaa".split(" "));
 
 export function getTextDirection(language: string): "ltr" | "rtl" {
-  return RIGHT_TO_LEFT.has(new Intl.Locale(language).language) ? "rtl" : "ltr";
+  return RIGHT_TO_LEFT_SCRIPTS.has(getScript(language)) ? "rtl" : "ltr";
 }
 
 const ISOLATE = "\u2067";
@@ -25,22 +27,38 @@ const PHRASE = new RegExp(
   "gu",
 );
 
+/** French sets a quote's own text off with a space. */
 const MARKS_BEFORE = new RegExp(
-  `(?<open>^|[\\p{Pi}\\p{Pf}\\p{Ps}"'])(?<marks>(?!\\s)${MARK}+)$`,
+  `(?<open>^|[\\p{Pi}\\p{Pf}\\p{Ps}"']|«\\s+)(?<marks>(?!\\s)${MARK}+)$`,
   "u",
 );
 
+/** A reading or a meaning right after a phrase closes it too: "מה שלומך? (ma shlomekh?)", "מה שלומך? – How are you?". */
 const MARKS_AFTER = new RegExp(
-  `^(?<marks>${MARK}+)(?<!\\s)(?<close>$|[\\p{Pi}\\p{Pf}\\p{Pe}"'])`,
+  `^(?<marks>${MARK}+)(?<!\\s)(?<close>$|[\\p{Pi}\\p{Pf}\\p{Pe}"':]|\\s+[»(]|\\s*[–—=→])`,
   "u",
 );
 
 const LINE = /[^\n]+/gu;
 const HAS_RTL = new RegExp(RTL, "u");
 const OTHER_LETTER = new RegExp(`(?!${RTL})\\p{L}`, "u");
-const WITHOUT_EDGE_MARKS = new RegExp(`^${RTL}(?:.*${RTL})?$`, "su");
+const STARTS_RTL = new RegExp(`^\\P{L}*${LETTER}`, "u");
+
+/** A word of another script that isn't a name or an acronym, such as Wi-Fi or iPhone. */
+const OTHER_WORD = new RegExp(
+  `(?<![\\p{L}\\p{M}])(?:(?!${RTL})[^\\P{L}\\p{Lu}]|\\p{M})+(?!\\p{L})`,
+  "u",
+);
 
 type Span = { end: number; start: number };
+
+/** Whether a line of an unknown language is all in a right-to-left one, names in other scripts aside. */
+export function isRightToLeft(line: string): boolean {
+  return (
+    HAS_RTL.test(line) &&
+    (!OTHER_LETTER.test(line) || (STARTS_RTL.test(line) && !OTHER_WORD.test(line)))
+  );
+}
 
 /** The marks beside a phrase are its own only when a quote, a bracket or a style closes around them. */
 function getPhrases({ edges, line }: { edges: readonly number[]; line: string }): Span[] {
@@ -79,11 +97,7 @@ function getLineSpans({ edges, line }: { edges: readonly number[]; line: string 
     return [];
   }
 
-  if (OTHER_LETTER.test(line)) {
-    return getPhrases({ edges, line });
-  }
-
-  return WITHOUT_EDGE_MARKS.test(line) ? [] : [{ end: line.length, start: 0 }];
+  return isRightToLeft(line) ? [{ end: line.length, start: 0 }] : getPhrases({ edges, line });
 }
 
 /** `edges` is where a style, such as bold or inline code, starts or ends, sorted. */

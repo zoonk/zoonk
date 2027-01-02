@@ -37,4 +37,10 @@ class RightToLeftTest {
             assertEquals(drawn, isolateRightToLeft(text).text.replace('\u2067', '⟦').replace('\u2069', '⟧'))
         }
     }
+
+    @Test
+    fun readsALanguagesDirectionFromItsScript() {
+        listOf("he", "arz", "fa", "ur", "pbt").forEach { assertEquals(it, true, isRightToLeft(it)) }
+        listOf("en", "sr", "ja").forEach { assertEquals(it, false, isRightToLeft(it)) }
+    }
 }

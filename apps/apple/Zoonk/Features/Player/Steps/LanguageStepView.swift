@@ -691,7 +691,7 @@ private struct FillBlankView: View {
 
   /// The closing punctuation right after a blank, which never starts a line without it.
   private static func splitMark(_ segment: String) -> (mark: String, rest: String) {
-    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…]+(?=\s|$)/)
+    let match = segment.prefixMatch(of: /\s*[\p{Pe}\p{Pf}.,:;?!…،؛؟۔]+(?=\s|$)/)
     let mark = match.map { String($0.output) } ?? ""
     return (mark, String(segment.dropFirst(mark.count)))
   }

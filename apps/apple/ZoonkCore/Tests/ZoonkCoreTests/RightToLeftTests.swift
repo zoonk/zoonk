@@ -33,4 +33,13 @@ final class RightToLeftTests: XCTestCase {
       XCTAssertEqual(drawn, fixture.drawn.joined(), fixture.name)
     }
   }
+
+  func testReadsALanguagesDirectionFromItsScript() {
+    for language in ["he", "arz", "fa", "ur", "pbt"] {
+      XCTAssertTrue(Locale.Language(identifier: language).isRightToLeft, language)
+    }
+    for language in ["en", "sr", "ja"] {
+      XCTAssertFalse(Locale.Language(identifier: language).isRightToLeft, language)
+    }
+  }
 }

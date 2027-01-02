@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SpokenMath } from "../rich-text/spoken-math";
@@ -34,7 +35,9 @@ function ShownAnswer({
 
       <TagBesideOrUnder tag={null}>
         {label && <span className="sr-only">{label}</span>}
-        <SpokenMath>{children}</SpokenMath>
+        <SpokenMath>
+          {typeof children === "string" ? isolateRightToLeft(children) : children}
+        </SpokenMath>
         <SpokenAnswerResult picked={false} result={result} />
       </TagBesideOrUnder>
     </div>
