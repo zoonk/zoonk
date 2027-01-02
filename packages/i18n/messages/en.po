@@ -2997,7 +2997,7 @@ msgctxt "yRHaSf"
 msgid "get my first 10 customers"
 msgstr "get my first 10 customers"
 
-#. Under a button that logs in with Google or a passkey, or adds a passkey, when it can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)
+#. Under a button that logs in with Apple, Google or a passkey, or adds a passkey, when it can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)
 msgctxt "yfgX3j"
 msgid "Turn off Guided Access and try again."
 msgstr "Turn off Guided Access and try again."

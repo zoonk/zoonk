@@ -67,7 +67,7 @@ struct AppleAuthorizationButton: View {
       case .canceled:
         return
       case .unknown:
-        onFailure(.noAppleAccount)
+        onFailure(UIAccessibility.isGuidedAccessEnabled ? .guidedAccess : .noAppleAccount)
       default:
         onFailure(.failed(error))
       }
@@ -76,6 +76,8 @@ struct AppleAuthorizationButton: View {
 }
 
 enum AppleAuthorizationFailure {
+  /// Apple's sheet doesn't open in Guided Access, and the error is the one for no Apple Account.
+  case guidedAccess
   /// What Apple answers once a learner closes its "Sign in to your Apple Account" prompt, or opens
   /// Settings from it.
   case noAppleAccount

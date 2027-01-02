@@ -21,6 +21,8 @@ struct LoginView: View {
             onStart: { signingIn.leave() },
             onFailure: {
               switch $0 {
+              case .guidedAccess:
+                signingIn.outcome = .guidedAccess
               case .noAppleAccount:
                 signingIn.outcome = .appleAccountRequired
               case .failed(let error):
@@ -189,7 +191,7 @@ struct AccountFailureMessage: View {
         "Turn off Guided Access and try again.",
         table: "Account",
         comment:
-          "Under a button that logs in with Google or a passkey, or adds a passkey, when it can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)"
+          "Under a button that logs in with Apple, Google or a passkey, or adds a passkey, when it can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)"
       )
     case .lockedCode:
       LocalizedStringResource("Too many wrong tries.", table: "Account")
