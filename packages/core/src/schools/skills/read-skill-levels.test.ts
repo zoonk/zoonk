@@ -3,9 +3,12 @@ import { eq, tables } from "@zoonk/db";
 import { beforeEach, describe, expect, it } from "vitest";
 import { addAnswers } from "../_test-utils/add-answers";
 import { makeOneSchool } from "../_test-utils/one-school";
+import { type SeededName } from "../seed/seeded-ids";
 import { readSkillLevels } from "./read-skill-levels";
 
 const AVA = ["Ava", "Moss"] as const;
+/** The same child, typed in twice. */
+const AVA_M = ["Ava M.", "Moss"] as const;
 const SCHOOL = { timeZone: "America/Chicago" };
 const day = (date: number) => new Date(Date.UTC(2026, 8, date, 15));
 
@@ -17,18 +20,18 @@ describe(readSkillLevels, () => {
     skillId = randomUUID();
 
     school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [AVA], subjects: ["math"] }],
+      classes: [{ grade: "6", name: "6A", students: [AVA, AVA_M], subjects: ["math"] }],
     });
   });
 
-  const answer = (answers: string, startsAt: Date) =>
+  const answer = (answers: string, startsAt: Date, name: SeededName = AVA) =>
     school.within((db) =>
       addAnswers(db, {
         answers,
         classId: school.classId("6A"),
         classSubjectId: school.subjectId("6A", "math"),
-        enrollmentId: school.enrollmentId(AVA),
-        personId: school.personId(AVA),
+        enrollmentId: school.enrollmentId(name),
+        personId: school.personId(name),
         skillId,
         startsAt,
       }),
@@ -51,6 +54,21 @@ describe(readSkillLevels, () => {
     await answer("WWWW", day(2));
 
     await expect(read()).resolves.toMatchObject([{ level: "knows", right: 3, skillId }]);
+  });
+
+  it("counts what they said under another record that turned out to be theirs", async () => {
+    await answer("WW", day(3));
+    await answer("RRR", day(4), AVA_M);
+    const personId = school.personId(AVA);
+
+    await school.within((db) =>
+      db
+        .update(tables.schoolPeople)
+        .set({ mergedIntoId: personId })
+        .where(eq(tables.schoolPeople.id, school.personId(AVA_M))),
+    );
+
+    await expect(read()).resolves.toMatchObject([{ level: "knows", personId, right: 3 }]);
   });
 
   it("counts a question once, by its newest answer, whatever asked it", async () => {
