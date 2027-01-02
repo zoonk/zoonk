@@ -10123,6 +10123,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "하는 일"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "집중할 과목"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10486,11 +10492,6 @@ msgstr "화면을 열어 둔 사이 계획이 바뀌어 저장되지 않았어�
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "집중 과목 해제하기"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "집중할 과목"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

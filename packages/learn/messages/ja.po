@@ -10123,6 +10123,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "仕事での役割"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "重点的に学ぶ科目"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10486,11 +10492,6 @@ msgstr "この画面を開いている間に学習計画が変更されたため
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "重点科目の指定を解除する"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "重点的に学ぶ科目"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

@@ -10123,6 +10123,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "Tu puesto"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "En qué enfocarte"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10486,11 +10492,6 @@ msgstr "Tu plan cambió mientras tenías esto abierto, así que no se guardó na
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "Dejar de priorizar"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "En qué enfocarte"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

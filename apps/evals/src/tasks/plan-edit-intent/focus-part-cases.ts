@@ -197,3 +197,188 @@ export const CLASS_TEST_FOCUS_TEST_CASES: PlanEditTestCase[] = [
     userInput: classTestInput("Focar a revisão de amanhã em osmose e organelas"),
   },
 ];
+
+/** The digital SAT's shared plan: its two sections, and the official domains its plan keeps apart. */
+const SAT_SKILLS_BY_AREA: readonly (readonly [string, readonly string[]])[] = [
+  [
+    "Reading and Writing",
+    [
+      "Determine words' meanings in context",
+      "Analyze text purpose and structure",
+      "Identify central ideas and themes",
+      "Draw supported inferences",
+      "Choose logical transitions",
+      "Interpret details in a passage",
+      "Recognize complete sentence structures",
+      "Distinguish possessives from plurals",
+      "Select textual evidence for a claim",
+      "Choose precise words in context",
+      "Identify the function of text",
+      "Synthesize notes for a writing goal",
+      "Punctuate independent clause boundaries",
+      "Apply pronoun agreement and reference",
+      "Apply subject-verb agreement",
+      "Punctuate lists and explanations",
+      "Choose consistent verb tense and form",
+      "Punctuate supplementary sentence elements",
+      "Punctuate dependent clause boundaries",
+      "Use parallel structures in sentences",
+      "Choose idiomatic prepositions and expressions",
+    ],
+  ],
+  ["Information and Ideas", ["Command of Evidence (Textual, Quantitative)"]],
+  ["Standard English Conventions", ["Boundaries", "Form, Structure, and Sense"]],
+  ["Expression of Ideas", ["Rhetorical Synthesis"]],
+  [
+    "Math",
+    [
+      "Solve linear equations in one variable",
+      "Solve systems of linear equations",
+      "Solve and graph linear inequalities",
+      "Solve ratio and rate problems",
+      "Represent relationships with algebraic expressions",
+      "Interpret slope and intercepts",
+      "Represent linear relationships in multiple forms",
+      "Interpret functions and their notation",
+      "Solve percentage problems",
+      "Apply exponent rules",
+      "Model situations with linear relationships",
+      "Rewrite polynomial expressions",
+      "Rewrite rational expressions",
+      "Rewrite radical and exponent expressions",
+      "Solve quadratic equations",
+      "Interpret quadratic functions and graphs",
+      "Interpret exponential growth and decay",
+      "Interpret center and spread of data",
+      "Interpret distributions in data displays",
+      "Interpret scatterplots and fitted models",
+      "Calculate probabilities from data",
+      "Calculate conditional probabilities",
+      "Evaluate statistical study conclusions",
+      "Interpret estimates and margins of error",
+      "Solve area and volume problems",
+      "Solve line and angle problems",
+      "Apply triangle similarity and congruence",
+      "Solve right-triangle side problems",
+      "Calculate circle measurements",
+    ],
+  ],
+  ["Algebra", ["Linear equations in 2 variables", "Linear functions"]],
+  [
+    "Advanced Math",
+    [
+      "Equivalent expressions",
+      "Nonlinear equations in 1 variable and systems of equations in 2 variables",
+      "Nonlinear functions",
+    ],
+  ],
+  [
+    "Problem-Solving and Data Analysis",
+    [
+      "Percentages",
+      "1-variable data: distributions and measures of center and spread",
+      "2-variable data: models and scatterplots",
+      "Probability and conditional probability",
+      "Inference from sample statistics and margin of error",
+      "Evaluating statistical claims: observational studies and experiments",
+    ],
+  ],
+  [
+    "Geometry and Trigonometry",
+    [
+      "Area and volume",
+      "Lines, angles, and triangles, including right triangles and trigonometry",
+      "Circles",
+    ],
+  ],
+];
+
+const SAT_SKILLS = SAT_SKILLS_BY_AREA.flatMap(([area, names]) =>
+  names.map((name) => ({ area, name, skillId: name })),
+);
+
+function satInput(request: string): PlanEditInput {
+  return {
+    areas: SAT_SKILLS_BY_AREA.map(([area]) => area),
+    goalKind: "exam",
+    language: "en",
+    request,
+    skills: SAT_SKILLS,
+    targetDate: "2027-03-06",
+    today: TODAY,
+  };
+}
+
+/** Core asks for one focus for each topic a learner said is hard for them as they named their exam. */
+function weakTopicRequest(topic: string): string {
+  return `More time on what is hard for me: ${topic}`;
+}
+
+const PUNCTUATION = {
+  area: "Reading and Writing",
+  skillIds: [
+    "Punctuate independent clause boundaries",
+    "Punctuate lists and explanations",
+    "Punctuate supplementary sentence elements",
+    "Punctuate dependent clause boundaries",
+  ],
+};
+
+export const WEAK_TOPIC_TEST_CASES: PlanEditTestCase[] = [
+  {
+    expected: {
+      changes: [
+        {
+          areas: ["Math"],
+          kind: "focusAreas",
+          parts: [{ area: "Math", skillIds: ["Interpret slope and intercepts"] }],
+        },
+      ],
+    },
+    id: "en-weak-topic-one-skill-of-the-sat",
+    userInput: satInput(weakTopicRequest("slopes")),
+  },
+  {
+    expected: {
+      // "Boundaries" is the SAT's own name for its punctuation questions, which the plan keeps apart.
+      alternatives: [
+        [
+          {
+            areas: ["Reading and Writing", "Standard English Conventions"],
+            kind: "focusAreas",
+            parts: [
+              PUNCTUATION,
+              { area: "Standard English Conventions", skillIds: ["Boundaries"] },
+            ],
+          },
+        ],
+      ],
+      changes: [{ areas: ["Reading and Writing"], kind: "focusAreas", parts: [PUNCTUATION] }],
+    },
+    id: "en-weak-topic-across-several-skills",
+    userInput: satInput(weakTopicRequest("commas and semicolons")),
+  },
+  {
+    expected: { changes: [{ areas: ["Math"], kind: "focusAreas", parts: [] }] },
+    id: "en-weak-topic-is-a-whole-area",
+    userInput: satInput(weakTopicRequest("math")),
+  },
+  {
+    expected: {
+      changes: [
+        {
+          areas: [NATUREZA],
+          kind: "focusAreas",
+          parts: [{ area: NATUREZA, skillIds: ["bio-dna"] }],
+        },
+      ],
+    },
+    id: "pt-weak-topic-one-skill-of-the-enem",
+    userInput: enemInput(weakTopicRequest("genética")),
+  },
+  {
+    expected: { changes: [] },
+    id: "en-weak-topic-no-skill-teaches",
+    userInput: satInput(weakTopicRequest("staying calm during the test")),
+  },
+];

@@ -45,6 +45,7 @@ const understoodGoalFields = {
   targetRegion: z.string().optional(),
   targetScore: z.string().optional(),
   title: z.string(),
+  weakTopics: z.array(z.string()).optional(),
 } satisfies Record<keyof UnderstoodGoal, z.ZodType>;
 
 const understoodGoalSchema = z.object(understoodGoalFields);

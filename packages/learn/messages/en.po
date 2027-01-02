@@ -10123,6 +10123,12 @@ msgctxt "8UHLr_"
 msgid "Your role"
 msgstr "Your role"
 
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/plan/plan-focus.tsx
+msgctxt "vCf1zw"
+msgid "Where to focus"
+msgstr "Where to focus"
+
 #: src/onboarding/use-step-label.ts
 #: src/practice/practice-screen.tsx
 #: src/stages/stages-menu.tsx
@@ -10486,11 +10492,6 @@ msgstr "Your plan changed while this was open, so nothing was saved. Here it is 
 msgctxt "gRHXuD"
 msgid "Remove focus"
 msgstr "Remove focus"
-
-#: src/plan/plan-focus.tsx
-msgctxt "vCf1zw"
-msgid "Where to focus"
-msgstr "Where to focus"
 
 #: src/plan/plan-full-course.tsx
 msgctxt "UucZ2o"

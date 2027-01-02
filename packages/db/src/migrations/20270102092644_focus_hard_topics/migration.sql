@@ -1,0 +1,1 @@
+ALTER TYPE "PlanSetupTask" ADD VALUE 'focus';

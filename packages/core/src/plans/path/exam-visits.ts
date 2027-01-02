@@ -194,6 +194,7 @@ function pickSubject({
 export function orderVisits<Item extends ChapterLesson>({
   before,
   lessons,
+  named,
   opening,
   prerequisites,
   proven,
@@ -203,6 +204,8 @@ export function orderVisits<Item extends ChapterLesson>({
   before: readonly Visit[];
   /** Each topic's lessons left, what it needs most first. Of topics worth the same, the first leads. */
   lessons: ReadonlyMap<string, readonly Slice<Item>[]>;
+  /** What the learner asked for by name: each list opens with its topic worth most, before the rest. */
+  named: readonly (readonly string[])[];
   /** The topic that leads whatever it's worth. */
   opening: string | null;
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -275,21 +278,31 @@ export function orderVisits<Item extends ChapterLesson>({
     }
   };
 
+  const pickWorthMost = (ids: readonly string[]) =>
+    ids
+      .map((id) => ({ topic: id, worth: averageWay(id) }))
+      .reduce((first, next) => (first.worth >= next.worth ? first : next)).topic;
+
+  const findNamed = () =>
+    named
+      .map((ids) => ids.filter((id) => !proven.has(id)))
+      .find((ids) => ids.some((id) => queues.has(id)) && !ids.some((id) => opened.has(id)))
+      ?.filter((id) => queues.has(id));
+
+  const findDue = () => {
+    const left = [...queues.keys()];
+    const open = [...new Set(left.map((id) => topicOf(id).subject))];
+    const subject = pickSubject({ history, open, weights });
+    return left.filter((id) => topicOf(id).subject === subject);
+  };
+
   if (opening !== null && queues.has(opening)) {
     visit(opening);
   }
 
   while (queues.size > 0) {
-    const left = [...queues.keys()];
-    const open = [...new Set(left.map((id) => topicOf(id).subject))];
-    const subject = pickSubject({ history, open, weights });
-
-    const best = left
-      .filter((id) => topicOf(id).subject === subject)
-      .map((id) => ({ topic: id, worth: averageWay(id) }))
-      .reduce((first, next) => (first.worth >= next.worth ? first : next));
-
-    visit(listBases(best.topic)[0] ?? best.topic);
+    const next = pickWorthMost(findNamed() ?? findDue());
+    visit(listBases(next)[0] ?? next);
   }
 
   return stages;
