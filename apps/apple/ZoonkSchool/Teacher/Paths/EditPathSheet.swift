@@ -60,6 +60,7 @@ struct EditPathSheet: View {
               "[button] Leaves a few students out of the learning paths a teacher is about to give."
           )
           .typeStyle(.button)
+          .multilineTextAlignment(.leading)
           .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
           .contentShape(.rect)
         }
