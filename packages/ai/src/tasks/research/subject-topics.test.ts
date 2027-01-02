@@ -39,17 +39,37 @@ describe(toReadableTopics, () => {
     expect(read.topicHeadings[0]?.firstTopic).toBe(read.topics[0]);
   });
 
-  it("drops a null character written inside a copied word, so the topic is still the notice's", () => {
+  it("drops a control character written inside a copied word, so the topic is still the notice's", () => {
     const read = toReadableTopics({
       matrix: [],
       topicHeadings: [],
-      topics: ["Formulaç\u0000ão e monitoramento de políticas públicas"],
+      topics: [
+        "Formulaç\u0000ão e monitoramento de políticas públicas",
+        "Formulaç\u0003ão e verificação de hipóteses analíticas",
+      ],
     });
 
-    expect(read.topics).toStrictEqual(["Formulação e monitoramento de políticas públicas"]);
+    expect(read.topics).toStrictEqual([
+      "Formulação e monitoramento de políticas públicas",
+      "Formulação e verificação de hipóteses analíticas",
+    ]);
   });
 
-  it("keeps an item and its first sub-item apart when they were read as one topic", () => {
+  it("keeps apart two sentences the notice runs together without a space", () => {
+    const read = toReadableTopics({
+      matrix: [],
+      topicHeadings: [],
+      topics: ["Documentação de projetos.Testes unitários", "Node.js e ASP.NET (Lei n.Federal)"],
+    });
+
+    expect(read.topics).toStrictEqual([
+      "Documentação de projetos",
+      "Testes unitários",
+      "Node.js e ASP.NET (Lei n.Federal)",
+    ]);
+  });
+
+  it("keeps an item and the one after it apart when they were read as one topic", () => {
     const read = toReadableTopics({
       matrix: [],
       topicHeadings: [
@@ -64,6 +84,8 @@ describe(toReadableTopics, () => {
         "2. Código Penal - Parte Especial. 2.1 Crimes contra a pessoa",
         "1.2 Princípios: legalidade, moralidade e publicidade",
         "3 Lei 8.112: 3.2 Regime disciplinar",
+        "2. Mercado de Capitais (Lei nº 6.385/1976): 3. Sociedades limitadas",
+        "4 Regra de três: 5 exemplos",
       ],
     });
 
@@ -77,6 +99,9 @@ describe(toReadableTopics, () => {
       "2.1 Crimes contra a pessoa",
       "1.2 Princípios: legalidade, moralidade e publicidade",
       "3 Lei 8.112: 3.2 Regime disciplinar",
+      "2. Mercado de Capitais (Lei nº 6.385/1976)",
+      "3. Sociedades limitadas",
+      "4 Regra de três: 5 exemplos",
     ]);
 
     expect(read.topicHeadings[0]?.firstTopic).toBe("1. Administração Pública");

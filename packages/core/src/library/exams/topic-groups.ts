@@ -48,8 +48,30 @@ function nameRepeated(groups: readonly TopicGroup[]): TopicGroup[] {
   }));
 }
 
+/** An item's name without its number or what follows it: "3. Sociedades limitadas (Lei nº 10.406)". */
+const ITEM_NAME = /^[^:(]+/u;
+
+function toItemName(topic: string): string {
+  const text = topic.replace(ITEM_NUMBER, "");
+  return (ITEM_NAME.exec(text)?.[0] ?? text).trim();
+}
+
+/** "Conceito" under "2. Crime" and under "6. Títulos de crédito" is two topics, as under two headings. */
 function listKept(topics: readonly ReadTopic[]): string[] {
-  return [...new Set(topics.filter((topic) => topic.kept).map((topic) => topic.text))];
+  const kept = topics.filter((topic) => topic.kept).map((topic) => topic.text);
+
+  const named = kept.map((text, index) => {
+    const isRepeated = kept.indexOf(text) !== kept.lastIndexOf(text);
+
+    const item =
+      isRepeated && !ITEM_NUMBER.test(text)
+        ? kept.slice(0, index).findLast((other) => ITEM_NUMBER.test(other))
+        : undefined;
+
+    return item ? `${toItemName(item)}: ${text}` : text;
+  });
+
+  return [...new Set(named)];
 }
 
 export function groupTopicsByHeading({

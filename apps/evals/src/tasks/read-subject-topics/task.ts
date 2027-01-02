@@ -9,7 +9,8 @@ import {
 import { TEST_CASES } from "./test-cases";
 
 /**
- * Words some topic holds, without accents and in lowercase. `present`: the subject's own; `absent`:
+ * Words some topic holds, without accents and in lowercase, with "^" and "$" for where it starts and
+ * ends. `present`: the subject's own; `absent`:
  * another subject's, or items run together; `headings`: its own headings; `minTopics`: the fewest
  * distinct topics a whole copy has; `maxTopics`: the most, past which items' sentences were split.
  */
@@ -27,7 +28,7 @@ const FACT_WEIGHT = 0.8;
 const STATED_WEIGHT = 0.2;
 
 function anyMatches({ items, pattern }: { items: readonly string[]; pattern: string }) {
-  return items.some((item) => normalizeString(item).includes(pattern));
+  return items.some((item) => `^${normalizeString(item)}$`.includes(pattern));
 }
 
 const scoreTopics: TaskScorer<SubjectTopicsExpected> = ({ output, testCase }) => {

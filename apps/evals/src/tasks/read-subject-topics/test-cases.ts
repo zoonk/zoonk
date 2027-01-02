@@ -517,7 +517,13 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
     // Item 10.2's table counts these eight disciplines, so each is a heading over the sentences its
     // numbered paragraph lists: read as items, they left the profile eight topics.
     expected: {
-      absent: ["fundamentos, arquitetura, modelagem", "gestao de ameacas", "microeconomia"],
+      absent: [
+        "fundamentos, arquitetura, modelagem",
+        "gestao de ameacas",
+        "microeconomia",
+        // Two sentences the notice runs together without a space.
+        "projetos.testes",
+      ],
       headings: BCB_2026_DATA_DISCIPLINES.map((name) => normalizeString(name)),
       minTopics: 50,
       present: [
@@ -536,6 +542,49 @@ Q3: a 9 V battery drives 0.5 A. What is the resistance?`,
       documents: BCB_2026_AUDITOR_DOCUMENTS,
       exam: "Concurso do Banco Central do Brasil, Auditor",
       subject: BCB_SUBJECTS.findIndex((subject) => subject.name === "Inteligência de Dados"),
+      subjects: BCB_SUBJECTS,
+    },
+  },
+  {
+    // The law discipline lists its items under three titles, each numbering from 1 again, and some
+    // items run on for 25 sentences: they were copied whole, cut to the first or given the title.
+    expected: {
+      absent: [
+        "macroeconomia",
+        "^administrativo$",
+        "administrativo: 1",
+        "comercial e empresarial",
+        "^penal$",
+        "penal: 1",
+        "constituicao. objeto",
+        "conceito. regime juridico",
+        "conceito, principios. caracteristicas",
+        "crime. conceito",
+      ],
+      headings: [
+        "contabilidade de instituicoes financeiras",
+        "supervisao do sistema financeiro nacional",
+        "direito administrativo, comercial, empresarial e penal",
+        "financas",
+      ],
+      minTopics: 185,
+      present: [
+        "6. titulos de credito",
+        "agente escriturador",
+        "cedula de credito bancario",
+        "coacao irresistivel",
+        "crimes falimentares",
+        // One sentence, however many parts its semicolons give it.
+        "instrumentos financeiros: titulos publicos federais; titulos de divida",
+      ],
+    },
+    id: "pt-bcb-2026-disciplines-with-sub-headings",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: BCB_2026_AUDITOR_DOCUMENTS,
+      exam: "Concurso do Banco Central do Brasil, Auditor",
+      subject: BCB_SUBJECTS.findIndex((subject) => subject.name === "Supervisão"),
       subjects: BCB_SUBJECTS,
     },
   },

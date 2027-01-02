@@ -6,7 +6,7 @@ import {
   type OptionSelect,
 } from "@zoonk/ai/tasks/items/item-schemas";
 import { collectJsonStrings } from "@zoonk/utils/json";
-import { normalizeString } from "@zoonk/utils/string";
+import { CONTROL_CHARACTER, normalizeString } from "@zoonk/utils/string";
 import { findEmDashes, findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { findUnrenderedText } from "@zoonk/utils/unrendered-text";
 import { findOptionPositionReferences, stripOptionLabels } from "../_utils/answer-options";
@@ -190,8 +190,6 @@ function checkVisuals(item: GeneratedItem, language: string): Problem[] {
     }) ?? false,
   ];
 }
-
-const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
 
 function checkWriting(item: GeneratedItem): string[] {
   return getItemWriting(item).flatMap(({ layout, text }) => [

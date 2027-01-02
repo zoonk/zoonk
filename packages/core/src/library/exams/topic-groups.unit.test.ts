@@ -46,6 +46,27 @@ describe(groupTopicsByHeading, () => {
     });
   });
 
+  it("names a sentence two items of one heading repeat after each item, so neither topic is lost", () => {
+    expect(
+      groupTopicsByHeading({
+        headings: [],
+        topics: [
+          kept("2. Crime"),
+          kept("Conceito"),
+          kept("Tipicidade"),
+          kept("3. Sociedades limitadas (Lei nº 10.406)"),
+          kept("Conceito"),
+        ],
+      }).topics,
+    ).toStrictEqual([
+      "2. Crime",
+      "Crime: Conceito",
+      "Tipicidade",
+      "3. Sociedades limitadas (Lei nº 10.406)",
+      "Sociedades limitadas: Conceito",
+    ]);
+  });
+
   it("drops headings out of order or whose topics are gone, and groups nothing with one left", () => {
     expect(
       groupTopicsByHeading({
