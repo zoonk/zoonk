@@ -1,5 +1,5 @@
 import { type TestCase } from "@/lib/types";
-import { type ExtractionEvalInput } from "./generate";
+import { type EvalDocument, type ExtractionEvalInput } from "./generate";
 import { type ExtractionExpected } from "./task";
 
 const OAB_47_NOTICE = {
@@ -216,7 +216,90 @@ export const EGE_PHYSICS_DOCUMENTS = [
   },
 ];
 
+/** The notice's page in the official gazette, whose syllabus is past the text a reading is sent, and its PDF. */
+export const BCB_2026_AUDITOR_DOCUMENTS = [
+  {
+    pin: {
+      format: "page",
+      sha256: "af8fee94325fda6fd64e18b46f30c7c8bde92b840fb227ad1fa5704d1555eb06",
+    },
+    title: "Edital nº 1/2026, de 24 de dezembro de 2026 — Auditor do Banco Central do Brasil",
+    url: "https://www.in.gov.br/en/web/dou/-/edital-n-1/2026-de-24-de-dezembro-de-2026-752803951",
+  },
+  {
+    pin: {
+      format: "pdf",
+      sha256: "74da37ce577b2c551cd4fd5fdfa562f6c55dd15e45c9be93ced87dea84f4d16f",
+    },
+    title:
+      "Edital nº 1/2026 — Concurso Público para Provimento de Vagas no Cargo de Auditor do Banco Central do Brasil",
+    url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital-auditor_bcn-2026.pdf",
+  },
+] satisfies [EvalDocument, EvalDocument];
+
+/** The disciplines item 10.2's table gives the profile, which its syllabus numbers from 1 to 8. */
+export const BCB_2026_DATA_DISCIPLINES = [
+  "Fundamentos, arquitetura, modelagem e bancos de dados",
+  "Programação e engenharia de software aplicada a dados",
+  "Engenharia, integração e processamento de dados",
+  "Probabilidade, estatística, econometria e inferência",
+  "Análise, inteligência de negócios e visualização de dados",
+  "Aprendizado de máquina, ciência de dados e inteligência artificial",
+  "Qualidade, governança, privacidade, segurança, ética e IA responsável",
+  "Inteligência de decisão, setor público e contexto institucional",
+];
+
 export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
+  {
+    expected: {
+      facts: [
+        {
+          kind: "choice",
+          options: [
+            "Supervisão",
+            "Política Econômica",
+            "Inteligência de Dados",
+            "Segurança Cibernética",
+          ],
+        },
+        // The table's column says "PONTOS", item 10.2 says it gives each discipline's number of
+        // questions, and item 10.1 gives 90 questions 90 points.
+        { kind: "subject", name: "Língua Portuguesa", onlyFor: [], questions: 10 },
+        { kind: "subject", name: "Língua Inglesa", onlyFor: [], questions: 8 },
+        { kind: "subject", name: "Raciocínio Lógico Matemático", onlyFor: [], questions: 6 },
+        { kind: "subject", name: "Legislação e Ética", onlyFor: [], questions: 6 },
+        { kind: "subject", name: "Supervisão", questions: 60 },
+        { kind: "subject", name: "Inteligência de Dados", questions: 60 },
+        {
+          domains: [
+            "Contabilidade de instituições financeiras",
+            "Supervisão do sistema financeiro nacional e do sistema de pagamentos brasileiro",
+            "Direito administrativo, comercial, empresarial e penal",
+            "Finanças",
+          ],
+          kind: "domains",
+          part: "Supervisão",
+        },
+        {
+          domains: ["Macroeconomia", "Microeconomia", "Finanças", "Estatística e Econometria"],
+          kind: "domains",
+          part: "Política Econômica",
+        },
+        { domains: BCB_2026_DATA_DISCIPLINES, kind: "domains", part: "Inteligência de Dados" },
+        { kind: "questionCount", value: 90 },
+        { format: "multipleChoice", kind: "format", share: 1 },
+        { count: 2, kind: "writtenTask", lines: 30, points: 20 },
+        { count: 2, kind: "writtenTasks" },
+      ],
+    },
+    id: "bcb-2026-auditor-profiles",
+    language: "pt",
+    origin: "production",
+    userInput: {
+      documents: BCB_2026_AUDITOR_DOCUMENTS,
+      exam: "Concurso do Banco Central do Brasil, Auditor",
+    },
+  },
   {
     expected: {
       facts: [

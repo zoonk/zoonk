@@ -15,6 +15,7 @@ import { findBoardTopicFrequency } from "@zoonk/ai/tasks/research/find-board-top
 import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
 import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
 import { findExamRoles } from "@zoonk/ai/tasks/research/find-exam-roles";
+import { findNoticeDocuments } from "@zoonk/ai/tasks/research/find-notice-documents";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-questions";
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
@@ -219,6 +220,40 @@ function findOnlyAnotherRole() {
   vi.mocked(findExamRoles).mockResolvedValue(
     taskResult({ asked: [], roles: ["Auditor de Controle Externo"] }),
   );
+}
+
+/** The search finds another job's notice before this exam's own. */
+async function findAnotherJobsNotice() {
+  const { data: search } = await vi.mocked(findOfficialSources)({} as never);
+  const otherNotice = `https://www.example.com/${randomUUID()}/other-job`;
+  const servePages = foundRow(vi.mocked(fetch).getMockImplementation());
+
+  vi.mocked(fetch).mockImplementation(async (input, init) =>
+    requestedUrl(input).startsWith(otherNotice)
+      ? new PageResponse(`<p>${"Edital nº 3, para o cargo de Auditor. ".repeat(20)}</p>`, {
+          headers: { "content-type": "text/html" },
+        })
+      : servePages(input, init),
+  );
+
+  vi.mocked(findOfficialSources).mockResolvedValue(
+    taskResult({
+      ...search,
+      documents: [
+        {
+          documentType: "notice",
+          kind: "official",
+          publisher: "Cebraspe",
+          reason: "The other job's notice",
+          title: "Edital nº 3 – Auditor",
+          url: otherNotice,
+        },
+        ...search.documents,
+      ],
+    }),
+  );
+
+  return otherNotice;
 }
 
 async function examGoal() {
@@ -1856,6 +1891,56 @@ describe(researchWorkflow, () => {
     await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject(kept);
 
     expect(findExamRoles).toHaveBeenCalledTimes(checks);
+    expect(extractExamBlueprint).not.toHaveBeenCalled();
+  });
+
+  it("reads an exam only from its job's notice when the search finds another job's first", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+    const otherNotice = await findAnotherJobsNotice();
+
+    vi.mocked(findNoticeDocuments).mockImplementationOnce(async ({ documents }) => {
+      const numberOf = (part: string) =>
+        documents.findIndex((document) => document.url?.includes(part)) + 1;
+
+      return taskResult({ notice: numberOf("132841120D"), others: [numberOf(otherNotice)] });
+    });
+
+    const result = await researchWorkflow({ goalId: goal.id });
+
+    const reads = [extractExamBlueprint, extractQuestionFormats].flatMap((read) =>
+      vi
+        .mocked(read)
+        .mock.calls.flatMap(([input]) => input.documents.map((document) => document.url)),
+    );
+
+    expect(vi.mocked(findNoticeDocuments).mock.lastCall?.[0].documents).toContainEqual(
+      expect.objectContaining({ url: otherNotice }),
+    );
+
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads).not.toContain(otherNotice);
+
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { id: (result.status === "ready" && result.examBlueprintId) || "" },
+        with: { source: true },
+      }),
+    );
+
+    expect(blueprint.source?.url).toContain("132841120D");
+  });
+
+  it("asks for the notice when it can't be told from another job's", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+    await findAnotherJobsNotice();
+    vi.mocked(findNoticeDocuments).mockRejectedValueOnce(new Error("The provider is down"));
+
+    await expect(researchWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      status: "needsUpload",
+    });
+
     expect(extractExamBlueprint).not.toHaveBeenCalled();
   });
 

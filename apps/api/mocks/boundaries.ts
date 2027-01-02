@@ -157,6 +157,10 @@ export const boundaries = {
       data: { asked: role ? [role] : [], roles: role ? [role] : [] },
     })),
   },
+  // Every document found is the exam's, unless a test says otherwise.
+  "@zoonk/ai/tasks/research/find-notice-documents": {
+    findNoticeDocuments: vi.fn(async () => ({ data: { notice: 1, others: [] } })),
+  },
   "@zoonk/ai/tasks/research/find-official-sources": { findOfficialSources: vi.fn() },
   "@zoonk/ai/tasks/research/find-part-numbers": { findPartNumbers: vi.fn() },
   "@zoonk/ai/tasks/research/find-product-pages": { findProductPages: vi.fn() },

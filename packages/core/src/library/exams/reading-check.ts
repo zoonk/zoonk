@@ -11,6 +11,7 @@ import {
 } from "./blueprint-contract";
 import { type ExtractionDocument } from "./blueprint-passages";
 import { isPassageInDocument } from "./passage-check";
+import { toTopicKey } from "./topic-key";
 
 const MIN_OVERLAP = 0.5;
 
@@ -39,14 +40,18 @@ function findSubject({ content, name }: { content: BlueprintContent; name: strin
 }
 
 /**
- * The reading already has it: one of its subjects, or a heading it grouped a subject's syllabus
- * under, such as a specialty's disciplines.
+ * The reading already has it: one of its subjects, a heading it grouped a subject's syllabus under,
+ * such as a specialty's disciplines, or a whole item of an option's own syllabus, as when each
+ * discipline of a specialty is one. A subject every candidate sits can share a topic's name with
+ * another ("Estatística" in "Matemática"), so its topics say nothing.
  */
 function isReadSubject({ name, structure }: { name: string; structure: ExamStructure }): boolean {
   return structure.subjects.some(
     (subject) =>
       isNamed({ name, subject }) ||
-      (subject.topicGroups ?? []).some((group) => isHeadingOf({ heading: group.name, name })),
+      (subject.topicGroups ?? []).some((group) => isHeadingOf({ heading: group.name, name })) ||
+      (Boolean(subject.choiceGroup) &&
+        subject.topics.some((topic) => toTopicKey(topic) === toTopicKey(name))),
   );
 }
 

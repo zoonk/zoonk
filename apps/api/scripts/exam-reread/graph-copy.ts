@@ -16,6 +16,7 @@ export async function copyGraphs({ courses, graphs, prerequisites, skills }: Pro
           ...course,
           familyId: null,
           landingPage: course.landingPage ?? undefined,
+          listedAsId: null,
           organizationId: null,
           productId: null,
           productReleaseId: null,

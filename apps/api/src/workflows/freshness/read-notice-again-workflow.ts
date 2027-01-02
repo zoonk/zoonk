@@ -1,7 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
-import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
+import { loadOwnNotice } from "./load-own-notice";
 import { refreshOlderExamPdfsStep } from "./steps/refresh-older-exam-pdfs-step";
 
 /** The only way a reading is redone: a prompt or code change never reads one again on its own. */
@@ -13,7 +13,8 @@ export async function readNoticeAgainWorkflow({
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const notice = await loadBlueprintNoticeStep(examBlueprintId);
+  const analytics = toResearchAnalytics({ goal: null, runId: workflowRunId });
+  const notice = await loadOwnNotice({ analytics, examBlueprintId });
 
   if (!notice) {
     return { status: "notFound" };
@@ -22,7 +23,7 @@ export async function readNoticeAgainWorkflow({
   await refreshOlderExamPdfsStep(notice.sourceIds);
 
   await readExamBlueprint({
-    analytics: toResearchAnalytics({ goal: null, runId: workflowRunId }),
+    analytics,
     background: true,
     force: true,
     identity: notice.identity,
