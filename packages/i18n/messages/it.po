@@ -1515,11 +1515,6 @@ msgctxt "TybCQ2"
 msgid "{count, plural, one {# question is blank} other {# questions are blank}}"
 msgstr "{count, plural, one {# domanda è in bianco} many {# domande sono in bianco} other {# domande sono in bianco}}"
 
-#. Tells the learner what to do when Google’s page can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)
-msgctxt "U3GViK"
-msgid "Turn off Guided Access to continue with Google."
-msgstr "Disattiva Accesso Guidato per continuare con Google."
-
 #. Your domain is being disconnected.
 msgctxt "UAZNya"
 msgid "Removing…"
@@ -3001,6 +2996,11 @@ msgstr "Non è stato possibile caricare il tuo esame"
 msgctxt "yRHaSf"
 msgid "get my first 10 customers"
 msgstr "trovare i miei primi 10 clienti"
+
+#. Under a button that logs in with Google or a passkey, or adds a passkey, when it can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)
+msgctxt "yfgX3j"
+msgid "Turn off Guided Access and try again."
+msgstr "Disattiva Accesso Guidato e riprova."
 
 msgctxt "yiQ_ER"
 msgid "Create an account to have a profile. Your plan and progress come with you."

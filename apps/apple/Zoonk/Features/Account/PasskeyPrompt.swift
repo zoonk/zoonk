@@ -112,6 +112,13 @@ final class PasskeyPrompt: PasskeyPrompting {
       case .matchedExcludedCredential:
         throw .alreadyAdded
       default:
+        // iOS doesn't open its sheet in Guided Access, and gives no words for it.
+        if UIAccessibility.isGuidedAccessEnabled,
+          (error as NSError).localizedFailureReason == nil
+        {
+          throw .guidedAccess
+        }
+
         // The page's own offer fails in silence, and a later failure would take its cause for its own.
         if !options.contains(.preferImmediatelyAvailableCredentials) {
           FailedRequests.shared.heard(
@@ -161,7 +168,6 @@ enum PasskeyRefusal {
 
     return [
       wasActive ? nil : "app not active",
-      UIAccessibility.isGuidedAccessEnabled ? "in Guided Access" : nil,
       (passcode as? LAError)?.code == .passcodeNotSet ? "no passcode" : nil,
     ].compactMap(\.self)
   }

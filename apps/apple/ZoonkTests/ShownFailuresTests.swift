@@ -119,8 +119,8 @@ final class ShownFailuresTests: XCTestCase {
         [
           NSUnderlyingErrorKey: NSError(
             domain: "AuthorizationError", code: 17, userInfo: [NSLocalizedDescriptionKey: unknown])
-        ], state: ["in Guided Access"]),
-      "no reason given, AuthorizationError 17, in Guided Access")
+        ], state: ["app not active"]),
+      "no reason given, AuthorizationError 17, app not active")
   }
 
   private func answer(
