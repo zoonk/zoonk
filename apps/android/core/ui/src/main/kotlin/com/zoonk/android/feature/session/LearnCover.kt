@@ -472,12 +472,14 @@ fun LessonPicture(
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
     if (picture == null) {
-        Icon(
-            painterResource(LearnKind.Lesson.icon),
-            null,
-            Modifier.size(minOf(size, 56.dp)),
-            tint = LearnKind.Lesson.color,
-        )
+        Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            Icon(
+                painterResource(LearnKind.Lesson.icon),
+                null,
+                Modifier.size((size * MARK).coerceIn(16.dp, 56.dp)),
+                tint = LearnKind.Lesson.color,
+            )
+        }
     } else {
         LessonIconImage(picture, size, ink = ink.takeIf { outline })
     }

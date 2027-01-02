@@ -75,6 +75,9 @@ function RowTitle({ children, ...state }: RowState & { children: React.ReactNode
 
 const PICTURE_SIZE = 32;
 
+/** Text set very large takes the picture's room. */
+const PICTURE_CLASS = "size-8 @max-[14rem]/stages:hidden";
+
 function StageContent({
   isHere,
   showSubject,
@@ -121,14 +124,18 @@ function StageContent({
         )}
       </ListRowBody>
 
-      {stage.picture && (
+      {stage.picture ? (
         <LessonPicture
-          // Text set very large takes the picture's room.
-          className="size-8 @max-[14rem]/stages:hidden"
+          className={PICTURE_CLASS}
           drawn={!isHere && (!isDone || stage.known === true)}
           picture={stage.picture}
           size={PICTURE_SIZE}
         />
+      ) : (
+        // A stage far ahead has no picture yet: what its row ends on still lines up with the others.
+        (isHere || isAskedAhead) && (
+          <span aria-hidden="true" className={cn("shrink-0", PICTURE_CLASS)} />
+        )
       )}
     </>
   );

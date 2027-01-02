@@ -346,6 +346,7 @@ private fun StageLine(
         }
     val known = closer == null && stage.known == true
     val range = closer == null && stage.lastNumber > stage.number
+    val hasMeta = closer == null && (current || (stage.askedOften == true && !done))
     val style =
         if (current) {
             MaterialTheme.typography.titleMedium.copy(
@@ -381,16 +382,16 @@ private fun StageLine(
                 }
             }
         },
-        meta =
-            if (closer == null && (current || (stage.askedOften == true && !done))) {
-                { StageMeta(stage, current) }
-            } else {
-                null
-            },
+        meta = if (hasMeta) ({ StageMeta(stage, current) }) else null,
         trailing =
             when {
                 closer == null && stage.picture != null -> {
                     { LessonPicture(stage.picture, 32.dp, outline = !current && (!done || known)) }
+                }
+
+                // Main's empty slot: the count or chip lines up with those beside a picture.
+                hasMeta -> {
+                    { Spacer(Modifier.size(32.dp)) }
                 }
 
                 closer != null && done -> {
