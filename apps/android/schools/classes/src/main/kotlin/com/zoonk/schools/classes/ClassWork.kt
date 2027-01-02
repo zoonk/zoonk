@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
@@ -54,7 +53,6 @@ import com.zoonk.schools.ui.showPastDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
-import com.zoonk.android.R as ZoonkR
 
 /** Of what doesn't wait for its teacher. */
 private const val MOST_OTHERS = 5
@@ -174,7 +172,6 @@ private fun ClassReport(
     val web = rememberOpenSchoolPage()
     TextButton(
         { web("classes/$classId/report" + subjectId?.let { "?subject=$it" }.orEmpty()) },
-        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_bar_chart) },
         trailingIcon = { InBrowserIcon() },
     ) { Text(stringResource(R.string.school_class_report)) }
 }
