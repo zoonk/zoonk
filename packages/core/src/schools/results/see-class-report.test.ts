@@ -285,6 +285,61 @@ describe("one term of a class", () => {
     await expect(report()).resolves.toMatchObject({ students: 2, took: 1 });
   });
 
+  it("keeps a closed year's last term as it ended, whatever its students answer the next year", async () => {
+    await answer(ANA, "RRRR", new Date("2026-11-18T15:00:00Z"));
+    const personId = school.personId(ANA);
+    const startsOn = new Date("2027-02-05");
+
+    await school.within(async (db) => {
+      const { endsOn, rules } = foundRow(await db.query.schoolYears.findFirst());
+      await db.update(tables.schoolYears).set({ state: "closed" });
+      await db.update(tables.enrollments).set({ endsOn });
+
+      const year = foundRow(
+        await db
+          .insert(tables.schoolYears)
+          .values({ endsOn: new Date("2027-12-15"), name: "2027", rules, startsOn, state: "open" })
+          .returning(),
+      );
+
+      const { id: classId } = foundRow(
+        await db
+          .insert(tables.schoolClasses)
+          .values({ gradeKeys: ["7"], name: "7A", yearId: year.id })
+          .returning(),
+      );
+
+      const { id: classSubjectId } = foundRow(
+        await db.insert(tables.classSubjects).values({ classId, subjectKey: "math" }).returning(),
+      );
+
+      const { id: enrollmentId } = foundRow(
+        await db
+          .insert(tables.enrollments)
+          .values({ classId, gradeKey: "7", personId, startsOn })
+          .returning(),
+      );
+
+      await addAnswers(db, {
+        answers: "WWWW",
+        classId,
+        classSubjectId,
+        enrollmentId,
+        personId,
+        skillId,
+        startsAt: new Date("2027-03-10T15:00:00Z"),
+      });
+    });
+
+    vi.setSystemTime(new Date("2027-03-20T15:00:00Z"));
+    await school.signIn();
+
+    await expect(report()).resolves.toMatchObject({
+      skills: [{ gettingThere: 0, knows: 1, needsHand: 0 }],
+      took: 1,
+    });
+  });
+
   it("names each student's skill by their own grade's code, and a mixed class's by both", async () => {
     const curriculum = randomUUID();
 

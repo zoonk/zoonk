@@ -7,6 +7,7 @@ import { type SchoolFacts } from "../access/school-facts";
 import { inClassNow, inClassOn, listClassmates } from "../attendance/expected-students";
 import { findFollowed } from "../classes/find-followed";
 import { readClassInYear } from "../day/read-class";
+import { toInstant } from "../day/school-time";
 import { type Followed, toFollowed } from "../library/skill-codes";
 import { findCurrentTerm, getTermSpan } from "../marks/term-days";
 import { type Localized } from "../places/place-schema";
@@ -54,6 +55,25 @@ function pickTerm({
     ) ??
     terms.at(-1)
   );
+}
+
+/** When the school's next year begins. Null while it has none. */
+async function findNextYear({
+  db,
+  endsOn,
+  timeZone,
+}: {
+  db: SchoolsDb;
+  endsOn: Date;
+  timeZone: string;
+}): Promise<Date | null> {
+  const next = await db.query.schoolYears.findFirst({
+    columns: { startsOn: true },
+    orderBy: { startsOn: "asc" },
+    where: { startsOn: { gt: endsOn } },
+  });
+
+  return next ? toInstant({ day: toIsoDay(next.startsOn), time: "00:00", timeZone }) : null;
 }
 
 /** The skills a class was asked about in a stretch of days, and the subject that asked. */
@@ -166,7 +186,8 @@ export async function readClassTerm({
     return null;
   }
 
-  // The days between two terms are of the one that just ended, as its marks are, and so is what comes after the last.
+  // The days between two terms are of the one that just ended, as its marks are, and so is what comes after the last, until
+  // another year begins.
   const next = terms[terms.indexOf(term) + 1];
   const termOf = (day: string) => findCurrentTerm({ terms: rules.terms, today: day });
 
@@ -189,7 +210,11 @@ export async function readClassTerm({
   });
 
   const { from } = getTermSpan({ term, timeZone });
-  const after = next ? getTermSpan({ term: next, timeZone }).from : null;
+
+  const after = next
+    ? getTermSpan({ term: next, timeZone }).from
+    : await findNextYear({ db, endsOn: year.endsOn, timeZone });
+
   const personIds = students.map(({ personId }) => personId);
 
   const skills = await listAskedSkills({

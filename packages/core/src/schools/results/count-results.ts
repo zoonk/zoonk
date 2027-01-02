@@ -53,8 +53,9 @@ const isOutForAll = ({ given, ...clock }: Pick<YearAsked, "now" | "timeZone"> & 
   });
 
 /**
- * What a year gave to do, but for a test somebody can still take. `OFFSET 0` has it read first, whatever the
- * planner guesses.
+ * What a year gave to do. A test many classes take, or one over several days, isn't in it until its last day is over. Any
+ * other counts as it's answered: this is a number of a whole grade, which says nothing of what anybody wrote. `OFFSET 0`
+ * has it read first, whatever the planner guesses.
  */
 const askedIn = ({ now, timeZone, yearId }: YearAsked) => sql`(
   SELECT given.id, given.class_id, subject.subject_key
