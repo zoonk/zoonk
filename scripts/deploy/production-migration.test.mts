@@ -6,7 +6,7 @@ import { stubVercelEnvironment } from "./stub-vercel-environment.mts";
 const RELEASING = "v2.4.1-sha";
 const RUNNING = "v2.4.0-sha";
 
-type Served = { createdAt: number; sha: string };
+type Served = { createdAt: number; sha?: string };
 
 beforeEach(() => {
   stubVercelEnvironment();
@@ -71,6 +71,20 @@ describe(prepareProductionMigration, () => {
     const boundaries = serve({
       "admin.zoonk.com": { createdAt: 3, sha: RUNNING },
       "api.zoonk.com": { createdAt: 2, sha: RUNNING },
+      "www.zoonk.com": { createdAt: 1, sha: RUNNING },
+    });
+
+    await prepareProductionMigration();
+
+    expect(boundaries).not.toHaveProperty("sites-project");
+    expect(boundaries).toHaveProperty("api-project");
+  });
+
+  it("asks nothing of a new app whose domain serves a page no release made", async () => {
+    const boundaries = serve({
+      "admin.zoonk.com": { createdAt: 3, sha: RUNNING },
+      "api.zoonk.com": { createdAt: 2, sha: RUNNING },
+      "sites.zoonk.app": { createdAt: 4 },
       "www.zoonk.com": { createdAt: 1, sha: RUNNING },
     });
 
