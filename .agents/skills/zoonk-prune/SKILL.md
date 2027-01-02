@@ -21,6 +21,7 @@ Over about 8,000 lines, split the files among readers by directory, so copies an
 - **Unused reach:** an option or parameter no caller passes, or all pass alike; a field, prop, column or return value nobody reads; an export nothing imports.
 - **Cases that can't happen:** a guard, fallback, retry or `catch` for a value the types, the schema or the caller already rule out; support for data or clients that never reached production.
 - **Indirection:** a wrapper that only forwards, a type that renames another, a file that holds one line for one caller.
+- **Slow checks:** when `pnpm ci:times` shows pull requests over [six minutes](../../guides/checks.md), what the jobs that end last spend it on.
 - **Comments** the [guide](../../guides/comments.md) doesn't keep.
 - **Tests that miss [the keep bar](../zoonk-testing/SKILL.md#the-keep-bar):** when it fails, what goes wrong for a learner? Delete one with no answer, whether or not another covers it. Delete a twin only when a surviving test fails for the same defect: rows that reach one branch can still guard different conditions, such as another learner's goal and a paused one. Judge the slowest files by what each case costs: a slow journey whose defect a fast test already fails for is the duplicate.
 
