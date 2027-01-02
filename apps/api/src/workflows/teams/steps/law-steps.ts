@@ -18,9 +18,9 @@ export async function planTestOfLawStep(course: Parameters<typeof planTestOfLaw>
   return planTestOfLaw(course);
 }
 
-export async function settleLawsAfterStep(courseId: string) {
+export async function settleLawsAfterStep(requestId: string) {
   "use step";
-  return collectCourseContentTags(() => settleLaws(courseId));
+  return collectCourseContentTags(() => settleLaws(requestId));
 }
 
 export async function listWhoWaitsForLawStep(course: Parameters<typeof listWhoWaitsForLaw>[0]) {

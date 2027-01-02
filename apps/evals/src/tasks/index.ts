@@ -49,6 +49,7 @@ import { findDataTableTask } from "./find-data-table/task";
 import { findDomainSharesTask } from "./find-domain-shares/task";
 import { findExamDateTask } from "./find-exam-date/task";
 import { findExamDaysTask } from "./find-exam-days/task";
+import { findExamPayTask } from "./find-exam-pay/task";
 import { findExamRolesTask } from "./find-exam-roles/task";
 import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findOnBrandSiteTask } from "./find-on-brand-site/task";
@@ -123,6 +124,7 @@ import { nameDataTask } from "./name-data/task";
 import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
+import { pickLawArticlesTask } from "./pick-law-articles/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placeDocumentPointsTask } from "./place-document-points/task";
 import { placementItemsTask } from "./placement-items/task";
@@ -244,6 +246,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       findTopicFrequencyTask,
       findBoardTopicFrequencyTask,
       findChoiceOptionsTask,
+      findExamPayTask,
       findExamRolesTask,
       extractExamBlueprintTask,
       extractQuestionFormatsTask,
@@ -283,6 +286,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonWriterTask,
       nameDataTask,
       lessonLawsTask,
+      pickLawArticlesTask,
       lessonMarksTask,
       lessonQualityCheckTask,
       lessonFixTask,

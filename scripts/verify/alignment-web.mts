@@ -68,7 +68,7 @@ export function readDiscovery(declaredGroups: string): DiscoveryLead[] {
 
   /**
    * An empty slot as wide as a glyph, a keycap or a drawn element of its own kind in line with it
-   * elsewhere is a kept column (`ListRowChevronSpace`, a row past the ninth key), not empty room.
+   * elsewhere is a kept column (`ListRowEndSpace`, a row past the ninth key), not empty room.
    */
   function keptColumn(slot: Element, box: DOMRect) {
     if (box.width > SLOT_MAX) {

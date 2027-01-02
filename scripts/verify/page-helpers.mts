@@ -22,6 +22,8 @@ declare global {
     rings: (element: Element) => number[];
     /** To a tenth of a pixel. */
     round: (value: number) => number;
+    /** Where the pinned bar that holds `over` covers `element`, when the page scrolls it out from under. */
+    passingBar: (element: Element, over: Element) => DOMRect | null;
     shownInLayout: (element: HTMLElement) => boolean;
     shown: (element: Element) => boolean;
     union: (rects: InkBox[]) => InkBox | null;
@@ -50,6 +52,46 @@ export function installPageHelpers() {
       getComputedStyle(element).clipPath !== "inset(50%)" &&
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     );
+  }
+
+  function passingBar(element: Element, over: Element) {
+    function isPinned(box: Element) {
+      const style = getComputedStyle(box);
+      const sticks = style.top !== "auto" || style.bottom !== "auto";
+
+      return style.position === "fixed" || (style.position === "sticky" && sticks);
+    }
+
+    function closest(from: Element, matches: (box: Element) => boolean): Element | null {
+      return matches(from) ? from : from.parentElement && closest(from.parentElement, matches);
+    }
+
+    /** What's in a pinned box, or one that scrolls by itself, stays put as the page scrolls. */
+    function holdsStill(box: Element) {
+      const scrolls =
+        box !== document.body &&
+        box !== document.documentElement &&
+        box.scrollHeight > box.clientHeight &&
+        ["auto", "scroll"].includes(getComputedStyle(box).overflowY);
+
+      return scrolls || isPinned(box);
+    }
+
+    const edge = closest(over, isPinned)?.getBoundingClientRect();
+    const { bottom, top } = element.getBoundingClientRect();
+
+    if (!edge || bottom <= edge.top || top >= edge.bottom || closest(element, holdsStill)) {
+      return null;
+    }
+
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+
+    const clears =
+      edge.top + edge.bottom < innerHeight
+        ? edge.bottom - top <= scrollY
+        : bottom - edge.top <= left;
+
+    return clears ? edge : null;
   }
 
   function label(element: Element, visibleOnly = false) {
@@ -326,6 +368,7 @@ export function installPageHelpers() {
     label,
     pageBox,
     paints,
+    passingBar,
     pixels,
     place,
     rgba,

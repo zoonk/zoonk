@@ -37,8 +37,10 @@ export type SolutionContent = {
   ideas: readonly SolutionIdea[];
   /** Zu's mood on the closing field. */
   mood: BuddyExpression;
-  /** The paper field after the first screen: the problem in two sentences (`Say`), or the page's own. */
-  problem: ReactNode;
+  /** What it costs beside what it stands in for (`CostSection`, `PaySection`), on the side the last idea leaves free. */
+  cost: (side: { flip: boolean }) => ReactNode;
+  /** The paper field after the first screen, for a page whose first idea doesn't open on the problem. */
+  problem?: ReactNode;
   questions: readonly MarketingQuestion[];
   /** The search result's and the browser tab's title, whole. */
   title: string;
@@ -116,6 +118,7 @@ export async function SolutionPage({
         />
       ))}
 
+      {content.cost({ flip: content.ideas.length % 2 === 1 })}
       <MarketingQuestions questions={content.questions} />
       <RelatedPosters
         slugs={content.also}

@@ -23,13 +23,14 @@ const markdownAsText = {
 /** Tests of code that never reaches the database run without one, so they start in a second. */
 const UNIT_TESTS = "src/**/*.unit.test.ts";
 
+function listDatabaseTests(pattern: RegExp): string[] {
+  return globSync("src/**/*.test.ts", { cwd: import.meta.dirname, exclude: [UNIT_TESTS] }).filter(
+    (file) => pattern.test(readFileSync(resolve(import.meta.dirname, file), "utf8")),
+  );
+}
+
 /** File-local module mocks persist in shared workers, so those files require isolation. */
-const OWN_MOCKS = globSync("src/**/*.test.ts", {
-  cwd: import.meta.dirname,
-  exclude: [UNIT_TESTS],
-}).filter((file) =>
-  /\bvi\.(?:mock|doMock|unmock)\(/u.test(readFileSync(resolve(import.meta.dirname, file), "utf8")),
-);
+const OWN_MOCKS = listDatabaseTests(/\bvi\.(?:mock|doMock|unmock)\(/u);
 
 /** These files change live-call admission and the shared free day, which every learner's call reads. */
 const LIVE_CALL_POLICY_TEST = "src/language/conversations/live-calls.test.ts";
@@ -38,14 +39,15 @@ const MISSION_COMPLETION_TEST = "src/mistakes/mission-completion-paths.test.ts";
  * Table-wide locks and triggers on shared tables must run after parallel files and apart from one
  * another: they block or change every other file's writes to that table.
  */
-const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
-  cwd: import.meta.dirname,
-  exclude: [UNIT_TESTS, MISSION_COMPLETION_TEST],
-}).filter((file) =>
-  /\b(?:LOCK TABLE|(?:CREATE|DROP) TRIGGER)\b/u.test(
-    readFileSync(resolve(import.meta.dirname, file), "utf8"),
-  ),
+const TABLE_LOCK_TESTS = listDatabaseTests(/\b(?:LOCK TABLE|(?:CREATE|DROP) TRIGGER)\b/u).filter(
+  (file) => file !== MISSION_COMPLETION_TEST,
 );
+
+/**
+ * Every law's course is Zoonk's own, and settling one settles them all by the clock of whoever asks. A file whose
+ * clock is days away would end what these are still writing, and these write what other files expect unwritten.
+ */
+const LAW_WRITING_TESTS = listDatabaseTests(/_test-utils\/law-jobs"/u);
 
 /** These hold a lock other files take too, and count who waits for it. */
 const SHARED_LOCK_TESTS = [
@@ -62,6 +64,7 @@ const SERIAL_DATABASE_TESTS = [
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
   ...SHARED_LOCK_TESTS,
+  ...LAW_WRITING_TESTS,
 ];
 
 /** Reads the Library as the seed wrote it, before other files' courses and goals join its shelves. */

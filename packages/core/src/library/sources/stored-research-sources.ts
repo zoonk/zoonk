@@ -66,6 +66,8 @@ const LEAD_CHARACTERS = 20_000;
 
 /** `length` is null for a document that stored no text, such as a PDF models read as a file. */
 export type ResearchSourceCandidate = LibraryIdentityCandidate & {
+  /** Whether its opening pages are written in articles, as most laws are. */
+  hasArticles: boolean;
   length: number | null;
   readVersion: number;
   replacedById: string | null;
@@ -119,6 +121,7 @@ export async function loadResearchSourceCandidates(
     WHERE s.id = ANY(${sql.param([...ids])}::uuid[])`);
 
   return orderByIds(ids, rows).map((row) => ({
+    hasArticles: splitLawArticles(row.lead ?? "").length > 0,
     id: row.id,
     item: {
       opening: toOpening(row.lead),

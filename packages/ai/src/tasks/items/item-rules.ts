@@ -41,8 +41,10 @@ export type ItemRulesScope = {
   /** By default when their formats can. A set's questions share the set's stimulus instead. */
   pictures?: boolean;
   severalPicks?: boolean;
-  /** Passages of a guideline's current edition are given as `SOURCES`. */
+  /** Excerpts of laws and guidelines are given as `SOURCES`. */
   sources?: boolean;
+  /** Laws whose text couldn't be read are named in `UNREAD_LAWS`. */
+  unreadLaws?: boolean;
   usedSituations?: boolean;
 };
 
@@ -132,6 +134,7 @@ function buildItemRules({
   pictures,
   severalPicks = false,
   sources = false,
+  unreadLaws = false,
   usedSituations = false,
 }: Omit<ItemRulesScope, "language">): string {
   const rules = itemRulesTemplate
@@ -163,6 +166,7 @@ function buildItemRules({
       requests: !drawing,
       severalPicks,
       sources,
+      unreadLaws,
       usedSituations,
     },
   });

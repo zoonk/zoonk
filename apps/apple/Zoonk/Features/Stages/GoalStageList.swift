@@ -323,6 +323,9 @@ private struct GoalStageListRow<Notes: View>: View {
           LessonArt(url: picture.url, inColor: here || (mark.done && !mark.known), side: 32)
             .layoutPart(
               .end, words: false)
+        } else if !stacked, here || askedAhead {
+          // Main's empty slot: the count or chip lines up with those beside a picture.
+          Color.clear.frame(width: 32, height: 32)
         }
       }
     }

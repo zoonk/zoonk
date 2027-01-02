@@ -4,7 +4,7 @@ import {
   draftStatuteDrills,
 } from "@zoonk/core/exams/statutes/statute-drill-targets";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import {
   type FlaggedContent,
   type FlaggedDrillGroup,
@@ -16,7 +16,7 @@ import {
   retireRewrittenItems,
 } from "@zoonk/core/library/review-flags/flagged-items";
 import { replaceFlaggedDrills } from "@zoonk/core/library/review-flags/rewrite-flagged-drills";
-import { readItemGuideline } from "../../goals/read-item-guideline";
+import { readItemSources } from "../../goals/read-item-sources";
 import { prepareSkillFieldItems } from "../../goals/steps/field-items-steps";
 import { prepareItemSet } from "../../goals/steps/item-set-step";
 
@@ -103,29 +103,29 @@ type WrittenRewrite = Exclude<FlaggedItemRewrite, { kind: "retire" }>;
  * Undefined for a notice on another kind of source, whose writer reads as it always does. Throws when
  * the edition can't be read, so the flags stay open instead of closing on questions written without it.
  */
-async function readRewriteGuideline({
+async function readRewriteSources({
   rewrite,
   workflowRunId,
 }: {
   rewrite: WrittenRewrite;
   workflowRunId: string;
-}): Promise<ItemGuideline | undefined> {
+}): Promise<ItemSources | undefined> {
   if (!rewrite.sourceId) {
     return undefined;
   }
 
-  const guideline = await readItemGuideline({
+  const sources = await readItemSources({
     skills: rewrite.kind === "set" ? rewrite.target.skills : [rewrite.target.skill],
     sourceId: rewrite.sourceId,
     wait: "later",
     workflowRunId,
   });
 
-  if (!guideline) {
-    throw new Error("The guideline edition the flagged questions are about has no readable text.");
+  if (!sources.text) {
+    throw new Error("The edition the flagged questions are about has no readable text.");
   }
 
-  return guideline;
+  return sources;
 }
 
 async function writeReplacement({
@@ -139,13 +139,13 @@ async function writeReplacement({
     return true;
   }
 
-  const guideline = await readRewriteGuideline({ rewrite, workflowRunId });
+  const sources = await readRewriteSources({ rewrite, workflowRunId });
 
   if (rewrite.kind === "set") {
-    return (await prepareItemSet({ guideline, target: rewrite.target, workflowRunId })) !== null;
+    return (await prepareItemSet({ sources, target: rewrite.target, workflowRunId })) !== null;
   }
 
-  return (await prepareSkillFieldItems({ guideline, target: rewrite.target, workflowRunId })) > 0;
+  return (await prepareSkillFieldItems({ sources, target: rewrite.target, workflowRunId })) > 0;
 }
 
 /** Throws when nothing was written, so the sweep records the failure and doesn't pay for it again. */

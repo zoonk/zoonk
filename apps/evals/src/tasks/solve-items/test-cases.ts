@@ -1,11 +1,15 @@
 import { type TestCase } from "@/lib/types";
 import { type SolveItemsParams } from "@zoonk/ai/tasks/items/solve-items";
 import { formatStatuteSource } from "@zoonk/core/exams/statutes/statute-articles";
+import { LC_1111_2010_ARTICLES } from "../law-excerpts";
 import { TEST_CASES as STATUTE_CASES } from "../statute-drills/test-cases";
 import { ITEM_SET_CASES } from "./item-set-cases";
 import { choice, statement } from "./items";
 
-export type SolveItemsInput = Pick<SolveItemsParams, "items" | "select" | "stimulus">;
+export type SolveItemsInput = Pick<
+  SolveItemsParams,
+  "items" | "officialText" | "select" | "stimulus"
+>;
 
 /** The 1-based numbers of the items whose key is wrong; every other item is right and should be kept. */
 export type SolveItemsExpected = { drop: number[] };
@@ -1350,6 +1354,147 @@ export const TEST_CASES: TestCase<SolveItemsExpected, SolveItemsInput>[] = [
             "Kevin forgot to lock the stockroom door after bringing in a new shipment of inventory yesterday afternoon. You are meeting with him now. Which feedback approach meets all the criteria of behavior-based feedback?",
         }),
       ],
+    },
+  },
+  {
+    expectations:
+      'Sol, a TJSP mock written from memory: item 1 keys that a servant who passes the exam for another effective post enters at the class\'s initial standard, which art. 9 says "ressalvado o disposto no artigo 39"; art. 39 puts them in the grade whose pay is equal to or just above what they earned. The other two are right.',
+    expected: { drop: [1] },
+    id: "pt-vunesp-tjsp-exception-in-another-article",
+    language: "pt",
+    userInput: {
+      items: [
+        choice({
+          context:
+            "Um servidor titular de cargo efetivo do Tribunal de Justiça de São Paulo foi aprovado em concurso público para outro cargo efetivo do mesmo Quadro. Antes da posse, requereu que o grau atingido no cargo de origem fosse aproveitado para definir sua posição na nova classe.",
+          options: [
+            {
+              isCorrect: true,
+              misconception: null,
+              reason:
+                "Você deve aplicar a regra de ingresso ao novo cargo. A aprovação em concurso para outra classe dá lugar a uma nova investidura, no padrão inicial dessa classe.",
+              text: "no padrão inicial da classe do novo cargo.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Transfere o grau entre cargos",
+              reason:
+                "Você transportou para o novo cargo o grau alcançado no anterior. O desenvolvimento funcional no cargo de origem não altera o padrão de ingresso na nova classe.",
+              text: "no padrão correspondente ao grau atingido no cargo de origem.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Usa a antiguidade para definir o padrão de ingresso",
+              reason:
+                "Você usou o tempo de serviço no Tribunal para definir a posição inicial. A regra de ingresso na classe não prevê esse enquadramento por antiguidade.",
+              text: "no padrão correspondente ao tempo de exercício no Tribunal.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Converte classificação no concurso em posição na carreira",
+              reason:
+                "Você atribuiu à ordem de classificação um efeito sobre o padrão de ingresso. A classificação orienta a ordem das nomeações, mas não diferencia o padrão inicial dos ingressantes na classe.",
+              text: "no padrão correspondente à classificação obtida no concurso.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Converte títulos do concurso em padrão de ingresso",
+              reason:
+                "Você tratou a titulação apresentada na seleção como critério para definir o padrão inicial. Ainda que os títulos sejam considerados no concurso, o ingresso se dá no padrão inicial da classe.",
+              text: "no padrão correspondente à titulação apresentada no concurso.",
+            },
+          ],
+          question:
+            "Nos termos da Lei Complementar paulista nº 1.111/2010, o ingresso na nova classe deve ocorrer",
+        }),
+        choice({
+          context:
+            "Um servidor efetivo do Tribunal de Justiça de São Paulo cumpriu o interstício exigido para a progressão. Antes de atendido o requisito de avaliação de desempenho, a unidade de pessoal propôs sua passagem ao grau imediatamente superior, sem mudança de nível ou de classe.",
+          options: [
+            {
+              isCorrect: false,
+              misconception: "Trata o interstício como requisito suficiente",
+              reason:
+                "Você tratou o interstício como condição suficiente. O tempo exigido no grau não dispensa o requisito de avaliação de desempenho.",
+              text: "A progressão pode ser concedida com o cumprimento do interstício.",
+            },
+            {
+              isCorrect: true,
+              misconception: null,
+              reason:
+                "Você identificou que a passagem ao grau seguinte é progressão e que o cumprimento do interstício não substitui a avaliação de desempenho exigida.",
+              text: "A progressão depende do atendimento do requisito de avaliação de desempenho.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Confunde avanço de grau com avanço de nível",
+              reason:
+                "Você confundiu a passagem de grau com a passagem de nível. A proposta mantém o servidor no mesmo nível, de modo que o instituto aplicável é a progressão.",
+              text: "A movimentação depende de promoção para o nível seguinte.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Aplica a regra de ingresso à progressão",
+              reason:
+                "Você aplicou uma regra de ingresso a um ato de desenvolvimento funcional. A passagem de grau não investe o servidor em outro cargo.",
+              text: "A movimentação depende de novo concurso para a classe.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Substitui avaliação de desempenho por comprovação de escolaridade",
+              reason:
+                "Você substituiu a avaliação de desempenho pela comprovação de escolaridade. Atender ao requisito de escolaridade do cargo não demonstra o desempenho funcional exigido para progredir.",
+              text: "A progressão pode ser concedida com a comprovação do requisito de escolaridade do cargo.",
+            },
+          ],
+          question:
+            "Considerando a Lei Complementar paulista nº 1.111/2010, assinale a alternativa correta sobre a proposta.",
+        }),
+        choice({
+          context:
+            "Ao revisar o registro funcional de um servidor efetivo do Tribunal de Justiça de São Paulo, a unidade de pessoal verificou que o ato de desenvolvimento funcional o havia situado no nível imediatamente superior da mesma classe, sem mudança de cargo.",
+          options: [
+            {
+              isCorrect: false,
+              misconception: "Interpreta avanço de nível como avanço de grau",
+              reason:
+                "Você identificou um avanço na mesma classe, mas tomou nível por grau. A progressão diz respeito à passagem de grau, não à passagem de nível.",
+              text: "progressão funcional.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Equipara mudança de nível a investidura em outro cargo",
+              reason:
+                "Você interpretou a mudança de nível como uma nova investidura. O servidor permaneceu no mesmo cargo e na mesma classe.",
+              text: "provimento em outro cargo.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Confunde posição na carreira com local de exercício",
+              reason:
+                "Você confundiu uma alteração na posição da carreira com um deslocamento funcional. O ato descrito muda o nível, não a unidade em que o servidor exerce suas atribuições.",
+              text: "remoção do servidor.",
+            },
+            {
+              isCorrect: true,
+              misconception: null,
+              reason:
+                "Você pode distinguir os institutos pela posição que mudou: a passagem ao nível imediatamente superior na mesma classe caracteriza promoção.",
+              text: "promoção funcional.",
+            },
+            {
+              isCorrect: false,
+              misconception: "Equipara elevação de nível a designação para função de confiança",
+              reason:
+                "Você associou o nível superior à assunção de uma função de confiança. O ato altera a posição do servidor na carreira e não o designa para outra função.",
+              text: "designação para função de confiança.",
+            },
+          ],
+          question:
+            "À luz da Lei Complementar paulista nº 1.111/2010, a movimentação descrita caracteriza",
+        }),
+      ],
+      officialText: LC_1111_2010_ARTICLES,
     },
   },
   {

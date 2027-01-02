@@ -16,6 +16,7 @@ import {
   setLesson,
 } from "../_test-utils/law-jobs";
 import {
+  BRAZIL,
   BRITAIN,
   EVERYBODY,
   companyWith,
@@ -34,6 +35,8 @@ import { sayAway } from "../people/say-away";
 import { keepOurTrainings } from "../required/keep-our-trainings";
 import { readRequired } from "../required/read-required";
 import { listRenewalLots, renew } from "../today/company-day";
+import { readBrief } from "../trainings/brief";
+import { writeWhatFailed } from "../trainings/write-again";
 import { settleWritten } from "./settle-laws";
 
 const GERMANY = { country: "DE", languages: ["de"], region: "BE" };
@@ -158,6 +161,42 @@ describe("asking for a law's course", () => {
 
     await expect(listWorks(english)).resolves.toHaveLength(EVERYBODY);
     await expect(countTold(german.world)).resolves.toBe(EVERYBODY);
+  });
+
+  it("has the company's language written when our daily round hadn't added that one yet", async () => {
+    const CARD = "eu-cyber-directors";
+    await keepOurTrainings({ cards: [{ ...foundRow(findRequirement(CARD)), languages: [] }] });
+    const company = await companyWith(CARD, GERMANY);
+    await giveIt(company);
+    await runLaw(foundRow((await listLawJobs(CARD))[0]));
+
+    const { courses } = await readOurs(CARD);
+    const ready = courses.filter(({ isReady }) => isReady).map(({ language }) => language);
+
+    expect(ready).toStrictEqual(["de"]);
+    await expect(listWorks(company)).resolves.toHaveLength(EVERYBODY);
+  });
+
+  it("outlives the end of the run that failed before it, delivered twice", async () => {
+    const CARD = "br-harassment";
+    await outlineLaw(CARD);
+    const company = await companyWith(CARD, BRAZIL);
+    await giveIt(company);
+
+    const { brief, courses } = await readOurs(CARD);
+    const failedAsk = foundRow(readBrief(brief).going[0]).by;
+    const fails = [foundRow(courses[0]?.lessons[0]).title];
+    await runLaw(foundRow((await listLawJobs(CARD))[0]), { fails });
+
+    await get(company.world, {
+      capability: writeWhatFailed,
+      sent: { trainingId: company.trainingId },
+    });
+
+    await settleWritten(failedAsk);
+    await runLaw(foundRow((await listLawJobs(CARD)).at(-1)));
+
+    await expect(listWorks(company)).resolves.toHaveLength(EVERYBODY);
   });
 });
 

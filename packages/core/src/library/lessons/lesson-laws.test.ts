@@ -78,7 +78,7 @@ const PROMPT = {
 };
 
 describe(linkLessonSources, () => {
-  it("gives the lesson a hinted article whole, its caput and every paragraph", async () => {
+  it("gives the lesson a picked article whole, its caput and every paragraph", async () => {
     const [lesson, law] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
       sourceFixture({
@@ -95,7 +95,9 @@ describe(linkLessonSources, () => {
     await linkLessonSources({
       lessonId: lesson.id,
       prompt: PROMPT,
-      sources: [{ articles: ["4"], searchTerms: ["conflito de interesses"], sourceId: law.id }],
+      sources: [
+        { articles: ["Art. 4º"], searchTerms: ["conflito de interesses"], sourceId: law.id },
+      ],
     });
 
     const link = foundRow(
@@ -121,7 +123,7 @@ describe(linkLessonSources, () => {
     ).toBeLessThanOrEqual(12_000);
   });
 
-  it("finds the article the lesson is about by its terms when no article is hinted", async () => {
+  it("finds the article the lesson is about by its terms when no article is picked", async () => {
     const [lesson, law] = await Promise.all([
       libraryLessonFixture({ language: "pt" }),
       sourceFixture({
@@ -311,7 +313,7 @@ describe(linkLessonSources, () => {
       linkLessonSources({
         lessonId: lesson.id,
         prompt: PROMPT,
-        sources: [{ articles: ["4"], searchTerms: [], sourceId: law.id }],
+        sources: [{ articles: ["Art. 4º"], searchTerms: [], sourceId: law.id }],
       }),
     ).rejects.toThrow("database unavailable");
 

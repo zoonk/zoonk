@@ -43,6 +43,8 @@ type GoalExamples = {
 
 export type ExampleSet = {
   career: CareerExample;
+  /** What people there are billed in, so a page's first price is most of its readers' own. */
+  currency: string;
   exam: ExamExample;
   /** The exams people there study for, ending with a school test, as examples of "any exam": "concurso, Enem, OAB, vestibular ou prova da escola". */
   exams: string;

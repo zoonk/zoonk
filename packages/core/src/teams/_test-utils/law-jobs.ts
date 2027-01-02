@@ -22,6 +22,11 @@ type LawJob = Extract<TeamsJob, { job: "writeLaw" }>;
 /** Our course on a law with its outline alone, as every one of them starts. */
 export async function outlineLaw(cardId: string): Promise<void> {
   await keepOurTrainings({ cards: [foundRow(findRequirement(cardId))] });
+  const { courses } = await readOurs(cardId);
+
+  if (courses.some(({ isReady }) => isReady)) {
+    throw new Error(`Another test wrote ${cardId}. Pick a law whose course no other test writes.`);
+  }
 }
 
 export async function readOurs(cardId: string) {
@@ -122,7 +127,7 @@ export async function runLaw(
 
   await write(true);
   await write(false);
-  await settleWritten(next.courseId);
+  await settleWritten(next.requestId);
 
   const training = await systemDb(db, job.organizationId).query.teamsTrainings.findFirst({
     where: { id: job.trainingId },

@@ -7,7 +7,6 @@ import {
   type LessonLaw,
   generateLessonLaws,
   stripYears,
-  toArticleNumber,
 } from "./lesson-laws";
 import type * as Ai from "ai";
 
@@ -29,9 +28,8 @@ const LESSON = {
   skills: ["Distinguir habeas corpus de mandado de segurança"],
 };
 
-function law(name: string, articles: string[]): LessonLaw {
+function law(name: string): LessonLaw {
   return {
-    articles,
     country: "BR",
     language: "pt",
     name,
@@ -40,19 +38,6 @@ function law(name: string, articles: string[]): LessonLaw {
     searchTerms: [],
   };
 }
-
-describe(toArticleNumber, () => {
-  it.each([
-    ["4", "4"],
-    ["Art. 5º, LXVIII", "5"],
-    ["Artigo 1.º", "1"],
-    ["s. 13", "13"],
-    ["§ 107.51", "107.51"],
-    ["5-A", "5-A"],
-  ])("reads %j as article %j", (hint, number) => {
-    expect(toArticleNumber(hint)).toBe(number);
-  });
-});
 
 function guideline(name: string, passageTerms: string[]): LessonGuideline {
   return {
@@ -111,26 +96,26 @@ describe(generateLessonLaws, () => {
     ]);
   });
 
-  it("merges a law named twice and keeps the 3 most central", async () => {
+  it("keeps a law named twice once, and the 3 most central", async () => {
     vi.mocked(generateText).mockResolvedValue(
       createGenerateTextResult({
         guidelines: [],
         laws: [
-          law("Constituição Federal de 1988", ["Art. 5º, LXVIII", "5º, LXIX"]),
-          law("Lei nº 12.016/2009", ["1"]),
-          law("constituição federal de 1988", ["102"]),
-          law("Lei nº 9.507/1997", ["7"]),
-          law("Lei nº 13.300/2016", ["2"]),
+          law("Constituição Federal de 1988"),
+          law("Lei nº 12.016/2009"),
+          law("constituição federal de 1988"),
+          law("Lei nº 9.507/1997"),
+          law("Lei nº 13.300/2016"),
         ],
       }),
     );
 
     const { data } = await generateLessonLaws(LESSON);
 
-    expect(data.laws.map(({ articles, name }) => ({ articles, name }))).toStrictEqual([
-      { articles: ["5", "102"], name: "Constituição Federal de 1988" },
-      { articles: ["1"], name: "Lei nº 12.016/2009" },
-      { articles: ["7"], name: "Lei nº 9.507/1997" },
+    expect(data.laws.map(({ name }) => name)).toStrictEqual([
+      "Constituição Federal de 1988",
+      "Lei nº 12.016/2009",
+      "Lei nº 9.507/1997",
     ]);
   });
 

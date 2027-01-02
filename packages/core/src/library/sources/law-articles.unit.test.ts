@@ -90,6 +90,14 @@ describe(splitLawArticles, () => {
     ]);
   });
 
+  it("reads the articles of a law laid out in one table cell", () => {
+    const articles = splitLawArticles(
+      "| <div>CAPÍTULO I<br>Artigo 8º - O ingresso dar-se-á por concurso.<br>Artigo 9º - O servidor será enquadrado no padrão inicial.</div> |",
+    );
+
+    expect(articles.map((article) => article.number)).toStrictEqual(["8", "9"]);
+  });
+
   it("starts a new part where numbering starts again, as in an appended amendment", () => {
     const constitution = [
       "Art. 1º A República Federativa do Brasil tem como fundamentos a soberania.",

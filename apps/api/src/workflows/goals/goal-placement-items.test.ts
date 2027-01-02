@@ -770,7 +770,12 @@ describe(placementItemsWorkflow, () => {
     });
 
     await expect(
-      writePlacementBatchStep({ ...context, quickFormat, skills: batches[0] ?? [] }),
+      writePlacementBatchStep({
+        ...context,
+        quickFormat,
+        skills: batches[0] ?? [],
+        sources: { source: null, text: null, unreadLaws: [] },
+      }),
     ).rejects.toBe(unavailable);
   });
 

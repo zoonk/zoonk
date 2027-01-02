@@ -1,0 +1,215 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld more" : {
+      "comment" : "Ends a short list of an exam's heaviest subjects: how many others it has.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "%lld more"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A few days later" : {
+      "comment" : "On a drawing of a question that comes back: when it returns. No exact number of days."
+    },
+    "about %@" : {
+      "comment" : "How long is left of a short wait, such as about 2 min."
+    },
+    "Buy something in a shop" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "days" : {
+      "comment" : "The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time."
+    },
+    "Done" : {
+      "comment" : "[button] Leaves the story of how a plan works after its last moment"
+    },
+    "How it works" : {
+      "comment" : "Opens a few drawings that tell how the learner's study plan works."
+    },
+    "Meet someone" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "Next" : {
+      "comment" : "[navigation-action] Goes to the next moment of how a plan works"
+    },
+    "Order a drink at a café" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "Skip" : {
+      "comment" : "Leaves the story of how a plan works"
+    },
+    "apple" : {
+      "comment" : "One of a language course's first words."
+    },
+    "boy" : {
+      "comment" : "One of a language course's first words."
+    },
+    "bread" : {
+      "comment" : "One of a language course's first words."
+    },
+    "cat" : {
+      "comment" : "One of a language course's first words."
+    },
+    "girl" : {
+      "comment" : "One of a language course's first words."
+    },
+    "milk" : {
+      "comment" : "One of a language course's first words."
+    },
+    "Ask for directions" : {
+      "comment" : "A language course's chapter, named after what you do in it."
+    },
+    "AI chat" : {
+      "comment" : "Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most."
+    },
+    "Answer in your own words" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Ask for a coffee" : {
+      "comment" : "An exercise of a language lesson, answered from memory: what to say."
+    },
+    "Ask for help in any lesson" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Can I have a coffee?" : {
+      "comment" : "The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language."
+    },
+    "Each word comes back after 1 day, then 3, then 7, so you don’t forget it." : {
+      "comment" : "Under “Remember the words you learn”, on a screen that tells what a study plan comes with."
+    },
+    "Earn a certificate" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Essays" : {
+      "comment" : "Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can."
+    },
+    "Get a mind map of each chapter" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Have a conversation with a character, then see what to fix and how to say it better." : {
+      "comment" : "Under “Practice speaking out loud”, on a screen that tells what a study plan comes with."
+    },
+    "I’d like a coffee, please." : {
+      "comment" : "One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language."
+    },
+    "Know a chapter already? Take a short test, and those lessons leave your plan." : {
+      "comment" : "Under “Don’t study what you already know”, on a screen that tells what a study plan comes with."
+    },
+    "Know what to study next" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Languages" : {
+      "comment" : "[language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can."
+    },
+    "Learn by doing" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Learn more about it" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Learn what you’ll really say" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Lessons have no due dates. Come back after a week and go on from the same place." : {
+      "comment" : "Under “Take a break anytime”, on a screen that tells what a study plan comes with."
+    },
+    "After this lesson, you can go on with a full course on the subject." : {
+      "comment" : "Under “Learn more about it”, on a screen that tells what a study plan comes with."
+    },
+    "One subscription instead of many" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Planner" : {
+      "comment" : "Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can."
+    },
+    "Practice speaking out loud" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Practice what you get wrong" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Questions you miss come back on another day, until you get them right." : {
+      "comment" : "Under “Practice what you get wrong”, on a screen that tells what a study plan comes with."
+    },
+    "Quizzes" : {
+      "comment" : "Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can."
+    },
+    "Remember the words you learn" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Review" : {
+      "comment" : "[noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can."
+    },
+    "Start with what counts most" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Take a break anytime" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Take mock exams like the real one" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Test yourself in a duel" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "With videos, you only watch. In our lessons, you answer questions and practice as you go." : {
+      "comment" : "Under “Learn by doing”, on a screen that tells what a study plan comes with."
+    },
+    "We read your exam’s official documents and put the subjects worth the most first." : {
+      "comment" : "Under “Start with what counts most”, on a screen that tells what a study plan comes with."
+    },
+    "When you finish a chapter, its main ideas are in one picture, ready to review." : {
+      "comment" : "Under “Get a mind map of each chapter”, on a screen that tells what a study plan comes with."
+    },
+    "Why isn’t it this one?" : {
+      "comment" : "What a learner asks a tutor about the question they just got wrong, as short as it can be."
+    },
+    "You don’t have to search for videos and websites. Your lessons are already in order." : {
+      "comment" : "Under “Know what to study next”, on a screen that tells what a study plan comes with."
+    },
+    "Your buddy knows what you’re studying and can explain it another way or give you an example." : {
+      "comment" : "Under “Ask for help in any lesson”, on a screen that tells what a study plan comes with."
+    },
+    "Your first lessons teach you to meet someone, order a drink and ask for directions." : {
+      "comment" : "Under “Learn what you’ll really say”, on a screen that tells what a study plan comes with."
+    },
+    "You passed the test" : {
+      "comment" : "Over a few lessons checked off: the learner proved they know them already."
+    },
+    "Along the way, the Trickster asks you about what you learned. Answer right to win." : {
+      "comment" : "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons."
+    },
+    "Practice your exam’s subjects with a timer. Then see what to study again." : {
+      "comment" : "Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with."
+    },
+    "Don’t study what you already know" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn." : {
+      "comment" : "Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level."
+    },
+    "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have." : {
+      "comment" : "Under “One subscription instead of many”, and a drawing of nine study apps beside ours."
+    },
+    "There’s more than one way to say something. If yours means the same, it’s right." : {
+      "comment" : "Under “Answer in your own words”, on a screen that tells what a study plan comes with."
+    }
+  },
+  "version" : "1.0"
+}

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
-import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
@@ -21,6 +20,7 @@ import {
   readFirstCall,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
+import { type ItemOfficialText, formatOfficialText } from "./official-text";
 import taskPrompt from "./placement-items.prompt.md";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 
@@ -54,7 +54,7 @@ type PlacementItemsSkill = {
   usedSituations?: readonly string[];
 };
 
-export type PlacementItemsParams = {
+export type PlacementItemsParams = ItemOfficialText & {
   practitioner?: boolean;
   skills: PlacementItemsSkill[];
   quickFormat: QuickItemFormat;
@@ -65,8 +65,6 @@ export type PlacementItemsParams = {
   targetLanguage?: string | null;
   examFormat?: ItemExamFormat | null;
   data?: readonly ConfirmedDataTable[];
-  /** Passages of the current edition of the guideline the skills rest on, tagged page by page. */
-  sources?: string | null;
   model?: string;
   serviceTier?: ServiceTier;
   useFallback?: boolean;
@@ -202,6 +200,7 @@ function buildSystemPrompt(params: PlacementItemsParams): string {
       language: params.language,
       languageGoal: Boolean(params.targetLanguage),
       sources: Boolean(params.sources),
+      unreadLaws: Boolean(params.unreadLaws?.length),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),
   });
@@ -226,7 +225,7 @@ ${formatItemSetting({ country, language, seed: getSituationSeed(skills), targetL
     EXAM_STYLE: ${examFormat?.style ?? "none"}
     SKILLS:
 ${formatSkills(skills)}
-${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
+${formatDataBlock(params.data)}${formatOfficialText(params)}`;
 }
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the model names the skill before writing about it. */

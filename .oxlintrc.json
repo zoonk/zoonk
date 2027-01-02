@@ -495,7 +495,8 @@
         "apps/teams/src/components/**/*.tsx",
         "apps/main/src/components/brands/**/*.tsx",
         "apps/main/src/components/catalog-site/**/*.tsx",
-        "apps/main/src/components/marketing/**/*.tsx"
+        "apps/main/src/components/marketing/**/*.tsx",
+        "packages/learn/src/how-it-works/*.tsx"
       ],
       "rules": { "eslint/no-magic-numbers": "off" }
     },

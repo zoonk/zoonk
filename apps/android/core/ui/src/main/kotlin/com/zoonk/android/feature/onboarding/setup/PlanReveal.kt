@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,6 +40,11 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.home.StopRow
 import com.zoonk.android.feature.home.StopRows
+import com.zoonk.android.feature.howitworks.HowItWorks
+import com.zoonk.android.feature.howitworks.HowItWorksActions
+import com.zoonk.android.feature.howitworks.Story
+import com.zoonk.android.feature.howitworks.StoryFacts
+import com.zoonk.android.feature.howitworks.rememberStory
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
@@ -63,6 +71,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
+import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
@@ -72,6 +81,7 @@ import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.dividedRows
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathGoal
@@ -238,7 +248,43 @@ class RevealShown(
     val onStart: () -> Unit,
     /** The setup's questions still ahead, until Start is pressed. */
     val onTailor: (() -> Unit)? = null,
-)
+    val story: PlanStory? = null,
+) {
+    val tellsStory: Boolean get() = story?.shown == true
+}
+
+/** The goal's story behind the plan's first screen: [shown] while the learner who asked for it is in it. */
+class PlanStory internal constructor(
+    val story: Story,
+    internal val facts: StoryFacts?,
+    private val asked: MutableState<Boolean>,
+) {
+    internal val shown: Boolean get() = facts != null && asked.value && story.isOpen
+
+    internal val open: (() -> Unit)?
+        get() =
+            if (facts == null || story.isOver) {
+                null
+            } else {
+                {
+                    story.open()
+                    asked.value = true
+                }
+            }
+
+    internal fun leave() {
+        asked.value = false
+    }
+}
+
+@Composable
+fun rememberPlanStory(
+    goal: PathGoal,
+    facts: StoryFacts?,
+): PlanStory {
+    val asked = rememberSaveable(goal.id.toString()) { mutableStateOf(false) }
+    return PlanStory(rememberStory(goal.id.toString(), goal.kind), facts, asked)
+}
 
 private fun GoalNextView.Study.firstKey() = block.stops.firstOrNull()?.key
 
@@ -273,6 +319,7 @@ fun rememberRevealShown(
     stops: GoalStopStore?,
     reveal: RevealViewModel,
     onTailor: (() -> Unit)? = null,
+    story: PlanStory? = null,
 ): RevealShown {
     FollowRevealRebuild(goal, plans, stops)
     // Without the goal's sets (a host with none), Start leads to Learn.
@@ -295,6 +342,7 @@ fun rememberRevealShown(
         failure = reveal.failed,
         onStart = { reveal.start(goal.id.toString(), first?.let { it.stop.ref(goal.id) }) },
         onTailor = onTailor.takeUnless { reveal.starting },
+        story = story,
     )
 }
 
@@ -327,8 +375,8 @@ private fun FollowRevealRebuild(
 /**
  * Main's `RevealBody`: the plan's first screen. Its first set as a line of stops, "Your plan is ready" with the goal's name
  * ([goalName], none on Learn and Plan, whose switcher names it), the set's lessons with the one Start opens highlighted,
- * and what the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it). Under the page's
- * own title ([titled]) it heads a section.
+ * and what the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it). "How it works"
+ * opens the plan's story in its place, and Back closes it. Under the page's own title ([titled]) it heads a section.
  */
 @Composable
 fun ColumnScope.RevealContent(
@@ -337,6 +385,13 @@ fun ColumnScope.RevealContent(
     goalName: String?,
     titled: Boolean = false,
 ) {
+    val told = shown.story?.takeIf { it.shown }
+    val facts = told?.facts
+    if (told != null && facts != null) {
+        BackHandler(onBack = told::leave)
+        HowItWorks(told.story, facts, titled = titled)
+        return
+    }
     val first = shown.first
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         if (first != null) {
@@ -352,7 +407,21 @@ fun ColumnScope.RevealContent(
         }
     }
     first?.let { FirstSetRows(it, busy = shown.starting, onStart = shown.onStart) }
-    if (pathInline) RevealPathRow(shown)
+    val hasPath = pathInline && shown.plan.stages.isNotEmpty()
+    val howItWorks = shown.story?.open
+    if (hasPath || howItWorks != null) {
+        Column(Modifier.bleed(LIST_ITEM_INSET).dividedRows()) {
+            if (hasPath) RevealPathRow(shown)
+            if (hasPath && howItWorks != null) ListDivider()
+            howItWorks?.let {
+                ListRow(
+                    headline = { Text(stringResource(R.string.how_it_works_open)) },
+                    onClick = it,
+                    leading = { MarkIcon(R.drawable.ic_signpost) },
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -416,7 +485,6 @@ private fun RevealPathRow(shown: RevealShown) {
     val count = pathCount(shown) ?: return
     ListRow(
         headline = { Text(stringResource(R.string.plan_your_path)) },
-        modifier = Modifier.bleed(LIST_ITEM_INSET),
         onClick = { open = true },
         leading = { MarkIcon(R.drawable.ic_map) },
         meta = { Text(count, style = MaterialTheme.zoonkType.data) },
@@ -447,6 +515,10 @@ private fun startLabel(shown: RevealShown): String =
 
 @Composable
 fun RevealBar(shown: RevealShown) {
+    shown.story?.takeIf { it.shown }?.let {
+        HowItWorksActions(it.story)
+        return
+    }
     TaskActions { main ->
         shown.onTailor?.let { tailor ->
             QuietAction(onClick = tailor) { Text(stringResource(R.string.onboarding_tailor_my_plan)) }
@@ -502,7 +574,7 @@ fun rememberTabReveal(
 /**
  * Learn and Plan for a goal whose plan is ready but not seen yet: the reveal itself in the tab's [frame], laid out as the
  * setup's at every width, so one press ends it and opens the first lesson. Until the plan is read, or while an exam's
- * documents are still read, [fallback] shows. [reveal] is the tab's own ([rememberTabReveal]), and [titled] says its frame
+ * documents are still read, [fallback] shows. [facts] are what the plan's story says of the goal. [reveal] is the tab's own ([rememberTabReveal]), and [titled] says its frame
  * holds the page's title.
  */
 @Composable
@@ -514,6 +586,7 @@ fun TabPlanReveal(
     buddy: BuddyLook,
     frame: RevealFrame,
     fallback: @Composable () -> Unit,
+    facts: StoryFacts? = null,
     onTailor: (() -> Unit)? = null,
     titled: Boolean = false,
 ) {
@@ -523,13 +596,15 @@ fun TabPlanReveal(
         fallback()
         return
     }
-    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, onTailor)
+    val shown = rememberRevealShown(plan, goal, plans, stops, reveal, onTailor, rememberPlanStory(goal, facts))
     CompositionLocalProvider(LocalSetupBuddy provides buddy) {
-        frame(
-            shown.barNote(),
-            { RevealBar(shown) },
-            { RevealPathPane(shown) },
-        ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null, titled = titled) }
+        key(shown.tellsStory) {
+            frame(
+                shown.barNote(),
+                { RevealBar(shown) },
+                { RevealPathPane(shown) },
+            ) { beside -> RevealContent(shown, pathInline = !beside, goalName = null, titled = titled) }
+        }
     }
 }
 

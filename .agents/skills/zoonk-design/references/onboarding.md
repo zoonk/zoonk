@@ -1,8 +1,8 @@
 # Onboarding
 
-The flow from a goal typed to a first lesson and a plan: where a goal is typed, `/start`, a new goal's setup, the overview, the waits and lesson 1's end. Its missions: [missions](missions.md).
+The flow from a goal typed to a first lesson and a plan: where a goal is typed, `/start`, a new goal's setup, the overview, the waits and lesson 1's end. Its missions: [missions](missions.md). Its waits, and the story one of them tells: [onboarding's waits](onboarding-waits.md).
 
-**One focal point, one instruction per screen.** Each screen asks one thing, and a learner can always play a real lesson instead of waiting. Only a real lesson shows what Zoonk's lessons are, so nothing that merely looks like one (a quiz, a sample question, a game) fills a wait. The [study loop](study-loop.md) has what a lesson's end looks like.
+**One focal point, one instruction per screen.** Each screen asks one thing, and a learner can always play a real lesson instead of waiting. Only a real lesson shows what Zoonk's lessons are, so nothing that merely looks like one (a quiz, a sample question, a game) fills a wait. What a lesson can't show, how a plan carries the days after it, is [told](onboarding-waits.md#how-a-plan-works). The [study loop](study-loop.md) has what a lesson's end looks like.
 
 ## The start page
 
@@ -24,14 +24,6 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 - The question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional ones have Skip and a dash for each one counted (none for one); required ones have Back only: no dashes, ⋯ or Skip. A single choice that makes up the whole exam is the screen's question.
 - **A language's level test** is Personalize's last offer, a screen of its own: "Already know some {language}?", the minutes large, "{language} level test · Up to N questions", Skip and Start test. Lesson 1 is never a card beside it.
 - **About you** comes after them behind its intro: its true count for the learner's language (`aboutYouQuestions`) drawn large, the topics left (work and studies, what you enjoy, what helps you learn), "Later, in Settings" and "Answer now". "Later" skips them for good from setup; Settings keeps them. Never for a language goal, never on Learn.
-
-## Waits
-
-- **The goal's steps say what's coming** (`GuideSteps`, the overview's): the goal's name as the title, the buddy's line, and the step being written as a ring that fills with about how long is left ("Writing lesson 1", then "Building your plan"); put-off questions read "Questions for later". The wait's top bar is ✕ and ⋯: it's where the questions led, so it leaves rather than goes back. Its time ends on the run's deadline, however often it reconnects. When reads keep failing it says "Connection lost" with "Reconnect", which only reads again.
-- **"Play a lesson now"** is the wait's one way out, an outlined bar button: it opens the ready lessons, the goal's own course left out (`goalId`). Back returns to the wait. Lesson 1 in the player, Learn preparing and Up next have it too. The list stays open as the wait ends.
-- **A test's wait** (its questions still being written) has Skip as the quiet action beside "Play a lesson now", and no line under them to pull the eye from it.
-- **Nothing moves on by itself.** When lesson 1 is ready its title and a play ring take the strip's place (never a check, which means done) and "Start lesson 1" is the bar's one action. A press made before it showed never lands on it (`usePressGuard`).
-- A stopped run turns the strip into "Try again", and a cap on lesson 1 turns the wait into [its gate](limits.md#a-cap).
 
 ## Its frame
 

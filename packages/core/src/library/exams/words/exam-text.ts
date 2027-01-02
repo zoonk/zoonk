@@ -296,12 +296,15 @@ function mapEdition({
     label: isText(day.label) ? (say({ kind: "dateLabel", text: day.label }) ?? "") : day.label,
   });
 
-  const { expectedFrom, jobs } = edition;
+  const { expectedFrom, jobs, pay } = edition;
 
   return {
     ...edition,
     dates: edition.dates.map(localize),
     ...(jobs && { jobs: jobs.map((option) => name("subject")(option)) }),
+    ...(pay && {
+      pay: { ...pay, jobs: pay.jobs.map((item) => ({ ...item, job: name("subject")(item.job) })) },
+    }),
     ...(expectedFrom && {
       expectedFrom: { ...expectedFrom, dates: expectedFrom.dates.map(localize) },
     }),

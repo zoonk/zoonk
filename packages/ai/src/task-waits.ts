@@ -55,6 +55,7 @@ export const TASK_WAITS = {
   "find-domain-shares": "learner",
   "find-exam-date": "learner",
   "find-exam-days": "soon",
+  "find-exam-pay": "later",
   "find-exam-roles": "learner",
   "find-official-sources": "soon",
   "find-on-brand-site": "learner",
@@ -133,6 +134,7 @@ export const TASK_WAITS = {
   "past-questions": "soon",
   // The answer it's for has someone waiting for its plan.
   "pick-company-pages": "learner",
+  "pick-law-articles": "soon",
   "picture-need": "soon",
   "place-document-points": "soon",
   "placement-items": "learner",

@@ -12,23 +12,87 @@ func examDayWords(_ date: String?, expected: Bool) -> String? {
     : day
 }
 
-/// Main's `ExamFacts`: when the exam is and who runs it, each only when the official notice says so.
+/// Main's `readLastExam`: when it was last held, in words, for an exam with no day ahead.
+func lastExamWords(_ year: Int?) -> String? {
+  year.map {
+    String(
+      localized: "Last exam: \(String($0))", table: "Courses",
+      comment:
+        "Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”."
+    )
+  }
+}
+
+/// Main's `readExamPay`: what an exam's job pays, in words, as its notice says it.
+func examPayWords(_ pay: ExamPage.Pay?) -> String? {
+  guard let pay else { return nil }
+  let digits = pay.amount.rounded() == pay.amount ? 0 : 2
+  let amount = pay.amount.formatted(
+    .currency(code: pay.currency).precision(.fractionLength(digits)).locale(.appLanguage))
+
+  return switch pay.per {
+  case .hour:
+    String(
+      localized: "Starting pay: \(amount) an hour", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .month:
+    String(
+      localized: "Starting pay: \(amount) a month", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .week:
+    String(
+      localized: "Starting pay: \(amount) a week", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  case .year:
+    String(
+      localized: "Starting pay: \(amount) a year", table: "Courses",
+      comment:
+        "Beside an exam's name: what the job it leads to pays somebody who starts in it. It has to read as the job's pay, never as our price."
+    )
+  }
+}
+
+/// Main's `ExamFacts`: what it's for, what that pays, when the exam is, or was last, and who runs
+/// it, each only when the official notice says so.
 struct ExamFacts: View {
   let board: String?
   let day: String?
+  let job: String?
+  let lastExam: String?
+  let pay: String?
 
   init(exam: ExamPage) {
     board = exam.board
     day = examDayWords(exam.examDate, expected: exam.examDateExpected)
+    job = exam.onlyJob?.name
+    lastExam = lastExamWords(exam.lastYear)
+    pay = examPayWords(exam.pay)
   }
 
   /// What only this job's notice says: the page already says what every job shares.
   init(job: ExamPage.Job, of exam: ExamPage) {
     board = exam.board == nil ? job.board : nil
     day = exam.examDate == nil ? examDayWords(job.examDate, expected: job.examDateExpected) : nil
+    self.job = nil
+    lastExam = exam.lastYear == nil ? lastExamWords(job.lastYear) : nil
+    pay = exam.pay == nil ? examPayWords(job.pay) : nil
   }
 
   var body: some View {
+    if let job {
+      ExamFact(symbol: "briefcase", value: job)
+    }
+
+    if let pay {
+      ExamFact(symbol: "banknote", value: pay)
+    }
+
     if let day {
       ExamFact(
         symbol: "calendar",
@@ -36,6 +100,8 @@ struct ExamFacts: View {
           "Exam date", tableName: "Courses",
           comment: "Read aloud before an exam's date"),
         value: day)
+    } else if let lastExam {
+      ExamFact(symbol: "calendar", value: lastExam)
     }
 
     if let board {
@@ -51,7 +117,8 @@ struct ExamFacts: View {
 
 private struct ExamFact: View {
   let symbol: String
-  let label: Text
+  /// Read aloud before a value that doesn't say what it is.
+  var label: Text?
   let value: String
 
   var body: some View {
@@ -61,8 +128,55 @@ private struct ExamFact: View {
         .foregroundStyle(Color(.foreground))
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(label)
-    .accessibilityValue(Text(value))
+    .accessibilityLabel(label ?? Text(value))
+    .accessibilityValue(Text(label == nil ? "" : value))
+  }
+}
+
+/// Main's `ExamOrder`: where a plan for this exam starts, by what its own notice says each subject
+/// counts.
+struct ExamOrderSection: View {
+  let exam: ExamPage
+
+  @ScaledMetric(relativeTo: .subheadline) private var em = 14.0
+
+  var body: some View {
+    let order = exam.shownOrder
+
+    if !order.worth.isEmpty {
+      Section {
+        VStack(alignment: .leading, spacing: 0) {
+          if let job = order.job {
+            Text(verbatim: job)
+              .typeStyle(.rowTitle)
+              .foregroundStyle(.mutedForeground)
+              .padding([.horizontal, .top], 1.3 * min(em, 20))
+          }
+
+          WorthList(worth: order.worth)
+            .environment(\.drawingEm, em)
+            .environment(\.celebrates, false)
+        }
+        .panel()
+        .rowInsets(.top, 4)
+      } header: {
+        SectionTitle(title, role: .section)
+      }
+    }
+  }
+
+  private var title: Text {
+    let usual = Text(
+      "There’s too much to study.", tableName: "Courses",
+      comment:
+        "What a candidate feels looking at everything their exam covers. “Start with what counts most.” answers it."
+    ).foregroundStyle(.mutedForeground)
+    let here = Text(
+      "Start with what counts most.", tableName: "Courses",
+      comment:
+        "Follows “There’s too much to study.” and answers it: a plan starts with what gives the most points on the exam."
+    )
+    return Text("\(usual)\n\(here)")
   }
 }
 
@@ -358,7 +472,7 @@ private struct SubjectFold<Label: View>: View {
   }
 }
 
-private func questionCount(_ count: Int) -> Text {
+func questionCount(_ count: Int) -> Text {
   Text(
     "\(count) questions", tableName: "Exam",
     comment: "[assessment-count] The number of questions in an exam or a mock exam.")

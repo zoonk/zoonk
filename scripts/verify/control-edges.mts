@@ -117,7 +117,14 @@ export function readCoveredControls(selector: string): string[] {
           const isDrawnOnIt =
             measure(box, over.left + over.width / 2, over.top + over.height / 2) === 0;
 
-          if (!isDrawnOnIt && measure(box, x, y) + TOLERANCE_PX < measure(over, x, y)) {
+          const bar = globalThis.zoonkPage.passingBar(control, pressed);
+          const isUnderBar = bar !== null && y >= bar.top && y <= bar.bottom;
+
+          if (
+            !isDrawnOnIt &&
+            !isUnderBar &&
+            measure(box, x, y) + TOLERANCE_PX < measure(over, x, y)
+          ) {
             const { label } = globalThis.zoonkPage;
             return [`a press nearest to "${label(control)}" opens "${label(pressed)}"`];
           }

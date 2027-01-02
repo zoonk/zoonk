@@ -6,7 +6,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Main's `ListRowChevronSpace` for every row in here: a row that opens nothing keeps the
+  /// Main's `ListRowEndSpace` for every row in here: a row that opens nothing keeps the
   /// chevron's column, unseen, so its value ends where a sibling's that opens somewhere does. Say
   /// it where the rows mix the two, as main's screens do. A list's rows can't report their own
   /// chevrons to it, so the screen that knows says so.

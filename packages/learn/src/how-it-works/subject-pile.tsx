@@ -1,0 +1,71 @@
+import { cn } from "@zoonk/ui/lib/utils";
+import { LOOSE_CARD, TextLine } from "./drawing-parts";
+
+const PILE = { height: 19.5, width: 19 } as const;
+
+/** Where each one lies, in `em` from the heap's corner, and its tilt; the last ones lie on top. */
+const UNREAD_SPOTS = [
+  { left: 8, tilt: -3, top: 0, width: 6 },
+  { left: 13.6, tilt: 7, top: 1.9, width: 5.4 },
+  { left: 0, tilt: 4, top: 4.7, width: 5 },
+  { left: 13.8, tilt: -5, top: 6.9, width: 5.2 },
+  { left: 0, tilt: -6, top: 9, width: 5 },
+  { left: 13.4, tilt: 4, top: 12.1, width: 5.6 },
+  { left: 0.2, tilt: 5, top: 13.8, width: 5 },
+  { left: 8.4, tilt: -2, top: 17.3, width: 7 },
+] as const;
+
+/** A subject's spot is from the side it lies on, so a long name runs across the heap instead of out of it. */
+const SPOTS = [
+  { inset: 0.8, side: "left", tilt: -6, top: 0.6 },
+  { inset: 2.2, side: "right", tilt: 4, top: 3.5 },
+  { inset: 2.2, side: "left", tilt: 2, top: 6.2 },
+  { inset: 1.6, side: "right", tilt: -5, top: 8.8 },
+  { inset: 1.6, side: "left", tilt: -3, top: 11.3 },
+  { inset: 0.6, side: "right", tilt: 5, top: 13.6 },
+  { inset: 2.8, side: "left", tilt: 3, top: 16.1 },
+] as const;
+
+const NO_NAMES: readonly string[] = [];
+
+const PILL = cn(LOOSE_CARD, "absolute flex items-center justify-center rounded-full");
+
+/** Everything an exam covers, in a heap: its subjects where they're known, among ones nobody can read. */
+export function SubjectPile({ subjects = NO_NAMES }: { subjects?: readonly string[] }) {
+  return (
+    <div className="relative" style={{ height: `${PILE.height}em`, width: `${PILE.width}em` }}>
+      {UNREAD_SPOTS.map(({ left, tilt, top, width }) => (
+        <span
+          className={cn(PILL, "h-9 px-4 opacity-70")}
+          key={`${left}-${top}`}
+          style={{ left: `${left}em`, rotate: `${tilt}deg`, top: `${top}em`, width: `${width}em` }}
+        >
+          <TextLine width={100} />
+        </span>
+      ))}
+      {SPOTS.map((spot, index) => {
+        const subject = subjects[index];
+
+        return (
+          <span
+            className={cn(PILL, "h-11 px-4")}
+            key={spot.top}
+            style={{
+              [spot.side]: `${spot.inset}em`,
+              maxWidth: "15.5em",
+              minWidth: "7em",
+              rotate: `${spot.tilt}deg`,
+              top: `${spot.top}em`,
+            }}
+          >
+            {subject ? (
+              <span className="truncate font-semibold">{subject}</span>
+            ) : (
+              <TextLine className="bg-foreground/20" width={100} />
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
