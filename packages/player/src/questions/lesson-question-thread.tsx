@@ -30,6 +30,7 @@ import { useModuleSubject } from "./module-subject";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";
+import { useTutorWords } from "./use-tutor-words";
 import { WaitForFirstShow } from "./wait-for-first-show";
 
 function ThreadLoadError({
@@ -90,6 +91,7 @@ function useThreadLabel({
 
 function TutorIntro({ guest = false, identity }: { guest?: boolean; identity: TutorIdentity }) {
   const t = useExtracted();
+  const words = useTutorWords(identity);
 
   return (
     <EmptyHeader>
@@ -102,16 +104,14 @@ function TutorIntro({ guest = false, identity }: { guest?: boolean; identity: Tu
       {guest && (
         <>
           <EmptyTitle className="in-data-[slot=lesson-question-drawer]:hidden">
-            {t("Ask {name}", { name: identity.name })}
+            {words.ask}
           </EmptyTitle>
           <EmptyDescription>
             {t("With a free account, you can ask about anything in a lesson.")}
           </EmptyDescription>
         </>
       )}
-      <EmptyDescription>
-        {t("{name} is an AI study buddy and can make mistakes.", { name: identity.name })}
-      </EmptyDescription>
+      <EmptyDescription>{words.about}</EmptyDescription>
     </EmptyHeader>
   );
 }

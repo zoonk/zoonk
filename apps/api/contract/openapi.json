@@ -272,7 +272,7 @@
     },
     "/me/export": {
       "get": {
-        "description": "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback.",
+        "description": "Everything Zoonk keeps about the learner as one JSON download: the account, learning profile, goals and plans, the progress ledger, answers, skills, mistakes, milestones, memory and feedback, and what's theirs at a company that trains them.",
         "operationId": "exportCurrentUserData",
         "security": [
           {
@@ -47611,6 +47611,14 @@
             "additionalProperties": false,
             "description": "Every answer"
           },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "description": "Companies the learner learns with or follows, and what they agreed to share"
+          },
           "buddy": {
             "type": "object",
             "properties": {
@@ -47635,6 +47643,55 @@
             ],
             "additionalProperties": false,
             "description": "Conversations with the buddy (per lesson, chapter, goal or mock, with each question and answer) and the example lines lessons wrote from memory"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "answers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "company": {
+                  "type": "string",
+                  "description": "The company's name"
+                },
+                "practices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "saved": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                },
+                "sent": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": {}
+                  }
+                }
+              },
+              "required": [
+                "answers",
+                "company",
+                "practices",
+                "saved",
+                "sent"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What's the learner's own at each company that trains them: their answers, the lessons they saved, their practices while the words are kept, and the notes and practices they sent somebody there"
           },
           "conditions": {
             "type": "array",
@@ -48130,7 +48187,9 @@
           "account",
           "addressForm",
           "answers",
+          "brands",
           "buddy",
+          "companies",
           "conditions",
           "exportedAt",
           "feedback",
@@ -50526,6 +50585,13 @@
             "type": "boolean",
             "description": "The document calls the day probable, so it can still move"
           },
+          "lastYear": {
+            "nullable": true,
+            "description": "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "noticeUrl": {
             "nullable": true,
             "description": "The official notice, on its own site",
@@ -50538,20 +50604,39 @@
             },
             "description": "What's on the test, as the notice splits it"
           },
+          "pay": {
+            "nullable": true,
+            "description": "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamPay"
+              }
+            ]
+          },
+          "worth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
+          },
           "jobs": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExamPageJob"
             },
-            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: up to 4 each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
+            "description": "The jobs, phases or papers the exam is taken for, each with what its own notice says: two to 4 each start from a button of their own, the exam's one start is for a single one, and with more it asks which. Beside them, the page's other fields say what all of them share, or null, and `parts` lists every one's under its name. Empty when the exam is one"
           }
         },
         "required": [
           "board",
           "examDate",
           "examDateExpected",
+          "lastYear",
           "noticeUrl",
           "parts",
+          "pay",
+          "worth",
           "jobs"
         ],
         "additionalProperties": false
@@ -50666,6 +50751,65 @@
         ],
         "additionalProperties": false
       },
+      "ExamPay": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "In the currency's main unit: 22921.71"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "An ISO 4217 code"
+          },
+          "per": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "week",
+              "month",
+              "year"
+            ],
+            "description": "What the amount is paid for"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "per"
+        ],
+        "additionalProperties": false
+      },
+      "ExamSubjectWorth": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "questions": {
+            "nullable": true,
+            "description": "How many questions the notice says it has; null when it doesn't say",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What it counts beside the others, such as 0.4 beside 0.1"
+          }
+        },
+        "required": [
+          "name",
+          "questions",
+          "share"
+        ],
+        "additionalProperties": false
+      },
       "ExamPageJob": {
         "type": "object",
         "properties": {
@@ -50685,6 +50829,13 @@
             "type": "boolean",
             "description": "The document calls the day probable, so it can still move"
           },
+          "lastYear": {
+            "nullable": true,
+            "description": "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
           "noticeUrl": {
             "nullable": true,
             "description": "The official notice, on its own site",
@@ -50696,6 +50847,22 @@
               "$ref": "#/components/schemas/ExamPagePart"
             },
             "description": "What's on the test, as the notice splits it"
+          },
+          "pay": {
+            "nullable": true,
+            "description": "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamPay"
+              }
+            ]
+          },
+          "worth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
           "id": {
             "type": "string",
@@ -50718,8 +50885,11 @@
           "board",
           "examDate",
           "examDateExpected",
+          "lastYear",
           "noticeUrl",
           "parts",
+          "pay",
+          "worth",
           "id",
           "name",
           "questions"
@@ -80965,6 +81135,11 @@
             "additionalProperties": false,
             "description": "Active goals and the plan's cap, or null for none"
           },
+          "coveredBy": {
+            "nullable": true,
+            "description": "Name of the company that pays for anything this person learns on their own; null when none does, or when they have a Plus subscription of their own",
+            "type": "string"
+          },
           "examPrep": {
             "type": "object",
             "properties": {
@@ -81061,6 +81236,7 @@
         },
         "required": [
           "activeGoals",
+          "coveredBy",
           "examPrep",
           "generatedLessons",
           "items",
@@ -108560,7 +108736,14 @@
               ],
               "additionalProperties": false
             },
-            "description": "An exam's subjects from its stored notice, with only the options of its choices the learner picked; empty for other goals"
+            "description": "An exam's subjects from its stored notice, in its order, with only the options of its choices the learner picked; empty for other goals"
+          },
+          "examWorth": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSubjectWorth"
+            },
+            "description": "What the exam's subjects count in a plan, the most first, which is where it starts. A subject whose own count the notice leaves out takes an even part of its test's, or what past exams asked. Empty when that isn't known of every subject, or when they all count the same"
           },
           "firstLesson": {
             "nullable": true,
@@ -108747,6 +108930,7 @@
           "examDays",
           "examJobs",
           "examSubjects",
+          "examWorth",
           "firstLesson",
           "generationId",
           "goal",

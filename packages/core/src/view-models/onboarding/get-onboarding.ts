@@ -280,6 +280,7 @@ export async function readPathOnboarding({
       examDays: bookedExam ? null : notice.examDays,
       examJobs: notice.jobs,
       examSubjects: notice.subjects,
+      examWorth: notice.worth,
       firstLesson,
       generationId: goal.generationRunId,
       goal: toOnboardingGoalView({ kind: goal.kind, view }),

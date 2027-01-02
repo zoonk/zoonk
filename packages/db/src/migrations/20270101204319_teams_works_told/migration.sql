@@ -1,0 +1,1 @@
+ALTER TABLE "teams_works" ADD COLUMN "told_at" timestamp(3) DEFAULT now();

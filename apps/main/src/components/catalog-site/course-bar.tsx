@@ -9,7 +9,9 @@ import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, Headline } from "@zoonk/ui/components/poster-field";
+import { keepDashes } from "@zoonk/utils/spaced-marks";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
@@ -19,7 +21,7 @@ import { type ExamJobStart } from "./exam-job-starts";
 
 const NO_JOBS: readonly ExamJobStart[] = [];
 
-function JobLink({ courseId, job: { day, name } }: { courseId: string; job: ExamJobStart }) {
+function JobLink({ courseId, job: { day, name, pay } }: { courseId: string; job: ExamJobStart }) {
   return (
     <Link
       className="st-cstart-go st-job-go"
@@ -27,8 +29,12 @@ function JobLink({ courseId, job: { day, name } }: { courseId: string; job: Exam
       rel="nofollow"
     >
       <span>
-        {name}
-        {day && <small>{day}</small>}
+        {keepDashes(name)}
+        {(day ?? pay) && (
+          <small>
+            <FactSegments facts={[pay, day]} />
+          </small>
+        )}
       </span>
       <ChevronRightIcon aria-hidden="true" />
     </Link>
@@ -39,8 +45,9 @@ function JobLink({ courseId, job: { day, name } }: { courseId: string; job: Exam
  * A course's start: "Start course" opens the course's start (a few questions, then the plan).
  * Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
  * crawlers on the indexed pages. A learner whose plan follows the course gets "Continue your plan".
- * `chapterId` starts the plan from that chapter. An exam's `jobs` each start from a button of their
- * own, and the page's other starts ask which when there are several.
+ * `chapterId` starts the plan from that chapter. Several of an exam's `jobs` each start from a button
+ * of their own, and the page's other starts ask which. A single one needs no choosing, so its button
+ * says what it does.
  */
 export async function CourseStart({
   chapterId,
@@ -65,7 +72,7 @@ export async function CourseStart({
       <PageStartMark />
       {floating && <PageStartDestination href={href} label={t("Start course")} />}
 
-      {only ? (
+      {others.length > 0 ? (
         <CourseJobSwitch
           continueLink={continueLink}
           courseId={courseId}

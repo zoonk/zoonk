@@ -1,6 +1,7 @@
 "use client";
 
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { createOpensOnDemand } from "@zoonk/learn/_utils/opens-on-demand";
 import { Button } from "@zoonk/ui/components/button";
@@ -14,7 +15,6 @@ import {
 import { cn } from "@zoonk/ui/lib/utils";
 import { ScrollTextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { RowsSkeleton } from "../components/rows-skeleton";
 
 const useLessonText = createOpensOnDemand(() => import("./whole-lesson-text"));
 

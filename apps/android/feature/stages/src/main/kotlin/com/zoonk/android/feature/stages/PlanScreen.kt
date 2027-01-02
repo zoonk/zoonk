@@ -43,6 +43,7 @@ import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.howitworks.storyFacts
 import com.zoonk.android.feature.onboarding.OnboardingLeft
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.left
@@ -309,6 +310,7 @@ private fun PlanInSetup(
         summary.buddy.look(),
         frame = planRevealFrame(padding) { PlanTitleWithGoalMenu(goal, app, navigator) },
         fallback = setupLeft,
+        facts = revealed.storyFacts(),
         onTailor = { navigator.open(AppRoute.GoalSetup(goal.id.toString(), tailor = true)) }.takeIf { revealed.canTailor },
         titled = true,
     )

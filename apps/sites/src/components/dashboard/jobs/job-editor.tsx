@@ -4,12 +4,12 @@ import { publishChangeAction, publishEditAction } from "@/lib/dashboard/change-a
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
 import { flushSync } from "react-dom";
-import { DashboardChildPage } from "../dashboard-page";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { JobFactRows } from "./job-fact-rows";
@@ -39,7 +39,8 @@ function useSectionTitles(): Record<JobSection, string> {
       message: "What they’ll do",
     }),
     offers: t({
-      description: "Over what a company gives whoever takes its job, read by the company.",
+      description:
+        "[job-offers] Over what a company gives whoever takes its job, read by the company.",
       message: "What they get",
     }),
     plus: t({
@@ -132,7 +133,7 @@ export function JobEditor({
   };
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       actions={actions}
       back={{ href: "/dashboard/jobs", label: t("Jobs") }}
       bar={
@@ -143,7 +144,6 @@ export function JobEditor({
               className="w-full lg:w-auto"
               disabled={!isChanged}
               form={formId}
-              size="lg"
               type="submit"
             >
               {job
@@ -189,6 +189,6 @@ export function JobEditor({
         </form>
         {children}
       </div>
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

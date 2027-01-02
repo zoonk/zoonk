@@ -1,12 +1,12 @@
-import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
 import { TicketImport } from "@/components/dashboard/ticket-import";
+import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getExtracted } from "next-intl/server";
 
 export default async function TicketsPage() {
   const t = await getExtracted();
 
   return (
-    <DashboardChildPage
+    <PlaceChildPage
       back={{
         href: "/dashboard/problems",
         label: t({
@@ -20,6 +20,6 @@ export default async function TicketsPage() {
       title={t("What do customers ask you?")}
     >
       <TicketImport />
-    </DashboardChildPage>
+    </PlaceChildPage>
   );
 }

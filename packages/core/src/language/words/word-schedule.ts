@@ -1,19 +1,7 @@
 import { type LearnerWord } from "@zoonk/db";
-import { DAYS_PER_WEEK, toUTCMidnight } from "@zoonk/utils/date";
-import { addDays, daysBetween } from "../../plans/path/plan-date";
-
-const MONTH = 30;
-const FOUR_MONTHS = 120;
-
-export const WORD_INTERVAL_DAYS = [
-  1,
-  3,
-  DAYS_PER_WEEK,
-  2 * DAYS_PER_WEEK,
-  MONTH,
-  2 * MONTH,
-  FOUR_MONTHS,
-];
+import { addDays, daysBetween } from "@zoonk/utils/calendar-day";
+import { toUTCMidnight } from "@zoonk/utils/date";
+import { WORD_INTERVAL_DAYS } from "./word-intervals";
 
 const LAST_STAGE = WORD_INTERVAL_DAYS.length - 1;
 

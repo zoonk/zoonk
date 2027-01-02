@@ -116,6 +116,7 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
       practice,
       practitioner: Boolean(params.practitioner),
       speak: hasTemplate("speak"),
+      test: Boolean(params.courseLessons),
     },
   });
 

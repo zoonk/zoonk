@@ -1,6 +1,17 @@
 import { Part } from "../_character/part";
 import { BELT_FILL, type BuddyBodyProps, buddyDefId, buddyDefUrl } from "./buddy-parts";
 
+/**
+ * One path, not four shapes: Safari clips to a single shape directly, but for several it builds a
+ * mask picture first and, when that fails, draws the whole square unclipped.
+ */
+const OUTLINE = [
+  "M18 46a22 22 0 1 0 44 0a22 22 0 1 0 -44 0z",
+  "M35 37a25 25 0 1 0 50 0a25 25 0 1 0 -50 0z",
+  "M58 46a22 22 0 1 0 44 0a22 22 0 1 0 -44 0z",
+  "M16 70a44 37 0 1 0 88 0a44 37 0 1 0 -88 0z",
+].join(" ");
+
 export function NoodleBody({ face, uid, view }: BuddyBodyProps) {
   const whole = view === "body";
 
@@ -12,10 +23,7 @@ export function NoodleBody({ face, uid, view }: BuddyBodyProps) {
           <stop offset="1" stopColor="#ff7aa6" />
         </radialGradient>
         <clipPath id={buddyDefId(uid, "noodle-clip")}>
-          <circle cx="40" cy="46" r="22" />
-          <circle cx="60" cy="37" r="25" />
-          <circle cx="80" cy="46" r="22" />
-          <ellipse cx="60" cy="70" rx="44" ry="37" />
+          <path d={OUTLINE} />
         </clipPath>
       </defs>
 

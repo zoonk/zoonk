@@ -161,7 +161,7 @@ struct SearchScreen: View {
         PersonRows(rows: found.people, showsVerified: false)
       } header: {
         SearchGroupLabel(
-          title: Text("People", tableName: "People", comment: "People found by name."))
+          title: Text("People", tableName: "People", comment: "[profiles] People found by name."))
       }
     }
     if let results = catalogResults {

@@ -16,9 +16,11 @@ export const ZOONK_HOSTS: ReadonlySet<string> = new Set([
   "new",
   "people",
   "preview",
+  "schools",
   "sites",
   "static",
   "status",
   "support",
+  "teams",
   "www",
 ]);

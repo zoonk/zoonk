@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@zoonk/utils/sha256";
 
 /** UUID version 8 marks ids built from custom data instead of time or randomness. */
 const UUID_VERSION = "8";
@@ -8,7 +8,7 @@ const UUID_VARIANT = "8";
 
 export function seedId(key: string): string {
   // Every seeded row's id comes from this prefix: changing it makes re-seeding an existing database collide with its rows.
-  const hex = createHash("sha256").update(`zoonk-seed-v2:${key}`).digest("hex");
+  const hex = sha256(`zoonk-seed-v2:${key}`);
 
   return [
     hex.slice(0, 8),

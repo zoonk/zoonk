@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens a few drawings that tell how the learner's study plan works. -->
+    <string name="how_it_works_open">How it works</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
+    <string name="how_it_works_next">Next</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_ask_title">Ask for help in any lesson</string>
+    <!-- Under “Ask for help in any lesson”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_ask_text">Your buddy knows what you’re studying and can explain it another way or give you an example.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_certificate_title">Earn a certificate</string>
+    <!-- Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level. -->
+    <string name="how_it_works_certificate_text">Finish a level, like Beginner, and get one to share with a link or add to LinkedIn.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_do_title">Learn by doing</string>
+    <!-- Under “Learn by doing”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_do_text">With videos, you only watch. In our lessons, you answer questions and practice as you go.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_duel_title">Test yourself in a duel</string>
+    <!-- Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons. -->
+    <string name="how_it_works_duel_text">Along the way, the Trickster asks you about what you learned. Answer right to win.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_further_title">Learn more about it</string>
+    <!-- Under “Learn more about it”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_further_text">After this lesson, you can go on with a full course on the subject.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_map_title">Get a mind map of each chapter</string>
+    <!-- Under “Get a mind map of each chapter”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_map_text">When you finish a chapter, its main ideas are in one picture, ready to review.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_mock_title">Take mock exams like the real one</string>
+    <!-- Under “Take mock exams like the real one”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_mock_text">Practice your exam’s subjects with a timer. Then see what to study again.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_order_title">Start with what counts most</string>
+    <!-- Under “Start with what counts most”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_order_text">We read your exam’s official documents and put the subjects worth the most first.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_place_title">Take a break anytime</string>
+    <!-- Under “Take a break anytime”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_place_text">Lessons have no due dates. Come back after a week and go on from the same place.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_plus_title">One subscription instead of many</string>
+    <!-- Under “One subscription instead of many”, and a drawing of nine study apps beside ours. -->
+    <string name="how_it_works_plus_text">Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_returns_title">Practice what you get wrong</string>
+    <!-- Under “Practice what you get wrong”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_returns_text">Questions you miss come back on another day, until you get them right.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_situations_title">Learn what you’ll really say</string>
+    <!-- Under “Learn what you’ll really say”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_situations_text">Your first lessons teach you to meet someone, order a drink and ask for directions.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_skip_title">Don’t study what you already know</string>
+    <!-- Under “Don’t study what you already know”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_skip_text">Know a chapter already? Take a short test, and those lessons leave your plan.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_speak_title">Practice speaking out loud</string>
+    <!-- Under “Practice speaking out loud”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_speak_text">Have a conversation with a character, then see what to fix and how to say it better.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_start_title">Know what to study next</string>
+    <!-- Under “Know what to study next”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_start_text">You don’t have to search for videos and websites. Your lessons are already in order.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_words_title">Remember the words you learn</string>
+    <!-- Under “Remember the words you learn”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_words_text">Each word comes back after 1 day, then 3, then 7, so you don’t forget it.</string>
+
+    <!-- A title on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_your_way_title">Answer in your own words</string>
+    <!-- Under “Answer in your own words”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_your_way_text">There’s more than one way to say something. If yours means the same, it’s right.</string>
+
+    <!-- Ends a short list of an exam's heaviest subjects: how many others it has. -->
+    <plurals name="how_it_works_more_subjects">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <!-- On a drawing of a question that comes back: when it returns. No exact number of days. -->
+    <string name="how_it_works_days_later">A few days later</string>
+    <!-- The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time. -->
+    <string name="how_it_works_days_unit">days</string>
+
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_apple">apple</string>
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_boy">boy</string>
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_cat">cat</string>
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_milk">milk</string>
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_bread">bread</string>
+    <!-- One of a language course's first words. -->
+    <string name="how_it_works_word_girl">girl</string>
+
+    <!-- A language course's chapter, named after what you do in it. -->
+    <string name="how_it_works_situation_meet">Meet someone</string>
+    <!-- A language course's chapter, named after what you do in it. -->
+    <string name="how_it_works_situation_cafe">Order a drink at a café</string>
+    <!-- A language course's chapter, named after what you do in it. -->
+    <string name="how_it_works_situation_directions">Ask for directions</string>
+    <!-- A language course's chapter, named after what you do in it. -->
+    <string name="how_it_works_situation_shop">Buy something in a shop</string>
+
+    <!-- What a learner asks a tutor about the question they just got wrong, as short as it can be. -->
+    <string name="how_it_works_ask_question">Why isn’t it this one?</string>
+    <!-- Over a few lessons checked off: the learner proved they know them already. -->
+    <string name="how_it_works_test_passed">You passed the test</string>
+    <!-- An exercise of a language lesson, answered from memory: what to say. -->
+    <string name="how_it_works_coffee_ask">Ask for a coffee</string>
+    <!-- One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language. -->
+    <string name="how_it_works_coffee_like">I’d like a coffee, please.</string>
+    <!-- The other of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language. -->
+    <string name="how_it_works_coffee_can">Can I have a coffee?</string>
+
+    <!-- Under an app's icon in a drawn phone folder: the kind of app it is, one that plans what to study. One short word if you can. -->
+    <string name="how_it_works_app_planner">Planner</string>
+    <!-- [noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can. -->
+    <string name="how_it_works_app_review">Review</string>
+    <!-- Under an app's icon in a drawn phone folder: the kind of app it is, one with questions to practice. One short word if you can. -->
+    <string name="how_it_works_app_quizzes">Quizzes</string>
+    <!-- Under an app's icon in a drawn phone folder: the kind of app it is, a chat with an AI. Two short words at most. -->
+    <string name="how_it_works_app_chat">AI chat</string>
+    <!-- [language-subject] Under an app's icon in a drawn phone folder: the kind of app it is, one for learning languages. One short word if you can. -->
+    <string name="how_it_works_app_languages">Languages</string>
+    <!-- Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can. -->
+    <string name="how_it_works_app_essays">Essays</string>
+</resources>

@@ -7,6 +7,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { MICROS_PER_DOLLAR } from "../brands/billing/_utils/bill-amounts";
+import { listHeld, sumHeld } from "../brands/billing/_utils/held";
 
 const DAYS_LEFT = 20;
 
@@ -117,8 +118,14 @@ export function listCharges(organizationId: string) {
   });
 }
 
-export function getBillPeriod(organizationId: string) {
-  return db.query.brandPeriods
-    .findFirst({ orderBy: { startsAt: "desc" }, where: { organizationId } })
-    .then(foundRow);
+/** The newest month, with what's set aside for all the company has going on. */
+export async function getBillPeriod(organizationId: string) {
+  const period = foundRow(
+    await db.query.brandPeriods.findFirst({
+      orderBy: { startsAt: "desc" },
+      where: { organizationId },
+    }),
+  );
+
+  return { ...period, reservedMicros: sumHeld(await listHeld(db, [organizationId])) };
 }

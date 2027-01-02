@@ -1,7 +1,11 @@
+import { type LessonBriefParams } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
 import { db, sameAs } from "@zoonk/db";
-import { getContentOwner } from "../_utils/content-organization";
+import { readHouseWords } from "../../teams/company/house-words";
+import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
+import { readTeamLessonBrief } from "../../teams/trainings/team-lesson-brief";
+import { getContentOwner, isBrandLesson } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
 import { getLessonAudience, getLessonCountry } from "../content-country";
@@ -23,11 +27,12 @@ import { loadSecondTakeWrongAnswers } from "../second-takes/second-take-wrong-an
 import { type CurriculumScope } from "./curriculum-scope";
 import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 
-type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback">;
+type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback"> &
+  Pick<LessonBriefParams, "houseWords" | "team">;
 
 export type LessonSpecInputs = {
-  /** A company's lesson, which its people can change line by line. */
-  forCompany: boolean;
+  /** A lesson of a company's page, which its people change line by line. */
+  forBrand: boolean;
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
@@ -40,6 +45,7 @@ async function loadSecondTakeSpecInputs({
 }: {
   lesson: Parameters<typeof getContentOwner>[0] & {
     id: string;
+    identityKey: string;
     language: string;
     targetLanguage: string | null;
   };
@@ -86,7 +92,7 @@ async function loadSecondTakeSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -126,7 +132,10 @@ function readLessonForSpec(lessonId: string) {
           with: {
             homeCourse: {
               columns: { audience: true, country: true, id: true, title: true },
-              with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { name: true } } },
+              with: {
+                ...COURSE_PRODUCT_SELECT.with,
+                organization: { columns: { kind: true, name: true } },
+              },
             },
           },
         },
@@ -172,7 +181,7 @@ async function loadDeepeningSpecInputs({
         with: {
           homeCourse: {
             columns: { audience: true, country: true, title: true },
-            with: { ...COURSE_PRODUCT_SELECT.with },
+            with: { ...COURSE_PRODUCT_SELECT.with, organization: { columns: { kind: true } } },
           },
         },
       },
@@ -199,7 +208,7 @@ async function loadDeepeningSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -275,7 +284,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
     lessonId,
   };
 
-  const [chapterLessons, surroundings] = await Promise.all([
+  const [chapterLessons, surroundings, teamBrief, houseWords] = await Promise.all([
     loadChapterLessons({
       chapterId: getSiblingsChapterId(lesson),
       lessonId,
@@ -286,22 +295,27 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       lesson,
       query: [lesson.title, lesson.description, lesson.canDo, ...prompt.skills].join(" "),
     }),
+    readTeamLessonBrief(lesson),
+    readHouseWords(toPrivateTo(lesson).teamId),
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forBrand: isBrandLesson({ chapter, lesson }),
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
+      ...(teamBrief && { lessonDescription: `${prompt.lessonDescription}\n\n${teamBrief}` }),
       ...surroundings,
       activityTemplates: listPlannerTemplates(),
       chapterLessons,
       chapterTitle: prompt.chapterTitle ?? lesson.title,
       country,
+      houseWords,
       level: lesson.level,
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
+      sources: readLawLessonBrief(lesson)?.sources ?? surroundings.sources,
       targetLanguage: lesson.targetLanguage,
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },

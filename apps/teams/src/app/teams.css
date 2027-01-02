@@ -1,0 +1,1200 @@
+.st-center-hero {
+  & .st-choices {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  /* As wide as the box, so it never runs under the pictures on both sides. */
+  & .st-note {
+    @media (width >= 64rem) {
+      max-width: calc(780 * var(--u));
+      margin-inline: auto;
+    }
+  }
+
+  /* “Train your team” keeps to one line on a phone. */
+  & .st-headline:lang(en) {
+    @media (width < 64rem) {
+      --fit: 0.86;
+    }
+  }
+}
+
+.teams-start {
+  margin-top: 36px;
+  height: 56px;
+  background: #fff;
+  color: #10121e;
+}
+
+.teams-starts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 36px;
+
+  & .teams-start {
+    margin-top: 0;
+  }
+}
+
+/* “What does your” keeps to one line on a phone. */
+.st-close .st-headline:lang(en) {
+  @media (width < 64rem) {
+    --fit: 0.86;
+  }
+}
+
+/* Both cards end on one line: the button on one, the month on the other. */
+.teams-plans {
+  align-items: stretch;
+  width: 100%;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .st-button {
+    margin-top: auto;
+  }
+
+  & .st-price:not([data-long]) .st-price-per {
+    max-width: 11rem;
+  }
+
+  & .st-plan-lines {
+    margin-bottom: 36px;
+    font-size: 16px;
+  }
+
+  & .st-plan-lines:not(.st-plan-bill) dt {
+    font-weight: 600;
+  }
+
+  & .st-plan-bill {
+    flex: 1;
+    margin-bottom: 0;
+
+    & > .st-plan-total {
+      margin-top: auto;
+    }
+  }
+}
+
+.teams-people {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-ink);
+}
+
+.st-plan-lines .teams-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.teams-included {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(24 * var(--u));
+
+  & > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 24px;
+    border-radius: calc(30 * var(--u));
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: var(--st-lift);
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    & > li {
+      gap: 10px;
+      padding: 18px 12px;
+      border-radius: 24px;
+      font-size: 16px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+
+      & > img {
+        width: 84px;
+        height: 84px;
+      }
+    }
+
+    & > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* ================= what's drawn on a poster ================= */
+/* The product's own pieces, as they are on paper. */
+.teams-lying {
+  --background: var(--st-surface);
+  --muted-foreground: var(--st-muted);
+  container-type: inline-size;
+  color: var(--st-ink);
+}
+
+.teams-cover {
+  & > [data-slot="course-art"] {
+    border-radius: 0;
+  }
+
+  & [data-slot="language-flag"] {
+    width: 40%;
+  }
+
+  & > div {
+    padding: 5cqw 6cqw 6cqw;
+  }
+
+  & b {
+    display: block;
+    font-size: 7.4cqw;
+    line-height: 1.15;
+    font-weight: 660;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3cqw;
+    margin-top: 3cqw;
+    color: var(--st-muted);
+    font-size: 5cqw;
+    line-height: 1.3;
+    font-weight: 540;
+  }
+}
+
+.teams-chip {
+  position: absolute;
+  top: 5cqw;
+  left: 5cqw;
+  height: auto;
+  padding: 1.6cqw 3.4cqw;
+  border-radius: 2.5cqw;
+  font-size: 5cqw;
+  line-height: 1.3;
+  font-weight: 620;
+}
+
+/* No card: the face is its own shape. */
+.teams-face {
+  overflow: visible;
+  border-radius: 50%;
+}
+
+.teams-faces {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
+  border-radius: 999px;
+}
+
+/* Squares somebody counts from across a page. */
+.teams-meter {
+  & > [aria-hidden] {
+    gap: 2cqw;
+  }
+
+  & > [aria-hidden] > span {
+    width: 5.4cqw;
+    height: 5.4cqw;
+    border-radius: 1.2cqw;
+  }
+}
+
+/* What somebody says, and its tail past the edge. */
+.teams-bubble {
+  overflow: visible;
+  border-radius: calc(26 * var(--u));
+
+  & > p {
+    max-width: none;
+    padding: 6cqw 7cqw;
+    border-radius: inherit;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  & > p > span {
+    bottom: -2.5cqw;
+    width: 6cqw;
+    height: 6cqw;
+  }
+}
+
+.teams-answer {
+  border-radius: calc(26 * var(--u)) calc(26 * var(--u)) calc(6 * var(--u));
+  background: #144af2;
+  color: #fff;
+
+  & > p {
+    padding: 6cqw 7cqw;
+    font-size: 7.4cqw;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+}
+
+/* On a poster of the same blue it turns to paper. */
+.st-field[data-tone="blue"] .teams-answer {
+  background: var(--st-surface);
+  color: var(--st-ink);
+}
+
+/* A page of somebody's document, as large as a cover. */
+.teams-page > span {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  padding: 13cqw 12cqw;
+  gap: 6.2cqw;
+  border-radius: inherit;
+  box-shadow: none;
+
+  & > span > span {
+    height: 3cqw;
+  }
+
+  & > span > .bg-warning\/60 {
+    height: 8cqw;
+    border-radius: 1.5cqw;
+  }
+
+  & > span > .font-mono {
+    display: none;
+  }
+}
+
+.teams-wall > ul {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 6cqw 0;
+  padding: 7cqw;
+}
+
+.teams-wrong {
+  padding: calc(24 * var(--u));
+
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 4cqw;
+  }
+
+  & b {
+    font-size: 7cqw;
+    line-height: 1.2;
+    font-weight: 660;
+    letter-spacing: -0.03em;
+  }
+
+  & > p {
+    display: flex;
+    gap: 3cqw;
+    margin-top: 5cqw;
+    padding: 4.5cqw;
+    border-radius: 4.5cqw;
+    background: var(--st-fill);
+    font-size: 6.6cqw;
+    line-height: 1.3;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+
+  & > * > svg {
+    width: 6cqw;
+    height: 6cqw;
+    flex-shrink: 0;
+    margin-top: 0.6cqw;
+    color: var(--st-muted);
+    stroke-width: 3;
+  }
+}
+
+.teams-law-scene {
+  position: relative;
+  display: grid;
+
+  @media (width >= 64rem) {
+    [data-flip] > & {
+      order: -1;
+    }
+  }
+
+  padding-block: calc(40 * var(--u)) calc(110 * var(--u));
+
+  & > .teams-law-day {
+    position: absolute;
+    right: calc(-10 * var(--u));
+    bottom: calc(10 * var(--u));
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: calc(24 * var(--u)) calc(28 * var(--u));
+    border-radius: calc(26 * var(--u));
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow: var(--st-lift);
+    rotate: 5deg;
+
+    & > b {
+      font-size: calc(44 * var(--u));
+      line-height: 1;
+      font-weight: 730;
+      letter-spacing: -0.05em;
+    }
+
+    & .teams-meter > [aria-hidden] {
+      gap: 6px;
+    }
+
+    & .teams-meter > [aria-hidden] > span {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+  }
+
+  @media (width < 64rem) {
+    padding: 24px var(--st-margin) calc(var(--st-shoulder) + 112px);
+
+    & > .teams-law-day {
+      right: 24px;
+      bottom: calc(var(--st-shoulder) + 24px);
+      padding: 16px 20px;
+      border-radius: 20px;
+
+      & > b {
+        font-size: 32px;
+      }
+    }
+  }
+}
+
+.teams-first-day {
+  padding-top: calc(110 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(72 * var(--u)) calc(var(--st-shoulder) + 40px);
+  }
+}
+
+/* On a laptop it hangs over the next poster's edge. */
+.teams-month {
+  --background: var(--st-surface);
+  position: relative;
+  z-index: 3;
+  margin-top: calc(56 * var(--u));
+  margin-bottom: calc(-30 * var(--u));
+  padding: calc(48 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > div {
+    zoom: 1.3;
+  }
+
+  @media (width < 64rem) {
+    margin-block: 32px 0;
+    padding: 24px;
+    border-radius: 28px;
+    text-align: start;
+
+    & > div {
+      zoom: 1.15;
+    }
+  }
+}
+
+/* The way back to the moment, as a button on the poster. */
+.teams-again {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #144af2;
+  color: #fff;
+
+  & > svg {
+    width: 50cqw;
+    height: 50cqw;
+    stroke-width: 2.5;
+  }
+}
+
+/* ================= the people to practice with ================= */
+.teams-people-wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: calc(48 * var(--u));
+
+  & > li {
+    display: grid;
+    container-type: inline-size;
+  }
+
+  & a {
+    --background: var(--st-surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 22px 18px;
+    border-radius: 28px;
+    color: var(--st-ink);
+    text-align: center;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 3px var(--st-paper),
+        0 0 0 6px var(--st-accent);
+    }
+  }
+
+  & [data-slot="practice-bubble"] {
+    display: grid;
+    align-content: center;
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    padding: 14px 16px;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+  }
+
+  & [data-slot="person-face"] {
+    transition: scale 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    & a:hover [data-slot="person-face"] {
+      scale: 1.05;
+    }
+  }
+
+  & a > span:last-child {
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 560;
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 28px;
+
+    & a {
+      gap: 16px;
+      padding: 14px 12px;
+      border-radius: 22px;
+    }
+
+    & [data-slot="practice-bubble"] {
+      padding: 12px;
+      font-size: 15px;
+      line-height: 19px;
+    }
+  }
+}
+
+/* ================= the courses' shelves ================= */
+.teams-shelves {
+  display: flex;
+  flex-direction: column;
+  gap: calc(64 * var(--u));
+
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: calc(20 * var(--u));
+    margin-top: calc(24 * var(--u));
+  }
+
+  & a {
+    display: block;
+    border-radius: 16px;
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 4px var(--st-paper),
+        0 0 0 7px var(--st-accent);
+    }
+  }
+
+  & [data-slot="course-art"] {
+    transition: translate 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    & a:hover > [data-slot="course-art"] {
+      translate: 0 -4px;
+    }
+  }
+
+  & b {
+    display: block;
+    margin-top: 12px;
+    color: var(--st-ink);
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  @media (width < 64rem) {
+    gap: 40px;
+
+    /* A shelf is one row on a phone, which scrolls past the column's margins. */
+    & ul {
+      display: flex;
+      gap: 12px;
+      margin-inline: calc(50% - 50vw);
+      margin-top: 8px;
+      margin-bottom: -8px;
+      padding: 8px calc(50vw - 50%);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    & li {
+      flex: none;
+      width: 42%;
+    }
+
+    & b {
+      font-size: 15px;
+      line-height: 19px;
+    }
+  }
+}
+
+.teams-asks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 40px;
+
+  & li {
+    padding: 32px;
+    border-radius: 28px;
+    background: var(--st-fill);
+    color: var(--st-ink);
+    font-size: 21px;
+    line-height: 1.35;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+
+    & li {
+      padding: 24px;
+      font-size: 19px;
+    }
+  }
+}
+
+/* The app's own two cards, at the size a page's words have. */
+.teams-sees {
+  zoom: 1.25;
+
+  & summary {
+    min-height: 40px;
+  }
+
+  @media (width < 64rem) {
+    zoom: 1.1;
+  }
+}
+
+/* A law's lessons, large enough to be what the page is about. */
+.teams-law-lessons {
+  & ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+}
+
+.teams-outline {
+  background: transparent;
+  color: var(--st-ink);
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+}
+
+.teams-law-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+
+  & .st-button {
+    height: 56px;
+  }
+}
+
+.teams-law-asks {
+  max-width: 38rem;
+  margin-top: 20px;
+  color: var(--st-ink);
+  font-size: 17px;
+  line-height: 26px;
+
+  & > li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: 12px;
+    border-top: 1px solid var(--st-line);
+    text-wrap: pretty;
+  }
+
+  & small {
+    display: block;
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  & > li > span + span {
+    flex-shrink: 0;
+    color: var(--st-muted);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width < 64rem) {
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+
+.st-qs > details > div .teams-law-yours {
+  margin-top: 28px;
+  color: var(--st-ink);
+  font-weight: 640;
+}
+
+.teams-law-texts {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 22px;
+
+  & > summary {
+    width: fit-content;
+    padding-block: 11px;
+    font-weight: 620;
+    cursor: pointer;
+  }
+
+  & > a {
+    display: block;
+    padding-block: 11px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-wrap: pretty;
+  }
+}
+
+/* Where somebody is and what their people do, each a card to press, then the laws on it. */
+[data-slot="law-finder"] {
+  & .st-center-hero {
+    padding-top: calc(48 * var(--u));
+
+    & > .st-headline {
+      --fit: 0.84;
+
+      &:lang(de) {
+        --fit: 0.72;
+      }
+
+      @media (width < 64rem) {
+        --fit: 0.9;
+      }
+    }
+
+    & > .st-lead {
+      margin-top: 16px;
+      text-wrap: balance;
+
+      @media (width >= 64rem) {
+        max-width: none;
+      }
+    }
+  }
+}
+
+.teams-finder-places {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  margin-top: calc(28 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 24px;
+  }
+}
+
+.teams-finder-place,
+.teams-finder-region,
+.teams-finder-tile {
+  position: relative;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+
+  &:has(:focus-visible) {
+    box-shadow:
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--st-fill);
+    }
+  }
+}
+
+.teams-finder-place,
+.teams-finder-region {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  text-align: start;
+
+  @media (width < 64rem) {
+    min-height: 56px;
+    padding-inline: 12px;
+    gap: 10px;
+    font-size: 15px;
+  }
+}
+
+.teams-finder-place {
+  & [data-slot="language-flag"] {
+    width: 36px;
+    height: auto;
+  }
+
+  & span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+.teams-finder-region {
+  flex: 0 1 22rem;
+  background: var(--st-fill);
+
+  /* The one thing left to say. */
+  &:has(option[value=""]:checked) {
+    box-shadow: inset 0 0 0 3px var(--st-accent);
+  }
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--st-accent);
+    pointer-events: none;
+  }
+
+  & svg:last-child {
+    width: 16px;
+    height: 16px;
+    color: var(--st-muted);
+  }
+
+  /* The whole card opens it. */
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding-inline: 48px 36px;
+    border-radius: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: max(16px, 1em);
+    letter-spacing: inherit;
+    text-overflow: ellipsis;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+  }
+
+  & svg:last-child {
+    margin-inline-start: auto;
+  }
+}
+
+.teams-finder-place:has(:checked),
+.teams-finder-tile:has(:checked) {
+  box-shadow: inset 0 0 0 3px var(--st-ink);
+
+  &:has(:focus-visible) {
+    box-shadow:
+      inset 0 0 0 3px var(--st-ink),
+      0 0 0 2px var(--st-paper),
+      0 0 0 5px var(--st-accent);
+  }
+
+  @media (forced-colors: active) {
+    outline: 3px solid Highlight;
+  }
+}
+
+.teams-finder-work {
+  min-width: 0;
+  margin-top: calc(22 * var(--u));
+  padding-bottom: calc(var(--st-shoulder) + 32px);
+
+  & > p {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & > div {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 22px;
+    padding-bottom: 0;
+
+    & > div {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+  }
+}
+
+.teams-finder-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 108px;
+  padding: 12px 5px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 15px;
+
+  & span {
+    margin-block: auto;
+    max-width: 100%;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+.teams-finder-more {
+  background: transparent;
+  color: var(--st-muted);
+
+  & svg {
+    width: 24px;
+    height: 24px;
+    margin-top: 16px;
+  }
+}
+
+.teams-laws {
+  padding-top: calc(80 * var(--u));
+
+  & section + section {
+    margin-top: calc(72 * var(--u));
+  }
+
+  & > .st-note {
+    margin-top: 32px;
+  }
+}
+
+.teams-found-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  @media (width < 64rem) {
+    & > .teams-finder-region {
+      flex-basis: 100%;
+    }
+  }
+}
+
+.teams-found {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+
+  & a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    min-height: 112px;
+    padding: 16px 20px 16px 18px;
+    border-radius: 24px;
+    background: var(--st-fill);
+    color: var(--st-ink);
+    outline: none;
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 2px var(--st-paper),
+        0 0 0 4px var(--st-accent);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--st-fill2);
+      }
+    }
+  }
+
+  & a > span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  & b {
+    font-size: 18px;
+    line-height: 23px;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  & small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--st-muted);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+
+    &:empty {
+      display: none;
+    }
+
+    & > span::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  & small svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  @media (width < 80rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (width < 48rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+
+    & a {
+      min-height: 92px;
+      padding: 12px 16px 12px 14px;
+      border-radius: 20px;
+    }
+
+    & a > img {
+      width: 60px;
+      height: 60px;
+    }
+
+    & b {
+      font-size: 17px;
+      line-height: 21px;
+    }
+  }
+}
+
+.teams-law-hero {
+  display: grid;
+
+  @media (width < 64rem) {
+    padding-inline: var(--st-margin);
+    padding-bottom: calc(var(--st-shoulder) + 40px);
+  }
+}
+
+/* A law's picture over its four facts. The picture hangs over the card's top edge. */
+.teams-law-four {
+  justify-self: center;
+  width: min(calc(440 * var(--u)), 100%);
+  margin-top: calc(90 * var(--u));
+  padding: calc(36 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & > img {
+    width: calc(230 * var(--u));
+    height: calc(230 * var(--u));
+    margin: calc(-130 * var(--u)) auto calc(28 * var(--u));
+    rotate: 4deg;
+  }
+
+  & > h3 {
+    margin-bottom: 20px;
+    font-size: max(21px, calc(28 * var(--u)));
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  & > p {
+    margin-bottom: 16px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--st-muted);
+  }
+
+  & dl {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  & dl > div {
+    display: flex;
+    gap: 14px;
+  }
+
+  & svg {
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    color: var(--st-accent);
+  }
+
+  & dd {
+    min-width: 0;
+    font-size: 18px;
+    line-height: 25px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+
+  @media (width < 64rem) {
+    margin: 100px auto 0;
+    padding: 24px;
+    border-radius: 28px;
+
+    & > img {
+      width: 168px;
+      height: 168px;
+      margin: -84px auto 20px;
+    }
+  }
+}
+
+/* A law's name is long, and its page's buttons stay on the first screen. */
+.st-words:has(> .teams-law-actions) > .st-headline {
+  --fit: 0.72;
+
+  @media (width < 64rem) {
+    --fit: 0.88;
+  }
+}

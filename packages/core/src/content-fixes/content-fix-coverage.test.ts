@@ -1,5 +1,6 @@
 import { databaseSchema } from "@zoonk/db/database-schema";
 import { ItemFormat, StepKind } from "@zoonk/db/enums";
+import { isTeamsTable } from "@zoonk/db/teams-tables";
 import { describe, expect, it } from "vitest";
 import { COMPANY_MODELS, FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
@@ -29,6 +30,7 @@ const SIGN_IN = "Sign-in, account or billing data.";
 const PERSON_OWN = "Someone's own page, which they write.";
 const COMPANY_OWN = "A company's own page, which the company edits.";
 const BOOKKEEPING = "Generation, grading or operations bookkeeping learners never read.";
+const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**
  * What no content fix changes, each with why. `Model: part` names a refused part of a model that
@@ -68,6 +70,7 @@ const NOT_FIXED: Record<string, string> = {
   BrandPerson: ONE_LEARNERS,
   BrandProblemProduct: COMPANY_OWN,
   BrandScreenDay: BOOKKEEPING,
+  BrandUnpaidInvoice: SIGN_IN,
   Certificate: ONE_LEARNERS,
   "Chapter: merging": "Structure fixes rearrange existing rows only.",
   ChapterSource:
@@ -76,6 +79,7 @@ const NOT_FIXED: Record<string, string> = {
   CodeRun: ONE_LEARNERS,
   ContentFix: "The fixes themselves; revert proposes an inverse fix.",
   ContentReviewFlag: BOOKKEEPING,
+  ContractPayment: SIGN_IN,
   "Course: merging": "Structure fixes rearrange existing rows only.",
   CourseFamily: "Holds only an id grouping a course's editions in other languages.",
   DailyProgress: ONE_LEARNERS,
@@ -84,6 +88,7 @@ const NOT_FIXED: Record<string, string> = {
   DeviceCode: SIGN_IN,
   EvaluationRun: BOOKKEEPING,
   ExamResult: ONE_LEARNERS,
+  ExchangeRate: BOOKKEEPING,
   Feedback: ONE_LEARNERS,
   Follow: ONE_LEARNERS,
   FollowUp: BOOKKEEPING,
@@ -97,6 +102,7 @@ const NOT_FIXED: Record<string, string> = {
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,
   LanguageSkillLevel: ONE_LEARNERS,
+  LawText: "An official page a law's card cites, read again by code and settled by staff in Admin.",
   LearnerCallScenario: ONE_LEARNERS,
   LearnerCondition: ONE_LEARNERS,
   LearnerLanguage: ONE_LEARNERS,
@@ -109,6 +115,7 @@ const NOT_FIXED: Record<string, string> = {
   "Lesson: merging": "Structure fixes rearrange existing rows only.",
   LessonActivityDraft: "A staff draft of a lesson fix; the fix it drafts is what's reviewed.",
   LessonDataTable: "Generation records which confirmed tables were available to a lesson.",
+  LessonPin: BOOKKEEPING,
   LessonQualityDecision: BOOKKEEPING,
   LessonQuestion: ONE_LEARNERS,
   LessonQuestionThread: ONE_LEARNERS,
@@ -138,6 +145,7 @@ const NOT_FIXED: Record<string, string> = {
   OpeningLineSkill: "Which skills a job's line asks for, matched again when its lessons change.",
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
+  OrganizationContract: SIGN_IN,
   PageCheck: PERSON_OWN,
   PageRemoval: BOOKKEEPING,
   PageRequest: "What staff asked for; the course or exam it made is fixed as one.",
@@ -194,6 +202,11 @@ const NOT_FIXED: Record<string, string> = {
   WorkClaim: ONE_LEARNERS,
   WritingAdmission: ONE_LEARNERS,
   WritingPromptSpend: BOOKKEEPING,
+  ...Object.fromEntries(
+    databaseSchema.models
+      .filter(({ table }) => isTeamsTable(table))
+      .map(({ name }) => [name, TEAMS_OWN]),
+  ),
 };
 
 const ITEM_SET = "ItemSet replace";
@@ -233,7 +246,7 @@ const QUESTION_PATHS: Record<ItemFormat, readonly string[]> = {
 };
 
 describe("content fix coverage", () => {
-  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.keys()])];
+  const fixable = [...new Set([...FIXABLE_MODELS.keys(), ...COMPANY_MODELS.brands.keys()])];
   const excludedParts = Object.keys(NOT_FIXED).filter((key) => key.includes(":"));
 
   it("gives every table one fix path or written exclusion", () => {

@@ -13,7 +13,7 @@ import { PEOPLE_VIEWS, listBrandPeople } from "@zoonk/core/brands/people/list-br
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { listPeopleAtWork } from "@zoonk/core/people/proof/company-answers";
 import { PageTabsGroup } from "@zoonk/learn/_components/page-tabs";
-import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { RowsSkeleton } from "@zoonk/learn/_components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -114,19 +114,19 @@ async function PeopleAction({ searchParams }: Pick<Props, "searchParams">) {
 
 export default async function PeoplePage({ searchParams }: Props) {
   const t = await getExtracted();
+  const title = t("People");
 
   return (
-    <DashboardRootPage
-      action={
-        <Suspense fallback={null}>
-          <PeopleAction searchParams={searchParams} />
-        </Suspense>
+    <Suspense
+      fallback={
+        <DashboardRootPage title={title}>
+          <RowsSkeleton lead />
+        </DashboardRootPage>
       }
-      title={t("People")}
     >
-      <Suspense fallback={<RowsSkeleton lead />}>
+      <DashboardRootPage action={<PeopleAction searchParams={searchParams} />} title={title}>
         <People searchParams={searchParams} />
-      </Suspense>
-    </DashboardRootPage>
+      </DashboardRootPage>
+    </Suspense>
   );
 }

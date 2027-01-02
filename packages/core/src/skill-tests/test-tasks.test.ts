@@ -37,17 +37,20 @@ describe("test-tasks", () => {
       analytics: {},
       items: [typed, typed, typed, { ...typed, acceptedAnswers: [] }],
       language: "en",
+      sources: { source: null, text: null, unreadLaws: [] },
     });
 
     expect(kept).toStrictEqual([typed]);
 
     expect(solveTestTasks).toHaveBeenCalledExactlyOnceWith({
       analytics: {},
+      officialText: null,
       questions: Array.from({ length: 3 }, () => ({
         context: null,
         format: "typed",
         question: typed.question,
       })),
+      unreadLaws: [],
     });
   });
 
@@ -82,6 +85,7 @@ describe("test-tasks", () => {
         { ...order, steps: order.steps.toReversed() },
       ],
       language: "en",
+      sources: { source: null, text: null, unreadLaws: [] },
     });
 
     expect(kept).toStrictEqual([order]);

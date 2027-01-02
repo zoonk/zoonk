@@ -110,3 +110,116 @@
     font-size: 17px;
   }
 }
+
+.st-two-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));
+  justify-content: center;
+  align-items: start;
+  gap: calc(20 * var(--u));
+  margin-top: calc(56 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+
+  & .st-button {
+    width: 100%;
+    height: 56px;
+    margin-top: 28px;
+    font-size: 17px;
+  }
+
+  & .st-price {
+    margin-top: 0;
+  }
+
+  & .st-plan-inc {
+    font-size: 17px;
+  }
+}
+
+.st-plan-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.015em;
+
+  & > div {
+    display: grid;
+    grid-template-columns: minmax(min-content, 1fr) auto;
+    column-gap: 16px;
+    align-items: baseline;
+  }
+
+  & dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  & .st-plan-note {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 450;
+    text-align: start;
+    color: var(--st-muted);
+  }
+}
+
+.st-plan-bill {
+  & dt {
+    color: var(--st-muted);
+  }
+
+  /* A total too wide to sit beside its label goes under it, never over it. */
+  & > .st-plan-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--st-line);
+
+    & dt {
+      font-weight: 600;
+      color: var(--st-ink);
+    }
+
+    & dd {
+      margin-inline-start: auto;
+      font-size: min(34px, 8.2vw);
+      line-height: 1;
+      font-weight: 730;
+      letter-spacing: -0.05em;
+    }
+  }
+}
+
+/* A slider drawn by the browser, as tall as a finger. */
+.st-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--st-ink);
+  cursor: grab;
+}
+
+/* The one line at the foot of the sites companies buy from (`SiteFoot`). */
+.st-foot-line {
+  padding-block: 40px 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & .st-legal {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}

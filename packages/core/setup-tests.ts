@@ -1,4 +1,4 @@
-// `attachDatabasePool` copies pg's `connect` when `@zoonk/db` loads, so the counter patches pg first,
+// `keepAwakeUntilIdle` wraps pg's `connect` when `@zoonk/db` loads, so the counter patches pg first,
 // or a query waiting for a connection counts toward whoever released it.
 import "@zoonk/testing/statement-counter";
 import { allowOneConnectionPerTransaction } from "@zoonk/testing/one-connection-per-transaction";
@@ -30,6 +30,12 @@ vi.mock("./src/progress/get-request-date-context", () =>
 vi.mock("./src/analytics/server", () =>
   import("./src/_test-utils/test-boundaries").then((testBoundaries) => testBoundaries.analytics),
 );
+
+// The permission and leak tests run every capability, the ones a file keeps to itself too.
+vi.mock("./src/teams/access/define-teams-capability", async (importOriginal) => {
+  const { recordDefines } = await import("./src/teams/_test-utils/record-capabilities");
+  return recordDefines(await importOriginal());
+});
 
 Object.entries(boundaries).forEach(([path, mocks]) => {
   vi.doMock(path, async (importOriginal) => ({ ...(await importOriginal<object>()), ...mocks }));

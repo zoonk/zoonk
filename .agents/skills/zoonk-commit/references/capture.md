@@ -40,7 +40,7 @@ export default async function steps({ page, shot }) {
 }
 ```
 
-- `shot(name, options)` waits until the page stops changing, or shoots at once with `settle: false` (a loading state), and takes Playwright's screenshot options (`fullPage`, `mask`). On a phone, a full-page shot ends touch emulation until the next load, so take it after the taps.
+- `shot(name, options)` waits until the page stops changing, or shoots at once with `settle: false` (a loading state), and takes Playwright's screenshot options (`fullPage`, `mask`). A full-page shot stops at 5,461 CSS pixels on a phone: take a longer page in parts, each with its own `clip`. On a phone, a full-page shot ends touch emulation until the next load, so take it after the taps.
 - The steps run on each screen and scheme in turn. When they change what the learner has (an answer, a finished lesson), capture one screen and give each side its own learner (`pnpm dev:persona`).
 - Take every capture for one PR in one checkout that stays until the PR is ready, normally the PR owner's: removing a capture lane's worktree loses its `tmp/pr-media`.
 - In a steps file, import types with `import type { Page } from "playwright"`: `import { type Page }` stays at runtime and fails to resolve from `tmp/`.

@@ -152,7 +152,7 @@ export async function requestAheadQuestionsFor({
   const now = new Date();
   const facts = goal.status === "active" ? await loadPathFacts({ goal, now }) : null;
 
-  if (!facts || (await getLearnerTier(userId)) === "guest") {
+  if (!facts || (await getLearnerTier({ goalId: goal.id, userId })) === "guest") {
     return { status: "ready" };
   }
 

@@ -1,33 +1,18 @@
 "use client";
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { Button } from "@zoonk/ui/components/button";
+import { takeFiles } from "@zoonk/ui/lib/take-files";
+import { redrawPhoto } from "@zoonk/utils/redraw-photo";
 import { CameraIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
 import { useLessonPlayer } from "../../lesson/lesson-player-context";
 
-const QUALITY = 0.85;
 const EDGE = 1024;
 
 async function jpeg(file: File) {
-  const bitmap = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  const scale = Math.min(1, EDGE / Math.max(bitmap.width, bitmap.height));
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
-  if (!context) {
-    return null;
-  }
-
-  const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, "image/jpeg", QUALITY);
-  });
-
-  return blob ? new File([blob], "sketch.jpg", { type: blob.type }) : null;
+  const blob = await redrawPhoto({ file, longestSide: EDGE });
+  return blob && new File([blob], "sketch.jpg", { type: blob.type });
 }
 
 /** For a drawing made on paper: the device asks whether to take the photo or pick one. */
@@ -69,10 +54,7 @@ export function SketchPhotoButton({
       <input
         accept="image/*"
         hidden
-        onChange={(event) => {
-          void upload(event.target.files?.[0]);
-          event.target.value = "";
-        }}
+        onChange={(event) => void upload(takeFiles(event.target)[0])}
         ref={picker}
         type="file"
       />

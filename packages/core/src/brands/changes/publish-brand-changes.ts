@@ -1,15 +1,12 @@
 import "server-only";
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { DASHBOARD_CLIENT } from "../../companies/company-caller";
+import { type CompanyEditor, getCompanyEditor } from "../../companies/get-company-editor";
 import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
 import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
 import { ofScope } from "../../content-fixes/_utils/fix-scope";
-import {
-  type BrandActor,
-  type BrandRefusal,
-  DASHBOARD_CLIENT,
-  getBrandActor,
-} from "../_utils/brand-actor";
+import { type BrandRefusal } from "../_utils/brand-actor";
 import { isCompanyFull } from "../billing/full-bills";
 import { holdsRole } from "../team/roles";
 import { authorScope } from "./_utils/change-scope";
@@ -18,6 +15,7 @@ import { lacksPlan, toFixes } from "./_utils/plan-needed";
 import {
   type EditedField,
   type SeenField,
+  type Submission,
   type SubmitRefusal,
   findChangedSince,
   needsAdmin,
@@ -45,7 +43,7 @@ type PublishResult =
 
 /** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
 async function getPublisher(organizationId?: string) {
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getCompanyEditor({ organizationId, role: "member" });
 
   return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
     ? { status: "forbidden" as const }
@@ -53,7 +51,7 @@ async function getPublisher(organizationId?: string) {
 }
 
 /** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
-async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
+async function publishOwn(actor: CompanyEditor, batchId: string): Promise<PublishResult> {
   const scope = authorScope(actor);
 
   const own = {
@@ -111,7 +109,7 @@ async function publish(
     actor: Awaited<ReturnType<typeof getPublisher>>;
     seen?: readonly SeenField[];
   },
-  read: (actor: BrandActor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
+  read: (actor: CompanyEditor) => ReturnType<typeof readUndo> | ReturnType<typeof readChanges>,
 ): Promise<PublishResult> {
   if (actor.status !== "ready") {
     return actor;
@@ -176,6 +174,18 @@ export async function publishBrandChanges({
     const changes = readChanges(publisher, input);
     return "proposals" in changes ? { ...changes, kept } : changes;
   });
+}
+
+/** The same for an edit somebody's own code already turned into changes, such as a lesson drawn again. */
+export async function publishSubmission({
+  organizationId,
+  submission,
+}: {
+  organizationId: string;
+  submission: Submission;
+}): Promise<PublishResult> {
+  const actor = await getPublisher(organizationId);
+  return publish({ action: "publish", actor }, () => submission);
 }
 
 /** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */

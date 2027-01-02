@@ -1,8 +1,12 @@
 import "server-only";
 import { type Lesson, type TransactionClient, db, matching, tables } from "@zoonk/db";
+import { inTurn } from "../../_utils/in-turn";
+import { settleHoldInWrite } from "../../brands/billing/charges";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
+import { listAskedLessonHolds } from "../../entitlements/_utils/admit-cover";
 import { endLessonWriting } from "../../entitlements/_utils/release-unplayed-lessons";
+import { goOnWithout } from "../../teams/lessons/go-on-without";
 import { CURRENT_STEPS } from "../lessons/lesson-versions";
 import { parseHeldBackDrafts } from "./held-back-drafts";
 
@@ -122,20 +126,31 @@ export async function isLessonSpecSavedByRun({
 
 /** Internal workflow bridge: true once the run's lesson is ready, also when it already was. */
 export async function completeLessonContent({
+  holdId,
   lessonId,
   workflowRunId,
 }: {
+  /** What its calls are on, when a company pays for it. */
+  holdId?: string;
   lessonId: string;
   workflowRunId: string;
 }): Promise<boolean> {
-  const { rowCount } = await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(
-      matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
-    );
+  const isWritten = await db.transaction(async (tx) => {
+    const { rowCount } = await tx
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(
+        matching.lessons({ contentRunId: workflowRunId, contentStatus: "running", id: lessonId }),
+      );
 
-  if (rowCount) {
+    if (rowCount) {
+      await giveBackAskedHolds(tx, { lessonId, ownId: holdId });
+    }
+
+    return Boolean(rowCount);
+  });
+
+  if (isWritten) {
     revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
     return true;
   }
@@ -146,6 +161,22 @@ export async function completeLessonContent({
   });
 
   return lesson?.contentStatus === "completed" && lesson.contentRunId === workflowRunId;
+}
+
+/**
+ * What was set aside for a lesson ends with its writing, or nobody could use that money until tomorrow. `ownId` is
+ * the hold a run that wrote it settles by itself, once whatever it started has ended too.
+ */
+async function giveBackAskedHolds(
+  tx: TransactionClient,
+  { lessonId, ownId }: { lessonId: string; ownId?: string },
+): Promise<void> {
+  const holds = await listAskedLessonHolds(tx, lessonId);
+
+  await inTurn(
+    holds.filter(({ id }) => id !== ownId),
+    ({ id }) => settleHoldInWrite(tx, id),
+  );
 }
 
 export async function releaseStaleLessonClaims({
@@ -175,7 +206,16 @@ export async function releaseStaleLessonClaims({
         .where(matching.lessons({ id: lessonId, specRunId: staleRunId, specStatus: "running" })),
     ]);
 
+    if (content.rowCount && setAside) {
+      await goOnWithout(tx, lessonId);
+    }
+
     const tags = content.rowCount ? await endLessonWriting(tx, lessonId) : [];
+
+    if (content.rowCount) {
+      await giveBackAskedHolds(tx, { lessonId });
+    }
+
     return { released: Boolean(content.rowCount || spec.rowCount), tags };
   });
 

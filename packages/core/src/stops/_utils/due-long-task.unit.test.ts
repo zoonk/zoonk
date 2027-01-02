@@ -1,5 +1,5 @@
+import { addDays } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
-import { addDays } from "../../plans/path/plan-date";
 import { type LongTaskRecord, getDueLongTask, getWritingStart } from "./due-long-task";
 
 /** A Wednesday: the calendar week began two days before. */

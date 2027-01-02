@@ -13,9 +13,9 @@ import { ChangeSaveError } from "../_components/save-error";
 import { StatusRegion } from "../_components/status-region";
 import { GateWords, SubscribeMainAction } from "../_components/subscribe-gate";
 import { TaskActions } from "../_components/task-layout";
-import { MicrophoneOff, useMicrophoneAsk } from "../language/conversation/call-intro-footer";
 import { useCallLimitTitle } from "../language/conversation/call-limit-message";
-import { useRefusalCopy } from "../language/conversation/call-refusal-copy";
+import { MicrophoneOff, useMicrophoneAsk } from "../live-call/call-intro-footer";
+import { useRefusalCopy } from "../live-call/call-refusal-copy";
 import { TaskMainButton } from "../shell/task-frame";
 
 /** Why pressing Start didn't open the test. */

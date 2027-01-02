@@ -1,11 +1,12 @@
 import "server-only";
 import { type Goal, type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
+import { addDays } from "@zoonk/utils/calendar-day";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../cache/tags";
 import { countFinishedMocksBefore } from "../exams/mocks/_utils/mock-number";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
-import { addDays, toIsoDate } from "../plans/path/plan-date";
+import { toIsoDate } from "../plans/path/plan-date";
 import { listStageRows } from "../plans/path/stages";
 import { getMockTurnId } from "../plans/path/study-operations";
 import { findCurrentBlock } from "./_utils/current-block";

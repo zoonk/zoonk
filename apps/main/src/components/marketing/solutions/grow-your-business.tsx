@@ -4,6 +4,7 @@ import { Say, Scene, back } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { CostSection } from "../cost-section";
 import { HeroGoal } from "../hero-goal";
 import { getWordOfMouthIdea } from "../pages/hands-on-ideas";
 import { getFreeQuestion } from "../pages/shared-questions";
@@ -122,6 +123,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
       message: "What’s your <em>next step?</em>",
       values: { em },
     }),
+    cost: (side) => <CostSection {...side} />,
     description: t(
       "Tell Zoonk your next step, like your first customers or a bigger audience. It builds a plan of short lessons on what that step takes. Start free.",
     ),

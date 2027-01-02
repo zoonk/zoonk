@@ -38,7 +38,11 @@ import {
   getVerdictTone,
   useShownVerdict,
 } from "./feedback/lesson-verdict";
-import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
+import {
+  useLessonPlayer,
+  useLessonPlayerConfig,
+  useShowsWritingAlternatives,
+} from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerState } from "./lesson-player-state";
@@ -115,7 +119,8 @@ function isSolved(state: LessonPlayerState, step: LessonScreen["step"]) {
 function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
-  const { showWritingAlternatives = true, slots } = useLessonPlayerConfig();
+  const showsAlternatives = useShowsWritingAlternatives();
+  const { slots } = useLessonPlayerConfig();
   const { step } = screen;
   const take = state.failedTake;
 
@@ -150,7 +155,7 @@ function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const offered =
     step?.kind === "typedAnswer" &&
     state.phase === "playing" &&
-    showWritingAlternatives &&
+    showsAlternatives &&
     !screen.canExplainFirst &&
     !isNumberAnswer(step.content.acceptedAnswers);
 

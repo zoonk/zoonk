@@ -81,6 +81,7 @@ describe(generatePlacementItems, () => {
       language: "pt",
       languageGoal: false,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
 
@@ -129,6 +130,7 @@ describe(generatePlacementItems, () => {
       language: "pt",
       languageGoal: true,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
 

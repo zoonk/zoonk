@@ -27,8 +27,19 @@ function isPersonTag(tag: string): boolean {
   );
 }
 
+/** Tags of a company that trains its people, such as its plan, which the API saves and the Teams app shows. */
+function isTeamsTag(tag: string): boolean {
+  return /^teams:[a-f0-9-]+$/u.test(tag);
+}
+
+/** What one app may tell another to read again. */
 function isSharedTag(tag: string): boolean {
-  return isCourseContentTag(tag) || isPersonTag(tag);
+  return isCourseContentTag(tag) || isPersonTag(tag) || isTeamsTag(tag);
+}
+
+/** What `revalidateCourseContent` sends to the others: people's tags have a way of their own. */
+export function isSentWithCourses(tag: string): boolean {
+  return isCourseContentTag(tag) || isTeamsTag(tag);
 }
 
 export const courseContentTagsSchema = z.object({

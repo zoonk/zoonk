@@ -41,6 +41,7 @@
   "ExamMockSummary.purpose",
   "ExamMoment.checklist",
   "ExamMoment.stage",
+  "ExamPay.per",
   "ExamSpeakingFeedback.criteria.standing",
   "ExamView.checklist",
   "ExamView.runningMocks.purpose",

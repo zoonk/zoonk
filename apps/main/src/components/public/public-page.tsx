@@ -1,6 +1,7 @@
 import { AppBanner } from "@/components/marketing/app-download/app-banner";
 import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
 import { type Tone } from "@zoonk/ui/components/poster-field";
+import { SiteFrame } from "@zoonk/ui/components/site-frame";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
@@ -41,13 +42,8 @@ export function PublicPage({
   /** The color of the page's first field, which the header wears until the page scrolls. */
   tone?: Tone;
 }) {
-  // The bar's last button reaches into the gutter so its words end on the column's edge; clipping
-  // keeps that from scrolling the page sideways, as the app's own frame does.
   return (
-    <div
-      className={cn("st flex min-h-dvh flex-col overflow-x-clip", rootClassName)}
-      data-slot="public-page"
-    >
+    <SiteFrame className={rootClassName}>
       {appBanner && <AppBanner className={PUBLIC_CONTAINER_CLASS} />}
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
       <PublicHeader
@@ -65,7 +61,7 @@ export function PublicPage({
           <PublicStartBar />
         </VisitorOnly>
       )}
-    </div>
+    </SiteFrame>
   );
 }
 

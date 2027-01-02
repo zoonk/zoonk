@@ -5,6 +5,7 @@ export const pl: ExampleSet = {
     goal: "zostać analitykiem danych",
     topics: ["JOIN-y w SQL", "Python do analizy danych"],
   },
+  currency: "pln",
   exam: {
     goal: "przygotować się do matury",
     label: "Matura",

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { examPaySchema } from "../../library/exams/exam-pay-contract";
+import { examWorthSchema } from "../exam-worth-contract";
 
 const examPageSubjectSchema = z
   .object({
@@ -58,10 +60,24 @@ const noticeFields = {
   examDateExpected: z
     .boolean()
     .meta({ description: "The document calls the day probable, so it can still move" }),
+  lastYear: z
+    .int()
+    .nullable()
+    .meta({
+      description:
+        "With no exam day ahead, the year it was last held, which says how old its pay and its subjects are; null otherwise",
+    }),
   noticeUrl: z.string().nullable().meta({ description: "The official notice, on its own site" }),
   parts: z
     .array(examPagePartSchema)
     .meta({ description: "What's on the test, as the notice splits it" }),
+  pay: examPaySchema
+    .nullable()
+    .meta({
+      description:
+        "What the notice says the job pays before taxes someone who starts in it; null when it doesn't say, when the exam fills no job, and until the notice was checked for it",
+    }),
+  worth: examWorthSchema,
 };
 
 const examPageJobSchema = z
@@ -92,7 +108,7 @@ export const examPageSchema = z
     jobs: z
       .array(examPageJobSchema)
       .meta({
-        description: `The jobs, phases or papers the exam is taken for, each with what its own notice says: up to ${MAX_JOB_STARTS} each start from a button of their own, and with more one start asks which. Beside them, the page's other fields say what all of them share, or null, and \`parts\` lists every one's under its name. Empty when the exam is one`,
+        description: `The jobs, phases or papers the exam is taken for, each with what its own notice says: two to ${MAX_JOB_STARTS} each start from a button of their own, the exam's one start is for a single one, and with more it asks which. Beside them, the page's other fields say what all of them share, or null, and \`parts\` lists every one's under its name. Empty when the exam is one`,
       }),
   })
   .meta({ id: "ExamPage" });

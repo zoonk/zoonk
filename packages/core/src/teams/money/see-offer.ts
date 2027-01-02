@@ -1,0 +1,80 @@
+import "server-only";
+import { BILL_CURRENCIES, getBillCurrency } from "@zoonk/company-prices/bill-currencies";
+import { TEAM_PRICES } from "@zoonk/company-prices/team-amounts";
+import { db, desc } from "@zoonk/db";
+import { DEFAULT_CURRENCY } from "@zoonk/utils/currency";
+import { z } from "zod";
+import { toCents } from "../../brands/billing/_utils/bill-amounts";
+import { findLivePlan } from "../../companies/money/find-live-plan";
+import { defineTeamsRead } from "../access/define-teams-capability";
+import { notThere } from "../access/teams-answer";
+import { hasLivePlan } from "../has-live-plan";
+import {
+  countPeople,
+  countWaitingForPlan,
+  findOwnerName,
+  listTeamsBillSettings,
+} from "./_utils/teams-bill-settings";
+
+export const seeOffer = defineTeamsRead({
+  input: z.strictObject({}),
+  name: "seeOffer",
+  needs: "runs",
+  output: z.object({
+    cardCents: z.int().positive().nullable(),
+    currency: z.string(),
+    isClosed: z.boolean(),
+    isContract: z.boolean(),
+    isOwner: z.boolean(),
+    isPaying: z.boolean(),
+    limitCents: z.int().nullable(),
+    on: z.object({ calls: z.boolean(), chats: z.boolean() }),
+    ownerName: z.string().nullable(),
+    people: z.int().nonnegative(),
+    personCents: z.int().positive(),
+    waiting: z.int().nonnegative(),
+  }),
+  reach: "company",
+  run: async ({ actor: { organizationId, role }, now }) => {
+    const [[company], isPaying, plan, people, ownerName, waiting] = await Promise.all([
+      listTeamsBillSettings(db, [organizationId]),
+      hasLivePlan(organizationId, { now }),
+      findLivePlan(db, { now, organizationId, product: "teams" }),
+      countPeople(db, organizationId),
+      findOwnerName(db, organizationId),
+      countWaitingForPlan(db, organizationId),
+    ]);
+
+    if (!company) {
+      return notThere();
+    }
+
+    const asked = company.currency ?? getBillCurrency(company.country);
+    const currency = BILL_CURRENCIES.find((code) => code === asked) ?? DEFAULT_CURRENCY;
+
+    const month =
+      plan?.provider === "stripe"
+        ? await db.query.brandPeriods.findFirst({
+            columns: { personCents: true },
+            orderBy: (row) => [desc(row.startsAt), desc(row.id)],
+            where: { subscriptionId: plan.id },
+          })
+        : null;
+
+    return {
+      cardCents: month?.personCents ?? null,
+      currency,
+      isClosed: company.closedAt !== null,
+      isContract: plan?.provider === "zoonk",
+      isOwner: role === "owns",
+      isPaying,
+      limitCents: company.aiLimitMicros === null ? null : toCents(company.aiLimitMicros),
+      on: { calls: company.callsOn, chats: company.chatsOn },
+      ownerName,
+      people,
+      personCents: TEAM_PRICES[currency].person,
+      waiting: isPaying ? 0 : waiting,
+    };
+  },
+  tool: false,
+});

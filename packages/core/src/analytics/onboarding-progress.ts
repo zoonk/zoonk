@@ -4,6 +4,8 @@ type OnboardingStage =
   | "question_shown"
   | "question_answered"
   | "run_step"
+  /** `step` is the last moment shown, `status` whether the learner reached the end (`told`) or `skipped`. */
+  | "how_it_works_closed"
   | "first_scene_visible"
   | "first_answer";
 

@@ -140,13 +140,19 @@ async function addStickerBorder(trimmed: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
+export type IconFiles = { large: Buffer; small: Buffer };
+
+export function toSmallIcon(sticker: Buffer): Promise<Buffer> {
+  return sharp(sticker).resize(SMALL_SIZE, SMALL_SIZE).webp({ quality: WEBP_QUALITY }).toBuffer();
+}
+
 /**
  * The only check on a drawn icon: a readable square picture with a drawing on a transparent
  * background. A light background the model drew anyway is cleared; anything else throws. No model
  * grades the drawing, by choice: that would keep redrawing icons that are good enough, and staff
  * redraw a wrong one with a `LessonIcon` fix.
  */
-export async function toIconFiles(image: Uint8Array): Promise<{ large: Buffer; small: Buffer }> {
+export async function toIconFiles(image: Uint8Array): Promise<IconFiles> {
   const read = await readRaw(image);
 
   if (read.width < MIN_SOURCE_SIZE || read.height < MIN_SOURCE_SIZE) {
@@ -171,7 +177,7 @@ export async function toIconFiles(image: Uint8Array): Promise<{ large: Buffer; s
 
   const [large, small] = await Promise.all([
     sharp(sticker).webp({ quality: WEBP_QUALITY }).toBuffer(),
-    sharp(sticker).resize(SMALL_SIZE, SMALL_SIZE).webp({ quality: WEBP_QUALITY }).toBuffer(),
+    toSmallIcon(sticker),
   ]);
 
   return { large, small };

@@ -3,6 +3,7 @@ import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { checkItemKeys } from "./check-item-keys";
 import { type ItemSetToStore, type WrittenSetItem } from "./create-item-set";
 import { type ParsedItemSetContent, parseItemSetContent } from "./item-set-content";
+import { type ItemSources } from "./item-sources";
 
 export function getWrittenSetStimulus(set: Pick<ItemSetToStore, "content" | "kind">): string {
   return toItemSetStimulus(parseItemSetContent(set));
@@ -32,10 +33,12 @@ export async function checkItemSetKeys({
   analytics,
   serviceTier,
   set,
+  sources,
 }: {
   analytics?: AiGenerationContext;
   serviceTier?: ServiceTier;
   set: ItemSetToStore<WrittenSetItem>;
+  sources?: Pick<ItemSources, "text" | "unreadLaws">;
 }): Promise<ItemSetToStore> {
   const { content, items, kind, language, optionCount, optionLanguage } = set;
 
@@ -47,6 +50,7 @@ export async function checkItemSetKeys({
     optionCount,
     optionLanguage,
     serviceTier,
+    sources,
     stimulus: getWrittenSetStimulus({ content, kind }),
   });
 

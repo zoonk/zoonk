@@ -51,6 +51,16 @@ Lessons are shown in short sets of up to four in a row, and a set can start at a
 - Different for every set. Each one drops a lesson and gains another, so let the name lean on what comes in.
 - Never the chapter's title, never a lesson's title, never "part 2", "more", "basics" or "review". For a set of one or two lessons, name what they're about in words of its own.
 
+{{#team}}
+# course
+
+Three names from `PICTURES` for the whole course, best first, by the same rules: the one thing somebody at this company would point to and say "that's what this course is about". It hangs over all of its lessons, so none of them has it as its first picture.
+
+# Who reads it
+
+People who work at one company, about how it does this part of the job. Every scene happens at work there: a customer in front of them, a colleague asking, a thing on the bench, a message to answer. A line never tells the company's rule, its amounts or its days: the lesson does.
+
+{{/team}}
 {{#practitioner}}
 # Who reads it
 

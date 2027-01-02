@@ -1,6 +1,10 @@
 import "server-only";
 import { type Lesson, type Source, type TransactionClient, asc, db, sql, tables } from "@zoonk/db";
+import { getLanguageCountry } from "@zoonk/utils/countries";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { loadCompanySources } from "../../brands/written-courses/_utils/company-sources";
+import { findCourseReading } from "../../brands/written-courses/company-pages";
+import { readLawLessonBrief } from "../../teams/required/_utils/law-lesson-brief";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { toPrivateTo } from "../private-to";
@@ -13,6 +17,8 @@ import { toLessonPromptContext } from "./_utils/lesson-prompt-context";
 
 export type LessonLawsPrompt = {
   chapterTitle: string;
+  /** Where a company's people work. Null for a lesson of the library. */
+  country?: string | null;
   courseTitle: string;
   isPrivate: boolean;
   language: string;
@@ -24,7 +30,7 @@ export type LessonLawsPrompt = {
 
 export type LessonLawsInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: LessonLawsPrompt };
 
-/** `articles` and `searchTerms` are in the document's language; a guideline names no articles. */
+/** `articles` are labels of the law's articles, and empty for a guideline. */
 export type FoundLessonSource = { articles: string[]; searchTerms: string[]; sourceId: string };
 
 async function findLessonToCheck(lessonId: string) {
@@ -32,7 +38,9 @@ async function findLessonToCheck(lessonId: string) {
     columns: { heldBackDrafts: false, spec: false, stagedSummary: false, summary: false },
     where: { id: lessonId },
     with: {
-      homeChapter: { with: { homeCourse: { columns: { productId: true, title: true } } } },
+      homeChapter: {
+        with: { homeCourse: { columns: { country: true, productId: true, title: true } } },
+      },
       skills: {
         orderBy: (row) => [asc(row.createdAt), asc(row.skillId)],
         with: { skill: { columns: { name: true } } },
@@ -48,10 +56,27 @@ function skipsLawResearch(lesson: LessonToCheck): boolean {
   return (
     lesson.targetLanguage !== null ||
     isSecondTakeIdentityKey(lesson.identityKey) ||
-    // What a company wrote is what its team is taught.
-    toPrivateTo(lesson).teamId !== null ||
+    // Its law's card says which texts it stands on, in their own words.
+    readLawLessonBrief(lesson) !== null ||
     Boolean(lesson.homeChapter?.homeCourse?.productId)
   );
+}
+
+/**
+ * What a company wrote is what its team is taught. A course for Teams that no document was picked for has nothing of
+ * the company's, so it reads official texts as the library does, never a model's memory.
+ */
+async function isTaughtFromCompany(lesson: LessonToCheck): Promise<boolean> {
+  if (toPrivateTo(lesson).teamId === null) {
+    return false;
+  }
+
+  const reading = lesson.homeChapter?.homeCourseId
+    ? await findCourseReading(lesson.homeChapter.homeCourseId)
+    : null;
+
+  const documents = reading?.pickedOnly ? await loadCompanySources(reading) : null;
+  return documents === null || documents.length > 0;
 }
 
 /**
@@ -65,7 +90,7 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
     return null;
   }
 
-  if (await hasLessonMaterial(lessonId)) {
+  if ((await hasLessonMaterial(lessonId)) || (await isTaughtFromCompany(lesson))) {
     return null;
   }
 
@@ -73,12 +98,19 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
 
   return {
     ownerId: lesson.ownerId,
-    prompt: { ...prompt, chapterTitle: prompt.chapterTitle ?? lesson.title },
+    prompt: {
+      ...prompt,
+      chapterTitle: prompt.chapterTitle ?? lesson.title,
+      country:
+        toPrivateTo(lesson).teamId === null
+          ? null
+          : (lesson.homeChapter?.homeCourse?.country ?? getLanguageCountry(lesson.language)),
+    },
     visibility: lesson.visibility,
   };
 }
 
-function toLessonQuery(
+export function toLessonQuery(
   prompt: Pick<LessonLawsPrompt, "lessonCanDo" | "lessonDescription" | "lessonTitle" | "skills">,
 ): string {
   return [prompt.lessonTitle, prompt.lessonDescription, prompt.lessonCanDo, ...prompt.skills]
@@ -100,11 +132,17 @@ const LINKED_SOURCE_SELECT = {
 
 export type LinkedSourceRow = Pick<Source, keyof (typeof LINKED_SOURCE_SELECT)["columns"]>;
 
-function isGuidelineSource(source: Pick<LinkedSourceRow, "structure">): boolean {
+export function isGuidelineSource(source: Pick<LinkedSourceRow, "structure">): boolean {
   return sourceStructureSchema.safeParse(source.structure).data?.topic === "guideline";
 }
 
-function toLinkedPages({ index, source }: { index: number; source: LinkedSourceRow }): LawPage[] {
+export function toLinkedPages({
+  index,
+  source,
+}: {
+  index: number;
+  source: LinkedSourceRow;
+}): LawPage[] {
   return source.extractedText
     ? toLinkedSourcePages({
         index,
@@ -173,9 +211,9 @@ export async function linkLessonSources({
     const texts = uniqueBy(linked, ({ source }) => source.id);
 
     const laws = texts.map(({ found, source }, index) => ({
-      hints: found.articles,
       isGuideline: isGuidelineSource(source),
       pages: toLinkedPages({ index, source }),
+      picked: found.articles,
       terms: found.searchTerms,
     }));
 

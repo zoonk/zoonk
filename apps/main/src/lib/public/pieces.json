@@ -3638,12 +3638,12 @@
       "pt": {
         "dark": {
           "height": 972,
-          "src": "/marketing/stills/level/pt-dark-5ec6d44c.webp",
+          "src": "/marketing/stills/level/pt-dark-04ba24dc.webp",
           "width": 1080
         },
         "light": {
           "height": 972,
-          "src": "/marketing/stills/level/pt-light-e8b41725.webp",
+          "src": "/marketing/stills/level/pt-light-1ffb7e8e.webp",
           "width": 1080
         }
       },
@@ -9390,128 +9390,6 @@
         "light": {
           "height": 1770,
           "src": "/marketing/stills/writingStructure/tr-light-65f29b84.webp",
-          "width": 1080
-        }
-      }
-    },
-    "writingTarget": {
-      "de": {
-        "dark": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/de-dark-9eb8b432.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/de-light-ccd5b917.webp",
-          "width": 1080
-        }
-      },
-      "en": {
-        "dark": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/en-dark-67e219a2.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/en-light-857e322a.webp",
-          "width": 1080
-        }
-      },
-      "es": {
-        "dark": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/es-dark-2ac28a7c.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/es-light-8ebeff92.webp",
-          "width": 1080
-        }
-      },
-      "fr": {
-        "dark": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/fr-dark-1974b986.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/fr-light-83e16ac0.webp",
-          "width": 1080
-        }
-      },
-      "it": {
-        "dark": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/it-dark-f900e9af.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/it-light-9003eb28.webp",
-          "width": 1080
-        }
-      },
-      "ja": {
-        "dark": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/ja-dark-7b98a145.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/ja-light-e3f6cfba.webp",
-          "width": 1080
-        }
-      },
-      "ko": {
-        "dark": {
-          "height": 792,
-          "src": "/marketing/stills/writingTarget/ko-dark-45ce224d.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 792,
-          "src": "/marketing/stills/writingTarget/ko-light-42cb015f.webp",
-          "width": 1080
-        }
-      },
-      "pl": {
-        "dark": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/pl-dark-748af6c9.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 864,
-          "src": "/marketing/stills/writingTarget/pl-light-5785251e.webp",
-          "width": 1080
-        }
-      },
-      "pt": {
-        "dark": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/pt-dark-afdafed6.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 966,
-          "src": "/marketing/stills/writingTarget/pt-light-3e71710d.webp",
-          "width": 1080
-        }
-      },
-      "tr": {
-        "dark": {
-          "height": 894,
-          "src": "/marketing/stills/writingTarget/tr-dark-de17fd44.webp",
-          "width": 1080
-        },
-        "light": {
-          "height": 894,
-          "src": "/marketing/stills/writingTarget/tr-light-f4350766.webp",
           "width": 1080
         }
       }

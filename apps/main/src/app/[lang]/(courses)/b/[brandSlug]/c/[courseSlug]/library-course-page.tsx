@@ -1,6 +1,11 @@
-import { CatalogHero, type Crumb } from "@/components/catalog-site/catalog-hero";
+import { CatalogHero } from "@/components/catalog-site/catalog-hero";
 import { CourseClosing, CourseStart } from "@/components/catalog-site/course-bar";
-import { CourseFacts, CourseFit, ExamTitle } from "@/components/catalog-site/course-intro";
+import {
+  CourseFacts,
+  CourseFit,
+  ExamTitle,
+  FirstLessonsTitle,
+} from "@/components/catalog-site/course-intro";
 import { getCourseKind } from "@/components/catalog-site/course-kind";
 import {
   CourseOutlineSection,
@@ -10,8 +15,9 @@ import { CourseQuestions } from "@/components/catalog-site/course-questions";
 import { CourseScene } from "@/components/catalog-site/course-scene";
 import { CourseKindSection } from "@/components/catalog-site/course-scenes";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
-import { ExamFacts } from "@/components/catalog-site/exam-facts";
+import { ExamPageFacts } from "@/components/catalog-site/exam-facts";
 import { readExamJobStarts } from "@/components/catalog-site/exam-job-starts";
+import { ExamOrder } from "@/components/catalog-site/exam-order";
 import { ExamSyllabus } from "@/components/catalog-site/exam-syllabus";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import {
@@ -20,6 +26,10 @@ import {
   readExamLessons,
   readShownLessons,
 } from "@/components/catalog-site/library-lessons";
+import { AfterSection } from "@/components/marketing/after-section";
+import { CostSection } from "@/components/marketing/cost-section";
+import { PaySection } from "@/components/marketing/pay-section";
+import { getShownPay } from "@/components/marketing/shown-pay";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicViewTracker } from "@/components/public/public-view-tracker";
 import { StartFreeNote } from "@/components/public/start-free-note";
@@ -86,16 +96,18 @@ export async function LibraryCoursePage({
         }),
   ]);
 
-  const jobs = await readExamJobStarts(exam);
-  const { rail, sample } = pickSample(firstLessons);
-  const subjectName = subject === "general" ? null : subjectNames[subject];
-  const coursesUrl = getLocalizedUrl({ href: "/courses", language: locale });
+  const [jobs, pay] = await Promise.all([
+    readExamJobStarts(exam),
+    exam && getShownPay({ exam, locale }),
+  ]);
 
-  const crumbs: Crumb[] = [
-    { href: "/courses", label: t("Courses") },
-    ...(subjectName && subject !== "general"
-      ? [{ href: `/courses/${subject}` as const, label: subjectName }]
-      : []),
+  const { rail, sample } = pickSample(firstLessons);
+
+  const subjectName = subject === "general" ? null : subjectNames[subject];
+
+  const crumbs = [
+    { href: "/courses", label: t("Courses") } as const,
+    ...(subjectName ? [{ href: `/courses/${subject}`, label: subjectName } as const] : []),
   ];
 
   return (
@@ -131,15 +143,10 @@ export async function LibraryCoursePage({
               url: courseUrl,
             }),
             breadcrumbJsonLd([
-              { name: t("Courses"), url: coursesUrl },
-              ...(subjectName && subject !== "general"
-                ? [
-                    {
-                      name: subjectName,
-                      url: getLocalizedUrl({ href: `/courses/${subject}`, language: locale }),
-                    },
-                  ]
-                : []),
+              ...crumbs.map(({ href, label }) => ({
+                name: label,
+                url: getLocalizedUrl({ href, language: locale }),
+              })),
               { name: course.title, url: courseUrl },
             ]),
           ]}
@@ -158,25 +165,22 @@ export async function LibraryCoursePage({
           title={kind === "exam" && <ExamTitle name={course.title} />}
           tone={tone}
         >
-          {exam ? <ExamFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
+          {exam ? <ExamPageFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
           <CourseStart courseId={course.id} jobs={jobs} />
           <p className="st-note st-cstart-note">
             <StartFreeNote />
           </p>
         </CatalogHero>
 
-        <LessonRail
-          label={t("Lessons")}
-          lessons={rail}
-          title={tMarketing.rich({
-            description:
-              "On a course's page, over its first lessons: a few minutes after starting, the learner is already doing something. <em> marks the part on its own line.",
-            message: "Three minutes in, <em>you’re doing it.</em>",
-            values: { em },
-          })}
-        />
+        {exam && <ExamOrder exam={exam} tone={tone} />}
+        {pay && <PaySection exam={course.title} pay={pay} tone="blue" />}
+        <LessonRail label={t("Lessons")} lessons={rail} title={<FirstLessonsTitle kind={kind} />} />
         <CourseKindSection instrument={course.instrument} kind={kind} />
-        <CourseFit course={course} kind={kind} />
+        {kind !== "exam" && <CourseFit course={course} kind={kind} />}
+        <AfterSection
+          course={{ lessons: rail.map(({ title }) => title), speaks: kind === "language" }}
+        />
+        {!pay && <CostSection tone="blue" />}
         {exam && <ExamSyllabus description={getOwnDescription(course)} exam={exam} />}
         {kind !== "exam" && (
           <CourseOutlineSection

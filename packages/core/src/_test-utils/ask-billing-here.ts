@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import {
   type BillingPress,
   type BillingQuestion,
+  type TeamsBillingPress,
   billingAnswerSchema,
   billingPressAnswerSchema,
 } from "../brands/billing/billing-ask";
@@ -12,7 +13,7 @@ export const askBilling = vi.fn(async (input: BillingQuestion) => {
   return billingAnswerSchema.parse(await answerBilling(input));
 });
 
-export const pressBilling = vi.fn(async (input: BillingPress) => {
+export const pressBilling = vi.fn(async (input: BillingPress | TeamsBillingPress) => {
   const { answerBilling } = await import("../brands/billing/answer-billing");
   return billingPressAnswerSchema.parse(await answerBilling(input));
 });

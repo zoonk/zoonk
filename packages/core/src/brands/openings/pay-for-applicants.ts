@@ -1,5 +1,5 @@
 import "server-only";
-import { getBrandAmounts } from "@zoonk/brand-prices/amounts";
+import { getBrandAmounts } from "@zoonk/company-prices/brand-amounts";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";

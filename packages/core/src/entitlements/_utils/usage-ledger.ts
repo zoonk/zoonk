@@ -28,6 +28,8 @@ export type PricedClaim = BundleClaim & {
  */
 export type UsageLedger = {
   claimed: ReadonlySet<string>;
+  /** What the company the learner works for already paid for them, when it would pay for these claims. */
+  covered?: { organizationId: string; totals: UsageTotals };
   prepared: ReadonlyMap<string, Date>;
   /** Claimed lessons and maps with no work paid for, so making one again spends. */
   unwritten?: ReadonlySet<string>;

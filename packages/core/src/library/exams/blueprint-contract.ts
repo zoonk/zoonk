@@ -8,6 +8,7 @@ import {
   pastTopicFrequencySchema,
 } from "./blueprint-past-contract";
 import { blueprintSubjectSchema } from "./blueprint-subject-contract";
+import { lookedUpPaySchema } from "./looked-up-pay";
 import { readingCheckSchema, setAsideReadingSchema } from "./reading-check-contract";
 import { citationSchema, sectionTaskSchema } from "./written-grading";
 
@@ -48,11 +49,9 @@ const blueprintFormatSchema = z.object({
   taskKey: z.string().optional(),
 });
 
-const RULE_KINDS = ["passMark", "other"] as const;
-
 const blueprintRuleSchema = z.object({
   citation: citationSchema,
-  kind: z.enum(RULE_KINDS).optional(),
+  kind: z.enum(["passMark", "other"]).optional(),
   text: z.string(),
 });
 
@@ -313,6 +312,8 @@ export const examEditionSchema = z.object({
   noticeUrl: z.string().nullable(),
   /** The exam is held whole on each of its dates and a candidate sits one, as at a test center. */
   oneDatePerCandidate: z.boolean().optional(),
+  /** Absent until it was looked up. */
+  pay: lookedUpPaySchema.optional(),
   questionCount: z.number().int().nullable(),
   setAside: setAsideReadingSchema.nullable().optional(),
   sourceHash: z.string().nullable(),

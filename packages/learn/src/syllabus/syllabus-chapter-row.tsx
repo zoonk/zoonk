@@ -7,8 +7,8 @@ import {
   ListRow,
   ListRowBody,
   ListRowButton,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
@@ -69,7 +69,7 @@ export function SyllabusChapterRow({
     return (
       <ListRow className={className}>
         {content}
-        <ListRowChevronSpace />
+        <ListRowEndSpace />
       </ListRow>
     );
   }

@@ -69,7 +69,16 @@ export async function ProfilePage({
           tabs={[
             ...tabs,
             { href: `${path}/jobs`, label: t("Jobs"), segment: "jobs" },
-            { href: `${path}/people`, label: t("People"), segment: "people" },
+            {
+              href: `${path}/people`,
+              label: t({
+                description:
+                  "[profiles] The people who work at a company, each with their own page.",
+                id: "profiles",
+                message: "People",
+              }),
+              segment: "people",
+            },
           ]}
         />
         {children}

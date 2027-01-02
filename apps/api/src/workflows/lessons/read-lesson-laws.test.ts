@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
 import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { pickLawArticles } from "@zoonk/ai/tasks/lesson-laws/pick-law-articles";
 import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
@@ -54,7 +55,6 @@ function conflictOfInterestLaw(attrs: Partial<LessonLaw> = {}): LessonLaw {
   const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
 
   return {
-    articles: ["4"],
     country: "BR",
     language: "pt",
     name: `Lei nº 12.813/2013 ${word}`,
@@ -110,8 +110,12 @@ function writtenSources(): (string | undefined)[] {
   return vi.mocked(writeLessonDraft).mock.calls.map(([input]) => input.sources);
 }
 
+/** The line `buildLawIndex` gives "Art. 4º" in `LAW_TEXT`. */
+const ARTICLE_4_LINE = 3;
+
 describe(readLessonLaws, () => {
   beforeEach(() => {
+    vi.mocked(pickLawArticles).mockResolvedValue(taskResult({ articles: [ARTICLE_4_LINE] }));
     vi.mocked(generateLessonSpec).mockResolvedValue({ ...taskResult(recordedSpec), trace: [] });
     vi.mocked(judgePicture).mockResolvedValue(true);
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
@@ -280,6 +284,8 @@ describe(readLessonLaws, () => {
           setTimeout(resolve, 10);
         }),
     );
+
+    // The first one's lookup goes on until the other asks too, however late it reads that nobody has looked yet.
 
     getStartMock().mockImplementation(async (_workflow, _args, options) => {
       const token = options?.hook?.token ?? "";

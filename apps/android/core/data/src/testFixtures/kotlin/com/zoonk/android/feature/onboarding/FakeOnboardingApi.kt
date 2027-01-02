@@ -136,7 +136,7 @@ const val EXAM_GOAL_ID = "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e"
 fun uploadAllowance(left: Int): AllowanceResponse =
     ApiJson.decodeFromString(
         """
-        {"tier":"free","activeGoals":{"limit":1,"used":0},"examPrep":{"includesMockExams":false},"generatedLessons":null,"unfinishedLesson":null,
+        {"tier":"free","activeGoals":{"limit":1,"used":0},"coveredBy":null,"examPrep":{"includesMockExams":false},"generatedLessons":null,"unfinishedLesson":null,
           "resets":{"day":"2026-10-29T00:00:00Z"},
           "items":[{"kind":"upload","dailyLimit":3,"fairUseDailyLimit":null,"remaining":$left,"totalLimit":null,
             "usedToday":${3 - left},"usedTotal":${3 - left},"availableAt":null,"rollingLimit":null,"usedLast30Days":${3 - left}}]}
@@ -168,7 +168,7 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examJobs":[],"examSubjects":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":[],"examDays":null,"examJobs":[],"examSubjects":[],"examWorth":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
             ",",
         ) { "\"$it\"" }}],
          "canTailor":false,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(

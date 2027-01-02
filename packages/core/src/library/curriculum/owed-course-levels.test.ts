@@ -1,4 +1,4 @@
-import { type CourseLevel } from "@zoonk/db";
+import { type CourseLevel, db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -47,9 +47,15 @@ async function zoonkCourse({
 
 describe(claimNextCourseLevel, () => {
   it("asks for the lowest missing level, and stops once a level keeps failing", async () => {
-    const courseId = await zoonkCourse({ levels: ["intermediate"], levelsAttempts: 7 });
+    // The least tried come first, and a sweep takes 100: other files' courses never push this one out.
+    const courseId = await zoonkCourse({ levels: ["intermediate"], levelsAttempts: -1 });
 
     await expect(listCoursesOwingLevels()).resolves.toContain(courseId);
+
+    await db
+      .update(tables.courses)
+      .set({ levelsAttempts: 7 })
+      .where(eq(tables.courses.id, courseId));
 
     await expect(claimNextCourseLevel(courseId)).resolves.toMatchObject({
       bands: [{ level: "beginner", skills: [] }],

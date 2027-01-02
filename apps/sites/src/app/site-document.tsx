@@ -5,6 +5,7 @@ import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-cha
 import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
 import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
 import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
+import { AfterHydration } from "@zoonk/ui/components/after-hydration";
 import {
   HeldPressScript,
   KeepTypingScript,
@@ -18,7 +19,6 @@ import { FONT_VARIABLES } from "@zoonk/ui/fonts";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
 import "./base.css";
 import "./site.css";
 
@@ -72,9 +72,9 @@ export async function SiteBody({
       <HeldPressCommit />
       <AuthChangeReload />
       <InPageLinkHistory />
-      <Suspense fallback={null}>
+      <AfterHydration>
         <LearnerSummarySync />
-      </Suspense>
+      </AfterHydration>
     </>
   );
 }

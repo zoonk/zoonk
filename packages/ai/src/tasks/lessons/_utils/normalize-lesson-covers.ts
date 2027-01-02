@@ -110,6 +110,19 @@ function nameSets({
   });
 }
 
+/** The first one that's drawn and none of its lessons shows. */
+export function pickCoursePicture({
+  covers,
+  drawn = LIBRARY_PICTURES,
+  names,
+}: {
+  covers: readonly LessonCover[];
+  drawn?: ReadonlySet<string>;
+  names: readonly string[];
+}): string | null {
+  return takePicture({ drawn, names, taken: covers.map(({ picture }) => picture) });
+}
+
 /** Fails when a lesson without a cover got no line, which only another draft can write. */
 export function normalizeLessonCovers({
   chapterTitle,

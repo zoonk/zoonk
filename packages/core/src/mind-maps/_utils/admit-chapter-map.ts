@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, eq, foundRow, sql, tables } from "@zoonk/db";
-import { findHold } from "../../brands/billing/holds";
+import { findPaidHold } from "../../entitlements/_utils/claim-payer";
 import { lockLessonWriters } from "../../entitlements/_utils/lesson-writers";
 import { type UsageLedger } from "../../entitlements/_utils/usage-ledger";
 import { claimBundleInWrite } from "../../entitlements/bundle-claims";
@@ -124,13 +124,17 @@ export async function admitChapterMap(
       .returning({ id: tables.chapterMindMaps.id }),
   );
 
-  // A chapter has one hold whoever asks for its map, so it pays only when the company took this claim.
-  const hold = claim.sponsored
-    ? await findHold({ db: transaction, id: chapterId, work: "map" })
-    : null;
+  const holdId =
+    claim.payerId &&
+    (await findPaidHold(transaction, {
+      kind: "mindMap",
+      organizationId: claim.payerId,
+      targetId: chapterId,
+      userId: ledger.viewer.userId,
+    }));
 
   return {
-    admission: { map: { chapterId, holdId: hold?.id }, status: "claimed" },
+    admission: { map: { chapterId, holdId: holdId ?? undefined }, status: "claimed" },
     ledger: claim.ledger,
   };
 }

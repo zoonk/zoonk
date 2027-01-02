@@ -69,7 +69,7 @@ export function FoundProducts({
       )}
       <BottomBar>
         <BottomBarActions>
-          <Button disabled={publishing} onClick={() => take([])} size="lg" variant="outline">
+          <Button disabled={publishing} onClick={() => take([])} variant="outline">
             {t({
               description: "Leaves the products we found on a website out of the company's page.",
               message: "No, thanks",
@@ -79,7 +79,6 @@ export function FoundProducts({
             busy={publishing}
             disabled={picked.length === 0}
             onClick={() => take(picked)}
-            size="lg"
           >
             {isOne
               ? t("Add to your page")

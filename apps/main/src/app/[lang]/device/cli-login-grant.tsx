@@ -4,8 +4,8 @@ import {
   ListGroup,
   ListRow,
   ListRowBody,
-  ListRowChevronSpace,
   ListRowContent,
+  ListRowEndSpace,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
@@ -42,7 +42,7 @@ function StaysLoggedIn() {
           })}
         </ListRowTrailing>
       </ListRowBody>
-      <ListRowChevronSpace />
+      <ListRowEndSpace />
     </ListRow>
   );
 }

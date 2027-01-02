@@ -128,6 +128,23 @@ describe(sourceLookupWorkflow, () => {
     expect(fetchedUrls()).toStrictEqual([refused.url, camara.url]);
   });
 
+  it("reads the address that holds the amended text before the law as first published", async () => {
+    const law = lawToLookUp();
+    const original = lawAddress({ url: `https://www.planalto.gov.br/${randomUUID()}.htm` });
+
+    const compiled = lawAddress({
+      url: `https://www.planalto.gov.br/compilacao-${randomUUID()}.htm`,
+    });
+
+    findAddresses([original, compiled]);
+    servePages({ [compiled.url]: LAW_TEXT, [original.url]: LAW_TEXT });
+    judgeAsLaw(() => true);
+
+    await sourceLookupWorkflow({ source: law });
+
+    expect(fetchedUrls()).toStrictEqual([compiled.url]);
+  });
+
   it("downloads an official address even when the Library holds a mirror of the same law", async () => {
     const law = lawToLookUp();
     const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;

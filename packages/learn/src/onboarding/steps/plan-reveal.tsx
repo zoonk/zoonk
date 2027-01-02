@@ -9,6 +9,9 @@ import { type LessonLimit } from "../../_components/help-limit-notice";
 import { usePageVisit } from "../../_utils/use-page-visit";
 import { usePoll } from "../../_utils/use-poll";
 import { type GenerationFirstLesson, type GenerationRun } from "../../generation/generation-run";
+import { type StoryFacts } from "../../how-it-works/beat-picture";
+import { HowItWorks } from "../../how-it-works/how-it-works";
+import { type Story, useStory } from "../../how-it-works/use-story";
 import { usePlayMissionDone } from "../../missions/mission-done-context";
 import { type OnboardingActions, type OpenStop, type RevealedPlan } from "../onboarding-actions";
 import { PlanWait } from "./plan-wait";
@@ -102,11 +105,55 @@ function useRevealedPlan({
   return { plan, poll, revealed };
 }
 
+/** The plan, or the story of how it works while the learner who asked for it is in it. */
+function ShownPlan({
+  facts,
+  story,
+  ...reveal
+}: Omit<React.ComponentProps<typeof RevealBody>, "onHowItWorks"> & {
+  facts: StoryFacts | null;
+  story: Story;
+}) {
+  const [asksHow, setAsksHow] = useState(false);
+
+  if (facts && asksHow && story.state === "open") {
+    return <HowItWorks facts={facts} story={story} />;
+  }
+
+  const open = () => {
+    story.open();
+    setAsksHow(true);
+  };
+
+  return <RevealBody {...reveal} onHowItWorks={facts && !story.isOver ? open : undefined} />;
+}
+
 type PlanRevealGoal = Pick<GoalView, "displayName" | "id" | "kind">;
+type PlanRevealExam = Pick<OnboardingView, "examWorth">;
+
+/** Null for a later goal: whoever has a plan already knows how one works. */
+function getStoryFacts({
+  exam: { examWorth },
+  firstLesson,
+  guide,
+}: {
+  exam: PlanRevealExam;
+  firstLesson: GenerationFirstLesson | null;
+  guide: OnboardingGuide;
+}): StoryFacts | null {
+  return guide.firstGoal
+    ? {
+        // The run names the lesson after this guide was read.
+        firstLesson: firstLesson?.title ?? guide.lesson.title,
+        worth: examWorth,
+      }
+    : null;
+}
 
 export function PlanReveal({
   actions,
   builtAudience,
+  exam,
   firstLesson,
   goal,
   guide,
@@ -126,6 +173,8 @@ export function PlanReveal({
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
   /** Whom the plan's lessons are written for; the plan is read again when it changes. */
   builtAudience?: string;
+  /** What the exam's subjects count, for the story of how the plan works; empty for any other goal. */
+  exam: PlanRevealExam;
   firstLesson: GenerationFirstLesson | null;
   goal: PlanRevealGoal;
   guide: OnboardingGuide;
@@ -157,6 +206,9 @@ export function PlanReveal({
 
   const [shows, setShows] = useState<"plan" | "wait" | null>(null);
   const playMissionDone = usePlayMissionDone();
+  const story = useStory({ goalId: goal.id, kind: goal.kind });
+
+  const facts = getStoryFacts({ exam, firstLesson, guide });
 
   const followed = getWaitRun({ poll, run: run ?? WAITING_RUN });
 
@@ -184,13 +236,15 @@ export function PlanReveal({
 
   if (revealed && shows === "plan") {
     return (
-      <RevealBody
+      <ShownPlan
+        facts={facts}
         goalId={goal.id}
         goalName={goal.displayName}
         markRevealed={markRevealed}
         onTailor={onTailor}
         openStop={openStop}
         revealed={revealed}
+        story={story}
         toLearn={toLearn}
       />
     );
@@ -198,6 +252,7 @@ export function PlanReveal({
 
   return (
     <PlanWait
+      goalId={goal.id}
       goalKind={goal.kind}
       guide={guide}
       lessonHref={lessonHref}
@@ -208,6 +263,8 @@ export function PlanReveal({
         playMissionDone(saved?.onboardingMissions, () => setShows("plan"));
       }}
       run={followed}
+      story={story}
+      storyFacts={facts}
       subject={subject}
       wait={wait}
     />

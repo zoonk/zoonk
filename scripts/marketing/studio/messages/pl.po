@@ -739,17 +739,17 @@ msgctxt "brandDemo.c8nvms"
 msgid "Sales"
 msgstr "Sprzedaż"
 
-#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
-#: src/demo/brand-share-card.tsx
-msgctxt "brandDemo.sNPsH1"
-msgid "for brands"
-msgstr "dla firm"
-
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
 #: src/demo/brand-share-card.tsx
 msgctxt "brandDemo.8q0l7y"
 msgid "Show your product <em>working.</em>"
 msgstr "Pokaż swój produkt <em>w działaniu.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
+#: src/demo/brand-share-card.tsx
+msgctxt "brandDemo.sNPsH1"
+msgid "for brands"
+msgstr "dla firm"
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.1kzXBe"
@@ -2572,7 +2572,6 @@ msgstr "Argumenty i dowody"
 
 #. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
 #: src/demo/demo-writing-story.ts
-#: src/demo/demo-writing-target-story.ts
 msgctxt "marketing.exampleEssayCriterionLanguage"
 msgid "Language"
 msgstr "Użycie języka"
@@ -2660,24 +2659,6 @@ msgstr "Dobierz precyzyjne słowo"
 msgctxt "marketing.Oi8piL"
 msgid "Should cities close their centers to cars?"
 msgstr "Czy miasta powinny zamykać swoje centra dla samochodów?"
-
-#. A suggestion on a language learner's sentence, on a public page. {from}, {to} and {end} are words in the language they're learning, left as they are.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.Q4UhQL"
-msgid "Swap “{from}” for “{to}”, and end with “{end}”."
-msgstr "Zamień „{from}” na „{to}” i zakończ na „{end}”."
-
-#. A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.fAs2Wu"
-msgid "Clear and correct. With someone you don’t know, a softer verb sounds more polite."
-msgstr "Jasno i poprawnie. W rozmowie z osobą, której nie znasz, łagodniejszy czasownik brzmi uprzejmiej."
-
-#. The title of a comment on a language learner's sentence, on a public page: ask more politely.
-#: src/demo/demo-writing-target-story.ts
-msgctxt "marketing.vZa8Q4"
-msgid "Soften the request"
-msgstr "Złagodź prośbę"
 
 #. Something a grocery company asks a data analyst to be able to do.
 #: src/demo/person-demo.tsx
@@ -2871,3 +2852,15 @@ msgstr "Uruchom"
 msgctxt "brandDemo.gOR5ii"
 msgid "Save this spot"
 msgstr "Zapisz to miejsce"
+
+#. The teams' site's headline: a company trains its people on any subject. <em> marks the part on its own line.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.1zzjMF"
+msgid "Train your team <em>on anything.</em>"
+msgstr "Szkol swój zespół <em>z dowolnego tematu.</em>"
+
+#. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for teams”, our service for training a company's people.
+#: src/demo/team-share-card.tsx
+msgctxt "teamDemo.Z2k88g"
+msgid "for teams"
+msgstr "dla zespołów"

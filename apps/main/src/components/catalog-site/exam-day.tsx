@@ -23,3 +23,21 @@ export async function readExamDay({
       })
     : date;
 }
+
+/** When it was last held, in words, for an exam with no day ahead. */
+export async function readLastExam({
+  lastYear,
+}: Pick<ExamPage, "lastYear">): Promise<string | null> {
+  if (lastYear === null) {
+    return null;
+  }
+
+  const t = await getExtracted("marketing");
+
+  return t({
+    description:
+      "Under an exam's name, when no date of its next one is known: the year it was last held. In Portuguese such an exam can also be a “concurso”.",
+    message: "Last exam: {year}",
+    values: { year: String(lastYear) },
+  });
+}

@@ -45,8 +45,18 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
     return null;
   }
 
-  const { firstLesson, goal, guide, plan, questionsLeft, readyLessons, required, test, userId } =
-    setup;
+  const {
+    exam,
+    firstLesson,
+    goal,
+    guide,
+    plan,
+    questionsLeft,
+    readyLessons,
+    required,
+    test,
+    userId,
+  } = setup;
 
   if (required) {
     return (
@@ -71,6 +81,7 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
       {plan ? (
         <HomeReveal
           banner={banner}
+          exam={exam}
           goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
           guide={guide}
           initialPlan={plan}

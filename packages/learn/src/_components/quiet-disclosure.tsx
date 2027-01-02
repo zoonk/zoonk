@@ -19,7 +19,8 @@ export function QuietDisclosure({ children, label }: { children: React.ReactNode
         {label}
         <FoldChevron className="size-3.5" inline />
       </CollapsibleTrigger>
-      <CollapsibleContent>{children}</CollapsibleContent>
+      {/* A picked row's fill runs past its words, and the panel would cut it. */}
+      <CollapsibleContent className="-mx-bleed px-bleed">{children}</CollapsibleContent>
     </Collapsible>
   );
 }

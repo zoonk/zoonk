@@ -112,6 +112,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/lesson-laws/lesson-laws": {
     generateLessonLaws: vi.fn(() => Promise.resolve({ data: { guidelines: [], laws: [] } })),
   },
+  "@zoonk/ai/tasks/lesson-laws/pick-law-articles": { pickLawArticles: vi.fn() },
   "@zoonk/ai/tasks/lesson-marks/lesson-marks": { tagLesson: vi.fn() },
   "@zoonk/ai/tasks/lesson-spec/lesson-spec": { generateLessonSpec: vi.fn() },
   "@zoonk/ai/tasks/lesson-spec/picture-need": { judgePicture: vi.fn() },
@@ -149,6 +150,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/research/find-choice-options": { findChoiceOptions: vi.fn() },
   "@zoonk/ai/tasks/research/find-course-weights": { findCourseWeights: vi.fn() },
   "@zoonk/ai/tasks/research/find-domain-shares": { findDomainShares: vi.fn() },
+  "@zoonk/ai/tasks/research/find-exam-pay": { findExamPay: vi.fn(async () => ({ data: [] })) },
   // A notice has the role it's read for, unless a test says otherwise.
   "@zoonk/ai/tasks/research/find-exam-roles": {
     findExamRoles: vi.fn(async ({ role }: { role: string | null }) => ({
@@ -187,7 +189,10 @@ export const boundaries = {
   "@zoonk/core/analytics/server": { trackServerEvent: vi.fn(), trackSystemEvent: vi.fn() },
   "@zoonk/core/images/upload-image": { uploadImage: vi.fn() },
   ai: { generateSpeech: vi.fn() },
-  "next/headers": { headers: vi.fn(async () => new Headers()) },
+  "next/headers": {
+    cookies: vi.fn(async () => new Map()),
+    headers: vi.fn(async () => new Headers()),
+  },
   undici: { fetch: vi.fn() },
 };
 

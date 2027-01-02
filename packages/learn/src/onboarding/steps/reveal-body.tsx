@@ -4,8 +4,17 @@ import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { SignpostIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
+import {
+  ListGroup,
+  ListRowBody,
+  ListRowButton,
+  ListRowContent,
+  ListRowIcon,
+  ListRowTitle,
+} from "../../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { StepOpenFailed } from "../../_components/step-open-failed";
 import { StopRow, StopRows } from "../../_components/stop-row";
@@ -206,6 +215,28 @@ function useStart({
   };
 }
 
+function HowItWorksRow({ onOpen }: { onOpen: () => void }) {
+  const t = useExtracted();
+
+  return (
+    <ListRowButton onClick={onOpen}>
+      <ListRowIcon>
+        <SignpostIcon />
+      </ListRowIcon>
+      <ListRowBody>
+        <ListRowContent>
+          <ListRowTitle>
+            {t({
+              description: "Opens a few drawings that tell how the learner's study plan works.",
+              message: "How it works",
+            })}
+          </ListRowTitle>
+        </ListRowContent>
+      </ListRowBody>
+    </ListRowButton>
+  );
+}
+
 /**
  * The plan's first screen: its first block as a line of stops, the block's lessons with the one Start
  * opens highlighted, and what the rest of the plan holds behind one row (beside the column from
@@ -215,6 +246,7 @@ export function RevealBody({
   goalId,
   goalName,
   markRevealed,
+  onHowItWorks,
   onTailor,
   openStop,
   revealed,
@@ -223,6 +255,8 @@ export function RevealBody({
   goalId: string;
   goalName: string;
   markRevealed: () => Promise<boolean>;
+  /** Opens the story of how the plan works, for a learner who hasn't reached its end. */
+  onHowItWorks?: () => void;
   onTailor?: () => void;
   openStop: OpenStop;
   revealed: RevealedPlan;
@@ -295,10 +329,15 @@ export function RevealBody({
       {first && <FirstSetRows {...first} onStart={startFromTile} />}
       {preparing && <FirstSetSkeleton />}
 
-      {hasPath && (
-        <div className="min-[72rem]:hidden">
-          <RevealPathRow stages={stages} />
-        </div>
+      {(hasPath || onHowItWorks) && (
+        <ListGroup>
+          {hasPath && (
+            <div className="min-[72rem]:hidden">
+              <RevealPathRow stages={stages} />
+            </div>
+          )}
+          {onHowItWorks && <HowItWorksRow onOpen={onHowItWorks} />}
+        </ListGroup>
       )}
     </OnboardingColumn>
   );

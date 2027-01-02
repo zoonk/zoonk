@@ -41,6 +41,7 @@ import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow
 import { startOrResumeResearch } from "../research/start-or-resume-research";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
+import { startTeamsJob } from "../teams/start-teams-job";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
 import { placeExamSkills } from "./place-exam-skills";
 import { settleHandedInMock } from "./settle-handed-in-mock";
@@ -64,6 +65,7 @@ const ENDS_ITS_ROW = new Set<OwedFollowUp["kind"]>([
   "gradeMockEssays",
   "prepareMockSupply",
   "rebuildGoalCurriculum",
+  "removeFiles",
   "suggestProfileTools",
 ]);
 
@@ -214,10 +216,10 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "classifyMistakeCause":
     case "drawTutorFigure":
     case "endWebPlusBesideStore":
+    case "removeFiles":
     case "voiceContentFix":
     case "voiceWord":
-      await startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
-      return;
+      return startOnce(backgroundTaskWorkflow, [followUp], getBackgroundTaskToken(followUp));
     // These read the state as of when they run, and a run that's working may have read it before
     // this ask. So each ask (a row at a revision) gets one run of its own, which waits its turn.
     case "findMistakePattern":
@@ -248,8 +250,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return;
     }
     case "answerResearchUpload":
-      await startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
-      return;
+      return startResearchUploadAnswer({ answerId: followUp.input.answerId, userId });
     case "checkSpeechClip":
       await startSpeechClipChecks({
         analytics: { distinctId: userId, holdId: followUp.input.holdId },
@@ -257,14 +258,13 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       });
 
       return;
+    case "teams":
+      return startTeamsJob(followUp.input, `${followUp.id}:${followUp.revision}`);
     case "readUpload":
       await waitForMaterialReading({ kind: "sources", sourceIds: [followUp.input.sourceId] });
       return;
-    case "checkUploadVisibility": {
-      const { sourceId } = followUp.input;
-      await start(sourceVisibilityWorkflow, [{ ownerId: userId, sourceId }]);
-      return;
-    }
+    case "checkUploadVisibility":
+      return start(sourceVisibilityWorkflow, [{ ...followUp.input, ownerId: userId }]);
     default:
       followUp satisfies never;
   }

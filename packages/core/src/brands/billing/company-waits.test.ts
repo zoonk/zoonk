@@ -15,12 +15,12 @@ import { startFollowUps } from "../../follow-ups/follow-up-starter";
 import { listCoursesBehind } from "../../library/products/course-release";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { MICROS_PER_DOLLAR } from "./_utils/bill-amounts";
+import { settleHold } from "./charges";
 import { getCompanyBill } from "./get-company-bill";
 import { holdApprovedRewrite, listRewritesToStart } from "./hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "./hold-company-work";
 import { holdFixMedia } from "./hold-fix-media";
 import { holdLessonUpkeep } from "./hold-lesson-upkeep";
-import { settleHold } from "./holds";
 import { setMonthlyLimit } from "./set-monthly-limit";
 import { tidyBill } from "./tidy-bill";
 

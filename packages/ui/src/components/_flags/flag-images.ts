@@ -40,6 +40,7 @@ import esGaFlag from "flag-icons/flags/4x3/es-ga.svg";
 import esPvFlag from "flag-icons/flags/4x3/es-pv.svg";
 import esFlag from "flag-icons/flags/4x3/es.svg";
 import etFlag from "flag-icons/flags/4x3/et.svg";
+import euFlag from "flag-icons/flags/4x3/eu.svg";
 import fiFlag from "flag-icons/flags/4x3/fi.svg";
 import frFlag from "flag-icons/flags/4x3/fr.svg";
 import gbWlsFlag from "flag-icons/flags/4x3/gb-wls.svg";
@@ -119,7 +120,7 @@ import zaFlag from "flag-icons/flags/4x3/za.svg";
 
 type FlagImage = string | { height: number; src: string; width: number };
 
-export type FlagCode = LanguageFlagCode | Lowercase<LanguageRegion>;
+export type FlagCode = LanguageFlagCode | Lowercase<LanguageRegion> | "eu";
 
 export const FLAG_IMAGES: Record<FlagCode, FlagImage> = {
   af: afFlag,
@@ -160,6 +161,7 @@ export const FLAG_IMAGES: Record<FlagCode, FlagImage> = {
   "es-ga": esGaFlag,
   "es-pv": esPvFlag,
   et: etFlag,
+  eu: euFlag,
   fi: fiFlag,
   fr: frFlag,
   gb: gbFlag,

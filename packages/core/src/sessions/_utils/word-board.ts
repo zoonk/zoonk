@@ -7,7 +7,7 @@ import {
   tables,
 } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
-import { WORD_INTERVAL_DAYS } from "../../language/words/word-schedule";
+import { WORD_INTERVAL_DAYS } from "../../language/words/word-intervals";
 import { type WordBoard } from "../block-payload";
 import { type QuestionAnswer } from "../contract";
 import { type MatchItem } from "./match-items";

@@ -10,6 +10,7 @@ import { isLocalRun, withLocalGateway } from "./local-spend/local-gateway";
 import { localTierMiddleware } from "./local-spend/local-tier";
 import { promptCacheMiddleware } from "./prompt-cache";
 import { billedCallMiddleware } from "./provenance/billed-calls";
+import { withSpendTag } from "./spend-tags";
 
 const isTest = isTestEnvironment();
 const noAiSpend = isAiSpendDisabled();
@@ -24,7 +25,7 @@ function gatewayFetch() {
     return noAiSpendGatewayFetch;
   }
 
-  return isLocal ? withLocalGateway() : undefined;
+  return isLocal ? withLocalGateway() : withSpendTag();
 }
 
 export const zoonkGateway = createGateway({

@@ -1,0 +1,101 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a43acc90-696a-4ac7-a1e4-8124e0aadf5c",
+  "prevIds": ["688a7273-832d-4482-aff7-f6a5ca4755b8"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_messages", "at_any_hour"],
+      "writes": [
+        "s|col|public.teams_messages.at_any_hour",
+        "n|col|public.teams_messages.at_any_hour",
+        "e|col|public.teams_messages.at_any_hour"
+      ],
+      "reads": ["n|tbl|public.teams_messages", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_messages", "invite_digest"],
+      "writes": [
+        "s|col|public.teams_messages.invite_digest",
+        "n|col|public.teams_messages.invite_digest",
+        "e|col|public.teams_messages.invite_digest"
+      ],
+      "reads": ["n|tbl|public.teams_messages", "n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "teams_messages", "teams_messages_invite_digest_key"],
+      "writes": [
+        "s|idx|public.teams_messages_invite_digest_key",
+        "n|idx|public.teams_messages_invite_digest_key",
+        "e|idx|public.teams_messages_invite_digest_key",
+        "n|rel|public.teams_messages_invite_digest_key"
+      ],
+      "reads": [
+        "n|tbl|public.teams_messages",
+        "n|sch|public",
+        "n|col|public.teams_messages.invite_digest"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_messages",
+        "name": "at_any_hour",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_messages",
+        "name": "invite_digest",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_messages",
+        "name": "teams_messages_invite_digest_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "invite_digest",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

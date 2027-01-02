@@ -25,7 +25,7 @@ export function DataNote({
         {fileName
           ? t({
               description:
-                "Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.",
+                "[from-file] Under a chart of the person's own numbers. {file} is the name of the file they sent, like “sales.csv”.",
               message: "From {file}",
               values: { file: fileName },
             })

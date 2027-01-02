@@ -1,0 +1,109 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "414e8a9e-8e3b-4c3b-95a8-a7426296dfb7",
+  "prevIds": ["527637e8-58fb-48ce-9686-fcdedae5c2e7", "9ef20ed2-2a7d-4368-a41c-1cf64ac56eb0"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_assignments", "due_in_months"],
+      "writes": [
+        "s|col|public.teams_assignments.due_in_months",
+        "n|col|public.teams_assignments.due_in_months",
+        "e|col|public.teams_assignments.due_in_months"
+      ],
+      "reads": ["n|tbl|public.teams_assignments", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_trainings", "law_place"],
+      "writes": [
+        "s|col|public.teams_trainings.law_place",
+        "n|col|public.teams_trainings.law_place",
+        "e|col|public.teams_trainings.law_place"
+      ],
+      "reads": ["n|tbl|public.teams_trainings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "teams_trainings", "law_schedule"],
+      "writes": [
+        "s|col|public.teams_trainings.law_schedule",
+        "n|col|public.teams_trainings.law_schedule",
+        "e|col|public.teams_trainings.law_schedule"
+      ],
+      "reads": ["n|tbl|public.teams_trainings", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "teams_assignments"],
+      "writes": ["s|ck|public.teams_assignments.teams_assignments_dates_check"],
+      "reads": [
+        "n|tbl|public.teams_assignments",
+        "n|sch|public",
+        "n|col|public.teams_assignments.due_on",
+        "n|col|public.teams_assignments.due_in_days",
+        "n|col|public.teams_assignments.due_in_months",
+        "e|col|public.teams_assignments.due_on",
+        "e|col|public.teams_assignments.due_in_days"
+      ],
+      "sqlHash": "cf57da03b360f1dd"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_assignments",
+        "name": "due_in_months",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "law_place",
+        "type": "varchar(6)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "teams_trainings",
+        "name": "law_schedule",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"teams_assignments\",\"teams_assignments_dates_check\"]",
+      "set": { "value": "(num_nonnulls(due_on, due_in_days, due_in_months) <= 1)" }
+    }
+  ]
+}

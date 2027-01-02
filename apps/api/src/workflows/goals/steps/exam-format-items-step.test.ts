@@ -1,7 +1,10 @@
 import { checkRecallOverlap } from "@zoonk/ai/tasks/items/check-recall-overlap";
 import { generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
-import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { solveItems } from "@zoonk/ai/tasks/items/solve-items";
+import { type LessonLaw, generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
+import { pickLawArticles } from "@zoonk/ai/tasks/lesson-laws/pick-law-articles";
+import { recordSourceLookup } from "@zoonk/core/library/sources/source-lookups";
 import { db, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -47,7 +50,90 @@ async function pickFor(answerFormat: WritingPick["answerFormat"]): Promise<Writi
   };
 }
 
+const CAREER_LAW = [
+  "Art. 8º O ingresso na carreira dar-se-á por concurso público.",
+  "Art. 9º Quando do ingresso, o servidor será enquadrado no padrão inicial, ressalvado o disposto no art. 39 desta lei.",
+  "Art. 10. O Adicional de Qualificação será pago mensalmente.",
+  "Art. 39. O servidor aprovado em concurso para outro cargo será enquadrado em grau de valor igual ou superior.",
+].join("\n");
+
+const STATEMENT: GeneratedItem = {
+  context: null,
+  difficulty: "medium",
+  format: "trueFalse",
+  image: null,
+  isTrue: true,
+  misconception: null,
+  reason: "Art. 39 makes the exception.",
+  statement: "Um servidor aprovado para outro cargo não volta ao padrão inicial.",
+  visual: null,
+};
+
+/** A mock's write for a skill resting on a law looked up before, whose text may not have been found. */
+async function mockOnLaw({ sourceId }: { sourceId: string | null }) {
+  const law: LessonLaw = {
+    country: "BR",
+    language: "pt",
+    name: `Lei nº 1.111/2010 ${crypto.randomUUID()} (São Paulo)`,
+    officialDomains: ["al.sp.gov.br"],
+    queries: [],
+    searchTerms: ["plano de carreiras"],
+  };
+
+  const { country, ...lookup } = law;
+  await recordSourceLookup({ source: { ...lookup, issuer: country, kind: "law" }, sourceId });
+
+  vi.mocked(generateLessonLaws).mockResolvedValue(taskResult({ guidelines: [], laws: [law] }));
+  vi.mocked(generateItems).mockResolvedValue(taskResult({ items: [STATEMENT], requests: [] }));
+
+  const pick = await pickFor({ entry: null, format: "trueFalse", options: null, select: null });
+
+  await prepareSkillExamFormatItems({
+    mock: { ...pick.skill, earlier: [], wrongPenalty: 0 },
+    pick,
+    workflowRunId: crypto.randomUUID(),
+  });
+
+  return { law, skillId: pick.skill.id };
+}
+
 describe(prepareSkillExamFormatItems, () => {
+  it("writes and checks a mock's questions from its law's articles and the exceptions they name", async () => {
+    const source = await sourceFixture({
+      extractedText: CAREER_LAW,
+      language: "pt",
+      structure: { images: 0, pages: null, topic: "regulation" },
+    });
+
+    // The index's second line is "Art. 9º".
+    vi.mocked(pickLawArticles).mockResolvedValue(taskResult({ articles: [2] }));
+
+    const { skillId } = await mockOnLaw({ sourceId: source.id });
+
+    const written = vi.mocked(generateItems).mock.calls[0]?.[0];
+
+    expect(written?.sources).toContain("padrão inicial");
+    expect(written?.sources).toContain("grau de valor igual ou superior");
+    expect(written?.sources).not.toContain("Adicional de Qualificação");
+
+    expect(solveItems).toHaveBeenCalledWith(
+      expect.objectContaining({ officialText: written?.sources }),
+    );
+
+    await expect(
+      db.query.items.findMany({ columns: { sourceId: true }, where: { skillId } }),
+    ).resolves.toStrictEqual([{ sourceId: source.id }]);
+  });
+
+  it("tells a mock's writer and its key check which law couldn't be read", async () => {
+    const { law } = await mockOnLaw({ sourceId: null });
+    const unread = expect.objectContaining({ unreadLaws: [law.name] });
+
+    expect(generateItems).toHaveBeenCalledWith(unread);
+    expect(solveItems).toHaveBeenCalledWith(unread);
+    expect(pickLawArticles).not.toHaveBeenCalled();
+  });
+
   it("writes a skill's exam questions from the guideline its lesson reads, with no call to name it", async () => {
     const statement: GeneratedItem = {
       context: null,

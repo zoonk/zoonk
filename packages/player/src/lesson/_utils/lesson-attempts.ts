@@ -1,5 +1,5 @@
+import { omitKeys } from "@zoonk/utils/records";
 import { type LessonPlayerState } from "../lesson-player-state";
-import { omitKeys } from "./records";
 
 function isEarlierCopy(state: LessonPlayerState, position: number): boolean {
   return state.queue.includes(state.queue[position] ?? "", position + 1);

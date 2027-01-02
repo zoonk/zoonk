@@ -1,0 +1,1 @@
+ALTER TABLE "teams_people" ADD COLUMN "apart_from" uuid[] DEFAULT '{}'::uuid[] NOT NULL;

@@ -8,11 +8,8 @@ import {
 } from "@zoonk/db";
 import { sumOf } from "@zoonk/utils/number";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
-import { getLiveCallReservationMicros } from "../entitlements/limits";
-import {
-  connectedTalkSeconds,
-  getCallExposureMicros,
-} from "../language/conversations/_utils/live-call-money";
+import { connectedTalkSeconds, getCallExposureMicros } from "../live-calls/_utils/live-call-money";
+import { getLiveCallReservationMicros } from "../live-calls/live-call-limits";
 import { wasHeard } from "./heard-calls";
 
 const SECONDS_PER_MINUTE = 60;
