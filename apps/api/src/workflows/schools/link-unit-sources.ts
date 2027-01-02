@@ -3,7 +3,7 @@ import {
   type SchoolUnitInput,
   type UnitLesson,
 } from "@zoonk/core/library/official-units/school-unit-contract";
-import { fromGuideline, lookUpNamedSources } from "../research/named-sources";
+import { lookUpNamedSources, toNamedSources } from "../research/named-sources";
 import { linkUnitSourcesStep } from "./steps/school-unit-steps";
 
 /** Official documents are read before anything is written; one that can't be read is left out. */
@@ -16,12 +16,18 @@ export async function linkUnitSources({
   lessons: UnitLesson[];
   unit: PlannedUnit;
 }): Promise<void> {
+  const reader = {
+    chapter: input.subject,
+    description: unit.items.flatMap(({ skills }) => skills).join("\n"),
+    isPrivate: false,
+    skills: lessons.map(({ title }) => title),
+  };
+
   const found = await Promise.all(
     unit.sources.map(async ({ name, officialDomains, publisher, queries, terms }) => {
-      const [source] = await lookUpNamedSources({
-        isPrivate: false,
-        named: [
-          fromGuideline({
+      const named = toNamedSources({
+        guidelines: [
+          {
             language: input.language,
             name,
             officialDomains,
@@ -29,11 +35,13 @@ export async function linkUnitSources({
             publisher,
             queries,
             searchTerms: terms,
-          }),
+          },
         ],
+        laws: [],
       });
 
-      return source ?? null;
+      const read = await lookUpNamedSources({ analytics: input.analytics, named, reader });
+      return read.found[0] ?? null;
     }),
   );
 

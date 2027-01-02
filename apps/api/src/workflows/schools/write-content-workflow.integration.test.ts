@@ -170,6 +170,7 @@ describe("writing what a school asked for", () => {
 
     vi.mocked(isBatchPending).mockReset().mockResolvedValueOnce(true).mockResolvedValue(false);
 
+    // copied-on-purpose: each file stands in for the models it calls.
     vi.mocked(generateSearchTerms).mockImplementation(async ({ subjects }) =>
       taskResult({ subjects: subjects.map(() => ({ terms: [randomUUID()] })) }),
     );
