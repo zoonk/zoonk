@@ -8,8 +8,8 @@ export function toKeptId({ id, mergedIntoId }: Pick<SchoolPerson, "id" | "merged
 }
 
 /**
- * Everyone this person turned out to be: their own id, and those joined to it since. Classes, adults and what anybody wrote
- * about them are all on the one that was kept (`joinPeople`). How they log in, what's on the record itself, and what the
+ * Everyone this person turned out to be: their own id, and those joined to it since. Classes, adults and all there is about
+ * them are on the one that was kept (`joinPeople`). How they log in, what's on the record itself, and what the
  * kept one had too stay where they were, so a read of those asks for all of them.
  */
 export async function listPersonIds(db: SchoolsDb, personId: string): Promise<string[]> {

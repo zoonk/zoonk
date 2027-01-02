@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { foundRow, tables } from "@zoonk/db";
+import { foundRow, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
@@ -18,6 +18,7 @@ import { saveNote, seeNotes } from "../notes/person-notes";
 import { seeStudentWork } from "../paths/see-student-work";
 import { readSkillLevels } from "../skills/read-skill-levels";
 import { joinPeople, splitPeople } from "./join-people";
+import { ABOUT_STUDENT } from "./move-records";
 
 const AVA = ["Ava", "Moss"] as const;
 /** The same child, typed in twice. */
@@ -28,17 +29,43 @@ const PAULA = ["Paula", "Nadar"] as const;
 const PHONE = "+15125550176";
 const WORDS = "Helped a friend read";
 
-/** Every place somebody writes about a student, about this one. */
+/** Every place that says something about a student, about this one. */
 const everywhere = (id: string) => ({
   absences: [id],
   adults: [id],
   concerns: [id],
   copies: [id],
   helpers: [id],
+  languages: [id],
   meetings: [id],
   messages: [id],
   notes: [id],
+  words: [id],
 });
+
+/** What names a person and stays where it is when two records of a student are joined. */
+const STAYS = [
+  // How they log in. A read of it asks for every record of theirs.
+  "contacts.person_id",
+  "school_keys.person_id",
+  "school_logins.person_id",
+  "school_receipts.person_id",
+  "school_sessions.person_id",
+  "student_emails.person_id",
+  // What was asked of the school about that record. So does a read of this.
+  "record_holds.person_id",
+  "school_consents.person_id",
+  // An adult's own.
+  "guardians.adult_id",
+  "meeting_slots.teacher_id",
+  "message_deliveries.person_id",
+  "school_messages.sender_id",
+  "school_roles.person_id",
+  "training_lessons.person_id",
+  // The join itself, and the classes it moves one by one.
+  "enrollments.person_id",
+  "school_people.merged_into_id",
+];
 
 describe("a student in two records", () => {
   let mother: Account;
@@ -153,7 +180,7 @@ describe("a student in two records", () => {
     await expect(readPage()).resolves.toStrictEqual({ done: 0, levels: [], notes: [] });
   });
 
-  /** One row in each place somebody writes about a student, all of them about the second record. */
+  /** One row in each of them. */
   const writeAbout = (studentId: string) =>
     school.within(async (db) => {
       const at = new Date("2026-09-30T15:00:00Z");
@@ -182,6 +209,21 @@ describe("a student in two records", () => {
         .insert(tables.schoolRoles)
         .values({ personId: teacherId, reach: "student", role: "helper", studentId });
 
+      await db
+        .insert(tables.studentCourses)
+        .values({ courseId: randomUUID(), personId: studentId });
+
+      await db
+        .insert(tables.studentWords)
+        .values({
+          language: "es",
+          learnedAt: at,
+          personId: studentId,
+          stage: 1,
+          text: "hola",
+          wordId: randomUUID(),
+        });
+
       const message = await db
         .insert(tables.schoolMessages)
         .values({ aboutId: studentId, language: "en", words: "See you on Monday" })
@@ -200,12 +242,14 @@ describe("a student in two records", () => {
       concerns: (await query.concerns.findMany()).map(({ personId }) => personId),
       copies: (await query.messageDeliveries.findMany()).flatMap(({ childIds }) => childIds),
       helpers: (await query.schoolRoles.findMany()).flatMap(({ studentId }) => studentId ?? []),
+      languages: (await query.studentCourses.findMany()).map(({ personId }) => personId),
       meetings: (await query.meetingSlots.findMany()).map(({ childId }) => childId),
       messages: (await query.schoolMessages.findMany()).map(({ aboutId }) => aboutId),
       notes: (await query.personNotes.findMany()).map(({ personId }) => personId),
+      words: (await query.studentWords.findMany()).map(({ personId }) => personId),
     }));
 
-  it("brings all that anybody wrote about them, and each gets its own back", async () => {
+  it("brings all there is about them, and each gets its own back", async () => {
     const { otherId, personId } = both();
     await writeAbout(otherId);
 
@@ -216,6 +260,21 @@ describe("a student in two records", () => {
     await ready(changeSchool(splitPeople, both()));
 
     await expect(readAbout()).resolves.toStrictEqual(everywhere(otherId));
+  });
+
+  it("leaves nothing behind that no list here says stays", async () => {
+    const { rows } = await school.within((db) =>
+      db.execute<{ place: string }>(sql`
+        SELECT link.conrelid::regclass || '.' || named.attname AS place FROM pg_constraint AS link
+        JOIN pg_attribute AS named ON named.attrelid = link.conrelid AND named.attnum = ANY(link.conkey)
+        WHERE link.contype = 'f' AND link.confrelid = 'school_people'::regclass AND named.attname <> 'school_id'`),
+    );
+
+    const moves = ABOUT_STUDENT.map(({ table, who }) => `${table}.${who}`);
+
+    expect(rows.map(({ place }) => place).toSorted()).toStrictEqual(
+      [...moves, ...STAYS].toSorted(),
+    );
   });
 
   it("is still seen by an adult who was only on the second one", async () => {

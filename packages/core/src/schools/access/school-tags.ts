@@ -1,6 +1,6 @@
 import { type SchoolArea } from "./areas";
 
-/** What one student sees of their own work. */
+/** What one person sees of their own work. */
 export function getOwnWorkTag(personId: string): string {
   return `school-person:${personId}`;
 }

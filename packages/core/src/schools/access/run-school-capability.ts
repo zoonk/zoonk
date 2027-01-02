@@ -53,9 +53,8 @@ export const askSchool: Ask<OpenArea> = async (capability, sent) => {
     cacheTag(getSchoolTag({ area: capability.area, schoolId: id }));
   });
 
-  if (reader.caller.kind === "student") {
-    cacheTag(...reader.caller.places.map(({ personId }) => getOwnWorkTag(personId)));
-  }
+  // A student's work, and the staff's own training.
+  cacheTag(...reader.caller.places.map(({ personId }) => getOwnWorkTag(personId)));
 
   return typed(capability, await runRead({ capability, reader, sent }));
 };

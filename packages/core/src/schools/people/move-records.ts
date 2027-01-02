@@ -5,10 +5,11 @@ import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
 
 /**
- * Where the school and the family write about a student: the column that says who, and what two rows of one student can't
- * share, such as the same adult. How a student logs in is their record's own, and isn't here.
+ * What there is about a student: the column that says who, and what two rows of one student can't share, such as the same
+ * adult. How a student logs in is their record's own, and isn't here.
+ * @lintignore Only a test reads it from outside, to find a table that's on no list.
  */
-const ABOUT_STUDENT = [
+export const ABOUT_STUDENT = [
   { once: ["day"], table: "absences", who: "person_id" },
   { once: ["why", "closed_at", "next_step"], table: "concerns", who: "person_id" },
   { once: ["adult_id"], table: "guardians", who: "child_id" },
@@ -16,6 +17,9 @@ const ABOUT_STUDENT = [
   { once: [], table: "person_notes", who: "person_id" },
   { once: [], table: "school_messages", who: "about_id" },
   { once: ["person_id", "role", "ends_at"], table: "school_roles", who: "student_id" },
+  // Where they are in a language, and the words they learned, each with the day it comes back.
+  { once: ["course_id"], table: "student_courses", who: "person_id" },
+  { once: ["word_id"], table: "student_words", who: "person_id" },
 ] as const;
 
 const idsSchema = z.array(uuidSchema());
