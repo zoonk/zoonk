@@ -135,6 +135,8 @@ struct EditPathSheet: View {
           Text(verbatim: student.name.short).typeStyle(.rowTitle)
         } end: {
           Button {
+            // What was being looked for was for all of them.
+            finding.leave()
             change { $0.split(student, from: path) }
             opened.key = path.key(of: student)
           } label: {
