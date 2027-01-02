@@ -85,16 +85,21 @@ function listOurs(client: SystemDb) {
 
 type Ours = Awaited<ReturnType<typeof listOurs>>[number];
 
-/** The languages that came, the one whose run just ended, and those whose run died. Without the first one, none can be said. */
+/** The languages that came, the one whose ask just ended, and those whose run died. Without the first one, none can be said. */
 function listOver({ brief, editions }: Ours, ended: string | null): Set<string> {
+  const { going } = readBrief(brief);
   const [first] = editions;
-  const isStuck = first !== undefined && first.courseId === ended && first.readyAt === null;
+
+  const isStuck =
+    first?.readyAt === null &&
+    going.some(({ by, work }) => by === ended && work === first.courseId);
+
   const ready = new Set(editions.flatMap(({ courseId, readyAt }) => (readyAt ? [courseId] : [])));
 
-  const over = readBrief(brief).going.filter(
+  const over = going.filter(
     (ask) =>
       ask.work !== GIVE_WORK &&
-      (isStuck || ask.work === ended || ready.has(ask.work) || !isAlive(ask)),
+      (isStuck || ask.by === ended || ready.has(ask.work) || !isAlive(ask)),
   );
 
   return new Set(over.map(({ work }) => work));
@@ -207,9 +212,9 @@ export async function settleWritten(
 }
 
 /**
- * Once a run wrote one language (`ended`), our staff sent lessons, or a day passed: opens each language that's whole,
- * and ends the asks that are over. Either way whoever waited for one gets the course now. It answers how many courses
- * opened.
+ * Once a run is through with an ask (`ended`, its `by`: the same step can run again after somebody asked anew), our
+ * staff sent lessons, or a day passed: opens each language that's whole, and ends the asks that are over. Either way
+ * whoever waited for one gets the course now. It answers how many courses opened.
  */
 export async function settleLaws(ended: string | null = null): Promise<number> {
   const settled = await settleWritten(ended);
