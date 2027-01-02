@@ -4,6 +4,8 @@ import { sendEmail } from "@zoonk/mailer";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
+import { TEAM_LOCK, runTogether } from "../../_test-utils/learner-lock";
+import { lockTeam } from "../team/lock-team";
 import { type BrandActionInput } from "./brand-actions";
 import { runBrandAction } from "./run-brand-action";
 
@@ -143,11 +145,14 @@ describe(runBrandAction, () => {
     const { organizationId, ownerMember } = await companyFixture();
     const other = await brandMemberFixture({ organizationId, role: "owner" });
 
-    const answers = await Promise.all(
-      [ownerMember.id, other.member.id].map((memberId) =>
-        runBrandAction({ action: { input: { memberId }, kind: "removeMember" }, organizationId }),
+    const answers = await runTogether({
+      lock: (tx) => lockTeam(tx, organizationId),
+      runs: [ownerMember.id, other.member.id].map(
+        (memberId) => () =>
+          runBrandAction({ action: { input: { memberId }, kind: "removeMember" }, organizationId }),
       ),
-    );
+      statement: TEAM_LOCK,
+    });
 
     expect(answers).toContainEqual(expect.objectContaining({ status: "done" }));
     expect(answers).toContainEqual(expect.objectContaining({ status: "refused" }));

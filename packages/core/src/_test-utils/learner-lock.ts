@@ -3,6 +3,7 @@ import { type TransactionClient, db, sql } from "@zoonk/db";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 
 export const LEARNER_LOCK = /FROM users WHERE id = \S+::uuid FOR NO KEY UPDATE/u;
+export const TEAM_LOCK = /FROM organizations WHERE id = \S+::uuid FOR NO KEY UPDATE/u;
 
 const LOCK_WAIT_MS = 10_000;
 const POLL_INTERVAL_MS = 50;
@@ -78,6 +79,42 @@ export function holdLock({
   done.catch((error: unknown) => held.reject(error));
 
   return { done, pid: held.promise, release: () => released.resolve(null) };
+}
+
+/**
+ * Starts each run once the one before it waits for `lock`, so all of them have read what was there
+ * before any of them writes. `meanwhile` happens while they wait.
+ */
+export async function runTogether<Result>({
+  lock,
+  meanwhile,
+  runs,
+  statement,
+}: {
+  lock: (tx: TransactionClient) => Promise<unknown>;
+  meanwhile?: () => Promise<unknown>;
+  runs: readonly (() => Promise<Result>)[];
+  /** How the runs ask for `lock`. */
+  statement: RegExp;
+}): Promise<Result[]> {
+  const gate = holdLock({ lock });
+  const pid = await gate.pid;
+  const started: Promise<Result>[] = [];
+
+  try {
+    for (const run of runs) {
+      started.push(run());
+      // oxlint-disable-next-line no-await-in-loop -- The next starts only once this one waits.
+      await waitForBlockedStatement(pid, statement, started.length);
+    }
+
+    await meanwhile?.();
+  } finally {
+    gate.release();
+  }
+
+  await gate.done;
+  return Promise.all(started);
 }
 
 export function holdLearnerLock({
