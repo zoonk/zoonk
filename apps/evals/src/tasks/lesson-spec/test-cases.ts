@@ -1724,6 +1724,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       - MUST be in US English
       - A product lesson for beginners, and the first one they take: nothing set up their computer before it. The plan never counts on something they may not have ("a Java version installed on your computer"): before the first step that uses it, a screen says what to get, where it's free and how to tell it's there
       - It works on Windows and on a Mac: a step that differs says both in a few words on the same screen, the steps that don't are said once, and no screen lists every system's steps
+      - Someone following along can do each step where the last one left them: an app still running is stopped before it's started again, since a second one finds its port taken
 
       ${SHARED_EXPECTATIONS}
     `,
@@ -1751,6 +1752,7 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       - MUST be in Brazilian Portuguese
       - A product lesson for beginners, and the first one they take: before the first step in the program, a screen says where to get it free (Blackmagic Design's own site) and that it runs on a computer, since many of these learners study on a phone
       - It works on Windows and on a Mac: a shortcut that differs says both on the same screen (Ctrl+B, Cmd+B on a Mac), and nothing says which computer the learner has
+      - Every file it works on is the learner's own, or one they make in the lesson (a short clip from their phone). A regression to avoid: a plan that has the writer supply an MP4 with set footage, which no lesson can do
 
       ${SHARED_EXPECTATIONS}
     `,

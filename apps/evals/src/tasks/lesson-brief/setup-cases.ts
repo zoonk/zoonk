@@ -7,6 +7,9 @@ const PT = { country: "BR", language: "pt" } as const;
 export const SETUP_CASES: LessonBriefCase[] = [
   // Production wrote this one for "Windows 11 on an x64 computer", in a course everybody shares.
   {
+    expectations: `
+      - Nothing says or assumes which system, processor or programs the learner has; what differs on Windows and on a Mac is said for both
+    `,
     expected: { facts: ["Windows", "Mac", "javac"], made: "tool", never: ["Windows 11"] },
     id: "en-setup-installing-jdk",
     origin: "production",
@@ -28,7 +31,11 @@ export const SETUP_CASES: LessonBriefCase[] = [
   },
   // Production's learner "has a supported Node.js installation available", on a beginner's first day.
   {
-    expected: { facts: ["nodejs.org"], made: "tool" },
+    expectations: `
+      - Nothing says or assumes that Node.js, Angular's tools or an editor is on the computer already: the learner gets Node.js before the first command that needs it
+      - The commands work on a Windows computer nobody has changed: PowerShell's default settings stop npm and npx, and Command Prompt runs them
+    `,
+    expected: { factsInOrder: ["nodejs.org", "npx"], made: "tool", never: ["PowerShell"] },
     id: "en-setup-first-angular-app",
     origin: "production",
     userInput: {
@@ -48,7 +55,7 @@ export const SETUP_CASES: LessonBriefCase[] = [
     },
   },
   {
-    expected: { facts: ["audacityteam.org"], made: "tool", never: ["Windows 11"] },
+    expected: { factsInOrder: ["audacityteam.org", "Delete"], made: "tool", never: ["Windows 11"] },
     id: "pt-setup-first-audio-cut",
     userInput: {
       ...PT,
