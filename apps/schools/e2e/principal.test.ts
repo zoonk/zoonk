@@ -89,7 +89,7 @@ test("a principal opens the school's results, from the picture to a class's repo
           classId,
           classSubjectId: subject.id,
           content: {},
-          kind: "lesson",
+          kind: "practice",
           title: "Practice",
         })
         .returning(),
