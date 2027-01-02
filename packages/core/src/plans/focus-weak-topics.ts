@@ -22,7 +22,6 @@ import { type FocusPart } from "./path/plan-state";
 import { type AddedSkill } from "./plan-contract";
 import { refreshGoalPath } from "./refresh-goal-path";
 
-/** Where the plan teaches one topic: whole areas, or `parts` of them. */
 type WeakTopicPlace = { areas: string[]; parts: FocusPart[]; topic: string };
 
 /** Internal workflow bridge: the goal comes from its authorized run. Empty once the task ended. */
@@ -44,7 +43,6 @@ function withLessonsOnWriting(context: PlanContext): PlanContext {
   return { ...context, state: { ...context.state, graph: { ...context.state.graph, skills } } };
 }
 
-/** Null when nothing in the plan teaches it. */
 export async function placeWeakTopic({
   goalId,
   topic,
@@ -79,7 +77,6 @@ export async function placeWeakTopic({
   return { areas, parts, topic };
 }
 
-/** Whether these areas say the topic by its name: in a skill, a syllabus line or a lesson. */
 function isNamedInPlan({
   context,
   place: { areas, topic },

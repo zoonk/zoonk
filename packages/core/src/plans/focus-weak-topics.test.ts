@@ -125,7 +125,6 @@ async function plannedExam({
   return { goalId: goal.id, graph, idOf, planId: plan.id };
 }
 
-/** Where the model finds a topic in the plan. */
 function focusOn(skillId: string, area = MATH) {
   return taskResult({
     leftOut: [],
@@ -141,7 +140,6 @@ function focusOn(skillId: string, area = MATH) {
   });
 }
 
-/** The steps the goal's run takes once its plan exists. */
 async function runFocus(goalId: string) {
   const topics = await listOwedWeakTopics(goalId);
   const places = await Promise.all(topics.map((topic) => placeWeakTopic({ goalId, topic })));

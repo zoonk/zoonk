@@ -3,7 +3,6 @@ import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { isSameNameWord, toNameWords } from "@zoonk/utils/name-words";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** What of their exam the learner said is hard for them, in their words (`details.weakTopics`). */
 export function readWeakTopics(details: unknown): string[] {
   const topics = isJsonObject(details) ? readStringArray(details.weakTopics) : [];
   const named = topics.map((topic) => topic.trim()).filter((topic) => topic.length > 0);

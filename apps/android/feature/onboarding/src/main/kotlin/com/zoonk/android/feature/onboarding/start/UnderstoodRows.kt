@@ -200,7 +200,6 @@ class UnderstoodRows(
         }
     }
 
-    /** What of the exam the learner said is hard for them, which their plan opens with. */
     private fun weakTopicsRow(draft: PathGoalDraftOutput): UnderstoodRow? {
         val topics = examNames(draft, "weakTopics").ifEmpty { return null }
         return UnderstoodRow("weakTopics", text(R.string.plan_where_to_focus), ListFormatter.getInstance(locale).format(topics))

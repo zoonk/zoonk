@@ -108,7 +108,6 @@ struct UnderstoodFacts: Decodable {
     /// Set only for a public exam the learner names, which has an official notice or calendar.
     let examName: String?
     let examSubjects: [String]?
-    /// What of the exam the learner said is hard for them, which their plan opens with.
     let weakTopics: [String]?
     let examMonth: Int?
     let examYear: Int?
