@@ -72,7 +72,7 @@ async function Skill({ params }: Props) {
         href && (
           <BottomBar>
             <BottomBarActions>
-              <LearnLink className={buttonVariants({ size: "xl", variant: "outline" })} href={href}>
+              <LearnLink className={buttonVariants({ variant: "outline" })} href={href}>
                 {t({
                   description:
                     "[button] Gives a student activities on one skill, in their learning path.",

@@ -54,7 +54,6 @@ function InviteAll({
             busy={isPrinting}
             icon={<PrinterIcon aria-hidden="true" />}
             onClick={() => onPrint(toPrint)}
-            size="lg"
             type="button"
             variant={toEmail.length > 0 ? "outline" : "default"}
           >
@@ -64,7 +63,7 @@ function InviteAll({
           </Button>
         )}
         {toEmail.length > 0 && (
-          <EnterButton busy={isEmailing} onClick={() => onEmail(toEmail)} size="lg">
+          <EnterButton busy={isEmailing} onClick={() => onEmail(toEmail)}>
             {t({
               description:
                 "[button] Sends the parents of a class their invitations. {count} is how many get one.",

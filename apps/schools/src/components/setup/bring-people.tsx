@@ -269,7 +269,7 @@ export function BringPeople({
           <BottomBarActions
             stackSecondary
             secondary={
-              <LearnLink className={buttonVariants({ size: "xl", variant: "ghost" })} href="/today">
+              <LearnLink className={buttonVariants({ variant: "ghost" })} href="/today">
                 {t({
                   description: "Goes on without bringing the list of students yet.",
                   message: "Not now",

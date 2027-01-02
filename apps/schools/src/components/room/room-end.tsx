@@ -47,7 +47,7 @@ export function RoomEnd({
       footer={
         <TaskActions>
           {!isKept && !set.testId && (
-            <Button onClick={onAgain} size="xl" variant="outline">
+            <Button onClick={onAgain} variant="outline">
               <TaskActionLabel>
                 {t({ description: "[button] Asks a class more questions.", message: "Ask more" })}
               </TaskActionLabel>

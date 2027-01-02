@@ -38,7 +38,6 @@ export function EachStudent({ classId, keys }: { classId: string; keys: SeenClas
               busy={pending}
               icon={isShown ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
               onClick={() => (isShown ? setPictures([]) : show())}
-              size="lg"
               type="button"
               variant="outline"
             >

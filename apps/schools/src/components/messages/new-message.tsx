@@ -332,7 +332,7 @@ export function NewMessage({
       <DeliveryDetails people={people} />
       <BottomBar>
         <BottomBarActions>
-          <EnterButton busy={pending} disabled={!canSend} enter="off" onClick={send} size="lg">
+          <EnterButton busy={pending} disabled={!canSend} enter="off" onClick={send}>
             {sendWords}
           </EnterButton>
         </BottomBarActions>

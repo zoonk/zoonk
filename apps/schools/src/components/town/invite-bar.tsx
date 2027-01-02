@@ -40,7 +40,6 @@ export function InviteBar({
               disabled={pending}
               icon={<PrinterIcon aria-hidden="true" />}
               onClick={onPrint}
-              size="xl"
               type="button"
               variant="outline"
             >
@@ -54,7 +53,6 @@ export function InviteBar({
           disabled={toInvite === 0}
           icon={<MailIcon aria-hidden="true" />}
           onClick={onInvite}
-          size="xl"
           type="button"
         >
           {pending && toInvite > AT_ONCE

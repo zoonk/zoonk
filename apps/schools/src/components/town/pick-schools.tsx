@@ -197,7 +197,7 @@ export function PickSchools({ first, townId }: { first: TownChoices; townId: str
       </div>
       <BottomBar>
         <BottomBarActions>
-          <Button busy={pending} disabled={count === 0} onClick={add} size="xl" type="button">
+          <Button busy={pending} disabled={count === 0} onClick={add} type="button">
             {t("{count, plural, =0 {Add schools} one {Add # school} other {Add # schools}}", {
               count,
             })}

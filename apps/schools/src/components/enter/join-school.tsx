@@ -12,7 +12,6 @@ import { tabStorage } from "@zoonk/learn/_utils/device-storage";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
@@ -124,12 +123,9 @@ function LogInFirst() {
       bar={
         <BottomBar>
           <BottomBarActions>
-            <PendingLink
-              className={buttonVariants({ size: "xl" })}
-              href={getLoginPath({ locale, next: "/join" })}
-            >
+            <EnterLink href={getLoginPath({ locale, next: "/join" })} link={PendingLink}>
               {t("Continue")}
-            </PendingLink>
+            </EnterLink>
           </BottomBarActions>
         </BottomBar>
       }

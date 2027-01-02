@@ -70,24 +70,14 @@ export function CheckAnswer(shown: CheckProps & { answer: NonNullable<CheckItem[
       {...shown}
       footer={
         <TaskActions className="*:flex-1 lg:*:flex-none">
-          <Button
-            className="lg:min-w-40"
-            onClick={() => queue.say(true)}
-            size="xl"
-            variant="outline"
-          >
+          <Button className="lg:min-w-40" onClick={() => queue.say(true)} variant="outline">
             {t({
               description: "[work-status] A student's answer isn't right yet.",
               id: "workNotYet",
               message: "Not yet",
             })}
           </Button>
-          <Button
-            className="lg:min-w-40"
-            onClick={() => queue.say(false)}
-            size="xl"
-            variant="outline"
-          >
+          <Button className="lg:min-w-40" onClick={() => queue.say(false)} variant="outline">
             {t({ description: "[button] A student's answer is right.", message: "Right" })}
           </Button>
         </TaskActions>

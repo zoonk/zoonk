@@ -234,7 +234,7 @@ export function PathsScreen({
         >
           <BottomBarActions secondary={ready.length > 0 && makeButton}>
             {ready.length > 0 ? (
-              <Button busy={isGiving} onClick={giveReady} size="xl" type="button">
+              <Button busy={isGiving} onClick={giveReady} type="button">
                 {count > 0 ? giveReadyWords : giveWords}
               </Button>
             ) : (

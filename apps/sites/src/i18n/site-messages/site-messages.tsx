@@ -1,7 +1,6 @@
 "use client";
 
 import { createBrowserMessages } from "@zoonk/learner-web/i18n/browser-messages";
-import { createLanguageMessages } from "@zoonk/learner-web/i18n/messages-provider";
 import dynamic from "next/dynamic";
 
 export const SiteMessages = createBrowserMessages({

@@ -124,9 +124,7 @@ function OpenedLink({ link }: { link: string }) {
         bar={
           <BottomBar>
             <BottomBarActions>
-              <Button onClick={() => void read()} size="xl">
-                {t("Try again")}
-              </Button>
+              <Button onClick={() => void read()}>{t("Try again")}</Button>
             </BottomBarActions>
           </BottomBar>
         }

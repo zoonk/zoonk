@@ -61,7 +61,7 @@ function NameSubject({
       </form>
       <BottomBar>
         <BottomBarActions>
-          <EnterButton busy={pending} disabled={!isReady} form={formId} size="lg" type="submit">
+          <EnterButton busy={pending} disabled={!isReady} form={formId} type="submit">
             {t({ description: "On a button. Gives a class one more subject.", message: "Add" })}
           </EnterButton>
         </BottomBarActions>

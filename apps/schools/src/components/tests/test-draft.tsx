@@ -236,7 +236,7 @@ export function TestDraft({
           <BottomBar>
             <BottomBarActions>
               {hasSettings(test) && (
-                <Button onClick={() => setIsChanging(true)} size="xl" variant="outline">
+                <Button onClick={() => setIsChanging(true)} variant="outline">
                   {t({ description: "Opens what can be changed.", message: "Change it" })}
                 </Button>
               )}

@@ -254,7 +254,6 @@ export function NextYear({
             className="w-full lg:w-auto"
             disabled={!isReady}
             onClick={make}
-            size="lg"
           >
             {t({
               description: "[create] Makes the next school year with the classes shown.",

@@ -13,7 +13,7 @@ const KEPT_KEYS: Record<string, Record<string, string>> = {
 /** The packages whose list decides something: core's is the authorization boundary. */
 const LISTED = new Set(["@zoonk/core", "@zoonk/learn", "@zoonk/ui"]);
 
-const manifestSchema = z.object({
+const manifestSchema = z.looseObject({
   exports: z.record(z.string(), z.string()).optional(),
   name: z.string(),
 });
@@ -54,11 +54,11 @@ function sortExports(path: string): string[] {
   const written = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(path, "utf8")));
   const manifest = manifestSchema.parse(written);
 
-  if (!exports) {
+  if (!manifest.exports) {
     return [];
   }
 
-  const keys = Object.keys(exports);
+  const keys = Object.keys(manifest.exports);
   const sorted = keys.toSorted();
 
   if (keys.some((key, index) => key !== sorted[index])) {
@@ -66,7 +66,9 @@ function sortExports(path: string): string[] {
     writeFileSync(path, `${JSON.stringify({ ...written, exports }, null, 2)}\n`);
   }
 
-  return exportListProblems({ exports, name }, (target) => isFile(join(path, "..", target)));
+  return exportListProblems({ exports: manifest.exports, name: manifest.name }, (target) =>
+    isFile(join(path, "..", target)),
+  );
 }
 
 if (import.meta.main) {

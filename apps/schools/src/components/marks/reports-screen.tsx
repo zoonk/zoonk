@@ -79,7 +79,7 @@ function ReportBar({
     <BottomBar>
       <BottomBarActions stackSecondary>
         {canDraft && !isWriting && (
-          <Button busy={isAsking} onClick={onRewrite} size="xl" variant="outline">
+          <Button busy={isAsking} onClick={onRewrite} variant="outline">
             {t({
               description: "AI writes another draft of one comment.",
               message: "Write it again",

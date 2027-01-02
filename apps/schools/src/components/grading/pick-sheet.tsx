@@ -67,7 +67,6 @@ export function PickSheet({
               read(event.target.files?.[0]);
               event.target.value = "";
             }}
-            size="xl"
             variant="default"
           >
             {pending ? <Spinner aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}

@@ -69,7 +69,6 @@ export function FoundBar({
           <Button
             busy={pending && !isAsking}
             onClick={() => (isAlarm ? setIsAsking(true) : sayHere())}
-            size="xl"
             type="button"
             variant="outline"
           >

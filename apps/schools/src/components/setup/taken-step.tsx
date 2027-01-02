@@ -67,13 +67,7 @@ export function TakenStep({
           <BottomBarActions
             secondary={
               canOpenApart && (
-                <Button
-                  busy={opening}
-                  disabled={asking}
-                  onClick={onOpenApart}
-                  size="xl"
-                  variant="outline"
-                >
+                <Button busy={opening} disabled={asking} onClick={onOpenApart} variant="outline">
                   {t({
                     description:
                       "A second person opens their own separate space for a school someone else opened already.",

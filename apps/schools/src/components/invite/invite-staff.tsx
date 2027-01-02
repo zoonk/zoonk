@@ -192,7 +192,6 @@ export function InviteStaff({
               disabled={pending}
               icon={<PrinterIcon aria-hidden="true" />}
               onClick={print}
-              size="lg"
               type="button"
               variant="outline"
             >
@@ -205,7 +204,6 @@ export function InviteStaff({
             disabled={toEmail.length === 0}
             icon={<MailIcon aria-hidden="true" />}
             onClick={send}
-            size="lg"
             type="button"
           >
             {t("{count, plural, =0 {Send emails} one {Email # person} other {Email # people}}", {

@@ -44,7 +44,7 @@ export function AttendanceBar({
           )}
           {!picked && isKeptHere && <SavedOnPhone />}
         </span>
-        <EnterButton className="w-full lg:w-auto" onClick={onDone} size="lg">
+        <EnterButton className="w-full lg:w-auto" onClick={onDone}>
           {t({
             description: "[button] Ends what a person was doing and closes it.",
             message: "Done",
@@ -62,10 +62,10 @@ export function CardsBar({ onCancel, onDone }: { onCancel: () => void; onDone: (
   return (
     <BottomBar>
       <BottomBarActions>
-        <Button onClick={onCancel} size="lg" variant="outline">
+        <Button onClick={onCancel} variant="outline">
           {t("Cancel")}
         </Button>
-        <EnterButton onClick={onDone} size="lg">
+        <EnterButton onClick={onDone}>
           {t({
             description: "[button] Closes the camera and shows which students no card was seen of.",
             message: "See who’s away",

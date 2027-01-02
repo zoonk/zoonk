@@ -147,7 +147,6 @@ export function BringCurriculum({
             className="w-full lg:w-auto"
             disabled={preview ? !isComplete : !isReady}
             onClick={preview ? save : check}
-            size="lg"
           >
             {preview
               ? t({ description: "Saves a curriculum a school brought.", message: "Add it" })

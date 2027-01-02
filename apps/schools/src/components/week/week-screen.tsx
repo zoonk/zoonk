@@ -87,7 +87,6 @@ export function WeekScreen({ week }: { week: Week }) {
                   aria-pressed={isMoving}
                   icon={!isMoving && <MoveIcon aria-hidden="true" />}
                   onClick={() => setIsMoving(!isMoving)}
-                  size="lg"
                   variant="outline"
                 >
                   {isMoving

@@ -131,7 +131,7 @@ export function TestSteps({ assignmentId, test }: { assignmentId: string; test: 
     >
       <BottomBarActions>
         {sharing && (
-          <Button busy={sharing.busy} onClick={sharing.onClick} size="xl" variant="outline">
+          <Button busy={sharing.busy} onClick={sharing.onClick} variant="outline">
             {sharing.name}
           </Button>
         )}

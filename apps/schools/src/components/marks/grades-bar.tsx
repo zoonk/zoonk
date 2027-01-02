@@ -99,7 +99,6 @@ export function GradesBar({
                 { onDone: () => showSuccessToast(t("It’s on their Today to hand in")) },
               )
             }
-            size="xl"
           >
             {askLabel({ students: toAsk.students, title: toAsk.column.title })}
           </Button>

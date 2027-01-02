@@ -132,12 +132,7 @@ export function ResultDecision({
       {enterGrades ? (
         <BottomBarActions
           secondary={
-            <Button
-              aria-haspopup="dialog"
-              size="xl"
-              variant="outline"
-              onClick={() => setReview("close")}
-            >
+            <Button aria-haspopup="dialog" variant="outline" onClick={() => setReview("close")}>
               {confirmLabel}
             </Button>
           }

@@ -147,7 +147,7 @@ export function EndActions({ onAgain }: { onAgain: (() => void) | null }) {
   return (
     <TaskActions>
       {onAgain && (
-        <Button onClick={onAgain} size="xl" variant="outline">
+        <Button onClick={onAgain} variant="outline">
           <TaskActionLabel>
             {t({
               description: "[aloud] Reads the same text aloud once more.",

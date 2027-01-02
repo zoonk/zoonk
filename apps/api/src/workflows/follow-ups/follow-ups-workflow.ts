@@ -257,8 +257,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
         analytics: { distinctId: userId, holdId: followUp.input.holdId },
         assetIds: [followUp.input.assetId],
       });
-
-      return;
     case "teams":
       return startTeamsJob(followUp.input, `${followUp.id}:${followUp.revision}`);
     case "readUpload":

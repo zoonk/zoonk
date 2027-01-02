@@ -112,7 +112,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
       footer={
         <TaskActions>
           {isShown && hasNext(run, set) && (
-            <Button onClick={() => onMove({ kind: "end" })} size="xl" variant="outline">
+            <Button onClick={() => onMove({ kind: "end" })} variant="outline">
               <TaskActionLabel>
                 {t({ description: "[finish-button] Ends the questions.", message: "Finish" })}
               </TaskActionLabel>

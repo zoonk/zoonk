@@ -35,10 +35,7 @@ export function AccountHere({
           <BottomBar>
             <BottomBarActions
               secondary={
-                <LearnLink
-                  className={buttonVariants({ size: "xl", variant: "outline" })}
-                  href="/today"
-                >
+                <LearnLink className={buttonVariants({ variant: "outline" })} href="/today">
                   {t("Stay logged in")}
                 </LearnLink>
               }
@@ -65,7 +62,7 @@ export function AccountHere({
         <BottomBar>
           <BottomBarActions
             secondary={
-              <Button busy={isEnding} disabled={busy} onClick={end} size="xl" variant="outline">
+              <Button busy={isEnding} disabled={busy} onClick={end} variant="outline">
                 {t("That’s not me")}
               </Button>
             }

@@ -90,7 +90,7 @@ export function StartWithSet({
         exitHref={getClassPath(classId)}
         footer={
           <TaskActions>
-            <Button onClick={() => setIsRace(false)} size="xl" variant="outline">
+            <Button onClick={() => setIsRace(false)} variant="outline">
               <TaskActionLabel>{t("Back")}</TaskActionLabel>
             </Button>
             <EnterButton onClick={start}>

@@ -76,7 +76,6 @@ function DecisionBar({
           className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide(other)}
-          size="xl"
           variant="outline"
         >
           {otherLabel}
@@ -85,7 +84,6 @@ function DecisionBar({
           className="flex-1 self-stretch lg:flex-none"
           disabled={!canDecide}
           onClick={() => onDecide("passed")}
-          size="xl"
           variant="outline"
         >
           {passLabel}

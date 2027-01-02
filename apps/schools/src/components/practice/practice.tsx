@@ -63,7 +63,6 @@ function PracticeEnd({
             <Button
               busy={isOpening}
               onClick={() => startTransition(onAgain)}
-              size="lg"
               type="button"
               variant="outline"
             >

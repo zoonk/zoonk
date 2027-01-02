@@ -115,10 +115,7 @@ async function AnotherTopic(props: Props) {
           query.day && (
             <BottomBar>
               <BottomBarActions>
-                <EnterLink
-                  href={getAnotherTopicPath({ classId, find, gradeKey, subjectId })}
-                  size="lg"
-                >
+                <EnterLink href={getAnotherTopicPath({ classId, find, gradeKey, subjectId })}>
                   {t("Another time")}
                 </EnterLink>
               </BottomBarActions>

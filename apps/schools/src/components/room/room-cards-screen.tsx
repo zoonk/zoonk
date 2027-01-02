@@ -144,7 +144,6 @@ export function RoomCardsScreen({
               className="w-full"
               disabled={answered === 0}
               onClick={() => onMove({ kind: "show" })}
-              size="lg"
             >
               {isTest ? t("Save the answers") : showAnswer}
             </EnterButton>

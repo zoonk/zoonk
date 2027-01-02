@@ -15,8 +15,8 @@ import sharp from "sharp";
 import { z } from "zod";
 import {
   CAST as BRANDS_CAST,
-  ENDS_WITH_ITS_WORDS,
   PIECES as BRANDS_PIECES,
+  ENDS_WITH_ITS_WORDS,
 } from "../../apps/brands/src/lib/pieces.ts";
 import {
   CAST as SCHOOLS_CAST,

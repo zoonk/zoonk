@@ -64,7 +64,7 @@ function CallFirst({
           <BottomBarActions
             secondary={
               onAskSchool && (
-                <Button onClick={onAskSchool} size="xl" variant="outline">
+                <Button onClick={onAskSchool} variant="outline">
                   {t({
                     description:
                       "[button] At night, under a country's help line: asks an adult of the school, who hears of it and comes on the next school day.",

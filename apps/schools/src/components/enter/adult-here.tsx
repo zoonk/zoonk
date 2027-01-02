@@ -67,15 +67,12 @@ export function AdultHere({ name, onEnded }: { name: string; onEnded: () => void
         <BottomBar>
           <BottomBarActions
             secondary={
-              <LearnLink
-                className={buttonVariants({ size: "lg", variant: "outline" })}
-                href="/today"
-              >
+              <LearnLink className={buttonVariants({ variant: "outline" })} href="/today">
                 {t("Stay logged in")}
               </LearnLink>
             }
           >
-            <EnterButton busy={isEnding} onClick={end} size="lg">
+            <EnterButton busy={isEnding} onClick={end}>
               {t("Log out")}
             </EnterButton>
           </BottomBarActions>

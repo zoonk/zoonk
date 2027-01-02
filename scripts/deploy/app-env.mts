@@ -85,6 +85,12 @@ function getOwnDomain({
   return target === "production" ? project.productionDomain : project.stagingDomain;
 }
 
+function nameAddresses(addresses: Record<string, string | null>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(addresses).flatMap(([name, url]) => (url ? [[name, url]] : [])),
+  );
+}
+
 /**
  * A project without a database is a static site: it gets where the API is, and nothing it could
  * read. Nobody signs in on People, so it gets no secret that could open an account.
@@ -124,10 +130,12 @@ export function getAppEnv({
     ...(target === "preview" && project.app === "api" && getPreviewApps().includes("blog")
       ? { NEWSLETTER_SIGNUP_SECRET: requiredEnv("NEWSLETTER_SIGNUP_SECRET") }
       : {}),
-    ...(peopleAppUrl ? { PEOPLE_APP_URL: peopleAppUrl } : {}),
-    ...(schoolsAppUrl ? { SCHOOLS_APP_URL: schoolsAppUrl } : {}),
-    ...(sitesAppUrl ? { SITES_APP_URL: sitesAppUrl } : {}),
-    ...(teamsAppUrl ? { TEAMS_APP_URL: teamsAppUrl } : {}),
+    ...nameAddresses({
+      PEOPLE_APP_URL: peopleAppUrl,
+      SCHOOLS_APP_URL: schoolsAppUrl,
+      SITES_APP_URL: sitesAppUrl,
+      TEAMS_APP_URL: teamsAppUrl,
+    }),
     ...cacheEnvironment(access?.cache ?? null, project.app),
   };
 }

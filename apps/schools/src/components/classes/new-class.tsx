@@ -139,7 +139,7 @@ export function NewClass({ schoolId, ...asked }: NewClassAsked & { schoolId: str
         <BottomBarActions
           back={
             goBack && (
-              <Button onClick={goBack} size="lg" variant="outline">
+              <Button onClick={goBack} variant="outline">
                 {t("Back")}
               </Button>
             )
@@ -147,11 +147,7 @@ export function NewClass({ schoolId, ...asked }: NewClassAsked & { schoolId: str
           secondary={
             step === "who" &&
             people.length === 0 && (
-              <Button
-                onClick={() => (goOn ? skipStudents() : save(NOBODY))}
-                size="lg"
-                variant="outline"
-              >
+              <Button onClick={() => (goOn ? skipStudents() : save(NOBODY))} variant="outline">
                 {t({
                   description: "[button] Leaves a question for another day.",
                   message: "Later",
@@ -160,7 +156,7 @@ export function NewClass({ schoolId, ...asked }: NewClassAsked & { schoolId: str
             )
           }
         >
-          <EnterButton busy={pending} disabled={!isAnswered} form={formId} size="lg" type="submit">
+          <EnterButton busy={pending} disabled={!isAnswered} form={formId} type="submit">
             {goOn
               ? t({
                   description: "[navigation-action] Goes on to the next question.",

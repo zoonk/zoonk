@@ -2,7 +2,6 @@
 
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { createBrowserMessages } from "@zoonk/learner-web/i18n/browser-messages";
-import { createLanguageMessages } from "@zoonk/learner-web/i18n/messages-provider";
 import dynamic from "next/dynamic";
 
 // copied-on-purpose: Next loads one language only when dynamic() holds its import in that app.
