@@ -13,12 +13,19 @@ struct PathsPage: SchoolPage {
   var screen: some View { PathsScreen(page: self) }
 }
 
+/// The path that's open to change. Its sheet would be drawn with an older copy of the page's own state.
+@MainActor
+@Observable
+final class OpenPath {
+  var isOpen = false
+  /// One of its students, whoever else comes to share it.
+  var key: String?
+}
+
 private struct PathsScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolRouter.self) private var router
-  /// One of the students whose path is open to change, whoever else comes to share it.
-  @State private var openKey: String?
-  @State private var isOpen = false
+  @State private var opened = OpenPath()
   @State private var giving = OneChange()
   @State private var making = OneChange()
   /// Who got theirs while others wait for what's missing.
@@ -35,7 +42,7 @@ private struct PathsScreen: View {
   }
 
   private var open: ProposedPath? {
-    paths?.rows.first { path in path.students.contains { path.key(of: $0) == openKey } }
+    paths?.rows.first { path in path.students.contains { path.key(of: $0) == opened.key } }
   }
 
   var body: some View {
@@ -52,7 +59,7 @@ private struct PathsScreen: View {
     .task { await store.readPickedAgain(on: page.paths) }
     .onChange(of: read.value, initial: true) { _, proposed in
       if let proposed { store.changes[page.paths]?.keep(onlyIn: proposed) }
-      if open == nil { isOpen = false }
+      if open == nil { opened.isOpen = false }
     }
     .task(id: given) {
       guard given != nil, (try? await Task.sleep(for: .seconds(8))) != nil else { return }
@@ -62,10 +69,8 @@ private struct PathsScreen: View {
       await read.refresh()
       await store.readPickedAgain(on: page.paths)
     }
-    .presentsSheet(isPresented: $isOpen) {
-      if let open {
-        EditPathSheet(path: open, paths: page.paths, isOpen: $isOpen, openKey: $openKey)
-      }
+    .presentsSheet(isPresented: $opened.isOpen) {
+      if let open { EditPathSheet(path: open, paths: page.paths, opened: opened) }
     }
     .onVisitEnd {
       giving.leave()
@@ -93,8 +98,8 @@ private struct PathsScreen: View {
         Section {
           ForEach(paths.rows) { path in
             PathRow(path: path) {
-              openKey = path.id
-              isOpen = true
+              opened.key = path.id
+              opened.isOpen = true
             } putBack: {
               store.changes[page.paths]?.putBack(path)
             }
@@ -247,6 +252,7 @@ private struct PathRow: View {
           verbatim: StudentNames.words(path.students.map(\.name.short), most: Self.mostNamed)
         )
         .typeStyle(.body)
+        .fixedSize(horizontal: false, vertical: true)
       } end: {
         end()
       }

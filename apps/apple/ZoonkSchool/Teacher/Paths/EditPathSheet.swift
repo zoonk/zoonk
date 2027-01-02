@@ -10,9 +10,7 @@ struct EditPathSheet: View {
 
   let path: ProposedPath
   let paths: PathsFor
-  @Binding var isOpen: Bool
-  /// Whose path it is, by one of them.
-  @Binding var openKey: String?
+  let opened: OpenPath
 
   var body: some View {
     DetailsSheet(
@@ -49,7 +47,7 @@ struct EditPathSheet: View {
 
       Section {
         Button {
-          isOpen = false
+          opened.isOpen = false
           change { $0.leaveOut(path) }
         } label: {
           Text(
@@ -115,7 +113,7 @@ struct EditPathSheet: View {
     finding.run {
       await read.refresh()
       guard !read.lastReadFailed, let found = read.value, !found.rows.isEmpty else { return false }
-      isOpen = false
+      opened.isOpen = false
       change { $0.pick(goal, found.rows, for: path) }
       return nil
     }
@@ -134,7 +132,7 @@ struct EditPathSheet: View {
         } end: {
           Button {
             change { $0.split(student, from: path) }
-            openKey = path.key(of: student)
+            opened.key = path.key(of: student)
           } label: {
             Text(
               "Own path", tableName: "Paths",
