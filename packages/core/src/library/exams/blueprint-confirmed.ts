@@ -4,6 +4,7 @@ import { toFewest } from "./blueprint-choices";
 import { type ExamEdition, type ExamStructure } from "./blueprint-contract";
 import { type FactEntry } from "./blueprint-fact-claims";
 import { type ExtractionDocument, toClaimSource } from "./blueprint-passages";
+import { findTaskSubjects } from "./written-task-subjects";
 
 type StoredSubject = Pick<
   ExamStructure["subjects"][number],
@@ -17,11 +18,17 @@ export type ConfirmedReading = {
   choiceGroups: NonNullable<ExamStructure["choiceGroups"]>;
   sourceHash: string | null;
   subjects: StoredSubject[];
+  /** What each written task asks about, by its claim's id. Absent from a reading an older run had already loaded. */
+  taskSubjects?: Record<string, string[]>;
 };
 
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
 type Document = ExtractionDocument & { contentHash: string };
+
+function toTaskSubjectsId({ index, taskIndex }: { index: number; taskIndex: number }): string {
+  return `mock.sections.${index}.tasks.${taskIndex}.subjects`;
+}
 
 export function toConfirmedReading({
   edition,
@@ -45,10 +52,18 @@ export function toConfirmedReading({
         weight,
       }),
     ),
+    taskSubjects: Object.fromEntries(
+      (structure.mock?.sections ?? []).flatMap((section, index) =>
+        (section.tasks ?? []).flatMap(({ subjects }, taskIndex) =>
+          subjects ? [[toTaskSubjectsId({ index, taskIndex }), subjects]] : [],
+        ),
+      ),
+    ),
   };
 }
 
-function isSameDocuments({
+/** A document left out since, such as another job's notice, changes nothing the others say. */
+function areDocumentsUnchanged({
   confirmed,
   documents,
 }: {
@@ -61,7 +76,6 @@ function isSameDocuments({
   return (
     annexHashes !== undefined &&
     notice?.contentHash === confirmed.sourceHash &&
-    Object.keys(annexHashes).length === annexes.length &&
     annexes.every((doc) => annexHashes[doc.sourceId] === doc.contentHash)
   );
 }
@@ -153,6 +167,22 @@ function choiceIds({ extraction, stored }: { extraction: Extraction; stored: Con
   });
 }
 
+/** A written task on the same subjects as the stored one in its place, such as each candidate's own specialty. */
+function taskIds({ extraction, stored }: { extraction: Extraction; stored: ConfirmedReading }) {
+  return (extraction.mock?.sections ?? []).flatMap((section, index) =>
+    section.tasks.flatMap((task, taskIndex) => {
+      const read = findTaskSubjects({
+        names: task.subjects ?? [],
+        subjects: extraction.subjects,
+      }).map(({ name }) => name);
+
+      const id = toTaskSubjectsId({ index, taskIndex });
+
+      return read.length > 0 && isSameList(stored.taskSubjects?.[id], read) ? [id] : [];
+    }),
+  );
+}
+
 /**
  * The claims about subjects and choices the stored reading of these same documents already holds.
  * The check refuses a different few of them each run on the same passages, so a re-read would lose
@@ -168,7 +198,7 @@ export function listConfirmedIds({
   documents: Document[];
   extraction: Extraction;
 }): Set<string> {
-  if (!confirmed || !isSameDocuments({ confirmed, documents })) {
+  if (!confirmed || !areDocumentsUnchanged({ confirmed, documents })) {
     return new Set();
   }
 
@@ -184,7 +214,11 @@ export function listConfirmedIds({
       : [];
   });
 
-  return new Set([...subjects, ...choiceIds({ extraction, stored: confirmed })]);
+  return new Set([
+    ...subjects,
+    ...choiceIds({ extraction, stored: confirmed }),
+    ...taskIds({ extraction, stored: confirmed }),
+  ]);
 }
 
 /** A confirmed claim is settled: kept once the reading's passage for it is found in the documents. */

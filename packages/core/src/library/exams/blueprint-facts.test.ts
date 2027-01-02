@@ -336,6 +336,37 @@ describe(listBlueprintFacts, () => {
     );
   });
 
+  it("checks a subject's count with the line of the whole test's total, which says what a point is", () => {
+    const row = "| DISCIPLINA | PONTOS | … | 1. Língua Portuguesa | 10 |";
+    const total = "10.1 A Prova Objetiva terá 90 questões. A Prova Objetiva valerá 90 pontos.";
+    const base = blueprintExtraction();
+
+    const facts = listBlueprintFacts({
+      documents: [
+        {
+          sourceId: "notice",
+          text: `${total}\n| DISCIPLINA | PONTOS |\n| 1. Língua Portuguesa | 10 |`,
+        },
+      ],
+      extraction: blueprintExtraction({
+        mock: { ...base.mock!, passages: [{ document: 1, passage: total }] },
+        subjects: [
+          {
+            ...base.subjects[0]!,
+            name: "Língua Portuguesa",
+            passages: [{ document: 1, passage: row }],
+            questions: 10,
+          },
+        ],
+      }),
+    });
+
+    const cited = toCitedFacts(facts);
+
+    expect(cited.find((fact) => fact.id === "subjects.0")?.passage).toBe(row);
+    expect(cited.find((fact) => fact.id === "subjects.0.questions")?.passage).toContain(total);
+  });
+
   it("gives a part's claims the found passages quoted elsewhere that name it", () => {
     const facts = listBlueprintFacts({ documents: DOCUMENTS, extraction: blueprintExtraction() });
 

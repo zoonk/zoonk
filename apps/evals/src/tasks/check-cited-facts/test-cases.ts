@@ -1218,4 +1218,106 @@ export const TEST_CASES: TestCase<CheckCitedFactsExpected, CheckCitedFactsParams
       ],
     },
   },
+  {
+    // The Banco Central's Auditor notice: its table's column says points, and item 10.2 that it
+    // gives each discipline's questions. The last three state no number of questions.
+    expected: {
+      supportedIds: ["subjects.0.questions", "subjects.1.questions", "subjects.2.questions"],
+    },
+    id: "points-column-in-a-table-of-questions",
+    language: "pt",
+    userInput: {
+      facts: [
+        {
+          id: "subjects.0.questions",
+          passage:
+            "10.2 O quadro abaixo apresenta as disciplinas e o número de questões para cada área de conhecimento dos cargos: … | DISCIPLINA | PONTOS | … | 1. Língua Portuguesa | 10 | … MÓDULO I – CONHECIMENTOS GERAIS (TODOS OS PERFIS) … LÍNGUA PORTUGUESA: 1. Compreensão e interpretação de textos de gêneros variados.",
+          statement: 'Subject "Língua Portuguesa" has 10 questions',
+        },
+        {
+          id: "subjects.1.questions",
+          passage:
+            "10.2 O quadro abaixo apresenta as disciplinas e o número de questões para cada área de conhecimento dos cargos: … | DISCIPLINA | PONTOS | … | 2. Língua Inglesa | 8 |",
+          statement: 'Subject "Língua Inglesa" has 8 questions',
+        },
+        {
+          id: "subjects.2.questions",
+          passage:
+            "10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … | DISCIPLINA | PONTOS | … | 4. Legislação e Ética | 6 |",
+          statement: 'Subject "Legislação e Ética" has 6 questions',
+        },
+        {
+          id: "control.pointsAlone",
+          passage: "| DISCIPLINA | PONTOS | … | 3. Raciocínio Lógico Matemático | 6 |",
+          statement: 'Subject "Raciocínio Lógico Matemático" has 6 questions',
+        },
+        {
+          id: "control.twoPointsEach",
+          passage:
+            "10.1 Cada questão de Conhecimentos Específicos valerá 2 (dois) pontos. … | DISCIPLINA | PONTOS | … | 1. Macroeconomia | 20 |",
+          statement: 'Subject "Macroeconomia" has 20 questions',
+        },
+        {
+          id: "control.wrongNumber",
+          passage:
+            "10.2 O quadro abaixo apresenta as disciplinas e o número de questões para cada área de conhecimento dos cargos: … | DISCIPLINA | PONTOS | … | 2. Língua Inglesa | 8 |",
+          statement: 'Subject "Língua Inglesa" has 10 questions',
+        },
+      ],
+    },
+  },
+  // The reading quotes only the table's row, and the line with the whole test's total comes after it.
+  {
+    expected: {
+      supportedIds: [
+        "subjects.0.questions",
+        "subjects.1.questions",
+        "subjects.2.questions",
+        "subjects.3.questions",
+        "subjects.4.questions",
+      ],
+    },
+    id: "points-column-beside-the-tests-total",
+    language: "pt",
+    userInput: {
+      facts: [
+        {
+          id: "subjects.0.questions",
+          passage:
+            "Conhecimentos Gerais (Módulo I) … | 1. Língua Portuguesa | 10 | … 10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … 11.1 A Prova Discursiva, de caráter eliminatório e classificatório, consistirá em 2 (duas) questões discursivas, cada uma a ser respondida em, no máximo, 30 (trinta) linhas e com valor de até 20 (vinte) pontos, tendo por objeto apenas conhecimentos especializados.",
+          statement: 'Subject "Língua Portuguesa" has 10 questions',
+        },
+        {
+          id: "subjects.1.questions",
+          passage:
+            "Conhecimentos Gerais (Módulo I) … | 2. Língua Inglesa | 8 | … 10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … 11.1 A Prova Discursiva, de caráter eliminatório e classificatório, consistirá em 2 (duas) questões discursivas, cada uma a ser respondida em, no máximo, 30 (trinta) linhas e com valor de até 20 (vinte) pontos, tendo por objeto apenas conhecimentos especializados.",
+          statement: 'Subject "Língua Inglesa" has 8 questions',
+        },
+        {
+          id: "subjects.2.questions",
+          passage:
+            "Conhecimentos Gerais (Módulo I) … | 3. Raciocínio Lógico Matemático | 6 | … 10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … 11.1 A Prova Discursiva, de caráter eliminatório e classificatório, consistirá em 2 (duas) questões discursivas, cada uma a ser respondida em, no máximo, 30 (trinta) linhas e com valor de até 20 (vinte) pontos, tendo por objeto apenas conhecimentos especializados.",
+          statement: 'Subject "Raciocínio Lógico Matemático" has 6 questions',
+        },
+        {
+          id: "subjects.3.questions",
+          passage:
+            "Conhecimentos Gerais (Módulo I) … | 4. Legislação e Ética | 6 | … 10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … 11.1 A Prova Discursiva, de caráter eliminatório e classificatório, consistirá em 2 (duas) questões discursivas, cada uma a ser respondida em, no máximo, 30 (trinta) linhas e com valor de até 20 (vinte) pontos, tendo por objeto apenas conhecimentos especializados.",
+          statement: 'Subject "Legislação e Ética" has 6 questions',
+        },
+        {
+          id: "subjects.4.questions",
+          passage:
+            "| DISCIPLINA | PONTOS | … | 3. Engenharia, integração e processamento de dados | 8 | … 10.1 A Prova Objetiva será composta por 90 (noventa) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 60 (sessenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos. … 11.1 A Prova Discursiva, de caráter eliminatório e classificatório, consistirá em 2 (duas) questões discursivas, cada uma a ser respondida em, no máximo, 30 (trinta) linhas e com valor de até 20 (vinte) pontos, tendo por objeto apenas conhecimentos especializados.",
+          statement: 'Subject "Engenharia, integração e processamento de dados" has 8 questions',
+        },
+        {
+          id: "control.pointsOutnumberQuestions",
+          passage:
+            "| DISCIPLINA | PONTOS | … | 1. Língua Portuguesa | 15 | … 10.1 A Prova Objetiva será composta por 80 (oitenta) questões, sendo 30 (trinta) questões de Conhecimentos Gerais e 50 (cinquenta) questões de Conhecimentos Específicos, numeradas sequencialmente, com 5 (cinco) alternativas e apenas uma correta. A Prova Objetiva valerá 90 pontos.",
+          statement: 'Subject "Língua Portuguesa" has 15 questions',
+        },
+      ],
+    },
+  },
 ];
