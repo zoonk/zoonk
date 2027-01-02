@@ -30,6 +30,20 @@ export async function listRecords(
   ];
 }
 
+/** For a read that says who answered: every record of these students, and each row as of whoever it is now. */
+export async function readOwners(db: SchoolsDb, personIds: readonly string[]) {
+  const records = await listRecords(db, personIds);
+  const ownerOf = new Map(records.map(({ id, personId }) => [id, personId]));
+
+  return {
+    ids: records.map(({ id }) => id),
+    toOwner: <Row extends { personId: string }>(row: Row): Row => ({
+      ...row,
+      personId: ownerOf.get(row.personId) ?? row.personId,
+    }),
+  };
+}
+
 /** The same from any of their records: one that was joined to another finds that one, and all of its own. */
 export async function listWholePerson(db: SchoolsDb, personId: string): Promise<string[]> {
   const person = await db.query.schoolPeople.findFirst({

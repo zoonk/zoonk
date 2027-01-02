@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "@zoonk/db";
 import { z } from "zod";
 import { type SchoolsDb } from "../access/in-schools";
+import { readOwners } from "../people/person-ids";
 import { type YearRules } from "../places/year-schema";
 import { listUncountedTries } from "../tests/list-uncounted-tries";
 import { toSchoolDay } from "../work/given-rows";
@@ -93,7 +94,7 @@ async function readSkillFacts({
   term: YearRules["terms"][number];
   timeZone: string;
 }): Promise<Map<string, SkillFact[]>> {
-  const ids = [...personIds];
+  const { ids, toOwner } = await readOwners(db, personIds);
   const { after, from } = getTermSpan({ term, timeZone });
 
   const uncounted = await listUncountedTries({
@@ -117,7 +118,7 @@ async function readSkillFacts({
       AND answer.answered_at >= ${from}::timestamp
       AND answer.answered_at < ${after}::timestamp
     ORDER BY answer.answered_at, answer.id`)
-  ).rows;
+  ).rows.map((row) => toOwner(row));
 
   const bySkill = Map.groupBy(answers, ({ personId, skillId }) => `${personId}:${skillId}`);
 

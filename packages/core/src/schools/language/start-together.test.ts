@@ -15,6 +15,7 @@ import { askSchool, changeSchool } from "../access/run-school-capability";
 import { toCourseSubject } from "../classes/class-shape";
 import { claimOwedContent } from "../content/claim-owed-content";
 import { moveStudent } from "../people/enrollments";
+import { joinPeople } from "../people/join-people";
 import { SCHOOL_SESSION_HEADER } from "../sessions/school-session-token";
 import { openNextLesson, startLesson } from "../work/play-lesson";
 import { seeLanguageWeeks, setWeeklyMinutes } from "./language-weeks";
@@ -241,6 +242,45 @@ describe("a class starting a language together", () => {
 
     expect(runs.map((run) => run.itemId)).toStrictEqual([next]);
     expect(rows).toHaveLength(1);
+  });
+
+  it("goes on from what a student did under another record, once the office joined the two", async () => {
+    const { classSubjectId, courseId, lessonId, next, school } = await languageClass();
+    const [kept = ["", ""], other = ["", ""]] = students;
+    const classId = school.classId("6A");
+
+    await school.within(async (client) => {
+      const { id: assignmentId } = foundRow(
+        await client
+          .insert(tables.assignments)
+          .values({ classId, classSubjectId, content: {}, kind: "lesson", lessonId })
+          .returning(),
+      );
+
+      await client
+        .insert(tables.works)
+        .values({
+          assignmentId,
+          classId,
+          enrollmentId: school.enrollmentId(other),
+          finishedAt: new Date(),
+          personId: school.personId(other),
+          state: "finished",
+        });
+    });
+
+    await ready(
+      changeSchool(joinPeople, {
+        otherId: school.personId(other),
+        personId: school.personId(kept),
+      }),
+    );
+
+    await signInWithSchoolSession({ personId: school.personId(kept), schoolId: school.schoolId });
+
+    await expect(
+      ready(askSchool(seeMyLanguage, { classSubjectId, courseId })),
+    ).resolves.toMatchObject({ lesson: { id: lessonId, review: true }, lessonOn: next });
   });
 
   it("asks for the lesson after one our checks held back", async () => {

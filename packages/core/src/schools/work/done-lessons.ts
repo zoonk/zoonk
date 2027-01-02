@@ -1,5 +1,6 @@
 import { type Filter } from "@zoonk/db";
 import { type SchoolsDb } from "../access/in-schools";
+import { listPersonIds } from "../people/person-ids";
 
 /** Which of these lessons a student handed in. */
 export async function readDoneLessons({
@@ -19,7 +20,7 @@ export async function readDoneLessons({
     where: {
       ...where,
       assignment: { kind: "lesson", lessonId: { in: lessons.map(({ id }) => id) } },
-      personId,
+      personId: { in: await listPersonIds(db, personId) },
       state: { ne: "started" },
     },
     with: { assignment: { columns: { lessonId: true } } },
