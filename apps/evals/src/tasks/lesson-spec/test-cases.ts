@@ -1719,4 +1719,56 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       skills: ["Definir metas financeiras"],
     },
   },
+  {
+    expectations: `
+      - MUST be in US English
+      - A product lesson for beginners, and the first one they take: nothing set up their computer before it. The plan never counts on something they may not have ("a Java version installed on your computer"): before the first step that uses it, a screen says what to get, where it's free and how to tell it's there
+      - It works on Windows and on a Mac: a step that differs says both in a few words on the same screen, the steps that don't are said once, and no screen lists every system's steps
+      - Someone following along can do each step where the last one left them: an app still running is stopped before it's started again, since a second one finds its port taken
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-product-spring-boot-first-endpoint",
+    origin: "production",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({
+        after: ["Spring Boot application startup", "Spring Boot REST controllers"],
+      }),
+      chapterTitle: "A first web endpoint",
+      courseTitle: "Spring Boot",
+      language: "en",
+      lessonCanDo: "Create an app that shows a greeting in your browser",
+      lessonDescription:
+        "Create a Spring Boot project, add supplied greeting code, and run it to see a reply in your browser.",
+      lessonTitle: "Your first Spring Boot endpoint",
+      level: "beginner",
+      product: { brand: "Broadcom", name: "Spring Boot", release: null },
+      skills: ["Build and run a Spring Boot endpoint"],
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - A product lesson for beginners, and the first one they take: before the first step in the program, a screen says where to get it free (Blackmagic Design's own site) and that it runs on a computer, since many of these learners study on a phone
+      - It works on Windows and on a Mac: a shortcut that differs says both on the same screen (Ctrl+B, Cmd+B on a Mac), and nothing says which computer the learner has
+      - Every file it works on is the learner's own, or one they make in the lesson (a short clip from their phone). A regression to avoid: a plan that has the writer supply an MP4 with set footage, which no lesson can do
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-product-davinci-first-cut",
+    userInput: {
+      activityTemplates: ACTIVITY_TEMPLATES,
+      chapterLessons: outlined({ after: ["Transições entre clipes", "Exportação do vídeo"] }),
+      chapterTitle: "Seu primeiro vídeo",
+      courseTitle: "DaVinci Resolve",
+      language: "pt",
+      lessonCanDo: "Tirar um pedaço de um vídeo",
+      lessonDescription: "Abrir um vídeo no DaVinci Resolve, cortar um trecho e ver o resultado.",
+      lessonTitle: "Corte de um clipe",
+      level: "beginner",
+      product: { brand: "Blackmagic Design", name: "DaVinci Resolve", release: null },
+      skills: ["Cortar um trecho de um clipe"],
+    },
+  },
 ];

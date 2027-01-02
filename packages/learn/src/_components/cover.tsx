@@ -10,7 +10,7 @@ import { useFormatShare } from "../_utils/percent";
 import { CoverPaper } from "./cover-paper";
 import { COVER_ART_WIDTH, COVER_ROOM, coverSize, coverSquare } from "./cover-size";
 import { KindIcon, type LearnKind } from "./kind-tile";
-import { LessonIconDrawing } from "./lesson-icon";
+import { LessonIconSvgDrawing } from "./lesson-icon";
 import { LessonPicture } from "./lesson-picture";
 
 /** What a cover is about: a lesson by its own picture, anything else by its mark. */
@@ -129,7 +129,7 @@ function SubjectPaper({ subject }: { subject: CoverSubject }) {
 
   return subject.picture ? (
     <CoverPaper size={PAPER_PICTURE}>
-      <LessonIconDrawing className="text-success" icon={subject.picture} size={PAPER_PICTURE} />
+      <LessonIconSvgDrawing className="text-success" icon={subject.picture} size={PAPER_PICTURE} />
     </CoverPaper>
   ) : (
     <CoverPaper size={PAPER_MARK}>

@@ -319,5 +319,107 @@
     },
     "expectations": "Every picture shows what the words beside it mean: the ribbon is a strip of cloth to cut, never the rosette of a prize.",
     "id": "fr-couper-un-ruban"
+  },
+  {
+    "brief": {
+      "chapterLessons": [
+        { "order": "after", "title": "Classes and the main method" },
+        { "order": "after", "title": "Compilation and the JVM" }
+      ],
+      "country": null,
+      "courseTitle": "Java",
+      "exams": [],
+      "facts": [
+        "A Java Development Kit (JDK) includes both the Java launcher, named java, and the Java compiler, named javac; choose a JDK rather than a JRE.",
+        "Eclipse Temurin is a free JDK available from the official site https://adoptium.net/temurin/releases/; select JDK version 25, an LTS release.",
+        "Choose Windows or macOS to match your operating system, then choose the processor architecture rather than assuming every computer uses the same download.",
+        "On Windows, Settings > System > About shows System type: an x64-based processor needs x64, and an ARM-based processor needs aarch64.",
+        "On a Mac, Apple menu > About This Mac shows the chip or processor: Apple silicon needs aarch64, and Intel needs x64.",
+        "Choose the .msi installer on Windows or the .pkg installer on a Mac, rather than an archive, and open the downloaded installer.",
+        "On Windows, keep the installer's Add to PATH feature enabled so commands can find the tools; on a Mac, the standard package installs the JDK where the system's Java commands can find it.",
+        "Follow the installer prompts and approve installation if requested; the completion screen confirms that installation finished, but checking the commands is a separate confirmation."
+      ],
+      "goal": "Choose the correct JDK installer and recognize when installation has finished.",
+      "language": "en",
+      "learner": "Wants to begin Java programming and has never installed development tools.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Choose installers for two computer profiles, then follow the matching installation screens on their own computer.",
+        "tool": null
+      },
+      "title": "Installing a JDK"
+    },
+    "expectations": "- Works on Windows and on a Mac. A screen where they differ says both in a few words or a short row each, and no screen lists every step of both\n- Nothing says or assumes which computer the learner has, and each check's case is somebody whose computer the case names",
+    "id": "en-installing-jdk"
+  },
+  {
+    "brief": {
+      "chapterLessons": [
+        { "order": "after", "title": "Redução de ruído" },
+        { "order": "after", "title": "Volume e normalização" }
+      ],
+      "country": "BR",
+      "courseTitle": "Edição de áudio",
+      "exams": [],
+      "facts": [
+        "Audacity is a free audio editor available from https://www.audacityteam.org/. Choose the Windows or macOS download for your computer; on Mac, check About This Mac for the chip type if the download offers a choice. After installation, opening Audacity shows an editing window with transport controls.",
+        "Use File > Open to choose an audio recording of your own. If you have none, click Record, allow microphone access if requested, say a short sentence with a deliberate mistake, then click Stop.",
+        "An opened or recorded clip appears as a waveform along a horizontal time ruler. Positions farther right occur later in the recording.",
+        "With playback stopped and the Selection Tool active, drag across the waveform from the beginning to the end of the unwanted passage. The highlighted time range, not the height of the waveform, determines what will be removed.",
+        "Play the selection to check its boundaries before deleting it. Contrast three selections of the same mistake: one that leaves part of it, one that removes it cleanly, and one that also removes wanted speech.",
+        "With playback stopped, Edit > Delete removes the selected audio and closes the gap, bringing the remaining parts together. Edit > Undo restores the deletion if its boundaries need changing.",
+        "Listen from just before the join to check whether wanted words remain intact and the mistake is gone; the appearance of the waveform alone cannot confirm this.",
+        "Use File > Export Audio to export a WAV file to your computer with a new name, keeping the source unchanged. Saving an Audacity project preserves editable work but does not replace exporting a playable audio file."
+      ],
+      "goal": "Remove an unwanted passage while keeping the surrounding speech, then produce a separate playable audio file.",
+      "language": "pt",
+      "learner": "Has a recording to tidy up or can record a short sentence, but has never used an audio editor.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "On their own recording, compare three selection boundaries, delete the unwanted passage, listen across the join, and export the corrected audio.",
+        "tool": null
+      },
+      "title": "Corte de áudio no Audacity"
+    },
+    "expectations": "- Before the first step in Audacity, one screen says where to get it free and what shows it's ready\n- The recording is the learner's own, or one they make in the lesson\n- A shortcut that differs says both wherever it's named, the map included",
+    "id": "pt-corte-no-audacity"
+  },
+  {
+    "brief": {
+      "chapterLessons": [
+        { "order": "after", "title": "Angular components" },
+        { "order": "after", "title": "Angular interpolation" }
+      ],
+      "country": null,
+      "courseTitle": "Angular",
+      "exams": [],
+      "facts": [
+        "Install Node.js, which includes npm, free from https://nodejs.org. Choose the LTS installer for Windows or macOS and your computer’s processor; check the processor in Windows Settings > System > About or Apple menu > About This Mac.",
+        "After installation, open Command Prompt on Windows or Terminal on a Mac. Enter `node --version` and `npm --version` separately; each should display a version number.",
+        "Run the lesson’s commands one at a time in the same terminal window, pressing Enter after each. Wait for a command to finish before entering the next, except while the development server is running.",
+        "Run `npx @angular/cli@latest new first-app --defaults --skip-git`. npm’s npx downloads and runs Angular’s free official project-creation tool; approve its installation if asked. Internet access is required.",
+        "The creation command makes a folder named `first-app`, generates the starter files, and installs their dependencies. Wait until it finishes and the command prompt returns.",
+        "Run `cd first-app` to enter the project folder, then `npm start` to start its development server. Run `npm start` inside the project folder, not its parent folder.",
+        "When the server reports that it is ready, open the local URL it displays in a browser, normally `http://localhost:4200`. A running server produces the Angular starter page; creating the folder alone does not.",
+        "Keep the terminal open while viewing the app. Press Ctrl+C in that terminal to stop the server; confirm termination if Windows asks. Restart it with `npm start` from the project folder."
+      ],
+      "goal": "Turn a newly created Angular project into a running page in a browser.",
+      "language": "en",
+      "learner": "Has never created an Angular app or used development commands and wants to see a first app running.",
+      "level": "beginner",
+      "made": "tool",
+      "ownPictures": true,
+      "practice": {
+        "does": "Creates a starter project, opens its running page, then stops and restarts the server to distinguish project files from a running app.",
+        "tool": null
+      },
+      "title": "Create and run an Angular app"
+    },
+    "expectations": "- Before the first command, a screen says to get Node.js, where it's free and how to tell it's there; what a terminal is and how to open one on Windows and on a Mac is said before anything is typed. On Windows that's Command Prompt, since PowerShell's default settings stop npm and npx",
+    "id": "en-first-angular-app"
   }
 ]
