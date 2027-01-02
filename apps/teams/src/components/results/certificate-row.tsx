@@ -2,9 +2,9 @@ import { getCertificatePath, getProofPhotoPath } from "@/lib/required-paths";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListRow,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowIcon,
   ListRowLink,
   ListRowTitle,
@@ -61,7 +61,7 @@ export function CertificateRow({
   ) : (
     <ListRow>
       {row}
-      {hasLinks && <ListRowChevronSpace />}
+      {hasLinks && <ListRowEndSpace />}
     </ListRow>
   );
 }
