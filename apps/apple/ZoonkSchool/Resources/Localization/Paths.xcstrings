@@ -181,7 +181,6 @@
     "Don’t give this one" : {
       "comment" : "[button] Leaves a few students out of the learning paths a teacher is about to give."
     },
-    "Done" : {},
     "Getting there" : {
       "comment" : "[skill-level] A student got about half of the last questions on a skill right."
     },
@@ -198,7 +197,6 @@
     "Needs a hand" : {
       "comment" : "[skill-level] A student got most of the last questions on a skill wrong."
     },
-    "Next" : {},
     "Nobody needs a path now" : {
       "comment" : "No student of a class needs a learning path now."
     },
