@@ -25,6 +25,7 @@ import { type HeardVoice } from "./use-heard-voice";
 
 type HeardOption = Extract<HeardStep, { kind: "check" }>["content"]["options"][number];
 
+const CLEAR = { backgroundColor: "transparent" };
 const COLUMNS: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-3" };
 
 /** A picture gives up height first, so nothing on the screen is under the bar. */
@@ -173,7 +174,7 @@ function HeardOptions({
           <AnswerOption
             aria-keyshortcuts={isLocked ? undefined : shortcutKeys("pick", index)}
             bare
-            className={cn("relative bg-transparent! p-1", isPicked && "ring-selected ring-2")}
+            className={cn("relative p-1", isPicked && "ring-selected ring-2")}
             disabled={isLocked}
             key={option.id}
             layout="stacked"
@@ -181,6 +182,8 @@ function HeardOptions({
             onClick={() => pick(option)}
             picked={isPicked}
             result={result}
+            // Under any tone an answer takes, so its picture alone shows what it is.
+            style={CLEAR}
           >
             {image && (
               <HeardPicture

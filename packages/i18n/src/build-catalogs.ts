@@ -10,7 +10,13 @@ const catalogWorkspaces = {
     "../../packages/learner-web",
     "../../packages/company-prices",
   ],
-  schools: [".", "../../packages/player", "../../packages/learn", "../../packages/learner-web"],
+  schools: [
+    ".",
+    "../../packages/player",
+    "../../packages/learn",
+    "../../packages/learner-web",
+    "../../packages/company-prices",
+  ],
   sites: [
     ".",
     "../../packages/editor",
