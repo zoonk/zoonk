@@ -1,0 +1,1 @@
+ALTER TABLE "brand_periods" DROP COLUMN "reserved_micros";

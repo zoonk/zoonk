@@ -19,7 +19,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, subscriptions, users } from "./accounts";
-import { appNow, unused } from "./column-types";
+import { appNow } from "./column-types";
 import { courses } from "./courses";
 import {
   academyCourseKind,
@@ -771,9 +771,6 @@ export const brandPeriods = pgTable(
       .notNull()
       .$onUpdate(appNow),
     usdRate: numeric("usd_rate", { precision: 18, scale: 8 }),
-    ...unused({
-      reservedMicros: bigint("reserved_micros", { mode: "bigint" }).default(0n).notNull(),
-    }),
   },
   (t) => [
     foreignKey({
