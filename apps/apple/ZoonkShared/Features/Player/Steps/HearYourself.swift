@@ -47,7 +47,9 @@ struct HearYourself: View {
         HStack(spacing: 12) {
           if let own, let take = own.recording {
             VStack(alignment: .leading, spacing: 8) {
-              TakePlayback(take: take, line: line, playsItself: own.playsItself)
+              // Continue is the screen's one main button.
+              TakePlayback(
+                take: take, line: line, playsItself: own.playsItself, style: .outline)
             }
           }
 

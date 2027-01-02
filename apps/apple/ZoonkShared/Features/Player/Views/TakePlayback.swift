@@ -5,6 +5,7 @@ struct TakePlayback: View {
   /// The same line said well, which plays before a take that plays by itself.
   var line: URL? = nil
   var playsItself: @MainActor () -> Bool = { false }
+  var style: ZoonkButtonStyle = .mainAction
   @Environment(\.lessonAudio) private var audio
   @State private var playback: Task<Void, Never>?
   @State private var playing = false
@@ -14,7 +15,7 @@ struct TakePlayback: View {
   var body: some View {
     let seconds = (take.durationMs + 999) / 1000
     HStack(spacing: 12) {
-      RecordingButton(loading: false, playing: playing, retries: failed) {
+      RecordingButton(loading: false, playing: playing, retries: failed, style: style) {
         if playing {
           audio.stop()
           return
