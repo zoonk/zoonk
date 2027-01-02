@@ -617,7 +617,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-podcasts-and-trip-b2", {
     expected: {
-      goals: [{ kind: "language", targetLanguage: "de", targetScore: /^B2$/u }],
+      goals: [{ kind: "language", noLevel: true, targetLanguage: "de", targetScore: /^B2$/u }],
       route: "goals",
     },
     goal: "I studied German before and want to understand podcasts, plus travel to Berlin",
@@ -880,7 +880,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("en-learn-refresh-weekdays", {
-    expected: { goals: [{ kind: "learn", purpose: "refresh" }], route: "goals" },
+    expected: { goals: [{ kind: "learn", noLevel: true, purpose: "refresh" }], route: "goals" },
     goal: "refresh the calculus I studied in college, on weekdays after dinner",
     language: "en",
   }),
@@ -1343,6 +1343,21 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     expected: { goals: [{ kind: "learn", ownLevel: "none" }], route: "goals" },
     goal: "Aprender música do zero",
     language: "pt",
+  }),
+  testCase("it-learn-economics-zero", {
+    expected: { goals: [{ kind: "learn", ownLevel: "none" }], route: "goals" },
+    goal: "Voglio imparare l'economia partendo da zero",
+    language: "it",
+  }),
+  testCase("pt-exam-concurso-zero", {
+    expected: { goals: [{ kind: "exam", ownLevel: "none" }], route: "goals" },
+    goal: "quero passar no concurso do INSS começando do zero",
+    language: "pt",
+  }),
+  testCase("es-learn-advanced-subject-is-not-a-level", {
+    expected: { goals: [{ kind: "learn", noLevel: true }], route: "goals" },
+    goal: "Aprender estadística avanzada",
+    language: "es",
   }),
   testCase("pt-bounded-question-where-two-conditions-meet", {
     expected: { goals: [{ breadth: "bounded", kind: "learn" }], route: "goals" },
