@@ -15,7 +15,7 @@ struct ProposedPathsTests {
 
     #expect(paths.ready.map(\.id) == ["math:a"])
     // The second lesson is asked for once, though two rows wait for it.
-    #expect(paths.next == .make(2, ready: 1))
+    #expect(paths.next == .make(2, ready: 2))
     #expect(paths.missing.map(\.topicIDs) == [["topic 2"]])
     #expect(paths.missing.map(\.skillIDs) == [["y"]])
   }
@@ -40,36 +40,67 @@ struct ProposedPathsTests {
     #expect(paths.next == .give(students: 1))
   }
 
-  @Test("Leaving out the activity nobody wrote makes its row one to give")
-  func takesOutWhatIsMissing() {
-    let missing = lesson("2", .missing)
-    var paths = ProposedPaths(
-      needsPlan: false, rows: [row("a", stops: [missing, practice("x")])])
+  @Test("The buttons count students, and nobody who was left out")
+  func countsStudents() {
+    let proposed = ProposedPaths(
+      needsPlan: false,
+      rows: [
+        row("a", "b", stops: [lesson("1"), practice("x")]), row("c", stops: [practice("x")]),
+        row("d", stops: [lesson("2", .missing)]),
+      ])
+    var changes = PathChanges()
 
-    paths.takeOut(missing, of: paths.rows[0])
-    #expect(paths.next == .give(students: 1))
-    #expect(!paths.rows[0].canTakeOut)
+    changes.split(proposed.rows[0].students[0], from: proposed.rows[0])
+    #expect(changes.shown(in: proposed).next == .make(1, ready: 3))
 
-    paths.add(missing, to: paths.rows[0])
-    #expect(paths.rows[0].stops.map(\.id) == ["x", "2"])
-    #expect(paths.next == .make(1, ready: 0))
+    changes.leaveOut(changes.shown(in: proposed).rows[0])
+    #expect(changes.shown(in: proposed).next == .make(1, ready: 2))
+
+    changes.leaveOut(proposed.rows[2])
+    #expect(changes.shown(in: proposed).next == .give(students: 2))
+
+    for row in proposed.rows { changes.leaveOut(row) }
+    #expect(changes.shown(in: proposed).next == .nothing)
   }
 
-  @Test("One of a few with a path of their own changes it alone")
-  func splits() {
-    var paths = ProposedPaths(
-      needsPlan: false, rows: [row("a", "b", "c", stops: [lesson("1"), practice("x")])])
+  @Test("What a teacher changed holds once a lesson is written and the paths are proposed again")
+  func holds() throws {
+    let before = ProposedPaths(
+      needsPlan: false,
+      rows: [row("ana", "bo", "cai", "di", stops: [lesson("1", .missing), practice("x")])])
+    let all = before.rows[0]
+    var changes = PathChanges()
+    func shown(_ name: String) throws -> ProposedPath {
+      try #require(
+        changes.shown(in: before).rows.first { $0.students.map(\.personID) == [name] })
+    }
 
-    // The row goes by another name once its first student leaves it.
-    paths.split("a", from: paths.rows[0])
-    #expect(paths.rows.map(\.id) == ["math:b", "math:a"])
+    for student in all.students.prefix(3) { changes.split(student, from: all) }
+    changes.leaveOut(try shown("ana"))
+    changes.takeOut(lesson("1", .missing), of: try shown("bo"))
+    changes.pick(
+      PathGoal(id: "other", name: "", picture: nil),
+      [row("cai", goal: "other", stops: [practice("y", .missing)])], for: try shown("cai"))
 
-    paths.takeOut(practice("x"), of: paths.rows[1])
-    #expect(paths.rows.map { $0.stops.count } == [2, 1])
-    #expect(paths.next == .give(students: 3))
+    // Who's first may change, and the lesson has another key and another state.
+    let after = ProposedPaths(
+      needsPlan: false,
+      rows: [row("di", "cai", "bo", "ana", stops: [lesson("1"), practice("x")])])
+    changes.readAgain(changes.picked, as: [row("cai", goal: "other", stops: [practice("y")])])
+    changes.keep(onlyIn: after)
+    let rows = changes.shown(in: after).rows
 
-    paths.replace(paths.rows[0], with: [])
-    #expect(paths.next == .give(students: 1))
+    #expect(rows.map { $0.students.map(\.personID) } == [["di"], ["cai"], ["bo"], ["ana"]])
+    #expect(rows.map(\.isLeftOut) == [false, false, false, true])
+    #expect(
+      rows.map(\.stops) == [
+        [lesson("1"), practice("x")], [practice("y")], [practice("x")],
+        [lesson("1"), practice("x")],
+      ])
+
+    // Whoever got theirs starts over the next time.
+    changes.keep(onlyIn: ProposedPaths(needsPlan: false, rows: []))
+    #expect(changes.shown(in: after).rows.count == 1)
   }
 
   @Test("A path isn't offered a lesson it has, or a practice still ahead on it")
@@ -89,7 +120,7 @@ struct ProposedPathsTests {
       lesson("1"), lesson("2"), lesson("3", .missing), practice("x"), practice("y"),
     ]
 
-    #expect(given.additions(from: found).map(\.id) == ["2", "x"])
+    #expect(given.additions(from: found) == [lesson("2"), practice("x")])
     #expect((given + given).additions(from: found).isEmpty)
   }
 
@@ -100,10 +131,12 @@ struct ProposedPathsTests {
 
   // MARK: What they're made of
 
-  private func row(_ students: String..., stops: [ProposedStop]) -> ProposedPath {
+  private func row(_ students: String..., goal: String = "goal", stops: [ProposedStop])
+    -> ProposedPath
+  {
     ProposedPath(
       age: 12, gradeKey: "7", classSubjectID: "math",
-      goal: .init(id: "goal", name: "Goal", picture: nil), goals: [], stops: stops, more: [],
+      goal: .init(id: goal, name: "Goal", picture: nil), goals: [], stops: stops, more: [],
       students: students.map {
         .init(
           personID: $0, enrollmentID: $0, name: .init(full: $0, initials: $0, kept: $0, short: $0))
@@ -112,13 +145,13 @@ struct ProposedPathsTests {
 
   private func lesson(_ id: String, _ state: ProposedStop.State = .ready) -> ProposedStop {
     ProposedStop(
-      id: id, kind: .lesson, title: id, picture: nil, state: state, topicID: "topic \(id)",
-      questionIDs: [], lessonID: state == .ready ? "lesson \(id)" : nil, minutes: 6, skillID: "s")
+      kind: .lesson, title: id, picture: nil, state: state, topicID: "topic \(id)",
+      questionIDs: [], lessonID: state == .ready ? "lesson \(id)" : nil, minutes: 6, skillID: id)
   }
 
   private func practice(_ skill: String, _ state: ProposedStop.State = .ready) -> ProposedStop {
     ProposedStop(
-      id: skill, kind: .practice, title: skill, picture: nil, state: state, topicID: nil,
+      kind: .practice, title: skill, picture: nil, state: state, topicID: nil,
       questionIDs: [], lessonID: nil, minutes: nil, skillID: skill)
   }
 }

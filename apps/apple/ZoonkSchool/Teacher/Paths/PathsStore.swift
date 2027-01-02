@@ -1,9 +1,9 @@
 import Foundation
+import Observation
 import ZoonkSchoolsAPI
 
 typealias ClassPaths = ZoonkSchoolsAPI.Components.Schemas.SeeClassPathsOutput
 typealias StudentSkill = ZoonkSchoolsAPI.Components.Schemas.SeeStudentSkillOutput
-typealias StopQuestion = ZoonkSchoolsAPI.Components.Schemas.StopQuestion
 typealias SaidAnswer = ZoonkSchoolsAPI.Components.Schemas.SaidAnswer
 typealias DoneWork = ZoonkSchoolsAPI.Components.Schemas.DoneWork
 
@@ -20,10 +20,17 @@ struct PathsFor: Hashable, Sendable {
   var personIDs: [String] = []
   /// Left out, it's what each of them needs first.
   var skillID: String?
+
+  /// The paths of this one's students to another skill.
+  func to(_ goal: PathGoal, for path: ProposedPath) -> PathsFor {
+    PathsFor(
+      classID: classID, classSubjectID: path.classSubjectID,
+      personIDs: path.students.map(\.personID), skillID: goal.id)
+  }
 }
 
 /// A practice somebody wants to see.
-struct StopQuestionsKey: Hashable, Sendable {
+struct PracticeQuestionsKey: Hashable, Sendable {
   let classSubjectID: String
   let questionIDs: [String]
 }
@@ -62,11 +69,14 @@ struct PathsGiven: Equatable, Sendable {
 
 /// Learning paths: who needs one, what they'd do, and what each student is on.
 @MainActor
+@Observable
 final class PathsStore {
   /// Of a class.
   let shares: SchoolReads<String, ClassPaths>
   let proposed: SchoolReads<PathsFor, ProposedPaths>
-  let questions: SchoolReads<StopQuestionsKey, [StopQuestion]>
+  /// What a teacher changed in them, by the page they're on. Coming back to it loses nothing.
+  var changes: [PathsFor: PathChanges] = [:]
+  let questions: SchoolReads<PracticeQuestionsKey, [QuestionToGive]>
   /// Of a student.
   let work: SchoolReads<String, StudentWork>
   let skills: SchoolReads<StudentSkillKey, StudentSkill>
@@ -92,9 +102,10 @@ final class PathsStore {
       return ProposedPaths(needsPlan: found.needsPlan, rows: try found.rows.map(ProposedPath.init))
     }
     questions = SchoolReads(client, cache, domains: []) {
-      try await $0.seeStopQuestions(
-        body: .json(.init(classSubjectId: $1.classSubjectID, itemIds: $1.questionIDs))
-      ).ok.body.json.data
+      try PracticeJSON.recode(
+        try await $0.seePracticeQuestions(
+          body: .json(.init(classSubjectId: $1.classSubjectID, itemIds: $1.questionIDs))
+        ).ok.body.json.data)
     }
     work = SchoolReads(client, cache, domains: [.students, .paths]) {
       StudentWork(
@@ -105,6 +116,20 @@ final class PathsStore {
         body: .json(.init(personId: $1.personID, skillId: $1.skillID))
       ).ok.body.json.data?.value1
     }
+  }
+
+  /// Reads the paths to the skills picked on a page again. Reading the page does nothing for them: the
+  /// school's side doesn't know they were picked.
+  func readPickedAgain(on page: PathsFor) async {
+    let before = changes[page]?.picked ?? []
+    var now: [ProposedPath] = []
+    for path in before {
+      let read = proposed[page.to(path.goal, for: path)]
+      await read.refresh()
+      let found = read.lastReadFailed ? [] : read.value?.rows ?? []
+      now += found.isEmpty ? [path] : found
+    }
+    if !before.isEmpty { changes[page]?.readAgain(before, as: now) }
   }
 
   /// Gives each of these students theirs, at once. Whoever got one in the meantime keeps it.
@@ -128,10 +153,12 @@ final class PathsStore {
     }
   }
 
-  /// Has what some paths are missing written. It shows up in minutes.
-  func make(_ asked: [ProposedPaths.Asked]) async -> MutationResult<SchoolAnswer<Void>> {
+  /// Has what the paths on a page are missing written. It shows up in minutes.
+  func make(_ asked: [ProposedPaths.Asked], on page: PathsFor) async
+    -> MutationResult<SchoolAnswer<Void>>
+  {
     // It has no key: what's being written already isn't asked for twice.
-    await change(UUID()) { client, _ in
+    let result: MutationResult<SchoolAnswer<Void>> = await change(UUID()) { client, _ in
       _ = try await client.askForStops(
         body: .json(
           .init(
@@ -142,18 +169,25 @@ final class PathsStore {
             }))
       ).ok
     }
+    if case .done(.done) = result { await readPickedAgain(on: page) }
+    return result
   }
 
   /// At the end of the path `workID` is on.
   func add(_ stop: ProposedStop, after workID: String, key: UUID) async
     -> MutationResult<SchoolAnswer<Void>>
   {
-    await change(key) {
+    let result: MutationResult<SchoolAnswer<Void>> = await change(key) {
       _ = try await $0.addToPath(
         headers: .init(idempotencyKey: $1),
         body: .json(.init(assignmentId: workID, stop: Self.toGive(stop)))
       ).ok
     }
+    // They're on another path by now, or it's on this one already.
+    if case .done(.refused(let refusal)) = result, refusal.reason == "notThere" {
+      cache.invalidate([.paths])
+    }
+    return result
   }
 
   /// False once somebody opened it.
@@ -163,6 +197,11 @@ final class PathsStore {
         headers: .init(idempotencyKey: $1), body: .json(.init(assignmentId: workID))
       ).ok.body.json.data.takenBack
     }
+  }
+
+  /// Nothing a teacher changed is there for whoever signs in next.
+  func forget() {
+    changes = [:]
   }
 
   private func change<Value: Sendable>(
@@ -212,7 +251,7 @@ extension ProposedStop {
       case .unrecognized: throw APIError.updateNeeded
       }
     self.init(
-      id: stop.key, kind: try StopKind(known: stop.kind), title: stop.title,
+      kind: try StopKind(known: stop.kind), title: stop.title,
       picture: stop.picture?.url, state: state, topicID: stop.itemId, questionIDs: stop.itemIds,
       lessonID: stop.lessonId, minutes: stop.minutes, skillID: stop.skillId)
   }

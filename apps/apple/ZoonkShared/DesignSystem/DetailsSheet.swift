@@ -5,6 +5,8 @@ import SwiftUI
 /// is its one action, in the sheet's bottom bar.
 struct DetailsSheet<Content: View, Footer: View>: View {
   let title: Text
+  /// Whose what's on it is, where its title doesn't say.
+  var subtitle: Text?
   var note: BarNote?
   /// Beside the close button, for what the sheet's title names.
   var action: SheetAction?
@@ -38,6 +40,7 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       // a height made from it shrinks the sheet again, without end.
       .onPreferenceChange(BarHeightKey.self) { footerHeight = $0 }
       .navigationTitle(title)
+      .modifier(SheetSubtitle(words: subtitle))
       .toolbarTitleDisplayMode(.inline)
       .sheetClose(isDisabled: isHeld) { dismiss() }
       .toolbar {
@@ -97,8 +100,17 @@ private struct FormFittingContent: PresentationSizing {
 }
 
 extension DetailsSheet where Footer == EmptyView {
-  init(title: Text, @ViewBuilder content: () -> Content) {
-    self.init(title: title, content: content) { EmptyView() }
+  init(title: Text, subtitle: Text? = nil, @ViewBuilder content: () -> Content) {
+    self.init(title: title, subtitle: subtitle, content: content) { EmptyView() }
+  }
+}
+
+/// An empty one would still take its line.
+private struct SheetSubtitle: ViewModifier {
+  let words: Text?
+
+  func body(content: Content) -> some View {
+    if let words { content.navigationSubtitle(words) } else { content }
   }
 }
 

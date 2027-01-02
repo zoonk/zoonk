@@ -6,29 +6,26 @@ struct EditPathSheet: View {
   private static let mostGoals = 6
 
   @Environment(SchoolDependencies.self) private var dependencies
-  @State private var shown: ProposedPath
   @State private var finding = VisitRequest<Bool>()
 
-  let draft: PathsDraft
+  let path: ProposedPath
   let paths: PathsFor
-
-  init(first path: ProposedPath, draft: PathsDraft, paths: PathsFor) {
-    _shown = State(initialValue: path)
-    self.draft = draft
-    self.paths = paths
-  }
+  @Binding var isOpen: Bool
+  /// Whose path it is, by one of them.
+  @Binding var openKey: String?
 
   var body: some View {
-    let path = shown
-
-    DetailsSheet(title: Text(withSigns: path.goal.name)) {
+    DetailsSheet(
+      title: Text(withSigns: path.goal.name),
+      subtitle: Text(verbatim: StudentNames.words(path.students.map(\.name.short)))
+    ) {
       Section {
         ForEach(path.stops) { stop in
           row(
             stop,
             path.canTakeOut
               ? StopButton(does: .takeOut, title: stop.title) {
-                draft.change { $0.takeOut(stop, of: path) }
+                change { $0.takeOut(stop, of: path) }
               } : nil)
         }
       }
@@ -39,7 +36,7 @@ struct EditPathSheet: View {
             row(
               stop,
               StopButton(does: .add, title: stop.title) {
-                draft.change { $0.add(stop, to: path) }
+                change { $0.add(stop, to: path) }
               })
           }
         } header: {
@@ -47,12 +44,13 @@ struct EditPathSheet: View {
         }
       }
 
-      if !path.goals.isEmpty { goals(of: path) }
-      if path.students.count > 1 { students(of: path) }
+      if !path.goals.isEmpty { goals }
+      if path.students.count > 1 { students }
 
       Section {
         Button {
-          leaveOut(path)
+          isOpen = false
+          change { $0.leaveOut(path) }
         } label: {
           Text(
             "Don’t give this one", tableName: "Paths",
@@ -67,27 +65,24 @@ struct EditPathSheet: View {
         .tint(.primary)
       }
     }
-    // The row that's gone stays on its sheet until the sheet is.
-    .onChange(of: draft.open) { _, open in if let open { shown = open } }
     .onDisappear { finding.leave() }
   }
 
   private func row(_ stop: ProposedStop, _ button: StopButton?) -> some View {
-    StopRow(stop: stop, paths: paths, classSubjectID: shown.classSubjectID, button: button)
+    StopRow(stop: stop, paths: paths, classSubjectID: path.classSubjectID, button: button)
   }
 
-  private func leaveOut(_ path: ProposedPath) {
-    draft.isOpen = false
-    draft.change { $0.replace(path, with: []) }
+  private func change(_ edit: (inout PathChanges) -> Void) {
+    edit(&dependencies.teacher.paths.changes[paths, default: PathChanges()])
   }
 
   // MARK: Another skill
 
-  private func goals(of path: ProposedPath) -> some View {
+  private var goals: some View {
     Section {
       ForEach(path.goals.prefix(Self.mostGoals)) { goal in
         Button {
-          pick(goal, for: path)
+          pick(goal)
         } label: {
           HStack(spacing: 12) {
             ArtView(
@@ -114,35 +109,32 @@ struct EditPathSheet: View {
   }
 
   /// What they'd do for it takes this one's place.
-  private func pick(_ goal: PathGoal, for path: ProposedPath) {
-    let read = dependencies.teacher.paths.proposed[
-      .init(
-        classID: paths.classID, classSubjectID: path.classSubjectID,
-        personIDs: path.students.map(\.personID), skillID: goal.id)]
+  private func pick(_ goal: PathGoal) {
+    let read = dependencies.teacher.paths.proposed[paths.to(goal, for: path)]
 
     finding.run {
       await read.refresh()
       guard !read.lastReadFailed, let found = read.value, !found.rows.isEmpty else { return false }
-      draft.isOpen = false
-      draft.change { $0.replace(path, with: found.rows) }
+      isOpen = false
+      change { $0.pick(goal, found.rows, for: path) }
       return nil
     }
   }
 
   // MARK: Who it's for
 
-  private func students(of path: ProposedPath) -> some View {
+  private var students: some View {
     Section {
       ForEach(path.students, id: \.personID) { student in
-        HStack(spacing: 12) {
+        MarkedRow(alignment: .center, stackedSpacing: 12) {
           PersonFace(
             person: FacePerson(id: student.personID, initials: student.name.initials), size: 36)
-          Text(verbatim: student.name.short)
-            .typeStyle(.rowTitle)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } content: {
+          Text(verbatim: student.name.short).typeStyle(.rowTitle)
+        } end: {
           Button {
-            draft.isOpen = false
-            draft.change { $0.split(student.personID, from: path) }
+            change { $0.split(student, from: path) }
+            openKey = path.key(of: student)
           } label: {
             Text(
               "Own path", tableName: "Paths",

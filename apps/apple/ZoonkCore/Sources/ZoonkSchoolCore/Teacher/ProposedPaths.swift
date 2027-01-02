@@ -27,7 +27,6 @@ public struct ProposedStop: Hashable, Sendable, Identifiable {
     case ready
   }
 
-  public let id: String
   public let kind: StopKind
   public let title: String
   public let picture: String?
@@ -41,10 +40,9 @@ public struct ProposedStop: Hashable, Sendable, Identifiable {
   public let skillID: String
 
   public init(
-    id: String, kind: StopKind, title: String, picture: String?, state: State, topicID: String?,
+    kind: StopKind, title: String, picture: String?, state: State, topicID: String?,
     questionIDs: [String], lessonID: String?, minutes: Int?, skillID: String
   ) {
-    self.id = id
     self.kind = kind
     self.title = title
     self.picture = picture
@@ -55,6 +53,9 @@ public struct ProposedStop: Hashable, Sendable, Identifiable {
     self.minutes = minutes
     self.skillID = skillID
   }
+
+  /// The same before and after its lesson is written, which its `key` in the contract isn't.
+  public var id: String { "\(kind):\(skillID)" }
 }
 
 /// Students who would do the same things, and what they'd do.
@@ -81,10 +82,12 @@ public struct ProposedPath: Hashable, Sendable, Identifiable {
   public let goal: PathGoal
   /// What it could be for instead.
   public let goals: [PathGoal]
-  public fileprivate(set) var stops: [ProposedStop]
+  public internal(set) var stops: [ProposedStop]
   /// What could be added to it.
-  public fileprivate(set) var more: [ProposedStop]
-  public fileprivate(set) var students: [Student]
+  public internal(set) var more: [ProposedStop]
+  public internal(set) var students: [Student]
+  /// Nothing is given to these students, who can be put back.
+  public internal(set) var isLeftOut = false
 
   public init(
     age: Int, gradeKey: String, classSubjectID: String, goal: PathGoal, goals: [PathGoal],
@@ -100,16 +103,17 @@ public struct ProposedPath: Hashable, Sendable, Identifiable {
     self.students = students
   }
 
-  /// Nobody has two in one subject, so whoever is first in one names it.
-  public var id: String { "\(classSubjectID):\(students.first?.enrollmentID ?? "")" }
+  /// Nobody has two in one subject.
+  public func key(of student: Student) -> String { "\(classSubjectID):\(student.enrollmentID)" }
+  /// Whoever is first in one names it.
+  public var id: String { students.first.map(key) ?? "" }
   public var isReady: Bool { stops.allSatisfy { $0.state == .ready } }
   /// Nobody is given a path with nothing on it.
   public var canTakeOut: Bool { stops.count > 1 }
   public var canAdd: Bool { !more.isEmpty && stops.count < Self.mostStops }
 }
 
-/// The paths a teacher is about to give, as they change them. Nothing here is saved or given until all
-/// of them are.
+/// The paths a teacher is about to give. Nothing is saved or given until all of them are.
 public struct ProposedPaths: Hashable, Sendable {
   /// What to have written for one subject and grade.
   public struct Asked: Hashable, Sendable {
@@ -123,30 +127,31 @@ public struct ProposedPaths: Hashable, Sendable {
   /// What the page's buttons do.
   public enum Next: Hashable, Sendable {
     case nothing
-    /// Everybody in the rows that are left.
     case give(students: Int)
-    /// So many activities are missing, and so many rows have all of theirs.
+    /// So many activities are missing, and so many students have all of theirs.
     case make(Int, ready: Int)
   }
 
   /// What isn't written waits for the school to pick a plan.
   public let needsPlan: Bool
-  public private(set) var rows: [ProposedPath]
+  public internal(set) var rows: [ProposedPath]
 
   public init(needsPlan: Bool, rows: [ProposedPath]) {
     self.needsPlan = needsPlan
     self.rows = rows
   }
 
+  /// Nobody left out.
+  public var going: [ProposedPath] { rows.filter { !$0.isLeftOut } }
   /// The ones that can be given now.
-  public var ready: [ProposedPath] { rows.filter(\.isReady) }
+  public var ready: [ProposedPath] { going.filter(\.isReady) }
   public var isMaking: Bool { rows.contains { $0.stops.contains { $0.state == .making } } }
 
   /// Each missing activity once, however many rows have it, by the subject and the grade that need it.
   public var missing: [Asked] {
     var all: [Asked] = []
 
-    for row in rows {
+    for row in going {
       for stop in row.stops where stop.state == .missing {
         let index =
           all.firstIndex {
@@ -171,40 +176,8 @@ public struct ProposedPaths: Hashable, Sendable {
 
   public var next: Next {
     let count = needsPlan ? 0 : missing.reduce(0) { $0 + $1.topicIDs.count + $1.skillIDs.count }
-    if count > 0 { return .make(count, ready: ready.count) }
     let students = Set(ready.flatMap(\.students).map(\.enrollmentID)).count
+    if count > 0 { return .make(count, ready: students) }
     return students > 0 ? .give(students: students) : .nothing
-  }
-
-  public mutating func takeOut(_ stop: ProposedStop, of path: ProposedPath) {
-    change(path) {
-      $0.stops.removeAll { $0.id == stop.id }
-      $0.more.append(stop)
-    }
-  }
-
-  public mutating func add(_ stop: ProposedStop, to path: ProposedPath) {
-    change(path) {
-      $0.more.removeAll { $0.id == stop.id }
-      $0.stops.append(stop)
-    }
-  }
-
-  /// Gives one of a few a path of their own, which starts as the others' and changes by itself.
-  public mutating func split(_ personID: String, from path: ProposedPath) {
-    var (others, own) = (path, path)
-    others.students.removeAll { $0.personID == personID }
-    own.students.removeAll { $0.personID != personID }
-    replace(path, with: [others, own].filter { !$0.students.isEmpty })
-  }
-
-  /// None at all gives these students nothing.
-  public mutating func replace(_ path: ProposedPath, with others: [ProposedPath]) {
-    rows = rows.flatMap { $0.id == path.id ? others : [$0] }
-  }
-
-  private mutating func change(_ path: ProposedPath, _ edit: (inout ProposedPath) -> Void) {
-    guard let index = rows.firstIndex(where: { $0.id == path.id }) else { return }
-    edit(&rows[index])
   }
 }

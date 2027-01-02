@@ -89,7 +89,10 @@ final class SchoolDependencies {
       kept.forgetCopies(exceptOf: Set(sessions.here.people.map(\.ownerID)))
     }
     sessions.whenLeft { _ in forgetCopies() }
-    sessions.whenLeft { [today] _ in today.questions.forget() }
+    sessions.whenLeft { [today, teacher] _ in
+      today.questions.forget()
+      teacher.paths.forget()
+    }
     forgetCopies()
   }
 

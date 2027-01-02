@@ -178,21 +178,12 @@
     "Change" : {
       "comment" : "Opens a student's learning path to take something out or add to it."
     },
-    "Change %@" : {
-      "comment" : "[button] Opens a learning path to change it. The variable is the skill it's for."
-    },
     "Don’t give this one" : {
       "comment" : "[button] Leaves a few students out of the learning paths a teacher is about to give."
     },
     "Done" : {},
     "Getting there" : {
       "comment" : "[skill-level] A student got about half of the last questions on a skill right."
-    },
-    "Give the %lld that are ready" : {
-      "comment" : "[button] Gives the learning paths that have all of their activities, and leaves the others for later."
-    },
-    "Give the one that’s ready" : {
-      "comment" : "[button] Gives the learning path that has all of its activities, and leaves the others for later."
     },
     "Knows it" : {
       "comment" : "[skill-level] A student got most of the last questions on a skill right."
@@ -267,7 +258,42 @@
     },
     "Wrong" : {
       "comment" : "[answer-status] A question answered wrong."
-    }
+    },
+    "Change %@ for %@" : {
+      "comment" : "[button] Opens the learning path of some students to change it. The first variable is the skill it's for, and the second their names.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Change %1$@ for %2$@"
+          }
+        }
+      }
+    },
+    "Give what’s ready to %lld students" : {
+      "comment" : "[button] Gives some students of a class the learning paths that have all of their activities, and leaves the others for later.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give what’s ready to %lld student"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "Give what’s ready to %lld students"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Undo" : {}
   },
   "version" : "1.0"
 }
