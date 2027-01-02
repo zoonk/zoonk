@@ -257,7 +257,7 @@ describe("a learn goal's opening", () => {
         });
       } else {
         vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
-          await vi.waitUntil(() => openingLessonStarts().length > 0);
+          await vi.waitUntil(() => openingLessonStarts().length > 0, { timeout: 10_000 });
           await makeAccount();
           return { ...taskResult(graph), repaired: [] };
         });
@@ -707,11 +707,9 @@ describe("a learn goal's opening", () => {
 
     // The graph is the slower call, so the first lesson is saved by the time it's written.
     vi.mocked(generateWholeSkillGraph).mockImplementation(async () => {
-      await vi.waitFor(async () => {
-        const saved = foundRow(await db.query.goals.findFirst({ where: { id: goal.id } }));
-
-        expect(saved.openingLessonId).not.toBeNull();
-      });
+      await expect
+        .poll(() => db.query.goals.findFirst({ where: { id: goal.id } }).then(foundRow))
+        .toMatchObject({ openingLessonId: expect.any(String) });
 
       return { ...taskResult(graph), repaired: [] };
     });
@@ -857,13 +855,11 @@ describe("a learn goal's opening", () => {
     const run = goalContentWorkflow({ goalId: goal.id });
 
     try {
-      await vi.waitFor(
-        () => {
-          expect(outlining).toBe(true);
-          expect(getStreamedEvents().map(({ step }) => step)).toContain("firstLessonReady");
-        },
-        { timeout: 5000 },
-      );
+      await expect.poll(() => outlining).toBe(true);
+
+      await expect
+        .poll(() => getStreamedEvents().map(({ step }) => step))
+        .toContain("firstLessonReady");
     } finally {
       await db
         .update(tables.goals)
@@ -923,7 +919,7 @@ describe("a learn goal's opening", () => {
     const run = goalContentWorkflow({ goalId: goal.id });
 
     try {
-      await vi.waitFor(() => expect(saving).toBe(true));
+      await expect.poll(() => saving).toBe(true);
 
       expect(generateWholeSkillGraph).not.toHaveBeenCalled();
     } finally {
@@ -1521,12 +1517,9 @@ describe("a learn goal's opening", () => {
     const run = goalContentWorkflow({ goalId: goal.id });
 
     try {
-      await vi.waitFor(
-        () => {
-          expect(getStreamedEvents().map(({ step }) => step)).toContain("firstLessonReady");
-        },
-        { timeout: 5000 },
-      );
+      await expect
+        .poll(() => getStreamedEvents().map(({ step }) => step))
+        .toContain("firstLessonReady");
 
       expect(otherReplanStarted).toBe(false);
     } finally {

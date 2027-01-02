@@ -82,7 +82,7 @@ describe(liveCallDeadlineWorkflow, () => {
       { connectionId: connection.id, deadlineAt: connection.deadlineAt },
     ]);
 
-    await vi.waitFor(() => expect(closeGeminiLiveSession).toHaveBeenCalledTimes(2), 5000);
+    await expect.poll(() => closeGeminiLiveSession).toHaveBeenCalledTimes(2);
 
     await expect(readConnection(connection.id)).resolves.toMatchObject({ state: "live" });
 

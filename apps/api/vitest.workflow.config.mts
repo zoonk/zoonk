@@ -2,7 +2,17 @@ import "../../packages/testing/src/refuse-live-zoonk.mjs";
 import { resolve } from "node:path";
 import { workflowTransformPlugin } from "@workflow/rollup";
 import { defineConfig } from "vitest/config";
-import { getAppRunEnvironment } from "../../packages/db/src/test-environment.ts";
+import {
+  DATABASE_TEST_POLL,
+  DATABASE_TEST_TIMEOUT_MS,
+  getAppRunEnvironment,
+} from "../../packages/db/src/test-environment.ts";
+
+/**
+ * The Workflow runtime waits at least 1 s before each step retry, so a step that uses all 3 of its
+ * retries holds its test for 3 s, and CI's limit for other database tests is too short here.
+ */
+const RETRIES_TIMEOUT_MS = 30_000;
 
 export default defineConfig({
   assetsInclude: ["**/*.md"],
@@ -25,6 +35,7 @@ export default defineConfig({
       NEXT_PUBLIC_APP_DOMAIN: "localhost:9002",
     },
     environment: "node",
+    expect: { poll: DATABASE_TEST_POLL },
     globalSetup: ["./global-setup.mts", "./workflow-test-bundle.ts"],
     include: ["src/**/*.integration.test.ts"],
     // On CI's 4-core runners, more files at once are no faster and starve steps past their inline
@@ -33,9 +44,6 @@ export default defineConfig({
     server: { deps: { inline: [/@workflow\/vitest/u] } },
     setupFiles: ["../../packages/ai/setup-test-provider.ts", "./setup-workflow-tests.ts"],
     silent: "passed-only",
-    // The Workflow runtime waits at least 1 s before each step retry, so a step that uses all 3 of
-    // its retries holds its test for 3 s. A file's first run also loads the workflow bundle, which
-    // is slow with several files at once on CI.
-    testTimeout: 30_000,
+    testTimeout: Math.max(DATABASE_TEST_TIMEOUT_MS, RETRIES_TIMEOUT_MS),
   },
 });

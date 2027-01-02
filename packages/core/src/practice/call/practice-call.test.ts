@@ -236,9 +236,7 @@ describe("a practice call", () => {
     const [asked, chatted] = [randomUUID(), randomUUID()];
     const hearing = nina.hear(call, ASK, { requestId: asked });
 
-    await vi.waitFor(() =>
-      expect(vi.mocked(writePracticeLine).mock.calls.length).toBeGreaterThan(1),
-    );
+    await expect.poll(() => vi.mocked(writePracticeLine).mock.calls.length).toBeGreaterThan(1);
 
     const ahead = vi.mocked(writePracticeLine).mock.calls.map(([{ turn }]) => turn.reason);
 
@@ -395,7 +393,8 @@ describe("a practice call", () => {
 
     // The first half is still being marked when the rest comes, and what it would have been counts for nothing.
     const half = nina.hear(call, "When do you");
-    await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledOnce());
+
+    await expect.poll(() => markPracticeLine).toHaveBeenCalledOnce();
 
     await expect(nina.hear(call, ASK, { goesOn: true })).resolves.toMatchObject({
       data: { goOn: expect.any(String) },
@@ -434,7 +433,7 @@ describe("a practice call", () => {
 
     const waiting = ["One", "Two", "Three"].map((text) => nina.hear({ connectionId, runId }, text));
 
-    await vi.waitFor(() => expect(markPracticeLine).toHaveBeenCalledTimes(3));
+    await expect.poll(() => markPracticeLine).toHaveBeenCalledTimes(3);
 
     await expect(nina.hear({ connectionId, runId }, "Four")).resolves.toMatchObject({
       status: "refused",

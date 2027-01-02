@@ -708,6 +708,10 @@
       "files": ["apps/api/src/**"],
       "rules": { "zoonk/no-bare-hook-wait": "error", "zoonk/no-long-wait": "error" }
     },
+    {
+      "files": ["apps/api/src/**", "packages/core/src/**"],
+      "rules": { "zoonk/no-short-test-wait": "error" }
+    },
     { "files": ["apps/api/src/workflows/**"], "rules": { "zoonk/no-workflow-ai-task": "error" } },
     {
       "files": [

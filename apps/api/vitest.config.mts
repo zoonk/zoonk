@@ -3,6 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import {
+  DATABASE_TEST_POLL,
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
   getAppRunEnvironment,
@@ -72,6 +73,7 @@ export default defineConfig({
     environment: "node",
     // Real Workflow execution runs in its own config (`vitest.workflow.config.mts`).
     exclude: ["**/node_modules/**", "**/e2e/**", "**/*.integration.test.ts"],
+    expect: { poll: DATABASE_TEST_POLL },
     // A hook writes a test's rows, so it takes as long as one.
     hookTimeout: DATABASE_TEST_TIMEOUT_MS,
     maxWorkers: DATABASE_TEST_WORKERS,

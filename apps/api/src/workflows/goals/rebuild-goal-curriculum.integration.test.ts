@@ -93,9 +93,7 @@ describe(rebuildGoalCurriculumWorkflow, () => {
 
       await rebuild.wakeUp({ correlationIds: [waiting] });
 
-      await vi.waitFor(() => expect(classifyGoalSpecificity).toHaveBeenCalledOnce(), {
-        timeout: 3000,
-      });
+      await expect.poll(() => classifyGoalSpecificity).toHaveBeenCalledOnce();
 
       await expect(first.status).resolves.toBe("running");
     } finally {

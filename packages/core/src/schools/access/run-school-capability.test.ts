@@ -362,14 +362,14 @@ describe("a school's capabilities", () => {
       });
 
       // The change is waiting on the role's row by the time the other one commits.
-      await vi.waitFor(async () => {
-        const waiting = (
-          await db.execute<object>(sql`
-        SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`)
-        ).rows;
+      await expect
+        .poll(async () => {
+          const waiting = await db.execute<object>(sql`
+            SELECT pid FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()`);
 
-        expect(waiting).not.toHaveLength(0);
-      });
+          return waiting.rows.length;
+        })
+        .toBeGreaterThan(0);
 
       ended.resolve(null);
       await end;

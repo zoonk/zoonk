@@ -832,7 +832,7 @@ describe("live calls", () => {
       const creation = pendingCreation();
       const offered = offer(setup, conversation.id);
 
-      await vi.waitFor(() => expect(createGeminiLiveSession).toHaveBeenCalledOnce());
+      await expect.poll(() => createGeminiLiveSession).toHaveBeenCalledOnce();
 
       await (cause === "an End" ? hangUp(setup, conversation.id) : reserved(conversation.id));
       creation.resolve("session-late");
@@ -1123,7 +1123,8 @@ describe("live calls", () => {
     pendingCreation();
     void offer(setup, conversation.id);
 
-    await vi.waitFor(() => expect(createGeminiLiveSession).toHaveBeenCalledOnce());
+    await expect.poll(() => createGeminiLiveSession).toHaveBeenCalledOnce();
+
     advance(TWO_MINUTES);
 
     await expect(

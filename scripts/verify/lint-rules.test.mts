@@ -449,6 +449,17 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());",
+      "await vi.waitUntil(() => starts.length > 0);",
+    ],
+    good: [
+      "await expect.poll(() => close).toHaveBeenCalledOnce();",
+      "await vi.waitFor(() => expect(close).toHaveBeenCalledOnce(), { timeout: 10_000 });",
+    ],
+    rule: "no-short-test-wait",
+  },
+  {
+    bad: [
       'import { getPromptVersion } from "@zoonk/utils/prompt-version";',
       'import { getLessonActivityPlanVersion } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";',
       'import { LIVE_CONVERSATION_PROMPT_VERSION as V } from "@zoonk/ai/tasks/language/live-conversation-instructions";',
