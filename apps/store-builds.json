@@ -354,6 +354,30 @@
         "429 removed": ["POST /brands/{brandSlug}/requests"]
       },
       "why": "Sending words costs no AI and counts against no limit, so nothing is refused for one. Both apps read these only when they get them."
+    },
+    {
+      "builds": [
+        "ios-v2.18.1",
+        "ios-v2.18.0",
+        "ios-v2.17.0",
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "ios-v2.14.0",
+        "ios-v2.13.0",
+        "android-v2.18.1",
+        "android-v2.18.0",
+        "android-v2.17.0",
+        "android-v2.16.1",
+        "android-v2.16.0",
+        "android-v2.13.0"
+      ],
+      "changes": {
+        "LessonStepAnswerOutput kind=said": [
+          "GET /library/lessons/{lessonId}",
+          "POST /library/lessons/{lessonId}/starts"
+        ]
+      },
+      "why": "A learner's run never holds one: only a school's student sends it, to the schools' own operations, and checkLessonStep refuses it from everybody else."
     }
   ]
 }
