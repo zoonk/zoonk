@@ -10,7 +10,7 @@ import {
   type LessonAnswerVerdict,
   gradeLessonAnswer,
 } from "../../lesson-player/_utils/grade-lesson-answer";
-import { findGivenStepRow, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
+import { getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import {
