@@ -4,8 +4,8 @@ import SwiftUI
 /// `Resources/Assets.xcassets/Palette` with light, dark and both more-contrast appearances. A mark,
 /// fill or icon takes a role; colored words take its `-text` role. Ink and its pairs are
 /// `Color(.foreground)`, `Color(.primary)` and `Color(.primaryForeground)`, since SwiftUI's own
-/// `.foreground` and `.primary` styles have those names. A page is `Color(.systemBackground)`, as
-/// a plain list's rows paint it: main's `background` in light and more contrast, black in dark.
+/// `.foreground` and `.primary` styles have those names. What stands on a page in the page's own
+/// color, such as a bar, takes `.page`.
 extension ShapeStyle where Self == Color {
   static var success: Color { Color(.success) }
   static var successText: Color { Color(.successText) }
@@ -58,4 +58,16 @@ extension ShapeStyle where Self == Color {
   static var vizStep4: Color { Color(.vizStep4) }
   static var vizStep5: Color { Color(.vizStep5) }
   static var vizGrid: Color { Color(.vizGrid) }
+}
+
+/// The surface the view stands on: a page is black in dark, as the system paints a plain list's
+/// rows, and main's `background` in light and more contrast. A sheet is main's `background`.
+struct PageStyle: ShapeStyle {
+  func resolve(in environment: EnvironmentValues) -> Color {
+    environment.isInSheet ? Color(.background) : Color(.systemBackground)
+  }
+}
+
+extension ShapeStyle where Self == PageStyle {
+  static var page: PageStyle { PageStyle() }
 }

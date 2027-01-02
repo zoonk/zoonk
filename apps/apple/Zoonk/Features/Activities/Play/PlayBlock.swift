@@ -45,7 +45,7 @@ struct PlayBlock: View {
       case .result: result
       }
     }
-    .background(Color(.background))
+    .background(.page)
     .taskProgressBar(
       TaskSegments(
         segments: segments, label: Text(detail.block.displayTitle),

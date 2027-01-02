@@ -15,7 +15,7 @@ extension View {
         .padding(.horizontal, 6)
         .background {
           // Only the outline behind it: in dark mode the button's fill isn't the page's color.
-          Color(.background).frame(height: 2)
+          Rectangle().fill(.page).frame(height: 2)
         }
         .fixedSize()
         // No height, so the text centers on the button's edge.
