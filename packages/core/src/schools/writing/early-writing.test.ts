@@ -1,4 +1,4 @@
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { eq, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import sharp from "sharp";
@@ -201,6 +201,15 @@ describe("how a child learns to write", () => {
 
     expect(others).toStrictEqual([]);
     expect(second).not.toBe(first);
+
+    // One the store couldn't delete keeps its name, so the next photo finds it.
+    vi.mocked(del).mockRejectedValueOnce(new Error("The store is away"));
+
+    await expect(takePhoto()).rejects.toThrow("The store is away");
+
+    await takePhoto();
+
+    expect(blobs.size).toBe(1);
   });
 
   it("is nothing a child was given, hands in or is told", async () => {

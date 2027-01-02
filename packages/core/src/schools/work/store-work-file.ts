@@ -24,17 +24,19 @@ import { type WorkFileEnding } from "./work-file-names";
 type WithFiles = { files: ShownWorkFile[]; workId: string };
 type Claimed = { pathname: string; schoolId: string };
 
-/** Takes back the name of a file that never got stored. */
+/** Takes back the name of a file that couldn't be stored, and the file, since only the store's answer may be lost. */
 async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: string }) {
-  await workInSchool(schoolId, ({ db }) =>
-    db.execute(sql`
-      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`),
-  );
+  await workInSchool(schoolId, async ({ db }) => {
+    await db.execute(sql`
+      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`);
+
+    await deleteSchoolFiles({ paths: [pathname], schoolId });
+  });
 }
 
 /**
  * Lets go of what a stored file took the place of, and nobody showed their family this one yet. One that was itself
- * replaced meanwhile goes too.
+ * replaced meanwhile goes too. A file that can't be deleted keeps its name, or nothing would find it again.
  */
 async function settleReplaced({
   pathname,
@@ -42,7 +44,7 @@ async function settleReplaced({
   schoolId,
   workId,
 }: Claimed & { replaced: readonly string[]; workId: string }) {
-  const left = await workInSchool(schoolId, async ({ db }) => {
+  await workInSchool(schoolId, async ({ db }) => {
     const { rows } = await db.execute<{ fileUrls: string[] }>(sql`
       UPDATE works SET file_urls = ARRAY(
         SELECT one.url FROM unnest(file_urls) WITH ORDINALITY AS one (url, place)
@@ -50,12 +52,10 @@ async function settleReplaced({
       ), sent_at = NULL
       WHERE id = ${workId}::uuid RETURNING file_urls AS "fileUrls"`);
 
-    return rows[0]?.fileUrls ?? [];
+    const isGone = !rows[0]?.fileUrls.includes(pathname);
+
+    await deleteSchoolFiles({ paths: isGone ? [...replaced, pathname] : replaced, schoolId });
   });
-
-  const isGone = !left?.includes(pathname);
-
-  await deleteSchoolFiles({ paths: isGone ? [...replaced, pathname] : replaced, schoolId });
 }
 
 type Taken = WithFiles & { claimed: Claimed | null; replaced?: string[] };

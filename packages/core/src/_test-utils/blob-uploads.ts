@@ -19,6 +19,16 @@ export function storeBlobUploads({ url }: { url?: string } = {}): void {
   );
 }
 
+/** The next file is stored, and only the store's answer gets lost. */
+export function loseNextAnswer(): void {
+  const store = vi.mocked(put).getMockImplementation();
+
+  vi.mocked(put).mockImplementationOnce(async (...sent) => {
+    await store?.(...sent);
+    throw new Error("The answer got lost");
+  });
+}
+
 export function serveStoredFile(file: { data: Uint8Array; mediaType: string }) {
   const read = vi.fn(
     async (_url: string) =>

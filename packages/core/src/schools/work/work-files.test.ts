@@ -1,8 +1,7 @@
-import { put } from "@vercel/blob";
 import { zipSync } from "fflate";
 import sharp from "sharp";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { keepBlobStoreInMemory, loseNextAnswer } from "../../_test-utils/blob-uploads";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { ready } from "../_test-utils/test-school";
 import { changeSchool } from "../access/run-school-capability";
@@ -125,7 +124,7 @@ describe("a file a student hands in", () => {
     ]);
   });
 
-  it("is gone once it's taken out, and one that couldn't be stored leaves no name", async () => {
+  it("is gone once it's taken out, and so is one the store never said it has", async () => {
     const assignmentId = await give(["photo"]);
     const first = await ready(add(assignmentId, photo));
 
@@ -133,10 +132,12 @@ describe("a file a student hands in", () => {
 
     expect(listFiles(assignmentId)).toStrictEqual([]);
 
-    vi.mocked(put).mockRejectedValueOnce(new Error("The store is away"));
+    loseNextAnswer();
 
-    await expect(add(assignmentId, photo)).rejects.toThrow("The store is away");
+    await expect(add(assignmentId, photo)).rejects.toThrow("The answer got lost");
     await expect(listNamed(assignmentId)).resolves.toStrictEqual(new Set());
+
+    expect(listFiles(assignmentId)).toStrictEqual([]);
   });
 
   it("stays with an earlier try that shows it, when it's taken out of the next one", async () => {

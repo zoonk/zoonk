@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
 import { eq, foundRow, tables } from "@zoonk/db";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { keepBlobStoreInMemory } from "../../_test-utils/blob-uploads";
+import { keepBlobStoreInMemory, loseNextAnswer } from "../../_test-utils/blob-uploads";
 import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
@@ -186,9 +185,9 @@ describe("a photo of the board", () => {
     await expect(stored(photoId)).resolves.toMatchObject({ photos: [`${photoId}.webp`] });
     expect(photos).toStrictEqual([`${photoId}.webp`]);
 
-    vi.mocked(put).mockRejectedValueOnce(new Error("The store is away"));
+    loseNextAnswer();
 
-    await expect(store(randomUUID())).rejects.toThrow("The store is away");
+    await expect(store(randomUUID())).rejects.toThrow("The answer got lost");
 
     await expect(
       world.as("mathTeacher", () =>

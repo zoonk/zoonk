@@ -11,6 +11,7 @@ import {
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
+import { deleteSchoolFiles } from "../data/school-files";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type Unusable, type Upload, putFileOnce, readUpload } from "../work/keep-file";
 import { type BoardPhotos, addBoardPhoto, removeBoardPhoto, seeBoardPhoto } from "./board-photos";
@@ -54,11 +55,14 @@ export async function storeBoardPhoto({
   try {
     await putFileOnce(pathname, kept.body);
   } catch (error) {
-    await workInSchool(schoolId, ({ db }) =>
-      db.execute(sql`
+    // Only the store's answer may be lost, so the photo goes with its name.
+    await workInSchool(schoolId, async ({ db }) => {
+      await db.execute(sql`
         UPDATE class_sessions SET photo_urls = array_remove(photo_urls, ${pathname})
-        WHERE id = ${data.sessionId}::uuid`),
-    );
+        WHERE id = ${data.sessionId}::uuid`);
+
+      await deleteSchoolFiles({ paths: [pathname], schoolId });
+    });
 
     throw error;
   }
