@@ -3,6 +3,7 @@
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { useExtracted } from "next-intl";
 import { isEveryLessonDone } from "../../_components/lessons-meter";
 import {
@@ -81,7 +82,7 @@ export function UnitWords({ words }: { words: LanguageUnitView["words"] }) {
 
   return (
     <p className="text-muted-foreground text-sm">
-      {words.sample.join(FACT_SEPARATOR)}
+      {words.sample.map((word) => isolateRightToLeft(word)).join(FACT_SEPARATOR)}
       {more > 0 && ` ${t("and {count, number} more", { count: more })}`}
     </p>
   );

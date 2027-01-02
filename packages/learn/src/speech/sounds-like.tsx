@@ -1,6 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { TaughtText } from "../language/taught-text";
 
 export function SoundsLike({
   language,
@@ -18,9 +19,9 @@ export function SoundsLike({
 
   return (
     <p className="flex items-baseline gap-2">
-      <span className="font-semibold" lang={language}>
+      <TaughtText className="font-semibold" language={language}>
         {word}
-      </span>
+      </TaughtText>
       {sound && <span className="text-muted-foreground text-sm">{sound}</span>}
     </p>
   );

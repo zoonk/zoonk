@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.ReadingText
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.richtext.inLanguage
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkMotion
@@ -227,7 +228,7 @@ private fun EarlierLine(
             BubbleText(
                 inLanguage(line.text, language),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = targetStyle(language, MaterialTheme.typography.bodyMedium),
+                style = inLanguage(MaterialTheme.typography.bodyMedium, language),
             )
             Romanization(line.romanization)
         }
@@ -286,7 +287,7 @@ private fun MeaningBubble(
 ) {
     val meaning = line.translation?.takeIf { it.isNotBlank() && it != line.text }
     val said = saidAs(line, language)
-    val style = targetStyle(language, MaterialTheme.zoonkType.message.balanced())
+    val style = inLanguage(MaterialTheme.zoonkType.message.balanced(), language)
     val dots = MaterialTheme.colorScheme.onSurfaceVariant
     MeaningHint(meaning) { tap ->
         TheirBubble(tap.semantics { text = said }) {
@@ -394,7 +395,7 @@ internal fun ReplyConversation(
                     BubbleText(
                         inLanguage(line.text, language),
                         Modifier.clearAndSetSemantics {},
-                        style = targetStyle(language, MaterialTheme.typography.bodyLarge),
+                        style = inLanguage(MaterialTheme.typography.bodyLarge, language),
                     )
                     Romanization(line.romanization)
                     line.translation?.takeIf { it.isNotBlank() && it != line.text }?.let {

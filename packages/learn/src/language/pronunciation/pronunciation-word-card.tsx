@@ -15,6 +15,7 @@ import { SpeechFailedNote } from "../../speech/speech-parts";
 import { SLOW_RATE } from "../../speech/speech-player-provider";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 import { type Recording, useCanRecord, useVoiceRecorder } from "../../speech/use-voice-recorder";
+import { TaughtText } from "../taught-text";
 
 type ReviewSentence = PronunciationReviewsView["sentences"][number];
 
@@ -168,8 +169,10 @@ export function PronunciationSentence({
   return (
     <section aria-label={t("The sentence to say")} className="flex flex-col items-start gap-3">
       <div className="flex flex-col gap-1">
-        <p className="text-spoken" lang={language}>
-          <SentencePieces grade={grade} sentence={sentence} />
+        <p className="text-spoken">
+          <TaughtText language={language}>
+            <SentencePieces grade={grade} sentence={sentence} />
+          </TaughtText>
         </p>
 
         {sentence.romanization && (

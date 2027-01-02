@@ -1,6 +1,7 @@
 "use client";
 
 import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type Listen, ListenButtons } from "@zoonk/learn/speech/listen-buttons";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
@@ -23,11 +24,13 @@ type PracticeWord = SpokenAnswerHeard["wordsToPractice"][number];
 
 function PracticeWordButton({
   isSelected,
+  language,
   onSelect,
   panelId,
   word,
 }: {
   isSelected: boolean;
+  language: string;
   onSelect: () => void;
   panelId: string;
   word: PracticeWord;
@@ -45,7 +48,7 @@ function PracticeWordButton({
       onClick={onSelect}
       type="button"
     >
-      {word.text}
+      <TaughtText language={language}>{word.text}</TaughtText>
       {word.romanization && (
         <span className="text-muted-foreground block text-sm">{word.romanization}</span>
       )}
@@ -146,11 +149,12 @@ function SpokenWords({
     <div className="flex flex-col gap-2" data-slot="lesson-spoken-words">
       <Transcript heard={heard} missed step={step} />
       {(practice.length > 1 || canCompare) && (
-        <div className="flex flex-wrap gap-1.5" lang={language}>
+        <div className="flex flex-wrap gap-1.5">
           {practice.map((item, index) => (
             <PracticeWordButton
               isSelected={index === selected}
               key={item.text}
+              language={language}
               onSelect={() => select(index)}
               panelId={panelId}
               word={item}

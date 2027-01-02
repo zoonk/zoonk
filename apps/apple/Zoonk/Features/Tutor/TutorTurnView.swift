@@ -471,7 +471,8 @@ struct TutorAnswerBlock: Identifiable {
         pieces.append(
           Piece(
             text: RichInline(
-              text: text, spoken: line.spoken?.trimmingCharacters(in: .whitespacesAndNewlines))))
+              text: text.isolatingRightToLeft,
+              spoken: line.spoken?.trimmingCharacters(in: .whitespacesAndNewlines))))
       }
 
       line = RichInline(text: AttributedString())

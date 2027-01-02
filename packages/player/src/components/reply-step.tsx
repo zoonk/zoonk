@@ -4,6 +4,7 @@ import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contra
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { type SentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { CALL_MARK_CLASS } from "@zoonk/learn/language/conversation/conversation-parts";
+import { TaughtText } from "@zoonk/learn/language/taught-text";
 import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
@@ -16,7 +17,6 @@ import { useEffect, useMemo, useRef } from "react";
 import { ConversationLine } from "../lesson/feedback/reply-conversation";
 import { type PromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
-import { getTextDirection } from "./_utils/text-direction";
 import { useLinesThatFit } from "./_utils/use-lines-that-fit";
 import { ArrangeWordsInteraction } from "./arrange-words";
 import { PromptAudioButton } from "./prompt-audio-button";
@@ -106,7 +106,7 @@ function TheirLine({
               message: "They say:",
             })}{" "}
           </span>
-          <span dir={getTextDirection(language)} lang={language}>
+          <TaughtText language={language}>
             <PromptWord
               above={bubbleRef}
               promptWord={{
@@ -115,7 +115,7 @@ function TheirLine({
               }}
               standalone={false}
             />
-          </span>
+          </TaughtText>
           <RomanizationText>{line.romanization}</RomanizationText>
         </BubbleContent>
       </Bubble>

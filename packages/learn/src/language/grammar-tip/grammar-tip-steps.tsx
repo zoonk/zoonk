@@ -2,10 +2,12 @@
 
 import { type GrammarTip } from "@zoonk/core/library/steps/contract/step-contract";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isolateRightToLeft } from "@zoonk/utils/right-to-left";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { NumberedLine, listNumber } from "../../_components/numbered-line";
 import { getChangedWords } from "../../_utils/changed-words";
 import { ChangedLine } from "../changed-line";
+import { TaughtText } from "../taught-text";
 import { useTipLeads } from "./use-tip-leads";
 
 type TipStep = GrammarTip["steps"][number];
@@ -15,7 +17,7 @@ type TipSize = "lesson" | "row";
 function TipSentence({ language, parts }: { language: string; parts: TipStep["parts"] }) {
   return (
     <p>
-      <span dir="auto" lang={language}>
+      <TaughtText language={language}>
         {parts.map((part, index) => {
           const key = `${index}-${part.text}`;
 
@@ -27,7 +29,7 @@ function TipSentence({ language, parts }: { language: string; parts: TipStep["pa
             <span key={key}>{keepSpacedMarks(part.text)}</span>
           );
         })}
-      </span>
+      </TaughtText>
     </p>
   );
 }
@@ -80,7 +82,7 @@ function TipStepLines({
 
   return (
     <>
-      <span>{keepSpacedMarks(step.text)}</span>
+      <span>{isolateRightToLeft(keepSpacedMarks(step.text))}</span>
       <div className="flex flex-col">
         <div className="font-medium">
           {step.mistake ? (

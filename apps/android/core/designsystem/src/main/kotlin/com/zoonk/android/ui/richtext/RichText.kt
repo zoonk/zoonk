@@ -350,7 +350,7 @@ fun richText(
                 underlineFrom?.let { addStringAnnotation(TextMarkKind.Underline.tag, "", it, length) }
             }
 
-        SpokenText(text, if (hasMath) spoken.toString() else null)
+        SpokenText(isolateRightToLeft(text), if (hasMath) spoken.toString() else null)
     }
 }
 
