@@ -47,7 +47,11 @@ export function createBaseConfig(options: {
     ],
     globalTimeout: process.env.CI ? CI_GLOBAL_TIMEOUT_MS : 0,
     projects: [CHROMIUM_PROJECT],
-    reporter: process.env.CI ? [["github"], ["list"]] : [["list"]],
+    reporter: [
+      ...(process.env.CI ? [["github"] as const] : []),
+      ["list"],
+      [resolve(import.meta.dirname, "failed-requests.ts")],
+    ],
     retries: process.env.CI ? 2 : 0,
     retryStrategy: process.env.CI ? "isolated" : "immediate",
     testDir: options.testDir,
