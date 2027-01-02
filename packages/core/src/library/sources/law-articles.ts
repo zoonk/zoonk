@@ -123,8 +123,12 @@ function toDocumentParts(headings: readonly Heading[]): number[] {
   }, []);
 }
 
+/** A law laid out in a table's cell, as São Paulo's state site does, keeps its line breaks as tags. */
+const LINE_BREAK_TAG = /<br\s*\/?>/giu;
+
 /** Every article of the text, whole and in order; empty when it has no article headings. */
-export function splitLawArticles(text: string): LawArticleText[] {
+export function splitLawArticles(source: string): LawArticleText[] {
+  const text = source.replaceAll(LINE_BREAK_TAG, "\n");
   const headings = findHeadings(text);
   const parts = toDocumentParts(headings);
 
@@ -163,14 +167,20 @@ function toPieces(lines: readonly string[]): string[][] {
   }, []);
 }
 
-function toLabel(article: LawArticleText): string {
+/** Names an article across its text's parts; one split into pieces adds `, part 2` to it. */
+export function toArticleLabel(article: Pick<LawArticleText, "documentPart" | "heading">): string {
   return article.documentPart > 1
     ? `Text ${article.documentPart}, ${article.heading}`
     : article.heading;
 }
 
+/** Whether a piece's label is this article's: "Art. 5º, part 2" is a piece of "Art. 5º". */
+export function isArticlePiece({ label, piece }: { label: string; piece: string }): boolean {
+  return piece === label || piece.startsWith(`${label}, part `);
+}
+
 function toArticlePieces(article: LawArticleText): LawArticlePiece[] {
-  const label = toLabel(article);
+  const label = toArticleLabel(article);
   const [first = [], ...rest] = toPieces(toLines(article.text));
 
   return [first, ...rest.map((lines) => [article.heading, ...lines])].map((lines, index) => ({

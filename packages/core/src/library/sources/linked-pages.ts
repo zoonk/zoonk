@@ -60,7 +60,7 @@ export function readLinkedPages({
     );
 
   const picked = selectLawArticles({
-    laws: guidelines.map((text) => ({ ...text, hints: [] })),
+    laws: guidelines.map((text) => ({ ...text, picked: [] })),
     maxCharacters: Math.max(0, maxCharacters - used),
     query,
   });

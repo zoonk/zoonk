@@ -9,7 +9,9 @@ import { getValues } from "../library/items/_utils/math-values";
 import { storePlainItems } from "../library/items/create-items";
 import { toCheckedItem } from "../library/items/item-checks";
 import { checkMathAnswer, withRecordedNumbers } from "../library/items/item-math";
+import { type ItemSources } from "../library/items/item-sources";
 import { loadTestSkill } from "../library/items/load-test-skill";
+import { type SourceVersion } from "../library/sources/content-review-flags";
 import { acceptsTestAnswer } from "./typed-answer";
 
 type Written = Awaited<ReturnType<typeof generateTestTasks>>;
@@ -23,11 +25,13 @@ export async function writeTestTasks({
   analytics,
   count,
   level,
+  sources,
 }: {
   skillId: string;
   analytics: AiGenerationContext;
   count: number;
   level: CourseLevel;
+  sources: ItemSources;
 }) {
   const { skill, usedSituations } = await loadTestSkill(skillId);
   const { language, country, name, description } = skill;
@@ -40,6 +44,8 @@ export async function writeTestTasks({
     level,
     purpose: "mock",
     skill: { description, name },
+    sources: sources.text,
+    unreadLaws: sources.unreadLaws,
     usedSituations,
   });
 
@@ -197,7 +203,8 @@ export async function saveTestTasks({
   provenance,
   scope,
   skillId,
-}: Written & { language: string; scope: string; skillId: string }) {
+  source,
+}: Written & { language: string; scope: string; skillId: string; source: SourceVersion | null }) {
   const groups = Map.groupBy(items, (item) => item.format);
 
   const saved = await Promise.all(
@@ -210,6 +217,7 @@ export async function saveTestTasks({
         language,
         provenance,
         skillId,
+        source,
       });
 
       return created.length;

@@ -6,6 +6,7 @@ import {
   type WrittenSetItem,
   createItemSet,
 } from "@zoonk/core/library/items/create-item-set";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 
 async function checkItemSetKeysStep({
   wait,
@@ -13,6 +14,8 @@ async function checkItemSetKeysStep({
 }: {
   analytics: AiGenerationContext;
   set: ItemSetToStore<WrittenSetItem>;
+  /** What the set was written from. */
+  sources?: ItemSources;
   wait: CallWait;
 }): Promise<ItemSetToStore> {
   "use step";
@@ -33,6 +36,7 @@ export async function storeKeyCheckedItemSet({
 }: {
   analytics: AiGenerationContext;
   set: ItemSetToStore<WrittenSetItem> | null;
+  sources?: ItemSources;
   wait: CallWait;
 }): Promise<string | null> {
   if (!set) {

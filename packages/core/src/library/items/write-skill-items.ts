@@ -18,7 +18,7 @@ import { loadSkillDataTables } from "../data-tables/load-data-tables";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { type WritingPick, getExam } from "./exam-format-pick";
 import { FIELD_ITEMS_PER_SKILL, type FieldItemTarget } from "./field-items";
-import { type ItemGuideline } from "./item-guideline";
+import { type ItemSources } from "./item-sources";
 import { drawGeneratedItems } from "./item-visuals";
 import { type ItemWritingSkill } from "./item-writing-skill";
 import { loadTestSkill } from "./load-test-skill";
@@ -68,10 +68,10 @@ async function writeSkillItems({
 export type ExamFormatWrite = {
   mock?: MockWritingSkill;
   analytics?: ContentAnalytics;
-  guideline: ItemGuideline | null;
   pick: WritingPick;
   /** Written for a Review or a fight: the exam's kind of question, answered in about a minute. */
   review?: boolean;
+  sources: ItemSources;
   workflowRunId: string;
 };
 
@@ -90,10 +90,10 @@ export async function writeExamFormatItems({
   analytics,
   count,
   drawing,
-  guideline,
   pick,
   mock,
   review = false,
+  sources,
   wait,
   workflowRunId,
 }: ExamFormatWrite & { count: number; drawing?: ItemDrawing; wait: CallWait }): Promise<{
@@ -129,7 +129,8 @@ export async function writeExamFormatItems({
     purpose: getPurpose({ mock, review }),
     serviceTier: chooseServiceTier({ wait }),
     skill,
-    sources: guideline?.sources,
+    sources: sources.text,
+    unreadLaws: sources.unreadLaws,
     usedSituations: skill.usedSituations,
     workflowRunId,
   });
@@ -153,10 +154,10 @@ export type FieldItemsWrite = {
 export async function writeFieldItems({
   analytics,
   drawing,
-  guideline,
+  sources,
   target,
   workflowRunId,
-}: FieldItemsWrite & { drawing?: ItemDrawing; guideline: ItemGuideline | null }): Promise<{
+}: FieldItemsWrite & { drawing?: ItemDrawing; sources: ItemSources }): Promise<{
   items: GeneratedItem[];
   provenance: WrittenItems["provenance"];
   requests: DrawingRequest[];
@@ -171,7 +172,8 @@ export async function writeFieldItems({
     format: "multipleChoice",
     level: skill.level ?? "beginner",
     skill,
-    sources: guideline?.sources,
+    sources: sources.text,
+    unreadLaws: sources.unreadLaws,
     usedSituations,
     workflowRunId,
   });
@@ -192,7 +194,7 @@ export type PlacementBatch = WriteContext & {
   wait?: CallWait;
 };
 
-type BatchSources = { sources?: string | null };
+type BatchSources = { sources: ItemSources };
 
 /** Null for a batch without skills; otherwise each skill's questions in the batch's order. */
 export async function writePlacementBatch({
@@ -231,8 +233,9 @@ export async function writePlacementBatch({
       tapCount: skill.tapCount,
       usedSituations: skill.usedSituations,
     })),
-    sources,
+    sources: sources.text,
     targetLanguage: first.targetLanguage,
+    unreadLaws: sources.unreadLaws,
   });
 
   const items = data.skills.map(({ quick, requests, taps }) => ({
@@ -275,8 +278,9 @@ export async function writePlacementDrawing({
     reasoning: PLACEMENT_REASONING,
     serviceTier: chooseServiceTier({ wait }),
     skill,
-    sources,
+    sources: sources.text,
     typical: skill.quickCount === 1,
+    unreadLaws: sources.unreadLaws,
     usedSituations: skill.usedSituations,
     workflowRunId,
   });
@@ -289,9 +293,11 @@ export async function writeTestItems({
   drawing,
   skillId,
   analytics,
+  sources,
   workflowRunId,
   level,
-}: WriteContext & { count: number; drawing?: ItemDrawing; skillId: string; level: CourseLevel }) {
+}: WriteContext &
+  BatchSources & { count: number; drawing?: ItemDrawing; skillId: string; level: CourseLevel }) {
   const { skill, usedSituations } = await loadTestSkill(skillId);
 
   const written = await writeSkillItems({
@@ -302,6 +308,8 @@ export async function writeTestItems({
     level,
     purpose: "mock",
     skill,
+    sources: sources.text,
+    unreadLaws: sources.unreadLaws,
     usedSituations,
     workflowRunId,
   });

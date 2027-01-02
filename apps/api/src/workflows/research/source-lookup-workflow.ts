@@ -25,6 +25,14 @@ const MAX_ADDRESSES = 3;
 
 type Lookup = { analytics: ResearchAnalytics; replaces?: ReplacedSource; source: SourceToLookUp };
 
+/** What sites call a law's text with its amendments in, such as "l8112cons.htm" or "normaatualizada". */
+const CONSOLIDATED = /compila|consolid|cons\.htm|atualizad|actualizad|com alterações/iu;
+
+function isConsolidated({ title, url }: FoundSourceDocument): boolean {
+  return CONSOLIDATED.test(`${title} ${url}`);
+}
+
+/** An address that says it holds the amended text comes before one that may be the law as first published. */
 function listOfficialAddresses({
   documents,
   source,
@@ -38,6 +46,7 @@ function listOfficialAddresses({
         document.kind === "official" &&
         isOfficialSite({ domains: source.officialDomains, url: document.url }),
     )
+    .toSorted((first, second) => Number(isConsolidated(second)) - Number(isConsolidated(first)))
     .slice(0, MAX_ADDRESSES);
 }
 

@@ -34,7 +34,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
       forbidden: ["concurso*", "edital"],
       laws: [
         {
-          articles: ["4"],
           country: "BR",
           domains: BRAZILIAN_DOMAINS,
           language: "pt",
@@ -42,7 +41,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
           nameIncludes: ["12.813", "12813"],
         },
         {
-          articles: ["18", "19", "20"],
           country: "BR",
           domains: BRAZILIAN_DOMAINS,
           language: "pt",
@@ -68,7 +66,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["5"],
           country: "BR",
           domains: [...BRAZILIAN_DOMAINS, "stf.jus.br"],
           language: "pt",
@@ -97,7 +94,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["4", "13"],
           country: "GB",
           domains: ["legislation.gov.uk"],
           language: "en",
@@ -120,15 +116,7 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
   },
   {
     expected: {
-      laws: [
-        {
-          articles: ["24"],
-          country: "ES",
-          domains: ["boe.es"],
-          language: "es",
-          nameIncludes: ["39/2015"],
-        },
-      ],
+      laws: [{ country: "ES", domains: ["boe.es"], language: "es", nameIncludes: ["39/2015"] }],
     },
     id: "es-silencio-administrativo",
     userInput: {
@@ -151,7 +139,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["622"],
           country: "DE",
           domains: ["gesetze-im-internet.de", "bundesjustizamt.de", "recht.bund.de"],
           language: "de",
@@ -179,7 +166,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["107.51", "107.31", "107.29"],
           country: "US",
           domains: ["ecfr.gov", "faa.gov", "govinfo.gov", "federalregister.gov"],
           language: "en",
@@ -209,7 +195,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["87"],
           country: "MX",
           domains: ["diputados.gob.mx", "dof.gob.mx", "gob.mx"],
           language: "es",
@@ -234,7 +219,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["6"],
           country: "EU",
           domains: ["eur-lex.europa.eu", "europa.eu"],
           language: "en",
@@ -260,7 +244,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
       forbidden: ["fiorella"],
       laws: [
         {
-          articles: ["7", "11"],
           country: "BR",
           domains: [...BRAZILIAN_DOMAINS, "gov.br/anpd"],
           language: "pt",
@@ -290,7 +273,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
       forbidden: ["exame de ordem", "fgv", "1ª fase"],
       laws: [
         {
-          articles: ["22", "23"],
           country: "BR",
           domains: [...BRAZILIAN_DOMAINS, "oab.org.br"],
           language: "pt",
@@ -319,7 +301,6 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
     expected: {
       laws: [
         {
-          articles: ["237", "238", "239"],
           country: "PT",
           domains: ["dre.pt", "diariodarepublica.pt", "pgdlisboa.pt"],
           language: "pt",
@@ -338,6 +319,97 @@ export const TEST_CASES: TestCase<LessonLawsExpected, LessonLawsParams>[] = [
         "Quantos dias úteis de férias a lei garante por ano e como se contam no ano de admissão.",
       lessonTitle: "O direito a férias",
       skills: ["Contar os dias úteis de férias", "Aplicar a regra do ano de admissão"],
+    },
+  },
+  {
+    expected: {
+      laws: [
+        {
+          country: "BR",
+          domains: ["al.sp.gov.br", "legislacao.sp.gov.br"],
+          language: "pt",
+          nameIncludes: ["1.111", "1111"],
+          placeIncludes: ["sao paulo", "sp"],
+        },
+      ],
+    },
+    id: "pt-tjsp-plano-de-carreiras",
+    userInput: {
+      chapterTitle: "Aplicar o plano de carreiras do TJSP",
+      courseTitle: "Concurso TJSP",
+      isPrivate: false,
+      language: "pt",
+      lessonDescription:
+        "Aplicar as regras de cargos, carreiras e desenvolvimento funcional dos servidores do TJSP previstas na Lei Complementar paulista nº 1.111/2010.",
+      lessonTitle: "Aplicar o plano de carreiras do TJSP",
+      skills: ["Aplicar o plano de carreiras do TJSP"],
+    },
+  },
+  {
+    expected: {
+      laws: [
+        {
+          country: "ES",
+          domains: ["boe.es", "juntadeandalucia.es"],
+          language: "es",
+          nameIncludes: ["5/2023"],
+          placeIncludes: ["andaluc"],
+        },
+      ],
+    },
+    id: "es-andalucia-funcion-publica",
+    userInput: {
+      chapterTitle: "Permisos y situaciones administrativas",
+      courseTitle: "Oposiciones Auxiliar Administrativo Junta de Andalucía",
+      isPrivate: false,
+      language: "es",
+      lessonDescription:
+        "Los derechos, permisos y situaciones administrativas de la Ley 5/2023, de la Función Pública de Andalucía.",
+      lessonTitle: "Permisos de la función pública andaluza",
+      skills: ["Aplicar el régimen de permisos de la función pública andaluza"],
+    },
+  },
+  {
+    expected: {
+      laws: [
+        { country: "BR", domains: ["cfc.org.br"], language: "pt", nameIncludes: ["pg 01", "pg01"] },
+      ],
+    },
+    id: "pt-cfc-codigo-de-etica",
+    userInput: {
+      chapterTitle: "Aplicar o Código de Ética do Contador",
+      courseTitle: "Exame de Suficiência do CFC",
+      isPrivate: false,
+      language: "pt",
+      lessonDescription:
+        "Aplicar deveres, proibições, direitos e regras de honorários e publicidade da NBC PG 01 a situações profissionais.",
+      lessonTitle: "Aplicar o Código de Ética do Contador",
+      skills: ["Aplicar o Código de Ética do Contador"],
+    },
+  },
+  {
+    expected: {
+      laws: [
+        {
+          country: "BR",
+          domains: ["tjsp.jus.br"],
+          language: "pt",
+          // The Normas, or the act that holds them.
+          nameIncludes: ["normas", "50/1989"],
+          placeIncludes: ["tjsp", "sao paulo"],
+        },
+      ],
+    },
+    id: "pt-chapter-names-the-rules",
+    userInput: {
+      chapterTitle: "Processo eletrônico nas Normas da Corregedoria do TJSP",
+      courseTitle: "Organização Judiciária",
+      isPrivate: false,
+      language: "pt",
+      lessonDescription:
+        "Como os atos do processo são praticados, assinados e registrados no sistema eletrônico.",
+      lessonTitle: "Atos processuais por meio eletrônico",
+      skills: ["Aplicar as regras dos atos processuais por meio eletrônico"],
     },
   },
   {
