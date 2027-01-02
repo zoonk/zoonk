@@ -15,7 +15,7 @@ import { mayReadResults } from "../tests/may-read-results";
 import { countAsked } from "../tests/own-questions";
 import { readTestRules } from "../tests/test-rules";
 import { assignmentKindSchema } from "../work/assignment-kind";
-import { listRunOut, whenDone } from "../work/done-work";
+import { IS_WORK, listRunOut, whenDone } from "../work/done-work";
 import { WORK_STATE_FIELDS, findWorkState, toSchoolDay } from "../work/given-rows";
 import { nameLessons } from "../work/name-lessons";
 import { findLatestTry, findReadTry } from "../work/work-decision";
@@ -141,11 +141,7 @@ async function listNewestDone({
   const { assignments } = tables;
 
   const isTheirs = matching.assignments({
-    // Words of a language they went over by themselves, and how a child writes, are no work of theirs.
-    NOT: {
-      OR: [{ kind: "writing" }, { kind: "lesson", lessonId: { isNull: true } }],
-      givenById: { isNull: true },
-    },
+    ...IS_WORK,
     classSubjectId: { in: subjects.map(({ id }) => id) },
     works: { enrollmentId },
   });

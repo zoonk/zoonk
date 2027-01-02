@@ -4,7 +4,7 @@ import { z } from "zod";
 import { defineSchoolRead } from "../access/define-school-capability";
 import { listClassmates, readInClassNow } from "../attendance/expected-students";
 import { shownNameSchema } from "../day/see-class";
-import { readSkillLevels } from "../skills/read-skill-levels";
+import { readLevelsInSubjects } from "../skills/read-skill-subjects";
 
 const MOST_SKILLS = 24;
 /** Fewer than this many students says nothing about a class. */
@@ -30,7 +30,7 @@ export const seeStanding = defineSchoolRead({
     languages: z.array(z.object({ language: z.string(), students: z.array(studentSchema) })),
     skills: z.array(z.object({ id: z.string(), knows: z.int(), tried: z.int() })),
   }),
-  run: async ({ db, now, school, target, teaches }, { skillIds }) => {
+  run: async ({ db, now, school, target, teaches }, { classSubjectId, skillIds }) => {
     const students = await listClassmates({
       db,
       school,
@@ -39,9 +39,17 @@ export const seeStanding = defineSchoolRead({
 
     const personIds = students.map(({ personId }) => personId);
 
-    const levels = (
-      await readSkillLevels({ db, now, personIds, school, skillIds, teaches })
-    ).filter(({ level }) => level !== null);
+    const standings = await readLevelsInSubjects({
+      classSubjectIds: [classSubjectId],
+      db,
+      now,
+      personIds,
+      school,
+      skillIds,
+      teaches,
+    });
+
+    const levels = standings.filter(({ level }) => level !== null);
 
     const people = await db.query.schoolPeople.findMany({
       columns: { id: true, languages: true },

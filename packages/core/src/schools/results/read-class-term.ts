@@ -13,7 +13,8 @@ import { findCurrentTerm, getTermSpan } from "../marks/term-days";
 import { type Localized } from "../places/place-schema";
 import { orderSubjects } from "../places/subject-order";
 import { type YearRules } from "../places/year-schema";
-import { type SkillStanding, readSkillLevels } from "../skills/read-skill-levels";
+import { type SkillStanding } from "../skills/read-skill-levels";
+import { readLevelsInSubjects } from "../skills/read-skill-subjects";
 import { type Classmates, type Piece, dayOf, listGiven, readPieces } from "./read-pieces";
 
 type Term = YearRules["terms"][number];
@@ -217,15 +218,12 @@ export async function readClassTerm({
 
   const personIds = students.map(({ personId }) => personId);
 
-  const skills = await listAskedSkills({
-    after,
-    classSubjectIds: asked.filter((id) => seesSkillsOf(id)),
-    db,
-    from,
-    personIds,
-  });
+  const seen = asked.filter((id) => seesSkillsOf(id));
 
-  const standings = await readSkillLevels({
+  const skills = await listAskedSkills({ after, classSubjectIds: seen, db, from, personIds });
+
+  const standings = await readLevelsInSubjects({
+    classSubjectIds: seen,
     db,
     now,
     personIds,

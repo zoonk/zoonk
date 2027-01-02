@@ -1,8 +1,8 @@
 import "server-only";
-import { sql } from "@zoonk/db";
+import { matching, sql, tables } from "@zoonk/db";
 import { parseIsoDay } from "@zoonk/utils/calendar-day";
 import { type SchoolsDb } from "../access/in-schools";
-import { listRunOut, whereDone } from "../work/done-work";
+import { IS_WORK, listRunOut, whereDone } from "../work/done-work";
 import { type TallySlice } from "./count-for-tallies";
 
 type Asked = TallySlice & { now: Date };
@@ -20,7 +20,6 @@ const classesOf = ({ gradeKeys, oldestEnd, subjectKey }: TallySlice) => sql`(
 /**
  * By class, grade and month of a subject: each student who was there, and how many pieces of work they finished or
  * handed in. One counts once in a month however often it was done, and not while its teacher asked for it again.
- * How a young child writes is a check and not their work, so it isn't here.
  *
  * `LATERAL` and `OFFSET 0` for the reason `countForTallies` has.
  */
@@ -42,6 +41,7 @@ export async function readUseOf(db: SchoolsDb, asked: Asked) {
     },
   });
 
+  const { assignments } = tables;
   const today = sql`(${now}::timestamp AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone})::date`;
 
   return sql`(
@@ -62,9 +62,8 @@ export async function readUseOf(db: SchoolsDb, asked: Asked) {
       SELECT class.class_id, own.grade_key, own.person_id, own.month, count(*)::int AS done
       FROM class
         CROSS JOIN LATERAL (
-          SELECT given.id FROM assignments given
-          WHERE given.class_subject_id = class.subject_id
-            AND (given.given_by_id IS NOT NULL OR given.kind <> 'writing')
+          SELECT ${assignments.id} FROM ${assignments}
+          WHERE ${assignments.classSubjectId} = class.subject_id AND ${matching.assignments(IS_WORK)}
           OFFSET 0
         ) given
         CROSS JOIN LATERAL (

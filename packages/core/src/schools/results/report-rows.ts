@@ -79,7 +79,7 @@ export async function listPieces(term: ClassTerm, language: string): Promise<Pie
     isPaths: id === null,
     kind,
     of,
-    subject: subjects.get(classSubjectId) ?? "",
+    subject: subjects.get(classSubjectId ?? "") ?? "",
     title,
   }));
 }

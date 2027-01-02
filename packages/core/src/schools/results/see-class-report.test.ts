@@ -33,15 +33,20 @@ describe("one term of a class", () => {
   let skillId: string;
   let skillName: string;
 
-  const place = () => ({
+  const place = (subject: "math" | "science" = "math") => ({
     classId: school.classId("6A"),
-    classSubjectId: school.subjectId("6A", "math"),
+    classSubjectId: school.subjectId("6A", subject),
   });
 
-  const answer = (name: SeededName, answers: string, startsAt: Date) =>
+  const answer = (
+    name: SeededName,
+    answers: string,
+    startsAt: Date,
+    subject: "math" | "science" = "math",
+  ) =>
     school.within(async (db) => {
       const { assignmentId } = await addAnswers(db, {
-        ...place(),
+        ...place(subject),
         answers,
         enrollmentId: school.enrollmentId(name),
         personId: school.personId(name),
@@ -66,7 +71,7 @@ describe("one term of a class", () => {
     coordinator = await userFixture({ name: "Cora Lind" });
 
     school = await makeOneSchool({
-      classes: [{ grade: "6", name: "6A", students: [ANA, BO, CY], subjects: ["math"] }],
+      classes: [{ grade: "6", name: "6A", students: [ANA, BO, CY], subjects: ["math", "science"] }],
       place: "BR",
       staff: [{ email: coordinator.email, name: ["Cora", "Lind"], role: "coordinator" }],
       timeZone: "America/Sao_Paulo",
@@ -111,6 +116,71 @@ describe("one term of a class", () => {
     expect(seen?.students.map(({ level, name }) => [name.short, level])).toStrictEqual([
       ["Ana", "needsHand"],
       ["Bo", "knows"],
+    ]);
+  });
+
+  it("counts in a subject what it asked, though another asked the same skill", async () => {
+    await answer(CY, "WWWW", SECOND_TERM, "science");
+    const { classId, classSubjectId: subjectId } = place();
+    const asked = { classId, subjectId, termKey: null };
+
+    await expect(ready(askSchool(seeClassReport, asked))).resolves.toMatchObject({
+      skills: [{ gettingThere: 0, knows: 1, needsHand: 0 }],
+      took: 1,
+    });
+
+    const seen = await ready(askSchool(seeReportSkill, { ...asked, skillId }));
+
+    expect(seen?.students.map(({ name }) => name.short)).toStrictEqual(["Ana"]);
+  });
+
+  it("leaves out words of a language somebody went over, and says no subject for paths in two", async () => {
+    await school.within(async (db) => {
+      const { id: givenById } = foundRow(await db.query.schoolPeople.findFirst());
+
+      const [words] = await db
+        .insert(tables.assignments)
+        .values([
+          { ...place(), createdAt: SECOND_TERM, kind: "lesson" as const },
+          ...(["math", "science"] as const).map((subject) => ({
+            ...place(subject),
+            createdAt: SECOND_TERM,
+            enrollmentIds: [school.enrollmentId(subject === "math" ? BO : CY)],
+            givenById,
+            kind: "practice" as const,
+            path: { answerIds: [], goalSkillId: skillId, id: subject, position: 1 },
+          })),
+        ])
+        .returning();
+
+      await db
+        .insert(tables.works)
+        .values({
+          assignmentId: words?.id ?? "",
+          classId: place().classId,
+          enrollmentId: school.enrollmentId(CY),
+          personId: school.personId(CY),
+          state: "finished",
+        });
+    });
+
+    await school.signInAgain();
+    const seen = await report();
+
+    const file = await ready(
+      takeClassReport({
+        classId: place().classId,
+        language: "en",
+        subjectId: null,
+        termKey: seen?.termKey ?? "",
+      }),
+    );
+
+    expect(
+      file.use.map(({ isPaths, kind, of, subject }) => [kind, isPaths, of, subject]),
+    ).toStrictEqual([
+      ["practice", true, 2, ""],
+      ["practice", false, 1, "Mathematics"],
     ]);
   });
 

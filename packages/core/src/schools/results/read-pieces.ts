@@ -7,7 +7,7 @@ import { type listClassmates } from "../attendance/expected-students";
 import { countHands } from "../room/tally-room";
 import { listRoundTakers } from "../rounds/round-takers";
 import { listUncountedTries } from "../tests/list-uncounted-tries";
-import { listRunOut, whereDone } from "../work/done-work";
+import { IS_WORK, listRunOut, whereDone } from "../work/done-work";
 import { toSchoolDay } from "../work/given-rows";
 
 export type Classmates = Awaited<ReturnType<typeof listClassmates>>;
@@ -77,7 +77,7 @@ async function readDone(
 
 /**
  * What a class worked on in its year, and who did it. What nobody gave, such as the class's next lesson or a test still
- * being drafted, is work once somebody did it. How a young child writes is a check and not their work.
+ * being drafted, is work once somebody did it.
  */
 export async function listGiven({
   classSubjectIds,
@@ -91,10 +91,7 @@ export async function listGiven({
   const rows = await db.query.assignments.findMany({
     columns: { content: false },
     orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-    where: {
-      OR: [{ givenById: { isNotNull: true } }, { kind: { ne: "writing" } }],
-      classSubjectId: { in: classSubjectIds },
-    },
+    where: { ...IS_WORK, classSubjectId: { in: classSubjectIds } },
   });
 
   const done = await readDone(db, { ids: rows.map(({ id }) => id), now });
@@ -226,7 +223,9 @@ export async function readPieces({
 }
 
 /** One line of what a class did, as its report lists it: an activity, or everybody's own paths together. */
-export type PieceLine = Pick<Piece, "classSubjectId" | "day" | "kind" | "lessonId" | "title"> & {
+export type PieceLine = Pick<Piece, "day" | "kind" | "lessonId" | "title"> & {
+  /** Null for paths in more than one. */
+  classSubjectId: string | null;
   done: number;
   /** Null for the paths, which are as many activities as each student needs. */
   id: string | null;
@@ -238,6 +237,7 @@ export function toPieceLines(pieces: readonly Piece[]): PieceLine[] {
   const onPaths = pieces.filter(({ pathId }) => pathId !== null);
   const [newest] = onPaths;
   const has = new Set(onPaths.flatMap(({ forIds }) => forIds));
+  const isInOne = onPaths.every((one) => one.classSubjectId === newest?.classSubjectId);
 
   const isThrough = (id: string) =>
     onPaths.every(({ doneIds, forIds }) => !forIds.includes(id) || doneIds.includes(id));
@@ -246,7 +246,7 @@ export function toPieceLines(pieces: readonly Piece[]): PieceLine[] {
     ...(newest
       ? [
           {
-            classSubjectId: newest.classSubjectId,
+            classSubjectId: isInOne ? newest.classSubjectId : null,
             day: newest.day,
             done: [...has].filter((id) => isThrough(id)).length,
             id: null,
