@@ -1,7 +1,6 @@
 "use server";
 
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
-import { isBotGuest } from "@zoonk/learner-web/lib/bot/is-bot-guest";
 import { LOCALE_FIELD } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import {
   type PlanLinkStart,
@@ -23,10 +22,6 @@ export async function startPlanAction(
   if (!input.success || !isUuid(planId)) {
     await logRefusedInput("startPlanAction", input.error);
     return { status: "failed" };
-  }
-
-  if (await isBotGuest()) {
-    return { reason: "signUpRequired", status: "limitReached" };
   }
 
   return startPlanLinkGoal({ input: input.data, planId });
