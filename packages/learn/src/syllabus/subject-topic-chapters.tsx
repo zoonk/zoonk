@@ -3,7 +3,7 @@
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
-import { ListRowChevronSpace, ListRowContent, ListRowDescription } from "../_components/list-group";
+import { ListRowContent, ListRowDescription, ListRowEndSpace } from "../_components/list-group";
 import { LearnLink } from "../learn-link";
 import { FarTopicSheet } from "../topic-outline/far-topic-sheet";
 import { useTopicOutlineActions } from "../topic-outline/topic-outline-actions";
@@ -62,7 +62,7 @@ function TopicChapterLink({
     return (
       <span className={TOPIC_CHAPTER_ROW_CLASS}>
         {content}
-        <ListRowChevronSpace />
+        <ListRowEndSpace />
       </span>
     );
   }
