@@ -13,8 +13,15 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { CAST as BRANDS_CAST, ENDS_WITH_ITS_WORDS, PIECES as BRANDS_PIECES } from "../../apps/brands/src/lib/pieces.ts";
-import { CAST as SCHOOLS_CAST, PIECES as SCHOOLS_PIECES } from "../../apps/schools/src/lib/pieces.ts";
+import {
+  CAST as BRANDS_CAST,
+  ENDS_WITH_ITS_WORDS,
+  PIECES as BRANDS_PIECES,
+} from "../../apps/brands/src/lib/pieces.ts";
+import {
+  CAST as SCHOOLS_CAST,
+  PIECES as SCHOOLS_PIECES,
+} from "../../apps/schools/src/lib/pieces.ts";
 import { PIECES as TEAMS_PIECES } from "../../apps/teams/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Theme, measureGaps, openScreen, runJobs, save, sorted } from "./still-capture.mts";

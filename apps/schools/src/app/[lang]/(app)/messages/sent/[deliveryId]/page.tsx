@@ -37,7 +37,6 @@ async function Sent({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={{ href: "/messages", label: t("Messages") }}
-      className="gap-8"
       header={
         <ThingHead
           art={

@@ -201,7 +201,6 @@ async function OpenTalk({ params }: Pick<Props, "params">) {
     <PlaceChildPage
       actions={<StaffActions schoolId={schoolId} talk={{ children, isFamily, other }} />}
       back={{ href: "/messages", label: t("Messages") }}
-      className="flex-1 gap-8"
       header={
         <TalkHead
           isOneOfMany={mine !== null && mine.schools.length > 1}

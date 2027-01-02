@@ -1,9 +1,8 @@
 "use client";
 
 import { ListRowLink } from "@zoonk/learn/_components/list-group";
-import { useSideColumn } from "@zoonk/learn/_utils/use-side-column";
 import { useSelectedLayoutSegment } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 
 type Props = {
   children: React.ReactNode;
@@ -13,9 +12,26 @@ type Props = {
   setting: string;
 };
 
+/** The width from which `SettingsSplit` has both sides. */
+const BESIDE = "(min-width: 64rem)";
+
+function onWidth(callback: () => void) {
+  const media = globalThis.matchMedia(BESIDE);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function useIsBeside(): boolean {
+  return useSyncExternalStore(
+    onWidth,
+    () => globalThis.matchMedia(BESIDE).matches,
+    () => false,
+  );
+}
+
 function MarkedLink({ children, isFirst = false, inside, setting }: Props) {
   const picked = useSelectedLayoutSegment();
-  const isBeside = useSideColumn("place");
+  const isBeside = useIsBeside();
   const isOpenByItself = picked === null && isBeside && isFirst;
 
   return (

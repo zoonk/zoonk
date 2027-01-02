@@ -1,31 +1,22 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
-/** Where each kind of `ListDetailSplit` (learner-web) puts its detail beside the list, as its classes do. */
-const SIDE_COLUMNS = {
-  place: { needsSession: false, query: "(min-width: 64rem)" },
-  tab: { needsSession: true, query: "(min-width: 80rem)" },
-} as const;
+const SIDE_COLUMN_QUERY = "(min-width: 80rem)";
+
+function subscribe(callback: () => void) {
+  const query = globalThis.matchMedia(SIDE_COLUMN_QUERY);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
 
 /** Whether a detail has room beside its list; false on the server, which draws the list alone. */
-export function useSideColumn(kind: keyof typeof SIDE_COLUMNS): boolean {
-  const { needsSession, query } = SIDE_COLUMNS[kind];
-
-  const subscribe = useCallback(
-    (callback: () => void) => {
-      const media = globalThis.matchMedia(query);
-      media.addEventListener("change", callback);
-      return () => media.removeEventListener("change", callback);
-    },
-    [query],
-  );
-
+export function useSideColumn(): boolean {
   return useSyncExternalStore(
     subscribe,
     () =>
-      globalThis.matchMedia(query).matches &&
-      (!needsSession || Object.hasOwn(document.documentElement.dataset, "signedIn")),
+      globalThis.matchMedia(SIDE_COLUMN_QUERY).matches &&
+      Object.hasOwn(document.documentElement.dataset, "signedIn"),
     () => false,
   );
 }

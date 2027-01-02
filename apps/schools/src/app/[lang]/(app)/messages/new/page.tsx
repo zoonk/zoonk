@@ -61,7 +61,6 @@ async function AskWho({
   return (
     <PlaceChildPage
       back={back}
-      className="gap-7"
       measure="column"
       title={t({
         description: "Asks a teacher whose families a message goes to.",
@@ -195,7 +194,6 @@ export default async function NewMessagePage({ searchParams }: Props) {
       fallback={
         <PlaceChildPage
           back={{ href: "/messages", label: t("Messages") }}
-          className="gap-8"
           measure="column"
           title={<PendingTitle />}
         >

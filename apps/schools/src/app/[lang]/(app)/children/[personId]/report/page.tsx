@@ -44,7 +44,6 @@ async function Report({ child: { id, name, schoolId } }: Pick<OwnChild, "child">
     <PlaceChildPage
       action={report && <HearReport report={report} />}
       back={back}
-      className="gap-8"
       measure="column"
       title={t({
         description: "The title of a family's page with how their child is doing at school.",

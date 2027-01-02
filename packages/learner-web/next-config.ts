@@ -74,7 +74,8 @@ function planSubjectsRewrite(routeBase: string) {
   };
 }
 
-type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "schools" | "sites" | "teams");
+type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] &
+  ("main" | "schools" | "sites" | "teams");
 
 /**
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.

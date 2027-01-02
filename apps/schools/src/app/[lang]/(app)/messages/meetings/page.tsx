@@ -77,7 +77,6 @@ export default async function MeetingsPage({ searchParams }: Props) {
   return (
     <PlaceChildPage
       back={{ href: "/messages", label: t("Messages") }}
-      className="gap-8"
       header={
         <ThingHead
           art={<KindPicture className="size-full" kind="plan" />}

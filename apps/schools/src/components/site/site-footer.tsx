@@ -1,11 +1,8 @@
 import { Link } from "@zoonk/learner-web/i18n/navigation";
-import { SiteLegalLine } from "@zoonk/ui/components/site-legal-line";
+import { SiteFoot } from "@zoonk/ui/components/site-foot";
 import { getExtracted } from "next-intl/server";
 import { SiteLanguages } from "./site-languages";
 import { getZoonkUrl } from "./site-links";
-
-/** Read once when the server starts, so rendering never depends on the clock. */
-const COPYRIGHT_YEAR = String(new Date().getFullYear());
 
 /** `isInOneLanguage` for a page that exists only in its own, such as a curriculum code's. */
 export async function SiteFooter({ isInOneLanguage = false }: { isInOneLanguage?: boolean }) {
@@ -16,7 +13,7 @@ export async function SiteFooter({ isInOneLanguage = false }: { isInOneLanguage?
   ]);
 
   return (
-    <SiteLegalLine label={t("Footer")} owner={t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}>
+    <SiteFoot label={t("Footer")}>
       <Link href="/contact">{t("Write to us")}</Link>
       <a href={privacy}>
         {t({
@@ -33,6 +30,6 @@ export async function SiteFooter({ isInOneLanguage = false }: { isInOneLanguage?
           })}
         />
       )}
-    </SiteLegalLine>
+    </SiteFoot>
   );
 }

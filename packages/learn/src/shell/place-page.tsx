@@ -5,7 +5,11 @@ import { isValidElement } from "react";
 import { Page, PageHeader, PageHeaderContent, PageSubtitle, PageTitle } from "../_components/page";
 import { RowsSkeleton } from "../_components/rows-skeleton";
 import { SIDE_DETAIL_TITLE_CLASS } from "../_components/side-detail";
-import { WHOLE_TITLE_CLASS, WHOLE_TITLE_ROW_CLASS, WHOLE_TITLE_SIDE_CLASS } from "../_components/whole-title";
+import {
+  WHOLE_TITLE_CLASS,
+  WHOLE_TITLE_ROW_CLASS,
+  WHOLE_TITLE_SIDE_CLASS,
+} from "../_components/whole-title";
 import { NO_WAY_BACK } from "./learn-shell";
 import { PlaceBack } from "./place-back";
 

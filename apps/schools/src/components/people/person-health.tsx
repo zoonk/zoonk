@@ -140,7 +140,6 @@ export function PersonHealth({
         )
       }
       back={back}
-      className="gap-8"
       title={t({ description: "A section about a student's health.", message: "Health" })}
     >
       {asked.length > 0 && (

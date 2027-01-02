@@ -70,7 +70,6 @@ export function GivenWork({
           </BottomBar>
         )
       }
-      className="gap-7"
       header={
         <ThingHead
           art={<LessonPicture picture={picture ?? getKindPicture(kind)} size={PICTURE} />}

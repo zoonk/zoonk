@@ -168,7 +168,6 @@ async function Person({ params }: Pick<Props, "params">) {
         )
       }
       back={await getBack(read)}
-      className="gap-6"
       header={
         <ThingHead
           art={<PersonFace isNamed person={{ id: person.id, name: person.name }} size="100%" />}

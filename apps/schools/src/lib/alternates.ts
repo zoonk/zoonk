@@ -1,10 +1,11 @@
 import { type PublicCode } from "@zoonk/core/schools/library/public-codes";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
-import { createSiteAddresses } from "@zoonk/page-markdown/site";
-import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
+import { getMarkdownAlternate } from "@zoonk/page-markdown/site";
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@zoonk/utils/locale";
+import { getPageAlternates } from "@zoonk/utils/page-alternates";
 import { SCHOOLS_URL } from "@zoonk/utils/url";
 
-const PAGES = [
+export const PAGES = [
   "/",
   "/features",
   "/features/teachers",
@@ -32,8 +33,12 @@ export function getCodeUrl({ language, ...at }: PublicCodeAddress): string {
   return new URL(getPathname({ href: getCodePath(at), locale: language }), SCHOOLS_URL).toString();
 }
 
-export const { getAlternates, listPages } = createSiteAddresses({
-  getUrl: (page) => new URL(getPathname(page), SCHOOLS_URL).toString(),
-  locales: SUPPORTED_LOCALES,
-  paths: PAGES,
-});
+export function getAlternates({ href, locale }: { href: SitePath; locale: SupportedLocale }) {
+  const alternates = getPageAlternates({
+    at: (language) => new URL(getPathname({ href, locale: language }), SCHOOLS_URL).toString(),
+    locale,
+    locales: SUPPORTED_LOCALES,
+  });
+
+  return { ...alternates, types: getMarkdownAlternate(alternates.canonical) };
+}

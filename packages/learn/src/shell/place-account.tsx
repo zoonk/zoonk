@@ -18,11 +18,7 @@ import { LogOutIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { PersonFace } from "../_components/person-face";
 
-type AccountProps = {
-  children?: React.ReactNode;
-  onLogout: () => void;
-  person: Person;
-};
+type AccountProps = { children?: React.ReactNode; onLogout: () => void; person: Person };
 
 type Person = {
   /** A student's own, which is their face in their own app. */

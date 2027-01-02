@@ -1,6 +1,6 @@
 import { type SitePath } from "@/lib/alternates";
 import { type Tone } from "@zoonk/ui/components/poster-field";
-import { SitePageFrame } from "@zoonk/ui/components/site-page-frame";
+import { SiteFrame } from "@zoonk/ui/components/site-frame";
 import { SiteClosing } from "./site-closing";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
@@ -20,16 +20,11 @@ export function SitePage({
   tone: Tone;
 }) {
   return (
-    <SitePageFrame
-      footer={
-        <>
-          {closing === undefined ? <SiteClosing /> : closing}
-          <SiteFooter isInOneLanguage={isInOneLanguage} />
-        </>
-      }
-      header={<SiteHeader current={current} tone={tone} />}
-    >
-      {children}
-    </SitePageFrame>
+    <SiteFrame>
+      <SiteHeader current={current} tone={tone} />
+      <main className="flex-1">{children}</main>
+      {closing === undefined ? <SiteClosing /> : closing}
+      <SiteFooter isInOneLanguage={isInOneLanguage} />
+    </SiteFrame>
   );
 }

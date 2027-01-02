@@ -3,7 +3,6 @@
 @import "@zoonk/ui/styles/site-frame.css";
 @import "@zoonk/ui/styles/site-pages.css";
 @import "@zoonk/ui/styles/site-plans.css";
-@import "@zoonk/ui/styles/site-small.css";
 @import "@zoonk/print/print.css" layer(components);
 @import "./schools.css";
 @import "./public-site.sources.css";

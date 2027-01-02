@@ -87,7 +87,6 @@ export function TestResults({ assignmentId, classes, isPrinting, onPrint, test }
         }),
       }}
       bar={<TestSteps assignmentId={assignmentId} test={test} />}
-      className="gap-7"
       header={
         <ThingHead
           art={

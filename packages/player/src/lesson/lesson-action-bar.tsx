@@ -40,7 +40,11 @@ import {
 } from "./feedback/lesson-verdict";
 import { heardParts } from "./heard/heard-parts";
 import { type HeardStep, isHeardStep } from "./heard/heard-step";
-import { useLessonPlayer, useLessonPlayerConfig, useShowsWritingAlternatives } from "./lesson-player-context";
+import {
+  useLessonPlayer,
+  useLessonPlayerConfig,
+  useShowsWritingAlternatives,
+} from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerState } from "./lesson-player-state";

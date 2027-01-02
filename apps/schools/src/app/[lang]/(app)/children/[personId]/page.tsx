@@ -19,7 +19,6 @@ async function Child({ child, timeZone }: OwnChild) {
   return (
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
-      className="gap-6"
       header={<ChildHead child={child} timeZone={timeZone} />}
     >
       <ChildDoors child={child} />

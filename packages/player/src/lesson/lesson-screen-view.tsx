@@ -35,6 +35,7 @@ const NOWHERE: LessonPlayerRoutes = {
 };
 
 const NO_VIEWER = { learnerId: null };
+const CALM = { showsStreak: false };
 
 function noMisses() {
   return null;
@@ -84,7 +85,7 @@ export function LessonScreenView({
             lesson={lesson}
             linkComponent={linkComponent}
             routes={NOWHERE}
-            showsStreak={false}
+            rules={CALM}
             viewer={NO_VIEWER}
           >
             <BoardBeatContext value={beat}>

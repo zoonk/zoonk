@@ -1,4 +1,4 @@
-import { toOwnFileResponse } from "@zoonk/core/files/read-own-file";
+import { toPrivateFileResponse } from "@zoonk/core/files/private-file-response";
 import { readLessonPicture } from "@zoonk/core/schools/library/lesson-pictures";
 import { httpStatus } from "@zoonk/utils/http-status";
 
@@ -17,5 +17,5 @@ export async function GET(request: Request, { params }: Context) {
 
   return file.status === "notFound" || file.status === "unauthorized"
     ? new Response(null, { status: httpStatus.notFound })
-    : toOwnFileResponse({ file, range: request.headers.get("range") });
+    : toPrivateFileResponse({ file, range: request.headers.get("range") });
 }

@@ -65,7 +65,6 @@ async function Details({ params }: Pick<Props, "params">) {
   return (
     <PlaceChildPage
       back={back}
-      className="gap-10"
       measure="column"
       subtitle={<SchoolLine school={mine?.schools.find(({ id }) => id === child?.schoolId)} />}
       title={t({

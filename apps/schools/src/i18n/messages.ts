@@ -1,38 +1,25 @@
 import "server-only";
-import { learnMessages } from "@zoonk/learn/messages";
-import { createMessageCache, mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
-import { learnerWebMessages } from "@zoonk/learner-web/messages";
-import { playerMessages } from "@zoonk/player/messages";
-import { isJsonObject } from "@zoonk/utils/json";
+import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
+import { learnerAppMessages } from "@zoonk/learner-web/messages";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
+import { readCatalog } from "@zoonk/utils/message-catalog";
 
-async function schoolMessages(locale: string): Promise<Record<string, unknown>> {
-  const translations: unknown = await import(`../../messages/${locale}.po`);
-
-  if (!isJsonObject(translations) || !isJsonObject(translations.default)) {
-    throw new Error(`Could not load the schools app's messages for locale "${locale}".`);
-  }
-
-  return translations.default;
+async function schoolMessages(locale: string) {
+  return readCatalog(
+    await import(`../../messages/${locale}.po`),
+    `the schools app's messages for "${locale}"`,
+  );
 }
 
-async function loadAllMessages(locale: string) {
-  const [player, learn, learnerWeb, english, school] = await Promise.all([
-    playerMessages(locale),
-    learnMessages(locale),
-    learnerWebMessages(locale),
+export async function getAllMessages(locale: string) {
+  const catalogs = await Promise.all([
+    learnerAppMessages(locale),
+    // Words nobody translated yet show in English, since a public page with a blank title can't be built.
     schoolMessages(DEFAULT_LOCALE),
     schoolMessages(locale),
   ]);
 
-  // Words nobody translated yet show in English, since a public page with a blank title can't be built.
-  return mergeMessages(player, learn, learnerWeb, english, school);
-}
-
-const mergeOnce = createMessageCache();
-
-export function getAllMessages(locale: string) {
-  return mergeOnce(locale, () => loadAllMessages(locale));
+  return mergeMessages(...catalogs);
 }
 
 /** The only words the public pages need in the browser. */

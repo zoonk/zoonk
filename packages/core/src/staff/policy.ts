@@ -1,6 +1,5 @@
-import { schoolModels } from "@zoonk/db/school-models";
-
 import { databaseSchema } from "@zoonk/db/database-schema";
+import { schoolModels } from "@zoonk/db/school-models";
 import { isTeamsTable } from "@zoonk/db/teams-tables";
 
 /** What people do at a company that trains them is theirs and the company's. Our staff see its counts in Admin. */

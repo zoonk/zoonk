@@ -3,7 +3,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { type Tone } from "@zoonk/ui/components/poster-field";
-import { SiteMenuBar } from "@zoonk/ui/components/site-menu-bar";
+import { SiteMenu } from "@zoonk/ui/components/site-menu";
 import { getExtracted } from "next-intl/server";
 import { HomeLink } from "./home-link";
 
@@ -54,16 +54,27 @@ async function WayIn() {
 export async function SiteHeader({ current, tone }: { current?: SitePath; tone: Tone }) {
   const [t, pages] = await Promise.all([getExtracted(), getPages()]);
 
+  const drawLinks = (className: string) =>
+    pages.map(({ href, label }) => (
+      <Link
+        aria-current={href === current ? "page" : undefined}
+        className={className}
+        href={href}
+        key={href}
+      >
+        {label}
+      </Link>
+    ));
+
   return (
-    <SiteMenuBar
+    <SiteMenu
+      acts={<WayIn />}
       closeLabel={t("Close")}
-      current={current}
       home={<HomeLink />}
       label={t("Menu")}
-      link={Link}
-      login={<WayIn />}
-      pages={pages}
+      rows={drawLinks("st-acc st-acc-link")}
       tone={tone}
+      words={drawLinks("st-nav-word")}
     />
   );
 }

@@ -46,7 +46,7 @@ export function PickChildPage({
   ...pick
 }: Pick & { back: { href: string; label: string }; title: string }) {
   return (
-    <PlaceChildPage back={back} className="gap-7" measure="column" title={title}>
+    <PlaceChildPage back={back} measure="column" title={title}>
       <Suspense fallback={<Skeleton aria-hidden="true" className="h-40 rounded-xl" />}>
         <Children {...pick} />
       </Suspense>

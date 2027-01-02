@@ -1,6 +1,6 @@
 import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
-import { isHeardStep } from "../heard/heard-step";
 import { omitKeys } from "@zoonk/utils/records";
+import { isHeardStep } from "../heard/heard-step";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { getFirstTaps, isDrawnDone } from "./drawn-steps";

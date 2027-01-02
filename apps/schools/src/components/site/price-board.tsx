@@ -3,16 +3,19 @@
 import { type PlanPrices, quoteMonth } from "@zoonk/core/schools/billing/prices";
 import { type SchoolPlanName } from "@zoonk/core/schools/plans/school-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { PlanLines, PlanPrice } from "@zoonk/ui/components/site-prices";
+import { SitePrice } from "@zoonk/ui/components/site-prices";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatPrice } from "@zoonk/utils/currency";
 import { getFormattingLocale } from "@zoonk/utils/locale";
+import { CheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 /** Sizes a slider can reach, from one class to a town, each a round number. */
 const SIZES = [10, 25, 50, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 const FIRST_SIZE = 300;
+/** “$2” or “£2”: a longer one, such as “R$ 9”, leaves no room for the words beside it. */
+const SHORT_PRICE = 4;
 
 /** One plan's price for a student, and its month for the school's size. */
 function PlanCard({
@@ -33,17 +36,20 @@ function PlanCard({
   const t = useExtracted("prices");
   const locale = useAppLocale();
   const { amount, currency, perStudent } = quoteMonth({ plan, prices, students });
+  const price = formatPrice(perStudent, currency, locale);
 
   return (
     <div className="st-card st-plan flex flex-col">
       <h2 className="schools-plan-name">{name}</h2>
-      <PlanPrice
-        amount={formatPrice(perStudent, currency, locale)}
+      <SitePrice
+        isLong={price.length > SHORT_PRICE}
         per={t({
           description: "Beside a price: what it pays for, one student for one month.",
           message: "per student, per month",
         })}
-      />
+      >
+        <b>{price}</b>
+      </SitePrice>
       <p className="schools-month">
         {t({
           description: "[price] On a price card: a month for the number of students chosen above.",
@@ -58,7 +64,14 @@ function PlanCard({
           message: "Try it for 30 days",
         })}
       </a>
-      <PlanLines lines={lines} />
+      <ul className="st-plan-inc">
+        {lines.map((line) => (
+          <li className="flex gap-3" key={line}>
+            <CheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+            {line}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -1,5 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { type GetBlobResult, type PutBlobResult, del, get, head, issueSignedToken, list, presignUrl, put } from "@vercel/blob";
+import {
+  type GetBlobResult,
+  type PutBlobResult,
+  del,
+  get,
+  head,
+  issueSignedToken,
+  list,
+  presignUrl,
+  put,
+} from "@vercel/blob";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { vi } from "vitest";
 

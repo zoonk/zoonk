@@ -277,7 +277,6 @@ export function AttendanceScreen({
           />
         ))
       }
-      className="gap-5"
       readout={isOpen && <AwayReadout away={students.length - here} of={students.length} />}
       subtitle={
         <RollNote

@@ -12,7 +12,11 @@ import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import { canOpenLesson } from "../../lesson-player/_utils/opener-run";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
-import { lessonSeed, showLessonSteps, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
+import {
+  lessonSeed,
+  showLessonSteps,
+  showStepOptions,
+} from "../../lesson-player/_utils/shown-step-options";
 import { getScreenSteps, toStepContext } from "../../lesson-player/_utils/step-context";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { mistakesOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";

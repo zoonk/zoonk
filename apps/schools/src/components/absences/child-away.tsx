@@ -105,7 +105,6 @@ export function ChildAway({
     <PlaceChildPage
       back={{ href: "/today", label: t("Today") }}
       bar={mayAnswer && (isAlarm || !isPast) && <FoundBar absence={absence} onClosed={leave} />}
-      className="gap-8"
       header={
         isAlarm ? (
           <h1 className="sr-only">{name}</h1>

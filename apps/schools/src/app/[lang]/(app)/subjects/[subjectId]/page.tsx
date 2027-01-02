@@ -31,11 +31,7 @@ async function Subject({ back, params }: Props & { back: { href: string; label: 
   const { languages, subject } = page;
 
   return (
-    <StudentChildPage
-      back={back}
-      className="gap-9"
-      title={readName({ language, languages, name: subject.name })}
-    >
+    <StudentChildPage back={back} title={readName({ language, languages, name: subject.name })}>
       {finishedCourseId && (
         <OwnCertificateDoor classSubjectId={subjectId} courseId={finishedCourseId} />
       )}

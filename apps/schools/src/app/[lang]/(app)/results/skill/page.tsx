@@ -61,7 +61,6 @@ async function Students({ searchParams }: Pick<Props, "searchParams">) {
         href: getSquarePath({ gradeKey, measure, schoolId, subjectKey, termKey }),
         label: readName({ language: locale, languages, name: subject.name }),
       }}
-      className="gap-9"
       header={
         <ThingHead
           art={

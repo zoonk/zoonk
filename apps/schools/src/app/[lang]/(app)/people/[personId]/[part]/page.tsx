@@ -62,7 +62,6 @@ async function Part({ params, searchParams }: Props) {
           ? { href: getPersonPartPath({ part: "family", personId }), label: t("Family") }
           : back
       }
-      className="gap-8"
       measure="column"
       title={<PartTitle part={part} />}
     >

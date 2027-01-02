@@ -83,7 +83,6 @@ async function Skill({ params }: Props) {
           </BottomBar>
         )
       }
-      className="gap-8"
       measure="column"
       title={name}
     >

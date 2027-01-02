@@ -3,7 +3,7 @@ import { getShareCard } from "@zoonk/utils/share-card";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { type SitePath, getAlternates } from "./alternates";
-import manifest from "./pieces.json";
+import { shareCards } from "./pieces.json";
 
 /** A page's metadata with its address in every language and the site's share card. */
 export async function getPageMetadata({
@@ -20,6 +20,6 @@ export async function getPageMetadata({
   return {
     ...page,
     alternates: getAlternates({ href, locale }),
-    ...getShareCard({ alt, cards: manifest.shareCards, locale }),
+    ...getShareCard({ alt, cards: shareCards, locale }),
   };
 }

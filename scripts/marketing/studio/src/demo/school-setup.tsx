@@ -112,7 +112,6 @@ export function AiSettings() {
     <SchoolApp at="/settings" who="principal">
       <PlaceChildPage
         back={{ href: "#", label: t("Settings") }}
-        className="gap-9"
         measure="column"
         title={t("Artificial intelligence")}
       >

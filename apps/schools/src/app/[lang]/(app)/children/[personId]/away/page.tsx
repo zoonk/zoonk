@@ -46,7 +46,6 @@ async function Away({
           href: getAwayPath(id),
           label: t({ description: "Back to why a child won't be at school.", message: "Why" }),
         }}
-        className="gap-7"
         header={
           <ThingHead
             art={<KindPicture className="size-full" kind={REASONS[reason]} />}
@@ -80,7 +79,6 @@ async function Away({
   return (
     <PlaceChildPage
       back={{ href: getChildPath(id), label: name }}
-      className="gap-7"
       header={
         <ThingHead
           art={<PersonFace isNamed person={{ id, name: fullName }} size="100cqw" />}

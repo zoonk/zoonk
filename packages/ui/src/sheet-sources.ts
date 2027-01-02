@@ -203,7 +203,7 @@ function findImportantClasses(files: Iterable<string>) {
   const classes = new Set<string>();
 
   for (const file of files) {
-    const text = readFileSync(file, "utf8");
+    const text = readText(file);
 
     for (const [word] of [...text.matchAll(NEGATED), ...text.matchAll(FORCED)]) {
       if (isBalanced(word)) {

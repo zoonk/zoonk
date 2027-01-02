@@ -306,7 +306,6 @@ async function publishLesson({ onMade, ...run }: PaidRun): Promise<LessonContent
     openLesson({ ...run, imageScope, isHeard, isMarked }),
   );
 
-
   if (opened) {
     onMade();
   }

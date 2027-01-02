@@ -38,7 +38,6 @@ export default async function CatchUpPage() {
   return (
     <StudentChildPage
       back={{ href: "/today", label: t("Today") }}
-      className="gap-9"
       header={
         <ThingHead
           art={<KindPicture className="size-full" kind="missed" />}

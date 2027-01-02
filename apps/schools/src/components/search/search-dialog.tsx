@@ -20,7 +20,6 @@ import {
 import { MIN_QUERY_LENGTH } from "@zoonk/ui/hooks/use-command-palette";
 import { useCommandPaletteSearch } from "@zoonk/ui/hooks/use-command-palette-search";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
-import { listenForCommandPaletteOpen } from "@zoonk/ui/lib/command-palette-event";
 import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -176,7 +175,7 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
     [isStudent, school.id],
   );
 
-  const { closePalette, isOpen, open, query, results, returnFocusRef, setQuery } =
+  const { closePalette, isOpen, query, results, returnFocusRef, setQuery } =
     useCommandPaletteSearch<Results>({
       debounceMs: isStudent ? 0 : PAUSE_MS,
       emptyResults: EMPTY,
@@ -204,18 +203,11 @@ function Palette({ known, menu, onOpen: onOpened, school }: Props) {
     setPicked(null);
   };
 
-  useEffect(
-    () =>
-      listenForCommandPaletteOpen((initial) => {
-        open();
-        onOpened();
-
-        if (initial) {
-          setQuery(initial);
-        }
-      }),
-    [onOpened, open, setQuery],
-  );
+  useEffect(() => {
+    if (isOpen) {
+      onOpened();
+    }
+  }, [isOpen, onOpened]);
 
   const status = [
     settled.results.failed &&

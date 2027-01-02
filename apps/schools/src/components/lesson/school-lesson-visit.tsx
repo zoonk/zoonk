@@ -12,6 +12,8 @@ import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { type LessonPlayerRoutes } from "@zoonk/player/lesson/lesson-player-types";
 import { useMemo } from "react";
 
+const CALM = { showsStreak: false };
+
 /** The shared player as a school shows it. Every way out is `exit`: the rest of its routes are never shown. */
 export function SchoolLessonVisit({
   adapters,
@@ -74,7 +76,7 @@ export function SchoolLessonVisit({
       place={run?.place}
       resume={run?.answers}
       routes={routes}
-      showsStreak={false}
+      rules={CALM}
       slots={slots}
       soundsEnabled
       viewer={{ learnerId }}

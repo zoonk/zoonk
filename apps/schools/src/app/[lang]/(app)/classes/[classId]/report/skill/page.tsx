@@ -52,7 +52,6 @@ async function Skill({ params, searchParams }: Props) {
           message: "Class report",
         }),
       }}
-      className="gap-9"
       header={
         <ThingHead
           art={
