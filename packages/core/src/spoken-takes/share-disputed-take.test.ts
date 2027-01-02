@@ -290,7 +290,8 @@ describe(shareDisputedTake, () => {
       .mockRejectedValueOnce(new Error("Blob is down"));
 
     const first = shareDisputedTake({ audio: AUDIO, takeId });
-    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+
+    await expect.poll(() => put).toHaveBeenCalledOnce();
 
     await expect(shareDisputedTake({ audio: AUDIO, takeId })).rejects.toThrow("Blob is down");
 

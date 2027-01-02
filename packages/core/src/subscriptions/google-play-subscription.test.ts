@@ -236,9 +236,9 @@ function holdRead(purchaseToken: string, { readFirst }: { readFirst: boolean }) 
 }
 
 async function waitForReads(purchaseToken: string, count: number) {
-  await vi.waitFor(() => {
-    expect(google.reads.filter((token) => token === purchaseToken)).toHaveLength(count);
-  });
+  await expect
+    .poll(() => google.reads.filter((token) => token === purchaseToken))
+    .toHaveLength(count);
 }
 
 function sync(purchaseToken: string) {

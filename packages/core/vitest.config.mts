@@ -3,6 +3,7 @@ import { globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 import {
+  DATABASE_TEST_POLL,
   DATABASE_TEST_TIMEOUT_MS,
   DATABASE_TEST_WORKERS,
   getTestRunEnvironment,
@@ -90,6 +91,7 @@ export default defineConfig({
   test: {
     env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
     environment: "node",
+    expect: { poll: DATABASE_TEST_POLL },
     maxWorkers: DATABASE_TEST_WORKERS,
     projects: [
       { extends: true, test: { include: [UNIT_TESTS], name: "unit", setupFiles: UNIT_SETUP } },

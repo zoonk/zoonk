@@ -158,7 +158,8 @@ describe(skillLevelsWorkflow, () => {
       );
 
     const curriculum = tagSkillLevels({ batch, workflowRunId: "curriculum-run" });
-    await vi.waitFor(() => expect(classifySkillLevels).toHaveBeenCalledOnce());
+
+    await expect.poll(() => classifySkillLevels).toHaveBeenCalledOnce();
 
     const sweep = await tagSkillLevels({ batch, workflowRunId: "sweep-run" }).finally(() =>
       gate.resolve(null),

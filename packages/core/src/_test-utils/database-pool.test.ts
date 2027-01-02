@@ -155,7 +155,8 @@ describe("a write's transaction", () => {
           ),
         ]);
 
-        await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0));
+        await expect.poll(() => vi.getTimerCount()).toBeGreaterThan(0);
+
         vi.advanceTimersByTime(8000);
         vi.useRealTimers();
         released.resolve(null);

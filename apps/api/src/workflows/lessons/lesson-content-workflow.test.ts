@@ -924,19 +924,12 @@ describe(lessonContentWorkflow, () => {
 
     const written = lessonContentWorkflow({ lessonId: lesson.id });
 
-    await vi.waitFor(
-      () => {
-        expect(ends.size).toBe(2);
-      },
-      { timeout: 10_000 },
-    );
+    await expect.poll(() => ends.size).toBe(2);
 
     await readState();
     ends.get("marks-run")?.();
 
-    await vi.waitFor(() => {
-      expect(getStreamedEvents().map((event) => event.step)).toContain("markLesson");
-    });
+    await expect.poll(() => getStreamedEvents().map(({ step }) => step)).toContain("markLesson");
 
     await readState();
     ends.get("pictures-run")?.();
