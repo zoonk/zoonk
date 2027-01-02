@@ -18,13 +18,16 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.schools.R
 import com.zoonk.schools.api.models.AssignmentKind
+import com.zoonk.schools.api.models.SeeClassWorkOutput
 import com.zoonk.schools.api.models.SeeClassWorkOutputWorkInner
 import com.zoonk.schools.app.SchoolsContainer
 import com.zoonk.schools.navigation.ClassPage
@@ -51,6 +54,7 @@ import com.zoonk.schools.ui.showPastDay
 import com.zoonk.schools.ui.showTestDays
 import kotlinx.datetime.toJavaLocalDate
 import java.time.LocalDate
+import com.zoonk.android.R as ZoonkR
 
 /** Of what doesn't wait for its teacher. */
 private const val MOST_OTHERS = 5
@@ -71,11 +75,17 @@ internal fun ClassWork(
             .filter { it.mayGiveWork }
             .map { it.id }
     val web = rememberOpenSchoolPage()
-    ResourcePage(page.name, resource, state, onBack = { navigator.back() }) { read ->
+    var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
+    ResourcePage(
+        page.name,
+        resource,
+        state,
+        onBack = { navigator.back() },
+        actions = { state.value?.let { if (it.work.isNotEmpty()) ClassReport(page.classId, it.subjectFrom(chosen)) } },
+    ) { read ->
         PageColumn {
-            var chosen by rememberSaveable(page) { mutableStateOf(page.subjectId) }
             val filter = read.work.size > 12 && read.subjects.size > 1
-            val subjectId = read.subjects.find { it.id == chosen }?.id
+            val subjectId = read.subjectFrom(chosen)
             val current = subjectId.takeIf { filter }
             val shown = read.work.filter { current == null || it.classSubjectId == current }
             val onPaths =
@@ -150,6 +160,23 @@ internal fun ClassWork(
             }
         }
     }
+}
+
+/** [asked] while the class still has it. */
+private fun SeeClassWorkOutput.subjectFrom(asked: String?) = asked.takeIf { id -> subjects.any { it.id == id } }
+
+/** What the class did in a term and what it knows, on a page the website has. */
+@Composable
+private fun ClassReport(
+    classId: String,
+    subjectId: String?,
+) {
+    val web = rememberOpenSchoolPage()
+    TextButton(
+        { web("classes/$classId/report" + subjectId?.let { "?subject=$it" }.orEmpty()) },
+        leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_bar_chart) },
+        trailingIcon = { InBrowserIcon() },
+    ) { Text(stringResource(R.string.school_class_report)) }
 }
 
 /** All the paths of its students, as one row: seven students' activities would be twenty. */
