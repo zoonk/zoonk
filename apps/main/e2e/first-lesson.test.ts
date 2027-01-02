@@ -265,10 +265,17 @@ test("lesson 1's wait stops giving time when its estimate runs out, though the r
   expect(connections).toBeGreaterThan(opened);
 });
 
+/** Presses until it turns, since a press made just as lesson 1 arrives is ignored. */
 async function turnFirstDrawing(page: Page) {
-  await page.getByRole("button", { exact: true, name: "Next" }).click();
+  const answer = page.getByRole("heading", { level: 1, name: "Start here." });
 
-  await expect(page.getByRole("heading", { level: 1, name: "Start here." })).toBeVisible();
+  await expect(async () => {
+    if (!(await answer.isVisible())) {
+      await page.getByRole("button", { exact: true, name: "Next" }).click({ timeout: 1000 });
+    }
+
+    await expect(answer).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 test("the wait for lesson 1 tells how the plan works, a learner can skip it and ask again, and Start takes its main button", async ({
