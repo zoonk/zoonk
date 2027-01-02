@@ -1028,6 +1028,9 @@
     },
     "The family sees it" : {
       "comment" : "A switch: a note about a student is shown to their family."
+    },
+    "Class report" : {
+      "comment" : "One page about what a class did in a term and what it knows."
     }
   },
   "version" : "1.0"

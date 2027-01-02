@@ -49,12 +49,19 @@ private struct ClassWorkScreen: View {
       }
     }
     .barTitleAfterHero(ClassWorkPage.title(read.value?.hasLessons ?? true))
+    .toolbar {
+      if let all = read.value, !all.work.isEmpty {
+        ToolbarItem(placement: .topBarTrailing) {
+          ClassReportLink(page: address("report", in: all))
+        }
+      }
+    }
     .loads(read)
   }
 
   private func list(_ all: ClassWork) -> some View {
     let isLong = all.work.count > Self.many && all.subjects.count > 1
-    let subject = all.subjects.first { $0.id == picked }?.id
+    let subject = subject(in: all)
     let current = isLong ? subject : nil
     let shown = all.work.filter { current == nil || $0.classSubjectId == current }
     let onPaths = Set(
@@ -68,7 +75,7 @@ private struct ClassWorkScreen: View {
           if all.mayGive, hasWork {
             WebPageButton(
               words: Text(GiveWork.words(all.hasLessons)),
-              page: giveAddress(subject)
+              page: address("give", in: all)
             )
             .buttonStyle(.mainAction)
             .besideTitle()
@@ -91,7 +98,7 @@ private struct ClassWorkScreen: View {
             ) {
               if all.mayGive {
                 WebPageButton(
-                  words: Text(GiveWork.words(all.hasLessons)), page: giveAddress(subject)
+                  words: Text(GiveWork.words(all.hasLessons)), page: address("give", in: all)
                 )
                 .buttonStyle(.mainAction)
               }
@@ -109,9 +116,14 @@ private struct ClassWorkScreen: View {
     }
   }
 
-  private func giveAddress(_ subjectID: String?) -> URL {
+  /// The one that's picked, while the class has it.
+  private func subject(in all: ClassWork) -> String? {
+    all.subjects.first { $0.id == picked }?.id
+  }
+
+  private func address(_ part: String, in all: ClassWork) -> URL {
     WebAddress.school(
-      "classes/\(page.classID)/give", query: subjectID.map { ["subject": $0] } ?? [:])
+      "classes/\(page.classID)/\(part)", query: subject(in: all).map { ["subject": $0] } ?? [:])
   }
 
   /// The subjects something was given in. A second press shows all of them again.
@@ -139,6 +151,25 @@ private struct ClassWorkScreen: View {
     } else {
       openURL(WebAddress.school("\(one.kind == .test ? "tests" : "given")/\(one.id)"))
     }
+  }
+}
+
+/// What the class did in a term and what it knows, on a page the web has.
+private struct ClassReportLink: View {
+  let page: URL
+
+  var body: some View {
+    Link(destination: page) {
+      HStack(spacing: 6) {
+        Image(systemName: "chart.bar")
+        Text(
+          "Class report", tableName: "Teacher",
+          comment: "One page about what a class did in a term and what it knows.")
+        OutsideMark()
+      }
+      .typeStyle(.button)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 
