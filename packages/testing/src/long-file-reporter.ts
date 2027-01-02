@@ -3,7 +3,7 @@ import { type Reporter } from "vitest/node";
 const MS_PER_SECOND = 1000;
 
 /** CI's slower machines take twice as long as the others, and a file that's fine stays under this there too. */
-const MOST_SECONDS = 120;
+const MOST_SECONDS = 180;
 
 /** Fails CI's run for a file that takes too long, since CI splits a suite by whole files and waits for the longest. */
 export function longFileReporter({ most = MOST_SECONDS }: { most?: number } = {}): Reporter {

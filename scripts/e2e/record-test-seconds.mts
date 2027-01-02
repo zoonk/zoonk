@@ -47,8 +47,8 @@ const WORTH_LISTING = 1;
 const DECIMALS = 10;
 const LOG_BYTES = 200_000_000;
 
-/** Seconds by folder and then by file. */
-type Seconds = Map<string, Map<string, number>>;
+/** By folder and then by file, each time it ran: a file can run in parts, and each part is weighed alike. */
+type Seconds = Map<string, Map<string, number[]>>;
 
 const runCommand = promisify(execFile);
 
@@ -57,24 +57,30 @@ async function gh(args: readonly string[]): Promise<string> {
   return stdout;
 }
 
-/** A Vitest file that runs in parts is as long as its longest. Playwright spreads a file's tests, so they add up. */
 function readLog(log: string, { found, start }: { found: Seconds; start: string }): void {
   let folder = start;
+  const journeys = new Map<string, number>();
+
+  const add = (path: string, took: number) => {
+    const own = found.getOrInsertComputed(folder, () => new Map<string, number[]>());
+    own.getOrInsertComputed(path, () => []).push(took);
+  };
 
   for (const line of stripVTControlCharacters(log).split("\n")) {
     folder = RUNS.exec(line.trimEnd())?.groups?.folder ?? folder;
-    const own = found.getOrInsertComputed(folder, () => new Map<string, number>());
     const file = VITEST_FILE.exec(line)?.groups;
     const test = PLAYWRIGHT_TEST.exec(line.trimEnd())?.groups;
 
     if (file?.path) {
-      const took = Number(file.ms) / MS_PER_SECOND;
-      own.set(file.path, Math.max(own.get(file.path) ?? 0, took));
+      add(file.path, Number(file.ms) / MS_PER_SECOND);
     } else if (test?.path) {
       const took = Number(test.took) / (PER_SECOND.get(test.unit ?? "") ?? 1);
-      own.set(test.path, (own.get(test.path) ?? 0) + took);
+      journeys.set(test.path, (journeys.get(test.path) ?? 0) + took);
     }
   }
+
+  // Playwright names each test, and never their file's total.
+  journeys.forEach((took, path) => add(path, took));
 }
 
 async function readRun(run: string): Promise<Seconds> {
@@ -103,7 +109,7 @@ async function readRun(run: string): Promise<Seconds> {
 }
 
 function average(
-  all: readonly ReadonlyMap<string, number>[],
+  all: readonly ReadonlyMap<string, readonly number[]>[],
   { least }: { least: number },
 ): Record<string, number> {
   const paths = [...new Set(all.flatMap((one) => [...one.keys()]))].toSorted((one, other) =>

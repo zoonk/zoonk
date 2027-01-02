@@ -71,7 +71,7 @@ const ORDERED_TESTS = [SEED_READ_TEST, LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE
 
 /** One file that takes many times as long as any other, so it runs in parts side by side. */
 const LIVES_TEST = "src/teams/money/a-company-at-random.test.ts";
-const MOST_LIFE_PARTS = 12;
+const MOST_LIFE_PARTS = 15;
 
 /** A run of a few lives has a part for each, and one of the lives it names has one for all. */
 const LIFE_PARTS = process.env.LIFE_SEEDS
