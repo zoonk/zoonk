@@ -12,6 +12,9 @@ sealed interface GradeOutcome<out T> {
 
     data object MissedStart : GradeOutcome<Nothing>
 
+    /** Nobody may listen, or nobody could: the learner compares the take with the line by ear. */
+    data object Unheard : GradeOutcome<Nothing>
+
     data class Limited(
         val limit: Limit,
     ) : GradeOutcome<Nothing>
@@ -31,8 +34,9 @@ fun <T> MutationResult<T>.toGradeOutcome(): GradeOutcome<T> =
         is MutationResult.Failed -> {
             val limit = Limit.of(this)
             when {
-                code == NO_SPEECH -> GradeOutcome.NoSpeech
-                code == MISSED_START -> GradeOutcome.MissedStart
+                code == TakeRefusal.NO_SPEECH -> GradeOutcome.NoSpeech
+                code == TakeRefusal.MISSED_START -> GradeOutcome.MissedStart
+                code == TakeRefusal.UNHEARD -> GradeOutcome.Unheard
                 limit != null -> GradeOutcome.Limited(limit)
                 else -> GradeOutcome.Failed
             }
@@ -43,9 +47,13 @@ fun <T> MutationResult<T>.toGradeOutcome(): GradeOutcome<T> =
         }
     }
 
-/** What the recorder says on its own (no words heard, the start missed), so a grading write doesn't report it. */
-val MutationResult.Failed.isRecordingProblem: Boolean get() = code == NO_SPEECH || code == MISSED_START
+/** What the screen says on its own (no words heard, the start missed, nobody to listen), so a grading write doesn't report it. */
+val MutationResult.Failed.isRecordingProblem: Boolean
+    get() = code == TakeRefusal.NO_SPEECH || code == TakeRefusal.MISSED_START || code == TakeRefusal.UNHEARD
 
-private const val NO_SPEECH = "NO_SPEECH"
-
-private const val MISSED_START = "MISSED_START"
+/** The codes a take comes back ungraded with. */
+object TakeRefusal {
+    const val NO_SPEECH = "NO_SPEECH"
+    const val MISSED_START = "MISSED_START"
+    const val UNHEARD = "UNHEARD"
+}

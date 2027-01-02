@@ -301,7 +301,7 @@ class QuestionBlockViewModel(
                 GradeOutcome.Obsolete
             }
 
-            GradeOutcome.NoSpeech, GradeOutcome.MissedStart, GradeOutcome.Failed -> {
+            GradeOutcome.NoSpeech, GradeOutcome.MissedStart, GradeOutcome.Unheard, GradeOutcome.Failed -> {
                 screenFailed((result as? MutationResult.Failed)?.code, counts = false)
                 when (outcome) {
                     GradeOutcome.NoSpeech -> GradeOutcome.NoSpeech

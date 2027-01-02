@@ -74,7 +74,7 @@ fun LessonPlayerState.spokenMode(
     val comesBack = isReturn && currentStep?.id == step.id
 
     return when {
-        results[step.id]?.heard != null -> SpokenMode.Speak
+        results[step.id]?.heard != null || answer == LessonAnswer.Said -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
         answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
         answer is LessonAnswer.Reading && content.building != null -> SpokenMode.Build

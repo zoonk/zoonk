@@ -44,6 +44,8 @@ data class GivenLesson(
     val version: Long,
     /** Whether a model may explain this student's answers. */
     val isAiOn: Boolean,
+    /** Whether a line this student says aloud may be heard and checked. */
+    val isHeard: Boolean,
     val lesson: PlayableLesson,
     /** What signs it, where the place has something that does. */
     val signing: Signing? = null,
@@ -134,6 +136,7 @@ class LiveGivenLessonApi(
             courseId = work.courseId,
             version = which.version,
             isAiOn = given.isAiOn,
+            isHeard = given.isHeard,
             lesson = given.lesson.playable(given.run),
             signing = given.signing,
         )

@@ -10,13 +10,19 @@ import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
+import com.zoonk.android.feature.audio.GradeOutcome
+import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.player.TodayChoices
 import com.zoonk.android.feature.player.checkResult
 import com.zoonk.android.feature.player.checkStep
+import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.explanationStep
 import com.zoonk.android.feature.player.model.LessonAnswer
+import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.playable
+import com.zoonk.android.feature.player.spokenStep
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepCheckInput
@@ -50,19 +56,23 @@ import kotlin.time.Instant
 
 private const val QUESTION = "00000000-0000-4000-8000-000000000301"
 private const val READING = "00000000-0000-4000-8000-000000000302"
+private const val LINE = "00000000-0000-4000-8000-000000000303"
 private val HOMEWORK = UUID.fromString("00000000-0000-4000-8000-0000000000d1")
 private val REVISION = UUID.fromString("00000000-0000-4000-8000-0000000000d2")
 
 /** The same lesson, given in every assignment. */
-private fun given(assignmentId: UUID) =
-    GivenLesson(
-        assignmentId = assignmentId,
-        classSubjectId = UUID(0, 1),
-        courseId = null,
-        version = 1,
-        isAiOn = false,
-        lesson = playable(listOf(checkStep(QUESTION), explanationStep(READING))),
-    )
+private fun given(
+    assignmentId: UUID,
+    steps: List<LessonStep> = listOf(checkStep(QUESTION), explanationStep(READING)),
+) = GivenLesson(
+    assignmentId = assignmentId,
+    classSubjectId = UUID(0, 1),
+    courseId = null,
+    version = 1,
+    isAiOn = false,
+    isHeard = false,
+    lesson = playable(steps),
+)
 
 /** An assignment's work, one for each. */
 private fun workOf(assignmentId: UUID) = UUID(1, assignmentId.leastSignificantBits)
@@ -73,6 +83,7 @@ private class FakeGivenLessons : GivenLessonApi {
     /** Holds a start on its way until it's completed. */
     var line: CompletableDeferred<Unit>? = null
     val checks = mutableListOf<Pair<UUID, UUID>>()
+    val answers = mutableListOf<LessonAnswer>()
 
     private fun reach() {
         if (isOffline) throw ApiException(ApiError.Network)
@@ -103,6 +114,7 @@ private class FakeGivenLessons : GivenLessonApi {
     ): LessonStepCheckResult {
         reach()
         checks += input.runId to stepId
+        answers += input.answer.toLessonAnswer()
         return checkResult(isCorrect = true)
     }
 
@@ -151,11 +163,11 @@ class SchoolLessonViewModelTest {
     private fun TestScope.open(
         assignmentId: UUID,
         drafts: DraftStore,
+        given: GivenLesson = given(assignmentId),
     ): SchoolLessonViewModel {
         val cache = AppCache(session, backgroundScope)
         val students = StudentStore(SchoolsClients("http://localhost/".toHttpUrl(), OkHttpClient()), cache)
         val lessons = GivenLessonStore(api, cache)
-        val given = given(assignmentId)
         return SchoolLessonViewModel(given, lessons, students, cache, session, TodayChoices(drafts), drafts, SavedStateHandle()).also {
             it.open(given.lesson)
             runCurrent()
@@ -205,5 +217,27 @@ class SchoolLessonViewModelTest {
             again.act()
             settle { api.checks.isNotEmpty() }
             assertEquals(listOf(workOf(HOMEWORK) to UUID.fromString(QUESTION)), api.checks)
+        }
+
+    /** No voice could reach the school here: the speech it would go through has no server. */
+    @Test
+    fun `a line said where nobody may listen is done with no signal and saved once there is one`() =
+        runTest(dispatcher) {
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            drafts.follow { DraftsChange("ana") }
+            api.isOffline = true
+            val lesson = open(HOMEWORK, drafts, given(HOMEWORK, listOf(spokenStep(LINE), explanationStep(READING))))
+
+            assertEquals(GradeOutcome.Unheard, lesson.gradeSpoken(LINE, VoiceRecording(byteArrayOf(1), 1_000)))
+            assertEquals(LessonPhase.Feedback, lesson.shown.phase)
+            settle { lesson.hasUnsent }
+
+            api.isOffline = false
+            lesson.resendUnsaved()
+            settle { api.checks.isNotEmpty() }
+            advanceUntilIdle()
+            assertEquals(listOf(workOf(HOMEWORK) to UUID.fromString(LINE)), api.checks)
+            assertEquals(listOf(LessonAnswer.Said), api.answers)
+            lesson.viewModelScope.cancel()
         }
 }

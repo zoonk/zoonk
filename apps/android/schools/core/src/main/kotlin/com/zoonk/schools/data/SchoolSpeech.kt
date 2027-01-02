@@ -1,9 +1,11 @@
 package com.zoonk.schools.data
 
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.DisputeAnswer
 import com.zoonk.android.feature.audio.SpokenTakeApi
+import com.zoonk.android.feature.audio.TakeRefusal
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.schools.api.models.DismissSpokenLineInput
@@ -32,7 +34,15 @@ class SchoolSpeech(
                 usedHelp = usedHelp,
                 workId = workId ?: notThere(),
             )
-        return api.askSlowly(session) { tasks.sendSpokenLine(file, sent) }.data.recode<SchoolGrade, SpokenAnswerGrade>()
+        try {
+            return api.askSlowly(session) { tasks.sendSpokenLine(file, sent) }.data.recode<SchoolGrade, SpokenAnswerGrade>()
+        } catch (e: ApiException) {
+            throw when (e.reason) {
+                "unheard" -> ApiException(e.error, TakeRefusal.UNHEARD, e.status)
+                "unreadable" -> ApiException(e.error, TakeRefusal.NO_SPEECH, e.status)
+                else -> e
+            }
+        }
     }
 
     override suspend fun dispute(

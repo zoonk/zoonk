@@ -141,17 +141,28 @@ class SpeechPlayer(
             }
     }
 
+    /** [after] is the same line said well, which plays first as segment 0; one that won't play is passed over. */
     fun playTake(
         owner: Any,
         recording: VoiceRecording,
         startMs: Long,
         endMs: Long,
+        after: String? = null,
         onDone: (Boolean) -> Unit,
     ) {
         stopCurrent()
-        current.value = SpeechPlayback(owner, SpeechState.Playing, 0)
+        val session = sessions.current
+        current.value = SpeechPlayback(owner, if (after == null) SpeechState.Playing else SpeechState.Loading, 0)
         job =
             scope.launch {
+                if (after != null) {
+                    val line = Reading(owner, language = "", rate = 1f, fromMs = 0, session)
+                    if (read(line, listOf(SpokenText(null, recording = after))) == SpeechState.Idle) {
+                        current.value = null
+                        return@launch
+                    }
+                    current.value = SpeechPlayback(owner, SpeechState.Playing, 1)
+                }
                 val end = output.playTake(recording.audio, startMs, endMs)
                 current.value = null
                 if (end != PlaybackEnd.Stopped) onDone(end == PlaybackEnd.Ended)

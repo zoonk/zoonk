@@ -59,6 +59,39 @@ class SpeechPlayerTest {
     private fun isPrivate(url: HttpUrl) = url.encodedPath.startsWith("/v1/files/")
 
     @Test
+    fun aTakePlaysAfterTheLineEvenWhenTheLineWontAndNotOnceStopped() =
+        runTest {
+            val player = player()
+            val take = VoiceRecording(byteArrayOf(1, 2), 900)
+            val play = { player.playTake("line", take, 0, 900, after = "https://audio.zoonk.test/line.mp3") {} }
+
+            play()
+            advanceUntilIdle()
+            assertEquals(SpeechPlayback("line", SpeechState.Playing, 0), player.playback.value)
+            assertEquals(emptyList<Any>(), output.cuts)
+            output.finish(PlaybackEnd.Ended)
+            advanceUntilIdle()
+            assertEquals(SpeechPlayback("line", SpeechState.Playing, 1), player.playback.value)
+            output.finish(PlaybackEnd.Ended)
+            advanceUntilIdle()
+            assertEquals(1, output.cuts.size)
+
+            play()
+            advanceUntilIdle()
+            output.finish(PlaybackEnd.Failed)
+            advanceUntilIdle()
+            assertEquals(2, output.cuts.size)
+            player.stop("line")
+
+            play()
+            advanceUntilIdle()
+            output.finish(PlaybackEnd.Stopped)
+            advanceUntilIdle()
+            assertEquals(2, output.cuts.size)
+            assertNull(player.playback.value)
+        }
+
+    @Test
     fun anotherTapCancelsTheTakeAndItsFollowUpWithoutAskingForSpeech() =
         runTest {
             val player = player()

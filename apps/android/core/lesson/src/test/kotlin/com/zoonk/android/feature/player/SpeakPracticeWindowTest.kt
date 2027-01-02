@@ -39,7 +39,8 @@ import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowMediaRecorder
-import java.io.File
+import java.io.FileDescriptor
+import java.io.FileOutputStream
 
 /** A take goes on, with its Stop, while the window turns; the microphone is off once the learner leaves. */
 @RunWith(AndroidJUnit4::class)
@@ -69,7 +70,7 @@ class SpeakPracticeWindowTest {
 
         rule.onNodeWithText(appString(R.string.audio_record_stop)).assertIsDisplayed()
         // Robolectric's recorder writes no audio, so the take's file is written here.
-        File(requireNotNull(ShadowMediaRecorderWithAudio.path)).writeBytes(ByteArray(8))
+        FileOutputStream(requireNotNull(ShadowMediaRecorderWithAudio.sound)).write(ByteArray(8))
         rule.onNodeWithText(appString(R.string.audio_record_stop)).performClick()
         waitUntil { PracticeAction.RECORD in SpeakPracticeWindow.sent }
         assertEquals(listOf(PracticeAction.PREPARE, PracticeAction.RECORD), SpeakPracticeWindow.sent)
@@ -99,13 +100,12 @@ class SpeakPracticeWindowTest {
 @Implements(MediaRecorder::class)
 class ShadowMediaRecorderWithAudio : ShadowMediaRecorder() {
     @Implementation
-    override fun setOutputFile(path: String?) {
-        super.setOutputFile(path)
-        Companion.path = path
+    fun setOutputFile(sound: FileDescriptor?) {
+        Companion.sound = sound
     }
 
     companion object {
-        var path: String? = null
+        var sound: FileDescriptor? = null
     }
 }
 

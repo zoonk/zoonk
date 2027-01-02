@@ -73,11 +73,15 @@ sealed interface LessonAction {
         val stepId: String,
     ) : LessonAction
 
-    /** [counts] is false for a guess and for a typed answer the server didn't check. */
+    /**
+     * [counts] is false for a guess and for a typed answer the server didn't check. [answer] is one nobody typed or picked, such as
+     * a line said aloud.
+     */
     data class CheckResolved(
         val stepId: String,
         val result: StepResult,
         val counts: Boolean,
+        val answer: LessonAnswer? = null,
     ) : LessonAction
 
     /** A try on a tool that didn't work: it stays there, and nothing is sent or scored. */
@@ -245,7 +249,8 @@ fun reduce(
             ) {
                 state
             } else {
-                state.resolveCheck(action.stepId, action.result, action.counts)
+                val answers = if (action.answer == null) state.answers else state.answers + (action.stepId to action.answer)
+                state.copy(answers = answers).resolveCheck(action.stepId, action.result, action.counts)
             }
         }
 

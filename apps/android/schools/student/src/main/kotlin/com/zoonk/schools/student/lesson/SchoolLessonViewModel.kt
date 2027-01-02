@@ -72,6 +72,8 @@ class SchoolLessonViewModel(
 
     override val explainsAnswers get() = given.isAiOn
 
+    override val hearsSpeech get() = given.isHeard
+
     override suspend fun readLesson(again: Boolean): PlayableLesson? {
         val read = lessons.lesson(given.assignmentId.toString())
         if (again) read.refresh() else read.load()

@@ -156,7 +156,7 @@ class PronunciationRound(
                         VoiceIssue.Limited(outcome.limit)
                     }
 
-                    GradeOutcome.Failed -> {
+                    GradeOutcome.Unheard, GradeOutcome.Failed -> {
                         VoiceIssue.Failed
                     }
 

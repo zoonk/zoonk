@@ -85,6 +85,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.activities.ActivityAnnouncement
+import com.zoonk.android.feature.audio.HearYourself
 import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
@@ -108,6 +109,7 @@ import com.zoonk.android.feature.player.language.LessonLanguage
 import com.zoonk.android.feature.player.language.LineSound
 import com.zoonk.android.feature.player.language.SoundAfter
 import com.zoonk.android.feature.player.language.lineAudioUrl
+import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.ExplanationStepContent
 import com.zoonk.android.feature.player.model.GuessHook
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -907,6 +909,17 @@ internal fun SpokenAnswerView(
 
                 SpokenMode.Speak -> {
                     if (!locked || state.phase == LessonPhase.Checking) VoiceAnswerLimit(voice, navigator)
+                    if (answer == LessonAnswer.Said) {
+                        HearYourself(
+                            voice,
+                            language.speech,
+                            line =
+                                content.listening
+                                    ?.toExercise()
+                                    ?.sentence
+                                    ?.audioUrl,
+                        )
+                    }
                     if (!locked) {
                         StepMenuOption(
                             R.drawable.ic_mic_off,
@@ -966,7 +979,7 @@ fun offersDontKnow(
 
 /**
  * The lesson bar's note while the learner answers: on a spoken screen, the line over [SpokenRecordAction]; on any other, a check
- * that failed or is taking long. Null once the answer is checked.
+ * that failed or is taking long. Null once the answer is checked, except on a line nobody heard, which can be said again there.
  */
 @Composable
 fun lessonBarNote(
@@ -975,7 +988,7 @@ fun lessonBarNote(
     actions: StepActions,
 ): (@Composable () -> Unit)? {
     val answering = state.phase == LessonPhase.Playing || state.phase == LessonPhase.Checking
-    if (step == null || !answering) return null
+    if (step == null || (!answering && state.answers[step.id] != LessonAnswer.Said)) return null
     if (step.content is StepContent.SpokenAnswer) {
         val note = recordNote(spokenVoice(step, actions))
         if (recordsInBar(step, state, actions)) return note

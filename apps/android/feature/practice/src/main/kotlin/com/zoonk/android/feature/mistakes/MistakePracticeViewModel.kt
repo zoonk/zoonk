@@ -612,7 +612,9 @@ class MistakePracticeViewModel(
                 GradeOutcome.Obsolete
             }
 
-            is GradeOutcome.NoSpeech, is GradeOutcome.MissedStart, is GradeOutcome.Limited, is GradeOutcome.Failed -> {
+            is GradeOutcome.NoSpeech, is GradeOutcome.MissedStart, is GradeOutcome.Unheard, is GradeOutcome.Limited,
+            is GradeOutcome.Failed,
+            -> {
                 lessonFailed(recording = true)
                 outcome
             }
