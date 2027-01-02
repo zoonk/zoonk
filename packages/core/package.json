@@ -735,6 +735,7 @@
     "./library/exams/freshness-access": "./src/library/exams/freshness-access.ts",
     "./library/exams/freshness-checks": "./src/library/exams/freshness-checks.ts",
     "./library/exams/join-exam-of-notice": "./src/library/exams/join-exam-of-notice.ts",
+    "./library/exams/keep-notice-sources": "./src/library/exams/keep-notice-sources.ts",
     "./library/exams/manage-exams": "./src/library/exams/manage-exams.ts",
     "./library/exams/marking-penalty": "./src/library/exams/marking-penalty.ts",
     "./library/exams/material-topics": "./src/library/exams/material-topics.ts",

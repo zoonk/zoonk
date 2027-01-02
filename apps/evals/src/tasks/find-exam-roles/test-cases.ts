@@ -12,7 +12,7 @@ import { type ExamRolesExpected } from "./task";
 type ExamRolesCase = TestCase<ExamRolesExpected, ExamRolesEvalInput>;
 
 /** One notice for dozens of organizations: IBRAM's only job in this block is "Analista I – TI". */
-const CNU_2025_DOCUMENTS = [
+export const CNU_2025_DOCUMENTS = [
   {
     title: "Edital ENAP nº 114/2025, de 30 de junho de 2025 – Edital de Abertura CPNU 2",
     url: "https://conhecimento.fgv.br/sites/default/files/concursos/edital_concurso-publico-nacional-unificado-2_8aret_21.11.25.pdf",
@@ -24,7 +24,7 @@ const CNU_2025_DOCUMENTS = [
   },
 ];
 
-const CAMARA_2026_NOTICE = {
+export const CAMARA_2026_NOTICE = {
   title: "Edital nº 1 – Câmara dos Deputados – Analista Legislativo, de 2 de outubro de 2026",
   url: "https://cdn.cebraspe.org.br/concursos/CD_26_ANALISTA/arquivos/560D92CE673D575FC9D1F95DF564F68524BC7CA9146A6E113C2F0C04313D67EB.pdf",
 };

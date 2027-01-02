@@ -15,6 +15,7 @@ import { findBoardTopicFrequency } from "@zoonk/ai/tasks/research/find-board-top
 import { findChoiceOptions } from "@zoonk/ai/tasks/research/find-choice-options";
 import { findCourseWeights } from "@zoonk/ai/tasks/research/find-course-weights";
 import { findExamRoles } from "@zoonk/ai/tasks/research/find-exam-roles";
+import { findNoticeDocuments } from "@zoonk/ai/tasks/research/find-notice-documents";
 import { findOfficialSources } from "@zoonk/ai/tasks/research/find-official-sources";
 import { findSubjectQuestions } from "@zoonk/ai/tasks/research/find-subject-questions";
 import { findTargetCutoff } from "@zoonk/ai/tasks/research/find-target-cutoff";
@@ -1857,6 +1858,57 @@ describe(researchWorkflow, () => {
 
     expect(findExamRoles).toHaveBeenCalledTimes(checks);
     expect(extractExamBlueprint).not.toHaveBeenCalled();
+  });
+
+  it("reads an exam only from its job's notice when the search finds another job's first", async () => {
+    const { goal } = await examGoal();
+    await replayTcdfResearch();
+    const { data: search } = await vi.mocked(findOfficialSources)({} as never);
+    const otherNotice = `https://www.example.com/${randomUUID()}/other-job`;
+
+    vi.mocked(findOfficialSources).mockResolvedValue(
+      taskResult({
+        ...search,
+        documents: [
+          {
+            documentType: "notice",
+            kind: "official",
+            publisher: "Cebraspe",
+            reason: "The other job's notice",
+            title: "Edital nº 3 – Auditor",
+            url: otherNotice,
+          },
+          ...search.documents,
+        ],
+      }),
+    );
+
+    vi.mocked(findNoticeDocuments).mockImplementationOnce(async ({ documents }) => {
+      const numberOf = (part: string) =>
+        documents.findIndex((document) => document.url?.includes(part)) + 1;
+
+      return taskResult({ notice: numberOf("132841120D"), others: [numberOf(otherNotice)] });
+    });
+
+    const result = await researchWorkflow({ goalId: goal.id });
+
+    const reads = [extractExamBlueprint, extractQuestionFormats].flatMap((read) =>
+      vi
+        .mocked(read)
+        .mock.calls.flatMap(([input]) => input.documents.map((document) => document.url)),
+    );
+
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads).not.toContain(otherNotice);
+
+    const blueprint = foundRow(
+      await db.query.examBlueprints.findFirst({
+        where: { id: (result.status === "ready" && result.examBlueprintId) || "" },
+        with: { source: true },
+      }),
+    );
+
+    expect(blueprint.source?.url).toContain("132841120D");
   });
 
   it("uses the job already read under its notice's name when a learner calls it another way", async () => {

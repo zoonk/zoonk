@@ -1,6 +1,7 @@
 import { getWorkflowMetadata } from "workflow";
 import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
+import { keepNoticeSourcesStep } from "../research/steps/keep-notice-sources-step";
 import { loadBlueprintNoticeStep } from "./steps/load-blueprint-notice-step";
 import { refreshOlderExamPdfsStep } from "./steps/refresh-older-exam-pdfs-step";
 
@@ -19,15 +20,22 @@ export async function readNoticeAgainWorkflow({
     return { status: "notFound" };
   }
 
+  const { identity } = notice;
+  const analytics = toResearchAnalytics({ goal: null, runId: workflowRunId });
   await refreshOlderExamPdfsStep(notice.sourceIds);
 
   await readExamBlueprint({
-    analytics: toResearchAnalytics({ goal: null, runId: workflowRunId }),
+    analytics,
     background: true,
     force: true,
-    identity: notice.identity,
+    identity,
     isNew: false,
-    sourceIds: notice.sourceIds,
+    sourceIds: await keepNoticeSourcesStep({
+      analytics,
+      background: true,
+      identity,
+      sourceIds: notice.sourceIds,
+    }),
   });
 
   return { status: "read" };

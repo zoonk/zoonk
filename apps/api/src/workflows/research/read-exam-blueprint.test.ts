@@ -5,6 +5,7 @@ import {
   extractExamBlueprint,
 } from "@zoonk/ai/tasks/research/extract-exam-blueprint";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
+import { findNoticeDocuments } from "@zoonk/ai/tasks/research/find-notice-documents";
 import { findPartNumbers } from "@zoonk/ai/tasks/research/find-part-numbers";
 import { readSubjectTopics } from "@zoonk/ai/tasks/research/read-subject-topics";
 import { translateExamWords } from "@zoonk/ai/tasks/research/translate-exam-words";
@@ -18,8 +19,8 @@ import { findNoticeReading } from "@zoonk/core/library/exams/notice-reading";
 import { saveExamBlueprint } from "@zoonk/core/library/exams/save-exam-blueprint";
 import { loadLearnerBlueprint } from "@zoonk/core/library/exams/words/learner-exam";
 import { storeWebSource } from "@zoonk/core/library/sources/web-sources";
-import { db, foundRow } from "@zoonk/db";
-import { examIdentityFixture } from "@zoonk/testing/fixtures/sources";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { examIdentityFixture, sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { servePage } from "../../../../../packages/core/src/_test-utils/served-pages";
@@ -270,6 +271,32 @@ function withChemical(choiceGroup: string | null): BlueprintExtraction {
 
 describe("a re-read of the same notice", () => {
   beforeEach(() => mockCleanReading());
+
+  it("drops the other job's notice an earlier reading read beside its own", async () => {
+    const { blueprint, source } = await storedExam();
+
+    const other = await sourceFixture({
+      extractedText: "The PE exam has 80 questions.",
+      url: `https://ncees.example/${randomUUID()}.txt`,
+    });
+
+    await db
+      .update(tables.examBlueprints)
+      .set({
+        edition: { ...(await readStored(blueprint.id)).edition, sourceIds: [source.id, other.id] },
+      })
+      .where(eq(tables.examBlueprints.id, blueprint.id));
+
+    vi.mocked(findNoticeDocuments).mockResolvedValueOnce(taskResult({ notice: 1, others: [2] }));
+    vi.mocked(extractExamBlueprint).mockResolvedValue(taskResult(reading("Discipline")));
+
+    await readNoticeAgainWorkflow({ examBlueprintId: blueprint.id });
+
+    const [input] = vi.mocked(extractExamBlueprint).mock.calls[0] ?? [];
+
+    expect(input?.documents.map((document) => document.url)).toStrictEqual([source.url]);
+    expect((await readStored(blueprint.id)).edition.sourceIds).not.toContain(other.id);
+  });
 
   it("keeps the options and counts it stored when the check refuses them, and checks what it reads anew", async () => {
     const { blueprint } = await storedExam();

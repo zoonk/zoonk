@@ -12,7 +12,7 @@ import { toResearchAnalytics } from "../research/_utils/research-analytics";
 import { lookUpExamDays } from "../research/exam-days";
 import { lookUpSource } from "../research/look-up-source";
 import { readExamBlueprint } from "../research/read-exam-blueprint";
-import { findAndStoreSources } from "../research/research-sources";
+import { findNoticeSources } from "../research/shared-exam";
 import { planSharedExamSearchStep } from "../research/steps/plan-research-step";
 import { checkFreshnessStep } from "./steps/check-freshness-step";
 import { loadBlueprintIdentityStep } from "./steps/load-blueprint-identity-step";
@@ -48,12 +48,12 @@ async function searchNextNotice({
     wait: "later",
   });
 
-  const { board, notDownloaded, sourceIds } = await findAndStoreSources({
+  const { board, notDownloaded, sourceIds } = await findNoticeSources({
     analytics,
+    background: true,
+    identity,
     plan,
-    requireOfficial: true,
     serviceTier: chooseServiceTier({ wait: "later" }),
-    topic: "exam",
   });
 
   await readExamBlueprint({
