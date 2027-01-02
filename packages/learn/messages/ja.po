@@ -5111,11 +5111,11 @@ msgctxt "fUObcS"
 msgid "Ask for help in any lesson"
 msgstr "どのレッスンでも質問する"
 
-#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
 #: src/how-it-works/beats.ts
-msgctxt "3f4As7"
-msgid "Finish a level and get one to share with a link or add to LinkedIn."
-msgstr "レベルを終えると証明書がもらえます。リンクで共有したり、LinkedInに追加したりできます。"
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "初級などのレベルを修了すると、リンクで共有したりLinkedInに追加したりできる証明書を取得できます。"
 
 #: src/how-it-works/beats.ts
 msgctxt "D2KGKL"
@@ -5144,9 +5144,9 @@ msgid "Test yourself in a duel"
 msgstr "対戦で実力を試す"
 
 #: src/how-it-works/beats.ts
-msgctxt "AoTX4v"
-msgid "Liked this lesson? You can go on with a full course on the subject."
-msgstr "このレッスンは気に入りましたか？この科目のコースに進むこともできます。"
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "このレッスンの後は、その科目を一通り学べるコースに進めます。"
 
 #: src/how-it-works/beats.ts
 msgctxt "Ad--bz"
@@ -5194,11 +5194,11 @@ msgctxt "al4bEs"
 msgid "Take a break anytime"
 msgstr "いつでもひと休み"
 
-#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
 #: src/how-it-works/beats.ts
-msgctxt "nwKRkj"
-msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
-msgstr "このサブスクリプションなら、すべての目標に合わせた学習計画や模試、語学、小論文、AIチューターを利用できます。"
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "学習計画、語学、小論文、模試、AIチューターまで、どんな目標にも必要なものがそろっています。"
 
 #: src/how-it-works/beats.ts
 msgctxt "_nof8e"
@@ -5231,10 +5231,9 @@ msgid "Know a chapter already? Take a short test, and those lessons leave your p
 msgstr "もう知っている章はありますか？短いテストを受けると、その章のレッスンは学習計画から外れます。"
 
 #: src/how-it-works/beats.ts
-#: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "すでに知っている内容をスキップする"
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "知っていることは学ばなくて大丈夫"
 
 #: src/how-it-works/beats.ts
 msgctxt "UuvOhv"
@@ -5267,9 +5266,9 @@ msgid "Remember the words you learn"
 msgstr "学んだ単語を覚えておく"
 
 #: src/how-it-works/beats.ts
-msgctxt "31m0ad"
-msgid "When you answer from memory, any sentence that means the same is right."
-msgstr "覚えていることをもとに答えると、同じ意味の文ならどれも正解です。"
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "同じことを伝える言い方は一つではありません。意味が同じなら、どんな言い方でも正解です。"
 
 #: src/how-it-works/beats.ts
 msgctxt "vCu6Vu"
@@ -10493,6 +10492,11 @@ msgstr "最初のレッスン"
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "テストで、スキップできるレッスンがわかります。"
+
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "すでに知っている内容をスキップする"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"

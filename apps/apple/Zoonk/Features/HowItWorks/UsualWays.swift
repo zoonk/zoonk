@@ -231,51 +231,6 @@ struct FadingWords: View {
   }
 }
 
-/// An app's wall of checked days, which counts coming back and nothing else.
-struct DayWall: View {
-  private static let count = 300
-  private static let columns = 8
-  private static let rows = 6
-
-  @Environment(\.drawingEm) private var em
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 1.2 * em) {
-      HStack(alignment: .firstTextBaseline, spacing: 0.4 * em) {
-        DrawnText(Text(Self.count, format: .number), size: 3.4, weight: .bold)
-          .tracking(-0.05 * 3.4 * em)
-          .fixedSize()
-        DrawnText(
-          Text(
-            "days in a row", tableName: "HowItWorks",
-            comment:
-              "After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number."
-          ), size: 1.1, weight: .medium
-        )
-        .foregroundStyle(.mutedForeground)
-        .minimumScaleFactor(0.6)
-      }
-      .lineLimit(1)
-      .frame(height: 3.4 * em)
-
-      Grid(horizontalSpacing: 0.4 * em, verticalSpacing: 0.4 * em) {
-        ForEach(0..<Self.rows, id: \.self) { _ in
-          GridRow {
-            ForEach(0..<Self.columns, id: \.self) { _ in
-              RoundedRectangle(cornerRadius: 0.4 * em, style: .continuous)
-                .fill(Color(.foreground).opacity(0.15))
-                .aspectRatio(1, contentMode: .fit)
-            }
-          }
-        }
-      }
-    }
-    .padding(1.3 * em)
-    .frame(width: 18 * em)
-    .looseCard(RoundedRectangle(cornerRadius: 1.1 * em, style: .continuous), em: em)
-  }
-}
-
 /// A browser with ten tabs open, about to begin.
 struct BrowserTabs: View {
   /// The sites' own little marks.

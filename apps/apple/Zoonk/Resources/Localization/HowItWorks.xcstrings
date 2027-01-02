@@ -102,9 +102,6 @@
     "Essays" : {
       "comment" : "Under an app's icon in a drawn phone folder: the kind of app it is, one that corrects essays. One short word if you can."
     },
-    "Finish a level and get one to share with a link or add to LinkedIn." : {
-      "comment" : "Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate."
-    },
     "Get a mind map of each chapter" : {
       "comment" : "A title on a screen that tells what a study plan comes with."
     },
@@ -115,7 +112,7 @@
       "comment" : "One of two ways to ask for the same thing in a café, both right. Use two everyday ways in your language."
     },
     "Know a chapter already? Take a short test, and those lessons leave your plan." : {
-      "comment" : "Under “Skip what you already know”, on a screen that tells what a study plan comes with."
+      "comment" : "Under “Don’t study what you already know”, on a screen that tells what a study plan comes with."
     },
     "Know what to study next" : {
       "comment" : "A title on a screen that tells what a study plan comes with."
@@ -135,7 +132,7 @@
     "Lessons have no due dates. Come back after a week and go on from the same place." : {
       "comment" : "Under “Take a break anytime”, on a screen that tells what a study plan comes with."
     },
-    "Liked this lesson? You can go on with a full course on the subject." : {
+    "After this lesson, you can go on with a full course on the subject." : {
       "comment" : "Under “Learn more about it”, on a screen that tells what a study plan comes with."
     },
     "One subscription instead of many" : {
@@ -162,9 +159,6 @@
     "Review" : {
       "comment" : "[noun] Under an app's icon in a drawn phone folder: the kind of app it is, one that brings back what was studied so it isn't forgotten, such as with flashcards. One short word if you can."
     },
-    "Skip what you already know" : {
-      "comment" : "A title on a screen that tells what a study plan comes with."
-    },
     "Start with what counts most" : {
       "comment" : "A title on a screen that tells what a study plan comes with."
     },
@@ -182,9 +176,6 @@
     },
     "We read your exam’s official documents and put the subjects worth the most first." : {
       "comment" : "Under “Start with what counts most”, on a screen that tells what a study plan comes with."
-    },
-    "When you answer from memory, any sentence that means the same is right." : {
-      "comment" : "Under “Answer in your own words”, on a screen that tells what a study plan comes with."
     },
     "When you finish a chapter, its main ideas are in one picture, ready to review." : {
       "comment" : "Under “Get a mind map of each chapter”, on a screen that tells what a study plan comes with."
@@ -207,11 +198,20 @@
     "Along the way, the Trickster asks you about what you learned. Answer right to win." : {
       "comment" : "Under “Test yourself in a duel”. The Trickster is the character the learner duels every few lessons."
     },
-    "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals." : {
-      "comment" : "Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription."
-    },
     "With a subscription, practice with your exam’s subjects and a timer. Then see what to study again." : {
       "comment" : "Under “Take mock exams like the real one”. Only learners who subscribe have them."
+    },
+    "Don’t study what you already know" : {
+      "comment" : "A title on a screen that tells what a study plan comes with."
+    },
+    "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn." : {
+      "comment" : "Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level."
+    },
+    "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have." : {
+      "comment" : "Under “One subscription instead of many”, and a drawing of nine study apps beside ours."
+    },
+    "There’s more than one way to say something. If yours means the same, it’s right." : {
+      "comment" : "Under “Answer in your own words”, on a screen that tells what a study plan comes with."
     }
   },
   "version" : "1.0"

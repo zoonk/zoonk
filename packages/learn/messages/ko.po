@@ -5111,11 +5111,11 @@ msgctxt "fUObcS"
 msgid "Ask for help in any lesson"
 msgstr "어떤 레슨에서든 도움 요청하기"
 
-#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
 #: src/how-it-works/beats.ts
-msgctxt "3f4As7"
-msgid "Finish a level and get one to share with a link or add to LinkedIn."
-msgstr "레벨을 완료하고 인증서를 받아 링크로 공유하거나 LinkedIn에 추가하세요."
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "초급 같은 레벨을 완료하고 인증서를 받아 링크로 공유하거나 LinkedIn에 추가해 보세요."
 
 #: src/how-it-works/beats.ts
 msgctxt "D2KGKL"
@@ -5144,9 +5144,9 @@ msgid "Test yourself in a duel"
 msgstr "트릭스터와 대결하며 실력 확인하기"
 
 #: src/how-it-works/beats.ts
-msgctxt "AoTX4v"
-msgid "Liked this lesson? You can go on with a full course on the subject."
-msgstr "이 레슨이 마음에 들었나요? 해당 주제의 전체 코스로 계속 배울 수 있어요."
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "이 레슨을 마치면 이 주제의 전체 코스를 이어서 학습할 수 있어요."
 
 #: src/how-it-works/beats.ts
 msgctxt "Ad--bz"
@@ -5194,16 +5194,16 @@ msgctxt "al4bEs"
 msgid "Take a break anytime"
 msgstr "언제든 쉬어 가기"
 
-#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
 #: src/how-it-works/beats.ts
-msgctxt "nwKRkj"
-msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
-msgstr "저희 요금제 하나로 모든 목표에 필요한 학습 계획, 모의고사, 언어, 에세이, AI 튜터를 이용할 수 있어요."
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "계획, 언어, 에세이, 모의고사, AI 튜터까지 모든 목표에 필요한 것이 다 있어요."
 
 #: src/how-it-works/beats.ts
 msgctxt "_nof8e"
 msgid "One subscription instead of many"
-msgstr "여러 개 대신 하나의 요금제"
+msgstr "여러 구독 대신 하나의 구독"
 
 #: src/how-it-works/beats.ts
 msgctxt "9WScnY"
@@ -5231,10 +5231,9 @@ msgid "Know a chapter already? Take a short test, and those lessons leave your p
 msgstr "챕터 내용을 이미 알고 있나요? 짧은 테스트를 보면 해당 레슨이 계획에서 빠져요."
 
 #: src/how-it-works/beats.ts
-#: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "이미 아는 내용 건너뛰기"
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "이미 아는 내용은 공부하지 마세요"
 
 #: src/how-it-works/beats.ts
 msgctxt "UuvOhv"
@@ -5267,9 +5266,9 @@ msgid "Remember the words you learn"
 msgstr "배운 단어 기억하기"
 
 #: src/how-it-works/beats.ts
-msgctxt "31m0ad"
-msgid "When you answer from memory, any sentence that means the same is right."
-msgstr "기억을 떠올려 답할 때 같은 뜻이라면 어떤 문장으로 답해도 정답이에요."
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "같은 뜻이라면 표현하는 방법이 달라도 정답이에요."
 
 #: src/how-it-works/beats.ts
 msgctxt "vCu6Vu"
@@ -10493,6 +10492,11 @@ msgstr "첫 레슨"
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "테스트로 건너뛸 수 있는 레슨을 찾아요."
+
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "이미 아는 내용 건너뛰기"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"

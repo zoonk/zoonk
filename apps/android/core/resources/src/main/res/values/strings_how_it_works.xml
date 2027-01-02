@@ -12,8 +12,8 @@
 
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_certificate_title">Earn a certificate</string>
-    <!-- Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate. -->
-    <string name="how_it_works_certificate_text">Finish a level and get one to share with a link or add to LinkedIn.</string>
+    <!-- Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level. -->
+    <string name="how_it_works_certificate_text">Finish a level, like Beginner, and get one to share with a link or add to LinkedIn.</string>
 
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_do_title">Learn by doing</string>
@@ -28,7 +28,7 @@
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_further_title">Learn more about it</string>
     <!-- Under “Learn more about it”, on a screen that tells what a study plan comes with. -->
-    <string name="how_it_works_further_text">Liked this lesson? You can go on with a full course on the subject.</string>
+    <string name="how_it_works_further_text">After this lesson, you can go on with a full course on the subject.</string>
 
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_map_title">Get a mind map of each chapter</string>
@@ -52,8 +52,8 @@
 
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_plus_title">One subscription instead of many</string>
-    <!-- Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription. -->
-    <string name="how_it_works_plus_text">Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals.</string>
+    <!-- Under “One subscription instead of many”, and a drawing of nine study apps beside ours. -->
+    <string name="how_it_works_plus_text">Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have.</string>
 
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_returns_title">Practice what you get wrong</string>
@@ -66,8 +66,8 @@
     <string name="how_it_works_situations_text">Your first lessons teach you to meet someone, order a drink and ask for directions.</string>
 
     <!-- A title on a screen that tells what a study plan comes with. -->
-    <string name="how_it_works_skip_title">Skip what you already know</string>
-    <!-- Under “Skip what you already know”, on a screen that tells what a study plan comes with. -->
+    <string name="how_it_works_skip_title">Don’t study what you already know</string>
+    <!-- Under “Don’t study what you already know”, on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_skip_text">Know a chapter already? Take a short test, and those lessons leave your plan.</string>
 
     <!-- A title on a screen that tells what a study plan comes with. -->
@@ -88,7 +88,7 @@
     <!-- A title on a screen that tells what a study plan comes with. -->
     <string name="how_it_works_your_way_title">Answer in your own words</string>
     <!-- Under “Answer in your own words”, on a screen that tells what a study plan comes with. -->
-    <string name="how_it_works_your_way_text">When you answer from memory, any sentence that means the same is right.</string>
+    <string name="how_it_works_your_way_text">There’s more than one way to say something. If yours means the same, it’s right.</string>
 
     <!-- Ends a short list of an exam's heaviest subjects: how many others it has. -->
     <plurals name="how_it_works_more_subjects">
@@ -97,8 +97,6 @@
     </plurals>
     <!-- On a drawing of a question that comes back: when it returns. No exact number of days. -->
     <string name="how_it_works_days_later">A few days later</string>
-    <!-- After a big number, on a drawing of an app's wall of checked days: how many days in a row somebody opened it. Without the number. -->
-    <string name="how_it_works_days_in_a_row">days in a row</string>
     <!-- The unit under the numbers 1, 3, 7, 14 and 30, on a drawing of how many days later a word returns each time. -->
     <string name="how_it_works_days_unit">days</string>
 

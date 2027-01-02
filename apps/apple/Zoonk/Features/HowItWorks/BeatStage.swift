@@ -20,6 +20,12 @@ enum StagePaint {
         : UIColor(resource: .muted).resolvedColor(with: traits)
     })
 
+  /// A phone's folder: frosted, so the stage shows through it.
+  static let folder = Color(
+    uiColor: UIColor { traits in
+      .white.withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.13 : 0.42)
+    })
+
   /// The page's line is nearly a dark card's own color.
   static let line = Color(
     uiColor: UIColor { traits in

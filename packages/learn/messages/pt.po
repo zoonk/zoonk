@@ -5111,11 +5111,11 @@ msgctxt "fUObcS"
 msgid "Ask for help in any lesson"
 msgstr "Peça ajuda em qualquer aula"
 
-#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
 #: src/how-it-works/beats.ts
-msgctxt "3f4As7"
-msgid "Finish a level and get one to share with a link or add to LinkedIn."
-msgstr "Conclua um nível e ganhe um certificado para compartilhar por link ou adicionar ao LinkedIn."
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "Conclua um nível, como Iniciante, e ganhe um certificado para compartilhar por link ou adicionar ao LinkedIn."
 
 #: src/how-it-works/beats.ts
 msgctxt "D2KGKL"
@@ -5144,9 +5144,9 @@ msgid "Test yourself in a duel"
 msgstr "Teste seus conhecimentos numa luta"
 
 #: src/how-it-works/beats.ts
-msgctxt "AoTX4v"
-msgid "Liked this lesson? You can go on with a full course on the subject."
-msgstr "Gostou desta aula? Você pode continuar com um curso completo sobre a matéria."
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "Depois desta aula, você pode seguir com um curso completo sobre a matéria."
 
 #: src/how-it-works/beats.ts
 msgctxt "Ad--bz"
@@ -5172,7 +5172,7 @@ msgstr "Com uma assinatura, pratique com as matérias da sua prova e um cronôme
 #: src/how-it-works/beats.ts
 msgctxt "BkWef3"
 msgid "Take mock exams like the real one"
-msgstr "Faça simulados como se fossem a prova de verdade"
+msgstr "Faça simulados como a prova real"
 
 #: src/how-it-works/beats.ts
 msgctxt "MzXlTl"
@@ -5194,11 +5194,11 @@ msgctxt "al4bEs"
 msgid "Take a break anytime"
 msgstr "Faça uma pausa quando quiser"
 
-#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
 #: src/how-it-works/beats.ts
-msgctxt "nwKRkj"
-msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
-msgstr "Nossa assinatura inclui planos de estudos, simulados, idiomas, redações e um professor com IA para todos os seus objetivos."
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "Planos de estudos, idiomas, redações, simulados e um professor com IA estão todos aqui, para cada objetivo seu."
 
 #: src/how-it-works/beats.ts
 msgctxt "_nof8e"
@@ -5231,10 +5231,9 @@ msgid "Know a chapter already? Take a short test, and those lessons leave your p
 msgstr "Já conhece um capítulo? Faça um teste rápido e essas aulas saem do seu plano."
 
 #: src/how-it-works/beats.ts
-#: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "Pule o que você já sabe"
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "Não estude o que você já sabe"
 
 #: src/how-it-works/beats.ts
 msgctxt "UuvOhv"
@@ -5267,9 +5266,9 @@ msgid "Remember the words you learn"
 msgstr "Lembre das palavras que você aprende"
 
 #: src/how-it-works/beats.ts
-msgctxt "31m0ad"
-msgid "When you answer from memory, any sentence that means the same is right."
-msgstr "Quando você responde de memória, qualquer frase com o mesmo sentido está certa."
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "Há mais de um jeito de dizer algo. Se o jeito que você usar tiver o mesmo sentido, está certo."
 
 #: src/how-it-works/beats.ts
 msgctxt "vCu6Vu"
@@ -10493,6 +10492,11 @@ msgstr "Primeira aula"
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "Um teste identifica as aulas que você pode pular."
+
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "Pule o que você já sabe"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"

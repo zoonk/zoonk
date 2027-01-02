@@ -136,7 +136,7 @@ export function HowItWorks({
           arrives={hasPressed}
           beat={beat}
           buddy={{
-            body: <BuddyArt buddy={buddy} className="h-auto w-full" expression="happy" />,
+            asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
             face: <BuddyArt buddy={buddy} className="h-auto w-full" view="face" />,
             ink: <BuddyArt buddy={buddy} className={DUELIST} expression="happy" fit="ink" />,
           }}

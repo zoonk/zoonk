@@ -5111,11 +5111,11 @@ msgctxt "fUObcS"
 msgid "Ask for help in any lesson"
 msgstr "Her derste yardım iste"
 
-#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
 #: src/how-it-works/beats.ts
-msgctxt "3f4As7"
-msgid "Finish a level and get one to share with a link or add to LinkedIn."
-msgstr "Bir seviyeyi tamamla, bağlantıyla paylaşabileceğin ya da LinkedIn’e ekleyebileceğin bir sertifika al."
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "Bir seviyeyi, örneğin Başlangıç seviyesini tamamla; paylaşabileceğin ya da LinkedIn’e ekleyebileceğin bir sertifika kazan."
 
 #: src/how-it-works/beats.ts
 msgctxt "D2KGKL"
@@ -5144,9 +5144,9 @@ msgid "Test yourself in a duel"
 msgstr "Karşılaşmada kendini sına"
 
 #: src/how-it-works/beats.ts
-msgctxt "AoTX4v"
-msgid "Liked this lesson? You can go on with a full course on the subject."
-msgstr "Bu dersi sevdin mi? Konuyla ilgili kapsamlı bir kursla devam edebilirsin."
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "Bu dersten sonra konuyla ilgili kapsamlı bir kursa devam edebilirsin."
 
 #: src/how-it-works/beats.ts
 msgctxt "Ad--bz"
@@ -5194,16 +5194,16 @@ msgctxt "al4bEs"
 msgid "Take a break anytime"
 msgstr "İstediğin zaman ara ver"
 
-#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
 #: src/how-it-works/beats.ts
-msgctxt "nwKRkj"
-msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
-msgstr "Paketimiz tüm hedeflerin için planları, deneme sınavlarını, dilleri, kompozisyonları ve yapay zekâ öğretmenini kapsar."
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "Çalışma planları, dil öğrenimi, kompozisyonlar, deneme sınavları ve yapay zekâ öğretmeni, tüm hedeflerin için tek yerde."
 
 #: src/how-it-works/beats.ts
 msgctxt "_nof8e"
 msgid "One subscription instead of many"
-msgstr "Birçok paket yerine tek paket"
+msgstr "Birçok abonelik yerine tek abonelik"
 
 #: src/how-it-works/beats.ts
 msgctxt "9WScnY"
@@ -5231,10 +5231,9 @@ msgid "Know a chapter already? Take a short test, and those lessons leave your p
 msgstr "Bir üniteyi zaten biliyor musun? Kısa bir test çöz; o ünitenin dersleri planından çıkar."
 
 #: src/how-it-works/beats.ts
-#: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "Zaten bildiklerini atla"
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "Zaten bildiğin şeyleri çalışma"
 
 #: src/how-it-works/beats.ts
 msgctxt "UuvOhv"
@@ -5267,9 +5266,9 @@ msgid "Remember the words you learn"
 msgstr "Öğrendiğin kelimeleri hatırla"
 
 #: src/how-it-works/beats.ts
-msgctxt "31m0ad"
-msgid "When you answer from memory, any sentence that means the same is right."
-msgstr "Hafızandan cevap verirken aynı anlama gelen her cümle doğru kabul edilir."
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "Bir şeyi söylemenin birden çok yolu var. Seninki de aynı anlama geliyorsa doğru."
 
 #: src/how-it-works/beats.ts
 msgctxt "vCu6Vu"
@@ -10493,6 +10492,11 @@ msgstr "İlk ders"
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "Seviye tespit testi, atlayabileceğin dersleri bulur."
+
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "Zaten bildiklerini atla"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"

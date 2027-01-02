@@ -79,7 +79,7 @@ internal fun BeatPicture(
         Beat.Returns -> Stage({ MissedQuestion() }) { ReturnsCard() }
         Beat.Situations -> Stage({ WordCards() }) { LessonsCard(SITUATIONS.map { stringResource(it) }) }
         Beat.Skip -> Stage { TestedOutCard() }
-        Beat.Speak -> Stage({ DayWall() }) { TalkCard() }
+        Beat.Speak -> Stage { TalkCard() }
         Beat.Start -> Stage({ BrowserTabs() }) { LessonsCard(listOfNotNull(facts.firstLesson)) }
         Beat.Words -> Stage({ FadingWords() }) { WordReturnsCard() }
         Beat.YourWay -> Stage { OwnWordsCard() }
@@ -216,7 +216,7 @@ private fun ColumnScope.RoadCard(buddy: BuddyLook) {
             StageBuddy(
                 buddy,
                 8.0,
-                BuddyExpression.Happy,
+                BuddyExpression.Sleepy,
                 Modifier.offset(y = (-3.4).em).wrapContentSize(Alignment.BottomCenter, unbounded = true),
             )
         }

@@ -84,7 +84,7 @@ struct AppFolder: View {
     .environment(\.drawingEm, em)
     .padding(1.5 * em)
     .background(
-      StagePaint.card.opacity(0.42), in: .rect(cornerRadius: 2.4 * em, style: .continuous))
+      StagePaint.folder, in: .rect(cornerRadius: 2.4 * em, style: .continuous))
   }
 }
 

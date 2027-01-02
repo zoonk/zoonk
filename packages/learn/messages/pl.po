@@ -5111,11 +5111,11 @@ msgctxt "fUObcS"
 msgid "Ask for help in any lesson"
 msgstr "Poproś o pomoc na każdej lekcji"
 
-#. Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.
+#. Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.
 #: src/how-it-works/beats.ts
-msgctxt "3f4As7"
-msgid "Finish a level and get one to share with a link or add to LinkedIn."
-msgstr "Ukończ poziom i zdobądź certyfikat, który możesz udostępnić za pomocą linku lub dodać na LinkedIn."
+msgctxt "rXOtB0"
+msgid "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn."
+msgstr "Ukończ poziom, na przykład Początkujący, i zdobądź certyfikat, który możesz udostępnić za pomocą linku lub dodać na LinkedIn."
 
 #: src/how-it-works/beats.ts
 msgctxt "D2KGKL"
@@ -5144,9 +5144,9 @@ msgid "Test yourself in a duel"
 msgstr "Sprawdź się w pojedynku"
 
 #: src/how-it-works/beats.ts
-msgctxt "AoTX4v"
-msgid "Liked this lesson? You can go on with a full course on the subject."
-msgstr "Podobała ci się ta lekcja? Możesz kontynuować naukę z pełnym kursem na ten temat."
+msgctxt "WPHO5O"
+msgid "After this lesson, you can go on with a full course on the subject."
+msgstr "Po tej lekcji możesz kontynuować naukę w pełnym kursie na ten temat."
 
 #: src/how-it-works/beats.ts
 msgctxt "Ad--bz"
@@ -5172,7 +5172,7 @@ msgstr "Subskrypcja daje dostęp do ćwiczeń z przedmiotów egzaminacyjnych na
 #: src/how-it-works/beats.ts
 msgctxt "BkWef3"
 msgid "Take mock exams like the real one"
-msgstr "Rozwiązuj egzaminy próbne jak prawdziwy egzamin"
+msgstr "Rozwiązuj realistyczne egzaminy próbne"
 
 #: src/how-it-works/beats.ts
 msgctxt "MzXlTl"
@@ -5194,11 +5194,11 @@ msgctxt "al4bEs"
 msgid "Take a break anytime"
 msgstr "Zrób sobie przerwę, kiedy chcesz"
 
-#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.
+#. Under “One subscription instead of many”, and a drawing of nine study apps beside ours.
 #: src/how-it-works/beats.ts
-msgctxt "nwKRkj"
-msgid "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals."
-msgstr "Nasza subskrypcja obejmuje plany nauki, egzaminy próbne, języki, wypracowania i osobistego korepetytora AI, który pomoże ci osiągnąć wszystkie twoje cele."
+msgctxt "8kvkz6"
+msgid "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have."
+msgstr "Masz tu plany nauki, języki, wypracowania, egzaminy próbne i osobistego korepetytora AI, niezależnie od celu."
 
 #: src/how-it-works/beats.ts
 msgctxt "_nof8e"
@@ -5231,10 +5231,9 @@ msgid "Know a chapter already? Take a short test, and those lessons leave your p
 msgstr "Znasz już ten rozdział? Rozwiąż krótki test, a lekcje z tego rozdziału zostaną pominięte w planie."
 
 #: src/how-it-works/beats.ts
-#: src/placement-test/placement-test-offers.tsx
-msgctxt "LW1Em4"
-msgid "Skip what you already know"
-msgstr "Pomiń to, co już znasz"
+msgctxt "cKNKZu"
+msgid "Don’t study what you already know"
+msgstr "Nie ucz się tego, co już znasz"
 
 #: src/how-it-works/beats.ts
 msgctxt "UuvOhv"
@@ -5267,9 +5266,9 @@ msgid "Remember the words you learn"
 msgstr "Zapamiętaj poznane słowa"
 
 #: src/how-it-works/beats.ts
-msgctxt "31m0ad"
-msgid "When you answer from memory, any sentence that means the same is right."
-msgstr "Gdy odpowiadasz z pamięci, poprawne jest każde zdanie o tym samym znaczeniu."
+msgctxt "SQuOIm"
+msgid "There’s more than one way to say something. If yours means the same, it’s right."
+msgstr "Jest więcej niż jeden sposób, by coś powiedzieć. Jeśli twoja wersja znaczy to samo, jest poprawna."
 
 #: src/how-it-works/beats.ts
 msgctxt "vCu6Vu"
@@ -10493,6 +10492,11 @@ msgstr "Pierwsza lekcja"
 msgctxt "ym8dgr"
 msgid "A test finds the lessons you can skip."
 msgstr "Test wskaże lekcje, które możesz pominąć."
+
+#: src/placement-test/placement-test-offers.tsx
+msgctxt "LW1Em4"
+msgid "Skip what you already know"
+msgstr "Pomiń to, co już znasz"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "jZ8hrg"

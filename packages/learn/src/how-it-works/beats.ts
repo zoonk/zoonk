@@ -53,8 +53,9 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
     certificate: {
       text: t({
         description:
-          "Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate.",
-        message: "Finish a level and get one to share with a link or add to LinkedIn.",
+          "Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level.",
+        message:
+          "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn.",
       }),
       title: t("Earn a certificate"),
     },
@@ -74,7 +75,7 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
       title: t("Test yourself in a duel"),
     },
     further: {
-      text: t("Liked this lesson? You can go on with a full course on the subject."),
+      text: t("After this lesson, you can go on with a full course on the subject."),
       title: t("Learn more about it"),
     },
     map: {
@@ -101,9 +102,9 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
     plus: {
       text: t({
         description:
-          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription.",
+          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours.",
         message:
-          "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals.",
+          "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have.",
       }),
       title: t("One subscription instead of many"),
     },
@@ -119,7 +120,7 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
     },
     skip: {
       text: t("Know a chapter already? Take a short test, and those lessons leave your plan."),
-      title: t("Skip what you already know"),
+      title: t("Don’t study what you already know"),
     },
     speak: {
       text: t(
@@ -138,7 +139,7 @@ export function useBeatWords(): Record<BeatKey, BeatWords> {
       title: t("Remember the words you learn"),
     },
     yourWay: {
-      text: t("When you answer from memory, any sentence that means the same is right."),
+      text: t("There’s more than one way to say something. If yours means the same, it’s right."),
       title: t("Answer in your own words"),
     },
   };

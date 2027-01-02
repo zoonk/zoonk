@@ -5,7 +5,7 @@
 .story-stage {
   container: story-stage / inline-size;
   height: 22em;
-  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 25rem) / 22)));
+  font-size: max(0.5rem, min(1rem, 4.5vw, 1.9dvh, calc((100dvh - 27.5rem) / 22)));
 
   &[data-still] * {
     animation: none;
@@ -46,6 +46,11 @@
   .story-usual {
     translate: calc(50% - 50cqw + 1.5em) 0;
     scale: 0.9;
+  }
+
+  .story-usual:has(+ [data-low]) {
+    translate: calc(50% - 50cqw + 3.5em) 0;
+    scale: 1.15;
   }
 
   .story-ours:not([data-alone]) {

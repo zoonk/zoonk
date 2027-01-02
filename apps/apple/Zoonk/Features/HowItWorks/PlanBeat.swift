@@ -71,7 +71,7 @@ enum PlanBeat: String, CaseIterable {
         comment: "A title on a screen that tells what a study plan comes with.")
     case .skip:
       LocalizedStringResource(
-        "Skip what you already know", table: "HowItWorks",
+        "Don’t study what you already know", table: "HowItWorks",
         comment: "A title on a screen that tells what a study plan comes with.")
     case .speak:
       LocalizedStringResource(
@@ -104,9 +104,10 @@ enum PlanBeat: String, CaseIterable {
       )
     case .certificate:
       LocalizedStringResource(
-        "Finish a level and get one to share with a link or add to LinkedIn.", table: "HowItWorks",
+        "Finish a level, like Beginner, and get one to share with a link or add to LinkedIn.",
+        table: "HowItWorks",
         comment:
-          "Under “Earn a certificate”. A level is a language's, such as A1, or a course's, such as Beginner. “One” is a certificate."
+          "Under “Earn a certificate”. “One” is a certificate. Beginner is a course's first level."
       )
     case .doing:
       LocalizedStringResource(
@@ -122,7 +123,7 @@ enum PlanBeat: String, CaseIterable {
       )
     case .further:
       LocalizedStringResource(
-        "Liked this lesson? You can go on with a full course on the subject.", table: "HowItWorks",
+        "After this lesson, you can go on with a full course on the subject.", table: "HowItWorks",
         comment: "Under “Learn more about it”, on a screen that tells what a study plan comes with."
       )
     case .map:
@@ -153,10 +154,10 @@ enum PlanBeat: String, CaseIterable {
           "Under “Take a break anytime”, on a screen that tells what a study plan comes with.")
     case .plus:
       LocalizedStringResource(
-        "Ours covers study plans, mock exams, languages, essays and an AI tutor, for all your goals.",
+        "Study plans, languages, essays, mock exams and an AI tutor are all here, for every goal you have.",
         table: "HowItWorks",
         comment:
-          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours. “Ours” is our subscription."
+          "Under “One subscription instead of many”, and a drawing of nine study apps beside ours."
       )
     case .returns:
       LocalizedStringResource(
@@ -177,7 +178,7 @@ enum PlanBeat: String, CaseIterable {
         "Know a chapter already? Take a short test, and those lessons leave your plan.",
         table: "HowItWorks",
         comment:
-          "Under “Skip what you already know”, on a screen that tells what a study plan comes with."
+          "Under “Don’t study what you already know”, on a screen that tells what a study plan comes with."
       )
     case .speak:
       LocalizedStringResource(
@@ -201,7 +202,7 @@ enum PlanBeat: String, CaseIterable {
       )
     case .yourWay:
       LocalizedStringResource(
-        "When you answer from memory, any sentence that means the same is right.",
+        "There’s more than one way to say something. If yours means the same, it’s right.",
         table: "HowItWorks",
         comment:
           "Under “Answer in your own words”, on a screen that tells what a study plan comes with.")

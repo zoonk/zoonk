@@ -10,12 +10,12 @@ What a learner sees while lesson 1, a test's questions or the plan is written. T
 
 ## How a plan works
 
-A first goal's wait for lesson 1 opens on a guide to its plan (`HowItWorks`): nine or ten things the plan comes with, enough to last the wait (four for a quick question), each a screen with one drawing, a title and a line or two. They come before a learner can have seen them, and what a feature is called says little, so the title says what the learner gets in plain words and the text what that means. Never a pair of clever lines.
+A first goal's wait for lesson 1 opens on a guide to its plan (`HowItWorks`): nine or ten things the plan comes with, enough to last the wait (four for a quick question), each a screen with one drawing, a title and a line or two. They come before a learner can have seen them, and what a feature is called says little, so the title says what the learner gets in plain words and the text what that means. Never a pair of clever lines, and never a title that starts with a button's own word ("Skip").
 
 - **One press a screen.** "Next" opens the next one, "Done" closes the last. A label of its own for each ("Sort it") reads as something to do.
 - **Only what's true for their goal** (`BEATS`): a duel and mind maps are for exams and subjects, mock exams for exams, a call for languages, and a quick question has no plan behind it. What only subscribers have says so ("With a subscription"), and the plan's name stays out.
 - **The most useful first,** since a learner can leave at any of them, and lesson 1 may be ready at any of them.
-- **The usual way stays in sight behind our card** where there's one a learner knows by sight (`StoryStage`): a video player, a wall of checked days, a folder of apps. The press lands the card.
+- **The usual way stays in sight behind our card** where there's one a learner knows by sight (`StoryStage`): a video player, a word list, a folder of apps. The press lands the card.
 - **In the app's own parts** (`packages/learn/src/how-it-works`, which the public pages draw with too): white cards and pills on a soft gray stage, a dark video player, the app's blue for right and pink for wrong, and the learner's own buddy. No other material and no color that means nothing here.
 - **One subscription in place of many** is told near the end, by what each app does and with no price: the store or Pricing has that. A site that sells nothing leaves it out (`routes.upgrade`).
 - **Its dots sit under the picture.** On the line that says how long the lesson still takes, they'd read as the lesson's own progress.

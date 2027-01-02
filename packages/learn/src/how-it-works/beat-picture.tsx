@@ -3,7 +3,6 @@ import { AskCard } from "./ask-card";
 import { type BeatKey } from "./beats";
 import { BrowserTabs } from "./browser-tabs";
 import { CertificateCard } from "./certificate-card";
-import { DayWall } from "./day-wall";
 import { DuelCard } from "./duel-card";
 import { LessonsCard } from "./lessons-card";
 import { MapCard } from "./map-card";
@@ -28,7 +27,7 @@ export type StoryFacts = { firstLesson: string | null; worth: ExamWorth };
 
 type BeatPictureProps = {
   beat: BeatKey;
-  buddy: { body: React.ReactNode; face: React.ReactNode; ink: React.ReactNode };
+  buddy: { asleep: React.ReactNode; face: React.ReactNode; ink: React.ReactNode };
   facts: StoryFacts;
 };
 
@@ -57,7 +56,7 @@ function getCard({ beat, buddy, facts: { firstLesson, worth } }: BeatPictureProp
     case "order":
       return <WorthList worth={worth} />;
     case "place":
-      return <RoadCard buddy={buddy.body} />;
+      return <RoadCard buddy={buddy.asleep} />;
     case "plus":
       return (
         <div style={APP_LETTERS}>
@@ -94,7 +93,6 @@ const USUAL: Partial<Record<BeatKey, React.ReactNode>> = {
   ),
   returns: <MissedQuestion />,
   situations: <WordCards />,
-  speak: <DayWall />,
   start: <BrowserTabs />,
   words: <FadingWords />,
 };

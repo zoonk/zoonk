@@ -184,7 +184,7 @@ struct RoadCard: View {
         Circle().fill(Color.success.opacity(0.18)).padding(-0.4 * em)
       }
       .overlay(alignment: .top) {
-        LearnersBuddy(expression: .happy, side: Self.buddy)
+        LearnersBuddy(expression: .sleepy, side: Self.buddy)
           .offset(y: -(Self.buddy + 0.1) * em)
       }
   }

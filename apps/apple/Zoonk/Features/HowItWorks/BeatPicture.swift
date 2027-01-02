@@ -56,8 +56,6 @@ struct BeatPicture: View {
     case .speak:
       BeatStage {
         TalkCard()
-      } usual: {
-        DayWall()
       }
     case .start:
       BeatStage {

@@ -47,7 +47,7 @@ internal fun AppFolder() {
     Drawn(FOLDER_SCALE) {
         Column(
             Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.42f), RoundedCornerShape(2.4.em))
+                .background(Color.White.copy(alpha = if (isDark()) 0.13f else 0.42f), RoundedCornerShape(2.4.em))
                 .padding(1.5.em),
             verticalArrangement = Arrangement.spacedBy(1.0.em),
         ) {

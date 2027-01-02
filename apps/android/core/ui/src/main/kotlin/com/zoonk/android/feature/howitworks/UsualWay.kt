@@ -206,33 +206,6 @@ private fun Word(
 ) = Text(stringResource(word), maxLines = 1, style = drawnText(size, FontWeight.SemiBold, tracking = -0.025))
 
 @Composable
-internal fun DayWall() {
-    Column(Modifier.width(18.0.em).looseCard().padding(1.3.em)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(0.4.em)) {
-            Text(
-                "$DAYS_IN_A_ROW",
-                Modifier.alignByBaseline(),
-                style = drawnText(3.4, FontWeight.Bold, line = 3.4, tracking = -0.05).withTabularFigures(),
-            )
-            Text(
-                stringResource(R.string.how_it_works_days_in_a_row),
-                Modifier.alignByBaseline(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = drawnText(1.1, FontWeight.Medium, line = 1.1),
-            )
-        }
-        val day = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
-        Column(Modifier.padding(top = 1.2.em), verticalArrangement = Arrangement.spacedBy(0.4.em)) {
-            repeat(DAY_ROWS) {
-                Row(horizontalArrangement = Arrangement.spacedBy(0.4.em)) {
-                    repeat(DAY_COLUMNS) { Box(Modifier.weight(1f).aspectRatio(1f).background(day, RoundedCornerShape(0.4.em))) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 internal fun BrowserTabs() {
     val colors = MaterialTheme.zoonk
     val blue = MaterialTheme.colorScheme.tertiary
@@ -327,7 +300,3 @@ private val CARD_TILTS = listOf(-4f, 3f, 2f, -3f, -2f, 5f)
 
 private val WORDS_LEFT = listOf(1f, 0.78f, 0.56f, 0.38f, 0.22f, 0.12f)
 private const val WORDS_GONE = 4
-
-private const val DAYS_IN_A_ROW = 300
-private const val DAY_COLUMNS = 8
-private const val DAY_ROWS = 6

@@ -112,7 +112,7 @@ struct HowItWorks<WaitAction: View>: View {
   /// text of three take.
   private var em: CGFloat {
     guard windowWidth > 0, windowHeight > 0 else { return 16 }
-    let aroundPicture = 406.0
+    let aroundPicture = 440.0
     return max(9, min(16, windowWidth * 0.045, (windowHeight - aroundPicture) / 22))
   }
 
