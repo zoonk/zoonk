@@ -91,6 +91,18 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
     return ana;
   };
 
+  /** Ana comes on the first term's last day, and has one mark there. Answers with her as she came. */
+  const joinWithMark = async (className: string) => {
+    await move(className, rules.terms[0]?.ends ?? "");
+    const ana = await readAna(className);
+
+    await writeColumns({ ...school, enrollmentId: () => ana.enrollmentId }, [
+      { className, marks: [[ANA, 90]], subject: "math", termKey: "1" },
+    ]);
+
+    return ana;
+  };
+
   const share = async (className: string, termKey: string) => {
     const asked = { classSubjectId: subjectId(className), termKey };
     const { studentSeesAt } = await ready(changeSchool(shareTerm, asked));
@@ -340,18 +352,12 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
       { className: "6B", marks: [[DEE, 80]], subject: "math", termKey: "1", title: "Quiz" },
     ]);
 
-    const ends = rules.terms[0]?.ends ?? "";
     await goToEndOf("1");
     const close = () => changeSchool(closeTerm, { classSubjectId: subjectId("6B"), termKey: "1" });
     await ready(close());
-    await move("6B", ends);
-    const { enrollmentId, terms } = await readAna("6B");
+    const { terms } = await joinWithMark("6B");
 
     expect(terms["1"]).toMatchObject({ isClosed: false });
-
-    await writeColumns({ ...school, enrollmentId: () => enrollmentId }, [
-      { className: "6B", marks: [[ANA, 90]], subject: "math", termKey: "1" },
-    ]);
 
     await ready(close());
 
@@ -378,13 +384,7 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
     await goToEndOf("1");
     await ready(changeSchool(closeTerm, asked));
     await share("6B", "1");
-    await move("6B", rules.terms[0]?.ends ?? "");
-    const { enrollmentId } = await readAna("6B");
-
-    await writeColumns({ ...school, enrollmentId: () => enrollmentId }, [
-      { className: "6B", marks: [[ANA, 90]], subject: "math", termKey: "1" },
-    ]);
-
+    const { enrollmentId } = await joinWithMark("6B");
     await ready(changeSchool(closeTerm, asked));
 
     const read = async () => {
