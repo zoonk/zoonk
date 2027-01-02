@@ -49,8 +49,10 @@ nonisolated enum SpokenWordClip {
       else { return nil }
       var read = count
       buffer.frameLength = count
-      guard ExtAudioFileRead(reader, &read, buffer.mutableAudioBufferList) == noErr, read == count
+      guard ExtAudioFileRead(reader, &read, buffer.mutableAudioBufferList) == noErr, read > 0
       else { return nil }
+      // A take's length is the clock's, which can run a little past the sound in its file.
+      buffer.frameLength = read
       return buffer
     }
   }
