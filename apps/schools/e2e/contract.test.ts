@@ -2,6 +2,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { writeBlob } from "@zoonk/e2e/blob-store";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
+import { payFor } from "../../../packages/core/src/schools/_test-utils/plan-end";
 import { seededClassId, seededId } from "../../../packages/core/src/schools/seed/seeded-ids";
 import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
@@ -112,10 +113,7 @@ test("a school in its trial sees both plans, and one that picked School has no l
   await expect(page.getByRole("button", { name: "Pay by card" })).toHaveCount(2);
   await expect(page.getByRole("link", { name: "Library" })).toBeVisible();
 
-  await db
-    .update(tables.subscriptions)
-    .set({ plan: "school", status: "active" })
-    .where(eq(tables.subscriptions.referenceId, seededId(key, "school")));
+  await payFor(seededId(key, "school"), "school");
 
   await page.goto(`/classes/${seededClassId(key, SIXTH_GRADE.name)}`);
 

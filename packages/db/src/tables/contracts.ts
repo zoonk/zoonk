@@ -105,6 +105,7 @@ export const organizationContracts = pgTable(
       .on(t.product, t.createdAt)
       .where(sql`(state = 'asked'::"ContractState")`),
     index("organization_contracts_organization_id_idx").on(t.organizationId),
+    index("organization_contracts_replaces_ids_idx").using("gin", t.replacesIds),
     uniqueIndex("organization_contracts_subscription_id_key").on(t.subscriptionId),
     check(
       "organization_contracts_ai_inside_check",

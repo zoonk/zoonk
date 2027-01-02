@@ -56,6 +56,7 @@ async function schoolWithAbsence() {
       plan: "schoolAndLessons",
       provider: "stripe",
       referenceId: schoolId,
+      startedAt: new Date("2026-01-01"),
       status: "active",
     });
 

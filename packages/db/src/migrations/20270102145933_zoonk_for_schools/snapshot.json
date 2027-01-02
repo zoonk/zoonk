@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "6cc3f222-cc38-408e-9335-b7a676f27dd8",
+  "id": "7e67abaf-1b4a-4c00-8e79-3f3d46ee4c25",
   "prevIds": [
     "8b4e5d9a-1b90-42e7-8b9e-8cdd0c7c30ce",
     "d2aa64ab-25e1-4e9a-99a8-a7270867aeb7",
@@ -1346,6 +1346,26 @@
         "n|sch|public",
         "n|col|public.school_ai_days.plan_id",
         "n|col|public.school_ai_days.day"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "organization_contracts",
+        "organization_contracts_replaces_ids_idx"
+      ],
+      "writes": [
+        "s|idx|public.organization_contracts_replaces_ids_idx",
+        "n|idx|public.organization_contracts_replaces_ids_idx",
+        "e|idx|public.organization_contracts_replaces_ids_idx",
+        "n|rel|public.organization_contracts_replaces_ids_idx"
+      ],
+      "reads": [
+        "n|tbl|public.organization_contracts",
+        "n|sch|public",
+        "n|col|public.organization_contracts.replaces_ids"
       ]
     },
     {
@@ -18463,6 +18483,29 @@
         "where": null,
         "with": "",
         "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "organization_contracts",
+        "name": "organization_contracts_replaces_ids_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "replaces_ids",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gin",
         "entityType": "indexes"
       }
     },

@@ -46,6 +46,7 @@ const SCHOOL_LIBRARY: Record<string, string> = {
   CurriculumFramework: OFFICIAL_LIST,
   CurriculumItemSkill: "Which skills an official item needs, linked again when one changes.",
 };
+
 const TEAMS_OWN = "A company's own training and what one person did in it, which no fix may reach.";
 
 /**

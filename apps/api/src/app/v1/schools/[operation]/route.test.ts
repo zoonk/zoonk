@@ -226,9 +226,9 @@ describe("the door the phone apps use", () => {
     });
 
     await db
-      .update(tables.subscriptions)
-      .set({ periodEnd: new Date(Date.now() - 40 * MS_PER_DAY) })
-      .where(eq(tables.subscriptions.referenceId, school.schoolId));
+      .update(tables.organizationContracts)
+      .set({ currency: "USD", endsOn: new Date(Date.now() - 40 * MS_PER_DAY), price: 120_000n })
+      .where(eq(tables.organizationContracts.organizationId, school.schoolId));
 
     const classId = school.classId("6A");
 

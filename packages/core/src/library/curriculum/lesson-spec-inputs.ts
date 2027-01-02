@@ -26,6 +26,7 @@ import { getSecondTakeSkillId } from "../second-takes/second-take-identity";
 import { findSecondTakeSource } from "../second-takes/second-take-source";
 import { loadSecondTakeWrongAnswers } from "../second-takes/second-take-wrong-answers";
 import { type CurriculumScope } from "./curriculum-scope";
+import { type LessonForSpec, readLessonForSpec } from "./lesson-for-spec";
 import { loadLessonSurroundings, outsideChapters } from "./lesson-surroundings";
 
 type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "useFallback"> &
@@ -127,36 +128,6 @@ async function loadSecondTakeSpecInputs({
     stage: null,
   };
 }
-
-function readLessonForSpec(lessonId: string) {
-  return db.query.lessons
-    .findFirst({
-      columns: { spec: false, summary: false },
-      where: { id: lessonId },
-      with: {
-        homeChapter: {
-          with: {
-            homeCourse: {
-              columns: { audience: true, country: true, id: true, title: true },
-              with: {
-                ...COURSE_PRODUCT_SELECT.with,
-                organization: { columns: { kind: true, name: true } },
-              },
-            },
-          },
-        },
-        skills: {
-          orderBy: { createdAt: "asc" },
-          with: {
-            skill: { columns: { audience: true, country: true, identityKey: true, name: true } },
-          },
-        },
-      },
-    })
-    .then((row) => row ?? null);
-}
-
-type LessonForSpec = NonNullable<Awaited<ReturnType<typeof readLessonForSpec>>>;
 
 function readSecondTakeSpec(lesson: LessonForSpec, skillId: string) {
   const skill = lesson.skills.find((link) => link.skillId === skillId)?.skill;

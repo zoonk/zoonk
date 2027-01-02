@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { type BrowserContext, type Page } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect } from "@zoonk/e2e/fixtures";
 import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool, schoolClassFixture } from "../../../packages/core/src/_test-utils/school-class";
+import { seedContract } from "../../../packages/core/src/contracts/seed-contract";
 import { setSettings } from "../../../packages/core/src/schools/_test-utils/set-settings";
 import { type writeItems } from "../../../packages/core/src/schools/_test-utils/written-item";
 import { openYear } from "../../../packages/core/src/schools/places/open-year";
@@ -81,16 +83,23 @@ export async function signInTeacher({
 
   await db.insert(tables.schoolLogins).values({ personId, schoolId, userId });
 
-  await db
-    .insert(tables.subscriptions)
-    .values({
-      periodEnd: new Date("2099-12-31"),
-      periodStart: new Date("2020-01-01"),
+  await seedContract({
+    contract: {
+      endsOn: "2099-12-31",
       plan: "schoolAndLessons",
-      provider: "zoonk",
-      referenceId: schoolId,
-      status: "active",
-    });
+      price: {
+        amount: 120_000,
+        currency: "USD",
+        payEveryMonths: null,
+        payHow: "check",
+        unit: "everyone",
+      },
+      startsOn: "2020-01-01",
+    },
+    ids: { contractId: randomUUID(), organizationId: schoolId, subscriptionId: randomUUID() },
+    product: "schools",
+    timeZone: "UTC",
+  });
 
   return { ...schoolClass, email, teacherId: personId };
 }

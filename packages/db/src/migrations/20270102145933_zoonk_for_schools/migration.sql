@@ -1457,6 +1457,7 @@ ALTER TABLE "certificates" ALTER COLUMN "user_id" DROP NOT NULL;
 CREATE UNIQUE INDEX "certificates_holder_id_kind_key_key" ON "certificates" ("holder_id","kind","key");
 CREATE INDEX "certificates_issuer_id_idx" ON "certificates" ("issuer_id");
 CREATE INDEX "content_fixes_status_decided_at_idx" ON "content_fixes" ("status","decided_at");
+CREATE INDEX "organization_contracts_replaces_ids_idx" ON "organization_contracts" USING gin ("replaces_ids");
 CREATE INDEX "courses_curriculum_idx" ON "courses" ("curriculum_id","grade_key","subject_key","language") WHERE (curriculum_id IS NOT NULL);
 ALTER TABLE "school_logins" ADD CONSTRAINT "school_logins_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "schools" ADD CONSTRAINT "schools_id_fkey" FOREIGN KEY ("id") REFERENCES "organizations"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

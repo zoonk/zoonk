@@ -59,7 +59,7 @@ describe("a school's plan from the command line", () => {
     expect(readProposal(url.searchParams.get("give") ?? "")).toStrictEqual({
       coveredIds: [],
       orderNumber: null,
-      terms,
+      terms: { ...terms, ai: null },
     });
 
     await expect(
