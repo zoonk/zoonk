@@ -10,7 +10,13 @@ export type TextSearch = { language: string; query: string; terms: readonly Sear
 
 type SearchDocument = { language: SQL; parts: SQL };
 
-export type IndexedDocument = SearchDocument & { table: SQL; alias: SQL; indexed?: SQL };
+export type IndexedDocument = SearchDocument & {
+  table: SQL;
+  alias: SQL;
+  indexed?: SQL;
+  /** Set when the title alone says what the item is: one made only of searched words comes first. */
+  title?: SQL;
+};
 
 export function toTextSearch({
   language,
@@ -46,6 +52,12 @@ export function toTextSearchSql({
   search: TextSearch;
 }) {
   return toVectorSearchSql({ search, vector: toSearchVector(document) });
+}
+
+/** How much of the title was searched for: 2 divides the rank by the title's length. */
+function toTitleRankSql({ search, title }: { search: TextSearch; title: SQL }): SQL {
+  const vector = toSearchVector({ language: sql`${search.language}`, parts: sql`ARRAY[${title}]` });
+  return sql`ts_rank(${vector}, ${toSearchQuery(search)}, 2)`;
 }
 
 /** `OFFSET 0` prevents PostgreSQL from pushing broad request filters into the text-index scan. */
@@ -98,7 +110,7 @@ export async function findRankedIds({
   filters: SQL;
   search: TextSearch;
 }): Promise<string[]> {
-  const { alias, table } = document;
+  const { alias, table, title } = document;
 
   const matches = toTermMatchesSql({
     language: search.language,
@@ -108,11 +120,12 @@ export async function findRankedIds({
   });
 
   const { rank } = toTextSearchSql({ document, search });
+  const titleOrder = title ? sql`${toTitleRankSql({ search, title })} DESC,` : sql``;
 
   const { rows } = await db.execute<{ id: string }>(sql`
     SELECT ${alias}.id FROM ${table} ${alias}
     WHERE ${alias}.id IN (SELECT id FROM (${matches}) term_matches)
-    ORDER BY ${rank} DESC, ${alias}.id
+    ORDER BY ${titleOrder} ${rank} DESC, ${alias}.id
     LIMIT ${MAX_IDENTITY_CANDIDATES}`);
 
   return rows.map((row) => row.id);

@@ -106,7 +106,8 @@ export function getCourseIdentitySearch(request: CourseIdentityRequest): Identit
       kind: "course",
       language: request.language,
     },
-    baseTerms: [request.title],
+    // Each word alone finds a shorter name too: "Java" when "Java programming" is asked for.
+    baseTerms: [request.title, ...request.title.split(/\s+/u)],
     findCandidateIds: (search) => findCourseCandidateIds({ request, search }),
     findExact: () => findExactCourse(request),
     identityKey,
