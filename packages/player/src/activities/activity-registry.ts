@@ -8,9 +8,7 @@ import { musicRenderers } from "./activity-registry-music";
 import { scienceRenderers } from "./activity-registry-science";
 import { societyMoneyRenderers } from "./activity-registry-society-money";
 
-export const activityRenderers: {
-  [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
-} = {
+export const activityRenderers: { [TId in ActivityTemplateId]: ActivityRendererEntry<TId> } = {
   categorize: defineActivityRenderer({
     explain: {
       load: () =>
