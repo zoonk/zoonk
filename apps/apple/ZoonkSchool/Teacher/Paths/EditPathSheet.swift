@@ -15,7 +15,8 @@ struct EditPathSheet: View {
   var body: some View {
     DetailsSheet(
       title: Text(withSigns: path.goal.name),
-      subtitle: Text(verbatim: StudentNames.words(path.students.map(\.name.short)))
+      subtitle: Text(
+        verbatim: StudentNames.words(path.students.map(\.name.short), most: StudentNames.fewest))
     ) {
       Section {
         ForEach(path.stops) { stop in

@@ -206,9 +206,6 @@ private struct PathsScreen: View {
 /// Students who would do the same things, and what they'd do. A press opens it to change. Whoever is left out
 /// keeps their place, faint, with the button that puts them back.
 private struct PathRow: View {
-  /// As the cover that opens this page names them.
-  private static let mostNamed = 3
-
   let path: ProposedPath
   let open: () -> Void
   let putBack: () -> Void
@@ -244,12 +241,12 @@ private struct PathRow: View {
       MarkedRow(alignment: .center, stackedSpacing: 12) {
         FaceStack(
           people: path.students.map { FacePerson(id: $0.personID, initials: $0.name.initials) },
-          most: Self.mostNamed, size: 36
+          most: StudentNames.fewest, size: 36
         )
         .isFaint(path.isLeftOut)
       } content: {
         Text(
-          verbatim: StudentNames.words(path.students.map(\.name.short), most: Self.mostNamed)
+          verbatim: StudentNames.words(path.students.map(\.name.short), most: StudentNames.fewest)
         )
         .typeStyle(.body)
         .fixedSize(horizontal: false, vertical: true)
