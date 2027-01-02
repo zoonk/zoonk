@@ -158,7 +158,7 @@ Release builds send usage analytics to the Zoonk project in PostHog, named by `p
 
 ## Verification
 
-What to run is in [AGENTS.md](AGENTS.md#verification-by-impact). Each job of the [Android workflow](../../.github/workflows/android.yml) builds on top of the build `main` saved last, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch, and on `main` that run replaces the saved builds.
+What to run is in [AGENTS.md](AGENTS.md#verification-by-impact). Each job of the [Android workflow](../../.github/workflows/android.yml) builds on top of the build `main` saved last, or the pull request's own when an earlier push was slow enough to save one, so it reruns only what a change reaches; `gh workflow run android.yml --ref <branch> -f clean=true` builds from scratch, and on `main` that run replaces the saved builds.
 
 For UI changes, inspect phone and tablet layouts, resizing, large text, and TalkBack. Instrumented tests don't replace manual accessibility testing; relaunch the app afterward if instrumentation removed the Debug APK.
 
