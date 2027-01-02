@@ -97,6 +97,8 @@ function isOfRoom(run: RoomToAsk, opened: RoomToAsk): boolean {
     : !run.set?.testId && run.classSubjectId === classSubjectId && run.day === day;
 }
 
+const goesOn = ({ run }: PhoneRoom, now: number) => !run.isOver && now - run.movedAt < GOES_ON_MS;
+
 /** What a teacher was in the middle of asking, when they open the same again. */
 export function findOpenRoom({
   now,
@@ -105,11 +107,23 @@ export function findOpenRoom({
   now: number;
   opened: RoomToAsk;
 }): PhoneRoom | null {
-  return (
-    rooms.findLast(
-      ({ room, run }) => isOfRoom(room, opened) && !run.isOver && now - run.movedAt < GOES_ON_MS,
-    ) ?? null
-  );
+  return rooms.findLast((phone) => isOfRoom(phone.room, opened) && goesOn(phone, now)) ?? null;
+}
+
+/** A test a class was answering with cards. With no signal that's all this phone has of it. */
+export async function readOpenTest({
+  now,
+  personIds,
+  testId,
+}: {
+  now: number;
+  personIds: readonly string[];
+  testId: string;
+}): Promise<RoomToAsk | null> {
+  await loadPhoneRooms(personIds);
+
+  const phone = rooms.findLast((one) => one.room.set?.testId === testId && goesOn(one, now));
+  return phone?.room ?? null;
 }
 
 function toInput({ room, run }: PhoneRoom): SaveRoom {

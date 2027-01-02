@@ -11,6 +11,7 @@ import {
 import { playableLessonFixture } from "../../../packages/testing/src/fixtures/playable-lessons";
 import { itemFixture, skillFixture } from "../../../packages/testing/src/fixtures/skills";
 import { holdUpCards } from "./hold-up-cards";
+import { isKept } from "./kept-on-device";
 import { changeSubject, signInTeacher } from "./teacher";
 
 const QUESTION = "Which one rolls?";
@@ -119,30 +120,7 @@ test("cards read with no signal reach each student's own record by themselves", 
   // The phone keeps the class's questions once the page is idle, after the app's own files.
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
 
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          new Promise((resolve) => {
-            const opening = indexedDB.open("zoonk-schools", 1);
-
-            opening.addEventListener("success", () => {
-              const keys = opening.result.transaction("kept").objectStore("kept").getAllKeys();
-
-              keys.addEventListener("success", () => {
-                opening.result.close();
-
-                resolve(
-                  keys.result.some(
-                    (key) => typeof key === "string" && key.startsWith("ready-room:"),
-                  ),
-                );
-              });
-            });
-          }),
-      ),
-    )
-    .toBe(true);
+  await expect.poll(() => isKept(page, "ready-room:")).toBe(true);
 
   await context.setOffline(true);
 

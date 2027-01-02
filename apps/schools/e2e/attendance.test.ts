@@ -7,6 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
 import { pressLogOut, signInAgain } from "./account";
 import { holdUpCards } from "./hold-up-cards";
+import { isAppKept, isKept } from "./kept-on-device";
 import { signInTeacher } from "./teacher";
 
 /** A teacher with a class to take attendance of, and what the school has of it so far. */
@@ -41,14 +42,7 @@ async function markOffline({
   // The phone keeps the day and the app's own files once the page is idle.
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => null));
 
-  await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const cache = await caches.open("zoonk-schools-app");
-        return Boolean(await cache.match("/offline"));
-      }),
-    )
-    .toBe(true);
+  await expect.poll(() => isAppKept(page)).toBe(true);
 
   await context.setOffline(true);
 
@@ -59,26 +53,6 @@ async function markOffline({
   await page.reload();
   await page.getByRole("link", { name: "Take attendance" }).click();
   await page.getByRole("checkbox", { name: "Student 2" }).click();
-}
-
-/** Whether this device has the day of whoever used it last. */
-function hasKeptDay(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () =>
-      new Promise<boolean>((resolve) => {
-        const opening = indexedDB.open("zoonk-schools");
-
-        opening.addEventListener("success", () => {
-          const database = opening.result;
-          const found = database.transaction("kept").objectStore("kept").getKey("day");
-
-          found.addEventListener("success", () => {
-            database.close();
-            resolve(found.result !== undefined);
-          });
-        });
-      }),
-  );
 }
 
 /** Marks one student as away while nothing gets to the school, so it's on this device and nowhere else. */
@@ -204,7 +178,7 @@ test("another teacher logging out of a shared device neither sees nor sends what
   await leaveUnsent({ classId, page });
 
   // The device has the first teacher's day until the app says somebody else is signed in.
-  await expect.poll(() => hasKeptDay(page)).toBe(true);
+  await expect.poll(() => isKept(page, "day")).toBe(true);
 
   // Their own page would go on trying to send it.
   await page.goto("about:blank");

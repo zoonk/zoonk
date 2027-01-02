@@ -2,13 +2,14 @@ import { type Page } from "@playwright/test";
 import { db, eq, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { asSchool } from "../../../packages/core/src/_test-utils/school-class";
+import { isAppKept, isKept } from "./kept-on-device";
 import { signInStudent } from "./student";
 import { signInMathTeacher, signInTeacher } from "./teacher";
 
 const QUESTIONS = [
   { answers: ["15 meters", "9 meters"], text: "2 kites need 6 meters of string. What do 5 need?" },
   { answers: ["8 cups", "5 cups"], text: "One jug takes 4 cups. What do 2 jugs take?" },
-];
+] as const;
 
 /** A new test with two questions of the teacher's own, the first answer of each the right one. */
 async function writeTest(page: Page, { classId }: { classId: string }): Promise<string> {
@@ -95,6 +96,37 @@ test("a set printed for the class is read back from a scanner's file, every shee
   expect(works.map(({ answers }) => answers.length)).toStrictEqual(
     enrollments.map(() => QUESTIONS.length),
   );
+});
+
+test("a test by cards goes on where it was when its page opens again with no signal", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, schoolId } = await signInTeacher({ baseURL, context });
+  await db.update(tables.schools).set({ place: "GB" }).where(eq(tables.schools.id, schoolId));
+
+  await page.goto("/today");
+
+  await expect(page.getByRole("link", { name: "Take attendance" })).toBeVisible();
+
+  await expect.poll(() => isAppKept(page)).toBe(true);
+
+  await writeTest(page, { classId });
+  await page.getByRole("button", { name: "Change it" }).click();
+  await page.getByRole("switch", { name: "Answer together, with cards" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Give it to 6A" }).click();
+  await page.getByRole("link", { name: "Ask with cards" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+
+  await expect(page.getByText(QUESTIONS[0].text)).toBeVisible();
+  await expect.poll(() => isKept(page, "room:")).toBe(true);
+
+  await context.setOffline(true);
+  await page.reload();
+
+  await expect(page.getByText(QUESTIONS[0].text)).toBeVisible();
 });
 
 test("a student's answers outlive a lost connection, a closed page and a session that ended, and reach the teacher", async ({

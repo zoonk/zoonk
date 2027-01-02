@@ -2,7 +2,7 @@
 
 import { getDays, pickToday } from "@/lib/school-clock";
 import { readKeptDay } from "@/offline/kept-day";
-import { findOpenRoom, readReadyRoom, sendWaitingRooms } from "@/offline/phone-rooms";
+import { findOpenRoom, readOpenTest, readReadyRoom, sendWaitingRooms } from "@/offline/phone-rooms";
 import { usePhoneRolls } from "@/offline/use-phone-rolls";
 import { loadWaitingRolls, sendWaitingRolls } from "@/offline/waiting-rolls";
 import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
@@ -47,7 +47,7 @@ function findRoll({ kept, now, url }: { kept: KeptDay; now: number; url: URL }):
   );
 }
 
-/** What's ready to ask the class in the address, today by its school's clock. */
+/** What's ready to ask the class in the address, today by its school's clock, or the test it was answering. */
 async function findRoom({
   kept: { personIds, today },
   now,
@@ -58,6 +58,12 @@ async function findRoom({
   url: URL;
 }): Promise<RoomToAsk | null> {
   const classId = ASKING.exec(url.pathname)?.groups?.classId;
+  const testId = url.searchParams.get("test");
+
+  if (classId && testId) {
+    return readOpenTest({ now, personIds, testId });
+  }
+
   const meeting = today.meetings.find((one) => one.classId === classId);
   const days = getDays({ now, schools: today.schools });
   const day = days.get(meeting?.schoolId ?? today.schools[0]?.id ?? "");
