@@ -24,6 +24,11 @@ import { type Story } from "./use-story";
 /** As tall as the Trickster it faces. */
 const DUELIST = "[--buddy-height:10.5em]";
 
+/** On a screen too short for all of it, the next one starts on its drawing, not where the last was left. */
+function bringIntoView(part: HTMLElement | null) {
+  part?.scrollIntoView({ block: "nearest" });
+}
+
 /** What the learner waits for while the story is told: lesson 1, or their plan. */
 export type StoryWait = {
   /** What takes the main button once there's something to open; null until then. */
@@ -132,17 +137,23 @@ export function HowItWorks({
       {wait && <WaitLine wait={wait} />}
 
       <div className="flex flex-col items-center gap-3">
-        <BeatPicture
-          arrives={hasPressed}
-          beat={beat}
-          buddy={{
-            asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
-            face: <BuddyArt buddy={buddy} className="h-auto w-full" view="face" />,
-            ink: <BuddyArt buddy={buddy} className={DUELIST} expression="happy" fit="ink" />,
-          }}
-          facts={facts}
+        <div
+          className="w-full"
           key={beat}
-        />
+          ref={hasPressed ? bringIntoView : undefined}
+          style={{ scrollMarginTop: "7rem" }}
+        >
+          <BeatPicture
+            arrives={hasPressed}
+            beat={beat}
+            buddy={{
+              asleep: <BuddyArt buddy={buddy} className="h-auto w-full" expression="sleepy" />,
+              face: <BuddyArt buddy={buddy} className="h-auto w-full" view="face" />,
+              ink: <BuddyArt buddy={buddy} className={DUELIST} expression="happy" fit="ink" />,
+            }}
+            facts={facts}
+          />
+        </div>
         <StepDots className="w-32" current={story.index} total={story.count} />
       </div>
 
