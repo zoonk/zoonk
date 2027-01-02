@@ -11,6 +11,7 @@ import { subjectGradesSchema, toCourseSubject } from "../classes/class-shape";
 import { readClassDays } from "../day/read-class";
 import { shownNameSchema } from "../day/see-class";
 import { getWeekStart } from "../goal/goal-rules";
+import { listPersonIds, readOwners } from "../people/person-ids";
 import { type SelfInClass, findSelfInClass } from "../work/student-in-class";
 import {
   addRule,
@@ -186,6 +187,7 @@ export const seeLanguageWeeks = defineSchoolRead({
     });
 
     const ids = enrollments.map((one) => one.personId);
+    const { ids: recordIds, toOwner } = await readOwners(db, ids);
 
     const [roster, works, previous] = await Promise.all([
       listClassmates({
@@ -201,7 +203,7 @@ export const seeLanguageWeeks = defineSchoolRead({
             gte: getStartOfLocalDay({ localDate: parseIsoDay(earliest), timeZone }),
             lt: getStartOfLocalDay({ localDate: parseIsoDay(afterWeek(from)), timeZone }),
           },
-          personId: { in: ids },
+          personId: { in: recordIds },
           state: { ne: "started" },
         },
       }),
@@ -218,19 +220,35 @@ export const seeLanguageWeeks = defineSchoolRead({
 
     const byId = new Map(enrollments.map((one) => [one.id, one]));
 
-    const done = Map.groupBy(works, (one) => {
-      const day = one.finishedAt && getIsoDay({ now: one.finishedAt, timeZone });
-      return day && one.personId + getWeekStart({ day, week });
+    const done = Map.groupBy(works, ({ finishedAt }) => {
+      const day = finishedAt && getIsoDay({ now: finishedAt, timeZone });
+      return day && getWeekStart({ day, week });
     });
 
     const weeks = ordered.map((start) => {
       const dates = classDates(calendar, start);
       const end = start === from ? today : addIsoDays({ day: afterWeek(start), days: -1 });
 
-      const students = roster.flatMap(({ enrollmentId, name, personId }) => {
-        const row = byId.get(enrollmentId);
+      const there = roster.flatMap((one) => {
+        const row = byId.get(one.enrollmentId);
 
-        if (!row || toIsoDay(row.startsOn) > end || (row.endsOn && toIsoDay(row.endsOn) < end)) {
+        return !row || toIsoDay(row.startsOn) > end || (row.endsOn && toIsoDay(row.endsOn) < end)
+          ? []
+          : [{ ...one, row }];
+      });
+
+      const hereIds = new Set(there.map(({ personId }) => personId));
+
+      // What somebody did under a record joined to theirs is theirs, in each week they have a place of their own.
+      const whoseIs = (one: { personId: string }) => {
+        const { personId } = toOwner(one);
+        return hereIds.has(personId) ? personId : one.personId;
+      };
+
+      const ofWeek = Map.groupBy(done.get(start) ?? [], whoseIs);
+
+      const students = there.flatMap(({ enrollmentId, name, personId, row }) => {
+        if (whoseIs({ personId }) !== personId) {
           return [];
         }
 
@@ -249,7 +267,7 @@ export const seeLanguageWeeks = defineSchoolRead({
             name,
             personId,
             target: askedMinutes({ dates, enrollmentId, from: start, joined, rules: weekly }),
-            ...practiceDays({ from: start, timeZone, works: done.get(personId + start) ?? [] }),
+            ...practiceDays({ from: start, timeZone, works: ofWeek.get(personId) ?? [] }),
           },
         ];
       });
@@ -303,6 +321,8 @@ export async function readMyWeek(given: SelfInClass, classSubjectId: string) {
   const { id: enrollmentId, startsOn } = self.student;
   const dates = classDates(calendar, from);
 
+  const personIds = await listPersonIds(db, personId);
+
   const [previous, works] = await Promise.all([
     db.query.enrollments.findFirst({
       columns: { startsOn: true },
@@ -318,7 +338,7 @@ export async function readMyWeek(given: SelfInClass, classSubjectId: string) {
       where: {
         assignment: { classSubject: { subjectKey }, kind: "lesson" },
         finishedAt: { gte: getStartOfLocalDay({ localDate: parseIsoDay(from), timeZone }) },
-        personId,
+        personId: { in: personIds },
         state: { ne: "started" },
       },
     }),

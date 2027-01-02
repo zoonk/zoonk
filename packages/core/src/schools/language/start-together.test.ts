@@ -265,6 +265,7 @@ describe("a class starting a language together", () => {
           enrollmentId: school.enrollmentId(other),
           finishedAt: new Date(),
           personId: school.personId(other),
+          seconds: 600,
           state: "finished",
         });
     });
@@ -276,11 +277,24 @@ describe("a class starting a language together", () => {
       }),
     );
 
+    const { weeks } = await ready(askSchool(seeLanguageWeeks, { classSubjectId }));
+    const [{ students: listed } = { students: [] }] = weeks;
+
+    expect(listed).toHaveLength(students.length - 1);
+
+    expect(listed.filter(({ minutes }) => minutes > 0)).toMatchObject([
+      { minutes: 10, personId: school.personId(kept) },
+    ]);
+
     await signInWithSchoolSession({ personId: school.personId(kept), schoolId: school.schoolId });
 
     await expect(
       ready(askSchool(seeMyLanguage, { classSubjectId, courseId })),
-    ).resolves.toMatchObject({ lesson: { id: lessonId, review: true }, lessonOn: next });
+    ).resolves.toMatchObject({
+      lesson: { id: lessonId, review: true },
+      lessonOn: next,
+      week: { minutes: 10 },
+    });
   });
 
   it("asks for the lesson after one our checks held back", async () => {
