@@ -47,6 +47,9 @@ data class PeopleHere(
     val school: WhoAmIOutputSchoolsInner?
         get() = current?.who?.schools?.let { all -> all.firstOrNull { it.id == schoolId } ?: all.firstOrNull() }
 
+    /** Any of [current]'s, such as the one a class is in when the screens have another's name. */
+    fun schoolOf(id: String): WhoAmIOutputSchoolsInner? = current?.who?.schools?.firstOrNull { it.id == id }
+
     /** Without our lessons a student has their test days and their marks. */
     val hasLessons: Boolean get() = school?.hasLessons ?: true
 }

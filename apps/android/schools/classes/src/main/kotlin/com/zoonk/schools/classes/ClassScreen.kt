@@ -83,7 +83,8 @@ internal fun ClassScreen(
     val state by resource.collectShown()
     val seen = state.value
     val now by rememberNow()
-    val zone = ZoneId.of(LocalPeopleHere.current.school?.timeZone ?: "UTC")
+    val here = LocalPeopleHere.current
+    val zone = ZoneId.of(seen?.let { here.schoolOf(it.schoolId) }?.timeZone ?: "UTC")
     val onPhone by app.attendance.onPhone.collectAsStateWithLifecycle(emptyList())
     val roll = seen?.attendance?.forToday(now, zone)
     val own = roll?.let { day -> onPhone.firstOrNull { it.content.isOf(page.classId, day.day, day.slot) }?.content }
@@ -214,6 +215,7 @@ private fun ClassHome(
     val language = currentLocale().language
     val may = seen.may
     val teaches = seen.taught.any { it.isMine }
+    val school = LocalPeopleHere.current.schoolOf(seen.schoolId)
     val students = seen.people()
     val now = moment.now
     val day = moment.day
@@ -265,7 +267,7 @@ private fun ClassHome(
                 },
             )
         }
-        if (may.changeClass && students.isEmpty() && LocalPeopleHere.current.school?.keepsRecords == true) {
+        if (may.changeClass && students.isEmpty() && school?.keepsRecords == true) {
             EmptyClass(seen)
         } else if (may.changeClass && seen.subjects.isEmpty()) {
             SchoolCover(stringResource(R.string.school_class_what, seen.name), PictureKind.Library) {
@@ -275,7 +277,7 @@ private fun ClassHome(
             LanguageCover(subject.id, subject.name.readName(language, seen.languages), app.classes, navigator)
         } else if (teaches && subject != null) {
             val meeting = moment.meeting
-            val todayAtSchool = now.atZone(ZoneId.of(LocalPeopleHere.current.school?.timeZone ?: "UTC")).toLocalDate()
+            val todayAtSchool = now.atZone(ZoneId.of(school?.timeZone ?: "UTC")).toLocalDate()
             val coming =
                 day
                     ?.classes

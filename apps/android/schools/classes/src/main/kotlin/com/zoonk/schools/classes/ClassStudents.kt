@@ -300,7 +300,7 @@ private fun StuckCover(
 @Composable
 internal fun EmptyClass(seen: SeeClassOutput) {
     val web = rememberOpenSchoolPage()
-    val canAdd = seen.may.changeClass && LocalPeopleHere.current.school?.keepsRecords == true
+    val canAdd = seen.may.changeClass && LocalPeopleHere.current.schoolOf(seen.schoolId)?.keepsRecords == true
     SchoolCover(
         if (canAdd) stringResource(R.string.school_class_who, seen.name) else stringResource(R.string.school_class_no_students),
         PictureKind.LoginCard,

@@ -114,7 +114,13 @@ internal fun NewMessageScreen(
         val scope = rememberCoroutineScope()
         ResourceScaffold(state, back, onRetry = { scope.launch { resource.refresh() } }, onGoHome = back) { recipients ->
             val unreached = recipients.students.firstOrNull { it.personId == page.personId && it.adults.isEmpty() }
-            if (unreached == null) Writing(page, recipients, model, back) else Unreached(unreached.name, recipients.className, back)
+            if (unreached ==
+                null
+            ) {
+                Writing(page, recipients, model, back)
+            } else {
+                Unreached(unreached.name, recipients.className, page.schoolId, back)
+            }
         }
     }
 }
@@ -124,10 +130,12 @@ internal fun NewMessageScreen(
 private fun Unreached(
     name: String,
     className: String,
+    schoolId: String,
     onBack: () -> Unit,
 ) {
     val canAdd =
-        LocalPeopleHere.current.school
+        LocalPeopleHere.current
+            .schoolOf(schoolId)
             ?.areas
             ?.get("contacts") == SchoolAreaAction.CHANGE
     PageScaffold(onBack, columnWidth = COLUMN) { bars ->
