@@ -1,8 +1,10 @@
 import { type MockQuestionWrites } from "@zoonk/core/exams/mocks/prepare-mock-questions";
+import { type ItemSources } from "@zoonk/core/library/items/item-sources";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { settle } from "../_shared/workflow-report";
 import { preparePartSet } from "../listening/steps/listening-sets-steps";
 import { voiceListeningRecording } from "../listening/voice-listening-recording";
+import { readItemSources } from "./read-item-sources";
 import { prepareSkillExamFormatItems } from "./steps/exam-format-items-step";
 import { loadMockWritingSkillsStep } from "./steps/mock-question-steps";
 
@@ -52,6 +54,7 @@ async function writeSkillBatches({
   writes,
 }: MockQuestionWrites & WriteContext & { skillId: string }) {
   let written = 0;
+  let sources: ItemSources | undefined;
 
   const targets = writes.flatMap((write) => {
     const answerFormat = getAnswerFormat(write, quickFormat);
@@ -66,11 +69,20 @@ async function writeSkillBatches({
         return written;
       }
 
+      // A mock asks a law's own text, so even one a learner waits for reads it first.
+      sources ??= await readItemSources({
+        analytics,
+        skills: [skill],
+        wait: "later",
+        workflowRunId,
+      });
+
       written += await prepareSkillExamFormatItems({
         analytics,
         count: Math.min(remaining, QUESTIONS_PER_BATCH),
         mock: skill,
         pick: { answerFormat, skill, style: write.format.style },
+        sources,
         wait: later ? "later" : "learner",
         workflowRunId,
       });

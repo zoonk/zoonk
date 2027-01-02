@@ -3,7 +3,6 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
-import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { type ObjectTaskInput, runObjectTask } from "../_utils/run-object-task";
@@ -28,6 +27,7 @@ import {
   readFirstCall,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
+import { type ItemOfficialText, formatOfficialText } from "./official-text";
 import { formatPastQuestions } from "./past-question-lines";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 
@@ -87,7 +87,7 @@ type ItemPurpose = "practice" | "mock" | "review";
 /** The questions a first call asked to show with a drawing of one family, written in a second call. */
 export type ItemDrawing = { family: VisualFamily; readings: readonly string[] };
 
-export type GenerateItemsParams = {
+export type GenerateItemsParams = ItemOfficialText & {
   practitioner?: boolean;
   skill: { name: string; description: string; example?: string | null };
   format: ItemFormat;
@@ -104,8 +104,6 @@ export type GenerateItemsParams = {
   examFormat?: ItemExamFormat | null;
   usedSituations?: readonly string[];
   data?: readonly ConfirmedDataTable[];
-  /** Passages of the current edition of the guideline the skill rests on, tagged page by page. */
-  sources?: string | null;
   drawing?: ItemDrawing | null;
   /** The age of a school's students. Null for those old enough to read what adults do. */
   stage?: ContentStage | null;
@@ -186,7 +184,7 @@ ${formatItemSetting({ country: params.country, language: params.language, seed, 
     SKILL_EXAMPLE: ${skill.example ?? "none"}${fieldLine}
     EXAM: ${examFormat?.name ?? "none"}
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatWrongPenalty(params)}${formatPastQuestions(examFormat)}${formatUsedSituations({ indent: "    ", situations: usedSituations })}
-${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
+${formatDataBlock(params.data)}${formatOfficialText(params)}`;
 }
 
 type WrittenItems = { items: GeneratedItem[]; requests: DrawingRequest[] };
@@ -296,6 +294,7 @@ export async function generateItems(params: GenerateItemsParams) {
         ...(params.textOnly && { pictures: false }),
         severalPicks: format === "multipleChoice" && picksSeveral(params.examFormat),
         sources: Boolean(params.sources),
+        unreadLaws: Boolean(params.unreadLaws?.length),
         usedSituations,
       }),
     }),
@@ -344,6 +343,8 @@ export async function generateTestTasks(params: Omit<GenerateItemsParams, "forma
       languageGoal: false,
       mock: true,
       pictures: false,
+      sources: Boolean(params.sources),
+      unreadLaws: Boolean(params.unreadLaws?.length),
       usedSituations: Boolean(params.usedSituations?.length),
     }),
   });

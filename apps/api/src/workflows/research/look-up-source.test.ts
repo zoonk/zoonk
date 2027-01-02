@@ -34,13 +34,16 @@ function guidelineAddress(url: string): FoundSourceDocument {
   };
 }
 
-function findAndServe(documents: FoundSourceDocument[]) {
+const LAW_TEXT =
+  "Art. 1º Esta Lei dispõe sobre o conflito de interesses no Poder Executivo federal.";
+
+function findAndServe(documents: FoundSourceDocument[], text = NEWER_EDITION) {
   vi.mocked(findOfficialSources).mockResolvedValue(
     taskResult({ board: null, documents, searchCalls: 1 }),
   );
 
   vi.mocked(fetch).mockResolvedValue(
-    new PageResponse(NEWER_EDITION, { headers: { "content-type": "text/plain" } }),
+    new PageResponse(text, { headers: { "content-type": "text/plain" } }),
   );
 }
 
@@ -174,7 +177,7 @@ describe(lookUpSource, () => {
 
     const copy = `https://law-copies.example/${randomUUID()}`;
     const official = `https://www.planalto.gov.br/${randomUUID()}`;
-    findAndServe([guidelineAddress(copy), guidelineAddress(official)]);
+    findAndServe([guidelineAddress(copy), guidelineAddress(official)], LAW_TEXT);
 
     const sourceId = await lookUpSource({ isPrivate: true, source: own });
 
@@ -194,5 +197,29 @@ describe(lookUpSource, () => {
         vi.mocked(findOfficialSources).mock.calls[0]?.[0].plan,
       ]),
     ).not.toContain("law-copies.example");
+  });
+
+  it("doesn't take a site's menu for the law its script loads", async () => {
+    const word = `zq${randomUUID().replaceAll("-", "").slice(0, 10)}`;
+
+    findAndServe(
+      [guidelineAddress(`https://statutes.capitol.texas.gov/${randomUUID()}`)],
+      "Texas Constitution and Statutes. Select Code. Occupations Code. Penal Code. Property Code.",
+    );
+
+    await expect(
+      lookUpSource({
+        isPrivate: false,
+        source: {
+          issuer: "US",
+          kind: "law",
+          language: "en",
+          name: `Texas Occupations Code ${word}`,
+          officialDomains: ["statutes.capitol.texas.gov"],
+          queries: [`texas occupations code ${word}`],
+          searchTerms: [word],
+        },
+      }),
+    ).resolves.toBeNull();
   });
 });

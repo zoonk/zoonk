@@ -131,6 +131,7 @@ import { nameTopicsTask } from "./name-topics/task";
 import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
+import { pickLawArticlesTask } from "./pick-law-articles/task";
 import { pictureNeedTask } from "./picture-need/task";
 import { placeDocumentPointsTask } from "./place-document-points/task";
 import { placementItemsTask } from "./placement-items/task";
@@ -334,6 +335,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonWriterTask,
       nameDataTask,
       lessonLawsTask,
+      pickLawArticlesTask,
       lessonMarksTask,
       lessonQualityCheckTask,
       lessonFixTask,

@@ -61,6 +61,8 @@ export type CourseOutlineParams = {
   /** For an exam answered without tools: the skills are taught as it asks them, without tools. */
   withoutTools?: boolean;
   exams?: LessonExam[];
+  /** What the laws an exam's skills name hold: a long one's table of parts, a short one's text. */
+  laws?: { name: string; parts: string }[];
   /** A private course's class material, which the outline teaches exactly instead of the band. */
   material?: string;
   product?: PromptProduct | null;
@@ -96,6 +98,7 @@ function toPromptVariants(params: CourseOutlineParams) {
     exams,
     extend: Boolean(params.extendSkills?.length),
     languageCourse: teachesSituations(params),
+    laws: Boolean(params.laws?.length),
     material: Boolean(params.material),
     practitioner: Boolean(params.practitioner),
     product: Boolean(params.product),
@@ -149,6 +152,17 @@ function formatBandInputs(params: CourseOutlineParams): string {
     .join("\n");
 }
 
+function formatCopiedText({ laws = [], material }: CourseOutlineParams): string {
+  const fields = {
+    ...(laws.length > 0 && {
+      LAWS: laws.map(({ name, parts }) => `${name}:\n${parts}`).join("\n\n"),
+    }),
+    ...(material && { MATERIAL: material }),
+  };
+
+  return Object.keys(fields).length > 0 ? `\n${formatUntrustedInput(fields)}` : "";
+}
+
 function buildUserPrompt(
   params: CourseOutlineParams,
   mixed: readonly MixedAreaChapter[] = [],
@@ -157,7 +171,7 @@ function buildUserPrompt(
 ${formatBandInputs(params)}${mixed.length > 0 ? `\n    MIXED_AREA_CHAPTERS: ${formatMixedAreaChapters(mixed)}` : ""}
 
 ${formatLocalContext({ country: params.country, language: params.language, shared: !params.material, targetLanguage: params.targetLanguage })}
-${params.material ? `\n${formatUntrustedInput({ MATERIAL: params.material })}` : ""}
+${formatCopiedText(params)}
   `;
 }
 

@@ -42,7 +42,7 @@ export function prepareWrittenItemSet({
   optionLanguage?: string | null;
   tables?: DataTables;
   written: WrittenItemSet;
-  /** The guideline edition the set was written from; a table the set draws flags it instead. */
+  /** The edition of a law or guideline the set was written from; a table the set draws flags it instead. */
   writtenFrom?: SourceVersion | null;
 }): ItemSetToStore<WrittenSetItem> | null {
   const drawn = drawWrittenItemSet({

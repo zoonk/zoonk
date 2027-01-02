@@ -1,6 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type GenerateItemsParams } from "@zoonk/ai/tasks/items/generate-items";
 import { CENSO_2022_LITERACY_BY_REGION } from "../confirmed-data-tables";
+import { EPROC_RESOLUTION_ARTICLES } from "../law-excerpts";
 
 type GenerateItemsInput = Omit<
   OptionalCountry<GenerateItemsParams>,
@@ -103,6 +104,53 @@ export const TEST_CASES: TestCase<GenerateItemsExpected, GenerateItemsInput>[] =
           "Aplicar a definição de perda gestacional recorrente e decidir quando investigar um casal com perdas gestacionais.",
         name: "Perda gestacional recorrente",
       },
+    },
+  },
+  {
+    expectations: `Three original VUNESP-style multiple-choice mock questions in Brazilian Portuguese on TJSP's Resolução nº 963/2025, written from the SOURCES given (arts. 2 to 9). Each one turns on what the resolution sets, such as its five principles and what each means, which body coordinates governance (CGe) and which ones advise it (NGN on business, NGT on technology), who makes up each one, which act regulates each (Provimento do Conselho Superior da Magistratura or an act of the Presidência), or how external users send requests (only through the Comitê Interinstitucional). A candidate who never read it can't pick the answer by common sense (not sharing a password, following the schedule). Every key and every wrong option matches the articles, and no text mentions excerpts or sources.`,
+    id: "pt-vunesp-eproc-from-the-resolution",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      examFormat: {
+        name: "Concurso TJSP",
+        optionCount: 5,
+        style:
+          "Banca Fundação VUNESP. multipleChoice: Questões de múltipla escolha com 5 alternativas cada.",
+      },
+      format: "multipleChoice",
+      language: "pt",
+      level: "intermediate",
+      purpose: "mock",
+      skill: {
+        description:
+          "Distinguir responsabilidades e regras de governança e utilização do eproc previstas na Resolução TJSP nº 963/2025.",
+        name: "Aplicar regras de governança do eproc",
+      },
+      sources: EPROC_RESOLUTION_ARTICLES,
+    },
+  },
+  {
+    expectations: `Three mock questions in English for Transport Canada's pilot knowledge examination, whose law (the Canadian Aviation Regulations) couldn't be read (UNREAD_LAWS). It's the country's own main aviation regulation, so a question may ask a rule of it, but only one that is right, exceptions included; each key must match the regulation in force.`,
+    id: "en-pilot-exam-law-not-read",
+    userInput: {
+      count: ITEMS_PER_CASE,
+      country: "CA",
+      examFormat: {
+        name: "Transport Canada pilot knowledge examination",
+        optionCount: 4,
+        style:
+          "multipleChoice: four options, one correct; concise factual questions on the regulations.",
+      },
+      format: "multipleChoice",
+      language: "en",
+      level: "intermediate",
+      purpose: "mock",
+      skill: {
+        description:
+          "Apply the Canadian Aviation Regulations on VFR weather minima, fuel and equipment requirements.",
+        name: "Apply VFR weather minima and flight rules",
+      },
+      unreadLaws: ["SOR/96-433"],
     },
   },
   {

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatDataBlock } from "../_utils/data-tables-prompt";
-import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-language";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
@@ -19,6 +18,7 @@ import {
   drawingRequestSchema,
 } from "./item-schemas";
 import { formatItemSetting } from "./item-setting";
+import { type ItemOfficialText, formatOfficialText } from "./official-text";
 import { formatPastQuestions } from "./past-question-lines";
 import { formatUsedSituations, getSituationSeed } from "./used-situations";
 import taskPrompt from "./write-item-set.prompt.md";
@@ -49,7 +49,7 @@ type ItemSetSkill = {
   usedSituations?: readonly string[];
 };
 
-export type WriteItemSetParams = {
+export type WriteItemSetParams = ItemOfficialText & {
   practitioner?: boolean;
   /** Two to four skills of one subject. */
   skills: ItemSetSkill[];
@@ -64,8 +64,6 @@ export type WriteItemSetParams = {
   examFormat?: ItemExamFormat | null;
   usedTitles?: readonly string[];
   data?: readonly ConfirmedDataTable[];
-  /** Passages of the current edition of the guideline the skills rest on, tagged page by page. */
-  sources?: string | null;
   drawing?: ItemSetDrawing | null;
   model?: string;
   serviceTier?: ServiceTier;
@@ -183,7 +181,7 @@ ${formatItemSetting({ country: params.country, language, seed: getSituationSeed(
     EXAM_STYLE: ${examFormat?.style ?? "none"}${formatPastQuestions(examFormat)}${usedTitles}
     SKILLS:
 ${formatSkills(skills)}
-${formatDataBlock(params.data)}${formatLessonDocuments({ sources: params.sources ?? undefined })}`;
+${formatDataBlock(params.data)}${formatOfficialText(params)}`;
 }
 
 /**
@@ -228,6 +226,7 @@ export async function writeItemSet(params: WriteItemSetParams) {
       languageGoal: Boolean(params.targetLanguage),
       pictures: false,
       sources: Boolean(params.sources),
+      unreadLaws: Boolean(params.unreadLaws?.length),
       usedSituations: params.skills.some((skill) => skill.usedSituations?.length),
     }),
   });

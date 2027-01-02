@@ -55,6 +55,7 @@ describe(generateItems, () => {
       oneMinute: false,
       severalPicks: false,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
   });
@@ -102,6 +103,7 @@ describe(generateItems, () => {
       oneMinute: false,
       severalPicks: false,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
   });
@@ -129,6 +131,7 @@ describe(generateItems, () => {
       oneMinute: false,
       severalPicks: true,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
 
@@ -152,6 +155,7 @@ describe(generateItems, () => {
       oneMinute: false,
       severalPicks: false,
       sources: false,
+      unreadLaws: false,
       usedSituations: false,
     });
   });

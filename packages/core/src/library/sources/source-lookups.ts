@@ -156,10 +156,31 @@ export async function readLookupToRun({
   return isPrivate ? null : source;
 }
 
+/** A page this short with no article is a site's menu around a law its script loads, not the law. */
+const MIN_LAW_CHARACTERS_WITHOUT_ARTICLES = 5000;
+
 /**
  * A cut law loses its last articles, and an older reader kept revoked wording. A guideline cut at the
  * length limit is kept: its opening sections, from the current edition, beat a writer's memory.
  */
+function isWholeText({
+  candidate: { hasArticles, length },
+  source,
+}: {
+  candidate: ResearchSourceCandidate;
+  source: SourceRequest;
+}): boolean {
+  if (!length) {
+    return false;
+  }
+
+  return (
+    source.kind === "guideline" ||
+    (length < getMaxTextLength("regulation") &&
+      (hasArticles || length >= MIN_LAW_CHARACTERS_WITHOUT_ARTICLES))
+  );
+}
+
 function isAcceptableText({
   candidate,
   source,
@@ -167,13 +188,8 @@ function isAcceptableText({
   candidate: ResearchSourceCandidate;
   source: SourceRequest;
 }): boolean {
-  const whole =
-    source.kind === "guideline" || (candidate.length ?? 0) < getMaxTextLength("regulation");
-
   return (
-    candidate.length !== null &&
-    candidate.length > 0 &&
-    whole &&
+    isWholeText({ candidate, source }) &&
     candidate.replacedById === null &&
     candidate.readVersion === SOURCE_READ_VERSION &&
     isOfficialSite({ domains: source.officialDomains, url: candidate.url })

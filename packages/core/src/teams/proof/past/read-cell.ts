@@ -1,7 +1,7 @@
 import { toIsoDay } from "@zoonk/utils/calendar-day";
 import { normalizeHeader } from "../../joining/list/column-words";
 import { type DateOrder, readDate } from "../../joining/list/read-date";
-import { hasMonth, readPrintedDay } from "../_utils/printed-day";
+import { findMonth, hasMonth, readPrintedDay } from "../_utils/printed-day";
 import { NOT_TAKEN_WORDS, TAKEN_WORDS } from "./cell-words";
 import { PAST_WORDS } from "./past-words";
 
@@ -23,6 +23,10 @@ const WORDED =
 const SHORT_YEAR = /(?<!\d)(?<year>\d{2})$/u;
 const MONTH_FIRST = /\p{L}{3,}\.?\s\d{1,2}(?:st|nd|rd|th)?,?\s\d{4}(?!\d)/iu;
 const MONTH = /(?<!\d)(?<month>\d{1,2})\s?[-/.]\s?(?<year>\d{4}|\d{2})(?!\d)/u;
+/** "2027-06", "2027年6月" */
+const YEAR_THEN_MONTH = /(?<!\d)(?<year>\d{4})\s?[-/.年년]\s?(?<month>\d{1,2})(?!\d)/u;
+/** "June 2027", and not "June 27", which may be a day. */
+const ONLY_A_YEAR = /^\D*(?<year>\d{4})\D*$/u;
 const THIS_CENTURY = 2000;
 const CENTURY = 100;
 const MONTHS = 12;
@@ -91,7 +95,13 @@ export function findDay(text: string, order: DateOrder): string | null {
 
 /** A card good until June 2026 is good to its last day. */
 function findMonthEnd(text: string): string | null {
-  const { month, year } = MONTH.exec(text.normalize("NFKC"))?.groups ?? {};
+  const plain = text.normalize("NFKC");
+  const worded = ONLY_A_YEAR.exec(plain)?.groups;
+
+  const { month, year } = worded
+    ? { month: findMonth(plain), year: worded.year }
+    : ((YEAR_THEN_MONTH.exec(plain) ?? MONTH.exec(plain))?.groups ?? {});
+
   const [monthNumber, yearNumber] = [Number(month), Number(year)];
 
   if (!month || !year || monthNumber < 1 || monthNumber > MONTHS) {

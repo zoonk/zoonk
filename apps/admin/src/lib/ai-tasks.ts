@@ -128,6 +128,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "own-material": "Notices a goal about material the learner already has",
   "past-questions": "Copies real past exam questions where allowed",
   "pick-company-pages": "Picks the help pages an answer is written from",
+  "pick-law-articles": "Picks the articles of a law a lesson or a question reads",
   "picture-need": "Decides whether a lesson needs a picture",
   "placement-items": "Writes placement questions",
   "plan-edit-intent": "Turns a learner's request into plan changes",

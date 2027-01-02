@@ -3,7 +3,6 @@ import { type GeneratedItem } from "@zoonk/ai/tasks/items/item-schemas";
 import { type PlacementQuickFormat } from "@zoonk/core/learner/placement/placement-quick-format";
 import { toContentAnalytics } from "@zoonk/core/library/generation/content-analytics";
 import { type KeyCheckedItem } from "@zoonk/core/library/items/check-item-keys";
-import { type ItemGuideline } from "@zoonk/core/library/items/item-guideline";
 import { withPastQuestions } from "@zoonk/core/library/items/past-question-examples";
 import { toPlacementItemBatches } from "@zoonk/core/library/items/placement-item-batches";
 import {
@@ -13,6 +12,7 @@ import {
   writePlacementBatch,
   writePlacementDrawing,
 } from "@zoonk/core/library/items/write-skill-items";
+import { type SourceVersion } from "@zoonk/core/library/sources/content-review-flags";
 import { isGoalFocusTestAsking } from "@zoonk/core/lookahead/focus-test-asking";
 import { type PlacementChoice } from "@zoonk/core/lookahead/item-exam";
 import {
@@ -27,8 +27,6 @@ import { loadSkillDataTablesStep, saveItems } from "./store-items";
 const DEFAULT_QUICK_COUNT = 1;
 
 type PlacementAnalytics = ReturnType<typeof toContentAnalytics>;
-
-type SourceVersion = ItemGuideline["source"];
 
 /** A multiple-choice tap question is "select all that apply", whose key a blind solve checks. */
 export type CheckedSkillItems = {
@@ -213,7 +211,7 @@ export async function storePlacementBatchStep({
   provenance: PlacementProvenance;
   quickFormat: PlacementQuickFormat;
   skills: PlacementSkillBatch;
-  /** The guideline edition the batch was written from, so a newer one flags its questions. */
+  /** The edition the batch was written from, so a newer one flags its questions. */
   source?: SourceVersion | null;
 }): Promise<string[]> {
   const tables = await loadSkillDataTablesStep(skills.map((skill) => skill.id));

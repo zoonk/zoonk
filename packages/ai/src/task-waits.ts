@@ -141,6 +141,7 @@ export const TASK_WAITS = {
   "past-questions": "soon",
   // The answer it's for has someone waiting for its plan.
   "pick-company-pages": "learner",
+  "pick-law-articles": "soon",
   "picture-need": "soon",
   "place-document-points": "soon",
   "placement-items": "learner",
