@@ -24,6 +24,7 @@ export const TEST_CASES: TestCase<PickLawArticlesExpected, PickLawArticlesInput>
     id: "pt-plano-de-carreiras-no-article-named",
     userInput: {
       ...LC_1111,
+      chapter: "Concurso TJSP",
       description:
         "Aplicar as regras de cargos, carreiras e desenvolvimento funcional dos servidores do TJSP previstas na Lei Complementar paulista nº 1.111/2010.",
       skills: ["Aplicar o plano de carreiras do TJSP"],
@@ -37,8 +38,22 @@ export const TEST_CASES: TestCase<PickLawArticlesExpected, PickLawArticlesInput>
     id: "pt-section-named",
     userInput: {
       ...LC_1111,
+      chapter: "Concurso TJSP: Plano de carreiras",
       description: "As regras da Seção I do Capítulo VI, sobre a progressão dos servidores.",
       skills: ["Aplicar as regras da progressão"],
+    },
+  },
+  {
+    expected: {
+      includes: ["Artigo 22"],
+      leavesOut: ["Artigo 14", "Artigo 16", "Artigo 17", "Artigo 19"],
+    },
+    id: "pt-chapter-names-the-articles",
+    userInput: {
+      ...LC_1111,
+      chapter: "Concurso TJSP: Plano de carreiras, artigos 21 a 28",
+      description: "Quem pode participar e quanto tempo de exercício é preciso cumprir.",
+      skills: ["Reconhecer quem pode participar e o interstício exigido"],
     },
   },
   {
@@ -49,6 +64,7 @@ export const TEST_CASES: TestCase<PickLawArticlesExpected, PickLawArticlesInput>
     id: "en-drone-operating-limits",
     userInput: {
       ...PART_107,
+      chapter: "FAA Part 107 exam: Flying the mission",
       description:
         "Apply the speed, altitude, visibility and cloud-clearance limits, and what flying at night requires.",
       skills: ["Apply small UAS operating limitations", "Fly legally at night"],

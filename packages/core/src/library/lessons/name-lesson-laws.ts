@@ -31,8 +31,9 @@ async function nameSources({
   const context = toContentAnalytics({ analytics, scope, workflowRunId });
   const { data } = await generateLessonLaws({ ...prompt, analytics: context });
 
-  const { isPrivate, skills } = prompt;
-  const reader = { description: toLessonQuery(prompt), isPrivate, skills };
+  const { chapterTitle, courseTitle, isPrivate, skills } = prompt;
+  const chapter = [...new Set([courseTitle, chapterTitle])].join(": ");
+  const reader = { chapter, description: toLessonQuery(prompt), isPrivate, skills };
 
   return { analytics: context, guidelines: data.guidelines, laws: data.laws, prompt, reader };
 }

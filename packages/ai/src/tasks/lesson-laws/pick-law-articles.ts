@@ -12,6 +12,8 @@ const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const schema = z.object({ articles: z.array(z.number().int()) });
 
 export type PickLawArticlesParams = {
+  /** The course and chapter it belongs to, which can name the part of the law it covers. */
+  chapter: string;
   description: string;
   /** One line per article, numbered from 1. */
   index: string;
@@ -31,6 +33,7 @@ export async function pickLawArticles(params: PickLawArticlesParams) {
 
   const userPrompt = [
     `LAW: ${params.law}`,
+    `CHAPTER: ${params.chapter}`,
     `SKILLS: ${formatSkillBullets(params.skills)}`,
     `DESCRIPTION: ${params.description}`,
     `INDEX:\n${params.index}`,

@@ -5,7 +5,12 @@ import { findCurrentSources } from "../lessons/lesson-laws";
 import { buildLawIndex } from "./law-index";
 
 /** What a lesson or a set of questions is about, which decides the articles it reads. */
-export type LawReader = { description: string; isPrivate: boolean; skills: string[] };
+export type LawReader = {
+  chapter: string;
+  description: string;
+  isPrivate: boolean;
+  skills: string[];
+};
 
 /**
  * Internal workflow bridge: the labels of the law's articles to read, the most central first. Empty
