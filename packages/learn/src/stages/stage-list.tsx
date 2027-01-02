@@ -13,6 +13,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowDescription,
+  ListRowEndSpace,
   ListRowLink,
   ListRowTitle,
   ListRowTrailing,
@@ -75,6 +76,9 @@ function RowTitle({ children, ...state }: RowState & { children: React.ReactNode
 
 const PICTURE_SIZE = 32;
 
+/** Text set very large takes the picture's room. */
+const PICTURE_CLASS = "size-8 @max-[14rem]/stages:hidden";
+
 function StageContent({
   isHere,
   showSubject,
@@ -121,14 +125,15 @@ function StageContent({
         )}
       </ListRowBody>
 
-      {stage.picture && (
+      {stage.picture ? (
         <LessonPicture
-          // Text set very large takes the picture's room.
-          className="size-8 @max-[14rem]/stages:hidden"
+          className={PICTURE_CLASS}
           drawn={!isHere && (!isDone || stage.known === true)}
           picture={stage.picture}
           size={PICTURE_SIZE}
         />
+      ) : (
+        (isHere || isAskedAhead) && <ListRowEndSpace className={PICTURE_CLASS} />
       )}
     </>
   );

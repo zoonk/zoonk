@@ -162,22 +162,36 @@ function splitAtNames({ names, page }: { names: readonly string[]; page: string 
   }));
 }
 
-/** An ellipsis can stand for a description cell, such as a list of the skills a domain tests. */
 const MAX_SKIPPED_WORDS = 8;
 const MAX_ELLIPSIS_WORDS = 32;
 const MAX_EXTRA_CHARACTERS = 240;
 
-type WordAt = Span & { word: string };
+/** A cell a quote leaves out, such as the skills a domain tests, can run to dozens of words. */
+const MAX_SKIPPED_CELL_CHARACTERS = 1000;
+
+/** A nested table puts its rows on one line, with an empty cell between them. */
+const ROW_BREAK = /\n|\|\s*\|/u;
+
+type WordAt = Span & { startsCell: boolean; word: string };
 
 function toWordsAt(text: string): WordAt[] {
-  return [...text.matchAll(WORD_PATTERN)].map((match) => ({
-    end: match.index + match[0].length,
-    start: match.index,
-    word: match[0],
-  }));
+  let last = 0;
+
+  return [...text.matchAll(WORD_PATTERN)].map((match) => {
+    const startsCell = text.slice(last, match.index).includes("|");
+    last = match.index + match[0].length;
+    return { end: last, start: match.index, startsCell, word: match[0] };
+  });
 }
 
-/** Only adjacent words may wrap. Omitted cells must sit on the line of the words around them. */
+function leavesRow({ gap, isNear }: { gap: string; isNear: boolean }): boolean {
+  return isNear ? gap.includes("\n") : ROW_BREAK.test(gap);
+}
+
+/**
+ * Only adjacent words may wrap. What a quote leaves out sits on the line of the words around it: a
+ * few words, or whole cells of the same table row.
+ */
 function findPassageSpans({ page, passage }: { page: string; passage: string }): Span[] {
   const quote = joinHyphenatedWords(passage);
   const words = toWordsAt(quote);
@@ -202,21 +216,37 @@ function findPassageSpans({ page, passage }: { page: string; passage: string }):
 
     let matched = 0;
     let last = from;
+    let cellCharacters = 0;
 
     for (let index = from; index < pageWords.length; index += 1) {
       const at = pageWords[index];
       const previous = pageWords[last];
-      const skipped = index - last - 1;
 
-      if (!at || !previous || at.end - first.start > maxLength || skipped > (gaps[matched] ?? 0)) {
+      if (!at || !previous) {
         return [];
       }
 
-      if (at.word === words[matched]?.word) {
-        if (index - last > 1 && page.slice(previous.end, at.start).includes("\n")) {
+      const gapCharacters = at.start - previous.end;
+
+      const isNear =
+        index - last - 1 <= (gaps[matched] ?? 0) &&
+        at.end - first.start - cellCharacters <= maxLength;
+
+      const canSkipCells =
+        pageWords[last + 1]?.startsCell && gapCharacters <= MAX_SKIPPED_CELL_CHARACTERS;
+
+      if (!isNear && !canSkipCells) {
+        return [];
+      }
+
+      if (at.word === words[matched]?.word && (isNear || at.startsCell)) {
+        const gap = page.slice(previous.end, at.start);
+
+        if (index - last > 1 && leavesRow({ gap, isNear })) {
           return [];
         }
 
+        cellCharacters += isNear ? 0 : gapCharacters;
         matched += 1;
         last = index;
 
