@@ -2,7 +2,8 @@ name: Restore the last Android build
 description: >-
   Restores what main's last run of this job left behind: its build, so Gradle reruns only the tasks
   whose inputs changed since and Kotlin recompiles only the files a change reaches, and Gradle's own
-  caches, so nothing is downloaded again. With `save`, it saves this commit's for the next run instead.
+  caches, so nothing is downloaded again. On a pull request that saved a build of its own, that build
+  goes on top of main's. With `save`, it saves this commit's for the next run instead.
 
 inputs:
   build:
@@ -28,6 +29,10 @@ runs:
     # upload an artifact under any name, so the build is looked up through the runs main itself
     # started. The newest of them may still be running or may have failed this job.
     #
+    # A pull request's first push does the work its changes ask for, and the next ones start from what it
+    # did. Only the same pull request ever reads that build: its name carries the number, and it has to
+    # come from the same repository.
+    #
     # Gradle decides what is up to date from each task's recorded inputs and outputs, by content, so
     # a fresh checkout on another runner reuses them. The API answers with a short-lived link to the
     # artifact, and aria2 reads it over several connections at once: over one, as the download
@@ -39,11 +44,25 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         ARTIFACT: android-build-${{ inputs.build }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
+        HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.id }}
       run: |
         # The job still passes without the last build, only slower.
         miss() {
           echo "::warning::$1, so this job builds from scratch."
           exit 0
+        }
+
+        download() {
+          local link
+          link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$1/zip") \
+            && aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
+              --dir=/dev/shm --out="android-build-$1.zip" "$link"
+        }
+        unpack() {
+          unzip -p "$1" "$2.tar.zst" | zstd -dc | tar -xf - -C "$3" "${@:4}"
         }
 
         runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/android.yml/runs?branch=main&per_page=20" \
@@ -59,11 +78,7 @@ runs:
             || miss "A run's artifacts couldn't be listed"
           if [[ -z "$artifact" ]]; then continue; fi
 
-          if link=$(curl --fail --silent --show-error --output /dev/null --write-out '%{redirect_url}' \
-            --header "Authorization: Bearer $GH_TOKEN" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip") \
-            && aria2c --quiet --max-connection-per-server=16 --split=16 --min-split-size=8M --file-allocation=none \
-              --dir=/dev/shm --out="android-build-$artifact.zip" "$link"; then
+          if download "$artifact"; then
             build="/dev/shm/android-build-$artifact.zip"
             break
           fi
@@ -71,22 +86,39 @@ runs:
         done
         if [[ -z "$build" ]]; then miss "No $ARTIFACT from main could be downloaded"; fi
 
+        own=""
+        if [[ -n "$PULL_REQUEST" ]]; then
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT-$PULL_REQUEST&per_page=100" \
+            --jq "[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $HEAD_REPOSITORY)]
+              | max_by(.created_at).id // empty") || artifact=""
+          if [[ -n "$artifact" ]] && download "$artifact"; then
+            own="/dev/shm/android-build-$artifact.zip"
+            echo "Starting from this pull request's own build"
+          fi
+        fi
+
         # A build is several gigabytes, and Linux slows a process down to the disk's speed once a
         # fifth of the memory waits to be written.
         sudo sysctl --quiet --write vm.dirty_ratio=80
-        unzip -p "$build" project.tar.zst | zstd -dc | tar -xf - -C apps/android &
+        unpack "${own:-$build}" project apps/android &
         project=$!
-        unzip -p "$build" home.tar.zst | zstd -dc | tar -xf - -C "$HOME"
+        unpack "$build" home "$HOME"
+        # Whatever is newer than this file is the pull request's own, so what it saved before counts again.
+        touch "$RUNNER_TEMP/main-build-restored"
+        if [[ -n "$own" ]]; then unpack "$own" home "$HOME" --touch; fi
         wait "$project"
-        rm "$build"
+        rm "$build" ${own:+"$own"}
         echo "restored=true" >> "$GITHUB_OUTPUT"
 
     # The project's build state and Gradle's home travel together, because the first names files in
     # the second by path. Reports only pile up from one build to the next, and the home's build
-    # cache is never read (the workflow turns it off).
+    # cache is never read (the workflow turns it off). A pull request saves only what its own runs added to
+    # the home: repacking the gigabytes main's build has would take longer than most of its tasks.
     - name: Pack this build
       if: inputs.save == 'true'
       shell: bash
+      env:
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
       run: |
         # Gradle's JVM can outlive the command that started it, and it deletes temporary files, such as
         # Sentry's command-line tool, as it exits.
@@ -109,8 +141,12 @@ runs:
 
         cd "$HOME"
         rm -rf .gradle/caches/build-cache-* .gradle/wrapper/dists/*/*/*.zip
+        added=()
+        if [[ -n "$PULL_REQUEST" && -f "$RUNNER_TEMP/main-build-restored" ]]; then
+          added=(-newer "$RUNNER_TEMP/main-build-restored")
+        fi
         # Robolectric keeps the Android jars its tests run on in the local Maven repository.
-        pack home .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c]
+        pack home .gradle/caches .gradle/wrapper .m2/repository/org/robolectri[c] "${added[@]}"
 
         du -h "$RUNNER_TEMP/android-build"/*
 
@@ -118,9 +154,9 @@ runs:
       if: inputs.save == 'true'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: android-build-${{ inputs.build }}
+        name: android-build-${{ inputs.build }}${{ github.event.pull_request && format('-{0}', github.event.pull_request.number) }}
         path: ${{ runner.temp }}/android-build
         # Both files are already compressed.
         compression-level: 0
-        retention-days: 90
+        retention-days: ${{ github.event.pull_request && 7 || 90 }}
         overwrite: true

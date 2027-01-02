@@ -8,6 +8,9 @@ import {
   DATABASE_TEST_WORKERS,
   getTestRunEnvironment,
 } from "../db/src/test-environment.ts";
+import { balancedSequencer } from "../testing/src/balanced-sequencer.ts";
+import { longFileReporter } from "../testing/src/long-file-reporter.ts";
+import seconds from "./test-seconds.json" with { type: "json" };
 
 /** The apps import Markdown as its text too, so prompt versions agree with production. */
 const markdownAsText = {
@@ -53,7 +56,11 @@ const SHARED_LOCK_TESTS = [
   "src/library/exams/find-exam.test.ts",
 ];
 
+/** It takes a currency's rate away, which the bills of every company in it read. */
+const MISSING_RATE_TEST = "src/teams/money/first-exchange-rate.test.ts";
+
 const SERIAL_DATABASE_TESTS = [
+  MISSING_RATE_TEST,
   MISSION_COMPLETION_TEST,
   // The sweep lists a few of every brand that owes work, so its test first settles all of them.
   ...TABLE_LOCK_TESTS,
@@ -66,13 +73,27 @@ const SEED_READ_TEST = "src/catalog/seeded-sample-lessons.test.ts";
 
 const ORDERED_TESTS = [SEED_READ_TEST, LIVE_CALL_POLICY_TEST, ...SERIAL_DATABASE_TESTS];
 
-const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter((file) => !ORDERED_TESTS.includes(file));
+/** One file that takes many times as long as any other, so it runs in parts side by side. */
+const LIVES_TEST = "src/teams/money/a-company-at-random.test.ts";
+const MOST_LIFE_PARTS = 15;
+
+/** A run of a few lives has a part for each, and one of the lives it names has one for all. */
+const LIFE_PARTS = process.env.LIFE_SEEDS
+  ? 1
+  : Math.min(MOST_LIFE_PARTS, Number(process.env.LIVES ?? MOST_LIFE_PARTS));
+
+const ISOLATED_MOCK_TESTS = OWN_MOCKS.filter(
+  (file) => file !== LIVES_TEST && !ORDERED_TESTS.includes(file),
+);
+
 const SEED_READ_TEST_GROUP = 0;
 const PARALLEL_TEST_GROUP = 1;
 const MISSION_TEST_GROUP = 2;
 
 /** Vitest runs a project's global setup only when the run selects one of its files. */
 const AI_PROVIDER = "../ai/setup-test-provider.ts";
+
+const ENVIRONMENT = { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" };
 
 const DATABASE = {
   globalSetup: ["./global-setup.mts"],
@@ -89,7 +110,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
-    env: { ...getTestRunEnvironment(), NEXT_PUBLIC_APP_DOMAIN: "localhost:9000" },
+    env: ENVIRONMENT,
     environment: "node",
     expect: { poll: DATABASE_TEST_POLL },
     maxWorkers: DATABASE_TEST_WORKERS,
@@ -105,6 +126,15 @@ export default defineConfig({
         },
       },
       { extends: true, test: { ...DATABASE, include: ISOLATED_MOCK_TESTS, name: "own-mocks" } },
+      ...Array.from({ length: LIFE_PARTS }, (_, index) => ({
+        extends: true as const,
+        test: {
+          ...DATABASE,
+          env: { ...ENVIRONMENT, LIFE_PART: `${index + 1}/${LIFE_PARTS}` },
+          include: [LIVES_TEST],
+          name: `lives-${index + 1}`,
+        },
+      })),
       {
         extends: true,
         test: {
@@ -134,7 +164,8 @@ export default defineConfig({
         },
       },
     ],
-    sequence: { groupOrder: PARALLEL_TEST_GROUP },
+    reporters: [...configDefaults.reporters, longFileReporter()],
+    sequence: { groupOrder: PARALLEL_TEST_GROUP, sequencer: balancedSequencer(seconds) },
     testTimeout: DATABASE_TEST_TIMEOUT_MS,
   },
 });

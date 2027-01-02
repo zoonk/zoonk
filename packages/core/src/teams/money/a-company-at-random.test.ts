@@ -7,7 +7,7 @@ import { LIFE_MS, STAFF, expectScript, expectSeed } from "../_test-utils/life/li
 import { MAKERS } from "../_test-utils/life/make-life";
 import { ONCE_WRONG } from "../_test-utils/life/once-wrong";
 import { WRONG_SINCE } from "../_test-utils/life/once-wrong-since";
-import { listSeeds } from "../_test-utils/life/seeds";
+import { isEnough, isFirstPart, moreSeeds, seeds } from "../_test-utils/life/seeds";
 import { WHAT_IS_RARE } from "../_test-utils/life/what-is-rare";
 
 // copied-on-purpose: Vitest reads `vi.mock` only where a test file writes it.
@@ -47,10 +47,6 @@ vi.mock("../../staff/staff-write-approval", () => ({
   approveStaffWrite: vi.fn(async () => ({ status: "ready", userId: STAFF })),
 }));
 
-/** So many lives that each thing that can happen does in one of them. */
-const ENOUGH = 120;
-/** After every seed of the three parts. */
-const MORE = 1000;
 const KINDS = [...toKinds(MAKERS), ...MOMENTS];
 
 const listMissing = () => KINDS.filter((what) => !happened.has(what));
@@ -58,34 +54,38 @@ const listMissing = () => KINDS.filter((what) => !happened.has(what));
 describe("a company at random", () => {
   // First, so there are lives to count.
   // oxlint-disable-next-line vitest/expect-expect -- `expectSeed` does.
-  it.each(listSeeds(1))("is as promised, life %i", (seed) => expectSeed(seed, outside), LIFE_MS);
+  it.each(seeds)("is as promised, life %i", (seed) => expectSeed(seed, outside), LIFE_MS);
 
   // oxlint-disable-next-line vitest/expect-expect -- `expectScript` does.
-  it.each([...ONCE_WRONG, ...WRONG_SINCE])(
+  it.each(isFirstPart ? [...ONCE_WRONG, ...WRONG_SINCE] : [])(
     "still has them where one was wrong: $name",
     (once) => expectScript(once, outside),
     LIFE_MS,
   );
 
   // oxlint-disable-next-line vitest/expect-expect -- `expectScript` does.
-  it(
-    "is as promised where what's rare comes",
-    () => expectScript({ name: "What's rare", script: WHAT_IS_RARE }, outside),
+  it.each(isFirstPart ? WHAT_IS_RARE : [])(
+    "is as promised where what's rare comes, $name",
+    (rare) => expectScript(rare, outside),
     LIFE_MS,
   );
 
-  it.runIf(listSeeds(1).length >= ENOUGH)(
+  it.runIf(isEnough && (isFirstPart || process.env.LIVES))(
     "has something come of every kind of step",
     async () => {
       if (process.env.LIVES) {
-        // A wide run only says how often.
+        // A wide run only says how often, each part for its own.
         const often = Object.fromEntries(KINDS.map((what) => [what, happened.get(what) ?? 0]));
         process.stdout.write(`${JSON.stringify(often)}\n`);
         return;
       }
 
       // What's rare may come of none so far, so it lives some more.
-      for (let seed = MORE; listMissing().length > 0 && seed < MORE + ENOUGH; seed += 1) {
+      for (const seed of moreSeeds) {
+        if (listMissing().length === 0) {
+          break;
+        }
+
         // oxlint-disable-next-line no-await-in-loop -- One after another, as the others.
         await expectSeed(seed, outside);
       }

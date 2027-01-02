@@ -45,9 +45,6 @@ jobs:
     name: e2e (build main)
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 15
-    outputs:
-      first-load-changed: ${{ steps.first-load.outputs.changed }}
-      first-load-report: ${{ steps.first-load.outputs.report }}
     steps:
       - &checkout
         name: Check out code
@@ -80,9 +77,33 @@ jobs:
           pnpm turbo run build:e2e --filter main --env-mode=loose
           --log-order=stream --log-prefix=none
 
+      - name: Report the build's time and memory
+        run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
+
+  # What only needs the finished build runs beside the suites, so they never wait for it.
+  check-build:
+    name: e2e (check main's build)
+    needs: build
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 15
+    outputs:
+      first-load-changed: ${{ steps.first-load.outputs.changed }}
+      first-load-report: ${{ steps.first-load.outputs.report }}
+    steps:
+      - *checkout
+      - *postgres
+      - *workspace
+      - *wait
+      - *migrate
+
+      # Turbo restores what the build job saved. A fork's pull request can't read its cache, so that one builds
+      # again, which reads the database.
+      - name: Restore Main
+        run: >-
+          pnpm turbo run build:e2e --filter main --env-mode=loose
+          --log-order=stream --log-prefix=none
+
       - parallel:
-          - name: Report the build's time and memory
-            run: pnpm perf:build-metrics --metrics "$RUNNER_TEMP/build-time.txt"
           - name: Check Main's navigation pages are prerendered whole
             run: pnpm perf:check
           - name: Check Main's server functions ship only the files they read
@@ -191,9 +212,9 @@ jobs:
   # One comment per pull request, posted once a page's first load moves or can't be compared yet,
   # and updated on later runs.
   first-load-js:
-    needs: build
+    needs: check-build
     if: >-
-      github.event_name == 'pull_request' && needs.build.outputs.first-load-report != ''
+      github.event_name == 'pull_request' && needs.check-build.outputs.first-load-report != ''
       && github.event.pull_request.head.repo.full_name == github.repository
     name: e2e (first-load js)
     runs-on: ubuntu-slim
@@ -203,10 +224,10 @@ jobs:
     steps:
       - name: Post or update the comment
         env:
-          CHANGED: ${{ needs.build.outputs.first-load-changed }}
+          CHANGED: ${{ needs.check-build.outputs.first-load-changed }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          REPORT: ${{ needs.build.outputs.first-load-report }}
+          REPORT: ${{ needs.check-build.outputs.first-load-report }}
         run: |
           comments="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
           id=$(gh api --paginate "$comments?per_page=100" --jq '.[]
@@ -229,7 +250,8 @@ jobs:
       # end together. Each also spends time setting up, and other pushes share the runners, so more
       # shards make a busy hour slower.
       matrix:
-        shard: ["1/9", "2/9", "3/9", "4/9", "5/9", "6/9", "7/9", "8/9", "9/9"]
+        shard:
+          ["1/11", "2/11", "3/11", "4/11", "5/11", "6/11", "7/11", "8/11", "9/11", "10/11", "11/11"]
 
     steps:
       - *checkout
@@ -285,8 +307,8 @@ jobs:
 
   # The one check branch protection requires: it passes only when every part passed.
   e2e-main:
-    if: always() && needs.suites.result != 'success'
-    needs: suites
+    if: always() && (needs.suites.result != 'success' || needs.check-build.result != 'success')
+    needs: [suites, check-build]
     runs-on: ubuntu-latest
     steps:
       - name: A part failed or never ran

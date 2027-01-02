@@ -8,7 +8,7 @@ import { ZOONK_TEAMS_SLUG } from "../zoonk-company";
 const LEARNED_DAYS = 30;
 
 /** Its settings and how many people, never who. Our own is nobody's customer. */
-export function readCompanies(client: TransactionClient) {
+export async function readCompanies(client: TransactionClient) {
   return everyCompanyDb(client).query.teamsCompanies.findMany({
     columns: {
       address: true,

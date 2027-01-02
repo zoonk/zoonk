@@ -6,12 +6,8 @@ import { getLawPicture } from "../../../requirements/law-pictures";
 import { lawCards } from "../../../requirements/requirements";
 import { type TeamsWorld } from "../teams-world";
 
-/** A picture for whatever can have one. The library's are everybody's, so another test may have drawn them first, or reads these. */
-export async function fillPictures({
-  db: client,
-  draft,
-  organizationId,
-}: TeamsWorld): Promise<void> {
+/** The library's are everybody's, so another test may have drawn them first, or reads these. */
+export async function drawLibrary(): Promise<void> {
   const names = new Set([
     ...lawCards.map((card) => getLawPicture(card)),
     ...READY_SITUATIONS.map(({ picture }) => picture),
@@ -33,7 +29,15 @@ export async function fillPictures({
       })),
     )
     .onConflictDoNothing();
+}
 
+/** A picture for whatever can have one. */
+export async function fillPictures({
+  db: client,
+  draft,
+  organizationId,
+}: TeamsWorld): Promise<void> {
+  await drawLibrary();
   const own = foundRow(await lessonIconFixture());
 
   await db

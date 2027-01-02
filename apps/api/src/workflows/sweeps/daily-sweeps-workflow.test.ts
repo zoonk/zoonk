@@ -62,6 +62,7 @@ import {
 import { courseReleaseWorkflow } from "../products/course-release-workflow";
 import { examNoticePlansWorkflow } from "../research/exam-notice-plans-workflow";
 import { flaggedContentWorkflow } from "../review-flags/flagged-content-workflow";
+import * as renewalSteps from "../subscriptions/steps/google-play-renewal-steps";
 import { dailySweepsWorkflow } from "./daily-sweeps-workflow";
 import * as sweepSteps from "./steps/sweep-steps";
 
@@ -137,6 +138,8 @@ describe(dailySweepsWorkflow, () => {
     const error = new Error("Database unavailable");
     const sent = recordFailureReports();
     vi.spyOn(sweepSteps, "purgeMemoryFactsStep").mockRejectedValueOnce(error);
+    // Another file's due purchase would fail too: nothing here can ask Google.
+    vi.spyOn(renewalSteps, "listDueGooglePlayRenewalsStep").mockResolvedValueOnce([]);
 
     const result = await dailySweepsWorkflow(scheduledRun());
 
