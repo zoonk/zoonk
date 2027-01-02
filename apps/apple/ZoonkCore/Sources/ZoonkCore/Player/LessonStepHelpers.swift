@@ -14,7 +14,7 @@ public enum SpokenAnswerMode: Equatable, Sendable {
     canListen: Bool, canSpeak: Bool, cantTalk: Bool, cantListen: Bool, canRead: Bool = false,
     canBuild: Bool = false, answer: LessonAnswer? = nil, heard: SpokenHeard? = nil
   ) {
-    if heard != nil {
+    if heard != nil || answer == .said {
       self = .speak
     } else if case .spokenAnswer = answer {
       self = .typed

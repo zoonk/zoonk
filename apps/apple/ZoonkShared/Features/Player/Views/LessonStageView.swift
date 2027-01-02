@@ -438,6 +438,7 @@ struct LessonStageView: View {
         )
         .modifier(LeavesSketch(store: store, state: state, step: step))
         .environment(store.promptAudio)
+        .environment(store.ownTake)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
           store.isSpread = isSpread

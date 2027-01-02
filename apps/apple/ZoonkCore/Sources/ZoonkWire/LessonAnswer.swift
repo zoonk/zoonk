@@ -18,6 +18,8 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
   case typedAnswer(text: String)
   /// The transcript of a recording, or the typed fallback of a spoken screen.
   case spokenAnswer(text: String)
+  /// A line said aloud with nobody listening, which the learner compared by ear. It counts neither way.
+  case said
   case activity(ActivityAnswer)
   case multipleChoice(selectedOptionId: String)
   case translation(selectedOptionId: String)
@@ -52,6 +54,7 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
     case "typedAnswer": self = .typedAnswer(text: try container.decode(String.self, forKey: .text))
     case "spokenAnswer":
       self = .spokenAnswer(text: try container.decode(String.self, forKey: .text))
+    case "said": self = .said
     case "activity": self = .activity(try container.decode(ActivityAnswer.self, forKey: .answer))
     case "multipleChoice":
       self = .multipleChoice(
@@ -94,6 +97,8 @@ public enum LessonAnswer: Codable, Hashable, Sendable {
     case .spokenAnswer(let text):
       try container.encode("spokenAnswer", forKey: .kind)
       try container.encode(text, forKey: .text)
+    case .said:
+      try container.encode("said", forKey: .kind)
     case .activity(let answer):
       try container.encode("activity", forKey: .kind)
       try container.encode(answer, forKey: .answer)

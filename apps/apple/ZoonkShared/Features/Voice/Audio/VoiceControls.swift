@@ -100,6 +100,21 @@ enum RecordNote: Equatable {
   /// Pronunciation review, where Skip is the way on.
   case microphoneUnavailableSkip
 
+  init(_ problem: MicrophoneProblem) {
+    self =
+      switch problem {
+      case .denied:
+        .microphoneOff(
+          String(
+            localized: "Allow the microphone in Settings, then press Record.",
+            table: "Voice",
+            comment:
+              "The learner refused the microphone for the app. “Record” is the label of the button that starts the recording."
+          ))
+      case .unavailable: .microphoneUnavailable
+      }
+  }
+
   @MainActor
   var note: BarNote {
     switch self {

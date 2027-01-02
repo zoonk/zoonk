@@ -170,6 +170,7 @@ struct LessonStepView: View {
       select: { store.select($0) },
       showLine: { store.usedHint(on: step.id) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },
+      said: { take in Task { await store.said(take, stepId: step.id) } },
       check: state.phase == .playing
         && step.canCheck(state.answers[step.id], openedAt: store.openedAt) ? check : nil,
       complete: { answer in
@@ -246,6 +247,7 @@ struct LessonStepContext {
   let select: @MainActor (LessonAnswer?) -> Void
   var showLine: @MainActor () -> Void = {}
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
+  var said: @MainActor (VoiceRecording) -> Void = { _ in }
   /// The main button's check, or nil while that button is disabled.
   let check: (@MainActor () -> Void)?
   /// Selects a finished answer and checks it once, as a match board does on its last pair. A
@@ -757,6 +759,10 @@ private struct SpokenAnswerStepView: View {
   @ViewBuilder
   private var turn: some View {
     switch mode {
+    case .speak where context.answer == .said:
+      if recording.input != nil {
+        HearYourself(line: sound)
+      }
     case .speak:
       if let input = recording.input {
         input(
@@ -767,6 +773,7 @@ private struct SpokenAnswerStepView: View {
             openedRunId: openedRunId,
             usedHelp: content.fromMemory.map { _ in context.isHelped },
             onGraded: context.resolveSpoken,
+            onUnheard: context.said,
             onCheckingChanged: onCheckingChanged))
       }
     case .typed:

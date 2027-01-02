@@ -1282,6 +1282,53 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(result.answerText, "Bonsoir")
   }
 
+  func testALineNobodyHeardIsSaidOnceWithNoVerdict() async throws {
+    let transport = OpeningStartTransport(holds: false)
+    let store = try openingPlayer(
+      checkLesson(["spoken", "one"], spoken: ["spoken"]), transport: transport)
+    await store.load()
+    let take = VoiceRecording(audio: Data([1]), durationMs: 900)
+
+    await store.said(take, stepId: "spoken")
+    await store.said(take, stepId: "spoken")
+    await waitUntil { store.held.isEmpty }
+
+    let state = try XCTUnwrap(store.state)
+    XCTAssertEqual(state.phase, .feedback)
+    XCTAssertEqual(state.currentAnswer, .said)
+    XCTAssertNil(ShownVerdict(state))
+    XCTAssertNil(state.countedVerdict("spoken"))
+    XCTAssertEqual(store.ownTake.recording?.attemptId, take.attemptId)
+    let checks = await transport.checks
+    XCTAssertEqual(checks, ["spoken in run"])
+
+    store.continueLesson()
+    XCTAssertEqual(store.state?.segments, [.done, .current])
+    XCTAssertEqual(store.state?.score.answered, 0)
+    XCTAssertNil(store.ownTake.recording, "their voice goes with its screen")
+  }
+
+  func testALineSaidEarlierIsntAskedAgain() async throws {
+    let said = #"""
+      {"stepId":"spoken","isCorrect":false,"answeredAt":"2026-11-07T08:01:00.000Z",
+       "answer":{"kind":"said"},
+       "result":{"answerText":null,"checked":false,"correctAnswer":null,"corrections":[],
+       "expected":null,"feedback":null,"isCorrect":false,"keyPoints":null,
+       "savedMistake":false,"score":null,"spelling":null}}
+      """#
+    let answers = String(runAnswers(["one"]).dropLast()) + "," + said + "]"
+    let transport = OpeningStartTransport(holds: false, runAnswers: answers)
+    let store = try openingPlayer(
+      checkLesson(["one", "spoken", "two"], spoken: ["spoken"]), transport: transport)
+
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "two")
+    XCTAssertEqual(store.state?.queue, ["one", "spoken", "two"])
+    XCTAssertEqual(store.state?.answers["spoken"], .said)
+    XCTAssertEqual(store.state?.firstVerdicts, ["one": true])
+  }
+
   func testCanvasWorkMadeBeforeTheRunSurvivesItStarting() async throws {
     let transport = OpeningStartTransport(holds: true)
     let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)

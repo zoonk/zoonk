@@ -63,12 +63,10 @@ final class VoiceRecorder {
     return false
   }
 
+  /// None before the learner is asked: tapping Record asks.
   var microphoneProblem: MicrophoneProblem? {
     status.startProblem ?? (AVAudioApplication.shared.recordPermission == .denied ? .denied : nil)
   }
-
-  /// False before the learner is asked: tapping Record asks.
-  var isDenied: Bool { microphoneProblem == .denied }
 
   /// The microphone is allowed but didn't start: there's none, or something else holds it.
   var isUnavailable: Bool { status == .failedToStart(.unavailable) }

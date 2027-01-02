@@ -6,6 +6,7 @@ struct RecordingButton<Title: View>: View {
   let retries: Bool
   /// A tap while it plays pauses it instead of ending it.
   var pauses = false
+  var style: ZoonkButtonStyle = .mainAction
   let action: () -> Void
   @ViewBuilder let label: () -> Title
 
@@ -25,7 +26,7 @@ struct RecordingButton<Title: View>: View {
       }
       .labelStyle(.iconOnly)
     }
-    .buttonStyle(.mainAction.icon)
+    .buttonStyle(style.icon)
     .controlSize(.large)
   }
 }

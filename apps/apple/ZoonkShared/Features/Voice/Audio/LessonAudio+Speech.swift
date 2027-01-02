@@ -17,9 +17,10 @@ extension LessonAudio {
   private static func playing(on player: SpeechPlayer, speak: Speak?) -> LessonAudio {
     LessonAudio(
       play: { url, rate, autoplay, owner in
-        await player.play(.recording(url), rate: rate, owner: owner, autoplay: autoplay)
+        let length = await player.play(
+          .recording(url), rate: rate, owner: owner, autoplay: autoplay)
         if case .failed = player.state(for: owner) { return .failed }
-        return .ended
+        return length == nil ? .stopped : .ended
       },
       speak: speak,
       playTake: { data, milliseconds, owner in

@@ -161,6 +161,7 @@ final class LessonPlayerStore {
   private var saving: [String: Task<Void, Never>] = [:]
   private var sendAgain: Set<String> = []
   @ObservationIgnored let promptAudio = LessonPromptAudio()
+  @ObservationIgnored let ownTake = OwnTake()
   @ObservationIgnored var isRecordingAnswer = false
   @ObservationIgnored private(set) var enteredReply: String?
   /// By screen and round: a retry's work stays while the learner looks back at its first attempt.
@@ -1133,6 +1134,7 @@ final class LessonPlayerStore {
     if let stepId = state?.currentStep?.id {
       spokenDisputes[stepId]?.release()
     }
+    ownTake.drop()
   }
 
   func explainFirst() {
@@ -1304,6 +1306,14 @@ final class LessonPlayerStore {
     }
 
     sendUnsaved()
+  }
+
+  /// A line nobody could listen to: done, and kept and sent as any answer judged on the device.
+  func said(_ take: VoiceRecording, stepId: String) async {
+    guard state?.phase == .playing, state?.currentStep?.id == stepId else { return }
+    ownTake.keep(take)
+    select(.said)
+    await check()
   }
 
   /// Each screen sends its held answers oldest first, so a miss lands before its retry, and stops at
@@ -1539,7 +1549,7 @@ extension LessonAnswer: PickableAnswer {
 
   var isPick: Bool {
     switch self {
-    case .typedAnswer, .spokenAnswer, .fillBlank, .reading, .reply, .listening: false
+    case .typedAnswer, .spokenAnswer, .said, .fillBlank, .reading, .reply, .listening: false
     default: true
     }
   }

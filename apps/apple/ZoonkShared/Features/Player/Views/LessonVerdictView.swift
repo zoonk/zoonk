@@ -17,6 +17,7 @@ struct ShownVerdict: Equatable {
       if case .activity(let content) = step.content, content.practice != nil, !result.checked {
         return nil
       }
+      if state.currentAnswer == .said { return nil }
       self.init(step: step, answer: state.currentAnswer, result: result, fixing: false)
     } else {
       return nil

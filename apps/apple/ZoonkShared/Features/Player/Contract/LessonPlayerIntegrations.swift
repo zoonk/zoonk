@@ -6,7 +6,7 @@ import SwiftUI
 /// `play` and `speak` return once the sound has played or was stopped.
 struct LessonAudio: Sendable {
   enum Playback: Sendable {
-    case ended, failed
+    case ended, stopped, failed
   }
 
   private var owner = "lesson"
@@ -138,6 +138,8 @@ struct SpokenAnswerContext {
   /// Whether the learner saw the line they were to say from memory first; nil for any other line.
   var usedHelp: Bool? = nil
   let onGraded: @MainActor (SpokenAnswerVerdict) -> Void
+  /// Nobody may listen, or nobody could: the learner compares the take with the line by ear.
+  let onUnheard: @MainActor (VoiceRecording) -> Void
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 }
 

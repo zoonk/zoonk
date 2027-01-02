@@ -21,6 +21,8 @@ struct GivenWork: Hashable, Sendable {
 struct LessonFacts: Hashable, Sendable {
   /// Whether a model may explain this student's answers.
   let isAIOn: Bool
+  /// False where nobody may hear this student: what they say never leaves the device.
+  let isHeard: Bool
   /// What signs it, where the place has something that does.
   let signing: SigningOffer?
 }
@@ -31,6 +33,12 @@ struct SeenLesson: Hashable, Sendable {
 }
 
 extension ZoonkSchoolsAPI.Components.Schemas.PlayableLesson: SentLesson {}
+
+enum HeardLine: Sendable {
+  case graded(ZoonkAPI.Components.Schemas.SpokenAnswerGrade)
+  /// Turned off meanwhile, past the day's limit, or nobody answered: never the student's fault.
+  case unheard
+}
 
 @MainActor
 struct SchoolLessonAPI {
@@ -71,7 +79,8 @@ struct SchoolLessonAPI {
     return SeenLesson(
       lesson: played,
       facts: LessonFacts(
-        isAIOn: shown.isAiOn, signing: (shown.signing?.value1).flatMap(SigningOffer.init)))
+        isAIOn: shown.isAiOn, isHeard: shown.isHeard,
+        signing: (shown.signing?.value1).flatMap(SigningOffer.init)))
   }
 
   func start(_ given: GivenLesson, _ session: AuthenticatedSession) async throws
@@ -162,9 +171,9 @@ struct SchoolLessonAPI {
   func hear(
     _ recording: VoiceRecording, stepID: String, runID: String, usedHelp: Bool?,
     _ session: AuthenticatedSession
-  ) async throws -> ZoonkAPI.Components.Schemas.SpokenAnswerGrade? {
+  ) async throws -> HeardLine? {
     do {
-      return try await client.change(session) { client, _ in
+      let grade = try await client.change(session) { client, _ in
         try await client.sendSpokenLine(
           body: .multipartForm([
             .input(
@@ -178,8 +187,9 @@ struct SchoolLessonAPI {
           ])
         ).ok.body.json.data
       }
-    } catch is SchoolRefusal {
-      return nil
+      return .graded(grade)
+    } catch let refusal as SchoolRefusal {
+      return refusal.reason == "unheard" ? .unheard : nil
     }
   }
 
