@@ -58,6 +58,11 @@ export async function checkLessonStep({
     return { status: "unauthorized" };
   }
 
+  // Only a school's student has a line nobody may hear. The apps in the stores can't show one in a run.
+  if (input.answer.kind === "said") {
+    return { status: "invalid" };
+  }
+
   const { organizationId, userId } = learner;
   const { runId } = input;
   const row = isUuid(stepId) && (await findPlayableStepRow({ stepId, userId }));

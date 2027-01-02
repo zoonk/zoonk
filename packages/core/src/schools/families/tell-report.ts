@@ -27,14 +27,14 @@ const WAIT_MS = 3 * MS_PER_DAY;
 type ReportAsks = Extract<MessageAsks, { kind: "report" }>;
 type ReportWork = Pick<TakenWork, "rowId" | "schoolId">;
 
-/** In the transaction that shares a subject's term: one word owed for each student, whoever shares next. */
+/** In the transaction that shares a subject's term: one word owed for each student it's shared for, whoever shares next. */
 export async function oweReportWords(
   db: SchoolsDb,
   { classSubjectId, dueAt, termKey }: { classSubjectId: string; dueAt: Date; termKey: string },
 ): Promise<void> {
   const rows = await db.query.termResults.findMany({
     columns: { enrollmentId: true, id: true },
-    where: { classSubjectId, closedAt: { isNotNull: true }, termKey },
+    where: { classSubjectId, closedAt: { isNotNull: true }, familySeesAt: { eq: dueAt }, termKey },
   });
 
   const same = await db.query.termResults.findMany({

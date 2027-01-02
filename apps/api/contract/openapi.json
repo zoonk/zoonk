@@ -39803,8 +39803,7 @@
             },
             "required": [
               "kind"
-            ],
-            "description": "A line said aloud where nobody could listen, which the learner compared with the recording by ear. It counts neither way."
+            ]
           },
           {
             "type": "object",
@@ -113991,8 +113990,7 @@
             "required": [
               "kind"
             ],
-            "additionalProperties": false,
-            "description": "A line said aloud where nobody could listen, which the learner compared with the recording by ear. It counts neither way."
+            "additionalProperties": false
           },
           {
             "type": "object",

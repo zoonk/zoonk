@@ -31,6 +31,11 @@ export function useChange(
   const [pending, startTransition] = useTransition();
 
   const everywhere: Why = {
+    held: t({
+      description:
+        "To a teacher (an adult) who tried to delete a photo while a court asked for the records.",
+      message: "Your school has to keep this for now.",
+    }),
     someoneAbove: t("Only whoever leads the school can change this now."),
     studentEmail: t("That’s the student’s own email. Write their family’s."),
     tooManyEmails: t(

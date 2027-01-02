@@ -25,7 +25,11 @@ function toRows(shared: Exclude<Shared, { assignmentId: string }>) {
   ) satisfies Filter<"termResults">;
 }
 
-async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> {
+/** When the first of them sees it, and whether somebody's was closed since and nobody shared it yet. */
+async function readShown(
+  db: SchoolsDb,
+  shared: Shared,
+): Promise<{ first: Date | null; isWaiting: boolean }> {
   if ("assignmentId" in shared) {
     const { resultsAt } = foundRow(
       await db.query.assignments.findFirst({
@@ -34,16 +38,19 @@ async function readShownAt(db: SchoolsDb, shared: Shared): Promise<Date | null> 
       }),
     );
 
-    return resultsAt;
+    return { first: resultsAt, isWaiting: resultsAt === null };
   }
 
-  const first = await db.query.termResults.findFirst({
+  const rows = await db.query.termResults.findMany({
     columns: { studentSeesAt: true },
     orderBy: { studentSeesAt: "asc" },
-    where: { ...toRows(shared), studentSeesAt: { isNotNull: true } },
+    where: { ...toRows(shared), closedAt: { isNotNull: true } },
   });
 
-  return first?.studentSeesAt ?? null;
+  return {
+    first: rows.find(({ studentSeesAt }) => studentSeesAt)?.studentSeesAt ?? null,
+    isWaiting: rows.some(({ studentSeesAt }) => studentSeesAt === null),
+  };
 }
 
 async function writeShownAt(
@@ -72,8 +79,8 @@ async function writeShownAt(
       matching.termResults({
         ...toRows(shared),
         closedAt: { isNotNull: true },
-        // Whoever's year was put right and shared again keeps the hour that gave them.
-        ...("yearOfClassId" in shared && sharing && { studentSeesAt: { isNull: true } }),
+        // Whoever has an hour keeps it, and a year put right and shared again the one that gave them.
+        ...(sharing && { studentSeesAt: { isNull: true } }),
       }),
     );
 }
@@ -95,12 +102,12 @@ export async function shareResults({
   school: Pick<SchoolFacts, "settings" | "timeZone">;
   shared: Shared;
 }): Promise<Sharing> {
-  const earlier = await readShownAt(db, shared);
+  const { first, isWaiting } = await readShown(db, shared);
 
-  // Someone whose year was closed after the others' was shared still gets it at a calm hour.
+  // Someone whose results were closed after the others' were shared still gets them at a calm hour.
   const sharing =
-    earlier && !("yearOfClassId" in shared)
-      ? { familySeesAt: getFamilyTime(earlier), studentSeesAt: earlier }
+    first && !isWaiting
+      ? { familySeesAt: getFamilyTime(first), studentSeesAt: first }
       : planSharing({ now, school });
 
   if (expectedTime && expectedTime !== sharing.studentSeesAt.toISOString()) {
@@ -109,7 +116,7 @@ export async function shareResults({
 
   await writeShownAt(db, { shared, sharing });
 
-  if (!earlier && "termKey" in shared) {
+  if (isWaiting && "termKey" in shared) {
     await oweReportWords(db, { ...shared, dueAt: sharing.familySeesAt });
   }
 
@@ -138,9 +145,9 @@ export async function takeBackResults({
   now: Date;
   shared: Shared;
 }) {
-  const shownAt = await readShownAt(db, shared);
+  const { first } = await readShown(db, shared);
 
-  if (shownAt && shownAt <= now) {
+  if (first && first <= now) {
     refuse("alreadySeen");
   }
 

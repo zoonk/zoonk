@@ -18156,6 +18156,13 @@ msgctxt "eEl9m5"
 msgid "My own points"
 msgstr "Własne punkty"
 
+#. To a teacher (an adult) who tried to delete a photo while a court asked for the records.
+#: src/components/writing/use-stage-check.ts
+#: src/lib/use-change.ts
+msgctxt "tMc8mf"
+msgid "Your school has to keep this for now."
+msgstr "Na razie szkoła musi to zachować."
+
 #. A photo of what one child wrote didn't get through.
 #: src/components/writing/use-stage-check.ts
 msgctxt "ofO2jy"

@@ -8,6 +8,7 @@ import { makeOneSchool } from "../_test-utils/one-school";
 import { type Account, signInToSchool, signInWithSchoolSession } from "../_test-utils/sign-in";
 import { ready } from "../_test-utils/test-school";
 import { askSchool, changeSchool } from "../access/run-school-capability";
+import { holdRecords } from "../data/hold-records";
 import { takeRecords } from "../data/take-records";
 import { seeClass as openClass } from "../day/see-class";
 import { listChildren } from "../families/list-children";
@@ -19,7 +20,7 @@ import { listMyWork } from "../student/list-my-work";
 import { checkWork } from "../work/check-work";
 import { handIn } from "../work/hand-in";
 import { readWorkFile, storeStagePhoto } from "../work/store-work-file";
-import { saveStage, showStages } from "./check-stage";
+import { saveStage, setStagePhoto, showStages } from "./check-stage";
 import { seeClassStages } from "./see-class-stages";
 import { seeShownWriting, seeWritingRoad } from "./see-writing-road";
 
@@ -92,6 +93,21 @@ describe("how a child learns to write", () => {
   const show = (isShown: boolean, workIds: string[]) =>
     ready(changeSchool(showStages, { classSubjectId: subjectId, isShown, workIds }));
 
+  /** The page a child wrote on. */
+  async function takePhoto(name: Name = ANITA) {
+    const bytes = await sharp({
+      create: { background: "#fff", channels: 3, height: 40, width: 30 },
+    })
+      .png()
+      .toBuffer();
+
+    return storeStagePhoto({
+      classSubjectId: subjectId,
+      enrollmentId: school.enrollmentId(name),
+      upload: { bytes, name: "page.png" },
+    });
+  }
+
   async function seeAsMother(name: Name = ANITA) {
     await signInToSchool(mother);
     const seen = await askSchool(seeShownWriting, { personId: school.personId(name) });
@@ -101,17 +117,6 @@ describe("how a child learns to write", () => {
 
   it("reaches a family only once it's shown, in plain words, and never another's", async () => {
     keepBlobStoreInMemory();
-
-    const page = await sharp({ create: { background: "#fff", channels: 3, height: 40, width: 30 } })
-      .png()
-      .toBuffer();
-
-    const takePhoto = () =>
-      storeStagePhoto({
-        classSubjectId: subjectId,
-        enrollmentId: school.enrollmentId(ANITA),
-        upload: { bytes: page, name: "page.png" },
-      });
 
     const stored = await takePhoto();
 
@@ -174,21 +179,8 @@ describe("how a child learns to write", () => {
   it("keeps the photo that was there, and who sees it, until another is stored", async () => {
     const blobs = keepBlobStoreInMemory();
 
-    const bytes = await sharp({
-      create: { background: "#fff", channels: 3, height: 40, width: 30 },
-    })
-      .png()
-      .toBuffer();
-
-    const takePhoto = () =>
-      storeStagePhoto({
-        classSubjectId: subjectId,
-        enrollmentId: school.enrollmentId(ANITA),
-        upload: { bytes, name: "page.png" },
-      });
-
     // The first of two taken in a row arrives last, and is nobody's by then.
-    duringNextUpload(takePhoto);
+    duringNextUpload(() => takePhoto());
     await takePhoto();
     const [first = "", ...left] = blobs.keys();
 
@@ -219,6 +211,44 @@ describe("how a child learns to write", () => {
     await takePhoto();
 
     expect(blobs.size).toBe(1);
+  });
+
+  it("keeps a photo while the records are held, and still takes a first one", async () => {
+    const blobs = keepBlobStoreInMemory();
+
+    const takeOut = (name: Name) =>
+      changeSchool(setStagePhoto, {
+        classSubjectId: subjectId,
+        ending: null,
+        enrollmentId: school.enrollmentId(name),
+      });
+
+    await takePhoto();
+    const before = [...blobs.keys()];
+    await school.signInAgain();
+
+    // A court asks while another photo is on its way.
+    duringNextUpload(() =>
+      ready(
+        changeSchool(holdRecords, {
+          askedBy: "A court",
+          personId: null,
+          schoolId: school.schoolId,
+          until: "2026-12-01",
+          why: "A case",
+        }),
+      ),
+    );
+
+    await expect(takePhoto()).resolves.toMatchObject({ reason: "held" });
+    expect([...blobs.keys()]).toStrictEqual(before);
+
+    await expect(takePhoto()).resolves.toMatchObject({ reason: "held" });
+    await expect(takeOut(ANITA)).resolves.toMatchObject({ reason: "held" });
+    expect([...blobs.keys()]).toStrictEqual(before);
+
+    // Nothing of Breno's is lost by a first one.
+    await expect(takePhoto(BRENO)).resolves.toMatchObject({ status: "ready" });
   });
 
   it("is nothing a child was given, hands in or is told", async () => {

@@ -11,6 +11,7 @@ import { type Persona, type SchoolWorld, makeSchoolWorld } from "../_test-utils/
 import { askSchool, changeSchool } from "../access/run-school-capability";
 import { workInSchool } from "../access/work-in-school";
 import { forgetOldRecords } from "../data/forget-old-records";
+import { endHold, holdRecords } from "../data/hold-records";
 import { moveStudent } from "../people/enrollments";
 import { listMyWork } from "../student/list-my-work";
 import { getWorkFileName } from "../work/hand-in-task";
@@ -213,6 +214,37 @@ describe("a photo of the board", () => {
 
     expect(blobs.size).toBe(0);
   });
+
+  it.each(["everyone", "one student in the class"])(
+    "stays while the records of %s are held",
+    async (whose) => {
+      const board = await stored(randomUUID());
+      const { personId, schoolId } = world.home;
+
+      const hold = await world.as("principal", () =>
+        changeSchool(holdRecords, {
+          askedBy: "A court",
+          personId: whose === "everyone" ? null : personId,
+          schoolId,
+          until: "2026-12-01",
+          why: "A case",
+        }),
+      );
+
+      if (hold.status !== "ready") {
+        throw new Error(`Expected a hold, not ${hold.status}`);
+      }
+
+      await expect(takeOut("mathTeacher", board)).resolves.toMatchObject({ reason: "held" });
+      await expect(takeOut("principal", board)).resolves.toMatchObject({ reason: "held" });
+      expect(blobs.size).toBe(1);
+
+      await world.as("principal", () => changeSchool(endHold, { holdId: hold.data.id, schoolId }));
+
+      await expect(takeOut("mathTeacher", board)).resolves.toMatchObject({ data: { photos: [] } });
+      expect(blobs.size).toBe(0);
+    },
+  );
 
   it("goes with the students' work, years after", async () => {
     await stored(randomUUID());

@@ -4,6 +4,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { type OwnFile } from "../../files/read-own-file";
 import { readPrivateFile } from "../../files/read-private-file";
+import { type SchoolsDb } from "../access/in-schools";
 import {
   changeSchool,
   mayChangeSchool,
@@ -11,6 +12,7 @@ import {
 } from "../access/run-school-capability";
 import { type SchoolAnswer } from "../access/school-answer";
 import { workInSchool } from "../access/work-in-school";
+import { isPhotoHeld } from "../data/hold-records";
 import { deleteSchoolFiles } from "../data/school-files";
 import { defineSchoolTask, toTaskAnswer } from "../phone/define-school-task";
 import { type SaveSheet, listSheetPictures, saveSheet } from "../tests/save-sheet";
@@ -24,14 +26,15 @@ import { type WorkFileEnding } from "./work-file-names";
 type WithFiles = { files: ShownWorkFile[]; workId: string };
 type Claimed = { pathname: string; schoolId: string };
 
-/** Takes back the name of a file that couldn't be stored, and the file, since only the store's answer may be lost. */
-async function unclaimFile({ pathname, schoolId, workId }: Claimed & { workId: string }) {
-  await workInSchool(schoolId, async ({ db }) => {
-    await db.execute(sql`
-      UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`);
+/** Takes back the name of a file that didn't stay, and the file, since only the store's answer may be lost. */
+async function unclaimFile(
+  db: SchoolsDb,
+  { pathname, schoolId, workId }: Claimed & { workId: string },
+) {
+  await db.execute(sql`
+    UPDATE works SET file_urls = array_remove(file_urls, ${pathname}) WHERE id = ${workId}::uuid`);
 
-    await deleteSchoolFiles({ paths: [pathname], schoolId });
-  });
+  await deleteSchoolFiles({ paths: [pathname], schoolId });
 }
 
 type Taken = WithFiles & {
@@ -43,17 +46,25 @@ type Taken = WithFiles & {
 /**
  * Lets go of what a stored file took the place of, and nobody showed their family this one yet. One that was itself
  * taken out or replaced while it was on its way goes too. A file that can't be deleted keeps its name, or nothing
- * would find it again.
+ * would find it again. False when the records were held meanwhile: then what was there stays, and the new one goes.
+ * Null when the school itself is gone.
  */
 async function settleStored({
   pathname,
   replaced,
   schoolId,
   workId,
-}: Claimed & Pick<Taken, "replaced" | "workId">) {
+}: Claimed & Pick<Taken, "replaced" | "workId">): Promise<boolean | null> {
   const old = replaced ?? [];
 
-  await workInSchool(schoolId, async ({ db }) => {
+  return workInSchool(schoolId, async ({ db }) => {
+    const shown = { works: { id: workId } };
+
+    if (old.length > 0 && (await isPhotoHeld(db, { now: new Date(), schoolId, shown }))) {
+      await unclaimFile(db, { pathname, schoolId, workId });
+      return false;
+    }
+
     const { rows } = await db.execute<{ fileUrls: string[] }>(sql`
       UPDATE works SET file_urls = ARRAY(
         SELECT one.url FROM unnest(file_urls) WITH ORDINALITY AS one (url, place)
@@ -64,6 +75,7 @@ async function settleStored({
     const isGone = !rows[0]?.fileUrls.includes(pathname);
 
     await deleteSchoolFiles({ paths: isGone ? [...old, pathname] : old, schoolId });
+    return true;
   });
 }
 
@@ -82,11 +94,13 @@ async function storeClaimed(
     try {
       await putFile(claimed.pathname, body);
     } catch (error) {
-      await unclaimFile({ ...claimed, workId });
+      await workInSchool(claimed.schoolId, ({ db }) => unclaimFile(db, { ...claimed, workId }));
       throw error;
     }
 
-    await settleStored({ ...claimed, replaced, workId });
+    if ((await settleStored({ ...claimed, replaced, workId })) === false) {
+      return { reason: "held", status: "refused" };
+    }
   }
 
   return { ...answer, data: { files, workId } };
