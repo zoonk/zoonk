@@ -37,6 +37,7 @@ import com.zoonk.schools.ui.CoverButton
 import com.zoonk.schools.ui.FirstRows
 import com.zoonk.schools.ui.InBrowserIcon
 import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.PageColumn
 import com.zoonk.schools.ui.PictureKind
 import com.zoonk.schools.ui.ResourcePage
@@ -145,7 +146,7 @@ internal fun ClassWork(
                                 work.toCheck > 0 -> stringResource(R.string.school_today_check_count, work.toCheck)
                                 else -> work.day(today)
                             }
-                        GivenRow(work, line, isForTeacher = paper || cards || work.toCheck > 0) {
+                        GivenRow(work, line, isForTeacher = paper || cards || work.toCheck > 0, opensWeb = !paper && !cards) {
                             when {
                                 paper -> navigator.open(PilePage(work.id, work.title))
                                 cards -> navigator.open(RoomPage(page.classId, page.name, work.classSubjectId, work.id))
@@ -196,6 +197,7 @@ private fun GivenRow(
     line: String,
     /** It waits for its teacher, so it says so in ink. */
     isForTeacher: Boolean,
+    opensWeb: Boolean,
     onOpen: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -213,6 +215,7 @@ private fun GivenRow(
         meta = {
             if (work.allIn) DoneMark() else Text(stringResource(R.string.school_today_attendance_taken, work.done, work.of))
         },
+        trailing = if (opensWeb) ({ OutsideMark() }) else null,
     )
 }
 

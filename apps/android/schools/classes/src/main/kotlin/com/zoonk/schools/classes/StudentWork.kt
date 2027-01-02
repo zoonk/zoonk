@@ -50,6 +50,7 @@ import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.FirstRows
 import com.zoonk.schools.ui.KindPicture
+import com.zoonk.schools.ui.OutsideMark
 import com.zoonk.schools.ui.SubjectPicture
 import com.zoonk.schools.ui.pictureKind
 import com.zoonk.schools.ui.readName
@@ -184,6 +185,7 @@ internal fun StudentDone(
                 leading = { KindPicture(one.kind.pictureKind(), 44.dp, picture = one.picture) },
                 supporting = { Text(showPastDay(one.doneOn.toJavaLocalDate(), today, locale).labelCased(locale)) },
                 meta = { HowItWent(one) },
+                trailing = { OutsideMark() },
             )
         }
     }

@@ -203,12 +203,8 @@ private struct Done: View {
       .frame(maxWidth: .infinity, alignment: .leading)
 
       if !isStacked { howItWent(one) }
-      OutsideMark()
-        .typeStyle(.smallButton)
-        .foregroundStyle(.faint)
-        .accessibilityHidden(true)
     }
-    .contentShape(.rect)
+    .disclosure(isOnWeb: true)
     .accessibilityElement(children: .combine)
   }
 

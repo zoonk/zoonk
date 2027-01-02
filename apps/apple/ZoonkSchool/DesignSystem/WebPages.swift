@@ -20,6 +20,24 @@ struct OutsideMark: View {
   var body: some View { Image(systemName: "arrow.up.right.square") }
 }
 
+extension View {
+  /// A row that opens somewhere, and whether that's the browser.
+  @ViewBuilder func disclosure(isOnWeb: Bool) -> some View {
+    if isOnWeb {
+      HStack(spacing: 12) {
+        self
+        OutsideMark()
+          .typeStyle(.smallButton)
+          .foregroundStyle(.faint)
+          .accessibilityHidden(true)
+      }
+      .contentShape(.rect)
+    } else {
+      disclosureChevron()
+    }
+  }
+}
+
 /// A button that leaves for the browser.
 struct WebPageButton: View {
   let words: Text

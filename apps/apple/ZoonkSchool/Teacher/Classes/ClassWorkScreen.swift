@@ -145,15 +145,15 @@ private struct ClassWorkScreen: View {
 
   /// A phone reads a pile of papers and a class's cards. The rest of each is the web's page.
   private func open(_ one: Given) {
-    if one.kind == .test, one.done < one.of, one.way == .paper {
+    if one.isOnWeb {
+      openURL(WebAddress.school("\(one.kind == .test ? "tests" : "given")/\(one.id)"))
+    } else if one.way == .paper {
       router.open(PilePage(assignmentID: one.id, title: one.title))
-    } else if one.kind == .test, one.done < one.of, one.way == .cards {
+    } else {
       router.open(
         RoomPage(
           classID: page.classID, className: page.className, classSubjectID: one.classSubjectId,
           testID: one.id))
-    } else {
-      openURL(WebAddress.school("\(one.kind == .test ? "tests" : "given")/\(one.id)"))
     }
   }
 }
@@ -163,6 +163,11 @@ extension Given {
   private var isUncounted: Bool { kind == .quickCheck && done == 0 }
 
   fileprivate var isAllIn: Bool { isUncounted || (of > 0 && done >= of && toCheck == 0) }
+
+  /// Its page is the web's, unless there's a pile of papers or a class's cards left to read.
+  fileprivate var isOnWeb: Bool {
+    kind != .test || done >= of || (way != .paper && way != .cards)
+  }
 
   /// What the day is: the one it's due by, was due or, where nobody set one, was given.
   fileprivate func day(today: String) -> String {
@@ -304,7 +309,7 @@ private struct GivenList: View {
         if !isStacked { mark(one) }
       }
       .padding(.vertical, 8)
-      .disclosureChevron()
+      .disclosure(isOnWeb: one.isOnWeb)
     }
     .buttonStyle(.press)
     .accessibilityElement(children: .combine)
