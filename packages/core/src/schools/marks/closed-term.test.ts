@@ -1,5 +1,6 @@
 import { eq, foundRow, tables } from "@zoonk/db";
 import { addIsoDays } from "@zoonk/utils/calendar-day";
+import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeOneSchool } from "../_test-utils/one-school";
 import { signInWithSchoolSession } from "../_test-utils/sign-in";
@@ -366,6 +367,75 @@ describe("a closed term", { timeout: A_WHOLE_YEAR_MS }, () => {
 
     expect(dee?.cells[quiz]).toMatchObject({ value: 80 });
     expect(dee?.terms["1"]).toMatchObject({ value: 80 });
+  });
+
+  it("is shared for whoever came after the others saw theirs, at an hour of her own", async () => {
+    await writeColumns(school, [
+      { className: "6B", marks: [[DEE, 80]], subject: "math", termKey: "1" },
+    ]);
+
+    const asked = { classSubjectId: subjectId("6B"), termKey: "1" };
+    await goToEndOf("1");
+    await ready(changeSchool(closeTerm, asked));
+    await share("6B", "1");
+    await move("6B", rules.terms[0]?.ends ?? "");
+    const { enrollmentId } = await readAna("6B");
+
+    await writeColumns({ ...school, enrollmentId: () => enrollmentId }, [
+      { className: "6B", marks: [[ANA, 90]], subject: "math", termKey: "1" },
+    ]);
+
+    await ready(changeSchool(closeTerm, asked));
+
+    const read = async () => {
+      const { nextSharing, terms } = await ready(
+        askSchool(seeGrades, { classSubjectId: subjectId("6B") }),
+      );
+
+      return {
+        expectedTime: nextSharing.studentSeesAt,
+        term: terms.find(({ key }) => key === "1"),
+      };
+    };
+
+    const readHours = () =>
+      school.within((client) =>
+        client.query.termResults.findMany({
+          columns: { enrollmentId: true, studentSeesAt: true },
+          where: asked,
+        }),
+      );
+
+    const before = await readHours();
+    const { expectedTime, term } = await read();
+
+    expect(term).toMatchObject({ closedOn: expect.any(String), shown: null });
+
+    await ready(changeSchool(shareTerm, { ...asked, expectedTime }));
+
+    const after = await readHours();
+
+    const hourOf = (rows: typeof after, id: string) =>
+      rows.find((row) => row.enrollmentId === id)?.studentSeesAt ?? null;
+
+    expect(hourOf(after, enrollmentId)).toStrictEqual(new Date(expectedTime));
+
+    expect(hourOf(after, school.enrollmentId(DEE))).toStrictEqual(
+      hourOf(before, school.enrollmentId(DEE)),
+    );
+
+    // Her family alone still has to hear of it.
+    const owed = await school.within((client) =>
+      client.query.schoolDues.findMany({
+        where: {
+          dueAt: { eq: new Date(Date.parse(expectedTime) + 2 * MS_PER_HOUR) },
+          kind: "tellReport",
+        },
+      }),
+    );
+
+    expect(owed).toHaveLength(1);
+    await expect(read()).resolves.toMatchObject({ term: { shown: { isOut: true } } });
   });
 
   it("changes to another grade or to none that counts, and works while the student is moved", async () => {

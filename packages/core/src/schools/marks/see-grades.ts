@@ -160,7 +160,9 @@ async function toShownTerm({
     .filter(({ isOurs, where }) => isOurs && where === "here");
 
   const closed = ours.find(({ closedAt }) => closedAt)?.closedAt ?? null;
-  const studentSeesAt = ours.find((one) => one.studentSeesAt)?.studentSeesAt ?? null;
+  const hours = ours.filter(({ closedAt }) => closedAt).map((one) => one.studentSeesAt);
+  // Shared once everybody's is: whoever's was closed after the others' still waits for it.
+  const studentSeesAt = hours.every(Boolean) ? (hours[0] ?? null) : null;
   const isWhole = ours.every(({ closedAt }) => closedAt !== null);
   const isEnding = isTermEnding({ term, today: book.today });
 
