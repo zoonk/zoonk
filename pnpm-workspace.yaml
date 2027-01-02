@@ -89,7 +89,7 @@ overrides:
   "ai-sdk-provider-codex-cli>@openai/codex": "-"
   # Lesson math and buddy answers share one KaTeX, so they draw formulas alike.
   katex: "catalog:"
-  # Better Auth's passkey plugin asks for SimpleWebAuthn 13, whose certificate library loads before its Reflect polyfill in a Turbopack build ("tsyringe requires a reflect polyfill") and fails every app that imports auth. 14 loads the polyfill itself, is what the approval check already verifies with, and keeps the four functions the plugin 1.7.29 calls. The plugin stays on 1.7.29 until 1.8 ships: 1.7.30 also imports supportedCOSEAlgorithmIdentifiers, which 14 removed, and 1.8 moves the plugin to 14 itself.
+  # One SimpleWebAuthn for every passkey. The plugin 1.7 asks for 13, which can't verify ML-DSA-44, the key type 14 offers first when a passkey is made, so on 13 anyone who made one couldn't log in. Turbopack also fails to build both versions in one app ("tsyringe requires a reflect polyfill"). The plugin stays on 1.7.29 until 1.8, which uses 14 itself, is stable: 1.7.30 to 1.7.32 import supportedCOSEAlgorithmIdentifiers, which 14 removed, and add only an option we don't set.
   "@better-auth/passkey>@simplewebauthn/server": 14.2.1
   # drizzle-kit loads oxc-parser only to compile procedure() declarations, which our tables don't use, and rc.6 asks for ^0.157.0 while the design checks need the current one.
   "drizzle-kit>oxc-parser:peer": 0.165.1
