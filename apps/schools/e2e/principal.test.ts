@@ -115,6 +115,7 @@ test("a principal opens the school's results, from the picture to a class's repo
       .values(
         works.flatMap(({ enrollmentId, id, personId }) =>
           ["one", "two"].map((questionKey) => ({
+            answer: { durationMs: null, given: null, picked: null, score: null, usedHelp: false },
             answeredAt: new Date(),
             assignmentId,
             personId,
