@@ -5,13 +5,12 @@ import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readActiveSubscription } from "../../learner/facts/subscription";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { measureLessons, readGoalNumber } from "../../plans/_utils/goal-number";
 import { groupBySubject, loadStageCards, toStageRows } from "../../plans/_utils/stage-view";
 import { loadStartedItems } from "../../plans/path/load-path-inputs";
-import { readPathItems } from "../../plans/path/path-items";
+import { readPlanPath } from "../../plans/path/path-items";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";
 import { listNumberedStages, listStages } from "../../plans/path/stages";
 import { leaveOutCalls } from "../../plans/path/unit-calls";
@@ -36,9 +35,8 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
 
   const { goal, userId } = owned;
 
-  const [plan, saved, calls, started] = await Promise.all([
-    readSavedPlan(userId, goalId),
-    readPathItems(userId, goalId),
+  const [{ path: saved, plan }, calls, started] = await Promise.all([
+    readPlanPath(userId, goalId),
     hasUnitCalls({ goalKind: goal.kind, readSubscription: readActiveSubscription, userId }),
     loadStartedItems(db, goalId),
   ]);

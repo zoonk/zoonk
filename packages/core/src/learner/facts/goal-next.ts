@@ -10,7 +10,12 @@ import {
 } from "../../cache/tags";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
-import { readPathItems } from "../../plans/path/path-items";
+import {
+  type PlanPath,
+  loadPlanPath,
+  readPathItems,
+  readPlanPath,
+} from "../../plans/path/path-items";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { completeGoalNext, loadPathAgenda } from "../../stops/_utils/goal-agenda";
@@ -24,7 +29,6 @@ import { readAdmittedGoal } from "./owned-goal";
 import { readPracticeMistakes } from "./practice-mistakes";
 import { readPreparationInputs } from "./preparation-inputs";
 import { getRequestInstant } from "./request-instant";
-import { readSavedPlan } from "./saved-plan";
 import { readActiveSubscription } from "./subscription";
 import { readUsageTotals } from "./usage-totals";
 
@@ -56,15 +60,25 @@ export async function readStudiedGoal(goal: Goal, timeZone?: string) {
   return { goal: { ...goal, timezone }, now };
 }
 
-export async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
-  "use cache: private";
-
+async function loadPathContext({
+  goalId,
+  readPlan,
+  timeZone,
+  userId,
+}: {
+  goalId: string;
+  readPlan: () => Promise<PlanPath>;
+  timeZone: string;
+  userId: string;
+}) {
   tagGoalDay(userId);
 
-  const [saved, now, plan] = await Promise.all([
+  const [saved, now, { path, plan }, session, subscription] = await Promise.all([
     readAdmittedGoal(userId, goalId),
     getRequestInstant(),
-    readSavedPlan(userId, goalId),
+    readPlan(),
+    getLearnerSession(),
+    readActiveSubscription(userId),
   ]);
 
   if (!saved || !plan?.items.length) {
@@ -72,12 +86,6 @@ export async function readGoalPathContext(userId: string, goalId: string, timeZo
   }
 
   const goal = { ...saved, timezone: timeZone };
-
-  const [path, session, subscription] = await Promise.all([
-    readPathItems(userId, goalId),
-    getLearnerSession(),
-    readActiveSubscription(userId),
-  ]);
 
   const facts = await loadPathFacts({
     goal,
@@ -88,6 +96,25 @@ export async function readGoalPathContext(userId: string, goalId: string, timeZo
   });
 
   return facts ? { facts, goal, isGuest: Boolean(session?.user.isAnonymous), now } : null;
+}
+
+export async function readGoalPathContext(userId: string, goalId: string, timeZone: string) {
+  "use cache: private";
+
+  return loadPathContext({
+    goalId,
+    readPlan: () => readPlanPath(userId, goalId),
+    timeZone,
+    userId,
+  });
+}
+
+/**
+ * The same for a capability that reads the path once, inside its own private cache. Keeping a long
+ * plan for other readers costs more than reading it.
+ */
+export function loadGoalPathContext(userId: string, goalId: string, timeZone: string) {
+  return loadPathContext({ goalId, readPlan: () => loadPlanPath(goalId), timeZone, userId });
 }
 
 export type GoalPathContext = NonNullable<Awaited<ReturnType<typeof readGoalPathContext>>>;

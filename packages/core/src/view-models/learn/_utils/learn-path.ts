@@ -1,5 +1,6 @@
 import "server-only";
 import {
+  loadGoalPathContext,
   readGoalPathContext,
   readGoalStops,
   tagGoalDay,
@@ -107,7 +108,7 @@ export async function readPickedStage({
   timeZone: string;
   userId: string;
 }): Promise<PickedStageRead> {
-  const context = await readGoalPathContext(userId, goalId, timeZone);
+  const context = await loadGoalPathContext(userId, goalId, timeZone);
 
   if (!context) {
     return { status: "planNotReady" };

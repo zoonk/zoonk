@@ -31,6 +31,7 @@ import { type PlanChapter } from "./plan-chapters";
 import { ResumeGoalBar } from "./resume-goal-bar";
 import { SkippedSheet } from "./skipped-sheet";
 import { type StageFilter, StageFilters } from "./stage-filters";
+import { type SentStageRow, readSentStageRow } from "./stage-rows";
 import { StagesBar } from "./stages-bar";
 import { type StagesLinks, getPlanLibraryCourse } from "./stages-links";
 import { AdjustPlanButton, StagesMenu, type StagesSheet } from "./stages-menu";
@@ -130,7 +131,7 @@ type StagesBodyProps = {
   onPickSubject: (key: string | null) => void;
   openAdjust: boolean;
   openChapters: boolean;
-  stages: GoalStages;
+  stages: Pick<GoalStages, "progress"> & { rows: readonly SentStageRow[] };
   standing: GoalStanding | null;
   /** The key of the one subject shown. */
   subject: string | null;
@@ -159,6 +160,7 @@ function StagesBody({
   const canAdjust = hasPlanChoices(plan);
   const editor = usePlanEditor(openAdjust);
   const goalMenu = useGoalMenu(goalStatus);
+  const rows = stages.rows.map((row) => readSentStageRow(row));
   const course = getPlanLibraryCourse(plan);
   const filter = filters.find(({ key, share }) => key === subject && share !== null) ?? null;
   const hasChapters = Boolean(chapters?.length || plan.productCourses?.length);
@@ -207,7 +209,7 @@ function StagesBody({
             <StagesPath
               links={links}
               onOpenDate={() => setSheet("examDate")}
-              stages={stages.stages}
+              stages={rows}
               subject={filter?.name ?? null}
             />
           </PageHasMainAction>
@@ -239,7 +241,7 @@ export function StagesFocus(props: {
   actions: PlanActions;
   focusTestHref: string;
   goal: PlanGoal;
-  plan: PlanPathView;
+  plan: Omit<PlanPathView, "stages">;
 }) {
   return (
     <PlanScreenProvider value={{ ...props, shareHref: "" }}>
@@ -271,7 +273,7 @@ export function StagesScreen({
   goal: PlanGoal;
   openFocus?: boolean;
   outliningNext: boolean;
-  plan: PlanPathView;
+  plan: Omit<PlanPathView, "stages">;
   refresh: () => unknown;
   shareHref: string;
   tutor?: PlanTutor;

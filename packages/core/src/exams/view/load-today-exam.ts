@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
 import { readFinishedMockCount } from "../../learner/facts/finished-mocks";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readPlanHead } from "../../learner/facts/saved-plan";
 import { readStudyDayCount } from "../../learner/facts/study-days";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
 import { readLearnerExamContent } from "../../library/exams/words/learner-exam";
@@ -80,7 +80,7 @@ export async function loadTodayExam({
     over
       ? db.query.examResults.findFirst({ columns: { id: true }, where: { goalId: goal.id } })
       : null,
-    over ? readSavedPlan(goal.userId, goal.id) : null,
+    over ? readPlanHead(goal.userId, goal.id) : null,
   ]);
 
   const hasChecklist = CHECKLIST_STAGES.has(stage);

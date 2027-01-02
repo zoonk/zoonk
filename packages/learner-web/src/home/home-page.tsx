@@ -2,6 +2,7 @@ import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { getTodayBrandNews } from "@zoonk/core/brands/following/list-followed-brands";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getPageMission } from "@zoonk/core/people/mission/get-page-mission";
+import { getLearnAdmission } from "@zoonk/core/view-models/learn/get-learn-admission";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -37,9 +38,10 @@ import { DRAFT_PARAM } from "../onboarding/start-params";
 import { loadStartView } from "../onboarding/start-view";
 import { FirstGoalPageMission } from "./first-goal-page-mission";
 import { HomeGoalPaused } from "./home-goal-paused";
+import { HomeFromRead, HomeReadProvider } from "./home-read";
 import { HomeSetup } from "./home-setup";
-import { loadHome } from "./home-view";
-import { LazyHomeClient, LazyReminderGoalNotice } from "./lazy-home-client";
+import { loadHome, loadPickedStage } from "./home-view";
+import { LazyReminderGoalNotice } from "./lazy-home-client";
 import { PrefetchStudyFrame } from "./prefetch-study-frame";
 import { type ReminderGoal } from "./reminder-goal-notice";
 import { readStageParam } from "./stage-param";
@@ -199,19 +201,66 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
     : null;
 }
 
-async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) {
-  const query = await searchParams;
-
-  // It keeps its error until it's read: a promise that rejects before anything awaits it can end a Vercel server.
-  const unfinishedGoal = safeAsync(getUnfinishedOnboardingDraft);
-
-  const [result, reminderGoal, brandNews] = await Promise.all([
-    loadHome(readStageParam(query)),
-    findReminderGoal(query.goal),
+/**
+ * Learn itself, which every one of its addresses shows: links to many stages load it once, and each
+ * brings only its own stage.
+ */
+async function LearnRead({ children }: { children: React.ReactNode }) {
+  const [result, brandNews] = await Promise.all([
+    loadHome(),
     getAppLocale().then((language) => getTodayBrandNews({ language })),
   ]);
 
+  if (result.status !== "ready") {
+    return children;
+  }
+
+  const { data, readAt } = result;
+  const lessonHref = nextLessonHref(data.learn);
+
+  return (
+    <>
+      <PrefetchStudyFrame goalId={data.learn.goal.id} lessonHref={lessonHref} />
+      <HomeReadProvider
+        data={data}
+        news={brandNews && <BrandNews brand={brandNews} />}
+        readAt={readAt}
+        unfinishedGoal={
+          <Suspense>
+            <UnfinishedGoalOffer goal={safeAsync(getUnfinishedOnboardingDraft)} />
+          </Suspense>
+        }
+      >
+        {children}
+      </HomeReadProvider>
+      {lessonHref && <LessonPlayerPreload />}
+    </>
+  );
+}
+
+async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) {
+  const query = await searchParams;
+
+  const [admission, reminderGoal] = await Promise.all([
+    getLearnAdmission(),
+    findReminderGoal(query.goal),
+  ]);
+
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
+
+  if (admission.status === "admitted") {
+    const { goalId } = admission;
+    const picked = await loadPickedStage({ goalId, stageId: readStageParam(query) });
+
+    return (
+      <Suspense fallback={<HomeShell />}>
+        <HomeFromRead banner={reminder} goalId={goalId} picked={picked} />
+      </Suspense>
+    );
+  }
+
+  // It keeps its error until it's read: a promise that rejects before anything awaits it can end a Vercel server.
+  const unfinishedGoal = safeAsync(getUnfinishedOnboardingDraft);
 
   // The box would jump if the offer arrived above it later. Learn can stream it separately.
   const offer = <UnfinishedGoalOffer goal={unfinishedGoal} leads />;
@@ -223,7 +272,7 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
     </>
   );
 
-  if (result.status === "noGoal") {
+  if (admission.status === "noGoal") {
     // Only a refresh of the offered goal keeps its reading. Back edits it in the box.
     if (query[DRAFT_PARAM]) {
       const { data: draft, error } = await unfinishedGoal;
@@ -241,48 +290,30 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
   }
 
   // A cookie without a session behind it is a learner whose session ended, not someone new.
-  if (result.status === "unauthorized" && hasSessionCookie(await cookies())) {
+  if (admission.status === "unauthorized" && hasSessionCookie(await cookies())) {
     return <SessionEnded />;
   }
 
-  if (result.status === "unauthorized") {
+  if (admission.status === "unauthorized") {
     return <FirstGoal />;
   }
 
-  if (result.status === "goalNotActive") {
+  if (admission.status === "goalNotActive") {
     return <HomeGoalPaused banner={banner} />;
   }
 
-  if (result.status === "preparing") {
-    return <HomeSetup banner={banner} goalId={result.goal.id} />;
+  if (admission.status === "preparing") {
+    return <HomeSetup banner={banner} goalId={admission.goalId} />;
   }
 
-  if (result.status !== "ready") {
-    return <LearnNotFound bar={null} />;
-  }
+  return <LearnNotFound bar={null} />;
+}
 
-  const { learn } = result.data;
-  const lessonHref = nextLessonHref(learn);
-
+export function LearnLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <PrefetchStudyFrame goalId={learn.goal.id} lessonHref={lessonHref} />
-      <Suspense fallback={<HomeShell />}>
-        <LazyHomeClient
-          banner={reminder}
-          data={result.data}
-          news={brandNews && <BrandNews brand={brandNews} />}
-          key={learn.goal.id}
-          readAt={result.readAt}
-          unfinishedGoal={
-            <Suspense>
-              <UnfinishedGoalOffer goal={unfinishedGoal} />
-            </Suspense>
-          }
-        />
-      </Suspense>
-      {lessonHref && <LessonPlayerPreload />}
-    </>
+    <Suspense fallback={<HomeShell />}>
+      <LearnRead>{children}</LearnRead>
+    </Suspense>
   );
 }
 

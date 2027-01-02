@@ -69,7 +69,7 @@ async function loadCurrentStops({
   return agenda.block.stops.filter(({ kind }) => kind !== "trickster" && kind !== "call");
 }
 
-function findNext(agenda: Extract<PathAgenda, { status: "study" }>): GoalStop | null {
+export function findNext(agenda: Extract<PathAgenda, { status: "study" }>): GoalStop | null {
   const { block, datedMock, nextKey, review } = agenda;
   return [datedMock, ...block.stops, review].find((stop) => stop?.key === nextKey) ?? null;
 }

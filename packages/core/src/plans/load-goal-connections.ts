@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
-import { readSavedPlan } from "../learner/facts/saved-plan";
+import { readPlanHead } from "../learner/facts/saved-plan";
 import {
   type GoalConnections,
   NO_CONNECTIONS,
@@ -16,7 +16,7 @@ export async function loadGoalConnections(
     return NO_CONNECTIONS;
   }
 
-  const plan = await readSavedPlan(goal.userId, goal.id);
+  const plan = await readPlanHead(goal.userId, goal.id);
   return readGoalConnections(plan?.graph);
 }
 

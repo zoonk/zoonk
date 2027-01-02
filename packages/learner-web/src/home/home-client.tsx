@@ -139,17 +139,20 @@ function toStopOpen({
   return href ? { href, lessonWritten: true } : getStopStarts({ start, stop });
 }
 
-/** The page keys it by goal, so a goal switch draws fresh. */
+/** Keyed by goal where it's drawn, so a goal switch draws fresh. */
 export function HomeClient({
   banner,
   data,
   news,
+  picked: served,
   readAt,
   unfinishedGoal,
 }: {
   banner: React.ReactNode;
   data: HomeData;
   news: React.ReactNode;
+  /** Another stage, when the page's address names one. */
+  picked: PickedStage | null;
   readAt: number;
   unfinishedGoal: React.ReactNode;
 }) {
@@ -165,7 +168,7 @@ export function HomeClient({
     currentId: learn.road?.current?.id ?? null,
     goalId,
     readAt,
-    served: data.picked,
+    served,
   });
 
   const { company, homeHref, places } = useLearnerSite();

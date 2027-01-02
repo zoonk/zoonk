@@ -4,7 +4,7 @@ import { getLearnerModelCacheTag, getUserSubscriptionCacheTag } from "../../cach
 import { readExamPicks, toChosenStructure } from "../../exams/choices/exam-choices";
 import { loadGoalEstimates } from "../../exams/estimates/load-goal-estimates";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { readPlanHead } from "../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { countSkillStates } from "../../learner/mastery-state";
 import { readGoalBlueprint } from "../../library/exams/read-exam-blueprint";
@@ -44,7 +44,7 @@ export async function loadGoalPreparation({
 
   const [inputs, savedPlan, blueprint] = await Promise.all([
     readPreparationInputs(userId, goal.id),
-    readSavedPlan(userId, goal.id),
+    readPlanHead(userId, goal.id),
     readGoalBlueprint(goal),
   ]);
 

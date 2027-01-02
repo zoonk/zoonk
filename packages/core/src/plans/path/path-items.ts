@@ -104,22 +104,30 @@ export async function loadPathItems({
   return items;
 }
 
-/** The GET read of the path, after ownership is authorized. */
-export async function readPathItems(userId: string, goalId: string): Promise<PathItem[] | null> {
-  "use cache: private";
+export type PlanPath = { path: PathItem[] | null; plan: SavedPlan | null };
 
-  cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
+export async function loadPlanPath(goalId: string): Promise<PlanPath> {
+  const plan = await loadSavedPlan(goalId);
+  return { path: plan && (await loadPathItems({ goalId, saved: plan })), plan };
+}
 
+/** The GET read of a plan with its path, after ownership is authorized: the plan's rows give both. */
+export async function readPlanPath(userId: string, goalId: string): Promise<PlanPath> {
   const plan = await readSavedPlan(userId, goalId);
 
   if (!plan) {
-    return null;
+    return { path: null, plan: null };
   }
 
   if (hasCurrentPath(plan.inputsKey)) {
-    return toPathItems(plan.items);
+    return { path: toPathItems(plan.items), plan };
   }
 
   const projected = await readPathProjection(userId, goalId);
-  return projected?.items ?? null;
+  return { path: projected?.items ?? null, plan };
+}
+
+export async function readPathItems(userId: string, goalId: string): Promise<PathItem[] | null> {
+  const { path } = await readPlanPath(userId, goalId);
+  return path;
 }

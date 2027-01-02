@@ -1,7 +1,7 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
+import { type PathPreparation } from "@zoonk/core/view-models/progress/get-progress-view";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { GaugeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -21,10 +21,7 @@ function PreparationSheet(props: React.ComponentProps<typeof ExamPreparationDeta
   return details ? <details.ExamPreparationDetails {...props} /> : <PendingMeter />;
 }
 
-export type ExamPreparationView = {
-  next: GoalStop | null;
-  preparation: NonNullable<PathProgressView["preparation"]>;
-};
+export type ExamPreparationView = { next: GoalStop | null; preparation: PathPreparation };
 
 /**
  * How ready the learner is, by the number its sheet leads with: their likely score, or until there is

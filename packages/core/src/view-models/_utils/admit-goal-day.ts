@@ -1,14 +1,18 @@
+import { db } from "@zoonk/db";
 import { hasStudyGoal } from "../../goals/_utils/study-goal";
 import { type OwnedGoal } from "../../learner/_utils/owned-goal";
 import { readCurrentGoal } from "../../learner/facts/learning-profile";
-import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { getLearnerSession } from "../../users/get-session";
 import { isPlanRevealOwed } from "../onboarding/onboarding-steps";
 
-async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
-  const plan = await readSavedPlan(userId, goalId);
-  return (plan?.items.length ?? 0) > 0;
+async function isPlanBuilt(goalId: string): Promise<boolean> {
+  const plan = await db.query.plans.findFirst({
+    columns: { id: true },
+    where: { goalId, items: true },
+  });
+
+  return Boolean(plan);
 }
 
 export type GoalDayAdmission =
@@ -61,7 +65,7 @@ export async function admitGoalDay(requestedGoalId?: string): Promise<GoalDayAdm
   }
 
   // Whether the plan is built is read alongside the goal; it's only used once the goal is theirs.
-  const [owned, built] = await Promise.all([getOwnedGoal(goalId), isPlanBuilt({ goalId, userId })]);
+  const [owned, built] = await Promise.all([getOwnedGoal(goalId), isPlanBuilt(goalId)]);
 
   if (owned.status !== "ready") {
     return owned;
